@@ -1,0 +1,145 @@
+package identity
+
+import (
+	"context"
+	"errors"
+	"strings"
+	"sync"
+	"time"
+)
+
+var (
+	ErrUserNotFound      = errors.New("identity: user not found")
+	ErrUserAlreadyExists = errors.New("identity: user with this email already exists")
+	ErrInvalidPassword   = errors.New("identity: invalid password")
+	ErrAccountSuspended  = errors.New("identity: account is suspended")
+)
+
+// UserStore defines the repository interface for user identity management.
+type UserStore interface {
+	CreateUser(ctx context.Context, user *User) error
+	GetUserByID(ctx context.Context, id string) (*User, error)
+	GetUserByEmail(ctx context.Context, email string) (*User, error)
+	UpdateUser(ctx context.Context, user *User) error
+	UpdatePassword(ctx context.Context, userID, newPasswordHash string) error
+	SetMFA(ctx context.Context, userID string, enabled bool, secret string) error
+}
+
+// MemoryUserStore implements UserStore in-memory for testing and development.
+type MemoryUserStore struct {
+	mu     sync.RWMutex
+	users  map[string]*User // keyed by ID
+	emails map[string]string // email -> ID
+}
+
+// NewMemoryUserStore creates a new in-memory user store.
+func NewMemoryUserStore() *MemoryUserStore {
+	return &MemoryUserStore{
+		users:  make(map[string]*User),
+		emails: make(map[string]string),
+	}
+}
+
+func (s *MemoryUserStore) CreateUser(_ context.Context, user *User) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	normEmail := strings.ToLower(strings.TrimSpace(user.Email))
+	if _, exists := s.emails[normEmail]; exists {
+		return ErrUserAlreadyExists
+	}
+
+	if user.ID == "" {
+		user.ID = "usr_" + NewSessionID()[:16]
+	}
+	if user.Status == "" {
+		user.Status = "active"
+	}
+	user.Email = normEmail
+	user.CreatedAt = time.Now().UTC()
+
+	s.users[user.ID] = user
+	s.emails[normEmail] = user.ID
+	return nil
+}
+
+func (s *MemoryUserStore) GetUserByID(_ context.Context, id string) (*User, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	u, ok := s.users[id]
+	if !ok {
+		return nil, ErrUserNotFound
+	}
+	// Return a shallow copy
+	copyUser := *u
+	return &copyUser, nil
+}
+
+func (s *MemoryUserStore) GetUserByEmail(_ context.Context, email string) (*User, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	normEmail := strings.ToLower(strings.TrimSpace(email))
+	id, ok := s.emails[normEmail]
+	if !ok {
+		return nil, ErrUserNotFound
+	}
+
+	u, ok := s.users[id]
+	if !ok {
+		return nil, ErrUserNotFound
+	}
+	copyUser := *u
+	return &copyUser, nil
+}
+
+func (s *MemoryUserStore) UpdateUser(_ context.Context, user *User) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	existing, ok := s.users[user.ID]
+	if !ok {
+		return ErrUserNotFound
+	}
+
+	normEmail := strings.ToLower(strings.TrimSpace(user.Email))
+	if normEmail != existing.Email {
+		if _, taken := s.emails[normEmail]; taken {
+			return ErrUserAlreadyExists
+		}
+		delete(s.emails, existing.Email)
+		s.emails[normEmail] = user.ID
+	}
+
+	user.Email = normEmail
+	s.users[user.ID] = user
+	return nil
+}
+
+func (s *MemoryUserStore) UpdatePassword(_ context.Context, userID, newPasswordHash string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	u, ok := s.users[userID]
+	if !ok {
+		return ErrUserNotFound
+	}
+
+	u.PasswordHash = newPasswordHash
+	return nil
+}
+
+func (s *MemoryUserStore) SetMFA(_ context.Context, userID string, enabled bool, secret string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	u, ok := s.users[userID]
+	if !ok {
+		return ErrUserNotFound
+	}
+
+	u.MFAEnabled = enabled
+	u.MFASecret = secret
+	return nil
+}

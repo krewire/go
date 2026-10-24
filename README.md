@@ -4,23 +4,24 @@ Private enterprise authentication, Single Sign-On (SSO), Multi-Factor Authentica
 
 ## Architecture
 
-`krewire/auth` provides the core identity, federation, and access governance layer:
+`krewire/auth` provides the core identity, federation, access governance, and end-user authentication web interfaces:
 
 ```text
                                 Krewire Auth Platform
                                           │
-       ┌───────────────────┬──────────────┴───────┬───────────────────┐
-       ▼                   ▼                      ▼                   ▼
-[pkg/identity]         [pkg/sso]              [pkg/rbac]          [pkg/audit]
-- Password Hashing     - OIDC (Google/GitHub/ - Hierarchical RBAC - Security Ledger
-  (PBKDF2-SHA256)        Azure AD/Okta)       - Wildcards (*:*)   - Tamper-Evident
-- TOTP 2FA (RFC 6238)  - PKCE Flow (RFC 7636) - Tenant Guard      - Filter & Query
-- Session Management   - SAML 2.0 Metadata    - Can(evaluator)
+       ┌──────────────────┬───────────────┼───────────────┬──────────────────┐
+       ▼                  ▼               ▼               ▼                  ▼
+[pkg/identity]        [pkg/sso]       [pkg/rbac]     [pkg/webauth]      [pkg/audit]
+- Password Hashing    - OIDC          - Hierarchical - Login/Register   - Security Ledger
+  (PBKDF2-SHA256)     - PKCE Flow       RBAC         - Password Reset   - Tamper-Evident
+- TOTP 2FA (RFC 6238) - SAML 2.0      - Tenant Guard - 2FA Challenge
+- Session Management                                 - Setup & Logout
 ```
 
 ## Packages
 
-- **`pkg/identity`**: Cryptographic password hashing (OWASP 600,000 iterations PBKDF2), RFC 6238 Time-Based One-Time Passwords (TOTP), provisioning URIs (`otpauth://`), backup recovery codes, and session storage.
+- **`pkg/identity`**: Cryptographic password hashing (OWASP 600,000 iterations PBKDF2), RFC 6238 Time-Based One-Time Passwords (TOTP), provisioning URIs (`otpauth://`), backup recovery codes, user store, and time-limited SHA-256 password reset tokens.
+- **`pkg/webauth`**: Full-featured HTTP authentication handlers and responsive, accessible UI views (`/login`, `/register`, `/forgot-password`, `/reset-password`, `/2fa/challenge`, `/2fa/setup`, `/logout`).
 - **`pkg/sso`**: Enterprise Single Sign-On. Generic OIDC/OAuth2 with PKCE, pre-configured identity providers (Google, GitHub, Microsoft Entra ID / Azure AD), and SAML 2.0 SP metadata and assertion decoding.
 - **`pkg/rbac`**: Multi-tenant authorization engine. Hierarchical roles (`superadmin`, `org_admin`, `developer`, `viewer`), granular permissions (`resource:action`), wildcards, and strict tenant isolation guards.
 - **`pkg/audit`**: Compliance audit event logger for tracking authentication attempts, policy evaluations, and administrative changes.
