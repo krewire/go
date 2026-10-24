@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/krewire/krewire/packages/errs"
+	"github.com/krewire/krewire/pkg/errs"
 )
 
 // OIDCConfig contains endpoints and credentials for an OpenID Connect provider.

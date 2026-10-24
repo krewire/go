@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/krewire/krewire/packages/errs"
+	"github.com/krewire/krewire/pkg/errs"
 )
 
 const (
