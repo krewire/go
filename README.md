@@ -26,6 +26,21 @@ Private enterprise authentication, Single Sign-On (SSO), Multi-Factor Authentica
 - **`pkg/rbac`**: Multi-tenant authorization engine. Hierarchical roles (`superadmin`, `org_admin`, `developer`, `viewer`), granular permissions (`resource:action`), wildcards, and strict tenant isolation guards.
 - **`pkg/audit`**: Compliance audit event logger for tracking authentication attempts, policy evaluations, and administrative changes.
 - **`pkg/middleware`**: Standard HTTP middlewares: `Authenticate`, `RequirePermission`, `RequireRole`, and tenant header scoping.
+- **`cmd/krewire-auth-server`**: Standalone HTTP daemon serving authentication web views (`/login`, `/register`, `/2fa`), session management, and health checks.
+
+## Getting Started
+
+### Run the Auth Server Daemon
+
+```bash
+cd auth
+go run ./cmd/krewire-auth-server
+```
+
+Environment variables:
+- `PORT`: HTTP port (default: `8088`)
+- `AUTH_BRAND`: Branding title (default: `Krewire ID`)
+- `DEFAULT_TENANT`: Default tenant ID (default: `default`)
 
 ## Quality & Tests
 
