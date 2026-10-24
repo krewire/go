@@ -27,7 +27,7 @@ Adheres to [ADR-C9L2P](file:///home/reasvyn/workspace/krewire/internal/docs/adr/
 - **`pkg/gateway`**: Dynamic host-based edge reverse proxy with zero-downtime routing table reloading, forwarding traffic from `*.krewire.dev` and custom domains to active workload ports.
 - **`pkg/billing`**: Quota evaluation and resource metering (memory caps, project counts, bandwidth limits) designed for SaaS monetization and Midtrans payment webhooks.
 - **`pkg/api`**: REST API endpoints consumed by developer tooling (`kiw deploy --cloud`), CI/CD webhooks, and the Krewire Cloud Web Console.
-- **`cmd/cloud-server`**: Unified, single-binary daemon deployable on any Linux VPS or central Kubernetes/Docker infrastructure.
+- **`cmd/krewire-cloud-server`**: Unified, single-binary daemon deployable on any Linux VPS or central Kubernetes/Docker infrastructure.
 
 ## Getting Started
 
@@ -35,7 +35,7 @@ Adheres to [ADR-C9L2P](file:///home/reasvyn/workspace/krewire/internal/docs/adr/
 
 ```bash
 cd cloud
-go run ./cmd/cloud-server
+go run ./cmd/krewire-cloud-server
 ```
 
 Environment variables:
