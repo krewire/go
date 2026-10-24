@@ -1,0 +1,107 @@
+package main
+
+import (
+	"context"
+	"fmt"
+	"net/http"
+	"os"
+	"os/signal"
+	"strings"
+	"syscall"
+	"time"
+
+	"github.com/krewire/cloud"
+	"github.com/krewire/cloud/pkg/billing"
+	"github.com/krewire/cloud/pkg/controlplane"
+	"github.com/krewire/cloud/pkg/gateway"
+	"github.com/krewire/cloud/pkg/runner"
+	"github.com/krewire/cloud/pkg/supervisor"
+	"github.com/krewire/cloud/pkg/api"
+)
+
+func main() {
+	fmt.Printf("Starting Krewire Cloud PaaS Engine v%s...\n", cloud.Version)
+
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8443"
+	}
+
+	baseDomain := os.Getenv("CLOUD_DOMAIN")
+	if baseDomain == "" {
+		baseDomain = "krewire.dev"
+	}
+
+	// 1. Initialize Subsystems
+	store := controlplane.NewStore()
+	builder := runner.NewBuilder()
+	sup := supervisor.NewSupervisor(20000)
+	router := gateway.NewRouter(baseDomain)
+	meter := billing.NewMeter()
+
+	apiServer := api.NewServer(api.Config{
+		Store:      store,
+		Builder:    builder,
+		Supervisor: sup,
+		Router:     router,
+		Meter:      meter,
+		BaseDomain: baseDomain,
+	})
+
+	apiHandler := apiServer.Handler()
+
+	// 2. Hybrid Edge Multiplexer
+	// Routes /api/*, /healthz or cloud host to API; routes all subdomains & custom domains to Gateway
+	rootMux := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		host := strings.ToLower(r.Host)
+		if idx := strings.IndexByte(host, ':'); idx != -1 {
+			host = host[:idx]
+		}
+
+		// API requests or root controlplane domain
+		if strings.HasPrefix(r.URL.Path, "/api/") || r.URL.Path == "/healthz" || host == "localhost" || host == "127.0.0.1" || host == baseDomain {
+			apiHandler.ServeHTTP(w, r)
+			return
+		}
+
+		// Reverse proxy to tenant workload
+		router.ServeHTTP(w, r)
+	})
+
+	server := &http.Server{
+		Addr:         ":" + port,
+		Handler:      rootMux,
+		ReadTimeout:  30 * time.Second,
+		WriteTimeout: 60 * time.Second,
+		IdleTimeout:  120 * time.Second,
+	}
+
+	// Graceful shutdown channel
+	shutdown := make(chan os.Signal, 1)
+	signal.Notify(shutdown, os.Interrupt, syscall.SIGTERM)
+
+	go func() {
+		fmt.Printf("Krewire Cloud listening on http://0.0.0.0:%s (Base Domain: %s)\n", port, baseDomain)
+		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+			fmt.Fprintf(os.Stderr, "Server failed: %v\n", err)
+			os.Exit(1)
+		}
+	}()
+
+	<-shutdown
+	fmt.Println("\nShutting down Krewire Cloud gracefully...")
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	if err := server.Shutdown(ctx); err != nil {
+		fmt.Fprintf(os.Stderr, "Shutdown error: %v\n", err)
+	}
+
+	// Terminate any active supervised workloads
+	for _, inst := range sup.ListInstances() {
+		_ = sup.Stop(inst.ID)
+	}
+
+	fmt.Println("Krewire Cloud stopped.")
+}
