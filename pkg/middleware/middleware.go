@@ -48,10 +48,7 @@ func Authenticate(store identity.SessionStore) func(http.Handler) http.Handler {
 				return
 			}
 
-			ctx := context.WithValue(r.Context(), sessionContextKey, sess)
-			ctx = context.WithValue(ctx, tenantContextKey, sess.TenantID)
-
-			next.ServeHTTP(w, r.WithContext(ctx))
+			next.ServeHTTP(w, r.WithContext(sessionContext(r.Context(), sess)))
 		})
 	}
 }
@@ -107,6 +104,12 @@ func RequireRole(roles ...string) func(http.Handler) http.Handler {
 			http.Error(w, `{"error":"forbidden: role not permitted"}`, http.StatusForbidden)
 		})
 	}
+}
+
+// sessionContext returns ctx carrying the authenticated session and its tenant.
+func sessionContext(ctx context.Context, sess *identity.Session) context.Context {
+	ctx = context.WithValue(ctx, sessionContextKey, sess)
+	return context.WithValue(ctx, tenantContextKey, sess.TenantID)
 }
 
 func extractToken(r *http.Request) string {
