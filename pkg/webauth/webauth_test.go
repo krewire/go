@@ -233,7 +233,6 @@ func TestWebAuth_FullFlow(t *testing.T) {
 	}
 }
 
-
 func TestWebAuth_EdgeCases(t *testing.T) {
 	_, mux, userStore, _, resetStore, _ := setupTestAuth(t)
 

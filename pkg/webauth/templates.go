@@ -6,16 +6,16 @@ import (
 
 // PageData contains the view-model passed to HTML templates.
 type PageData struct {
-	Title         string
-	BrandName     string
-	ErrorMessage  string
+	Title          string
+	BrandName      string
+	ErrorMessage   string
 	SuccessMessage string
-	Email         string
-	Token         string
-	ReturnTo      string
-	MFASecret     string
-	MFAURI        string
-	BackupCodes   []string
+	Email          string
+	Token          string
+	ReturnTo       string
+	MFASecret      string
+	MFAURI         string
+	BackupCodes    []string
 }
 
 const baseStyles = `

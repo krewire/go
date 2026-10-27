@@ -47,8 +47,8 @@ type Handler struct {
 	loginRedirect   string
 	emailSender     func(toEmail, subject, body string) error
 
-	mu          sync.RWMutex
-	pending2FA  map[string]*PendingChallenge
+	mu         sync.RWMutex
+	pending2FA map[string]*PendingChallenge
 }
 
 // NewHandler creates a new web authentication handler.
@@ -131,9 +131,9 @@ func (h *Handler) clearSessionCookie(w http.ResponseWriter) {
 
 func (h *Handler) handleLoginView(w http.ResponseWriter, r *http.Request) {
 	data := PageData{
-		Title:        "Masuk",
-		BrandName:    h.brandName,
-		ReturnTo:     r.URL.Query().Get("return_to"),
+		Title:          "Masuk",
+		BrandName:      h.brandName,
+		ReturnTo:       r.URL.Query().Get("return_to"),
 		SuccessMessage: "",
 	}
 

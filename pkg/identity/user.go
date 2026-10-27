@@ -28,7 +28,7 @@ type UserStore interface {
 // MemoryUserStore implements UserStore in-memory for testing and development.
 type MemoryUserStore struct {
 	mu     sync.RWMutex
-	users  map[string]*User // keyed by ID
+	users  map[string]*User  // keyed by ID
 	emails map[string]string // email -> ID
 }
 
