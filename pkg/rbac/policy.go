@@ -20,6 +20,9 @@ func NewEvaluator() *Evaluator {
 	e.RegisterRole(RoleOrgAdmin)
 	e.RegisterRole(RoleDeveloper)
 	e.RegisterRole(RoleViewer)
+	e.RegisterRole(RolePersonaCodingAssistant)
+	e.RegisterRole(RolePersonaDevOpsRunner)
+	e.RegisterRole(RolePersonaViewerAssistant)
 
 	return e
 }

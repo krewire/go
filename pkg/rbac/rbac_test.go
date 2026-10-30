@@ -26,6 +26,54 @@ func TestPermission_Matching(t *testing.T) {
 	if !super.Matches("anything", "anywhere") {
 		t.Error("* must match all resources and actions")
 	}
+
+	// Tool and agent permissions
+	if !rbac.PermAgentRun.Matches("run", "agent") {
+		t.Error("PermAgentRun must match (run, agent)")
+	}
+	if !rbac.PermToolsFSRead.Matches("fs:read", "tools") {
+		t.Error("PermToolsFSRead must match (fs:read, tools)")
+	}
+	if !rbac.PermToolsFSRead.Matches("read", "tools:fs") {
+		t.Error("PermToolsFSRead must match (read, tools:fs)")
+	}
+	if !rbac.PermToolsExec.Matches("exec", "tools") {
+		t.Error("PermToolsExec must match (exec, tools)")
+	}
+}
+
+func TestEvaluator_AgentAndToolPermissions(t *testing.T) {
+	eval := rbac.NewEvaluator()
+
+	// Developer can run agent, write files, exec commands
+	if !eval.HasPermission([]string{"developer"}, "run", "agent") {
+		t.Error("developer must have agent:run")
+	}
+	if !eval.HasPermission([]string{"developer"}, "fs:write", "tools") {
+		t.Error("developer must have tools:fs:write")
+	}
+	if !eval.HasPermission([]string{"developer"}, "exec", "tools") {
+		t.Error("developer must have tools:exec")
+	}
+
+	// Viewer cannot execute commands or write files
+	if eval.HasPermission([]string{"viewer"}, "exec", "tools") {
+		t.Error("viewer must not have tools:exec")
+	}
+	if eval.HasPermission([]string{"viewer"}, "fs:write", "tools") {
+		t.Error("viewer must not have tools:fs:write")
+	}
+
+	// Persona roles
+	if !eval.HasPermission([]string{"CodingAssistant"}, "exec", "tools") {
+		t.Error("CodingAssistant persona must have tools:exec")
+	}
+	if eval.HasPermission([]string{"ViewerAssistant"}, "exec", "tools") {
+		t.Error("ViewerAssistant persona must not have tools:exec")
+	}
+	if !eval.HasPermission([]string{"ViewerAssistant"}, "fs:read", "tools") {
+		t.Error("ViewerAssistant persona must have tools:fs:read")
+	}
 }
 
 func TestEvaluator_RoleInheritance(t *testing.T) {

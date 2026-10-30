@@ -37,7 +37,25 @@ func ParsePermission(s string) Permission {
 func (p Permission) Matches(action, resource string) bool {
 	resMatch := p.Resource == "*" || p.Resource == resource
 	actMatch := p.Action == "*" || p.Action == action
-	return resMatch && actMatch
+	if resMatch && actMatch {
+		return true
+	}
+
+	// Support compound permissions e.g.
+	// p is Permission{Resource: "tools", Action: "fs:read"} matching resource: "tools:fs", action: "read"
+	// or p is Permission{Resource: "tools", Action: "*"} matching resource: "tools:fs", action: "read"
+	reqStr := resource + ":" + action
+	pStr := p.Resource + ":" + p.Action
+	if pStr == "*:*" {
+		return true
+	}
+	if p.Action == "*" && (strings.HasPrefix(resource, p.Resource+":") || strings.HasPrefix(reqStr, p.Resource+":")) {
+		return true
+	}
+	if pStr == reqStr {
+		return true
+	}
+	return false
 }
 
 // Role defines an authorization role grouping permissions with optional inheritance.
@@ -47,6 +65,19 @@ type Role struct {
 	Permissions []Permission `json:"permissions"`
 	Inherits    []string     `json:"inherits,omitempty"`
 }
+
+// Pre-defined agent and tool permissions
+var (
+	// Agent execution permissions
+	PermAgentRun  = Permission{Resource: "agent", Action: "run"}
+	PermAgentChat = Permission{Resource: "agent", Action: "chat"}
+
+	// Tool-level execution permissions
+	PermToolsFSRead  = Permission{Resource: "tools", Action: "fs:read"}
+	PermToolsFSWrite = Permission{Resource: "tools", Action: "fs:write"}
+	PermToolsExec    = Permission{Resource: "tools", Action: "exec"}
+	PermToolsWeb     = Permission{Resource: "tools", Action: "web"}
+)
 
 // Pre-defined ecosystem system roles
 var (
@@ -64,6 +95,8 @@ var (
 			{Resource: "members", Action: "*"},
 			{Resource: "billing", Action: "*"},
 			{Resource: "audit", Action: "read"},
+			{Resource: "agent", Action: "*"},
+			{Resource: "tools", Action: "*"},
 		},
 	}
 
@@ -75,6 +108,12 @@ var (
 			{Resource: "apps", Action: "create"},
 			{Resource: "apps", Action: "update"},
 			{Resource: "apps", Action: "deploy"},
+			PermAgentRun,
+			PermAgentChat,
+			PermToolsFSRead,
+			PermToolsFSWrite,
+			PermToolsExec,
+			PermToolsWeb,
 		},
 	}
 
@@ -83,6 +122,44 @@ var (
 		Description: "Read-only access across the organization",
 		Permissions: []Permission{
 			{Resource: "*", Action: "read"},
+		},
+	}
+)
+
+// Pre-defined persona roles
+var (
+	RolePersonaCodingAssistant = Role{
+		Name:        "CodingAssistant",
+		Description: "Autonomous coding assistant with full workspace tool access",
+		Permissions: []Permission{
+			PermAgentRun,
+			PermAgentChat,
+			PermToolsFSRead,
+			PermToolsFSWrite,
+			PermToolsExec,
+			PermToolsWeb,
+		},
+	}
+
+	RolePersonaDevOpsRunner = Role{
+		Name:        "DevOpsRunner",
+		Description: "DevOps runner with execution, filesystem, and deployment permissions",
+		Permissions: []Permission{
+			PermAgentRun,
+			PermToolsFSRead,
+			PermToolsFSWrite,
+			PermToolsExec,
+			PermToolsWeb,
+		},
+	}
+
+	RolePersonaViewerAssistant = Role{
+		Name:        "ViewerAssistant",
+		Description: "Read-only assistant restricted from file modifications and command execution",
+		Permissions: []Permission{
+			PermAgentChat,
+			PermToolsFSRead,
+			PermToolsWeb,
 		},
 	}
 )

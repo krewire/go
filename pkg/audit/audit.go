@@ -38,6 +38,11 @@ type Ledger interface {
 	Query(ctx context.Context, filter Filter) ([]*Event, error)
 }
 
+// AuditLogger defines the contract for recording audit trail events.
+type AuditLogger interface {
+	Record(ctx context.Context, event *Event) error
+}
+
 // MemoryLedger implements Ledger in memory for testing and development.
 type MemoryLedger struct {
 	mu     sync.RWMutex
