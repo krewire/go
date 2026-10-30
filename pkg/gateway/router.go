@@ -1,6 +1,8 @@
 package gateway
 
 import (
+	"context"
+	"crypto/tls"
 	"fmt"
 	"net/http"
 	"net/http/httputil"
@@ -15,23 +17,111 @@ type Target struct {
 	Port int    // e.g. 15001
 }
 
-// Router provides dynamic host-based reverse proxying.
-type Router struct {
-	mu           sync.RWMutex
-	baseDomain   string // e.g. "krewire.dev"
-	routes       map[string]*httputil.ReverseProxy
-	ports        map[string]int
-	errorHandler func(w http.ResponseWriter, r *http.Request, err error)
+// RouterOptions configures the edge reverse proxy and TLS gateway.
+type RouterOptions struct {
+	BaseDomain             string
+	CertDir                string
+	CertEmail              string
+	DomainValidator        DomainValidator
+	RateLimit              float64
+	RateBurst              float64
+	DisableSecurityHeaders bool
+	DisableRateLimit       bool
 }
 
-// NewRouter initializes an edge reverse proxy router.
+// Router provides dynamic host-based reverse proxying, ACME TLS, and edge protections.
+type Router struct {
+	mu                     sync.RWMutex
+	baseDomain             string
+	routes                 map[string]*httputil.ReverseProxy
+	ports                  map[string]int
+	tlsManager             *TLSManager
+	rateLimiter            *RateLimiter
+	externalValidator      DomainValidator
+	disableSecurityHeaders bool
+	disableRateLimit       bool
+}
+
+// NewRouter initializes an edge reverse proxy router with default options.
 func NewRouter(baseDomain string) *Router {
-	baseDomain = strings.ToLower(strings.TrimPrefix(baseDomain, "."))
-	return &Router{
-		baseDomain: baseDomain,
-		routes:     make(map[string]*httputil.ReverseProxy),
-		ports:      make(map[string]int),
+	return NewRouterWithOptions(RouterOptions{
+		BaseDomain: baseDomain,
+	})
+}
+
+// NewRouterWithOptions initializes an edge reverse proxy router with custom options.
+func NewRouterWithOptions(opts RouterOptions) *Router {
+	baseDomain := strings.ToLower(strings.TrimPrefix(opts.BaseDomain, "."))
+	if baseDomain == "" {
+		baseDomain = "krewire.dev"
 	}
+
+	r := &Router{
+		baseDomain:             baseDomain,
+		routes:                 make(map[string]*httputil.ReverseProxy),
+		ports:                  make(map[string]int),
+		externalValidator:      opts.DomainValidator,
+		disableSecurityHeaders: opts.DisableSecurityHeaders,
+		disableRateLimit:       opts.DisableRateLimit,
+	}
+
+	if !opts.DisableRateLimit {
+		r.rateLimiter = NewRateLimiter(opts.RateLimit, opts.RateBurst)
+	}
+
+	r.tlsManager = NewTLSManager(TLSConfigOptions{
+		BaseDomain:      baseDomain,
+		CertDir:         opts.CertDir,
+		Email:           opts.CertEmail,
+		DomainValidator: r,
+	})
+
+	return r
+}
+
+// IsDomainAllowed checks if a host is registered locally or in the external validator.
+func (r *Router) IsDomainAllowed(ctx context.Context, host string) bool {
+	host = strings.ToLower(host)
+	if idx := strings.IndexByte(host, ':'); idx != -1 {
+		host = host[:idx]
+	}
+
+	r.mu.RLock()
+	_, exists := r.ports[host]
+	r.mu.RUnlock()
+
+	if exists {
+		return true
+	}
+
+	if r.externalValidator != nil {
+		return r.externalValidator.IsDomainAllowed(ctx, host)
+	}
+
+	return false
+}
+
+// TLSManager returns the gateway TLS manager.
+func (r *Router) TLSManager() *TLSManager {
+	return r.tlsManager
+}
+
+// TLSConfig returns the TLS configuration for the edge listener.
+func (r *Router) TLSConfig() *tls.Config {
+	if r.tlsManager == nil {
+		return nil
+	}
+	return r.tlsManager.TLSConfig()
+}
+
+// HTTPRedirectHandler returns the port 80 redirect handler responding to ACME challenges.
+func (r *Router) HTTPRedirectHandler() http.Handler {
+	if r.tlsManager == nil {
+		return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+			http.Redirect(w, req, "https://"+req.Host+req.URL.RequestURI(), http.StatusPermanentRedirect)
+		})
+	}
+	return r.tlsManager.HTTPRedirectHandler()
 }
 
 // Register registers or hot-reloads a host mapping to an internal port.
@@ -43,6 +133,21 @@ func (r *Router) Register(hostname string, port int) {
 	targetURL, _ := url.Parse(fmt.Sprintf("http://127.0.0.1:%d", port))
 
 	proxy := httputil.NewSingleHostReverseProxy(targetURL)
+	// FlushInterval = -1 enables unbuffered streaming for Server-Sent Events and WebSockets
+	proxy.FlushInterval = -1
+
+	originalDirector := proxy.Director
+	proxy.Director = func(req *http.Request) {
+		originalDirector(req)
+		// Preserve original Host and WebSocket upgrade headers
+		req.Header.Set("X-Forwarded-Host", req.Host)
+		if req.TLS != nil {
+			req.Header.Set("X-Forwarded-Proto", "https")
+		} else {
+			req.Header.Set("X-Forwarded-Proto", "http")
+		}
+	}
+
 	proxy.ErrorHandler = func(w http.ResponseWriter, req *http.Request, err error) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusBadGateway)
@@ -63,9 +168,37 @@ func (r *Router) Unregister(hostname string) {
 	delete(r.ports, hostname)
 }
 
-// ServeHTTP inspects the incoming request Host and proxies to the registered upstream.
+// ServeHTTP inspects the incoming request Host, applies security and rate limiting, and proxies.
 func (r *Router) ServeHTTP(w http.ResponseWriter, req *http.Request) {
-	// Strip port from host header if present (e.g. "my-app.krewire.dev:8080" -> "my-app.krewire.dev")
+	// 1. Edge Rate Limiting per ADR-D1F3N
+	if !r.disableRateLimit && r.rateLimiter != nil {
+		ip := ExtractIP(req)
+		allowed, remaining, retryAfter := r.rateLimiter.Allow(ip)
+		w.Header().Set("X-RateLimit-Limit", fmt.Sprintf("%d", int(r.rateLimiter.rate)))
+		w.Header().Set("X-RateLimit-Remaining", fmt.Sprintf("%d", remaining))
+
+		if !allowed {
+			w.Header().Set("Retry-After", fmt.Sprintf("%d", retryAfter))
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusTooManyRequests)
+			_, _ = w.Write([]byte(`{"error":"too_many_requests","message":"Rate limit exceeded. Please retry later."}`))
+			return
+		}
+	}
+
+	// 2. Security Headers per ADR-D1F3N
+	if !r.disableSecurityHeaders {
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("X-Frame-Options", "SAMEORIGIN")
+		w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
+		w.Header().Set("X-XSS-Protection", "1; mode=block")
+
+		if req.TLS != nil || req.Header.Get("X-Forwarded-Proto") == "https" {
+			w.Header().Set("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+		}
+	}
+
+	// 3. Resolve upstream route
 	host := strings.ToLower(req.Host)
 	if idx := strings.IndexByte(host, ':'); idx != -1 {
 		host = host[:idx]
@@ -80,14 +213,6 @@ func (r *Router) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 		w.WriteHeader(http.StatusNotFound)
 		_, _ = fmt.Fprintf(w, `{"error":"host_not_found","message":"No active workload registered for domain '%s'"}`, host)
 		return
-	}
-
-	// Add standard proxy headers
-	req.Header.Set("X-Forwarded-Host", req.Host)
-	if req.TLS != nil {
-		req.Header.Set("X-Forwarded-Proto", "https")
-	} else {
-		req.Header.Set("X-Forwarded-Proto", "http")
 	}
 
 	proxy.ServeHTTP(w, req)

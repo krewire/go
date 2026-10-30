@@ -52,7 +52,10 @@ func main() {
 	}
 	builder := runner.NewBuilder()
 	sup := supervisor.NewSupervisor(20000)
-	router := gateway.NewRouter(baseDomain)
+	router := gateway.NewRouterWithOptions(gateway.RouterOptions{
+		BaseDomain: baseDomain,
+		CertDir:    os.Getenv("CLOUD_CERT_DIR"),
+	})
 	meter := billing.NewMeter()
 
 	devAuth := os.Getenv("CLOUD_DEV_AUTH") == "true"
@@ -100,11 +103,13 @@ func main() {
 	})
 
 	server := &http.Server{
-		Addr:         ":" + port,
-		Handler:      rootMux,
-		ReadTimeout:  30 * time.Second,
-		WriteTimeout: 60 * time.Second,
-		IdleTimeout:  120 * time.Second,
+		Addr:              ":" + port,
+		Handler:           rootMux,
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       30 * time.Second,
+		WriteTimeout:      60 * time.Second,
+		IdleTimeout:       120 * time.Second,
+		MaxHeaderBytes:    1 << 20, // 1MB per ADR-D1F3N
 	}
 
 	// Graceful shutdown channel
