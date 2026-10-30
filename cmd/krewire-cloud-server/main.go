@@ -11,6 +11,8 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/krewire/auth/pkg/identity"
+	"github.com/krewire/auth/pkg/rbac"
 	"github.com/krewire/cloud"
 	"github.com/krewire/cloud/pkg/api"
 	"github.com/krewire/cloud/pkg/billing"
@@ -53,13 +55,28 @@ func main() {
 	router := gateway.NewRouter(baseDomain)
 	meter := billing.NewMeter()
 
+	devAuth := os.Getenv("CLOUD_DEV_AUTH") == "true"
+	for _, arg := range os.Args[1:] {
+		if arg == "--dev-auth" || arg == "-dev-auth" {
+			devAuth = true
+		}
+	}
+	sessionStore := identity.NewMemorySessionStore()
+	tokenStore := identity.NewMemoryTokenStore()
+	tokenService := identity.NewTokenService(tokenStore, nil)
+	evaluator := rbac.NewEvaluator()
+
 	apiServer := api.NewServer(api.Config{
-		Store:      store,
-		Builder:    builder,
-		Supervisor: sup,
-		Router:     router,
-		Meter:      meter,
-		BaseDomain: baseDomain,
+		Store:        store,
+		Builder:      builder,
+		Supervisor:   sup,
+		Router:       router,
+		Meter:        meter,
+		BaseDomain:   baseDomain,
+		SessionStore: sessionStore,
+		TokenService: tokenService,
+		Evaluator:    evaluator,
+		DevAuth:      devAuth,
 	})
 
 	apiHandler := apiServer.Handler()
