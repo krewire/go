@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"log"
 	"net/http"
 	"os"
 	"os/signal"
@@ -11,12 +12,12 @@ import (
 	"time"
 
 	"github.com/krewire/cloud"
+	"github.com/krewire/cloud/pkg/api"
 	"github.com/krewire/cloud/pkg/billing"
 	"github.com/krewire/cloud/pkg/controlplane"
 	"github.com/krewire/cloud/pkg/gateway"
 	"github.com/krewire/cloud/pkg/runner"
 	"github.com/krewire/cloud/pkg/supervisor"
-	"github.com/krewire/cloud/pkg/api"
 )
 
 func main() {
@@ -33,7 +34,20 @@ func main() {
 	}
 
 	// 1. Initialize Subsystems
-	store := controlplane.NewStore()
+	dbPath := os.Getenv("CLOUD_DB_PATH")
+	var store controlplane.Store
+	if dbPath == ":memory:" {
+		store = controlplane.NewMemoryStore()
+	} else {
+		sqliteStore, err := controlplane.NewSQLiteStore(dbPath)
+		if err != nil {
+			log.Printf("Warning: failed to initialize SQLiteStore at %q (%v), falling back to in-memory store\n", dbPath, err)
+			store = controlplane.NewMemoryStore()
+		} else {
+			store = sqliteStore
+			defer store.Close()
+		}
+	}
 	builder := runner.NewBuilder()
 	sup := supervisor.NewSupervisor(20000)
 	router := gateway.NewRouter(baseDomain)

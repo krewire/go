@@ -39,7 +39,7 @@ type Instance struct {
 	StartedAt time.Time
 	Restarts  int
 
-	cmd    *exec.Cmd
+	cmd      *exec.Cmd
 	stopOnce sync.Once
 }
 

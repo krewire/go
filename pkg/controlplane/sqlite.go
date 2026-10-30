@@ -1,0 +1,512 @@
+package controlplane
+
+import (
+	"database/sql"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+	"time"
+
+	_ "modernc.org/sqlite"
+)
+
+// SQLiteStore implements the persistent Store interface using embedded SQLite.
+type SQLiteStore struct {
+	db *sql.DB
+	mu sync.RWMutex
+}
+
+// DefaultDBPath resolves the database file path from environment or default locations.
+func DefaultDBPath() string {
+	if path := os.Getenv("CLOUD_DB_PATH"); path != "" {
+		return path
+	}
+	return "./cloud.db"
+}
+
+// NewSQLiteStore opens (or creates) an SQLite database at dbPath and runs schema migrations.
+func NewSQLiteStore(dbPath string) (*SQLiteStore, error) {
+	if dbPath == "" {
+		dbPath = DefaultDBPath()
+	}
+
+	if dbPath != ":memory:" && !strings.HasPrefix(dbPath, "file:") {
+		dir := filepath.Dir(dbPath)
+		if dir != "." && dir != "" {
+			if err := os.MkdirAll(dir, 0o755); err != nil {
+				return nil, fmt.Errorf("create database directory %q: %w", dir, err)
+			}
+		}
+	}
+
+	dsn := dbPath
+	if dbPath == ":memory:" {
+		dsn = "file:cloud_mem?mode=memory&cache=shared"
+	}
+
+	db, err := sql.Open("sqlite", dsn)
+	if err != nil {
+		return nil, fmt.Errorf("open sqlite db %q: %w", dbPath, err)
+	}
+
+	// Thread-safe connection pooling
+	if dbPath == ":memory:" {
+		db.SetMaxOpenConns(1) // in-memory shared pool
+	} else {
+		db.SetMaxOpenConns(25)
+		db.SetMaxIdleConns(5)
+		db.SetConnMaxLifetime(10 * time.Minute)
+	}
+
+	// WAL mode and busy timeout for concurrent read/write performance
+	pragmas := `
+		PRAGMA journal_mode=WAL;
+		PRAGMA busy_timeout=5000;
+		PRAGMA foreign_keys=ON;
+		PRAGMA synchronous=NORMAL;
+	`
+	if _, err := db.Exec(pragmas); err != nil {
+		_ = db.Close()
+		return nil, fmt.Errorf("apply sqlite pragmas: %w", err)
+	}
+
+	store := &SQLiteStore{db: db}
+	if err := store.migrate(); err != nil {
+		_ = db.Close()
+		return nil, fmt.Errorf("run sqlite migrations: %w", err)
+	}
+
+	return store, nil
+}
+
+func (s *SQLiteStore) migrate() error {
+	schema := `
+	CREATE TABLE IF NOT EXISTS tenants (
+		id TEXT PRIMARY KEY,
+		name TEXT NOT NULL,
+		plan TEXT NOT NULL,
+		memory_limit_mb INTEGER NOT NULL,
+		max_projects INTEGER NOT NULL,
+		max_bandwidth_gb INTEGER NOT NULL DEFAULT 100,
+		created_at TIMESTAMP NOT NULL
+	);
+
+	CREATE TABLE IF NOT EXISTS projects (
+		id TEXT PRIMARY KEY,
+		tenant_id TEXT NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+		name TEXT NOT NULL,
+		slug TEXT NOT NULL,
+		kind TEXT NOT NULL,
+		git_repo TEXT NOT NULL DEFAULT '',
+		git_branch TEXT NOT NULL DEFAULT '',
+		build_cmd TEXT NOT NULL DEFAULT '',
+		run_cmd TEXT NOT NULL DEFAULT '',
+		env TEXT NOT NULL DEFAULT '{}',
+		custom_domain TEXT NOT NULL DEFAULT '',
+		active_port INTEGER NOT NULL DEFAULT 0,
+		created_at TIMESTAMP NOT NULL,
+		updated_at TIMESTAMP NOT NULL,
+		UNIQUE(tenant_id, slug)
+	);
+
+	CREATE TABLE IF NOT EXISTS deployments (
+		id TEXT PRIMARY KEY,
+		project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+		tenant_id TEXT NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+		commit_sha TEXT NOT NULL DEFAULT '',
+		status TEXT NOT NULL,
+		port INTEGER NOT NULL DEFAULT 0,
+		url TEXT NOT NULL DEFAULT '',
+		exit_code INTEGER NOT NULL DEFAULT 0,
+		started_at TIMESTAMP NOT NULL,
+		finished_at TIMESTAMP
+	);
+
+	CREATE TABLE IF NOT EXISTS deployment_logs (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		deployment_id TEXT NOT NULL REFERENCES deployments(id) ON DELETE CASCADE,
+		message TEXT NOT NULL,
+		timestamp TIMESTAMP NOT NULL
+	);
+
+	CREATE INDEX IF NOT EXISTS idx_projects_tenant ON projects(tenant_id);
+	CREATE INDEX IF NOT EXISTS idx_projects_slug ON projects(slug);
+	CREATE INDEX IF NOT EXISTS idx_deployments_project ON deployments(project_id);
+	CREATE INDEX IF NOT EXISTS idx_deployments_tenant ON deployments(tenant_id);
+	CREATE INDEX IF NOT EXISTS idx_deployment_logs_dep ON deployment_logs(deployment_id);
+	`
+	_, err := s.db.Exec(schema)
+	return err
+}
+
+// CreateTenant registers a new tenant account with plan limits in SQLite.
+func (s *SQLiteStore) CreateTenant(name, plan string) *Tenant {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	tenant := &Tenant{
+		ID:             generateID("ten"),
+		Name:           name,
+		Plan:           plan,
+		MaxProjects:    5,
+		MemoryLimitMB:  512,
+		MaxBandwidthGB: 100,
+		CreatedAt:      time.Now().UTC(),
+	}
+
+	if plan == "pro" {
+		tenant.MaxProjects = 25
+		tenant.MemoryLimitMB = 2048
+		tenant.MaxBandwidthGB = 500
+	} else if plan == "enterprise" {
+		tenant.MaxProjects = 500
+		tenant.MemoryLimitMB = 32768
+		tenant.MaxBandwidthGB = 5000
+	}
+
+	_, _ = s.db.Exec(`
+		INSERT INTO tenants (id, name, plan, memory_limit_mb, max_projects, max_bandwidth_gb, created_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?)
+	`, tenant.ID, tenant.Name, tenant.Plan, tenant.MemoryLimitMB, tenant.MaxProjects, tenant.MaxBandwidthGB, tenant.CreatedAt)
+
+	return tenant
+}
+
+// GetTenant retrieves a tenant by ID.
+func (s *SQLiteStore) GetTenant(id string) (*Tenant, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	var t Tenant
+	err := s.db.QueryRow(`
+		SELECT id, name, plan, memory_limit_mb, max_projects, max_bandwidth_gb, created_at
+		FROM tenants WHERE id = ?
+	`, id).Scan(&t.ID, &t.Name, &t.Plan, &t.MemoryLimitMB, &t.MaxProjects, &t.MaxBandwidthGB, &t.CreatedAt)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, ErrTenantNotFound
+		}
+		return nil, fmt.Errorf("query tenant %q: %w", id, err)
+	}
+	return &t, nil
+}
+
+// CreateProject registers a project under a tenant, checking quota and uniqueness.
+func (s *SQLiteStore) CreateProject(tenantID, name, slug, kind string, env map[string]string) (*Project, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	tenant, err := s.getTenantLocked(tenantID)
+	if err != nil {
+		return nil, err
+	}
+
+	var count int
+	if err := s.db.QueryRow("SELECT COUNT(*) FROM projects WHERE tenant_id = ?", tenantID).Scan(&count); err != nil {
+		return nil, fmt.Errorf("count projects: %w", err)
+	}
+
+	if count >= tenant.MaxProjects {
+		return nil, ErrQuotaExceeded
+	}
+
+	var exists int
+	_ = s.db.QueryRow("SELECT 1 FROM projects WHERE tenant_id = ? AND slug = ?", tenantID, slug).Scan(&exists)
+	if exists == 1 {
+		return nil, ErrDuplicateSlug
+	}
+
+	if env == nil {
+		env = make(map[string]string)
+	}
+	envJSON, err := json.Marshal(env)
+	if err != nil {
+		return nil, fmt.Errorf("encode env: %w", err)
+	}
+
+	now := time.Now().UTC()
+	proj := &Project{
+		ID:        generateID("prj"),
+		TenantID:  tenantID,
+		Name:      name,
+		Slug:      slug,
+		Kind:      kind,
+		Env:       env,
+		CreatedAt: now,
+		UpdatedAt: now,
+	}
+
+	_, err = s.db.Exec(`
+		INSERT INTO projects (id, tenant_id, name, slug, kind, env, created_at, updated_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+	`, proj.ID, proj.TenantID, proj.Name, proj.Slug, proj.Kind, string(envJSON), proj.CreatedAt, proj.UpdatedAt)
+	if err != nil {
+		if strings.Contains(err.Error(), "UNIQUE constraint failed") {
+			return nil, ErrDuplicateSlug
+		}
+		return nil, fmt.Errorf("insert project: %w", err)
+	}
+
+	return proj, nil
+}
+
+func (s *SQLiteStore) getTenantLocked(id string) (*Tenant, error) {
+	var t Tenant
+	err := s.db.QueryRow(`
+		SELECT id, name, plan, memory_limit_mb, max_projects, max_bandwidth_gb, created_at
+		FROM tenants WHERE id = ?
+	`, id).Scan(&t.ID, &t.Name, &t.Plan, &t.MemoryLimitMB, &t.MaxProjects, &t.MaxBandwidthGB, &t.CreatedAt)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, ErrTenantNotFound
+		}
+		return nil, fmt.Errorf("query tenant %q: %w", id, err)
+	}
+	return &t, nil
+}
+
+// GetProject retrieves a project by ID with tenant validation.
+func (s *SQLiteStore) GetProject(tenantID, projectID string) (*Project, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	var p Project
+	var envRaw string
+	err := s.db.QueryRow(`
+		SELECT id, tenant_id, name, slug, kind, git_repo, git_branch, build_cmd, run_cmd, env, custom_domain, active_port, created_at, updated_at
+		FROM projects WHERE id = ? AND tenant_id = ?
+	`, projectID, tenantID).Scan(
+		&p.ID, &p.TenantID, &p.Name, &p.Slug, &p.Kind,
+		&p.GitRepo, &p.GitBranch, &p.BuildCmd, &p.RunCmd,
+		&envRaw, &p.CustomDomain, &p.ActivePort, &p.CreatedAt, &p.UpdatedAt,
+	)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, ErrProjectNotFound
+		}
+		return nil, fmt.Errorf("query project: %w", err)
+	}
+
+	p.Env = make(map[string]string)
+	if envRaw != "" {
+		_ = json.Unmarshal([]byte(envRaw), &p.Env)
+	}
+	return &p, nil
+}
+
+// GetProjectBySlug finds a project by slug across tenants.
+func (s *SQLiteStore) GetProjectBySlug(slug string) (*Project, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	var p Project
+	var envRaw string
+	err := s.db.QueryRow(`
+		SELECT id, tenant_id, name, slug, kind, git_repo, git_branch, build_cmd, run_cmd, env, custom_domain, active_port, created_at, updated_at
+		FROM projects WHERE slug = ? LIMIT 1
+	`, slug).Scan(
+		&p.ID, &p.TenantID, &p.Name, &p.Slug, &p.Kind,
+		&p.GitRepo, &p.GitBranch, &p.BuildCmd, &p.RunCmd,
+		&envRaw, &p.CustomDomain, &p.ActivePort, &p.CreatedAt, &p.UpdatedAt,
+	)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, ErrProjectNotFound
+		}
+		return nil, fmt.Errorf("query project by slug: %w", err)
+	}
+
+	p.Env = make(map[string]string)
+	if envRaw != "" {
+		_ = json.Unmarshal([]byte(envRaw), &p.Env)
+	}
+	return &p, nil
+}
+
+// ListProjects returns all projects belonging to a tenant.
+func (s *SQLiteStore) ListProjects(tenantID string) []*Project {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	rows, err := s.db.Query(`
+		SELECT id, tenant_id, name, slug, kind, git_repo, git_branch, build_cmd, run_cmd, env, custom_domain, active_port, created_at, updated_at
+		FROM projects WHERE tenant_id = ? ORDER BY created_at ASC
+	`, tenantID)
+	if err != nil {
+		return nil
+	}
+	defer rows.Close()
+
+	var list []*Project
+	for rows.Next() {
+		var p Project
+		var envRaw string
+		if err := rows.Scan(
+			&p.ID, &p.TenantID, &p.Name, &p.Slug, &p.Kind,
+			&p.GitRepo, &p.GitBranch, &p.BuildCmd, &p.RunCmd,
+			&envRaw, &p.CustomDomain, &p.ActivePort, &p.CreatedAt, &p.UpdatedAt,
+		); err != nil {
+			continue
+		}
+		p.Env = make(map[string]string)
+		if envRaw != "" {
+			_ = json.Unmarshal([]byte(envRaw), &p.Env)
+		}
+		list = append(list, &p)
+	}
+	return list
+}
+
+// CreateDeployment registers a new deployment attempt.
+func (s *SQLiteStore) CreateDeployment(tenantID, projectID, commitSHA string) (*Deployment, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	var exists int
+	_ = s.db.QueryRow("SELECT 1 FROM projects WHERE id = ? AND tenant_id = ?", projectID, tenantID).Scan(&exists)
+	if exists != 1 {
+		return nil, ErrProjectNotFound
+	}
+
+	dep := &Deployment{
+		ID:        generateID("dep"),
+		ProjectID: projectID,
+		TenantID:  tenantID,
+		CommitSHA: commitSHA,
+		Status:    StatusQueued,
+		StartedAt: time.Now().UTC(),
+		Logs:      make([]string, 0),
+	}
+
+	_, err := s.db.Exec(`
+		INSERT INTO deployments (id, project_id, tenant_id, commit_sha, status, port, url, exit_code, started_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+	`, dep.ID, dep.ProjectID, dep.TenantID, dep.CommitSHA, dep.Status, dep.Port, dep.URL, dep.ExitCode, dep.StartedAt)
+	if err != nil {
+		return nil, fmt.Errorf("insert deployment: %w", err)
+	}
+
+	return dep, nil
+}
+
+// UpdateDeploymentStatus updates status and records completion if finished.
+func (s *SQLiteStore) UpdateDeploymentStatus(depID string, status DeploymentStatus, port int, url string, exitCode int) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	var projectID string
+	var currentPort int
+	var currentURL string
+	err := s.db.QueryRow("SELECT project_id, port, url FROM deployments WHERE id = ?", depID).Scan(&projectID, &currentPort, &currentURL)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return ErrDeploymentNotFound
+		}
+		return fmt.Errorf("query deployment: %w", err)
+	}
+
+	if port > 0 {
+		currentPort = port
+	}
+	if url != "" {
+		currentURL = url
+	}
+
+	var finishedAt *time.Time
+	if status == StatusRunning || status == StatusFailed || status == StatusStopped {
+		now := time.Now().UTC()
+		finishedAt = &now
+	}
+
+	_, err = s.db.Exec(`
+		UPDATE deployments
+		SET status = ?, port = ?, url = ?, exit_code = ?, finished_at = ?
+		WHERE id = ?
+	`, status, currentPort, currentURL, exitCode, finishedAt, depID)
+	if err != nil {
+		return fmt.Errorf("update deployment status: %w", err)
+	}
+
+	if status == StatusRunning && port > 0 {
+		_, _ = s.db.Exec(`
+			UPDATE projects SET active_port = ?, updated_at = ? WHERE id = ?
+		`, port, time.Now().UTC(), projectID)
+	}
+
+	return nil
+}
+
+// AppendDeploymentLog adds log entries to a deployment.
+func (s *SQLiteStore) AppendDeploymentLog(depID, line string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	var exists int
+	_ = s.db.QueryRow("SELECT 1 FROM deployments WHERE id = ?", depID).Scan(&exists)
+	if exists != 1 {
+		return ErrDeploymentNotFound
+	}
+
+	_, err := s.db.Exec(`
+		INSERT INTO deployment_logs (deployment_id, message, timestamp)
+		VALUES (?, ?, ?)
+	`, depID, line, time.Now().UTC())
+	if err != nil {
+		return fmt.Errorf("insert deployment log: %w", err)
+	}
+	return nil
+}
+
+// GetDeployment returns a deployment by ID including logs.
+func (s *SQLiteStore) GetDeployment(tenantID, depID string) (*Deployment, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	var dep Deployment
+	err := s.db.QueryRow(`
+		SELECT id, project_id, tenant_id, commit_sha, status, port, url, exit_code, started_at, finished_at
+		FROM deployments WHERE id = ? AND tenant_id = ?
+	`, depID, tenantID).Scan(
+		&dep.ID, &dep.ProjectID, &dep.TenantID, &dep.CommitSHA,
+		&dep.Status, &dep.Port, &dep.URL, &dep.ExitCode,
+		&dep.StartedAt, &dep.FinishedAt,
+	)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, ErrDeploymentNotFound
+		}
+		return nil, fmt.Errorf("query deployment: %w", err)
+	}
+
+	rows, err := s.db.Query(`
+		SELECT message FROM deployment_logs WHERE deployment_id = ? ORDER BY id ASC
+	`, depID)
+	if err == nil {
+		defer rows.Close()
+		dep.Logs = make([]string, 0)
+		for rows.Next() {
+			var line string
+			if err := rows.Scan(&line); err == nil {
+				dep.Logs = append(dep.Logs, line)
+			}
+		}
+	}
+
+	return &dep, nil
+}
+
+// Close closes the underlying SQLite database connection.
+func (s *SQLiteStore) Close() error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.db != nil {
+		return s.db.Close()
+	}
+	return nil
+}
+
+var _ Store = (*SQLiteStore)(nil)

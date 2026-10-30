@@ -7,21 +7,41 @@ import (
 	"time"
 )
 
-// Store manages in-memory controlplane state with strict tenant isolation.
-type Store struct {
+// Store defines the contract for controlplane state persistence.
+type Store interface {
+	CreateTenant(name, plan string) *Tenant
+	GetTenant(id string) (*Tenant, error)
+	CreateProject(tenantID, name, slug, kind string, env map[string]string) (*Project, error)
+	GetProject(tenantID, projectID string) (*Project, error)
+	GetProjectBySlug(slug string) (*Project, error)
+	ListProjects(tenantID string) []*Project
+	CreateDeployment(tenantID, projectID, commitSHA string) (*Deployment, error)
+	UpdateDeploymentStatus(depID string, status DeploymentStatus, port int, url string, exitCode int) error
+	AppendDeploymentLog(depID, line string) error
+	GetDeployment(tenantID, depID string) (*Deployment, error)
+	Close() error
+}
+
+// MemoryStore manages in-memory controlplane state with strict tenant isolation.
+type MemoryStore struct {
 	mu          sync.RWMutex
 	tenants     map[string]*Tenant
 	projects    map[string]*Project
 	deployments map[string]*Deployment
 }
 
-// NewStore initializes a controlplane state store.
-func NewStore() *Store {
-	return &Store{
+// NewMemoryStore initializes an in-memory controlplane state store.
+func NewMemoryStore() *MemoryStore {
+	return &MemoryStore{
 		tenants:     make(map[string]*Tenant),
 		projects:    make(map[string]*Project),
 		deployments: make(map[string]*Deployment),
 	}
+}
+
+// NewStore initializes a controlplane state store (alias to NewMemoryStore for backwards compatibility).
+func NewStore() *MemoryStore {
+	return NewMemoryStore()
 }
 
 func generateID(prefix string) string {
@@ -31,7 +51,7 @@ func generateID(prefix string) string {
 }
 
 // CreateTenant registers a new tenant account with default resource limits.
-func (s *Store) CreateTenant(name, plan string) *Tenant {
+func (s *MemoryStore) CreateTenant(name, plan string) *Tenant {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
@@ -60,7 +80,7 @@ func (s *Store) CreateTenant(name, plan string) *Tenant {
 }
 
 // GetTenant retrieves a tenant by ID.
-func (s *Store) GetTenant(id string) (*Tenant, error) {
+func (s *MemoryStore) GetTenant(id string) (*Tenant, error) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 
@@ -72,7 +92,7 @@ func (s *Store) GetTenant(id string) (*Tenant, error) {
 }
 
 // CreateProject registers a project under a tenant, checking quota constraints.
-func (s *Store) CreateProject(tenantID, name, slug, kind string, env map[string]string) (*Project, error) {
+func (s *MemoryStore) CreateProject(tenantID, name, slug, kind string, env map[string]string) (*Project, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
@@ -116,7 +136,7 @@ func (s *Store) CreateProject(tenantID, name, slug, kind string, env map[string]
 }
 
 // GetProject retrieves a project by ID with tenant validation.
-func (s *Store) GetProject(tenantID, projectID string) (*Project, error) {
+func (s *MemoryStore) GetProject(tenantID, projectID string) (*Project, error) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 
@@ -128,7 +148,7 @@ func (s *Store) GetProject(tenantID, projectID string) (*Project, error) {
 }
 
 // GetProjectBySlug finds a project by slug across tenants or for router resolution.
-func (s *Store) GetProjectBySlug(slug string) (*Project, error) {
+func (s *MemoryStore) GetProjectBySlug(slug string) (*Project, error) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 
@@ -141,7 +161,7 @@ func (s *Store) GetProjectBySlug(slug string) (*Project, error) {
 }
 
 // ListProjects returns all projects belonging to a tenant.
-func (s *Store) ListProjects(tenantID string) []*Project {
+func (s *MemoryStore) ListProjects(tenantID string) []*Project {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 
@@ -155,7 +175,7 @@ func (s *Store) ListProjects(tenantID string) []*Project {
 }
 
 // CreateDeployment registers a new deployment attempt.
-func (s *Store) CreateDeployment(tenantID, projectID, commitSHA string) (*Deployment, error) {
+func (s *MemoryStore) CreateDeployment(tenantID, projectID, commitSHA string) (*Deployment, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
@@ -179,7 +199,7 @@ func (s *Store) CreateDeployment(tenantID, projectID, commitSHA string) (*Deploy
 }
 
 // UpdateDeploymentStatus updates status and records completion if finished.
-func (s *Store) UpdateDeploymentStatus(depID string, status DeploymentStatus, port int, url string, exitCode int) error {
+func (s *MemoryStore) UpdateDeploymentStatus(depID string, status DeploymentStatus, port int, url string, exitCode int) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
@@ -214,7 +234,7 @@ func (s *Store) UpdateDeploymentStatus(depID string, status DeploymentStatus, po
 }
 
 // AppendDeploymentLog adds log entries to a deployment.
-func (s *Store) AppendDeploymentLog(depID, line string) error {
+func (s *MemoryStore) AppendDeploymentLog(depID, line string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
@@ -228,7 +248,7 @@ func (s *Store) AppendDeploymentLog(depID, line string) error {
 }
 
 // GetDeployment returns a deployment by ID.
-func (s *Store) GetDeployment(tenantID, depID string) (*Deployment, error) {
+func (s *MemoryStore) GetDeployment(tenantID, depID string) (*Deployment, error) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 
@@ -238,3 +258,10 @@ func (s *Store) GetDeployment(tenantID, depID string) (*Deployment, error) {
 	}
 	return dep, nil
 }
+
+// Close releases any allocated resources (no-op for MemoryStore).
+func (s *MemoryStore) Close() error {
+	return nil
+}
+
+var _ Store = (*MemoryStore)(nil)

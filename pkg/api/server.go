@@ -17,7 +17,7 @@ import (
 
 // Server coordinates HTTP API endpoints for Krewire Cloud.
 type Server struct {
-	store      *controlplane.Store
+	store      controlplane.Store
 	builder    *runner.Builder
 	supervisor *supervisor.Supervisor
 	router     *gateway.Router
@@ -27,7 +27,7 @@ type Server struct {
 
 // Config configures the Cloud API Server.
 type Config struct {
-	Store      *controlplane.Store
+	Store      controlplane.Store
 	Builder    *runner.Builder
 	Supervisor *supervisor.Supervisor
 	Router     *gateway.Router
