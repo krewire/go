@@ -1,0 +1,37 @@
+# ── Stage 1: Build binary ───────────────────────────────────────────────────
+FROM golang:1.27-alpine AS builder
+
+WORKDIR /workspace
+
+COPY go.work ./
+COPY krewire/ ./krewire/
+COPY auth/ ./auth/
+COPY cloud/ ./cloud/
+COPY dash/ ./dash/
+COPY krew/ ./krew/
+
+WORKDIR /workspace/auth
+RUN CGO_ENABLED=0 go build -ldflags="-s -w" -o /bin/krewire-auth-server ./cmd/krewire-auth-server
+
+# ── Stage 2: Runtime ─────────────────────────────────────────────────────────
+FROM alpine:3.20
+
+RUN apk add --no-cache ca-certificates tzdata wget sqlite-libs
+
+WORKDIR /app
+COPY --from=builder /bin/krewire-auth-server /app/krewire-auth-server
+
+RUN mkdir -p /data
+
+EXPOSE 8088
+
+ENV PORT=8088 \
+    AUTH_TRUST_PROXY=true \
+    AUTH_DATABASE_DRIVER=sqlite \
+    AUTH_DATABASE_DSN=/data/auth.db \
+    AUTH_PUBLIC_URL=https://auth.krewire.com
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
+  CMD wget --quiet --tries=1 --spider http://127.0.0.1:8088/healthz || exit 1
+
+ENTRYPOINT ["/app/krewire-auth-server"]
