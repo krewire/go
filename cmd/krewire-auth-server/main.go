@@ -1,55 +1,76 @@
+// Command krewire-auth-server runs the Krewire identity platform daemon:
+// session-based web authentication, API userinfo, and OIDC discovery.
 package main
 
 import (
 	"context"
+	"database/sql"
 	"fmt"
 	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
 	"github.com/krewire/auth"
+	"github.com/krewire/auth/pkg/audit"
 	"github.com/krewire/auth/pkg/identity"
+	"github.com/krewire/auth/pkg/middleware"
 	"github.com/krewire/auth/pkg/webauth"
+	"github.com/krewire/krewire/pkg/env"
+	"github.com/krewire/krewire/pkg/log"
+
+	// Database drivers registered for runtime selection via AUTH_DATABASE_DRIVER.
+	_ "github.com/jackc/pgx/v5/stdlib" // pgx
+	_ "modernc.org/sqlite"             // sqlite
 )
 
+const defaultPort = "8088"
+
 func main() {
-	fmt.Printf("Starting Krewire Enterprise Auth Server v%s...\n", auth.Version)
+	// 0. Structured logging: JSON in production, text elsewhere.
+	debug := envFlag("AUTH_DEBUG", "KREWARE_DEBUG")
+	runtimeEnv, err := env.ParseEnv(os.Getenv("KREWARE_ENV"))
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "auth-server: %v\n", err)
+		os.Exit(1)
+	}
+	logger := log.Install(runtimeEnv, debug)
+	logger.Info("starting auth server", "version", auth.Version)
 
-	port := os.Getenv("PORT")
-	if port == "" {
-		port = "8088"
+	cfg, err := loadConfig(logger)
+	if err != nil {
+		logger.Error("invalid configuration", "error", err)
+		os.Exit(1)
 	}
 
-	brand := os.Getenv("AUTH_BRAND")
-	if brand == "" {
-		brand = "Krewire ID"
+	// 1. Persistence layer.
+	db, userStore, sessionStore, err := openStores(logger, cfg)
+	if err != nil {
+		logger.Error("failed to open stores", "error", err)
+		os.Exit(1)
 	}
 
-	defaultTenant := os.Getenv("DEFAULT_TENANT")
-	if defaultTenant == "" {
-		defaultTenant = "default"
-	}
-
-	// 1. Initialize Stores
-	userStore := identity.NewMemoryUserStore()
-	sessionStore := identity.NewMemorySessionStore()
 	resetStore := identity.NewMemoryResetTokenStore()
+	auditLedger := audit.NewMemoryLedger()
 
-	// 2. Initialize WebAuth Handler
+	// 2. WebAuth handler.
 	webHandler := webauth.NewHandler(webauth.Config{
-		BrandName:       brand,
-		DefaultTenantID: defaultTenant,
+		BrandName:       cfg.brand,
+		DefaultTenantID: cfg.defaultTenant,
 		UserStore:       userStore,
 		SessionStore:    sessionStore,
 		ResetTokenStore: resetStore,
 		CookieName:      "krewire_session",
-		CookieSecure:    false, // allow HTTP in dev; set secure in prod
 		SessionDuration: 14 * 24 * time.Hour,
 		LoginRedirect:   "/",
+		Audit:           auditLedger,
+		ClientIPFrom:    middleware.ClientIP,
+		SecureFrom:      middleware.IsSecure,
+		Issuer:          cfg.publicURL,
 		EmailSender: func(toEmail, subject, body string) error {
-			fmt.Printf("[Email Outbox] To: %s | Subject: %s\n%s\n", toEmail, subject, body)
+			logger.Info("email outbox", "to", toEmail, "subject", subject, "body", body)
 			return nil
 		},
 	})
@@ -71,9 +92,12 @@ func main() {
 		http.Redirect(w, r, "/login", http.StatusFound)
 	})
 
+	// 3. Request logging + trusted proxy handling wrap the entire mux.
+	handler := logRequests(logger)(middleware.TrustProxy(cfg.trustProxy)(mux))
+
 	server := &http.Server{
-		Addr:         ":" + port,
-		Handler:      mux,
+		Addr:         ":" + cfg.port,
+		Handler:      handler,
 		ReadTimeout:  15 * time.Second,
 		WriteTimeout: 30 * time.Second,
 		IdleTimeout:  60 * time.Second,
@@ -82,23 +106,162 @@ func main() {
 	shutdown := make(chan os.Signal, 1)
 	signal.Notify(shutdown, os.Interrupt, syscall.SIGTERM)
 
+	listenErr := make(chan error, 1)
 	go func() {
-		fmt.Printf("Krewire Auth Server listening on http://0.0.0.0:%s\n", port)
-		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-			fmt.Fprintf(os.Stderr, "Server failed: %v\n", err)
-			os.Exit(1)
+		logger.Info("listening", "addr", server.Addr, "tls", cfg.hasTLS(), "trust_proxy", cfg.trustProxy,
+			"database", cfg.dsn != "", "issuer", cfg.publicURL)
+		if cfg.hasTLS() {
+			listenErr <- server.ListenAndServeTLS(cfg.tlsCert, cfg.tlsKey)
+			return
 		}
+		listenErr <- server.ListenAndServe()
 	}()
 
-	<-shutdown
-	fmt.Println("\nShutting down Krewire Auth Server gracefully...")
+	select {
+	case sig := <-shutdown:
+		logger.Info("shutting down", "signal", sig.String())
+	case err := <-listenErr:
+		if err != nil && err != http.ErrServerClosed {
+			logger.Error("server failed", "error", err)
+			os.Exit(1)
+		}
+	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
 	if err := server.Shutdown(ctx); err != nil {
-		fmt.Fprintf(os.Stderr, "Shutdown error: %v\n", err)
+		logger.Error("shutdown error", "error", err)
+	}
+	if db != nil {
+		if err := db.Close(); err != nil {
+			logger.Error("failed to close database", "error", err)
+		}
+	}
+	logger.Info("auth server stopped")
+}
+
+// config is the resolved runtime configuration of the auth server.
+type config struct {
+	port          string
+	brand         string
+	defaultTenant string
+	driver        string
+	dsn           string
+	tlsCert       string
+	tlsKey        string
+	trustProxy    bool
+	publicURL     string
+}
+
+func (c *config) hasTLS() bool { return c.tlsCert != "" && c.tlsKey != "" }
+
+// loadConfig resolves settings from the environment.
+func loadConfig(logger interface {
+	Info(msg string, args ...any)
+	Warn(msg string, args ...any)
+}) (*config, error) {
+	c := &config{
+		port:          envOr("PORT", defaultPort),
+		brand:         envOr("AUTH_BRAND", "Krewire ID"),
+		defaultTenant: envOr("DEFAULT_TENANT", "default"),
+		driver:        envOr("AUTH_DATABASE_DRIVER", "sqlite"),
+		dsn:           strings.TrimSpace(os.Getenv("AUTH_DATABASE_DSN")),
+		tlsCert:       os.Getenv("AUTH_TLS_CERT"),
+		tlsKey:        os.Getenv("AUTH_TLS_KEY"),
+		trustProxy:    envFlag("AUTH_TRUST_PROXY"),
+		publicURL:     strings.TrimSuffix(strings.TrimRight(os.Getenv("AUTH_PUBLIC_URL"), " "), "/"),
+	}
+	if (c.tlsCert == "") != (c.tlsKey == "") {
+		return nil, fmt.Errorf("AUTH_TLS_CERT and AUTH_TLS_KEY must be set together")
+	}
+	if c.hasTLS() && c.trustProxy {
+		logger.Warn("behind a reverse proxy; AUTH_TLS_CERT is ignored when traffic is terminated upstream")
+	}
+	return c, nil
+}
+
+// openStores returns the optional persistent database handle and the user and
+// session stores backed by it. Without AUTH_DATABASE_DSN the server falls back
+// to in-memory stores for frictionless local development.
+func openStores(logger interface {
+	Info(msg string, args ...any)
+}, cfg *config) (*sql.DB, identity.UserStore, identity.SessionStore, error) {
+	if cfg.dsn == "" {
+		logger.Info("no AUTH_DATABASE_DSN configured; using in-memory stores")
+		return nil, identity.NewMemoryUserStore(), identity.NewMemorySessionStore(), nil
 	}
 
-	fmt.Println("Krewire Auth Server stopped.")
+	db, err := sql.Open(cfg.driver, cfg.dsn)
+	if err != nil {
+		return nil, nil, nil, fmt.Errorf("open %s database: %v", cfg.driver, err)
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	if err := identity.MigrateSQL(ctx, db, cfg.driver); err != nil {
+		_ = db.Close()
+		return nil, nil, nil, err
+	}
+
+	users, err := identity.NewSQLUserStore(db, cfg.driver)
+	if err != nil {
+		_ = db.Close()
+		return nil, nil, nil, err
+	}
+	sessions, err := identity.NewSQLSessionStore(db, cfg.driver)
+	if err != nil {
+		_ = db.Close()
+		return nil, nil, nil, err
+	}
+	logger.Info("persistent stores ready", "driver", cfg.driver)
+	return db, users, sessions, nil
+}
+
+// logRequests emits one structured record per completed request.
+func logRequests(logger interface {
+	Info(msg string, args ...any)
+}) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			lrw := &loggingResponseWriter{ResponseWriter: w, status: http.StatusOK}
+			next.ServeHTTP(lrw, r)
+			logger.Info("request", "method", r.Method, "path", r.URL.Path,
+				"status", lrw.status, "ip", middleware.ClientIP(r))
+		})
+	}
+}
+
+// loggingResponseWriter captures the response status for request logging.
+type loggingResponseWriter struct {
+	http.ResponseWriter
+	status      int
+	wroteHeader bool
+}
+
+func (w *loggingResponseWriter) WriteHeader(status int) {
+	if w.wroteHeader {
+		return
+	}
+	w.wroteHeader = true
+	w.status = status
+	w.ResponseWriter.WriteHeader(status)
+}
+
+func envOr(key, fallback string) string {
+	if v := strings.TrimSpace(os.Getenv(key)); v != "" {
+		return v
+	}
+	return fallback
+}
+
+// envFlag reads a boolean-style environment flag from any of the given keys.
+func envFlag(keys ...string) bool {
+	for _, key := range keys {
+		switch strings.ToLower(strings.TrimSpace(os.Getenv(key))) {
+		case "1", "true", "yes", "on":
+			return true
+		}
+	}
+	return false
 }

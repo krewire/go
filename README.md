@@ -41,6 +41,15 @@ Environment variables:
 - `PORT`: HTTP port (default: `8088`)
 - `AUTH_BRAND`: Branding title (default: `Krewire ID`)
 - `DEFAULT_TENANT`: Default tenant ID (default: `default`)
+- `AUTH_DATABASE_DRIVER`: SQL driver for persistent stores (`sqlite`, `sqlite3`, `pgx`) (default: `sqlite`)
+- `AUTH_DATABASE_DSN`: Data source name; empty uses volatile in-memory stores
+- `AUTH_TLS_CERT` / `AUTH_TLS_KEY`: Serve HTTPS directly (pair must be set together)
+- `AUTH_TRUST_PROXY`: Trust a fronting reverse proxy for `X-Forwarded-Proto`, `X-Real-IP`, and `X-Forwarded-For`
+- `AUTH_PUBLIC_URL`: External origin published as the OIDC discovery issuer (default: derived from request host)
+- `AUTH_DEBUG`: verbose structured logging
+
+The server answers `/.well-known/openid-configuration`, `GET /api/userinfo`
+(authenticated session claims), and `GET /healthz`.
 
 ## Quality & Tests
 

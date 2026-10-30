@@ -3,6 +3,7 @@ package webauth
 import (
 	"crypto/rand"
 	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -10,6 +11,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/krewire/auth/pkg/audit"
 	"github.com/krewire/auth/pkg/identity"
 )
 
@@ -32,6 +34,18 @@ type Config struct {
 	SessionDuration time.Duration
 	LoginRedirect   string
 	EmailSender     func(toEmail, subject, body string) error
+	// Audit records security events (login, register, password reset, MFA).
+	// Nil disables audit emission.
+	Audit audit.Ledger
+	// ClientIPFrom resolves the real client address for a request. When nil,
+	// RemoteAddr is used as-is.
+	ClientIPFrom func(*http.Request) string
+	// SecureFrom reports whether the request reached the server over HTTPS.
+	// When nil, the static CookieSecure flag governs cookie attributes.
+	SecureFrom func(*http.Request) bool
+	// Issuer is the externally reachable origin, published in the OIDC
+	// discovery document. When empty it is derived from the request host.
+	Issuer string
 }
 
 // Handler handles all authentication web flows and endpoints.
@@ -46,6 +60,10 @@ type Handler struct {
 	sessionDuration time.Duration
 	loginRedirect   string
 	emailSender     func(toEmail, subject, body string) error
+	auditLedger     audit.Ledger
+	clientIPFrom    func(*http.Request) string
+	secureFrom      func(*http.Request) bool
+	issuer          string
 
 	mu         sync.RWMutex
 	pending2FA map[string]*PendingChallenge
@@ -80,6 +98,10 @@ func NewHandler(cfg Config) *Handler {
 		sessionDuration: cfg.SessionDuration,
 		loginRedirect:   cfg.LoginRedirect,
 		emailSender:     cfg.EmailSender,
+		auditLedger:     cfg.Audit,
+		clientIPFrom:    cfg.ClientIPFrom,
+		secureFrom:      cfg.SecureFrom,
+		issuer:          strings.TrimSuffix(strings.TrimSpace(cfg.Issuer), "/"),
 		pending2FA:      make(map[string]*PendingChallenge),
 	}
 }
@@ -100,21 +122,61 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /2fa/setup", h.handle2FASetupSubmit)
 	mux.HandleFunc("GET /logout", h.handleLogout)
 	mux.HandleFunc("POST /logout", h.handleLogout)
+	mux.HandleFunc("GET /api/userinfo", h.handleUserInfo)
+	mux.HandleFunc("GET /.well-known/openid-configuration", h.handleOIDCDiscovery)
 }
 
-func (h *Handler) setSessionCookie(w http.ResponseWriter, sessionID string, expires time.Time) {
+// clientIP resolves the real client address for a request.
+func (h *Handler) clientIP(r *http.Request) string {
+	if h.clientIPFrom != nil {
+		return h.clientIPFrom(r)
+	}
+	return r.RemoteAddr
+}
+
+// secure reports whether the request reached the server over HTTPS.
+func (h *Handler) secure(r *http.Request) bool {
+	if h.secureFrom != nil {
+		return h.secureFrom(r)
+	}
+	return h.cookieSecure
+}
+
+// recordAudit emits one audit event when a ledger is configured; failures to
+// record are swallowed so auditing never breaks the user-facing flow.
+func (h *Handler) recordAudit(r *http.Request, action, status, target string, user *identity.User, metadata map[string]any) {
+	if h.auditLedger == nil {
+		return
+	}
+	event := &audit.Event{
+		Action:    action,
+		Resource:  "auth",
+		TargetID:  target,
+		Status:    status,
+		IPAddress: h.clientIP(r),
+		UserAgent: r.UserAgent(),
+		Metadata:  metadata,
+	}
+	if user != nil {
+		event.ActorID = user.ID
+		event.TenantID = user.TenantID
+	}
+	_ = h.auditLedger.Record(r.Context(), event)
+}
+
+func (h *Handler) setSessionCookie(w http.ResponseWriter, r *http.Request, sessionID string, expires time.Time) {
 	http.SetCookie(w, &http.Cookie{
 		Name:     h.cookieName,
 		Value:    sessionID,
 		Path:     "/",
 		Expires:  expires,
 		HttpOnly: true,
-		Secure:   h.cookieSecure,
+		Secure:   h.secure(r),
 		SameSite: http.SameSiteLaxMode,
 	})
 }
 
-func (h *Handler) clearSessionCookie(w http.ResponseWriter) {
+func (h *Handler) clearSessionCookie(w http.ResponseWriter, r *http.Request) {
 	http.SetCookie(w, &http.Cookie{
 		Name:     h.cookieName,
 		Value:    "",
@@ -122,7 +184,7 @@ func (h *Handler) clearSessionCookie(w http.ResponseWriter) {
 		Expires:  time.Unix(0, 0),
 		MaxAge:   -1,
 		HttpOnly: true,
-		Secure:   h.cookieSecure,
+		Secure:   h.secure(r),
 		SameSite: http.SameSiteLaxMode,
 	})
 }
@@ -159,6 +221,7 @@ func (h *Handler) handleLoginSubmit(w http.ResponseWriter, r *http.Request) {
 	returnTo := r.FormValue("return_to")
 
 	fail := func(msg string) {
+		h.recordAudit(r, "auth.login", "failure", "", nil, map[string]any{"email": email})
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.WriteHeader(http.StatusUnauthorized)
 		_ = tmplLogin.Execute(w, PageData{
@@ -219,12 +282,15 @@ func (h *Handler) completeLogin(w http.ResponseWriter, r *http.Request, user *id
 		TenantID:  user.TenantID,
 		Roles:     user.Roles,
 		ExpiresAt: expiresAt,
-		IPAddress: r.RemoteAddr,
+		IPAddress: h.clientIP(r),
 		UserAgent: r.UserAgent(),
 	}
 
 	_ = h.sessionStore.Create(r.Context(), session)
-	h.setSessionCookie(w, session.ID, expiresAt)
+	h.setSessionCookie(w, r, session.ID, expiresAt)
+	h.recordAudit(r, "auth.login", "success", user.ID, user, map[string]any{
+		"session_id": session.ID,
+	})
 
 	target := h.loginRedirect
 	if returnTo != "" && strings.HasPrefix(returnTo, "/") && !strings.HasPrefix(returnTo, "//") {
@@ -297,6 +363,7 @@ func (h *Handler) handleRegisterSubmit(w http.ResponseWriter, r *http.Request) {
 
 	if err := h.userStore.CreateUser(r.Context(), user); err != nil {
 		if err == identity.ErrUserAlreadyExists {
+			h.recordAudit(r, "auth.register", "failure", "", nil, map[string]any{"email": email, "reason": "email_taken"})
 			fail("Alamat email ini sudah terdaftar. Silakan masuk.")
 		} else {
 			fail("Terjadi kesalahan saat mendaftar. Silakan coba lagi.")
@@ -304,6 +371,7 @@ func (h *Handler) handleRegisterSubmit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	h.recordAudit(r, "auth.register", "success", user.ID, user, nil)
 	http.Redirect(w, r, "/login?registered=1", http.StatusSeeOther)
 }
 
@@ -432,6 +500,7 @@ func (h *Handler) handleResetPasswordSubmit(w http.ResponseWriter, r *http.Reque
 	// Security: invalidate all prior sessions for this user upon password reset
 	_ = h.sessionStore.DeleteUserSessions(r.Context(), tokRecord.UserID)
 
+	h.recordAudit(r, "auth.password_reset", "success", tokRecord.UserID, nil, nil)
 	http.Redirect(w, r, "/login?reset=1", http.StatusSeeOther)
 }
 
@@ -561,6 +630,9 @@ func (h *Handler) handle2FASetupSubmit(w http.ResponseWriter, r *http.Request) {
 		sess, err := h.sessionStore.Get(r.Context(), cookie.Value)
 		if err == nil {
 			_ = h.userStore.SetMFA(r.Context(), sess.UserID, true, secret)
+			if user, uerr := h.userStore.GetUserByID(r.Context(), sess.UserID); uerr == nil {
+				h.recordAudit(r, "auth.mfa_enabled", "success", sess.UserID, user, nil)
+			}
 		}
 	}
 
@@ -574,8 +646,85 @@ func (h *Handler) handleLogout(w http.ResponseWriter, r *http.Request) {
 	if err == nil && cookie.Value != "" {
 		_ = h.sessionStore.Delete(r.Context(), cookie.Value)
 	}
-	h.clearSessionCookie(w)
+	h.clearSessionCookie(w, r)
 	http.Redirect(w, r, "/login", http.StatusSeeOther)
+}
+
+// --- 6. API Endpoints ---
+
+// handleUserInfo serves the authenticated session's OIDC claims so relying
+// parties and internal consoles can inspect identity without parsing cookies.
+func (h *Handler) handleUserInfo(w http.ResponseWriter, r *http.Request) {
+	sess, ok := h.sessionFromRequest(r)
+	if !ok {
+		writeJSON(w, http.StatusUnauthorized, map[string]any{"error": "unauthorized"})
+		return
+	}
+
+	user, err := h.userStore.GetUserByID(r.Context(), sess.UserID)
+	if err != nil {
+		writeJSON(w, http.StatusUnauthorized, map[string]any{"error": "unauthorized: unknown user"})
+		return
+	}
+
+	writeJSON(w, http.StatusOK, map[string]any{
+		"sub":         user.ID,
+		"email":       user.Email,
+		"name":        user.Name,
+		"tenant_id":   user.TenantID,
+		"roles":       user.Roles,
+		"mfa_enabled": user.MFAEnabled,
+		"session_id":  sess.ID,
+	})
+}
+
+// sessionFromRequest resolves the caller's live session from the auth cookie.
+func (h *Handler) sessionFromRequest(r *http.Request) (*identity.Session, bool) {
+	cookie, err := r.Cookie(h.cookieName)
+	if err != nil || cookie.Value == "" {
+		return nil, false
+	}
+	sess, err := h.sessionStore.Get(r.Context(), cookie.Value)
+	if err != nil || sess.IsExpired() {
+		return nil, false
+	}
+	return sess, true
+}
+
+// handleOIDCDiscovery publishes OpenID Connect discovery metadata describing
+// the identity flows this server exposes.
+func (h *Handler) handleOIDCDiscovery(w http.ResponseWriter, r *http.Request) {
+	base := h.issuer
+	if base == "" {
+		scheme := "http"
+		if h.secure(r) {
+			scheme = "https"
+		}
+		base = scheme + "://" + r.Host
+	}
+
+	writeJSON(w, http.StatusOK, map[string]any{
+		"issuer":                                base,
+		"authorization_endpoint":                base + "/login",
+		"userinfo_endpoint":                     base + "/api/userinfo",
+		"scopes_supported":                      []string{"openid", "email", "profile"},
+		"response_types_supported":              []string{"none"},
+		"subject_types_supported":               []string{"public"},
+		"claims_supported":                      []string{"sub", "email", "name", "tenant_id", "roles", "mfa_enabled"},
+		"grant_types_supported":                 []string{"none"},
+		"token_endpoint_auth_methods_supported": []string{"none"},
+	})
+}
+
+func writeJSON(w http.ResponseWriter, status int, payload map[string]any) {
+	body, err := json.Marshal(payload)
+	if err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	_, _ = w.Write(body)
 }
 
 func makeToken() string {
