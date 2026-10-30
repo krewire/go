@@ -277,7 +277,21 @@ func (s *Server) handleDeploy(w http.ResponseWriter, r *http.Request) {
 
 		_ = s.store.AppendDeploymentLog(dep.ID, fmt.Sprintf("Build completed in %v. Starting process...", buildRes.Duration))
 
-		inst, err := s.supervisor.Start(ctx, dep.ID, proj.ID, buildRes.BinaryPath, proj.Env)
+		inst, err := s.supervisor.Swap(ctx, supervisor.StartOptions{
+			ID:           dep.ID,
+			ProjectID:    proj.ID,
+			BinaryPath:   buildRes.BinaryPath,
+			Env:          proj.Env,
+			AutoRestart:  true,
+			ProbeTimeout: 10 * time.Second,
+			DrainTimeout: 15 * time.Second,
+		}, func(newPort int) error {
+			s.router.Register(fmt.Sprintf("%s.%s", proj.Slug, s.baseDomain), newPort)
+			if proj.CustomDomain != "" {
+				s.router.Register(proj.CustomDomain, newPort)
+			}
+			return nil
+		})
 		if err != nil {
 			_ = s.store.AppendDeploymentLog(dep.ID, fmt.Sprintf("Failed to launch supervisor instance: %v", err))
 			_ = s.store.UpdateDeploymentStatus(dep.ID, controlplane.StatusFailed, 0, "", 1)
@@ -287,12 +301,6 @@ func (s *Server) handleDeploy(w http.ResponseWriter, r *http.Request) {
 		appURL := fmt.Sprintf("https://%s.%s", proj.Slug, s.baseDomain)
 		_ = s.store.UpdateDeploymentStatus(dep.ID, controlplane.StatusRunning, inst.Port, appURL, 0)
 		_ = s.store.AppendDeploymentLog(dep.ID, fmt.Sprintf("Workload running at %s (internal port %d)", appURL, inst.Port))
-
-		// Register in reverse proxy gateway
-		s.router.Register(fmt.Sprintf("%s.%s", proj.Slug, s.baseDomain), inst.Port)
-		if proj.CustomDomain != "" {
-			s.router.Register(proj.CustomDomain, inst.Port)
-		}
 	}()
 
 	writeJSON(w, http.StatusAccepted, dep)

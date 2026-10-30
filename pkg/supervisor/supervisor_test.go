@@ -2,6 +2,7 @@ package supervisor
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -9,20 +10,28 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 )
 
-func TestSupervisor_Lifecycle(t *testing.T) {
-	tmpDir, err := os.MkdirTemp("", "cloud-supervisor-test-*")
-	if err != nil {
-		t.Fatalf("failed to create temp dir: %v", err)
+func buildDummyServer(t *testing.T, tmpDir, code string) string {
+	t.Helper()
+	_ = os.WriteFile(filepath.Join(tmpDir, "go.mod"), []byte("module dummyserver\n\ngo 1.27.1\n"), 0644)
+	_ = os.WriteFile(filepath.Join(tmpDir, "main.go"), []byte(code), 0644)
+
+	binaryPath := filepath.Join(tmpDir, "server")
+	buildCmd := exec.Command("go", "build", "-o", binaryPath, ".")
+	buildCmd.Dir = tmpDir
+	buildCmd.Env = append(os.Environ(), "CGO_ENABLED=0")
+	if out, err := buildCmd.CombinedOutput(); err != nil {
+		t.Fatalf("failed to compile dummy server: %v, out: %s", err, string(out))
 	}
-	defer os.RemoveAll(tmpDir)
+	return binaryPath
+}
 
-	goModContent := "module dummyserver\n\ngo 1.27.1\n"
-	_ = os.WriteFile(filepath.Join(tmpDir, "go.mod"), []byte(goModContent), 0644)
-
+func TestSupervisor_Lifecycle(t *testing.T) {
+	tmpDir := t.TempDir()
 	mainContent := `package main
 
 import (
@@ -42,15 +51,7 @@ func main() {
 	_ = http.ListenAndServe("127.0.0.1:"+port, nil)
 }
 `
-	_ = os.WriteFile(filepath.Join(tmpDir, "main.go"), []byte(mainContent), 0644)
-
-	binaryPath := filepath.Join(tmpDir, "server")
-	buildCmd := exec.Command("go", "build", "-o", binaryPath, ".")
-	buildCmd.Dir = tmpDir
-	buildCmd.Env = append(os.Environ(), "CGO_ENABLED=0")
-	if out, err := buildCmd.CombinedOutput(); err != nil {
-		t.Fatalf("failed to compile dummy server: %v, out: %s", err, string(out))
-	}
+	binaryPath := buildDummyServer(t, tmpDir, mainContent)
 
 	sup := NewSupervisor(15000)
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
@@ -92,5 +93,192 @@ func main() {
 	got, err := sup.GetInstance(inst.ID)
 	if err != nil || got.State != StateStopped {
 		t.Fatalf("expected state stopped, got %+v", got)
+	}
+}
+
+func TestSupervisor_RollingDeploySwap(t *testing.T) {
+	tmpDir := t.TempDir()
+	mainContent := `package main
+
+import (
+	"fmt"
+	"net/http"
+	"os"
+)
+
+func main() {
+	port := os.Getenv("PORT")
+	version := os.Getenv("VERSION")
+	http.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		fmt.Fprint(w, "healthy")
+	})
+	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprintf(w, "version=%s port=%s", version, port)
+	})
+	_ = http.ListenAndServe("127.0.0.1:"+port, nil)
+}
+`
+	binaryPath := buildDummyServer(t, tmpDir, mainContent)
+
+	sup := NewSupervisor(16000)
+	ctx := context.Background()
+
+	// 1. Start Blue instance (version 1)
+	blue, err := sup.StartWithOptions(ctx, StartOptions{
+		ID:           "dep-v1",
+		ProjectID:    "proj-web",
+		BinaryPath:   binaryPath,
+		Env:          map[string]string{"VERSION": "v1"},
+		ProbeTimeout: 5 * time.Second,
+		DrainTimeout: 1 * time.Second,
+	})
+	if err != nil {
+		t.Fatalf("failed to start blue: %v", err)
+	}
+	defer func() { _ = sup.Stop(blue.ID) }()
+
+	// 2. Perform zero-downtime rolling swap to Green instance (version 2)
+	var swappedPort int
+	green, err := sup.Swap(ctx, StartOptions{
+		ID:           "dep-v2",
+		ProjectID:    "proj-web",
+		BinaryPath:   binaryPath,
+		Env:          map[string]string{"VERSION": "v2"},
+		ProbeTimeout: 5 * time.Second,
+		DrainTimeout: 500 * time.Millisecond,
+	}, func(newPort int) error {
+		swappedPort = newPort
+		return nil
+	})
+	if err != nil {
+		t.Fatalf("failed to swap: %v", err)
+	}
+	defer func() { _ = sup.Stop(green.ID) }()
+
+	if swappedPort != green.Port {
+		t.Errorf("expected callback with new port %d, got %d", green.Port, swappedPort)
+	}
+	if green.Port == blue.Port {
+		t.Errorf("expected green on fresh port, got same port %d", green.Port)
+	}
+
+	// 3. Verify Green answers on new port
+	client := &http.Client{Timeout: 1 * time.Second}
+	resp, err := client.Get(fmt.Sprintf("http://127.0.0.1:%d/", green.Port))
+	if err != nil {
+		t.Fatalf("failed to query green: %v", err)
+	}
+	b, _ := io.ReadAll(resp.Body)
+	_ = resp.Body.Close()
+	if !strings.Contains(string(b), "version=v2") {
+		t.Errorf("expected version=v2 from green, got %s", string(b))
+	}
+
+	// 4. Wait for drain of old instance
+	time.Sleep(700 * time.Millisecond)
+	oldGot, _ := sup.GetInstance(blue.ID)
+	if oldGot.State != StateStopped {
+		t.Errorf("expected old blue instance to be stopped, got %s", oldGot.State)
+	}
+}
+
+func TestSupervisor_HealthProbeTimeoutFails(t *testing.T) {
+	tmpDir := t.TempDir()
+	// Binary that sleeps without listening on PORT
+	mainContent := `package main
+import "time"
+func main() {
+	time.Sleep(10 * time.Second)
+}
+`
+	binaryPath := buildDummyServer(t, tmpDir, mainContent)
+
+	sup := NewSupervisor(17000)
+	ctx := context.Background()
+
+	_, err := sup.StartWithOptions(ctx, StartOptions{
+		ID:           "dep-unhealthy",
+		ProjectID:    "proj-dead",
+		BinaryPath:   binaryPath,
+		ProbeTimeout: 1 * time.Second,
+	})
+	if err == nil {
+		t.Fatal("expected health probe timeout error")
+	}
+	if !errors.Is(err, ErrHealthCheckFail) {
+		t.Errorf("expected ErrHealthCheckFail, got: %v", err)
+	}
+}
+
+func TestSupervisor_CrashAndAutoRestart(t *testing.T) {
+	tmpDir := t.TempDir()
+	mainContent := `package main
+
+import (
+	"fmt"
+	"net/http"
+	"os"
+)
+
+func main() {
+	port := os.Getenv("PORT")
+	http.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprint(w, "ok")
+	})
+	_ = http.ListenAndServe("127.0.0.1:"+port, nil)
+}
+`
+	binaryPath := buildDummyServer(t, tmpDir, mainContent)
+
+	sup := NewSupervisor(18000)
+	ctx := context.Background()
+
+	inst, err := sup.StartWithOptions(ctx, StartOptions{
+		ID:           "dep-restartable",
+		ProjectID:    "proj-crash",
+		BinaryPath:   binaryPath,
+		ProbeTimeout: 3 * time.Second,
+		AutoRestart:  true,
+	})
+	if err != nil {
+		t.Fatalf("start failed: %v", err)
+	}
+	defer func() { _ = sup.Stop(inst.ID) }()
+
+	originalPID := inst.PID
+	if originalPID <= 0 {
+		t.Fatalf("invalid PID: %d", originalPID)
+	}
+
+	// Simulate unexpected crash by killing the process
+	_ = syscall.Kill(originalPID, syscall.SIGKILL)
+
+	// Wait for supervisor to detect crash and restart
+	deadline := time.Now().Add(3 * time.Second)
+	restarted := false
+	for time.Now().Before(deadline) {
+		time.Sleep(150 * time.Millisecond)
+		got, _ := sup.GetInstance(inst.ID)
+		if got.Restarts > 0 && got.PID != originalPID && got.State == StateHealthy {
+			restarted = true
+			break
+		}
+	}
+
+	if !restarted {
+		t.Fatalf("expected instance to be auto-restarted, state: %s, restarts: %d", inst.State, inst.Restarts)
+	}
+}
+
+func TestSupervisor_MemoryMonitoring(t *testing.T) {
+	currentPID := os.Getpid()
+	rssMB, err := ReadProcessMemoryMB(currentPID)
+	if err != nil {
+		t.Logf("ReadProcessMemoryMB note: %v (likely outside Linux /proc)", err)
+		return
+	}
+	if rssMB < 0 {
+		t.Errorf("unexpected negative memory RSS: %dMB", rssMB)
 	}
 }
