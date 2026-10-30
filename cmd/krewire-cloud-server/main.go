@@ -11,6 +11,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/krewire/auth/pkg/audit"
 	"github.com/krewire/auth/pkg/identity"
 	"github.com/krewire/auth/pkg/rbac"
 	"github.com/krewire/cloud"
@@ -67,6 +68,8 @@ func main() {
 	sessionStore := identity.NewMemorySessionStore()
 	tokenStore := identity.NewMemoryTokenStore()
 	tokenService := identity.NewTokenService(tokenStore, nil)
+	userStore := identity.NewMemoryUserStore()
+	auditLedger := audit.NewMemoryLedger()
 	evaluator := rbac.NewEvaluator()
 
 	apiServer := api.NewServer(api.Config{
@@ -78,6 +81,8 @@ func main() {
 		BaseDomain:   baseDomain,
 		SessionStore: sessionStore,
 		TokenService: tokenService,
+		UserStore:    userStore,
+		AuditLedger:  auditLedger,
 		Evaluator:    evaluator,
 		DevAuth:      devAuth,
 	})
@@ -85,15 +90,22 @@ func main() {
 	apiHandler := apiServer.Handler()
 
 	// 2. Hybrid Edge Multiplexer
-	// Routes /api/*, /healthz or cloud host to API; routes all subdomains & custom domains to Gateway
+	// Routes /api/*, /healthz, web console or cloud host to API; routes all subdomains & custom domains to Gateway
 	rootMux := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		host := strings.ToLower(r.Host)
 		if idx := strings.IndexByte(host, ':'); idx != -1 {
 			host = host[:idx]
 		}
 
-		// API requests or root controlplane domain
-		if strings.HasPrefix(r.URL.Path, "/api/") || r.URL.Path == "/healthz" || host == "localhost" || host == "127.0.0.1" || host == baseDomain {
+		isAuthPath := strings.HasPrefix(r.URL.Path, "/login") ||
+			strings.HasPrefix(r.URL.Path, "/register") ||
+			strings.HasPrefix(r.URL.Path, "/logout") ||
+			strings.HasPrefix(r.URL.Path, "/2fa") ||
+			strings.HasPrefix(r.URL.Path, "/console") ||
+			strings.HasPrefix(r.URL.Path, "/auth/")
+
+		// API requests, web console auth, or root controlplane domain
+		if isAuthPath || strings.HasPrefix(r.URL.Path, "/api/") || r.URL.Path == "/healthz" || host == "localhost" || host == "127.0.0.1" || host == baseDomain {
 			apiHandler.ServeHTTP(w, r)
 			return
 		}

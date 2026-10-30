@@ -7,11 +7,15 @@ import (
 	"net/http"
 	"os"
 	"strings"
+	"sync"
 	"time"
 
+	"github.com/krewire/auth/pkg/audit"
 	"github.com/krewire/auth/pkg/identity"
 	"github.com/krewire/auth/pkg/middleware"
 	"github.com/krewire/auth/pkg/rbac"
+	"github.com/krewire/auth/pkg/sso"
+	"github.com/krewire/auth/pkg/webauth"
 	"github.com/krewire/cloud/pkg/billing"
 	"github.com/krewire/cloud/pkg/controlplane"
 	"github.com/krewire/cloud/pkg/gateway"
@@ -29,8 +33,14 @@ type Server struct {
 	baseDomain   string
 	sessionStore identity.SessionStore
 	tokenService *identity.TokenService
+	userStore    identity.UserStore
+	auditLedger  audit.Ledger
 	evaluator    *rbac.Evaluator
 	broadcaster  *controlplane.LogBroadcaster
+	webauth      *webauth.Handler
+	ssoMu        sync.RWMutex
+	ssoProviders map[string]sso.Provider
+	ssoStates    *ssoStateTracker
 	devAuth      bool
 	devTenantID  string
 }
@@ -45,8 +55,11 @@ type Config struct {
 	BaseDomain   string
 	SessionStore identity.SessionStore
 	TokenService *identity.TokenService
+	UserStore    identity.UserStore
+	AuditLedger  audit.Ledger
 	Evaluator    *rbac.Evaluator
 	Broadcaster  *controlplane.LogBroadcaster
+	SSOProviders map[string]sso.Provider
 	DevAuth      bool
 }
 
@@ -62,12 +75,43 @@ func NewServer(cfg Config) *Server {
 	if broadcaster == nil {
 		broadcaster = controlplane.NewLogBroadcaster()
 	}
+	userStore := cfg.UserStore
+	if userStore == nil {
+		userStore = identity.NewMemoryUserStore()
+	}
+	auditLedger := cfg.AuditLedger
+	if auditLedger == nil {
+		auditLedger = audit.NewMemoryLedger()
+	}
 	devAuth := cfg.DevAuth || os.Getenv("CLOUD_DEV_AUTH") == "true"
 	var devTenantID string
 	if devAuth && cfg.Store != nil {
 		devTenant := cfg.Store.CreateTenant("Development Tenant", "pro")
 		devTenantID = devTenant.ID
 	}
+
+	var webauthHandler *webauth.Handler
+	if cfg.SessionStore != nil && userStore != nil {
+		webauthHandler = webauth.NewHandler(webauth.Config{
+			BrandName:       "Krewire Cloud",
+			DefaultTenantID: devTenantID,
+			UserStore:       userStore,
+			SessionStore:    cfg.SessionStore,
+			CookieName:      "krewire_session",
+			CookieSecure:    !devAuth,
+			LoginRedirect:   "/console",
+			Audit:           auditLedger,
+			SecureFrom: func(r *http.Request) bool {
+				return r.TLS != nil || r.Header.Get("X-Forwarded-Proto") == "https"
+			},
+		})
+	}
+
+	ssoProviders := cfg.SSOProviders
+	if ssoProviders == nil {
+		ssoProviders = make(map[string]sso.Provider)
+	}
+
 	return &Server{
 		store:        cfg.Store,
 		builder:      cfg.Builder,
@@ -77,16 +121,55 @@ func NewServer(cfg Config) *Server {
 		baseDomain:   cfg.BaseDomain,
 		sessionStore: cfg.SessionStore,
 		tokenService: cfg.TokenService,
+		userStore:    userStore,
+		auditLedger:  auditLedger,
 		evaluator:    cfg.Evaluator,
 		broadcaster:  broadcaster,
+		webauth:      webauthHandler,
+		ssoProviders: ssoProviders,
+		ssoStates:    newSSOStateTracker(),
 		devAuth:      devAuth,
 		devTenantID:  devTenantID,
 	}
 }
 
+// RegisterSSOProvider registers or updates an external SSO provider (e.g. Google, GitHub).
+func (s *Server) RegisterSSOProvider(name string, provider sso.Provider) {
+	s.ssoMu.Lock()
+	defer s.ssoMu.Unlock()
+	s.ssoProviders[name] = provider
+}
+
 // Handler returns the HTTP handler multiplexer for the API.
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
+
+	if s.webauth != nil {
+		csrfMw := middleware.CSRF()
+		webauthMux := http.NewServeMux()
+		s.webauth.RegisterRoutes(webauthMux)
+
+		// Form routes with double-submit CSRF protection per ADR-D1F3N
+		mux.Handle("GET /login", csrfMw(webauthMux))
+		mux.Handle("POST /login", csrfMw(webauthMux))
+		mux.Handle("GET /register", csrfMw(webauthMux))
+		mux.Handle("POST /register", csrfMw(webauthMux))
+		mux.Handle("GET /forgot-password", csrfMw(webauthMux))
+		mux.Handle("POST /forgot-password", csrfMw(webauthMux))
+		mux.Handle("GET /reset-password", csrfMw(webauthMux))
+		mux.Handle("POST /reset-password", csrfMw(webauthMux))
+		mux.Handle("GET /2fa/challenge", csrfMw(webauthMux))
+		mux.Handle("POST /2fa/challenge", csrfMw(webauthMux))
+		mux.Handle("GET /2fa/setup", csrfMw(webauthMux))
+		mux.Handle("POST /2fa/setup", csrfMw(webauthMux))
+		mux.Handle("GET /logout", webauthMux)
+		mux.Handle("POST /logout", csrfMw(webauthMux))
+		mux.Handle("GET /api/userinfo", webauthMux)
+		mux.Handle("GET /.well-known/openid-configuration", webauthMux)
+	}
+	mux.HandleFunc("GET /console", s.handleConsole)
+	mux.HandleFunc("GET /auth/sso/{provider}", s.handleSSORedirect)
+	mux.HandleFunc("GET /auth/sso/{provider}/callback", s.handleSSOCallback)
 
 	mux.HandleFunc("GET /healthz", s.handleHealthz)
 	mux.HandleFunc("POST /api/v1/webhooks/git", s.handleGitWebhook)
