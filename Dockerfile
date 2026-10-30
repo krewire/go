@@ -1,0 +1,35 @@
+# ── Stage 1: Build binary ───────────────────────────────────────────────────
+FROM golang:1.27-alpine AS builder
+
+WORKDIR /workspace
+
+COPY go.work ./
+COPY krewire/ ./krewire/
+COPY auth/ ./auth/
+COPY cloud/ ./cloud/
+COPY dash/ ./dash/
+COPY krew/ ./krew/
+
+WORKDIR /workspace/cloud
+RUN CGO_ENABLED=0 go build -ldflags="-s -w" -o /bin/krewire-cloud-server ./cmd/krewire-cloud-server
+
+# ── Stage 2: Runtime ─────────────────────────────────────────────────────────
+FROM alpine:3.20
+
+RUN apk add --no-cache ca-certificates tzdata wget sqlite-libs
+
+WORKDIR /app
+COPY --from=builder /bin/krewire-cloud-server /app/krewire-cloud-server
+
+RUN mkdir -p /data
+
+EXPOSE 8443
+
+ENV PORT=8443 \
+    CLOUD_DOMAIN=cloud.krewire.com \
+    CLOUD_DB_PATH=/data/cloud.db
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
+  CMD wget --quiet --tries=1 --spider http://127.0.0.1:8443/healthz || exit 1
+
+ENTRYPOINT ["/app/krewire-cloud-server"]
