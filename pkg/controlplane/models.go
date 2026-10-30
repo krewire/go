@@ -32,25 +32,27 @@ type Tenant struct {
 	MaxProjects    int       `json:"max_projects"`
 	MemoryLimitMB  int64     `json:"memory_limit_mb"`
 	MaxBandwidthGB int64     `json:"max_bandwidth_gb"`
+	WebhookSecret  string    `json:"webhook_secret,omitempty"`
 	CreatedAt      time.Time `json:"created_at"`
 }
 
 // Project represents an application or service managed by Krewire Cloud.
 type Project struct {
-	ID           string            `json:"id"`
-	TenantID     string            `json:"tenant_id"`
-	Name         string            `json:"name"`
-	Slug         string            `json:"slug"`
-	Kind         string            `json:"kind"` // app, site, book, service, worker
-	GitRepo      string            `json:"git_repo,omitempty"`
-	GitBranch    string            `json:"git_branch,omitempty"`
-	BuildCmd     string            `json:"build_cmd,omitempty"`
-	RunCmd       string            `json:"run_cmd,omitempty"`
-	Env          map[string]string `json:"env,omitempty"`
-	CustomDomain string            `json:"custom_domain,omitempty"`
-	ActivePort   int               `json:"active_port,omitempty"`
-	CreatedAt    time.Time         `json:"created_at"`
-	UpdatedAt    time.Time         `json:"updated_at"`
+	ID            string            `json:"id"`
+	TenantID      string            `json:"tenant_id"`
+	Name          string            `json:"name"`
+	Slug          string            `json:"slug"`
+	Kind          string            `json:"kind"` // app, site, book, service, worker
+	GitRepo       string            `json:"git_repo,omitempty"`
+	GitBranch     string            `json:"git_branch,omitempty"`
+	WebhookSecret string            `json:"webhook_secret,omitempty"`
+	BuildCmd      string            `json:"build_cmd,omitempty"`
+	RunCmd        string            `json:"run_cmd,omitempty"`
+	Env           map[string]string `json:"env,omitempty"`
+	CustomDomain  string            `json:"custom_domain,omitempty"`
+	ActivePort    int               `json:"active_port,omitempty"`
+	CreatedAt     time.Time         `json:"created_at"`
+	UpdatedAt     time.Time         `json:"updated_at"`
 }
 
 // Deployment records an individual build and run attempt for a Project.

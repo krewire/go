@@ -59,6 +59,7 @@ func (s *MemoryStore) CreateTenant(name, plan string) *Tenant {
 		ID:             generateID("ten"),
 		Name:           name,
 		Plan:           plan,
+		WebhookSecret:  generateID("whsec"),
 		MaxProjects:    5,
 		MemoryLimitMB:  512,
 		MaxBandwidthGB: 100,
@@ -121,14 +122,15 @@ func (s *MemoryStore) CreateProject(tenantID, name, slug, kind string, env map[s
 	}
 
 	proj := &Project{
-		ID:        generateID("prj"),
-		TenantID:  tenantID,
-		Name:      name,
-		Slug:      slug,
-		Kind:      kind,
-		Env:       env,
-		CreatedAt: time.Now().UTC(),
-		UpdatedAt: time.Now().UTC(),
+		ID:            generateID("prj"),
+		TenantID:      tenantID,
+		Name:          name,
+		Slug:          slug,
+		Kind:          kind,
+		Env:           env,
+		WebhookSecret: generateID("whsec"),
+		CreatedAt:     time.Now().UTC(),
+		UpdatedAt:     time.Now().UTC(),
 	}
 
 	s.projects[proj.ID] = proj

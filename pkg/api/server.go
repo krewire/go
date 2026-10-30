@@ -89,6 +89,7 @@ func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /healthz", s.handleHealthz)
+	mux.HandleFunc("POST /api/v1/webhooks/git", s.handleGitWebhook)
 	mux.Handle("POST /api/v1/tenants", s.wrapAuth("", "", s.handleCreateTenant))
 	mux.Handle("POST /api/v1/projects", s.wrapAuth("create", "apps", s.handleCreateProject))
 	mux.Handle("GET /api/v1/projects", s.wrapAuth("read", "apps", s.handleListProjects))
@@ -251,13 +252,22 @@ func (s *Server) handleDeploy(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	dep, err := s.store.CreateDeployment(req.TenantID, req.ProjectID, req.CommitSHA)
+	dep, err := s.executeDeploy(proj, req.SourceDir, req.CommitSHA)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
 		return
 	}
 
-	// Execute build and deployment in background or synchronously
+	writeJSON(w, http.StatusAccepted, dep)
+}
+
+func (s *Server) executeDeploy(proj *controlplane.Project, sourceDir, commitSHA string) (*controlplane.Deployment, error) {
+	dep, err := s.store.CreateDeployment(proj.TenantID, proj.ID, commitSHA)
+	if err != nil {
+		return nil, err
+	}
+
+	// Execute build and deployment in background
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 		defer cancel()
@@ -280,7 +290,7 @@ func (s *Server) handleDeploy(w http.ResponseWriter, r *http.Request) {
 		})
 
 		buildRes, err := s.builder.Build(ctx, runner.BuildOptions{
-			SourceDir:  req.SourceDir,
+			SourceDir:  sourceDir,
 			BinaryName: proj.Slug,
 			Env:        proj.Env,
 			LogWriter:  buildWriter,
@@ -335,7 +345,7 @@ func (s *Server) handleDeploy(w http.ResponseWriter, r *http.Request) {
 		s.broadcaster.CloseDeployment(dep.ID, controlplane.StatusRunning)
 	}()
 
-	writeJSON(w, http.StatusAccepted, dep)
+	return dep, nil
 }
 
 func (s *Server) handleGetDeployment(w http.ResponseWriter, r *http.Request) {
