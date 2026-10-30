@@ -30,6 +30,7 @@ type Server struct {
 	sessionStore identity.SessionStore
 	tokenService *identity.TokenService
 	evaluator    *rbac.Evaluator
+	broadcaster  *controlplane.LogBroadcaster
 	devAuth      bool
 	devTenantID  string
 }
@@ -45,6 +46,7 @@ type Config struct {
 	SessionStore identity.SessionStore
 	TokenService *identity.TokenService
 	Evaluator    *rbac.Evaluator
+	Broadcaster  *controlplane.LogBroadcaster
 	DevAuth      bool
 }
 
@@ -55,6 +57,10 @@ func NewServer(cfg Config) *Server {
 	}
 	if cfg.Evaluator == nil {
 		cfg.Evaluator = rbac.NewEvaluator()
+	}
+	broadcaster := cfg.Broadcaster
+	if broadcaster == nil {
+		broadcaster = controlplane.NewLogBroadcaster()
 	}
 	devAuth := cfg.DevAuth || os.Getenv("CLOUD_DEV_AUTH") == "true"
 	var devTenantID string
@@ -72,6 +78,7 @@ func NewServer(cfg Config) *Server {
 		sessionStore: cfg.SessionStore,
 		tokenService: cfg.TokenService,
 		evaluator:    cfg.Evaluator,
+		broadcaster:  broadcaster,
 		devAuth:      devAuth,
 		devTenantID:  devTenantID,
 	}
@@ -86,6 +93,7 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("POST /api/v1/projects", s.wrapAuth("create", "apps", s.handleCreateProject))
 	mux.Handle("GET /api/v1/projects", s.wrapAuth("read", "apps", s.handleListProjects))
 	mux.Handle("POST /api/v1/deploy", s.wrapAuth("deploy", "apps", s.handleDeploy))
+	mux.Handle("GET /api/v1/deployments/{id}/logs", s.wrapAuth("read", "apps", s.handleStreamDeploymentLogs))
 	mux.Handle("GET /api/v1/deployments/", s.wrapAuth("read", "apps", s.handleGetDeployment))
 
 	return mux
@@ -254,14 +262,30 @@ func (s *Server) handleDeploy(w http.ResponseWriter, r *http.Request) {
 		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 		defer cancel()
 
+		publishLog := func(level, msg string) {
+			_ = s.store.AppendDeploymentLog(dep.ID, msg)
+			s.broadcaster.Publish(controlplane.LogEntry{
+				DeploymentID: dep.ID,
+				Timestamp:    time.Now().UTC(),
+				Level:        level,
+				Message:      msg,
+			})
+		}
+
 		_ = s.store.UpdateDeploymentStatus(dep.ID, controlplane.StatusBuilding, 0, "", 0)
-		_ = s.store.AppendDeploymentLog(dep.ID, fmt.Sprintf("Building workload for %s...", proj.Slug))
+		publishLog("info", fmt.Sprintf("Building workload for %s...", proj.Slug))
+
+		buildWriter := controlplane.NewLineWriter(func(line string) {
+			publishLog("info", line)
+		})
 
 		buildRes, err := s.builder.Build(ctx, runner.BuildOptions{
 			SourceDir:  req.SourceDir,
 			BinaryName: proj.Slug,
 			Env:        proj.Env,
+			LogWriter:  buildWriter,
 		})
+		buildWriter.Flush()
 
 		if err != nil || !buildRes.Success {
 			errMsg := "build failed"
@@ -270,12 +294,17 @@ func (s *Server) handleDeploy(w http.ResponseWriter, r *http.Request) {
 			} else if buildRes != nil {
 				errMsg = buildRes.ErrorMessage
 			}
-			_ = s.store.AppendDeploymentLog(dep.ID, errMsg)
+			publishLog("error", errMsg)
 			_ = s.store.UpdateDeploymentStatus(dep.ID, controlplane.StatusFailed, 0, "", 1)
+			s.broadcaster.CloseDeployment(dep.ID, controlplane.StatusFailed)
 			return
 		}
 
-		_ = s.store.AppendDeploymentLog(dep.ID, fmt.Sprintf("Build completed in %v. Starting process...", buildRes.Duration))
+		publishLog("info", fmt.Sprintf("Build completed in %v. Starting process...", buildRes.Duration))
+
+		supWriter := controlplane.NewLineWriter(func(line string) {
+			publishLog("info", line)
+		})
 
 		inst, err := s.supervisor.Swap(ctx, supervisor.StartOptions{
 			ID:           dep.ID,
@@ -285,6 +314,7 @@ func (s *Server) handleDeploy(w http.ResponseWriter, r *http.Request) {
 			AutoRestart:  true,
 			ProbeTimeout: 10 * time.Second,
 			DrainTimeout: 15 * time.Second,
+			LogWriter:    supWriter,
 		}, func(newPort int) error {
 			s.router.Register(fmt.Sprintf("%s.%s", proj.Slug, s.baseDomain), newPort)
 			if proj.CustomDomain != "" {
@@ -293,26 +323,33 @@ func (s *Server) handleDeploy(w http.ResponseWriter, r *http.Request) {
 			return nil
 		})
 		if err != nil {
-			_ = s.store.AppendDeploymentLog(dep.ID, fmt.Sprintf("Failed to launch supervisor instance: %v", err))
+			publishLog("error", fmt.Sprintf("Failed to launch supervisor instance: %v", err))
 			_ = s.store.UpdateDeploymentStatus(dep.ID, controlplane.StatusFailed, 0, "", 1)
+			s.broadcaster.CloseDeployment(dep.ID, controlplane.StatusFailed)
 			return
 		}
 
 		appURL := fmt.Sprintf("https://%s.%s", proj.Slug, s.baseDomain)
 		_ = s.store.UpdateDeploymentStatus(dep.ID, controlplane.StatusRunning, inst.Port, appURL, 0)
-		_ = s.store.AppendDeploymentLog(dep.ID, fmt.Sprintf("Workload running at %s (internal port %d)", appURL, inst.Port))
+		publishLog("info", fmt.Sprintf("Workload running at %s (internal port %d)", appURL, inst.Port))
+		s.broadcaster.CloseDeployment(dep.ID, controlplane.StatusRunning)
 	}()
 
 	writeJSON(w, http.StatusAccepted, dep)
 }
 
 func (s *Server) handleGetDeployment(w http.ResponseWriter, r *http.Request) {
-	parts := strings.Split(r.URL.Path, "/")
-	if len(parts) < 5 {
+	depID := r.PathValue("id")
+	if depID == "" {
+		parts := strings.Split(r.URL.Path, "/")
+		if len(parts) >= 5 {
+			depID = parts[4]
+		}
+	}
+	if depID == "" {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid deployment id"})
 		return
 	}
-	depID := parts[4]
 	tenantID := r.URL.Query().Get("tenant_id")
 	sess := middleware.SessionFromContext(r.Context())
 	if sess != nil {
@@ -331,4 +368,110 @@ func (s *Server) handleGetDeployment(w http.ResponseWriter, r *http.Request) {
 	}
 
 	writeJSON(w, http.StatusOK, dep)
+}
+
+func (s *Server) handleStreamDeploymentLogs(w http.ResponseWriter, r *http.Request) {
+	depID := r.PathValue("id")
+	if depID == "" {
+		parts := strings.Split(r.URL.Path, "/")
+		for i, part := range parts {
+			if part == "deployments" && i+1 < len(parts) {
+				depID = parts[i+1]
+				break
+			}
+		}
+	}
+	if depID == "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "missing deployment id"})
+		return
+	}
+
+	tenantID := r.URL.Query().Get("tenant_id")
+	sess := middleware.SessionFromContext(r.Context())
+	if sess != nil {
+		if tenantID == "" {
+			tenantID = sess.TenantID
+		} else if tenantID != sess.TenantID && !s.evaluator.HasPermission(sess.Roles, "*", "*") {
+			writeJSON(w, http.StatusForbidden, map[string]string{"error": "forbidden: tenant mismatch"})
+			return
+		}
+	}
+
+	dep, err := s.store.GetDeployment(tenantID, depID)
+	if err != nil {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": err.Error()})
+		return
+	}
+
+	accept := r.Header.Get("Accept")
+	isSSE := strings.Contains(accept, "text/event-stream") || r.URL.Query().Get("stream") == "true"
+
+	if !isSSE {
+		writeJSON(w, http.StatusOK, map[string]interface{}{
+			"deployment_id": depID,
+			"status":        dep.Status,
+			"logs":          dep.Logs,
+		})
+		return
+	}
+
+	flusher, ok := w.(http.Flusher)
+	if !ok {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "streaming not supported"})
+		return
+	}
+
+	w.Header().Set("Content-Type", "text/event-stream")
+	w.Header().Set("Cache-Control", "no-cache")
+	w.Header().Set("Connection", "keep-alive")
+	w.Header().Set("X-Accel-Buffering", "no")
+
+	// 1. Replay historical logs
+	for _, line := range dep.Logs {
+		entry := controlplane.LogEntry{
+			DeploymentID: depID,
+			Timestamp:    dep.StartedAt,
+			Level:        "info",
+			Message:      line,
+		}
+		data, _ := json.Marshal(entry)
+		fmt.Fprintf(w, "data: %s\n\n", data)
+	}
+	flusher.Flush()
+
+	// 2. If deployment has concluded, send final event and return
+	if dep.Status == controlplane.StatusRunning || dep.Status == controlplane.StatusFailed {
+		finalEntry := controlplane.LogEntry{
+			DeploymentID: depID,
+			Timestamp:    time.Now().UTC(),
+			Level:        "info",
+			Message:      "Deployment finished: " + string(dep.Status),
+			Final:        true,
+		}
+		data, _ := json.Marshal(finalEntry)
+		fmt.Fprintf(w, "data: %s\n\n", data)
+		flusher.Flush()
+		return
+	}
+
+	// 3. Otherwise subscribe to live stream
+	ch := s.broadcaster.Subscribe(depID)
+	defer s.broadcaster.Unsubscribe(depID, ch)
+
+	for {
+		select {
+		case <-r.Context().Done():
+			return
+		case entry, ok := <-ch:
+			if !ok {
+				return
+			}
+			data, _ := json.Marshal(entry)
+			fmt.Fprintf(w, "data: %s\n\n", data)
+			flusher.Flush()
+			if entry.Final {
+				return
+			}
+		}
+	}
 }

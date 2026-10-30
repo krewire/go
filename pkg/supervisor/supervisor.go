@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"net"
 	"net/http"
 	"os"
@@ -44,6 +45,7 @@ type Instance struct {
 	RestartHistory []time.Time
 	MemoryLimitMB  int64
 	AutoRestart    bool
+	LogWriter      io.Writer
 
 	cmd      *exec.Cmd
 	stopOnce sync.Once
@@ -60,6 +62,7 @@ type StartOptions struct {
 	MemoryLimitMB int64
 	AutoRestart   bool
 	DrainTimeout  time.Duration // default: 15s
+	LogWriter     io.Writer
 }
 
 // Supervisor manages a pool of isolated application processes.
@@ -127,6 +130,10 @@ func (s *Supervisor) StartWithOptions(ctx context.Context, opts StartOptions) (*
 		cmdEnv = append(cmdEnv, fmt.Sprintf("%s=%s", k, v))
 	}
 	cmd.Env = cmdEnv
+	if opts.LogWriter != nil {
+		cmd.Stdout = opts.LogWriter
+		cmd.Stderr = opts.LogWriter
+	}
 
 	if err := cmd.Start(); err != nil {
 		return nil, fmt.Errorf("failed to start process: %w", err)
@@ -148,6 +155,7 @@ func (s *Supervisor) StartWithOptions(ctx context.Context, opts StartOptions) (*
 		StartedAt:     time.Now().UTC(),
 		MemoryLimitMB: opts.MemoryLimitMB,
 		AutoRestart:   opts.AutoRestart,
+		LogWriter:     opts.LogWriter,
 		cmd:           cmd,
 	}
 	s.instances[opts.ID] = inst
@@ -319,6 +327,10 @@ func (s *Supervisor) monitorProcess(inst *Instance) {
 		cmdEnv = append(cmdEnv, fmt.Sprintf("%s=%s", k, v))
 	}
 	cmd.Env = cmdEnv
+	if inst.LogWriter != nil {
+		cmd.Stdout = inst.LogWriter
+		cmd.Stderr = inst.LogWriter
+	}
 
 	if err := cmd.Start(); err != nil {
 		inst.mu.Lock()
