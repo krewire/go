@@ -1,0 +1,327 @@
+package identity_test
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"github.com/krewire/auth/pkg/identity"
+	_ "modernc.org/sqlite"
+)
+
+const sqlTestDriver = "sqlite"
+
+func openTestDB(t *testing.T) *sql.DB {
+	t.Helper()
+
+	db, err := sql.Open(sqlTestDriver, ":memory:")
+	if err != nil {
+		t.Fatalf("sql.Open failed: %v", err)
+	}
+	// modernc's :memory: database is per-connection, so the pool must hold a
+	// single connection for the schema to stay visible.
+	db.SetMaxOpenConns(1)
+	t.Cleanup(func() { _ = db.Close() })
+
+	if err := identity.MigrateSQL(context.Background(), db, sqlTestDriver); err != nil {
+		t.Fatalf("MigrateSQL failed: %v", err)
+	}
+	return db
+}
+
+func TestSQLUserStore_Lifecycle(t *testing.T) {
+	ctx := context.Background()
+	db := openTestDB(t)
+
+	store, err := identity.NewSQLUserStore(db, sqlTestDriver)
+	if err != nil {
+		t.Fatalf("NewSQLUserStore failed: %v", err)
+	}
+
+	user := &identity.User{
+		TenantID:     "ten_1",
+		Email:        "  Developer@Example.COM ",
+		Name:         "Developer",
+		PasswordHash: "hash_v1",
+		Roles:        []string{"developer"},
+	}
+	if err := store.CreateUser(ctx, user); err != nil {
+		t.Fatalf("CreateUser failed: %v", err)
+	}
+	if user.ID == "" {
+		t.Fatal("expected CreateUser to assign an ID")
+	}
+	if user.Email != "developer@example.com" {
+		t.Errorf("expected normalised email, got %q", user.Email)
+	}
+	if user.Status != "active" {
+		t.Errorf("expected default active status, got %q", user.Status)
+	}
+
+	byID, err := store.GetUserByID(ctx, user.ID)
+	if err != nil {
+		t.Fatalf("GetUserByID failed: %v", err)
+	}
+	if byID.Name != "Developer" || len(byID.Roles) != 1 || byID.Roles[0] != "developer" {
+		t.Errorf("unexpected user round-trip: %+v", byID)
+	}
+	if byID.CreatedAt.IsZero() {
+		t.Error("expected created_at to round-trip")
+	}
+
+	byEmail, err := store.GetUserByEmail(ctx, "DEVELOPER@example.com")
+	if err != nil {
+		t.Fatalf("GetUserByEmail failed: %v", err)
+	}
+	if byEmail.ID != user.ID {
+		t.Errorf("expected user %q, got %q", user.ID, byEmail.ID)
+	}
+
+	if err := store.UpdatePassword(ctx, user.ID, "hash_v2"); err != nil {
+		t.Fatalf("UpdatePassword failed: %v", err)
+	}
+	if err := store.SetMFA(ctx, user.ID, true, "SECRET"); err != nil {
+		t.Fatalf("SetMFA failed: %v", err)
+	}
+	updated, err := store.GetUserByID(ctx, user.ID)
+	if err != nil {
+		t.Fatalf("GetUserByID failed: %v", err)
+	}
+	if updated.PasswordHash != "hash_v2" || !updated.MFAEnabled || updated.MFASecret != "SECRET" {
+		t.Errorf("unexpected updated user: %+v", updated)
+	}
+
+	updated.Name = "Senior Developer"
+	updated.Roles = []string{"developer", "org_admin"}
+	if err := store.UpdateUser(ctx, updated); err != nil {
+		t.Fatalf("UpdateUser failed: %v", err)
+	}
+	final, err := store.GetUserByID(ctx, user.ID)
+	if err != nil {
+		t.Fatalf("GetUserByID failed: %v", err)
+	}
+	if final.Name != "Senior Developer" || len(final.Roles) != 2 {
+		t.Errorf("unexpected user after update: %+v", final)
+	}
+}
+
+func TestSQLUserStore_Errors(t *testing.T) {
+	ctx := context.Background()
+	db := openTestDB(t)
+	store, _ := identity.NewSQLUserStore(db, sqlTestDriver)
+
+	first := &identity.User{TenantID: "ten_1", Email: "a@example.com", Name: "A"}
+	if err := store.CreateUser(ctx, first); err != nil {
+		t.Fatalf("CreateUser failed: %v", err)
+	}
+
+	t.Run("duplicate email", func(t *testing.T) {
+		dup := &identity.User{TenantID: "ten_1", Email: "A@example.com", Name: "A2"}
+		if err := store.CreateUser(ctx, dup); !errors.Is(err, identity.ErrUserAlreadyExists) {
+			t.Fatalf("expected ErrUserAlreadyExists, got %v", err)
+		}
+	})
+
+	t.Run("duplicate email on update", func(t *testing.T) {
+		second := &identity.User{TenantID: "ten_1", Email: "b@example.com", Name: "B"}
+		if err := store.CreateUser(ctx, second); err != nil {
+			t.Fatalf("CreateUser failed: %v", err)
+		}
+		second.Email = "a@example.com"
+		if err := store.UpdateUser(ctx, second); !errors.Is(err, identity.ErrUserAlreadyExists) {
+			t.Fatalf("expected ErrUserAlreadyExists, got %v", err)
+		}
+	})
+
+	t.Run("unknown user", func(t *testing.T) {
+		if _, err := store.GetUserByID(ctx, "usr_missing"); !errors.Is(err, identity.ErrUserNotFound) {
+			t.Fatalf("expected ErrUserNotFound, got %v", err)
+		}
+		if _, err := store.GetUserByEmail(ctx, "missing@example.com"); !errors.Is(err, identity.ErrUserNotFound) {
+			t.Fatalf("expected ErrUserNotFound, got %v", err)
+		}
+		if err := store.UpdatePassword(ctx, "usr_missing", "hash"); !errors.Is(err, identity.ErrUserNotFound) {
+			t.Fatalf("expected ErrUserNotFound, got %v", err)
+		}
+		if err := store.SetMFA(ctx, "usr_missing", true, "X"); !errors.Is(err, identity.ErrUserNotFound) {
+			t.Fatalf("expected ErrUserNotFound, got %v", err)
+		}
+		if err := store.UpdateUser(ctx, &identity.User{ID: "usr_missing", Email: "x@example.com"}); !errors.Is(err, identity.ErrUserNotFound) {
+			t.Fatalf("expected ErrUserNotFound, got %v", err)
+		}
+	})
+}
+
+func TestSQLSessionStore_Lifecycle(t *testing.T) {
+	ctx := context.Background()
+	db := openTestDB(t)
+
+	store, err := identity.NewSQLSessionStore(db, sqlTestDriver)
+	if err != nil {
+		t.Fatalf("NewSQLSessionStore failed: %v", err)
+	}
+
+	session := &identity.Session{
+		UserID:    "usr_1",
+		TenantID:  "ten_1",
+		Roles:     []string{"developer"},
+		ExpiresAt: time.Now().Add(time.Hour).UTC().Truncate(time.Nanosecond),
+		IPAddress: "203.0.113.10",
+		UserAgent: "kiw/0.1.0",
+	}
+	if err := store.Create(ctx, session); err != nil {
+		t.Fatalf("Create failed: %v", err)
+	}
+	if session.ID == "" {
+		t.Fatal("expected Create to assign a session ID")
+	}
+
+	loaded, err := store.Get(ctx, session.ID)
+	if err != nil {
+		t.Fatalf("Get failed: %v", err)
+	}
+	if loaded.UserID != "usr_1" || loaded.TenantID != "ten_1" || len(loaded.Roles) != 1 {
+		t.Errorf("unexpected session round-trip: %+v", loaded)
+	}
+	if !loaded.ExpiresAt.Equal(session.ExpiresAt) {
+		t.Errorf("expected expiry %v, got %v", session.ExpiresAt, loaded.ExpiresAt)
+	}
+	if loaded.IPAddress != "203.0.113.10" || loaded.UserAgent != "kiw/0.1.0" {
+		t.Errorf("unexpected session metadata: %+v", loaded)
+	}
+
+	// Re-creating the same ID must upsert instead of failing.
+	session.Roles = []string{"developer", "viewer"}
+	if err := store.Create(ctx, session); err != nil {
+		t.Fatalf("upsert failed: %v", err)
+	}
+	reloaded, err := store.Get(ctx, session.ID)
+	if err != nil {
+		t.Fatalf("Get failed: %v", err)
+	}
+	if len(reloaded.Roles) != 2 {
+		t.Errorf("expected roles to be replaced on upsert, got %v", reloaded.Roles)
+	}
+
+	second := &identity.Session{UserID: "usr_1", TenantID: "ten_1", ExpiresAt: time.Now().Add(time.Hour)}
+	if err := store.Create(ctx, second); err != nil {
+		t.Fatalf("Create failed: %v", err)
+	}
+	if err := store.DeleteUserSessions(ctx, "usr_1"); err != nil {
+		t.Fatalf("DeleteUserSessions failed: %v", err)
+	}
+	if _, err := store.Get(ctx, session.ID); err == nil {
+		t.Error("expected sessions to be deleted for the user")
+	}
+
+	third := &identity.Session{UserID: "usr_2", TenantID: "ten_1", ExpiresAt: time.Now().Add(time.Hour)}
+	if err := store.Create(ctx, third); err != nil {
+		t.Fatalf("Create failed: %v", err)
+	}
+	if err := store.Delete(ctx, third.ID); err != nil {
+		t.Fatalf("Delete failed: %v", err)
+	}
+	if _, err := store.Get(ctx, third.ID); err == nil {
+		t.Error("expected deleted session to be gone")
+	}
+}
+
+func TestSQLSessionStore_ExpiredAndMissing(t *testing.T) {
+	ctx := context.Background()
+	db := openTestDB(t)
+	store, _ := identity.NewSQLSessionStore(db, sqlTestDriver)
+
+	expired := &identity.Session{
+		UserID:    "usr_1",
+		TenantID:  "ten_1",
+		ExpiresAt: time.Now().Add(-time.Minute),
+	}
+	if err := store.Create(ctx, expired); err != nil {
+		t.Fatalf("Create failed: %v", err)
+	}
+	if _, err := store.Get(ctx, expired.ID); err == nil {
+		t.Error("expected expired session lookup to fail")
+	}
+	if _, err := store.Get(ctx, "session_missing"); err == nil {
+		t.Error("expected unknown session lookup to fail")
+	}
+}
+
+func TestSQLStores_PersistAcrossReconnect(t *testing.T) {
+	ctx := context.Background()
+	dsn := filepath.Join(t.TempDir(), "identity.db")
+
+	db, err := sql.Open(sqlTestDriver, dsn)
+	if err != nil {
+		t.Fatalf("sql.Open failed: %v", err)
+	}
+	if err := identity.MigrateSQL(ctx, db, sqlTestDriver); err != nil {
+		t.Fatalf("MigrateSQL failed: %v", err)
+	}
+	// Migrations must be idempotent.
+	if err := identity.MigrateSQL(ctx, db, sqlTestDriver); err != nil {
+		t.Fatalf("second MigrateSQL failed: %v", err)
+	}
+
+	users, _ := identity.NewSQLUserStore(db, sqlTestDriver)
+	sessions, _ := identity.NewSQLSessionStore(db, sqlTestDriver)
+
+	user := &identity.User{TenantID: "ten_1", Email: "persist@example.com", Name: "Persist"}
+	if err := users.CreateUser(ctx, user); err != nil {
+		t.Fatalf("CreateUser failed: %v", err)
+	}
+	session := &identity.Session{UserID: user.ID, TenantID: "ten_1", ExpiresAt: time.Now().Add(time.Hour)}
+	if err := sessions.Create(ctx, session); err != nil {
+		t.Fatalf("Create session failed: %v", err)
+	}
+	if err := db.Close(); err != nil {
+		t.Fatalf("Close failed: %v", err)
+	}
+
+	reopened, err := sql.Open(sqlTestDriver, dsn)
+	if err != nil {
+		t.Fatalf("reopen failed: %v", err)
+	}
+	defer reopened.Close()
+
+	reopenedUsers, _ := identity.NewSQLUserStore(reopened, sqlTestDriver)
+	reopenedSessions, _ := identity.NewSQLSessionStore(reopened, sqlTestDriver)
+
+	storedUser, err := reopenedUsers.GetUserByEmail(ctx, "persist@example.com")
+	if err != nil {
+		t.Fatalf("GetUserByEmail after reconnect failed: %v", err)
+	}
+	if storedUser.ID != user.ID {
+		t.Errorf("expected user %q, got %q", user.ID, storedUser.ID)
+	}
+	if _, err := reopenedSessions.Get(ctx, session.ID); err != nil {
+		t.Fatalf("session did not survive reconnect: %v", err)
+	}
+}
+
+func TestNewSQLStores_ValidateDriver(t *testing.T) {
+	db, err := sql.Open(sqlTestDriver, ":memory:")
+	if err != nil {
+		t.Fatalf("sql.Open failed: %v", err)
+	}
+	defer db.Close()
+
+	if _, err := identity.NewSQLUserStore(db, "mysql"); err == nil {
+		t.Error("expected unsupported driver to be rejected for users")
+	}
+	if _, err := identity.NewSQLSessionStore(db, "cassandra"); err == nil {
+		t.Error("expected unsupported driver to be rejected for sessions")
+	}
+	if _, err := identity.NewSQLUserStore(nil, sqlTestDriver); err == nil {
+		t.Error("expected nil database handle to be rejected")
+	}
+
+	for _, driver := range []string{"sqlite", "sqlite3", "postgres", "postgresql", "pgx"} {
+		if _, err := identity.NewSQLUserStore(db, driver); err != nil {
+			t.Errorf("expected driver %q to be supported: %v", driver, err)
+		}
+	}
+}

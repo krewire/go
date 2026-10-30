@@ -1,0 +1,471 @@
+package identity
+
+import (
+	"context"
+	"database/sql"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"strings"
+	"time"
+
+	"github.com/krewire/krewire/pkg/errs"
+	"github.com/krewire/krewire/pkg/orm"
+)
+
+// SQL schema objects owned by the identity package.
+const (
+	sqlUsersTable    = "auth_users"
+	sqlSessionsTable = "auth_sessions"
+)
+
+// Supported SQL drivers. PostgreSQL and SQLite are the only engines the
+// identity schema targets; MySQL is intentionally rejected because its
+// TEXT primary keys require a length prefix.
+const (
+	driverSQLite     = "sqlite"
+	driverSQLite3    = "sqlite3"
+	driverPostgres   = "postgres"
+	driverPGX        = "pgx"
+	driverPostgresQL = "postgresql"
+)
+
+const sqlUsersDDL = `CREATE TABLE IF NOT EXISTS auth_users (
+  id            TEXT PRIMARY KEY,
+  tenant_id     TEXT NOT NULL,
+  email         TEXT NOT NULL UNIQUE,
+  name          TEXT NOT NULL,
+  password_hash TEXT NOT NULL,
+  mfa_enabled   BOOLEAN NOT NULL DEFAULT FALSE,
+  mfa_secret    TEXT NOT NULL DEFAULT '',
+  roles         TEXT NOT NULL DEFAULT '[]',
+  status        TEXT NOT NULL,
+  created_at    BIGINT NOT NULL
+)`
+
+const sqlSessionsDDL = `CREATE TABLE IF NOT EXISTS auth_sessions (
+  id         TEXT PRIMARY KEY,
+  user_id    TEXT NOT NULL,
+  tenant_id  TEXT NOT NULL,
+  roles      TEXT NOT NULL DEFAULT '[]',
+  expires_at BIGINT NOT NULL,
+  ip_address TEXT NOT NULL DEFAULT '',
+  user_agent TEXT NOT NULL DEFAULT ''
+)`
+
+var sqlSessionIndexes = []string{
+	`CREATE INDEX IF NOT EXISTS auth_sessions_user_id_idx ON auth_sessions (user_id)`,
+	`CREATE INDEX IF NOT EXISTS auth_sessions_expires_at_idx ON auth_sessions (expires_at)`,
+}
+
+// newSQLDialect resolves the dialect for a supported database/sql driver name.
+func newSQLDialect(driver string) (orm.Dialect, error) {
+	switch strings.ToLower(strings.TrimSpace(driver)) {
+	case driverSQLite, driverSQLite3:
+		return &orm.SQLiteDialect{}, nil
+	case driverPostgres, driverPostgresQL, driverPGX:
+		return &orm.PostgresDialect{}, nil
+	default:
+		return nil, errs.UsageError(fmt.Sprintf(
+			"identity: unsupported SQL driver %q (supported: sqlite, sqlite3, postgres, postgresql, pgx)", driver))
+	}
+}
+
+// ----------------------------------------------------------------------------
+// SQLUserStore
+// ----------------------------------------------------------------------------
+
+// SQLUserStore implements UserStore on a PostgreSQL or SQLite database.
+type SQLUserStore struct {
+	db      *sql.DB
+	dialect orm.Dialect
+}
+
+// NewSQLUserStore wraps db as a persistent user store. driver must name the
+// registered database/sql driver backing db.
+func NewSQLUserStore(db *sql.DB, driver string) (*SQLUserStore, error) {
+	if db == nil {
+		return nil, errs.UsageError("identity: SQL user store requires a database handle")
+	}
+	dialect, err := newSQLDialect(driver)
+	if err != nil {
+		return nil, err
+	}
+	return &SQLUserStore{db: db, dialect: dialect}, nil
+}
+
+// Migrate creates the users table when it does not exist. It is idempotent.
+func (s *SQLUserStore) Migrate(ctx context.Context) error {
+	if _, err := s.db.ExecContext(ctx, sqlUsersDDL); err != nil {
+		return errs.FailureError(fmt.Sprintf("identity: failed to migrate users table: %v", err))
+	}
+	return nil
+}
+
+func (s *SQLUserStore) CreateUser(ctx context.Context, user *User) error {
+	if user == nil {
+		return errs.UsageError("identity: user is required")
+	}
+
+	normEmail := strings.ToLower(strings.TrimSpace(user.Email))
+	if normEmail == "" {
+		return errs.UsageError("identity: user email is required")
+	}
+
+	if user.ID == "" {
+		user.ID = "usr_" + NewSessionID()[:16]
+	}
+	if user.Status == "" {
+		user.Status = "active"
+	}
+	if user.CreatedAt.IsZero() {
+		user.CreatedAt = time.Now().UTC()
+	}
+	user.Email = normEmail
+
+	roles, err := marshalRoles(user.Roles)
+	if err != nil {
+		return err
+	}
+
+	var existingID string
+	if err := s.db.QueryRowContext(ctx,
+		fmt.Sprintf("SELECT id FROM %s WHERE email = %s", sqlUsersTable, s.dialect.Placeholder(1)),
+		normEmail,
+	).Scan(&existingID); err == nil {
+		return ErrUserAlreadyExists
+	} else if !errors.Is(err, sql.ErrNoRows) {
+		return translateSQLError("look up user", err)
+	}
+
+	query := fmt.Sprintf(`INSERT INTO %s
+  (id, tenant_id, email, name, password_hash, mfa_enabled, mfa_secret, roles, status, created_at)
+  VALUES (%s)`, sqlUsersTable, placeholderList(s.dialect, 1, 10))
+
+	_, err = s.db.ExecContext(ctx, query,
+		user.ID, user.TenantID, user.Email, user.Name, user.PasswordHash,
+		user.MFAEnabled, user.MFASecret, roles, user.Status, user.CreatedAt.UnixNano(),
+	)
+	if err != nil {
+		if isUniqueViolation(err) {
+			return ErrUserAlreadyExists
+		}
+		return translateSQLError("create user", err)
+	}
+	return nil
+}
+
+func (s *SQLUserStore) GetUserByID(ctx context.Context, id string) (*User, error) {
+	return s.getUser(ctx, "id", id)
+}
+
+func (s *SQLUserStore) GetUserByEmail(ctx context.Context, email string) (*User, error) {
+	return s.getUser(ctx, "email", strings.ToLower(strings.TrimSpace(email)))
+}
+
+func (s *SQLUserStore) getUser(ctx context.Context, column, value string) (*User, error) {
+	query := fmt.Sprintf(`SELECT id, tenant_id, email, name, password_hash, mfa_enabled, mfa_secret, roles, status, created_at
+  FROM %s WHERE %s = %s`, sqlUsersTable, column, s.dialect.Placeholder(1))
+
+	user, err := scanUser(s.db.QueryRowContext(ctx, query, value))
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, ErrUserNotFound
+	}
+	if err != nil {
+		return nil, translateSQLError("load user", err)
+	}
+	return user, nil
+}
+
+func (s *SQLUserStore) UpdateUser(ctx context.Context, user *User) error {
+	if user == nil {
+		return errs.UsageError("identity: user is required")
+	}
+
+	normEmail := strings.ToLower(strings.TrimSpace(user.Email))
+	if normEmail != "" {
+		var otherID string
+		err := s.db.QueryRowContext(ctx,
+			fmt.Sprintf("SELECT id FROM %s WHERE email = %s", sqlUsersTable, s.dialect.Placeholder(1)),
+			normEmail,
+		).Scan(&otherID)
+		switch {
+		case err == nil && otherID != user.ID:
+			return ErrUserAlreadyExists
+		case err != nil && !errors.Is(err, sql.ErrNoRows):
+			return translateSQLError("look up user", err)
+		}
+		user.Email = normEmail
+	}
+
+	roles, err := marshalRoles(user.Roles)
+	if err != nil {
+		return err
+	}
+
+	query := fmt.Sprintf(`UPDATE %s SET
+    tenant_id = %s, email = %s, name = %s, password_hash = %s,
+    mfa_enabled = %s, mfa_secret = %s, roles = %s, status = %s, created_at = %s
+  WHERE id = %s`,
+		sqlUsersTable,
+		s.dialect.Placeholder(1), s.dialect.Placeholder(2), s.dialect.Placeholder(3),
+		s.dialect.Placeholder(4), s.dialect.Placeholder(5), s.dialect.Placeholder(6),
+		s.dialect.Placeholder(7), s.dialect.Placeholder(8), s.dialect.Placeholder(9),
+		s.dialect.Placeholder(10),
+	)
+
+	res, err := s.db.ExecContext(ctx, query,
+		user.TenantID, user.Email, user.Name, user.PasswordHash,
+		user.MFAEnabled, user.MFASecret, roles, user.Status, user.CreatedAt.UnixNano(),
+		user.ID,
+	)
+	if err != nil {
+		if isUniqueViolation(err) {
+			return ErrUserAlreadyExists
+		}
+		return translateSQLError("update user", err)
+	}
+
+	affected, err := res.RowsAffected()
+	if err != nil {
+		return translateSQLError("update user", err)
+	}
+	if affected == 0 {
+		return ErrUserNotFound
+	}
+	return nil
+}
+
+func (s *SQLUserStore) UpdatePassword(ctx context.Context, userID, newPasswordHash string) error {
+	return s.execUserUpdate(ctx,
+		fmt.Sprintf("UPDATE %s SET password_hash = %s WHERE id = %s",
+			sqlUsersTable, s.dialect.Placeholder(1), s.dialect.Placeholder(2)),
+		newPasswordHash, userID)
+}
+
+func (s *SQLUserStore) SetMFA(ctx context.Context, userID string, enabled bool, secret string) error {
+	return s.execUserUpdate(ctx,
+		fmt.Sprintf("UPDATE %s SET mfa_enabled = %s, mfa_secret = %s WHERE id = %s",
+			sqlUsersTable, s.dialect.Placeholder(1), s.dialect.Placeholder(2), s.dialect.Placeholder(3)),
+		enabled, secret, userID)
+}
+
+func (s *SQLUserStore) execUserUpdate(ctx context.Context, query string, args ...interface{}) error {
+	res, err := s.db.ExecContext(ctx, query, args...)
+	if err != nil {
+		return translateSQLError("update user", err)
+	}
+	affected, err := res.RowsAffected()
+	if err != nil {
+		return translateSQLError("update user", err)
+	}
+	if affected == 0 {
+		return ErrUserNotFound
+	}
+	return nil
+}
+
+func scanUser(row *sql.Row) (*User, error) {
+	var (
+		user      User
+		roles     string
+		createdAt int64
+	)
+	if err := row.Scan(
+		&user.ID, &user.TenantID, &user.Email, &user.Name, &user.PasswordHash,
+		&user.MFAEnabled, &user.MFASecret, &roles, &user.Status, &createdAt,
+	); err != nil {
+		return nil, err
+	}
+
+	if err := json.Unmarshal([]byte(roles), &user.Roles); err != nil {
+		return nil, errs.FailureError(fmt.Sprintf("identity: corrupt roles payload for user %s: %v", user.ID, err))
+	}
+	if createdAt != 0 {
+		user.CreatedAt = time.Unix(0, createdAt).UTC()
+	}
+	return &user, nil
+}
+
+// ----------------------------------------------------------------------------
+// SQLSessionStore
+// ----------------------------------------------------------------------------
+
+// SQLSessionStore implements SessionStore on a PostgreSQL or SQLite database.
+type SQLSessionStore struct {
+	db      *sql.DB
+	dialect orm.Dialect
+}
+
+// NewSQLSessionStore wraps db as a persistent session store. driver must name
+// the registered database/sql driver backing db.
+func NewSQLSessionStore(db *sql.DB, driver string) (*SQLSessionStore, error) {
+	if db == nil {
+		return nil, errs.UsageError("identity: SQL session store requires a database handle")
+	}
+	dialect, err := newSQLDialect(driver)
+	if err != nil {
+		return nil, err
+	}
+	return &SQLSessionStore{db: db, dialect: dialect}, nil
+}
+
+// Migrate creates the sessions table and its indexes. It is idempotent.
+func (s *SQLSessionStore) Migrate(ctx context.Context) error {
+	if _, err := s.db.ExecContext(ctx, sqlSessionsDDL); err != nil {
+		return errs.FailureError(fmt.Sprintf("identity: failed to migrate sessions table: %v", err))
+	}
+	for _, stmt := range sqlSessionIndexes {
+		if _, err := s.db.ExecContext(ctx, stmt); err != nil {
+			return errs.FailureError(fmt.Sprintf("identity: failed to migrate sessions index: %v", err))
+		}
+	}
+	return nil
+}
+
+func (s *SQLSessionStore) Create(ctx context.Context, session *Session) error {
+	if session == nil {
+		return errs.UsageError("identity: session is required")
+	}
+	if session.ID == "" {
+		session.ID = NewSessionID()
+	}
+
+	roles, err := marshalRoles(session.Roles)
+	if err != nil {
+		return err
+	}
+
+	query := fmt.Sprintf(`INSERT INTO %s (id, user_id, tenant_id, roles, expires_at, ip_address, user_agent)
+  VALUES (%s)
+  ON CONFLICT (id) DO UPDATE SET
+    user_id = excluded.user_id,
+    tenant_id = excluded.tenant_id,
+    roles = excluded.roles,
+    expires_at = excluded.expires_at,
+    ip_address = excluded.ip_address,
+    user_agent = excluded.user_agent`,
+		sqlSessionsTable, placeholderList(s.dialect, 1, 7))
+
+	if _, err := s.db.ExecContext(ctx, query,
+		session.ID, session.UserID, session.TenantID, roles,
+		session.ExpiresAt.UnixNano(), session.IPAddress, session.UserAgent,
+	); err != nil {
+		return translateSQLError("create session", err)
+	}
+	return nil
+}
+
+func (s *SQLSessionStore) Get(ctx context.Context, sessionID string) (*Session, error) {
+	query := fmt.Sprintf(`SELECT id, user_id, tenant_id, roles, expires_at, ip_address, user_agent
+  FROM %s WHERE id = %s`, sqlSessionsTable, s.dialect.Placeholder(1))
+
+	var (
+		session   Session
+		roles     string
+		expiresAt int64
+	)
+	err := s.db.QueryRowContext(ctx, query, sessionID).Scan(
+		&session.ID, &session.UserID, &session.TenantID, &roles,
+		&expiresAt, &session.IPAddress, &session.UserAgent,
+	)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, errs.FailureError("identity: session not found or expired")
+	}
+	if err != nil {
+		return nil, translateSQLError("load session", err)
+	}
+
+	if err := json.Unmarshal([]byte(roles), &session.Roles); err != nil {
+		return nil, errs.FailureError(fmt.Sprintf("identity: corrupt roles payload for session %s: %v", session.ID, err))
+	}
+	session.ExpiresAt = time.Unix(0, expiresAt).UTC()
+	if session.IsExpired() {
+		return nil, errs.FailureError("identity: session not found or expired")
+	}
+	return &session, nil
+}
+
+func (s *SQLSessionStore) Delete(ctx context.Context, sessionID string) error {
+	query := fmt.Sprintf("DELETE FROM %s WHERE id = %s", sqlSessionsTable, s.dialect.Placeholder(1))
+	if _, err := s.db.ExecContext(ctx, query, sessionID); err != nil {
+		return translateSQLError("delete session", err)
+	}
+	return nil
+}
+
+func (s *SQLSessionStore) DeleteUserSessions(ctx context.Context, userID string) error {
+	query := fmt.Sprintf("DELETE FROM %s WHERE user_id = %s", sqlSessionsTable, s.dialect.Placeholder(1))
+	if _, err := s.db.ExecContext(ctx, query, userID); err != nil {
+		return translateSQLError("delete user sessions", err)
+	}
+	return nil
+}
+
+// ----------------------------------------------------------------------------
+// Schema migration
+// ----------------------------------------------------------------------------
+
+// MigrateSQL creates every identity table. It is idempotent and safe to run on
+// every server boot.
+func MigrateSQL(ctx context.Context, db *sql.DB, driver string) error {
+	users, err := NewSQLUserStore(db, driver)
+	if err != nil {
+		return err
+	}
+	sessions, err := NewSQLSessionStore(db, driver)
+	if err != nil {
+		return err
+	}
+	if err := users.Migrate(ctx); err != nil {
+		return err
+	}
+	return sessions.Migrate(ctx)
+}
+
+// ----------------------------------------------------------------------------
+// Helpers
+// ----------------------------------------------------------------------------
+
+var (
+	_ UserStore    = (*SQLUserStore)(nil)
+	_ SessionStore = (*SQLSessionStore)(nil)
+)
+
+func placeholderList(dialect orm.Dialect, start, count int) string {
+	parts := make([]string, count)
+	for i := 0; i < count; i++ {
+		parts[i] = dialect.Placeholder(start + i)
+	}
+	return strings.Join(parts, ", ")
+}
+
+func marshalRoles(roles []string) (string, error) {
+	if roles == nil {
+		return "[]", nil
+	}
+	payload, err := json.Marshal(roles)
+	if err != nil {
+		return "", errs.FailureError(fmt.Sprintf("identity: failed to encode roles: %v", err))
+	}
+	return string(payload), nil
+}
+
+// isUniqueViolation reports whether err is a unique-constraint failure. Messages
+// are matched because database/sql exposes no engine-neutral sentinel.
+func isUniqueViolation(err error) bool {
+	if err == nil {
+		return false
+	}
+	msg := strings.ToLower(err.Error())
+	return strings.Contains(msg, "unique constraint") ||
+		strings.Contains(msg, "duplicate key") ||
+		strings.Contains(msg, "sqlstate 23505")
+}
+
+func translateSQLError(action string, err error) error {
+	if err == nil {
+		return nil
+	}
+	return errs.FailureError(fmt.Sprintf("identity: failed to %s: %v", action, err))
+}
