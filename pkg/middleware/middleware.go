@@ -106,6 +106,11 @@ func RequireRole(roles ...string) func(http.Handler) http.Handler {
 	}
 }
 
+// WithSession returns ctx carrying the authenticated session and its tenant.
+func WithSession(ctx context.Context, sess *identity.Session) context.Context {
+	return sessionContext(ctx, sess)
+}
+
 // sessionContext returns ctx carrying the authenticated session and its tenant.
 func sessionContext(ctx context.Context, sess *identity.Session) context.Context {
 	ctx = context.WithValue(ctx, sessionContextKey, sess)
