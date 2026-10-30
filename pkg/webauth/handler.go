@@ -559,6 +559,7 @@ func (h *Handler) handle2FAChallengeSubmit(w http.ResponseWriter, r *http.Reques
 	// Validate TOTP code
 	valid := identity.VerifyCode(user.MFASecret, code, time.Now().UTC(), 1)
 	if !valid {
+		h.recordAudit(r, "auth.mfa.challenge", "failure", user.ID, user, map[string]any{"reason": "invalid_code"})
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.WriteHeader(http.StatusUnauthorized)
 		// re-issue token for retry
@@ -577,6 +578,7 @@ func (h *Handler) handle2FAChallengeSubmit(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
+	h.recordAudit(r, "auth.mfa.challenge", "success", user.ID, user, nil)
 	h.completeLogin(w, r, user, challenge.ReturnTo)
 }
 
