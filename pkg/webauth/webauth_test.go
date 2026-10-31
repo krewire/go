@@ -313,3 +313,125 @@ func TestWebAuth_EdgeCases(t *testing.T) {
 
 	_ = resetStore
 }
+
+func TestWebAuth_OpenRedirectAnd2FAReturnTo(t *testing.T) {
+	ctx := context.Background()
+	_, mux, userStore, _, _, _ := setupTestAuth(t)
+
+	// Register user
+	regForm := url.Values{
+		"name":             {"Alice Safe"},
+		"email":            {"alice@example.com"},
+		"password":         {"SafePassword123!"},
+		"password_confirm": {"SafePassword123!"},
+	}
+	req := httptest.NewRequest("POST", "/register", strings.NewReader(regForm.Encode()))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	w := httptest.NewRecorder()
+	mux.ServeHTTP(w, req)
+
+	// Test invalid / malicious return_to values
+	maliciousReturnTos := []string{
+		"//evil.com",
+		"//evil.com/path",
+		`/\evil.com`,
+		`/foo\bar`,
+		"https://evil.com",
+		"http://evil.com/login",
+		"javascript:alert(1)",
+		"data:text/html;base64,PHNjcmlwdD4=",
+	}
+
+	for _, mal := range maliciousReturnTos {
+		loginForm := url.Values{
+			"email":     {"alice@example.com"},
+			"password":  {"SafePassword123!"},
+			"return_to": {mal},
+		}
+		req = httptest.NewRequest("POST", "/login", strings.NewReader(loginForm.Encode()))
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		w = httptest.NewRecorder()
+		mux.ServeHTTP(w, req)
+
+		resp := w.Result()
+		if resp.StatusCode != http.StatusSeeOther {
+			t.Fatalf("expected 303 redirect, got %d for return_to=%q", resp.StatusCode, mal)
+		}
+		loc := resp.Header.Get("Location")
+		if loc != "/app" {
+			t.Errorf("open redirect vulnerability: expected fallback to /app for return_to=%q, got %q", mal, loc)
+		}
+	}
+
+	// Test valid relative return_to
+	validReturnTos := []string{
+		"/dashboard",
+		"/settings/profile",
+		"/org/123/projects?tab=overview",
+	}
+
+	for _, valid := range validReturnTos {
+		loginForm := url.Values{
+			"email":     {"alice@example.com"},
+			"password":  {"SafePassword123!"},
+			"return_to": {valid},
+		}
+		req = httptest.NewRequest("POST", "/login", strings.NewReader(loginForm.Encode()))
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		w = httptest.NewRecorder()
+		mux.ServeHTTP(w, req)
+
+		resp := w.Result()
+		loc := resp.Header.Get("Location")
+		if loc != valid {
+			t.Errorf("expected redirect to valid return_to %q, got %q", valid, loc)
+		}
+	}
+
+	// Test 2FA preservation of return_to
+	u, err := userStore.GetUserByEmail(ctx, "alice@example.com")
+	if err != nil {
+		t.Fatalf("failed to get user: %v", err)
+	}
+	totpSecret, _ := identity.GenerateTOTPSecret()
+	_ = userStore.SetMFA(ctx, u.ID, true, totpSecret)
+
+	expectedTarget := "/reports/financial-2026"
+	loginWith2FA := url.Values{
+		"email":     {"alice@example.com"},
+		"password":  {"SafePassword123!"},
+		"return_to": {expectedTarget},
+	}
+	req = httptest.NewRequest("POST", "/login", strings.NewReader(loginWith2FA.Encode()))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	w = httptest.NewRecorder()
+	mux.ServeHTTP(w, req)
+
+	resp := w.Result()
+	loc := resp.Header.Get("Location")
+	if resp.StatusCode != http.StatusSeeOther || !strings.Contains(loc, "/2fa/challenge?token=") {
+		t.Fatalf("expected redirect to /2fa/challenge, got loc: %s", loc)
+	}
+	if !strings.Contains(loc, "return_to="+url.QueryEscape(expectedTarget)) {
+		t.Fatalf("expected return_to query parameter preserved in redirect, got loc: %s", loc)
+	}
+
+	uParsed, _ := url.Parse(loc)
+	challengeToken := uParsed.Query().Get("token")
+	code, _ := identity.GenerateCode(totpSecret, time.Now().UTC())
+
+	challengeForm := url.Values{
+		"token":     {challengeToken},
+		"code":      {code},
+		"return_to": {expectedTarget},
+	}
+	req = httptest.NewRequest("POST", "/2fa/challenge", strings.NewReader(challengeForm.Encode()))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	w = httptest.NewRecorder()
+	mux.ServeHTTP(w, req)
+
+	resp = w.Result()
+	if resp.StatusCode != http.StatusSeeOther || resp.Header.Get("Location") != expectedTarget {
+		t.Fatalf("expected 303 redirect to %s after 2FA challenge, got %d (loc: %s)", expectedTarget, resp.StatusCode, resp.Header.Get("Location"))
+	}
+}

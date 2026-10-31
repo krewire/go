@@ -191,11 +191,43 @@ func (h *Handler) clearSessionCookie(w http.ResponseWriter, r *http.Request) {
 
 // --- 1. Login Handlers ---
 
+func isSafeReturnTo(returnTo string) bool {
+	if returnTo == "" {
+		return false
+	}
+	// Must start with '/' and must not start with '//' or '/\'
+	if !strings.HasPrefix(returnTo, "/") || strings.HasPrefix(returnTo, "//") || strings.HasPrefix(returnTo, `/\`) {
+		return false
+	}
+	// Reject backslashes anywhere in path to prevent client-side path normalization bypasses
+	if strings.Contains(returnTo, `\`) {
+		return false
+	}
+	u, err := url.Parse(returnTo)
+	if err != nil {
+		return false
+	}
+	// Relative redirect only: Scheme and Host must be empty
+	if u.Scheme != "" || u.Host != "" {
+		return false
+	}
+	// Check path again on parsed URL
+	if !strings.HasPrefix(u.Path, "/") || strings.HasPrefix(u.Path, "//") || strings.HasPrefix(u.Path, `/\`) {
+		return false
+	}
+	return true
+}
+
 func (h *Handler) handleLoginView(w http.ResponseWriter, r *http.Request) {
+	returnTo := r.URL.Query().Get("return_to")
+	if !isSafeReturnTo(returnTo) {
+		returnTo = ""
+	}
+
 	data := PageData{
 		Title:          "Masuk",
 		BrandName:      h.brandName,
-		ReturnTo:       r.URL.Query().Get("return_to"),
+		ReturnTo:       returnTo,
 		SuccessMessage: "",
 	}
 
@@ -219,6 +251,9 @@ func (h *Handler) handleLoginSubmit(w http.ResponseWriter, r *http.Request) {
 	email := strings.TrimSpace(r.FormValue("email"))
 	password := r.FormValue("password")
 	returnTo := r.FormValue("return_to")
+	if !isSafeReturnTo(returnTo) {
+		returnTo = ""
+	}
 
 	fail := func(msg string) {
 		h.recordAudit(r, "auth.login", "failure", "", nil, map[string]any{"email": email})
@@ -266,7 +301,11 @@ func (h *Handler) handleLoginSubmit(w http.ResponseWriter, r *http.Request) {
 		}
 		h.mu.Unlock()
 
-		http.Redirect(w, r, "/2fa/challenge?token="+challengeToken, http.StatusSeeOther)
+		redir := "/2fa/challenge?token=" + challengeToken
+		if returnTo != "" {
+			redir += "&return_to=" + url.QueryEscape(returnTo)
+		}
+		http.Redirect(w, r, redir, http.StatusSeeOther)
 		return
 	}
 
@@ -293,7 +332,7 @@ func (h *Handler) completeLogin(w http.ResponseWriter, r *http.Request, user *id
 	})
 
 	target := h.loginRedirect
-	if returnTo != "" && strings.HasPrefix(returnTo, "/") && !strings.HasPrefix(returnTo, "//") {
+	if isSafeReturnTo(returnTo) {
 		target = returnTo
 	}
 	http.Redirect(w, r, target, http.StatusSeeOther)
@@ -509,6 +548,9 @@ func (h *Handler) handleResetPasswordSubmit(w http.ResponseWriter, r *http.Reque
 func (h *Handler) handle2FAChallengeView(w http.ResponseWriter, r *http.Request) {
 	token := r.URL.Query().Get("token")
 	returnTo := r.URL.Query().Get("return_to")
+	if !isSafeReturnTo(returnTo) {
+		returnTo = ""
+	}
 
 	h.mu.RLock()
 	challenge, ok := h.pending2FA[token]
@@ -517,6 +559,10 @@ func (h *Handler) handle2FAChallengeView(w http.ResponseWriter, r *http.Request)
 	if !ok || time.Now().UTC().After(challenge.ExpiresAt) {
 		http.Redirect(w, r, "/login", http.StatusSeeOther)
 		return
+	}
+
+	if returnTo == "" && isSafeReturnTo(challenge.ReturnTo) {
+		returnTo = challenge.ReturnTo
 	}
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -537,6 +583,9 @@ func (h *Handler) handle2FAChallengeSubmit(w http.ResponseWriter, r *http.Reques
 	token := r.FormValue("token")
 	code := strings.TrimSpace(r.FormValue("code"))
 	returnTo := r.FormValue("return_to")
+	if !isSafeReturnTo(returnTo) {
+		returnTo = ""
+	}
 
 	h.mu.Lock()
 	challenge, ok := h.pending2FA[token]
@@ -579,7 +628,11 @@ func (h *Handler) handle2FAChallengeSubmit(w http.ResponseWriter, r *http.Reques
 	}
 
 	h.recordAudit(r, "auth.mfa.challenge", "success", user.ID, user, nil)
-	h.completeLogin(w, r, user, challenge.ReturnTo)
+	finalReturnTo := challenge.ReturnTo
+	if finalReturnTo == "" {
+		finalReturnTo = returnTo
+	}
+	h.completeLogin(w, r, user, finalReturnTo)
 }
 
 func (h *Handler) handle2FASetupView(w http.ResponseWriter, r *http.Request) {
