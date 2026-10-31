@@ -325,3 +325,98 @@ func TestNewSQLStores_ValidateDriver(t *testing.T) {
 		}
 	}
 }
+
+func TestSQLStore_MultiTenant(t *testing.T) {
+	ctx := context.Background()
+	db := openTestDB(t)
+	userStore, _ := identity.NewSQLUserStore(db, sqlTestDriver)
+	sessionStore, _ := identity.NewSQLSessionStore(db, sqlTestDriver)
+
+	// User 1 in tenant_a
+	user1 := &identity.User{
+		TenantID: "tenant_a",
+		Email:    "alice@company.com",
+		Name:     "Alice Org A",
+	}
+	if err := userStore.CreateUser(ctx, user1); err != nil {
+		t.Fatalf("create user 1 failed: %v", err)
+	}
+
+	// User 2 with identical email in tenant_b (multi-tenant support)
+	user2 := &identity.User{
+		TenantID: "tenant_b",
+		Email:    "alice@company.com",
+		Name:     "Alice Org B",
+	}
+	if err := userStore.CreateUser(ctx, user2); err != nil {
+		t.Fatalf("create user 2 with same email in tenant_b should succeed, got: %v", err)
+	}
+
+	// Duplicate within the same tenant must fail
+	userDup := &identity.User{
+		TenantID: "tenant_a",
+		Email:    "alice@company.com",
+		Name:     "Alice Duplicate",
+	}
+	if err := userStore.CreateUser(ctx, userDup); !errors.Is(err, identity.ErrUserAlreadyExists) {
+		t.Fatalf("expected ErrUserAlreadyExists for same email within same tenant, got: %v", err)
+	}
+
+	// Verify GetUserByTenantAndEmail resolves correct user per tenant
+	resA, err := userStore.GetUserByTenantAndEmail(ctx, "tenant_a", "alice@company.com")
+	if err != nil || resA.ID != user1.ID {
+		t.Fatalf("expected user 1 for tenant_a, got %v (err: %v)", resA, err)
+	}
+
+	resB, err := userStore.GetUserByTenantAndEmail(ctx, "tenant_b", "alice@company.com")
+	if err != nil || resB.ID != user2.ID {
+		t.Fatalf("expected user 2 for tenant_b, got %v (err: %v)", resB, err)
+	}
+
+	// Create sessions for both tenants
+	sessA := &identity.Session{
+		ID:        "sess_a",
+		UserID:    user1.ID,
+		TenantID:  "tenant_a",
+		ExpiresAt: time.Now().Add(1 * time.Hour),
+	}
+	if err := sessionStore.Create(ctx, sessA); err != nil {
+		t.Fatalf("create session A failed: %v", err)
+	}
+
+	sessB := &identity.Session{
+		ID:        "sess_b",
+		UserID:    user2.ID,
+		TenantID:  "tenant_b",
+		ExpiresAt: time.Now().Add(1 * time.Hour),
+	}
+	if err := sessionStore.Create(ctx, sessB); err != nil {
+		t.Fatalf("create session B failed: %v", err)
+	}
+
+	// Verify indexes exist in sqlite_master
+	rows, err := db.QueryContext(ctx, "SELECT name FROM sqlite_master WHERE type='index'")
+	if err != nil {
+		t.Fatalf("failed to query indexes: %v", err)
+	}
+	defer rows.Close()
+
+	foundUserIdx := false
+	foundSessionIdx := false
+	for rows.Next() {
+		var idxName string
+		_ = rows.Scan(&idxName)
+		if idxName == "auth_users_tenant_id_idx" {
+			foundUserIdx = true
+		}
+		if idxName == "auth_sessions_tenant_id_idx" {
+			foundSessionIdx = true
+		}
+	}
+	if !foundUserIdx {
+		t.Errorf("missing auth_users_tenant_id_idx index")
+	}
+	if !foundSessionIdx {
+		t.Errorf("missing auth_sessions_tenant_id_idx index")
+	}
+}

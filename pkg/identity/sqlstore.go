@@ -33,15 +33,20 @@ const (
 const sqlUsersDDL = `CREATE TABLE IF NOT EXISTS auth_users (
   id            TEXT PRIMARY KEY,
   tenant_id     TEXT NOT NULL,
-  email         TEXT NOT NULL UNIQUE,
+  email         TEXT NOT NULL,
   name          TEXT NOT NULL,
   password_hash TEXT NOT NULL,
   mfa_enabled   BOOLEAN NOT NULL DEFAULT FALSE,
   mfa_secret    TEXT NOT NULL DEFAULT '',
   roles         TEXT NOT NULL DEFAULT '[]',
   status        TEXT NOT NULL,
-  created_at    BIGINT NOT NULL
+  created_at    BIGINT NOT NULL,
+  UNIQUE(tenant_id, email)
 )`
+
+var sqlUserIndexes = []string{
+	`CREATE INDEX IF NOT EXISTS auth_users_tenant_id_idx ON auth_users (tenant_id)`,
+}
 
 const sqlSessionsDDL = `CREATE TABLE IF NOT EXISTS auth_sessions (
   id         TEXT PRIMARY KEY,
@@ -55,6 +60,7 @@ const sqlSessionsDDL = `CREATE TABLE IF NOT EXISTS auth_sessions (
 
 var sqlSessionIndexes = []string{
 	`CREATE INDEX IF NOT EXISTS auth_sessions_user_id_idx ON auth_sessions (user_id)`,
+	`CREATE INDEX IF NOT EXISTS auth_sessions_tenant_id_idx ON auth_sessions (tenant_id)`,
 	`CREATE INDEX IF NOT EXISTS auth_sessions_expires_at_idx ON auth_sessions (expires_at)`,
 }
 
@@ -99,6 +105,11 @@ func (s *SQLUserStore) Migrate(ctx context.Context) error {
 	if _, err := s.db.ExecContext(ctx, sqlUsersDDL); err != nil {
 		return errs.FailureError(fmt.Sprintf("identity: failed to migrate users table: %v", err))
 	}
+	for _, idx := range sqlUserIndexes {
+		if _, err := s.db.ExecContext(ctx, idx); err != nil {
+			return errs.FailureError(fmt.Sprintf("identity: failed to migrate users index: %v", err))
+		}
+	}
 	return nil
 }
 
@@ -129,10 +140,16 @@ func (s *SQLUserStore) CreateUser(ctx context.Context, user *User) error {
 	}
 
 	var existingID string
-	if err := s.db.QueryRowContext(ctx,
-		fmt.Sprintf("SELECT id FROM %s WHERE email = %s", sqlUsersTable, s.dialect.Placeholder(1)),
-		normEmail,
-	).Scan(&existingID); err == nil {
+	var checkQuery string
+	var checkArgs []any
+	if user.TenantID != "" {
+		checkQuery = fmt.Sprintf("SELECT id FROM %s WHERE tenant_id = %s AND email = %s", sqlUsersTable, s.dialect.Placeholder(1), s.dialect.Placeholder(2))
+		checkArgs = []any{user.TenantID, normEmail}
+	} else {
+		checkQuery = fmt.Sprintf("SELECT id FROM %s WHERE email = %s", sqlUsersTable, s.dialect.Placeholder(1))
+		checkArgs = []any{normEmail}
+	}
+	if err := s.db.QueryRowContext(ctx, checkQuery, checkArgs...).Scan(&existingID); err == nil {
 		return ErrUserAlreadyExists
 	} else if !errors.Is(err, sql.ErrNoRows) {
 		return translateSQLError("look up user", err)
@@ -163,6 +180,22 @@ func (s *SQLUserStore) GetUserByEmail(ctx context.Context, email string) (*User,
 	return s.getUser(ctx, "email", strings.ToLower(strings.TrimSpace(email)))
 }
 
+// GetUserByTenantAndEmail resolves a user by scoped tenant ID and email address.
+func (s *SQLUserStore) GetUserByTenantAndEmail(ctx context.Context, tenantID, email string) (*User, error) {
+	normEmail := strings.ToLower(strings.TrimSpace(email))
+	query := fmt.Sprintf(`SELECT id, tenant_id, email, name, password_hash, mfa_enabled, mfa_secret, roles, status, created_at
+  FROM %s WHERE tenant_id = %s AND email = %s`, sqlUsersTable, s.dialect.Placeholder(1), s.dialect.Placeholder(2))
+
+	user, err := scanUser(s.db.QueryRowContext(ctx, query, tenantID, normEmail))
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, ErrUserNotFound
+	}
+	if err != nil {
+		return nil, translateSQLError("load tenant user", err)
+	}
+	return user, nil
+}
+
 func (s *SQLUserStore) getUser(ctx context.Context, column, value string) (*User, error) {
 	query := fmt.Sprintf(`SELECT id, tenant_id, email, name, password_hash, mfa_enabled, mfa_secret, roles, status, created_at
   FROM %s WHERE %s = %s`, sqlUsersTable, column, s.dialect.Placeholder(1))
@@ -185,10 +218,16 @@ func (s *SQLUserStore) UpdateUser(ctx context.Context, user *User) error {
 	normEmail := strings.ToLower(strings.TrimSpace(user.Email))
 	if normEmail != "" {
 		var otherID string
-		err := s.db.QueryRowContext(ctx,
-			fmt.Sprintf("SELECT id FROM %s WHERE email = %s", sqlUsersTable, s.dialect.Placeholder(1)),
-			normEmail,
-		).Scan(&otherID)
+		var checkQuery string
+		var checkArgs []any
+		if user.TenantID != "" {
+			checkQuery = fmt.Sprintf("SELECT id FROM %s WHERE tenant_id = %s AND email = %s", sqlUsersTable, s.dialect.Placeholder(1), s.dialect.Placeholder(2))
+			checkArgs = []any{user.TenantID, normEmail}
+		} else {
+			checkQuery = fmt.Sprintf("SELECT id FROM %s WHERE email = %s", sqlUsersTable, s.dialect.Placeholder(1))
+			checkArgs = []any{normEmail}
+		}
+		err := s.db.QueryRowContext(ctx, checkQuery, checkArgs...).Scan(&otherID)
 		switch {
 		case err == nil && otherID != user.ID:
 			return ErrUserAlreadyExists
