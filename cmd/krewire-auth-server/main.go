@@ -197,6 +197,32 @@ func openStores(logger interface {
 		return nil, nil, nil, fmt.Errorf("open %s database: %v", cfg.driver, err)
 	}
 
+	if strings.Contains(cfg.driver, "sqlite") {
+		if cfg.dsn == ":memory:" || strings.Contains(cfg.dsn, "mode=memory") {
+			db.SetMaxOpenConns(1)
+		} else {
+			db.SetMaxOpenConns(25)
+			db.SetMaxIdleConns(5)
+			db.SetConnMaxLifetime(10 * time.Minute)
+		}
+
+		pragmas := `
+			PRAGMA journal_mode=WAL;
+			PRAGMA busy_timeout=5000;
+			PRAGMA foreign_keys=ON;
+			PRAGMA synchronous=NORMAL;
+		`
+		if _, err := db.Exec(pragmas); err != nil {
+			_ = db.Close()
+			return nil, nil, nil, fmt.Errorf("apply sqlite pragmas: %w", err)
+		}
+	} else {
+		db.SetMaxOpenConns(25)
+		db.SetMaxIdleConns(10)
+		db.SetConnMaxIdleTime(5 * time.Minute)
+		db.SetConnMaxLifetime(30 * time.Minute)
+	}
+
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	if err := identity.MigrateSQL(ctx, db, cfg.driver); err != nil {
