@@ -240,8 +240,8 @@ type createTenantReq struct {
 
 func (s *Server) handleCreateTenant(w http.ResponseWriter, r *http.Request) {
 	var req createTenantReq
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid json"})
+	if err := decodeJSONBody(w, r, &req); err != nil {
+		writeDecodeError(w, err)
 		return
 	}
 	if req.Plan == "" {
@@ -262,8 +262,8 @@ type createProjectReq struct {
 
 func (s *Server) handleCreateProject(w http.ResponseWriter, r *http.Request) {
 	var req createProjectReq
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid json"})
+	if err := decodeJSONBody(w, r, &req); err != nil {
+		writeDecodeError(w, err)
 		return
 	}
 
@@ -314,8 +314,8 @@ type deployReq struct {
 
 func (s *Server) handleDeploy(w http.ResponseWriter, r *http.Request) {
 	var req deployReq
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid json"})
+	if err := decodeJSONBody(w, r, &req); err != nil {
+		writeDecodeError(w, err)
 		return
 	}
 

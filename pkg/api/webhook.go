@@ -7,6 +7,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -94,8 +95,14 @@ func normalizeRepoName(repo string) string {
 // handleGitWebhook processes automated push-to-deploy webhooks from GitHub / GitLab.
 func (s *Server) handleGitWebhook(w http.ResponseWriter, r *http.Request) {
 	// Limit request body to 2MB to prevent memory exhaustion
-	bodyBytes, err := io.ReadAll(io.LimitReader(r.Body, 2<<20))
+	r.Body = http.MaxBytesReader(w, r.Body, MaxWebhookBodyBytes)
+	bodyBytes, err := io.ReadAll(r.Body)
 	if err != nil {
+		var maxErr *http.MaxBytesError
+		if errors.As(err, &maxErr) {
+			writeJSON(w, http.StatusRequestEntityTooLarge, map[string]string{"error": "request body too large"})
+			return
+		}
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "failed to read request body"})
 		return
 	}
