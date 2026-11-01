@@ -129,6 +129,59 @@ func TestRouter_RateLimiting(t *testing.T) {
 	}
 }
 
+func TestRateLimit_PreventIPSpoofingAndTrustedProxy(t *testing.T) {
+	backend := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte("ok"))
+	}))
+	defer backend.Close()
+
+	var port int
+	_, _ = fmt.Sscanf(backend.Listener.Addr().String(), "127.0.0.1:%d", &port)
+
+	// Router with trusted proxy config and strict 2 req burst
+	router := NewRouterWithOptions(RouterOptions{
+		BaseDomain:     "krewire.dev",
+		RateLimit:      2,
+		RateBurst:      2,
+		TrustedProxies: []string{"10.0.0.0/8", "127.0.0.1/32"},
+	})
+	router.Register("spoof.krewire.dev", port)
+
+	// 1. Untrusted peer sends spoofed X-Forwarded-For headers with different IPs each request
+	untrustedPeer := "198.51.100.55:4321"
+	for i := 0; i < 2; i++ {
+		req := httptest.NewRequest("GET", "http://spoof.krewire.dev/", nil)
+		req.RemoteAddr = untrustedPeer
+		req.Header.Set("X-Forwarded-For", fmt.Sprintf("1.1.1.%d", i+1))
+		w := httptest.NewRecorder()
+		router.ServeHTTP(w, req)
+		if w.Code != http.StatusOK {
+			t.Fatalf("request %d expected 200 OK, got %d", i+1, w.Code)
+		}
+	}
+
+	// 3rd request from same untrusted peer with another fake XFF -> MUST be blocked (429)
+	reqSpoof := httptest.NewRequest("GET", "http://spoof.krewire.dev/", nil)
+	reqSpoof.RemoteAddr = untrustedPeer
+	reqSpoof.Header.Set("X-Forwarded-For", "9.9.9.9")
+	wSpoof := httptest.NewRecorder()
+	router.ServeHTTP(wSpoof, reqSpoof)
+	if wSpoof.Code != http.StatusTooManyRequests {
+		t.Fatalf("expected 429 Too Many Requests for untrusted client attempting XFF spoofing, got %d", wSpoof.Code)
+	}
+
+	// 2. Verified trusted proxy hop extraction
+	trustedPeer := "10.0.1.10:443"
+	reqTrusted := httptest.NewRequest("GET", "http://spoof.krewire.dev/", nil)
+	reqTrusted.RemoteAddr = trustedPeer
+	reqTrusted.Header.Set("X-Forwarded-For", "203.0.113.88, 10.0.2.1")
+	clientIP := router.rateLimiter.ExtractIP(reqTrusted)
+	if clientIP != "203.0.113.88" {
+		t.Errorf("expected extracted client IP '203.0.113.88', got %q", clientIP)
+	}
+}
+
 func TestRouter_HostPolicyAndACME(t *testing.T) {
 	router := NewRouterWithOptions(RouterOptions{
 		BaseDomain: "krewire.dev",

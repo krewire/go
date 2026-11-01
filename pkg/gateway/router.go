@@ -25,6 +25,7 @@ type RouterOptions struct {
 	DomainValidator        DomainValidator
 	RateLimit              float64
 	RateBurst              float64
+	TrustedProxies         []string
 	DisableSecurityHeaders bool
 	DisableRateLimit       bool
 }
@@ -67,6 +68,9 @@ func NewRouterWithOptions(opts RouterOptions) *Router {
 
 	if !opts.DisableRateLimit {
 		r.rateLimiter = NewRateLimiter(opts.RateLimit, opts.RateBurst)
+		if len(opts.TrustedProxies) > 0 {
+			r.rateLimiter.SetTrustedProxies(opts.TrustedProxies...)
+		}
 	}
 
 	r.tlsManager = NewTLSManager(TLSConfigOptions{
@@ -172,7 +176,7 @@ func (r *Router) Unregister(hostname string) {
 func (r *Router) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 	// 1. Edge Rate Limiting per ADR-D1F3N
 	if !r.disableRateLimit && r.rateLimiter != nil {
-		ip := ExtractIP(req)
+		ip := r.rateLimiter.ExtractIP(req)
 		allowed, remaining, retryAfter := r.rateLimiter.Allow(ip)
 		w.Header().Set("X-RateLimit-Limit", fmt.Sprintf("%d", int(r.rateLimiter.rate)))
 		w.Header().Set("X-RateLimit-Remaining", fmt.Sprintf("%d", remaining))
