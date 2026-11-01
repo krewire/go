@@ -148,6 +148,7 @@ func main() {
 
 	// Gracefully drain all supervised workloads with SIGTERM before SIGKILL
 	sup.DrainAll(drainTimeout())
+	router.Close()
 
 	fmt.Println("Krewire Cloud stopped.")
 }

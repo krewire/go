@@ -9,6 +9,7 @@ import (
 	"net/url"
 	"strings"
 	"sync"
+	"time"
 )
 
 // Target describes the upstream destination for a routed hostname.
@@ -28,6 +29,12 @@ type RouterOptions struct {
 	TrustedProxies         []string
 	DisableSecurityHeaders bool
 	DisableRateLimit       bool
+	// Transport overrides the pooled upstream transport. When nil, the router
+	// builds one via NewUpstreamTransport.
+	Transport *http.Transport
+	// UpstreamResponseHeaderTimeout bounds the wait for upstream response
+	// headers. Ignored when Transport is set. Defaults to 30s.
+	UpstreamResponseHeaderTimeout time.Duration
 }
 
 // Router provides dynamic host-based reverse proxying, ACME TLS, and edge protections.
@@ -36,6 +43,7 @@ type Router struct {
 	baseDomain             string
 	routes                 map[string]*httputil.ReverseProxy
 	ports                  map[string]int
+	transport              *http.Transport
 	tlsManager             *TLSManager
 	rateLimiter            *RateLimiter
 	externalValidator      DomainValidator
@@ -64,6 +72,11 @@ func NewRouterWithOptions(opts RouterOptions) *Router {
 		externalValidator:      opts.DomainValidator,
 		disableSecurityHeaders: opts.DisableSecurityHeaders,
 		disableRateLimit:       opts.DisableRateLimit,
+	}
+
+	r.transport = opts.Transport
+	if r.transport == nil {
+		r.transport = NewUpstreamTransport(opts.UpstreamResponseHeaderTimeout)
 	}
 
 	if !opts.DisableRateLimit {
@@ -110,6 +123,18 @@ func (r *Router) TLSManager() *TLSManager {
 	return r.tlsManager
 }
 
+// Transport returns the pooled transport backing every registered route.
+func (r *Router) Transport() *http.Transport {
+	return r.transport
+}
+
+// Close releases pooled idle upstream connections.
+func (r *Router) Close() {
+	if r.transport != nil {
+		r.transport.CloseIdleConnections()
+	}
+}
+
 // TLSConfig returns the TLS configuration for the edge listener.
 func (r *Router) TLSConfig() *tls.Config {
 	if r.tlsManager == nil {
@@ -137,6 +162,9 @@ func (r *Router) Register(hostname string, port int) {
 	targetURL, _ := url.Parse(fmt.Sprintf("http://127.0.0.1:%d", port))
 
 	proxy := httputil.NewSingleHostReverseProxy(targetURL)
+	// Reuse the router-wide connection pool instead of http.DefaultTransport,
+	// whose two idle-connections-per-host cap starves a shared edge proxy.
+	proxy.Transport = r.transport
 	// FlushInterval = -1 enables unbuffered streaming for Server-Sent Events and WebSockets
 	proxy.FlushInterval = -1
 
