@@ -18,6 +18,7 @@ type Store interface {
 	CreateDeployment(tenantID, projectID, commitSHA string) (*Deployment, error)
 	UpdateDeploymentStatus(depID string, status DeploymentStatus, port int, url string, exitCode int) error
 	AppendDeploymentLog(depID, line string) error
+	AppendDeploymentLogs(depID string, lines []string) error
 	GetDeployment(tenantID, depID string) (*Deployment, error)
 	Close() error
 }
@@ -235,8 +236,17 @@ func (s *MemoryStore) UpdateDeploymentStatus(depID string, status DeploymentStat
 	return nil
 }
 
-// AppendDeploymentLog adds log entries to a deployment.
+// AppendDeploymentLog adds a single log entry to a deployment.
 func (s *MemoryStore) AppendDeploymentLog(depID, line string) error {
+	return s.AppendDeploymentLogs(depID, []string{line})
+}
+
+// AppendDeploymentLogs adds a batch of log entries to a deployment atomically.
+func (s *MemoryStore) AppendDeploymentLogs(depID string, lines []string) error {
+	if len(lines) == 0 {
+		return nil
+	}
+
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
@@ -245,7 +255,7 @@ func (s *MemoryStore) AppendDeploymentLog(depID, line string) error {
 		return ErrDeploymentNotFound
 	}
 
-	dep.Logs = append(dep.Logs, line)
+	dep.Logs = append(dep.Logs, lines...)
 	return nil
 }
 

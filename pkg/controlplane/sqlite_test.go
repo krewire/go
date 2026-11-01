@@ -162,6 +162,87 @@ func TestSQLiteStore_RestartPersistence(t *testing.T) {
 	}
 }
 
+func TestSQLiteStore_AppendDeploymentLogsBatch(t *testing.T) {
+	store, err := NewSQLiteStore(":memory:")
+	if err != nil {
+		t.Fatalf("NewSQLiteStore :memory:: %v", err)
+	}
+	defer store.Close()
+
+	tenant := store.CreateTenant("Batch Corp", "pro")
+	proj, err := store.CreateProject(tenant.ID, "Batch App", "batch-app", "app", nil)
+	if err != nil {
+		t.Fatalf("CreateProject: %v", err)
+	}
+	dep, err := store.CreateDeployment(tenant.ID, proj.ID, "sha_batch")
+	if err != nil {
+		t.Fatalf("CreateDeployment: %v", err)
+	}
+
+	lines := make([]string, 250)
+	for i := range lines {
+		lines[i] = "log line " + string(rune('a'+i%26))
+	}
+
+	if err := store.AppendDeploymentLog(dep.ID, "single line"); err != nil {
+		t.Fatalf("AppendDeploymentLog: %v", err)
+	}
+	if err := store.AppendDeploymentLogs(dep.ID, lines); err != nil {
+		t.Fatalf("AppendDeploymentLogs: %v", err)
+	}
+	if err := store.AppendDeploymentLogs(dep.ID, nil); err != nil {
+		t.Fatalf("AppendDeploymentLogs(nil) must be a no-op: %v", err)
+	}
+
+	got, err := store.GetDeployment(tenant.ID, dep.ID)
+	if err != nil {
+		t.Fatalf("GetDeployment: %v", err)
+	}
+	if len(got.Logs) != len(lines)+1 {
+		t.Fatalf("expected %d persisted lines, got %d", len(lines)+1, len(got.Logs))
+	}
+	if got.Logs[0] != "single line" {
+		t.Errorf("expected oldest line first, got %q", got.Logs[0])
+	}
+	if got.Logs[len(got.Logs)-1] != lines[len(lines)-1] {
+		t.Errorf("expected newest line last, got %q", got.Logs[len(got.Logs)-1])
+	}
+
+	if err := store.AppendDeploymentLogs("dep_missing", lines); !errors.Is(err, ErrDeploymentNotFound) {
+		t.Fatalf("expected ErrDeploymentNotFound for unknown deployment, got %v", err)
+	}
+}
+
+func BenchmarkSQLiteStore_AppendDeploymentLogs(b *testing.B) {
+	store, err := NewSQLiteStore(":memory:")
+	if err != nil {
+		b.Fatalf("NewSQLiteStore :memory:: %v", err)
+	}
+	defer store.Close()
+
+	tenant := store.CreateTenant("Bench Corp", "pro")
+	proj, err := store.CreateProject(tenant.ID, "Bench App", "bench-app", "app", nil)
+	if err != nil {
+		b.Fatalf("CreateProject: %v", err)
+	}
+	dep, err := store.CreateDeployment(tenant.ID, proj.ID, "sha_bench")
+	if err != nil {
+		b.Fatalf("CreateDeployment: %v", err)
+	}
+
+	lines := make([]string, DefaultLogBatchSize)
+	for i := range lines {
+		lines[i] = "benchmark log line"
+	}
+
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		if err := store.AppendDeploymentLogs(dep.ID, lines); err != nil {
+			b.Fatalf("AppendDeploymentLogs: %v", err)
+		}
+	}
+}
+
 func TestSQLiteStore_QuotaEnforcement(t *testing.T) {
 	store, err := NewSQLiteStore(":memory:")
 	if err != nil {

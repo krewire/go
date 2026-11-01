@@ -440,23 +440,55 @@ func (s *SQLiteStore) UpdateDeploymentStatus(depID string, status DeploymentStat
 	return nil
 }
 
-// AppendDeploymentLog adds log entries to a deployment.
+// AppendDeploymentLog adds a single log entry to a deployment.
 func (s *SQLiteStore) AppendDeploymentLog(depID, line string) error {
+	return s.AppendDeploymentLogs(depID, []string{line})
+}
+
+// AppendDeploymentLogs persists a batch of log lines for a deployment inside a
+// single transaction. Buffering callers (see LogBatcher) turn thousands of
+// single-row inserts and lock acquisitions into a handful of transactions.
+func (s *SQLiteStore) AppendDeploymentLogs(depID string, lines []string) error {
+	if len(lines) == 0 {
+		return nil
+	}
+
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
 	var exists int
-	_ = s.db.QueryRow("SELECT 1 FROM deployments WHERE id = ?", depID).Scan(&exists)
-	if exists != 1 {
-		return ErrDeploymentNotFound
+	err := s.db.QueryRow("SELECT 1 FROM deployments WHERE id = ?", depID).Scan(&exists)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return ErrDeploymentNotFound
+		}
+		return fmt.Errorf("check deployment %q: %w", depID, err)
 	}
 
-	_, err := s.db.Exec(`
+	tx, err := s.db.Begin()
+	if err != nil {
+		return fmt.Errorf("begin deployment log batch: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	stmt, err := tx.Prepare(`
 		INSERT INTO deployment_logs (deployment_id, message, timestamp)
 		VALUES (?, ?, ?)
-	`, depID, line, time.Now().UTC())
+	`)
 	if err != nil {
-		return fmt.Errorf("insert deployment log: %w", err)
+		return fmt.Errorf("prepare deployment log insert: %w", err)
+	}
+	defer func() { _ = stmt.Close() }()
+
+	timestamp := time.Now().UTC()
+	for _, line := range lines {
+		if _, err := stmt.Exec(depID, line, timestamp); err != nil {
+			return fmt.Errorf("insert deployment log batch: %w", err)
+		}
+	}
+
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("commit deployment log batch: %w", err)
 	}
 	return nil
 }

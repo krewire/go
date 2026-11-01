@@ -355,8 +355,12 @@ func (s *Server) executeDeploy(proj *controlplane.Project, sourceDir, commitSHA 
 		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 		defer cancel()
 
+		// Persist log lines in chunks to avoid one SQL transaction per line.
+		logBatcher := controlplane.NewLogBatcher(s.store, dep.ID)
+		defer func() { _ = logBatcher.Close() }()
+
 		publishLog := func(level, msg string) {
-			_ = s.store.AppendDeploymentLog(dep.ID, msg)
+			_ = logBatcher.Write(msg)
 			s.broadcaster.Publish(controlplane.LogEntry{
 				DeploymentID: dep.ID,
 				Timestamp:    time.Now().UTC(),
@@ -388,6 +392,7 @@ func (s *Server) executeDeploy(proj *controlplane.Project, sourceDir, commitSHA 
 				errMsg = buildRes.ErrorMessage
 			}
 			publishLog("error", errMsg)
+			_ = logBatcher.Flush()
 			_ = s.store.UpdateDeploymentStatus(dep.ID, controlplane.StatusFailed, 0, "", 1)
 			s.broadcaster.CloseDeployment(dep.ID, controlplane.StatusFailed)
 			return
@@ -417,14 +422,18 @@ func (s *Server) executeDeploy(proj *controlplane.Project, sourceDir, commitSHA 
 		})
 		if err != nil {
 			publishLog("error", fmt.Sprintf("Failed to launch supervisor instance: %v", err))
+			_ = logBatcher.Flush()
 			_ = s.store.UpdateDeploymentStatus(dep.ID, controlplane.StatusFailed, 0, "", 1)
 			s.broadcaster.CloseDeployment(dep.ID, controlplane.StatusFailed)
 			return
 		}
 
 		appURL := fmt.Sprintf("https://%s.%s", proj.Slug, s.baseDomain)
-		_ = s.store.UpdateDeploymentStatus(dep.ID, controlplane.StatusRunning, inst.Port, appURL, 0)
 		publishLog("info", fmt.Sprintf("Workload running at %s (internal port %d)", appURL, inst.Port))
+		// Persist the tail of the log before publishing the terminal status so
+		// readers that observe "running" also observe every line.
+		_ = logBatcher.Flush()
+		_ = s.store.UpdateDeploymentStatus(dep.ID, controlplane.StatusRunning, inst.Port, appURL, 0)
 		s.broadcaster.CloseDeployment(dep.ID, controlplane.StatusRunning)
 	}()
 
