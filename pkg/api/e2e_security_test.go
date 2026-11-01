@@ -124,8 +124,9 @@ func main() {
 		t.Fatalf("failed to decode deployment response: %v", err)
 	}
 
-	// Poll until deployment reaches StatusRunning (within 10 seconds)
-	deadline := time.Now().Add(10 * time.Second)
+	// Poll until deployment reaches StatusRunning (within 30 seconds; a cold
+	// Go build cache can consume several seconds before the health probe runs).
+	deadline := time.Now().Add(30 * time.Second)
 	var finalDep *controlplane.Deployment
 	for time.Now().Before(deadline) {
 		time.Sleep(100 * time.Millisecond)
