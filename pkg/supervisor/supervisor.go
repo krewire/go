@@ -47,8 +47,10 @@ type Instance struct {
 	AutoRestart    bool
 	LogWriter      io.Writer
 
+	DrainTimeout time.Duration
+
 	cmd      *exec.Cmd
-	stopOnce sync.Once
+	waitDone chan struct{}
 	mu       sync.Mutex
 }
 
@@ -114,8 +116,10 @@ func (s *Supervisor) StartWithOptions(ctx context.Context, opts StartOptions) (*
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-	if inst, ok := s.instances[opts.ID]; ok && inst.State == StateHealthy {
-		return inst, nil
+	if inst, ok := s.instances[opts.ID]; ok {
+		if snap := inst.snapshot(); snap.State == StateHealthy {
+			return snap, nil
+		}
 	}
 
 	port, err := s.allocatePort()
@@ -143,7 +147,12 @@ func (s *Supervisor) StartWithOptions(ctx context.Context, opts StartOptions) (*
 	if probeTimeout <= 0 {
 		probeTimeout = 5 * time.Second
 	}
+	drainTimeout := opts.DrainTimeout
+	if drainTimeout <= 0 {
+		drainTimeout = 15 * time.Second
+	}
 
+	waitDone := make(chan struct{})
 	inst := &Instance{
 		ID:            opts.ID,
 		ProjectID:     opts.ProjectID,
@@ -155,8 +164,10 @@ func (s *Supervisor) StartWithOptions(ctx context.Context, opts StartOptions) (*
 		StartedAt:     time.Now().UTC(),
 		MemoryLimitMB: opts.MemoryLimitMB,
 		AutoRestart:   opts.AutoRestart,
+		DrainTimeout:  drainTimeout,
 		LogWriter:     opts.LogWriter,
 		cmd:           cmd,
+		waitDone:      waitDone,
 	}
 	s.instances[opts.ID] = inst
 
@@ -166,16 +177,19 @@ func (s *Supervisor) StartWithOptions(ctx context.Context, opts StartOptions) (*
 		inst.State = StateCrashed
 		if cmd.Process != nil {
 			_ = cmd.Process.Kill()
+			_ = cmd.Wait()
 		}
+		close(waitDone)
 		return nil, fmt.Errorf("%w: %v", ErrHealthCheckFail, err)
 	}
 
 	inst.State = StateHealthy
 
-	// Monitor process for crashes
-	go s.monitorProcess(inst)
+	// Monitor process for crashes. Exactly one goroutine owns cmd.Wait() for
+	// each *exec.Cmd, so termination is coordinated through inst.waitDone.
+	go s.monitorProcess(inst, cmd)
 
-	return inst, nil
+	return inst.snapshot(), nil
 }
 
 // Swap executes a zero-downtime blue/green deployment swap for a project.
@@ -184,7 +198,7 @@ func (s *Supervisor) Swap(ctx context.Context, opts StartOptions, onSwap func(ne
 	var oldInst *Instance
 	s.mu.RLock()
 	for _, inst := range s.instances {
-		if inst.ProjectID == opts.ProjectID && inst.State == StateHealthy {
+		if snap := inst.snapshot(); snap.ProjectID == opts.ProjectID && snap.State == StateHealthy {
 			oldInst = inst
 			break
 		}
@@ -255,34 +269,24 @@ func (s *Supervisor) probeHealth(ctx context.Context, port int, timeout time.Dur
 
 func (s *Supervisor) drainAndStop(inst *Instance, drainTimeout time.Duration) {
 	go func() {
-		inst.stopOnce.Do(func() {
-			inst.mu.Lock()
-			inst.State = StateStopped
-			inst.mu.Unlock()
-
-			if inst.cmd != nil && inst.cmd.Process != nil {
-				_ = inst.cmd.Process.Signal(syscall.SIGTERM)
-
-				done := make(chan struct{})
-				go func() {
-					_ = inst.cmd.Wait()
-					close(done)
-				}()
-
-				select {
-				case <-done:
-				case <-time.After(drainTimeout):
-					_ = inst.cmd.Process.Kill()
-				}
-			}
-		})
+		_ = s.stopInstance(inst, drainTimeout)
 	}()
 }
 
-func (s *Supervisor) monitorProcess(inst *Instance) {
-	_ = inst.cmd.Wait()
+// monitorProcess waits for a single process and, when it exits unexpectedly,
+// either marks the instance crashed or restarts it. It is the only goroutine
+// allowed to call Wait on that process, which keeps *exec.Cmd single-owner.
+func (s *Supervisor) monitorProcess(inst *Instance, cmd *exec.Cmd) {
+	_ = cmd.Wait()
 
 	inst.mu.Lock()
+	if inst.waitDone != nil {
+		select {
+		case <-inst.waitDone:
+		default:
+			close(inst.waitDone)
+		}
+	}
 	if inst.State == StateStopped {
 		inst.mu.Unlock()
 		return
@@ -320,32 +324,48 @@ func (s *Supervisor) monitorProcess(inst *Instance) {
 	backoff := time.Duration(1<<uint(min(restarts, 4))) * 50 * time.Millisecond
 	time.Sleep(backoff)
 
-	cmd := exec.Command(inst.CmdPath)
+	inst.mu.Lock()
+	if inst.State == StateStopped {
+		inst.mu.Unlock()
+		return
+	}
+	inst.mu.Unlock()
+
+	restartCmd := exec.Command(inst.CmdPath)
 	cmdEnv := os.Environ()
 	cmdEnv = append(cmdEnv, fmt.Sprintf("PORT=%d", inst.Port))
 	for k, v := range inst.Env {
 		cmdEnv = append(cmdEnv, fmt.Sprintf("%s=%s", k, v))
 	}
-	cmd.Env = cmdEnv
+	restartCmd.Env = cmdEnv
 	if inst.LogWriter != nil {
-		cmd.Stdout = inst.LogWriter
-		cmd.Stderr = inst.LogWriter
+		restartCmd.Stdout = inst.LogWriter
+		restartCmd.Stderr = inst.LogWriter
 	}
 
-	if err := cmd.Start(); err != nil {
+	if err := restartCmd.Start(); err != nil {
 		inst.mu.Lock()
 		inst.State = StateCrashed
 		inst.mu.Unlock()
 		return
 	}
 
+	restartWaitDone := make(chan struct{})
 	inst.mu.Lock()
-	inst.cmd = cmd
-	inst.PID = cmd.Process.Pid
+	if inst.State == StateStopped {
+		inst.mu.Unlock()
+		_ = restartCmd.Process.Kill()
+		_ = restartCmd.Wait()
+		close(restartWaitDone)
+		return
+	}
+	inst.cmd = restartCmd
+	inst.waitDone = restartWaitDone
+	inst.PID = restartCmd.Process.Pid
 	inst.State = StateHealthy
 	inst.mu.Unlock()
 
-	go s.monitorProcess(inst)
+	go s.monitorProcess(inst, restartCmd)
 }
 
 // ReadProcessMemoryMB returns the resident set size (RSS) in megabytes for a process PID.
@@ -375,68 +395,150 @@ func (s *Supervisor) CheckMemoryLimit(id string) (int64, error) {
 		return 0, ErrProcessNotFound
 	}
 
-	if inst.PID <= 0 || inst.State != StateHealthy {
+	snap := inst.snapshot()
+	if snap.PID <= 0 || snap.State != StateHealthy {
 		return 0, nil
 	}
 
-	rssMB, err := ReadProcessMemoryMB(inst.PID)
+	rssMB, err := ReadProcessMemoryMB(snap.PID)
 	if err != nil {
 		return 0, nil // ignore if /proc is not available in sandbox
 	}
 
-	if inst.MemoryLimitMB > 0 && rssMB > inst.MemoryLimitMB {
-		_ = s.Stop(inst.ID)
+	if snap.MemoryLimitMB > 0 && rssMB > snap.MemoryLimitMB {
+		_ = s.Stop(snap.ID)
 		inst.mu.Lock()
 		inst.State = StateCrashed
 		inst.mu.Unlock()
-		return rssMB, fmt.Errorf("%w: memory usage %dMB exceeds limit %dMB", ErrQuotaExceeded, rssMB, inst.MemoryLimitMB)
+		return rssMB, fmt.Errorf("%w: memory usage %dMB exceeds limit %dMB", ErrQuotaExceeded, rssMB, snap.MemoryLimitMB)
 	}
 
 	return rssMB, nil
 }
 
-// Stop gracefully shuts down a process.
+// Stop gracefully shuts down a process using its configured drain timeout before escalating to SIGKILL.
 func (s *Supervisor) Stop(id string) error {
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	return s.StopWithTimeout(id, 0)
+}
 
+// StopWithTimeout gracefully shuts down a process using the specified drain timeout before escalating to SIGKILL.
+// If drainTimeout is <= 0, the instance's configured DrainTimeout (or default 15s) is used.
+func (s *Supervisor) StopWithTimeout(id string, drainTimeout time.Duration) error {
+	s.mu.RLock()
 	inst, ok := s.instances[id]
+	s.mu.RUnlock()
+
 	if !ok {
 		return ErrProcessNotFound
 	}
 
-	inst.stopOnce.Do(func() {
-		inst.mu.Lock()
-		inst.State = StateStopped
-		inst.mu.Unlock()
+	return s.stopInstance(inst, drainTimeout)
+}
 
-		if inst.cmd != nil && inst.cmd.Process != nil {
-			_ = inst.cmd.Process.Kill()
+// DrainAll gracefully drains and stops all active instances concurrently within the specified timeout.
+func (s *Supervisor) DrainAll(timeout time.Duration) {
+	s.mu.RLock()
+	var instances []*Instance
+	for _, inst := range s.instances {
+		instances = append(instances, inst)
+	}
+	s.mu.RUnlock()
+
+	if len(instances) == 0 {
+		return
+	}
+
+	var wg sync.WaitGroup
+	for _, inst := range instances {
+		wg.Add(1)
+		go func(i *Instance) {
+			defer wg.Done()
+			_ = s.stopInstance(i, timeout)
+		}(inst)
+	}
+	wg.Wait()
+}
+
+func (s *Supervisor) stopInstance(inst *Instance, drainTimeout time.Duration) error {
+	if drainTimeout <= 0 {
+		drainTimeout = inst.DrainTimeout
+	}
+	if drainTimeout <= 0 {
+		drainTimeout = 15 * time.Second
+	}
+
+	inst.mu.Lock()
+	if inst.State == StateStopped {
+		waitDone := inst.waitDone
+		inst.mu.Unlock()
+		if waitDone != nil {
+			<-waitDone
 		}
-	})
+		return nil
+	}
+
+	inst.State = StateStopped
+	cmd := inst.cmd
+	waitDone := inst.waitDone
+	inst.mu.Unlock()
+
+	if cmd != nil && cmd.Process != nil {
+		_ = cmd.Process.Signal(syscall.SIGTERM)
+
+		if waitDone != nil {
+			select {
+			case <-waitDone:
+			case <-time.After(drainTimeout):
+				_ = cmd.Process.Kill()
+				<-waitDone
+			}
+		}
+	}
 	return nil
 }
 
-// GetInstance retrieves an instance by ID.
+func (inst *Instance) snapshot() *Instance {
+	inst.mu.Lock()
+	defer inst.mu.Unlock()
+
+	return &Instance{
+		ID:             inst.ID,
+		ProjectID:      inst.ProjectID,
+		CmdPath:        inst.CmdPath,
+		Env:            inst.Env,
+		Port:           inst.Port,
+		PID:            inst.PID,
+		State:          inst.State,
+		StartedAt:      inst.StartedAt,
+		Restarts:       inst.Restarts,
+		RestartHistory: append([]time.Time(nil), inst.RestartHistory...),
+		MemoryLimitMB:  inst.MemoryLimitMB,
+		AutoRestart:    inst.AutoRestart,
+		DrainTimeout:   inst.DrainTimeout,
+		LogWriter:      inst.LogWriter,
+	}
+}
+
+// GetInstance retrieves a snapshot of an instance by ID.
 func (s *Supervisor) GetInstance(id string) (*Instance, error) {
 	s.mu.RLock()
-	defer s.mu.RUnlock()
-
 	inst, ok := s.instances[id]
+	s.mu.RUnlock()
+
 	if !ok {
 		return nil, ErrProcessNotFound
 	}
-	return inst, nil
+	return inst.snapshot(), nil
 }
 
-// ListInstances returns all managed instances.
+// ListInstances returns a snapshot of all managed instances.
 func (s *Supervisor) ListInstances() []*Instance {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 
 	var list []*Instance
 	for _, inst := range s.instances {
-		list = append(list, inst)
+		list = append(list, inst.snapshot())
 	}
 	return list
 }

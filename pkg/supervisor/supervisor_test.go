@@ -282,3 +282,314 @@ func TestSupervisor_MemoryMonitoring(t *testing.T) {
 		t.Errorf("unexpected negative memory RSS: %dMB", rssMB)
 	}
 }
+
+func TestSupervisor_GracefulDrainSIGTERM(t *testing.T) {
+	tmpDir := t.TempDir()
+	drainedFile := filepath.Join(tmpDir, "drained.txt")
+	mainContent := fmt.Sprintf(`package main
+
+import (
+	"fmt"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+)
+
+func main() {
+	port := os.Getenv("PORT")
+	sig := make(chan os.Signal, 1)
+	signal.Notify(sig, syscall.SIGTERM)
+
+	http.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		fmt.Fprint(w, "ok")
+	})
+
+	server := &http.Server{Addr: "127.0.0.1:" + port}
+	go func() {
+		_ = server.ListenAndServe()
+	}()
+
+	<-sig
+	// Simulate clean graceful drain work
+	time.Sleep(50 * time.Millisecond)
+	_ = os.WriteFile(%q, []byte("drained-ok"), 0644)
+	_ = server.Close()
+}
+`, drainedFile)
+	binaryPath := buildDummyServer(t, tmpDir, mainContent)
+
+	sup := NewSupervisor(19000)
+	ctx := context.Background()
+
+	inst, err := sup.StartWithOptions(ctx, StartOptions{
+		ID:           "dep-graceful",
+		ProjectID:    "proj-drain",
+		BinaryPath:   binaryPath,
+		ProbeTimeout: 3 * time.Second,
+		DrainTimeout: 2 * time.Second,
+	})
+	if err != nil {
+		t.Fatalf("failed to start: %v", err)
+	}
+
+	// Stop gracefully with SIGTERM
+	if err := sup.Stop(inst.ID); err != nil {
+		t.Fatalf("failed to stop: %v", err)
+	}
+
+	got, err := sup.GetInstance(inst.ID)
+	if err != nil || got.State != StateStopped {
+		t.Fatalf("expected state stopped, got: %+v (err: %v)", got, err)
+	}
+
+	content, err := os.ReadFile(drainedFile)
+	if err != nil {
+		t.Fatalf("expected drained.txt to be created during graceful shutdown: %v", err)
+	}
+	if string(content) != "drained-ok" {
+		t.Fatalf("unexpected drained content: %s", string(content))
+	}
+}
+
+func TestSupervisor_SIGTERMEscalatesToSIGKILL(t *testing.T) {
+	tmpDir := t.TempDir()
+	mainContent := `package main
+
+import (
+	"fmt"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+)
+
+func main() {
+	port := os.Getenv("PORT")
+	// Ignore SIGTERM so supervisor must escalate to SIGKILL
+	signal.Ignore(syscall.SIGTERM)
+
+	http.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		fmt.Fprint(w, "ok")
+	})
+
+	go func() {
+		_ = http.ListenAndServe("127.0.0.1:"+port, nil)
+	}()
+
+	for {
+		time.Sleep(1 * time.Second)
+	}
+}
+`
+	binaryPath := buildDummyServer(t, tmpDir, mainContent)
+
+	sup := NewSupervisor(20000)
+	ctx := context.Background()
+
+	inst, err := sup.StartWithOptions(ctx, StartOptions{
+		ID:           "dep-stubborn",
+		ProjectID:    "proj-drain",
+		BinaryPath:   binaryPath,
+		ProbeTimeout: 3 * time.Second,
+		DrainTimeout: 200 * time.Millisecond,
+	})
+	if err != nil {
+		t.Fatalf("failed to start: %v", err)
+	}
+
+	start := time.Now()
+	if err := sup.StopWithTimeout(inst.ID, 200*time.Millisecond); err != nil {
+		t.Fatalf("stop failed: %v", err)
+	}
+	duration := time.Since(start)
+
+	if duration < 150*time.Millisecond {
+		t.Fatalf("expected stop to wait for drain timeout before killing, took only %v", duration)
+	}
+
+	got, err := sup.GetInstance(inst.ID)
+	if err != nil || got.State != StateStopped {
+		t.Fatalf("expected state stopped, got: %+v (err: %v)", got, err)
+	}
+}
+
+func TestSupervisor_ConcurrentStopNoRace(t *testing.T) {
+	tmpDir := t.TempDir()
+	mainContent := `package main
+
+import (
+	"fmt"
+	"net/http"
+	"os"
+)
+
+func main() {
+	port := os.Getenv("PORT")
+	http.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		fmt.Fprint(w, "ok")
+	})
+	_ = http.ListenAndServe("127.0.0.1:"+port, nil)
+}
+`
+	binaryPath := buildDummyServer(t, tmpDir, mainContent)
+
+	sup := NewSupervisor(21000)
+	ctx := context.Background()
+
+	inst, err := sup.StartWithOptions(ctx, StartOptions{
+		ID:           "dep-concurrent",
+		ProjectID:    "proj-conc",
+		BinaryPath:   binaryPath,
+		ProbeTimeout: 3 * time.Second,
+		DrainTimeout: 1 * time.Second,
+	})
+	if err != nil {
+		t.Fatalf("failed to start: %v", err)
+	}
+
+	// 10 concurrent Stop calls
+	errCh := make(chan error, 10)
+	for i := 0; i < 10; i++ {
+		go func() {
+			errCh <- sup.Stop(inst.ID)
+		}()
+	}
+
+	for i := 0; i < 10; i++ {
+		if err := <-errCh; err != nil {
+			t.Errorf("concurrent stop returned error: %v", err)
+		}
+	}
+
+	got, err := sup.GetInstance(inst.ID)
+	if err != nil || got.State != StateStopped {
+		t.Fatalf("expected state stopped, got: %+v (err: %v)", got, err)
+	}
+}
+
+func TestSupervisor_DrainAll(t *testing.T) {
+	tmpDir := t.TempDir()
+	mainContent := `package main
+
+import (
+	"fmt"
+	"net/http"
+	"os"
+)
+
+func main() {
+	port := os.Getenv("PORT")
+	http.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		fmt.Fprint(w, "ok")
+	})
+	_ = http.ListenAndServe("127.0.0.1:"+port, nil)
+}
+`
+	binaryPath := buildDummyServer(t, tmpDir, mainContent)
+
+	sup := NewSupervisor(22000)
+	ctx := context.Background()
+
+	inst1, err := sup.StartWithOptions(ctx, StartOptions{
+		ID:           "dep-drain-1",
+		ProjectID:    "proj-all",
+		BinaryPath:   binaryPath,
+		ProbeTimeout: 3 * time.Second,
+	})
+	if err != nil {
+		t.Fatalf("start inst1 failed: %v", err)
+	}
+
+	inst2, err := sup.StartWithOptions(ctx, StartOptions{
+		ID:           "dep-drain-2",
+		ProjectID:    "proj-all",
+		BinaryPath:   binaryPath,
+		ProbeTimeout: 3 * time.Second,
+	})
+	if err != nil {
+		t.Fatalf("start inst2 failed: %v", err)
+	}
+
+	sup.DrainAll(1 * time.Second)
+
+	got1, err := sup.GetInstance(inst1.ID)
+	if err != nil || got1.State != StateStopped {
+		t.Errorf("expected inst1 stopped, got %+v (err: %v)", got1, err)
+	}
+	got2, err := sup.GetInstance(inst2.ID)
+	if err != nil || got2.State != StateStopped {
+		t.Errorf("expected inst2 stopped, got %+v (err: %v)", got2, err)
+	}
+}
+
+func TestSupervisor_DrainAllParallel(t *testing.T) {
+	tmpDir := t.TempDir()
+	mainContent := `package main
+
+import (
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+)
+
+func main() {
+	port := os.Getenv("PORT")
+	// Ignore SIGTERM so every instance must consume the full drain budget.
+	signal.Ignore(syscall.SIGTERM)
+	http.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	})
+	go func() { _ = http.ListenAndServe("127.0.0.1:"+port, nil) }()
+	for {
+		time.Sleep(1 * time.Second)
+	}
+}
+`
+	binaryPath := buildDummyServer(t, tmpDir, mainContent)
+
+	sup := NewSupervisor(23000)
+	ctx := context.Background()
+
+	for _, id := range []string{"dep-par-1", "dep-par-2", "dep-par-3"} {
+		if _, err := sup.StartWithOptions(ctx, StartOptions{
+			ID:           id,
+			ProjectID:    "proj-par",
+			BinaryPath:   binaryPath,
+			ProbeTimeout: 3 * time.Second,
+		}); err != nil {
+			t.Fatalf("start %s failed: %v", id, err)
+		}
+	}
+
+	start := time.Now()
+	sup.DrainAll(300 * time.Millisecond)
+	elapsed := time.Since(start)
+
+	// Sequential draining of 3 stubborn instances would take ~900ms.
+	if elapsed > 700*time.Millisecond {
+		t.Errorf("expected parallel drain of 3 instances, took %v", elapsed)
+	}
+
+	for _, inst := range sup.ListInstances() {
+		if inst.State != StateStopped {
+			t.Errorf("expected %s stopped, got %s", inst.ID, inst.State)
+		}
+	}
+}
+
+func TestSupervisor_StopUnknownInstance(t *testing.T) {
+	sup := NewSupervisor(24000)
+	if err := sup.Stop("missing"); !errors.Is(err, ErrProcessNotFound) {
+		t.Fatalf("expected ErrProcessNotFound, got %v", err)
+	}
+	sup.DrainAll(time.Second) // must be a no-op
+}

@@ -146,10 +146,23 @@ func main() {
 		fmt.Fprintf(os.Stderr, "Shutdown error: %v\n", err)
 	}
 
-	// Terminate any active supervised workloads
-	for _, inst := range sup.ListInstances() {
-		_ = sup.Stop(inst.ID)
-	}
+	// Gracefully drain all supervised workloads with SIGTERM before SIGKILL
+	sup.DrainAll(drainTimeout())
 
 	fmt.Println("Krewire Cloud stopped.")
+}
+
+// drainTimeout resolves the workload drain budget from CLOUD_DRAIN_TIMEOUT.
+func drainTimeout() time.Duration {
+	const fallback = 10 * time.Second
+	raw := strings.TrimSpace(os.Getenv("CLOUD_DRAIN_TIMEOUT"))
+	if raw == "" {
+		return fallback
+	}
+	d, err := time.ParseDuration(raw)
+	if err != nil || d <= 0 {
+		log.Printf("Warning: invalid CLOUD_DRAIN_TIMEOUT %q, using %s\n", raw, fallback)
+		return fallback
+	}
+	return d
 }
