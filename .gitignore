@@ -1,20 +1,27 @@
-# Binaries
+# Binaries and build output
 bin/
+dist/
+.krewire/
 *.exe
+*.dll
+*.so
+*.dylib
+
+# Test artifacts
 *.test
 *.out
+coverage.html
+coverage.txt
 
-# Environment & credentials
-.env
-.env.*
-!.env.example
-
-# IDE & Editor
-.vscode/
+# IDE & OS
+.DS_Store
 .idea/
+.vscode/
 *.swp
 *.swo
+*~
 
-# Krewire artifacts
-.krewire/
-dist/
+# Environment & secrets
+.env
+.env.local
+.env.*.local
