@@ -13,10 +13,18 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 
 	"github.com/krewire/cloud/pkg/controlplane"
 )
+
+var commitSHAPattern = regexp.MustCompile(`^[0-9a-fA-F]{7,64}$|^head$`)
+
+// IsValidCommitSHA checks whether a commit SHA is a valid hexadecimal git hash or "head".
+func IsValidCommitSHA(sha string) bool {
+	return commitSHAPattern.MatchString(sha)
+}
 
 // GitHubPushPayload represents the webhook payload dispatched on a git push.
 type GitHubPushPayload struct {
@@ -52,11 +60,18 @@ func VerifyGitHubSignature(payload []byte, signature, secret string) bool {
 
 // GitCloneRunner performs a shallow git clone into targetDir.
 var GitCloneRunner = func(ctx context.Context, repoURL, branch, targetDir string) error {
+	branch = strings.TrimSpace(branch)
+	repoURL = strings.TrimSpace(repoURL)
+
+	if strings.HasPrefix(branch, "-") || strings.HasPrefix(repoURL, "-") {
+		return fmt.Errorf("invalid git parameter: branch or repository URL must not begin with a hyphen")
+	}
+
 	_ = os.RemoveAll(targetDir)
 	if err := os.MkdirAll(filepath.Dir(targetDir), 0755); err != nil {
 		return err
 	}
-	cmd := exec.CommandContext(ctx, "git", "clone", "--depth", "1", "-b", branch, repoURL, targetDir)
+	cmd := exec.CommandContext(ctx, "git", "clone", "--depth", "1", "-b", branch, "--", repoURL, targetDir)
 	var errBuf bytes.Buffer
 	cmd.Stderr = &errBuf
 	if err := cmd.Run(); err != nil {
@@ -144,6 +159,10 @@ func (s *Server) handleGitWebhook(w http.ResponseWriter, r *http.Request) {
 
 	// 3. Match Git branch
 	branch := strings.TrimPrefix(payload.Ref, "refs/heads/")
+	if strings.HasPrefix(branch, "-") || strings.Contains(branch, "..") {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid git branch reference"})
+		return
+	}
 	if proj.GitBranch != "" && branch != proj.GitBranch {
 		writeJSON(w, http.StatusOK, map[string]string{
 			"status":  "ignored",
@@ -160,6 +179,10 @@ func (s *Server) handleGitWebhook(w http.ResponseWriter, r *http.Request) {
 	if commitSHA == "" {
 		commitSHA = "head"
 	}
+	if !IsValidCommitSHA(commitSHA) {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid commit sha: must be a valid git hex sha or head"})
+		return
+	}
 
 	// 5. Shallow clone into runner cache directory
 	repoURL := payload.Repository.CloneURL
@@ -167,7 +190,8 @@ func (s *Server) handleGitWebhook(w http.ResponseWriter, r *http.Request) {
 		repoURL = proj.GitRepo
 	}
 
-	cloneDir := filepath.Join(os.TempDir(), "krewire-cd", proj.ID, commitSHA)
+	baseDir := filepath.Join(os.TempDir(), "krewire-cd", filepath.Clean(proj.ID))
+	cloneDir := filepath.Join(baseDir, commitSHA)
 	if repoURL != "" {
 		if err := GitCloneRunner(r.Context(), repoURL, branch, cloneDir); err != nil {
 			writeJSON(w, http.StatusInternalServerError, map[string]string{

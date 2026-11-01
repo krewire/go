@@ -168,4 +168,61 @@ func main() {
 			t.Errorf("unexpected deployment status %s", dep.Status)
 		}
 	}
+
+	// 4. Path traversal commit SHA -> 400 Bad Request
+	{
+		traversalPayload := map[string]interface{}{
+			"ref":   "refs/heads/main",
+			"after": "../../etc/shadow",
+			"repository": map[string]string{
+				"clone_url": "https://github.com/krewire/example-app.git",
+			},
+		}
+		travBytes, _ := json.Marshal(traversalPayload)
+		req := httptest.NewRequest("POST", fmt.Sprintf("/api/v1/webhooks/git?project_id=%s&tenant_id=%s", proj.ID, tenant.ID), bytes.NewReader(travBytes))
+		req.Header.Set("X-Hub-Signature-256", generateGitHubSignature(travBytes, secret))
+		w := httptest.NewRecorder()
+		handler.ServeHTTP(w, req)
+
+		if w.Code != http.StatusBadRequest {
+			t.Fatalf("expected 400 Bad Request for path traversal commit SHA, got %d: %s", w.Code, w.Body.String())
+		}
+	}
+
+	// 5. Flag-like branch name injection -> 400 Bad Request
+	{
+		flagBranchPayload := map[string]interface{}{
+			"ref":   "refs/heads/--upload-pack=evil",
+			"after": "deadbeef12345678",
+			"repository": map[string]string{
+				"clone_url": "https://github.com/krewire/example-app.git",
+			},
+		}
+		flagBytes, _ := json.Marshal(flagBranchPayload)
+		req := httptest.NewRequest("POST", fmt.Sprintf("/api/v1/webhooks/git?project_id=%s&tenant_id=%s", proj.ID, tenant.ID), bytes.NewReader(flagBytes))
+		req.Header.Set("X-Hub-Signature-256", generateGitHubSignature(flagBytes, secret))
+		w := httptest.NewRecorder()
+		handler.ServeHTTP(w, req)
+
+		if w.Code != http.StatusBadRequest {
+			t.Fatalf("expected 400 Bad Request for flag-like branch name, got %d: %s", w.Code, w.Body.String())
+		}
+	}
+}
+
+func TestGitCloneRunner_RejectsArgumentInjection(t *testing.T) {
+	ctx := context.Background()
+	tmp := t.TempDir()
+
+	// Branch beginning with hyphen
+	err := GitCloneRunner(ctx, "https://github.com/krewire/test.git", "--upload-pack=echo", tmp)
+	if err == nil {
+		t.Fatal("expected GitCloneRunner to reject branch beginning with hyphen")
+	}
+
+	// RepoURL beginning with hyphen
+	err = GitCloneRunner(ctx, "--config=core.gitProxy=echo", "main", tmp)
+	if err == nil {
+		t.Fatal("expected GitCloneRunner to reject repoURL beginning with hyphen")
+	}
 }
