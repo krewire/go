@@ -12,6 +12,17 @@ import (
 	"time"
 )
 
+const (
+	// DefaultBaseDomain is the default root domain for dynamic routing.
+	DefaultBaseDomain = "krewire.dev"
+
+	// DefaultUpstreamResponseHeaderTimeout is the default wait duration for upstream response headers.
+	DefaultUpstreamResponseHeaderTimeout = 30 * time.Second
+
+	// DefaultHSTSHeader is the Strict-Transport-Security header value applied to HTTPS requests.
+	DefaultHSTSHeader = "max-age=31536000; includeSubDomains"
+)
+
 // Target describes the upstream destination for a routed hostname.
 type Target struct {
 	Host string // e.g. "my-app.krewire.dev" or "api.example.com"
@@ -26,6 +37,7 @@ type RouterOptions struct {
 	DomainValidator        DomainValidator
 	RateLimit              float64
 	RateBurst              float64
+	RateLimitStore         RateLimitStore
 	TrustedProxies         []string
 	DisableSecurityHeaders bool
 	DisableRateLimit       bool
@@ -62,7 +74,7 @@ func NewRouter(baseDomain string) *Router {
 func NewRouterWithOptions(opts RouterOptions) *Router {
 	baseDomain := strings.ToLower(strings.TrimPrefix(opts.BaseDomain, "."))
 	if baseDomain == "" {
-		baseDomain = "krewire.dev"
+		baseDomain = DefaultBaseDomain
 	}
 
 	r := &Router{
@@ -80,10 +92,12 @@ func NewRouterWithOptions(opts RouterOptions) *Router {
 	}
 
 	if !opts.DisableRateLimit {
-		r.rateLimiter = NewRateLimiter(opts.RateLimit, opts.RateBurst)
-		if len(opts.TrustedProxies) > 0 {
-			r.rateLimiter.SetTrustedProxies(opts.TrustedProxies...)
-		}
+		r.rateLimiter = NewRateLimiterWithOptions(RateLimiterOptions{
+			Rate:           opts.RateLimit,
+			Burst:          opts.RateBurst,
+			Store:          opts.RateLimitStore,
+			TrustedProxies: opts.TrustedProxies,
+		})
 	}
 
 	r.tlsManager = NewTLSManager(TLSConfigOptions{
@@ -226,7 +240,7 @@ func (r *Router) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 		w.Header().Set("X-XSS-Protection", "1; mode=block")
 
 		if req.TLS != nil || req.Header.Get("X-Forwarded-Proto") == "https" {
-			w.Header().Set("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+			w.Header().Set("Strict-Transport-Security", DefaultHSTSHeader)
 		}
 	}
 

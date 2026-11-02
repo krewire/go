@@ -1,6 +1,7 @@
 package gateway
 
 import (
+	"context"
 	"net"
 	"net/http"
 	"strconv"
@@ -9,38 +10,70 @@ import (
 	"time"
 )
 
-// clientBucket tracks token-bucket rate limit state for a single client IP.
-type clientBucket struct {
-	tokens     float64
-	lastRefill time.Time
+// RateLimiterOptions configures a RateLimiter instance.
+type RateLimiterOptions struct {
+	Rate           float64
+	Burst          float64
+	Store          RateLimitStore
+	TrustedProxies []string
+	Timeout        time.Duration
 }
 
-// RateLimiter implements an in-memory token-bucket rate limiter per IP per ADR-D1F3N.
+// RateLimiter enforces edge rate limiting with pluggable storage and graceful fallback.
 type RateLimiter struct {
-	mu             sync.Mutex
-	rate           float64 // tokens added per second
-	burst          float64 // maximum tokens bucket can hold
-	buckets        map[string]*clientBucket
-	lastPruned     time.Time
+	mu             sync.RWMutex
+	rate           float64
+	burst          float64
+	store          RateLimitStore
+	fallback       *MemoryRateLimitStore
 	trustedProxies []string
+	timeout        time.Duration
 }
 
-// NewRateLimiter creates a new rate limiter.
+// NewRateLimiter creates a new rate limiter with default in-memory store.
 // rate: requests per second allowed
 // burst: maximum burst capacity
 func NewRateLimiter(rate, burst float64) *RateLimiter {
+	return NewRateLimiterWithOptions(RateLimiterOptions{
+		Rate:  rate,
+		Burst: burst,
+	})
+}
+
+// NewRateLimiterWithOptions creates a new rate limiter with configurable backend storage and options.
+func NewRateLimiterWithOptions(opts RateLimiterOptions) *RateLimiter {
+	rate := opts.Rate
 	if rate <= 0 {
-		rate = 100 // default 100 req/sec
+		rate = DefaultRate
 	}
+	burst := opts.Burst
 	if burst <= 0 {
-		burst = 200 // default burst of 200
+		burst = DefaultBurst
 	}
+
+	trusted := opts.TrustedProxies
+	if len(trusted) == 0 {
+		trusted = DefaultTrustedProxies
+	}
+
+	timeout := opts.Timeout
+	if timeout <= 0 {
+		timeout = DefaultEvaluationTimeout
+	}
+
+	fallback := NewMemoryRateLimitStore()
+	store := opts.Store
+	if store == nil {
+		store = fallback
+	}
+
 	return &RateLimiter{
 		rate:           rate,
 		burst:          burst,
-		buckets:        make(map[string]*clientBucket),
-		lastPruned:     time.Now(),
-		trustedProxies: DefaultTrustedProxies,
+		store:          store,
+		fallback:       fallback,
+		trustedProxies: trusted,
+		timeout:        timeout,
 	}
 }
 
@@ -149,58 +182,83 @@ func (rl *RateLimiter) SetTrustedProxies(cidrs ...string) {
 	rl.trustedProxies = cidrs
 }
 
+// Rate returns the configured rate limit (tokens per second).
+func (rl *RateLimiter) Rate() float64 {
+	rl.mu.RLock()
+	defer rl.mu.RUnlock()
+	return rl.rate
+}
+
+// Burst returns the configured burst capacity.
+func (rl *RateLimiter) Burst() float64 {
+	rl.mu.RLock()
+	defer rl.mu.RUnlock()
+	return rl.burst
+}
+
+// Store returns the underlying primary RateLimitStore.
+func (rl *RateLimiter) Store() RateLimitStore {
+	rl.mu.RLock()
+	defer rl.mu.RUnlock()
+	return rl.store
+}
+
 // ExtractIP extracts client IP taking into account the rate limiter's configured trusted proxies.
 func (rl *RateLimiter) ExtractIP(r *http.Request) string {
-	rl.mu.Lock()
+	rl.mu.RLock()
 	trusted := rl.trustedProxies
-	rl.mu.Unlock()
+	rl.mu.RUnlock()
 	return ExtractClientIP(r, trusted...)
 }
 
 // Allow checks if a request from the given IP is allowed.
+// If the primary distributed store fails or is unreachable, it gracefully falls back to the in-memory limiter.
 // Returns (allowed bool, remaining int, retryAfterSec int).
 func (rl *RateLimiter) Allow(ip string) (bool, int, int) {
+	rl.mu.RLock()
+	rate := rl.rate
+	burst := rl.burst
+	store := rl.store
+	fallback := rl.fallback
+	timeout := rl.timeout
+	rl.mu.RUnlock()
+
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+	defer cancel()
+
+	if store != nil {
+		allowed, remaining, retryAfter, err := store.Allow(ctx, ip, rate, burst)
+		if err == nil {
+			return allowed, remaining, retryAfter
+		}
+		// Distributed store encountered an error or timed out; seamlessly fallback to local in-memory store
+	}
+
+	if fallback != nil {
+		allowed, remaining, retryAfter, _ := fallback.Allow(ctx, ip, rate, burst)
+		return allowed, remaining, retryAfter
+	}
+
+	return true, int(burst), 0
+}
+
+// Close closes the rate limiter and any backing stores.
+func (rl *RateLimiter) Close() error {
 	rl.mu.Lock()
 	defer rl.mu.Unlock()
 
-	now := time.Now()
-
-	// Prune inactive buckets every 5 minutes to prevent memory leak
-	if now.Sub(rl.lastPruned) > 5*time.Minute {
-		for k, b := range rl.buckets {
-			if now.Sub(b.lastRefill) > 10*time.Minute {
-				delete(rl.buckets, k)
-			}
+	var err error
+	if rl.store != nil {
+		if closeErr := rl.store.Close(); closeErr != nil {
+			err = closeErr
 		}
-		rl.lastPruned = now
 	}
-
-	b, ok := rl.buckets[ip]
-	if !ok {
-		b = &clientBucket{
-			tokens:     rl.burst,
-			lastRefill: now,
+	if rl.fallback != nil && rl.fallback != rl.store {
+		if closeErr := rl.fallback.Close(); closeErr != nil && err == nil {
+			err = closeErr
 		}
-		rl.buckets[ip] = b
 	}
-
-	// Refill tokens based on elapsed time
-	elapsed := now.Sub(b.lastRefill).Seconds()
-	b.tokens += elapsed * rl.rate
-	if b.tokens > rl.burst {
-		b.tokens = rl.burst
-	}
-	b.lastRefill = now
-
-	if b.tokens >= 1.0 {
-		b.tokens -= 1.0
-		return true, int(b.tokens), 0
-	}
-
-	// Rate limit exceeded: calculate retry-after seconds
-	missing := 1.0 - b.tokens
-	retryAfter := int(missing/rl.rate) + 1
-	return false, 0, retryAfter
+	return err
 }
 
 // Middleware returns an HTTP middleware enforcing rate limits with RFC 6585 headers.
@@ -209,7 +267,7 @@ func (rl *RateLimiter) Middleware(next http.Handler) http.Handler {
 		ip := rl.ExtractIP(r)
 		allowed, remaining, retryAfter := rl.Allow(ip)
 
-		w.Header().Set("X-RateLimit-Limit", strconv.Itoa(int(rl.rate)))
+		w.Header().Set("X-RateLimit-Limit", strconv.Itoa(int(rl.Rate())))
 		w.Header().Set("X-RateLimit-Remaining", strconv.Itoa(remaining))
 
 		if !allowed {
