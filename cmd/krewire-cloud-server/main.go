@@ -23,17 +23,28 @@ import (
 	"github.com/krewire/cloud/pkg/supervisor"
 )
 
+const (
+	// DefaultServerPort is the default edge HTTP/HTTPS listen port.
+	DefaultServerPort = "8443"
+
+	// DefaultBaseDomain is the default base hostname for multi-tenant deployments.
+	DefaultBaseDomain = "krewire.dev"
+
+	// DefaultSupervisorStartPort is the initial port range offset for workload instances.
+	DefaultSupervisorStartPort = 20000
+)
+
 func main() {
 	fmt.Printf("Starting Krewire Cloud PaaS Engine v%s...\n", cloud.Version)
 
 	port := os.Getenv("PORT")
 	if port == "" {
-		port = "8443"
+		port = DefaultServerPort
 	}
 
 	baseDomain := os.Getenv("CLOUD_DOMAIN")
 	if baseDomain == "" {
-		baseDomain = "krewire.dev"
+		baseDomain = DefaultBaseDomain
 	}
 
 	// 1. Initialize Subsystems
@@ -52,7 +63,7 @@ func main() {
 		}
 	}
 	builder := runner.NewBuilder()
-	sup := supervisor.NewSupervisor(20000)
+	sup := supervisor.NewSupervisor(DefaultSupervisorStartPort)
 	router := gateway.NewRouterWithOptions(gateway.RouterOptions{
 		BaseDomain: baseDomain,
 		CertDir:    os.Getenv("CLOUD_CERT_DIR"),

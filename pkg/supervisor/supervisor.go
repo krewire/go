@@ -29,6 +29,18 @@ const (
 	StateHealthy  ProcessState = "healthy"
 	StateCrashed  ProcessState = "crashed"
 	StateStopped  ProcessState = "stopped"
+
+	// DefaultStartPort defines the starting TCP port for supervised workloads.
+	DefaultStartPort = 12000
+
+	// MaxPortSearchAttempts bounds the search for an available TCP port.
+	MaxPortSearchAttempts = 500
+
+	// DefaultProbeTimeout is the default duration to wait for an HTTP health probe.
+	DefaultProbeTimeout = 5 * time.Second
+
+	// DefaultDrainTimeout is the default duration to wait for connections to drain.
+	DefaultDrainTimeout = 15 * time.Second
 )
 
 // Instance represents a running binary workload.
@@ -77,7 +89,7 @@ type Supervisor struct {
 // NewSupervisor creates a process supervisor.
 func NewSupervisor(startPort int) *Supervisor {
 	if startPort <= 0 {
-		startPort = 12000
+		startPort = DefaultStartPort
 	}
 	return &Supervisor{
 		instances: make(map[string]*Instance),
@@ -87,7 +99,7 @@ func NewSupervisor(startPort int) *Supervisor {
 
 // allocatePort finds the next available local TCP port.
 func (s *Supervisor) allocatePort() (int, error) {
-	for i := 0; i < 500; i++ {
+	for i := 0; i < MaxPortSearchAttempts; i++ {
 		port := int(atomic.AddInt32(&s.basePort, 1))
 		addr := fmt.Sprintf("127.0.0.1:%d", port)
 		ln, err := net.Listen("tcp", addr)
@@ -106,8 +118,8 @@ func (s *Supervisor) Start(ctx context.Context, id, projectID, binaryPath string
 		ProjectID:    projectID,
 		BinaryPath:   binaryPath,
 		Env:          env,
-		ProbeTimeout: 5 * time.Second,
-		DrainTimeout: 15 * time.Second,
+		ProbeTimeout: DefaultProbeTimeout,
+		DrainTimeout: DefaultDrainTimeout,
 	})
 }
 
