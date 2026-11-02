@@ -20,7 +20,39 @@ type Store interface {
 	AppendDeploymentLog(depID, line string) error
 	AppendDeploymentLogs(depID string, lines []string) error
 	GetDeployment(tenantID, depID string) (*Deployment, error)
+	GetDeploymentLogs(tenantID, depID string, opts LogQueryOptions) (*LogQueryResult, error)
 	Close() error
+}
+
+// DefaultDeploymentLogsLimit defines the default maximum log entries returned if unspecified.
+const DefaultDeploymentLogsLimit = 500
+
+// MaxDeploymentLogsLimit defines the ceiling for log entries in a single query.
+const MaxDeploymentLogsLimit = 10000
+
+// LogQueryOptions configures pagination and filtering for deployment log retrieval.
+type LogQueryOptions struct {
+	Limit   int   // Maximum entries to return (0 = default DefaultDeploymentLogsLimit, capped at MaxDeploymentLogsLimit)
+	Offset  int   // Number of entries to skip
+	AfterID int64 // Return records with ID > AfterID (for streaming/polling)
+}
+
+// LogRecord represents a stored deployment log line with metadata.
+type LogRecord struct {
+	ID        int64     `json:"id"`
+	Message   string    `json:"message"`
+	Timestamp time.Time `json:"timestamp"`
+}
+
+// LogQueryResult represents the paginated result of deployment log retrieval.
+type LogQueryResult struct {
+	DeploymentID string      `json:"deployment_id"`
+	Logs         []string    `json:"logs"`
+	Records      []LogRecord `json:"records"`
+	Total        int64       `json:"total"`
+	Limit        int         `json:"limit"`
+	Offset       int         `json:"offset"`
+	HasMore      bool        `json:"has_more"`
 }
 
 // MemoryStore manages in-memory controlplane state with strict tenant isolation.
@@ -269,6 +301,89 @@ func (s *MemoryStore) GetDeployment(tenantID, depID string) (*Deployment, error)
 		return nil, ErrDeploymentNotFound
 	}
 	return dep, nil
+}
+
+// GetDeploymentLogs retrieves deployment logs with pagination, after_id filtering, and count metadata.
+func (s *MemoryStore) GetDeploymentLogs(tenantID, depID string, opts LogQueryOptions) (*LogQueryResult, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	dep, ok := s.deployments[depID]
+	if !ok || (tenantID != "" && dep.TenantID != tenantID) {
+		return nil, ErrDeploymentNotFound
+	}
+
+	limit := opts.Limit
+	if limit <= 0 {
+		limit = DefaultDeploymentLogsLimit
+	} else if limit > MaxDeploymentLogsLimit {
+		limit = MaxDeploymentLogsLimit
+	}
+
+	offset := opts.Offset
+	if offset < 0 {
+		offset = 0
+	}
+
+	total := int64(len(dep.Logs))
+	var selectedLogs []string
+	var records []LogRecord
+
+	if opts.AfterID > 0 {
+		startIdx := int(opts.AfterID)
+		if startIdx < 0 {
+			startIdx = 0
+		}
+		for i := startIdx; i < len(dep.Logs) && len(records) < limit; i++ {
+			recID := int64(i + 1)
+			selectedLogs = append(selectedLogs, dep.Logs[i])
+			records = append(records, LogRecord{
+				ID:        recID,
+				Message:   dep.Logs[i],
+				Timestamp: dep.StartedAt,
+			})
+		}
+	} else {
+		endIdx := offset + limit
+		if endIdx > len(dep.Logs) {
+			endIdx = len(dep.Logs)
+		}
+		if offset < len(dep.Logs) {
+			for i := offset; i < endIdx; i++ {
+				recID := int64(i + 1)
+				selectedLogs = append(selectedLogs, dep.Logs[i])
+				records = append(records, LogRecord{
+					ID:        recID,
+					Message:   dep.Logs[i],
+					Timestamp: dep.StartedAt,
+				})
+			}
+		}
+	}
+
+	hasMore := false
+	if opts.AfterID > 0 {
+		hasMore = (len(records) == limit && int(opts.AfterID)+len(records) < len(dep.Logs))
+	} else {
+		hasMore = int64(offset+len(records)) < total
+	}
+
+	if selectedLogs == nil {
+		selectedLogs = make([]string, 0)
+	}
+	if records == nil {
+		records = make([]LogRecord, 0)
+	}
+
+	return &LogQueryResult{
+		DeploymentID: depID,
+		Logs:         selectedLogs,
+		Records:      records,
+		Total:        total,
+		Limit:        limit,
+		Offset:       offset,
+		HasMore:      hasMore,
+	}, nil
 }
 
 // Close releases any allocated resources (no-op for MemoryStore).

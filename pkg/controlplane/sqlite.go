@@ -515,8 +515,8 @@ func (s *SQLiteStore) GetDeployment(tenantID, depID string) (*Deployment, error)
 	}
 
 	rows, err := s.db.Query(`
-		SELECT message FROM deployment_logs WHERE deployment_id = ? ORDER BY id ASC
-	`, depID)
+		SELECT message FROM deployment_logs WHERE deployment_id = ? ORDER BY id ASC LIMIT ?
+	`, depID, DefaultDeploymentLogsLimit)
 	if err == nil {
 		defer rows.Close()
 		dep.Logs = make([]string, 0)
@@ -529,6 +529,97 @@ func (s *SQLiteStore) GetDeployment(tenantID, depID string) (*Deployment, error)
 	}
 
 	return &dep, nil
+}
+
+// GetDeploymentLogs retrieves deployment logs with pagination, after_id filtering, and count metadata.
+func (s *SQLiteStore) GetDeploymentLogs(tenantID, depID string, opts LogQueryOptions) (*LogQueryResult, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	// Verify deployment exists and belongs to tenant (if tenantID provided)
+	var depExists int
+	var err error
+	if tenantID != "" {
+		err = s.db.QueryRow(`SELECT 1 FROM deployments WHERE id = ? AND tenant_id = ?`, depID, tenantID).Scan(&depExists)
+	} else {
+		err = s.db.QueryRow(`SELECT 1 FROM deployments WHERE id = ?`, depID).Scan(&depExists)
+	}
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, ErrDeploymentNotFound
+		}
+		return nil, fmt.Errorf("verify deployment: %w", err)
+	}
+
+	limit := opts.Limit
+	if limit <= 0 {
+		limit = DefaultDeploymentLogsLimit
+	} else if limit > MaxDeploymentLogsLimit {
+		limit = MaxDeploymentLogsLimit
+	}
+
+	offset := opts.Offset
+	if offset < 0 {
+		offset = 0
+	}
+
+	var total int64
+	_ = s.db.QueryRow(`SELECT COUNT(*) FROM deployment_logs WHERE deployment_id = ?`, depID).Scan(&total)
+
+	var rows *sql.Rows
+	if opts.AfterID > 0 {
+		rows, err = s.db.Query(`
+			SELECT id, message, timestamp
+			FROM deployment_logs
+			WHERE deployment_id = ? AND id > ?
+			ORDER BY id ASC
+			LIMIT ?
+		`, depID, opts.AfterID, limit)
+	} else {
+		rows, err = s.db.Query(`
+			SELECT id, message, timestamp
+			FROM deployment_logs
+			WHERE deployment_id = ?
+			ORDER BY id ASC
+			LIMIT ? OFFSET ?
+		`, depID, limit, offset)
+	}
+	if err != nil {
+		return nil, fmt.Errorf("query deployment logs: %w", err)
+	}
+	defer rows.Close()
+
+	records := make([]LogRecord, 0)
+	logs := make([]string, 0)
+	for rows.Next() {
+		var rec LogRecord
+		if err := rows.Scan(&rec.ID, &rec.Message, &rec.Timestamp); err == nil {
+			records = append(records, rec)
+			logs = append(logs, rec.Message)
+		}
+	}
+
+	hasMore := false
+	if opts.AfterID > 0 {
+		if len(records) > 0 {
+			lastID := records[len(records)-1].ID
+			var remainingCount int64
+			_ = s.db.QueryRow(`SELECT COUNT(*) FROM deployment_logs WHERE deployment_id = ? AND id > ?`, depID, lastID).Scan(&remainingCount)
+			hasMore = remainingCount > 0
+		}
+	} else {
+		hasMore = int64(offset+len(records)) < total
+	}
+
+	return &LogQueryResult{
+		DeploymentID: depID,
+		Logs:         logs,
+		Records:      records,
+		Total:        total,
+		Limit:        limit,
+		Offset:       offset,
+		HasMore:      hasMore,
+	}, nil
 }
 
 // Close closes the underlying SQLite database connection.

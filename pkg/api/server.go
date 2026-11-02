@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -509,10 +510,29 @@ func (s *Server) handleStreamDeploymentLogs(w http.ResponseWriter, r *http.Reque
 	isSSE := strings.Contains(accept, "text/event-stream") || r.URL.Query().Get("stream") == "true"
 
 	if !isSSE {
+		limit := parseQueryInt(r.URL.Query().Get("limit"), controlplane.DefaultDeploymentLogsLimit)
+		offset := parseQueryInt(r.URL.Query().Get("offset"), 0)
+		afterID := parseQueryInt64(r.URL.Query().Get("after_id"), 0)
+
+		res, err := s.store.GetDeploymentLogs(tenantID, depID, controlplane.LogQueryOptions{
+			Limit:   limit,
+			Offset:  offset,
+			AfterID: afterID,
+		})
+		if err != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+			return
+		}
+
 		writeJSON(w, http.StatusOK, map[string]interface{}{
 			"deployment_id": depID,
 			"status":        dep.Status,
-			"logs":          dep.Logs,
+			"total":         res.Total,
+			"limit":         res.Limit,
+			"offset":        res.Offset,
+			"has_more":      res.HasMore,
+			"logs":          res.Logs,
+			"records":       res.Records,
 		})
 		return
 	}
@@ -576,4 +596,26 @@ func (s *Server) handleStreamDeploymentLogs(w http.ResponseWriter, r *http.Reque
 			}
 		}
 	}
+}
+
+func parseQueryInt(s string, def int) int {
+	if s == "" {
+		return def
+	}
+	v, err := strconv.Atoi(s)
+	if err != nil {
+		return def
+	}
+	return v
+}
+
+func parseQueryInt64(s string, def int64) int64 {
+	if s == "" {
+		return def
+	}
+	v, err := strconv.ParseInt(s, 10, 64)
+	if err != nil {
+		return def
+	}
+	return v
 }

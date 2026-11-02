@@ -266,3 +266,114 @@ func TestSQLiteStore_QuotaEnforcement(t *testing.T) {
 		t.Fatalf("expected ErrQuotaExceeded, got: %v", err)
 	}
 }
+
+func TestSQLiteStore_DeploymentLogsPaginationAndLimits(t *testing.T) {
+	store, err := NewSQLiteStore(":memory:")
+	if err != nil {
+		t.Fatalf("NewSQLiteStore :memory:: %v", err)
+	}
+	defer store.Close()
+
+	tenant := store.CreateTenant("Paginated Corp", "pro")
+	proj, err := store.CreateProject(tenant.ID, "Worker App", "worker-app", "worker", nil)
+	if err != nil {
+		t.Fatalf("CreateProject: %v", err)
+	}
+
+	dep, err := store.CreateDeployment(tenant.ID, proj.ID, "sha_pagination_123")
+	if err != nil {
+		t.Fatalf("CreateDeployment: %v", err)
+	}
+
+	// Insert 25 log lines
+	const totalLines = 25
+	lines := make([]string, totalLines)
+	for i := 0; i < totalLines; i++ {
+		lines[i] = "log message line " + string(rune('A'+i))
+	}
+	if err := store.AppendDeploymentLogs(dep.ID, lines); err != nil {
+		t.Fatalf("AppendDeploymentLogs: %v", err)
+	}
+
+	// 1. Page 1: limit 10, offset 0
+	page1, err := store.GetDeploymentLogs(tenant.ID, dep.ID, LogQueryOptions{
+		Limit:  10,
+		Offset: 0,
+	})
+	if err != nil {
+		t.Fatalf("GetDeploymentLogs page 1: %v", err)
+	}
+	if page1.Total != totalLines {
+		t.Errorf("expected total %d, got %d", totalLines, page1.Total)
+	}
+	if len(page1.Logs) != 10 || len(page1.Records) != 10 {
+		t.Fatalf("expected 10 logs in page 1, got %d", len(page1.Logs))
+	}
+	if !page1.HasMore {
+		t.Errorf("expected has_more=true on page 1")
+	}
+	if page1.Logs[0] != lines[0] || page1.Logs[9] != lines[9] {
+		t.Errorf("page 1 unexpected log content: first=%q, last=%q", page1.Logs[0], page1.Logs[9])
+	}
+
+	// 2. Page 2: limit 10, offset 10
+	page2, err := store.GetDeploymentLogs(tenant.ID, dep.ID, LogQueryOptions{
+		Limit:  10,
+		Offset: 10,
+	})
+	if err != nil {
+		t.Fatalf("GetDeploymentLogs page 2: %v", err)
+	}
+	if len(page2.Logs) != 10 {
+		t.Fatalf("expected 10 logs in page 2, got %d", len(page2.Logs))
+	}
+	if !page2.HasMore {
+		t.Errorf("expected has_more=true on page 2")
+	}
+	if page2.Logs[0] != lines[10] || page2.Logs[9] != lines[19] {
+		t.Errorf("page 2 unexpected log content: first=%q, last=%q", page2.Logs[0], page2.Logs[9])
+	}
+
+	// 3. Page 3: limit 10, offset 20 (only 5 remaining)
+	page3, err := store.GetDeploymentLogs(tenant.ID, dep.ID, LogQueryOptions{
+		Limit:  10,
+		Offset: 20,
+	})
+	if err != nil {
+		t.Fatalf("GetDeploymentLogs page 3: %v", err)
+	}
+	if len(page3.Logs) != 5 {
+		t.Fatalf("expected 5 logs in page 3, got %d", len(page3.Logs))
+	}
+	if page3.HasMore {
+		t.Errorf("expected has_more=false on page 3")
+	}
+	if page3.Logs[4] != lines[24] {
+		t.Errorf("page 3 unexpected last log: %q", page3.Logs[4])
+	}
+
+	// 4. Test after_id streaming/chunking
+	lastIDOnPage1 := page1.Records[len(page1.Records)-1].ID
+	afterQuery, err := store.GetDeploymentLogs(tenant.ID, dep.ID, LogQueryOptions{
+		AfterID: lastIDOnPage1,
+		Limit:   5,
+	})
+	if err != nil {
+		t.Fatalf("GetDeploymentLogs with AfterID: %v", err)
+	}
+	if len(afterQuery.Records) != 5 {
+		t.Fatalf("expected 5 records after ID %d, got %d", lastIDOnPage1, len(afterQuery.Records))
+	}
+	if afterQuery.Records[0].ID <= lastIDOnPage1 {
+		t.Errorf("first record ID %d should be > %d", afterQuery.Records[0].ID, lastIDOnPage1)
+	}
+
+	// 5. Test default limits on GetDeployment: default limit capped at DefaultDeploymentLogsLimit
+	fetchedDep, err := store.GetDeployment(tenant.ID, dep.ID)
+	if err != nil {
+		t.Fatalf("GetDeployment: %v", err)
+	}
+	if len(fetchedDep.Logs) != totalLines {
+		t.Errorf("expected %d logs in GetDeployment, got %d", totalLines, len(fetchedDep.Logs))
+	}
+}

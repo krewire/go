@@ -66,4 +66,16 @@ func TestControlplaneStore(t *testing.T) {
 	if p.ActivePort != 9001 {
 		t.Fatalf("expected project active port 9001, got %d", p.ActivePort)
 	}
+
+	// 4. Test Paginated Logs on MemoryStore
+	res, err := store.GetDeploymentLogs(tenant.ID, dep.ID, LogQueryOptions{Limit: 1, Offset: 0})
+	if err != nil {
+		t.Fatalf("GetDeploymentLogs: %v", err)
+	}
+	if res.Total != 2 || len(res.Logs) != 1 || !res.HasMore {
+		t.Fatalf("unexpected pagination result: %+v", res)
+	}
+	if res.Logs[0] != "Step 1: Compiling Go binary..." {
+		t.Errorf("unexpected log in page 1: %q", res.Logs[0])
+	}
 }

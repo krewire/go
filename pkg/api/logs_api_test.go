@@ -49,6 +49,70 @@ func TestAPI_Logs_NonStreamingJSON(t *testing.T) {
 	}
 }
 
+func TestAPI_Logs_PaginationAndFiltering(t *testing.T) {
+	srv, _, _, store := setupAuthServer(t, true)
+	handler := srv.Handler()
+
+	tenantID := srv.devTenantID
+	proj, _ := store.CreateProject(tenantID, "paged-app", "paged", "app", nil)
+	dep, _ := store.CreateDeployment(tenantID, proj.ID, "abcdef2")
+	_ = store.AppendDeploymentLog(dep.ID, "Log line 1")
+	_ = store.AppendDeploymentLog(dep.ID, "Log line 2")
+	_ = store.AppendDeploymentLog(dep.ID, "Log line 3")
+
+	// Page 1: limit=2, offset=0
+	req := httptest.NewRequest("GET", fmt.Sprintf("/api/v1/deployments/%s/logs?tenant_id=%s&limit=2&offset=0", dep.ID, tenantID), nil)
+	w := httptest.NewRecorder()
+	handler.ServeHTTP(w, req)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected 200 OK, got %d: %s", w.Code, w.Body.String())
+	}
+
+	var page1 struct {
+		DeploymentID string                   `json:"deployment_id"`
+		Total        int64                    `json:"total"`
+		Limit        int                      `json:"limit"`
+		Offset       int                      `json:"offset"`
+		HasMore      bool                     `json:"has_more"`
+		Logs         []string                 `json:"logs"`
+		Records      []controlplane.LogRecord `json:"records"`
+	}
+	if err := json.NewDecoder(w.Body).Decode(&page1); err != nil {
+		t.Fatalf("failed to decode json response: %v", err)
+	}
+
+	if page1.Total != 3 || page1.Limit != 2 || page1.Offset != 0 || !page1.HasMore {
+		t.Errorf("unexpected page 1 metadata: %+v", page1)
+	}
+	if len(page1.Logs) != 2 || len(page1.Records) != 2 {
+		t.Fatalf("expected 2 logs in page 1, got %d", len(page1.Logs))
+	}
+	if page1.Logs[0] != "Log line 1" || page1.Logs[1] != "Log line 2" {
+		t.Errorf("page 1 unexpected logs: %v", page1.Logs)
+	}
+
+	// Page 2: limit=2, offset=2
+	req2 := httptest.NewRequest("GET", fmt.Sprintf("/api/v1/deployments/%s/logs?tenant_id=%s&limit=2&offset=2", dep.ID, tenantID), nil)
+	w2 := httptest.NewRecorder()
+	handler.ServeHTTP(w2, req2)
+
+	var page2 struct {
+		Total   int64    `json:"total"`
+		HasMore bool     `json:"has_more"`
+		Logs    []string `json:"logs"`
+	}
+	if err := json.NewDecoder(w2.Body).Decode(&page2); err != nil {
+		t.Fatalf("failed to decode json response: %v", err)
+	}
+	if page2.HasMore {
+		t.Errorf("expected has_more=false on last page")
+	}
+	if len(page2.Logs) != 1 || page2.Logs[0] != "Log line 3" {
+		t.Errorf("page 2 unexpected logs: %v", page2.Logs)
+	}
+}
+
 func TestAPI_Logs_SSEStreaming(t *testing.T) {
 	srv, _, _, store := setupAuthServer(t, true)
 	ts := httptest.NewServer(srv.Handler())
