@@ -4,6 +4,7 @@ go 1.27.1
 
 require (
 	github.com/krewire/auth v0.1.0
+	github.com/krewire/krew v0.0.0-00010101000000-000000000000
 	github.com/krewire/krewire v0.1.0
 	golang.org/x/crypto v0.58.0
 	modernc.org/sqlite v1.61.0
