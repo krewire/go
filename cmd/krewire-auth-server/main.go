@@ -26,7 +26,54 @@ import (
 	_ "modernc.org/sqlite"             // sqlite
 )
 
-const defaultPort = "8088"
+const (
+	// DefaultServerPort is the default HTTP listen port for the identity daemon.
+	DefaultServerPort = "8088"
+
+	// DefaultBrandName is the default brand label displayed across web flows.
+	DefaultBrandName = "Krewire ID"
+
+	// DefaultTenantID is the default workspace tenant identifier.
+	DefaultTenantID = "default"
+
+	// DefaultDatabaseDriver is the fallback SQL engine for persistence.
+	DefaultDatabaseDriver = "sqlite"
+
+	// DefaultSessionCookieName is the cookie identifier storing the auth token.
+	DefaultSessionCookieName = "krewire_session"
+
+	// DefaultSessionDuration is the validity window for newly issued sessions.
+	DefaultSessionDuration = 14 * 24 * time.Hour
+
+	// DefaultLoginRedirect is the landing route following successful authentication.
+	DefaultLoginRedirect = "/"
+
+	// DefaultReadTimeout is the maximum duration for reading the entire request.
+	DefaultReadTimeout = 15 * time.Second
+
+	// DefaultWriteTimeout is the maximum duration before timing out writes of the response.
+	DefaultWriteTimeout = 30 * time.Second
+
+	// DefaultIdleTimeout is the maximum amount of time to wait for the next request.
+	DefaultIdleTimeout = 60 * time.Second
+
+	// DefaultShutdownTimeout is the maximum time allowed for in-flight requests to complete.
+	DefaultShutdownTimeout = 5 * time.Second
+
+	// DefaultMigrationTimeout is the maximum duration allocated for SQL schema migration.
+	DefaultMigrationTimeout = 10 * time.Second
+
+	// SQLite connection pool parameters.
+	DefaultSQLiteMaxOpenConns    = 25
+	DefaultSQLiteMaxIdleConns    = 5
+	DefaultSQLiteConnMaxLifetime = 10 * time.Minute
+
+	// Remote DB connection pool parameters.
+	DefaultRemoteMaxOpenConns    = 25
+	DefaultRemoteMaxIdleConns    = 10
+	DefaultRemoteConnMaxIdleTime = 5 * time.Minute
+	DefaultRemoteConnMaxLifetime = 30 * time.Minute
+)
 
 func main() {
 	// 0. Structured logging: JSON in production, text elsewhere.
@@ -62,9 +109,9 @@ func main() {
 		UserStore:       userStore,
 		SessionStore:    sessionStore,
 		ResetTokenStore: resetStore,
-		CookieName:      "krewire_session",
-		SessionDuration: 14 * 24 * time.Hour,
-		LoginRedirect:   "/",
+		CookieName:      DefaultSessionCookieName,
+		SessionDuration: DefaultSessionDuration,
+		LoginRedirect:   DefaultLoginRedirect,
 		Audit:           auditLedger,
 		ClientIPFrom:    middleware.ClientIP,
 		SecureFrom:      middleware.IsSecure,
@@ -98,9 +145,9 @@ func main() {
 	server := &http.Server{
 		Addr:         ":" + cfg.port,
 		Handler:      handler,
-		ReadTimeout:  15 * time.Second,
-		WriteTimeout: 30 * time.Second,
-		IdleTimeout:  60 * time.Second,
+		ReadTimeout:  DefaultReadTimeout,
+		WriteTimeout: DefaultWriteTimeout,
+		IdleTimeout:  DefaultIdleTimeout,
 	}
 
 	shutdown := make(chan os.Signal, 1)
@@ -127,7 +174,7 @@ func main() {
 		}
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), DefaultShutdownTimeout)
 	defer cancel()
 
 	if err := server.Shutdown(ctx); err != nil {
@@ -162,10 +209,10 @@ func loadConfig(logger interface {
 	Warn(msg string, args ...any)
 }) (*config, error) {
 	c := &config{
-		port:          envOr("PORT", defaultPort),
-		brand:         envOr("AUTH_BRAND", "Krewire ID"),
-		defaultTenant: envOr("DEFAULT_TENANT", "default"),
-		driver:        envOr("AUTH_DATABASE_DRIVER", "sqlite"),
+		port:          envOr("PORT", DefaultServerPort),
+		brand:         envOr("AUTH_BRAND", DefaultBrandName),
+		defaultTenant: envOr("DEFAULT_TENANT", DefaultTenantID),
+		driver:        envOr("AUTH_DATABASE_DRIVER", DefaultDatabaseDriver),
 		dsn:           strings.TrimSpace(os.Getenv("AUTH_DATABASE_DSN")),
 		tlsCert:       os.Getenv("AUTH_TLS_CERT"),
 		tlsKey:        os.Getenv("AUTH_TLS_KEY"),
@@ -201,9 +248,9 @@ func openStores(logger interface {
 		if cfg.dsn == ":memory:" || strings.Contains(cfg.dsn, "mode=memory") {
 			db.SetMaxOpenConns(1)
 		} else {
-			db.SetMaxOpenConns(25)
-			db.SetMaxIdleConns(5)
-			db.SetConnMaxLifetime(10 * time.Minute)
+			db.SetMaxOpenConns(DefaultSQLiteMaxOpenConns)
+			db.SetMaxIdleConns(DefaultSQLiteMaxIdleConns)
+			db.SetConnMaxLifetime(DefaultSQLiteConnMaxLifetime)
 		}
 
 		pragmas := `
@@ -217,13 +264,13 @@ func openStores(logger interface {
 			return nil, nil, nil, fmt.Errorf("apply sqlite pragmas: %w", err)
 		}
 	} else {
-		db.SetMaxOpenConns(25)
-		db.SetMaxIdleConns(10)
-		db.SetConnMaxIdleTime(5 * time.Minute)
-		db.SetConnMaxLifetime(30 * time.Minute)
+		db.SetMaxOpenConns(DefaultRemoteMaxOpenConns)
+		db.SetMaxIdleConns(DefaultRemoteMaxIdleConns)
+		db.SetConnMaxIdleTime(DefaultRemoteConnMaxIdleTime)
+		db.SetConnMaxLifetime(DefaultRemoteConnMaxLifetime)
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), DefaultMigrationTimeout)
 	defer cancel()
 	if err := identity.MigrateSQL(ctx, db, cfg.driver); err != nil {
 		_ = db.Close()
