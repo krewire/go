@@ -55,8 +55,13 @@ func (t *ssoStateTracker) validate(state string) bool {
 	return time.Now().Before(exp)
 }
 
-// handleConsole renders the Krewire Cloud Web Console dashboard.
+// handleConsole delegates console UI to Krewire Dash (https://dash.krewire.com).
 func (s *Server) handleConsole(w http.ResponseWriter, r *http.Request) {
+	if !s.devAuth {
+		http.Redirect(w, r, "https://dash.krewire.com", http.StatusFound)
+		return
+	}
+
 	var tenantID string
 	tenantName := "Organization"
 	tenantPlan := "free"

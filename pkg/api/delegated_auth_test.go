@@ -60,37 +60,20 @@ func TestDelegatedAuth_ConsoleAndLoginFlow(t *testing.T) {
 		t.Errorf("unexpected redirect location: %s", locLogin)
 	}
 
-	// Test B: GET /console unauthenticated redirects to central auth login
-	reqConsoleUnauth := httptest.NewRequest(http.MethodGet, "https://cloud.krewire.com/console", nil)
-	recConsoleUnauth := httptest.NewRecorder()
-	handler.ServeHTTP(recConsoleUnauth, reqConsoleUnauth)
+	// Test B: GET /console in production mode redirects to unified console in Dash
+	reqConsole := httptest.NewRequest(http.MethodGet, "https://cloud.krewire.com/console", nil)
+	recConsole := httptest.NewRecorder()
+	handler.ServeHTTP(recConsole, reqConsole)
 
-	if recConsoleUnauth.Code != http.StatusFound {
-		t.Fatalf("expected redirect 302, got %d", recConsoleUnauth.Code)
+	if recConsole.Code != http.StatusFound {
+		t.Fatalf("expected redirect 302, got %d", recConsole.Code)
 	}
-	locConsole := recConsoleUnauth.Header().Get("Location")
-	if !strings.HasPrefix(locConsole, mockAuthServer.URL+"/login?return_to=") {
-		t.Errorf("unexpected console redirect: %s", locConsole)
-	}
-
-	// Test C: GET /console with valid krewire_session cookie displays console dashboard
-	reqConsoleAuth := httptest.NewRequest(http.MethodGet, "https://cloud.krewire.com/console", nil)
-	reqConsoleAuth.AddCookie(&http.Cookie{
-		Name:  "krewire_session",
-		Value: "tok_valid_user",
-	})
-	recConsoleAuth := httptest.NewRecorder()
-	handler.ServeHTTP(recConsoleAuth, reqConsoleAuth)
-
-	if recConsoleAuth.Code != http.StatusOK {
-		t.Fatalf("expected 200 OK, got %d", recConsoleAuth.Code)
-	}
-	body := recConsoleAuth.Body.String()
-	if !strings.Contains(body, "Krewire Cloud Console") || !strings.Contains(body, "Alex Workspace") {
-		t.Errorf("expected dashboard html with tenant, got: %s", body)
+	locConsole := recConsole.Header().Get("Location")
+	if locConsole != "https://dash.krewire.com" {
+		t.Errorf("expected redirect to https://dash.krewire.com, got: %s", locConsole)
 	}
 
-	// Test D: GET /logout clears cookie and redirects to central auth logout
+	// Test C: GET /logout clears cookie and redirects to central auth logout
 	reqLogout := httptest.NewRequest(http.MethodGet, "https://cloud.krewire.com/logout", nil)
 	recLogout := httptest.NewRecorder()
 	handler.ServeHTTP(recLogout, reqLogout)
