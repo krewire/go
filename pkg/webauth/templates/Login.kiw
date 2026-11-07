@@ -1,0 +1,223 @@
+---
+title: "Masuk - Krewire ID"
+---
+<style>
+:root {
+  --bg: #FAF8F4;
+  --bg-card: #FFFFFF;
+  --fg: #0B1F3B;
+  --muted: #57677d;
+  --border: #0B1F3B;
+  --pop-border: 2px solid #0B1F3B;
+  --pop-shadow: 4px 4px 0px #0B1F3B;
+  --pop-shadow-sm: 2px 2px 0px #0B1F3B;
+  --primary: #39D353;
+  --accent: #FFD000;
+  --danger-bg: #fee2e2;
+  --danger-border: #ef4444;
+  --danger-text: #991b1b;
+  --success-bg: #dcfce7;
+  --success-border: #22c55e;
+  --success-text: #166534;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+body {
+  background-color: var(--bg);
+  background-image: radial-gradient(rgba(11,31,59,.08) 1.5px, transparent 1.5px);
+  background-size: 18px 18px;
+  color: var(--fg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 1.5rem;
+}
+.auth-card {
+  background-color: var(--bg-card);
+  border: var(--pop-border);
+  border-radius: 14px;
+  box-shadow: var(--pop-shadow);
+  width: 100%;
+  max-width: 440px;
+  padding: 2.25rem;
+}
+.auth-header {
+  text-align: center;
+  margin-bottom: 1.75rem;
+}
+.brand-symbol {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--accent);
+  border: var(--pop-border);
+  border-radius: 10px;
+  box-shadow: var(--pop-shadow-sm);
+  font-weight: 900;
+  font-size: 24px;
+  margin-bottom: 0.75rem;
+}
+.brand-logo {
+  font-size: 1.25rem;
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  color: var(--fg);
+  text-decoration: none;
+  display: block;
+}
+.auth-title {
+  font-size: 1.35rem;
+  font-weight: 900;
+  color: var(--fg);
+  letter-spacing: -0.02em;
+  margin-top: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+.auth-subtitle {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+.alert {
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  margin-bottom: 1.25rem;
+  border: 1.5px solid;
+}
+.alert-danger { background-color: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-text); }
+.alert-success { background-color: var(--success-bg); border-color: var(--success-border); color: var(--success-text); }
+.form-group { margin-bottom: 1.25rem; }
+.form-label { display: block; font-size: 0.875rem; font-weight: 800; color: var(--fg); margin-bottom: 0.4rem; }
+.form-input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  background-color: var(--bg);
+  border: var(--pop-border);
+  border-radius: 8px;
+  color: var(--fg);
+  outline: none;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.form-input:focus {
+  background-color: #ffffff;
+  box-shadow: var(--pop-shadow-sm);
+  transform: translate(-1px, -1px);
+}
+.form-options { display: flex; justify-content: space-between; align-items: center; font-size: 0.875rem; margin-bottom: 1.5rem; }
+.form-link { color: var(--fg); text-decoration: underline; font-weight: 700; font-size: 0.875rem; }
+.form-link:hover { color: #166534; }
+.btn-primary {
+  width: 100%;
+  padding: 0.85rem 1.25rem;
+  background-color: var(--primary);
+  color: var(--fg);
+  font-weight: 900;
+  font-size: 0.95rem;
+  border: var(--pop-border);
+  border-radius: 8px;
+  box-shadow: var(--pop-shadow-sm);
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.btn-primary:hover {
+  transform: translate(-1.5px, -1.5px);
+  box-shadow: var(--pop-shadow);
+}
+.btn-primary:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0px var(--border);
+}
+.divider { display: flex; align-items: center; text-align: center; margin: 1.5rem 0; color: var(--muted); font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; }
+.divider::before, .divider::after { content: ''; flex: 1; border-bottom: 1.5px solid rgba(11,31,59,0.18); }
+.divider span { padding: 0 0.75rem; }
+.sso-buttons { display: flex; flex-direction: column; gap: 0.75rem; }
+.btn-sso {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.7rem 1rem;
+  background-color: var(--bg-card);
+  border: var(--pop-border);
+  border-radius: 8px;
+  box-shadow: var(--pop-shadow-sm);
+  color: var(--fg);
+  font-size: 0.875rem;
+  font-weight: 800;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.btn-sso:hover {
+  background-color: var(--bg);
+  transform: translate(-1.5px, -1.5px);
+  box-shadow: var(--pop-shadow);
+}
+.auth-footer { text-align: center; margin-top: 1.75rem; font-size: 0.875rem; color: var(--muted); font-weight: 600; }
+.auth-footer a { color: var(--fg); text-decoration: underline; font-weight: 800; }
+</style>
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ .Title }} - {{ .BrandName }}</title>
+</head>
+<body>
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="brand-symbol">◈</div>
+      <a href="/" class="brand-logo">{{ .BrandName }}</a>
+      <h1 class="auth-title">Masuk ke Akun Anda</h1>
+      <p class="auth-subtitle">Masukkan email dan password untuk melanjutkan</p>
+    </div>
+
+    {{ if .ErrorMessage }}
+      <div class="alert alert-danger">{{ .ErrorMessage }}</div>
+    {{ end }}
+    {{ if .SuccessMessage }}
+      <div class="alert alert-success">{{ .SuccessMessage }}</div>
+    {{ end }}
+
+    <form method="POST" action="/login">
+      <input type="hidden" name="return_to" value="{{ .ReturnTo }}">
+      <div class="form-group">
+        <label class="form-label" for="email">Alamat Email</label>
+        <input class="form-input" type="email" id="email" name="email" value="{{ .Email }}" required autocomplete="email" placeholder="nama@perusahaan.com">
+      </div>
+      <div class="form-group">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 0.4rem;">
+          <label class="form-label" for="password" style="margin-bottom: 0;">Password</label>
+          <a href="/forgot-password" class="form-link">Lupa password?</a>
+        </div>
+        <input class="form-input" type="password" id="password" name="password" required autocomplete="current-password" placeholder="••••••••">
+      </div>
+      <button type="submit" class="btn-primary">Masuk</button>
+    </form>
+
+    <div class="divider"><span>atau lanjutkan dengan</span></div>
+
+    <div class="sso-buttons">
+      <a href="/sso/google" class="btn-sso">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.5 1 3.7 3.6 1.9 7.3l3.7 2.9C6.5 7.4 9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.7l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"/><path fill="#FBBC05" d="M5.6 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.9 7.3C.7 9.7 0 12 0 12s.7 2.3 1.9 4.7l3.7-2.9z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3 0-5.5-2.4-6.4-5.2L1.9 16C3.7 19.7 7.5 23 12 23z"/></svg>
+        Google
+      </a>
+      <a href="/sso/github" class="btn-sso">
+        <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+        GitHub
+      </a>
+    </div>
+
+    <div class="auth-footer">
+      Belum punya akun? <a href="/register">Daftar sekarang</a>
+    </div>
+  </div>
+</body>
+</html>

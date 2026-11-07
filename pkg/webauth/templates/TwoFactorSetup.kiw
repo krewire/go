@@ -1,0 +1,141 @@
+---
+title: "Aktivasi Otentikasi 2FA - Krewire ID"
+---
+<style>
+:root {
+  --bg: #FAF8F4;
+  --bg-card: #FFFFFF;
+  --fg: #0B1F3B;
+  --muted: #57677d;
+  --border: #0B1F3B;
+  --pop-border: 2px solid #0B1F3B;
+  --pop-shadow: 4px 4px 0px #0B1F3B;
+  --pop-shadow-sm: 2px 2px 0px #0B1F3B;
+  --primary: #39D353;
+  --accent: #FFD000;
+  --danger-bg: #fee2e2;
+  --danger-border: #ef4444;
+  --danger-text: #991b1b;
+  --success-bg: #dcfce7;
+  --success-border: #22c55e;
+  --success-text: #166534;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+body {
+  background-color: var(--bg);
+  background-image: radial-gradient(rgba(11,31,59,.08) 1.5px, transparent 1.5px);
+  background-size: 18px 18px;
+  color: var(--fg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 1.5rem;
+}
+.auth-card {
+  background-color: var(--bg-card);
+  border: var(--pop-border);
+  border-radius: 14px;
+  box-shadow: var(--pop-shadow);
+  width: 100%;
+  max-width: 440px;
+  padding: 2.25rem;
+}
+.auth-header { text-align: center; margin-bottom: 1.75rem; }
+.brand-symbol {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--accent);
+  border: var(--pop-border);
+  border-radius: 10px;
+  box-shadow: var(--pop-shadow-sm);
+  font-weight: 900;
+  font-size: 24px;
+  margin-bottom: 0.75rem;
+}
+.brand-logo { font-size: 1.25rem; font-weight: 900; letter-spacing: -0.025em; color: var(--fg); text-decoration: none; display: block; }
+.auth-title { font-size: 1.35rem; font-weight: 900; color: var(--fg); letter-spacing: -0.02em; margin-top: 0.5rem; margin-bottom: 0.25rem; }
+.auth-subtitle { font-size: 0.875rem; font-weight: 500; color: var(--muted); }
+.alert { padding: 0.75rem 1rem; border-radius: 8px; font-size: 0.875rem; font-weight: 700; margin-bottom: 1.25rem; border: 1.5px solid; }
+.alert-danger { background-color: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-text); }
+.form-group { margin-bottom: 1.25rem; }
+.form-input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.25em;
+  text-align: center;
+  background-color: var(--bg);
+  border: var(--pop-border);
+  border-radius: 8px;
+  color: var(--fg);
+  outline: none;
+}
+.form-input:focus { background-color: #ffffff; box-shadow: var(--pop-shadow-sm); }
+.btn-primary {
+  width: 100%;
+  padding: 0.85rem 1.25rem;
+  background-color: var(--primary);
+  color: var(--fg);
+  font-weight: 900;
+  font-size: 0.95rem;
+  border: var(--pop-border);
+  border-radius: 8px;
+  box-shadow: var(--pop-shadow-sm);
+  cursor: pointer;
+}
+.btn-primary:hover { transform: translate(-1.5px, -1.5px); box-shadow: var(--pop-shadow); }
+.auth-footer { text-align: center; margin-top: 1.75rem; font-size: 0.875rem; color: var(--muted); font-weight: 600; }
+.auth-footer a { color: var(--fg); text-decoration: underline; font-weight: 800; }
+.code-block { background: var(--bg); padding: 1rem; border-radius: 8px; font-family: monospace; font-size: 1.1rem; font-weight: 800; letter-spacing: 0.1em; text-align: center; margin-bottom: 1rem; border: var(--pop-border); box-shadow: var(--pop-shadow-sm); }
+.backup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; background: var(--bg); padding: 1rem; border-radius: 8px; font-family: monospace; font-size: 0.875rem; font-weight: 700; text-align: center; margin: 1rem 0; border: var(--pop-border); }
+</style>
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ .Title }} - {{ .BrandName }}</title>
+</head>
+<body>
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="brand-symbol">◈</div>
+      <a href="/" class="brand-logo">{{ .BrandName }}</a>
+      <h1 class="auth-title">Aktivasi Otentikasi 2FA</h1>
+      <p class="auth-subtitle">Amankan akun Anda dengan Two-Factor Authentication (RFC 6238 TOTP).</p>
+    </div>
+
+    {{ if .ErrorMessage }}
+      <div class="alert alert-danger">{{ .ErrorMessage }}</div>
+    {{ end }}
+
+    <p style="font-size: 0.875rem; font-weight: 700; color: var(--muted); margin-bottom: 0.75rem;">1. Masukkan kode rahasia ini ke aplikasi authenticator Anda:</p>
+    <div class="code-block">{{ .MFASecret }}</div>
+
+    <p style="font-size: 0.875rem; font-weight: 700; color: var(--muted); margin-bottom: 0.75rem;">2. Simpan kode cadangan darurat berikut di tempat aman:</p>
+    <div class="backup-grid">
+      {{ range .BackupCodes }}
+        <div>{{ . }}</div>
+      {{ end }}
+    </div>
+
+    <p style="font-size: 0.875rem; font-weight: 700; color: var(--muted); margin-bottom: 0.75rem;">3. Verifikasi dengan memasukkan 6 digit kode pertama:</p>
+    <form method="POST" action="/2fa/setup">
+      <input type="hidden" name="secret" value="{{ .MFASecret }}">
+      <div class="form-group">
+        <input class="form-input" type="text" name="code" required placeholder="000000" maxlength="6">
+      </div>
+      <button type="submit" class="btn-primary">Aktifkan 2FA Sekarang</button>
+    </form>
+
+    <div class="auth-footer">
+      <a href="/dashboard">Lewati untuk saat ini</a>
+    </div>
+  </div>
+</body>
+</html>
