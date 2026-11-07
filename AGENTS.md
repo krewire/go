@@ -31,6 +31,9 @@ orchestration, and hosting engine for all eight Krewire workload kinds (`app`, `
 
 ## Architecture Rules & Code Discipline
 
+- **The Krewire Pyramid (Tier 4 Platform)**: `cloud` is a Tier 4 platform engine. It depends strictly downward on Tier 2 libraries (`pkg/*`) and Tier 1 kernel (`pkg/model`, `pkg/lifecycle`, `pkg/errs`, `pkg/version`). It must never depend upward on Tier 5 apps.
+- **Zero Peer Coupling**: `cloud` is a peer of `panel`, `auth`, `dash`, and `krew`. It must **never** import source code or private packages of peer repositories directly.
+- **Bridge & Gateway Mediation**: Any communication with peers (e.g. user authentication with `auth`, or workspace sync with `dash`) must be mediated via standard network bridges: API Gateway (`pkg/gateway`), OIDC/OAuth2 Bearer tokens, or pub/sub message brokers.
 - **Strict Separation of Concerns**: Subsystems communicate via well-defined Go interfaces.
 - **Single Source of Truth (SSOT)**: Never duplicate configuration schemas, constants, or version definitions.
 - **Hermetic & Pure Go**: All runtime compilation must operate with `CGO_ENABLED=0`.
