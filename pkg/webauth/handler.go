@@ -31,6 +31,7 @@ type Config struct {
 	ResetTokenStore identity.ResetTokenStore
 	CookieName      string
 	CookieSecure    bool
+	CookieDomain    string
 	SessionDuration time.Duration
 	LoginRedirect   string
 	EmailSender     func(toEmail, subject, body string) error
@@ -57,6 +58,7 @@ type Handler struct {
 	resetTokenStore identity.ResetTokenStore
 	cookieName      string
 	cookieSecure    bool
+	cookieDomain    string
 	sessionDuration time.Duration
 	loginRedirect   string
 	emailSender     func(toEmail, subject, body string) error
@@ -95,6 +97,7 @@ func NewHandler(cfg Config) *Handler {
 		resetTokenStore: cfg.ResetTokenStore,
 		cookieName:      cfg.CookieName,
 		cookieSecure:    cfg.CookieSecure,
+		cookieDomain:    cfg.CookieDomain,
 		sessionDuration: cfg.SessionDuration,
 		loginRedirect:   cfg.LoginRedirect,
 		emailSender:     cfg.EmailSender,
@@ -165,7 +168,7 @@ func (h *Handler) recordAudit(r *http.Request, action, status, target string, us
 }
 
 func (h *Handler) setSessionCookie(w http.ResponseWriter, r *http.Request, sessionID string, expires time.Time) {
-	http.SetCookie(w, &http.Cookie{
+	c := &http.Cookie{
 		Name:     h.cookieName,
 		Value:    sessionID,
 		Path:     "/",
@@ -173,11 +176,15 @@ func (h *Handler) setSessionCookie(w http.ResponseWriter, r *http.Request, sessi
 		HttpOnly: true,
 		Secure:   h.secure(r),
 		SameSite: http.SameSiteLaxMode,
-	})
+	}
+	if h.cookieDomain != "" {
+		c.Domain = h.cookieDomain
+	}
+	http.SetCookie(w, c)
 }
 
 func (h *Handler) clearSessionCookie(w http.ResponseWriter, r *http.Request) {
-	http.SetCookie(w, &http.Cookie{
+	c := &http.Cookie{
 		Name:     h.cookieName,
 		Value:    "",
 		Path:     "/",
@@ -186,7 +193,11 @@ func (h *Handler) clearSessionCookie(w http.ResponseWriter, r *http.Request) {
 		HttpOnly: true,
 		Secure:   h.secure(r),
 		SameSite: http.SameSiteLaxMode,
-	})
+	}
+	if h.cookieDomain != "" {
+		c.Domain = h.cookieDomain
+	}
+	http.SetCookie(w, c)
 }
 
 // --- 1. Login Handlers ---
@@ -195,27 +206,47 @@ func isSafeReturnTo(returnTo string) bool {
 	if returnTo == "" {
 		return false
 	}
-	// Must start with '/' and must not start with '//' or '/\'
-	if !strings.HasPrefix(returnTo, "/") || strings.HasPrefix(returnTo, "//") || strings.HasPrefix(returnTo, `/\`) {
-		return false
-	}
-	// Reject backslashes anywhere in path to prevent client-side path normalization bypasses
+	// Reject backslashes anywhere to prevent client-side path normalization bypasses
 	if strings.Contains(returnTo, `\`) {
 		return false
 	}
+
 	u, err := url.Parse(returnTo)
 	if err != nil {
 		return false
 	}
-	// Relative redirect only: Scheme and Host must be empty
-	if u.Scheme != "" || u.Host != "" {
-		return false
+
+	// 1. Relative redirect: Scheme and Host must be empty
+	if u.Scheme == "" && u.Host == "" {
+		if !strings.HasPrefix(u.Path, "/") || strings.HasPrefix(u.Path, "//") || strings.HasPrefix(u.Path, `/\`) {
+			return false
+		}
+		return true
 	}
-	// Check path again on parsed URL
-	if !strings.HasPrefix(u.Path, "/") || strings.HasPrefix(u.Path, "//") || strings.HasPrefix(u.Path, `/\`) {
-		return false
+
+	// 2. Absolute redirect to trusted domains (*.krewire.com, *.krewire.dev, or localhost)
+	if u.Scheme == "https" || (u.Scheme == "http" && isTrustedLocalhost(u.Hostname())) {
+		host := strings.ToLower(u.Hostname())
+		if isTrustedReturnHost(host) {
+			return true
+		}
 	}
-	return true
+
+	return false
+}
+
+func isTrustedReturnHost(host string) bool {
+	if host == "krewire.com" || strings.HasSuffix(host, ".krewire.com") {
+		return true
+	}
+	if host == "krewire.dev" || strings.HasSuffix(host, ".krewire.dev") {
+		return true
+	}
+	return isTrustedLocalhost(host)
+}
+
+func isTrustedLocalhost(host string) bool {
+	return host == "localhost" || host == "127.0.0.1" || host == "::1"
 }
 
 func (h *Handler) handleLoginView(w http.ResponseWriter, r *http.Request) {
@@ -702,6 +733,12 @@ func (h *Handler) handleLogout(w http.ResponseWriter, r *http.Request) {
 		_ = h.sessionStore.Delete(r.Context(), cookie.Value)
 	}
 	h.clearSessionCookie(w, r)
+
+	returnTo := r.URL.Query().Get("return_to")
+	if isSafeReturnTo(returnTo) {
+		http.Redirect(w, r, returnTo, http.StatusSeeOther)
+		return
+	}
 	http.Redirect(w, r, "/login", http.StatusSeeOther)
 }
 
@@ -733,13 +770,21 @@ func (h *Handler) handleUserInfo(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// sessionFromRequest resolves the caller's live session from the auth cookie.
+// sessionFromRequest resolves the caller's live session from the auth cookie or Authorization Bearer header.
 func (h *Handler) sessionFromRequest(r *http.Request) (*identity.Session, bool) {
-	cookie, err := r.Cookie(h.cookieName)
-	if err != nil || cookie.Value == "" {
+	var token string
+	if cookie, err := r.Cookie(h.cookieName); err == nil && cookie.Value != "" {
+		token = cookie.Value
+	} else if authHdr := r.Header.Get("Authorization"); authHdr != "" {
+		parts := strings.SplitN(authHdr, " ", 2)
+		if len(parts) == 2 && strings.EqualFold(parts[0], "Bearer") {
+			token = strings.TrimSpace(parts[1])
+		}
+	}
+	if token == "" {
 		return nil, false
 	}
-	sess, err := h.sessionStore.Get(r.Context(), cookie.Value)
+	sess, err := h.sessionStore.Get(r.Context(), token)
 	if err != nil || sess.IsExpired() {
 		return nil, false
 	}

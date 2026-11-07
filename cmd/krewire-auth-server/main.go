@@ -110,6 +110,7 @@ func main() {
 		SessionStore:    sessionStore,
 		ResetTokenStore: resetStore,
 		CookieName:      DefaultSessionCookieName,
+		CookieDomain:    cfg.cookieDomain,
 		SessionDuration: DefaultSessionDuration,
 		LoginRedirect:   DefaultLoginRedirect,
 		Audit:           auditLedger,
@@ -199,6 +200,7 @@ type config struct {
 	tlsKey        string
 	trustProxy    bool
 	publicURL     string
+	cookieDomain  string
 }
 
 func (c *config) hasTLS() bool { return c.tlsCert != "" && c.tlsKey != "" }
@@ -218,6 +220,10 @@ func loadConfig(logger interface {
 		tlsKey:        os.Getenv("AUTH_TLS_KEY"),
 		trustProxy:    envFlag("AUTH_TRUST_PROXY"),
 		publicURL:     strings.TrimSuffix(strings.TrimRight(os.Getenv("AUTH_PUBLIC_URL"), " "), "/"),
+		cookieDomain:  strings.TrimSpace(os.Getenv("AUTH_COOKIE_DOMAIN")),
+	}
+	if c.cookieDomain == "" && strings.Contains(c.publicURL, "krewire.com") {
+		c.cookieDomain = ".krewire.com"
 	}
 	if (c.tlsCert == "") != (c.tlsKey == "") {
 		return nil, fmt.Errorf("AUTH_TLS_CERT and AUTH_TLS_KEY must be set together")
