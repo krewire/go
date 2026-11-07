@@ -12,7 +12,7 @@ RUN rm /etc/nginx/conf.d/default.conf
 
 COPY nginx/container.conf /etc/nginx/conf.d/landing.conf
 COPY shared/ /usr/share/nginx/html/shared/
-COPY index.html /usr/share/nginx/html/index.html
+COPY .krewire/build/ /usr/share/nginx/html/
 
 EXPOSE 80
 
