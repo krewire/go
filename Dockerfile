@@ -29,6 +29,7 @@ ENV PORT=8088 \
     AUTH_TRUST_PROXY=true \
     AUTH_DATABASE_DRIVER=sqlite \
     AUTH_DATABASE_DSN=/data/auth.db \
+    AUTH_COOKIE_DOMAIN=.krewire.com \
     AUTH_PUBLIC_URL=https://auth.krewire.com
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
