@@ -69,8 +69,8 @@ func TestDelegatedAuth_ConsoleAndLoginFlow(t *testing.T) {
 		t.Fatalf("expected redirect 302, got %d", recConsole.Code)
 	}
 	locConsole := recConsole.Header().Get("Location")
-	if locConsole != "https://dash.krewire.com" {
-		t.Errorf("expected redirect to https://dash.krewire.com, got: %s", locConsole)
+	if locConsole != "https://dash.krewire.com/console" {
+		t.Errorf("expected redirect to https://dash.krewire.com/console, got: %s", locConsole)
 	}
 
 	// Test C: GET /logout clears cookie and redirects to central auth logout

@@ -55,10 +55,10 @@ func (t *ssoStateTracker) validate(state string) bool {
 	return time.Now().Before(exp)
 }
 
-// handleConsole delegates console UI to Krewire Dash (https://dash.krewire.com).
+// handleConsole delegates console UI to Krewire Dash (https://dash.krewire.com/console).
 func (s *Server) handleConsole(w http.ResponseWriter, r *http.Request) {
 	if !s.devAuth {
-		http.Redirect(w, r, "https://dash.krewire.com", http.StatusFound)
+		http.Redirect(w, r, "https://dash.krewire.com/console", http.StatusFound)
 		return
 	}
 
