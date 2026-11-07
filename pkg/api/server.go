@@ -41,6 +41,7 @@ type Server struct {
 	broadcaster  *controlplane.LogBroadcaster
 	webauth      *webauth.Handler
 	authClient   *kauth.Client
+	landingDir   string
 	ssoMu        sync.RWMutex
 	ssoProviders map[string]sso.Provider
 	ssoStates    *ssoStateTracker
@@ -65,6 +66,7 @@ type Config struct {
 	SSOProviders map[string]sso.Provider
 	AuthClient   *kauth.Client
 	AuthURL      string
+	LandingDir   string
 	DevAuth      bool
 }
 
@@ -122,6 +124,11 @@ func NewServer(cfg Config) *Server {
 		authClient = kauth.NewClient(cfg.AuthURL)
 	}
 
+	landingDir := cfg.LandingDir
+	if landingDir == "" {
+		landingDir = os.Getenv("CLOUD_LANDING_DIR")
+	}
+
 	return &Server{
 		store:        cfg.Store,
 		builder:      cfg.Builder,
@@ -137,6 +144,7 @@ func NewServer(cfg Config) *Server {
 		broadcaster:  broadcaster,
 		webauth:      webauthHandler,
 		authClient:   authClient,
+		landingDir:   landingDir,
 		ssoProviders: ssoProviders,
 		ssoStates:    newSSOStateTracker(),
 		devAuth:      devAuth,
@@ -184,6 +192,7 @@ func (s *Server) Handler() http.Handler {
 		mux.Handle("GET /.well-known/openid-configuration", webauthMux)
 	}
 	mux.HandleFunc("GET /console", s.handleConsole)
+	mux.HandleFunc("GET /console/", s.handleConsole)
 	mux.HandleFunc("GET /auth/sso/{provider}", s.handleSSORedirect)
 	mux.HandleFunc("GET /auth/sso/{provider}/callback", s.handleSSOCallback)
 
@@ -195,6 +204,13 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("POST /api/v1/deploy", s.wrapAuth("deploy", "apps", s.handleDeploy))
 	mux.Handle("GET /api/v1/deployments/{id}/logs", s.wrapAuth("read", "apps", s.handleStreamDeploymentLogs))
 	mux.Handle("GET /api/v1/deployments/", s.wrapAuth("read", "apps", s.handleGetDeployment))
+
+	// Serve static landing page application if landing directory is configured.
+	if s.landingDir != "" {
+		if fi, err := os.Stat(s.landingDir); err == nil && fi.IsDir() {
+			mux.Handle("/", http.FileServer(http.Dir(s.landingDir)))
+		}
+	}
 
 	return mux
 }

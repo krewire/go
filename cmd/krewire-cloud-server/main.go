@@ -91,6 +91,22 @@ func main() {
 	auditLedger := audit.NewMemoryLedger()
 	evaluator := rbac.NewEvaluator()
 
+	landingDir := os.Getenv("CLOUD_LANDING_DIR")
+	if landingDir == "" {
+		candidates := []string{
+			"/app/landing",
+			"apps/landing/.krewire/build",
+			"../apps/landing/.krewire/build",
+			"../../cloud/apps/landing/.krewire/build",
+		}
+		for _, c := range candidates {
+			if fi, err := os.Stat(c); err == nil && fi.IsDir() {
+				landingDir = c
+				break
+			}
+		}
+	}
+
 	apiServer := api.NewServer(api.Config{
 		Store:        store,
 		Builder:      builder,
@@ -105,6 +121,7 @@ func main() {
 		Evaluator:    evaluator,
 		AuthClient:   authClient,
 		AuthURL:      authURL,
+		LandingDir:   landingDir,
 		DevAuth:      devAuth,
 	})
 
