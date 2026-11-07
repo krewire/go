@@ -42,7 +42,6 @@ layout: Landing
         <div class="flex flex-col sm:flex-row gap-3 mb-4 w-full sm:w-auto">
           <Button Variant="primary" Size="lg" Href="/console">Open Cloud Console →</Button>
           <Button Variant="outline" Size="lg" Href="https://krewire.com/docs/guides/hybrid-paas-and-cloud">Cloud Architecture Docs →</Button>
-          <Button Variant="outline" Size="lg" Href="https://github.com/krewire/cloud" Target="_blank">★ GitHub</Button>
         </div>
 
         <p class="text-xs font-semibold text-muted dark:text-muted-dark">
@@ -470,7 +469,7 @@ layout: Landing
       </p>
       <div class="flex flex-col sm:flex-row gap-3 justify-center mb-6 w-full sm:w-auto">
         <Button Variant="primary" Size="lg" Href="/console">Open Cloud Console →</Button>
-        <Button Variant="outline" Size="lg" Href="https://github.com/krewire/cloud" Target="_blank">★ Star on GitHub</Button>
+        <Button Variant="outline" Size="lg" Href="https://krewire.com/docs/guides/hybrid-paas-and-cloud">Architecture Docs →</Button>
       </div>
       <div class="w-full max-w-md sm:max-w-lg mx-auto text-left">
         <Terminal Command="kiw deploy --cloud --project my-service" Class="bg-bg dark:bg-bg-dark" />

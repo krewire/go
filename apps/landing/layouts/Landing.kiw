@@ -29,7 +29,7 @@
 <body class="w-full min-w-0 flex flex-col min-h-screen">
 
   <!-- NAVBAR with custom Krewire Cloud slots for desktop & mobile drawer -->
-  <Navbar BrandName="Krewire Cloud" BrandBadge="PaaS" gitHubURL="https://github.com/krewire/cloud">
+  <Navbar BrandName="Krewire Cloud" BrandBadge="PaaS" hideGitHub=true>
     <a href="#capabilities" class="text-sm font-bold text-fg dark:text-fg-dark px-3 py-1.5 rounded-md hover:bg-bg-2 dark:hover:bg-bg-dark-2 hover:text-primary transition-all duration-150">Capabilities</a>
     <a href="#pipeline" class="text-sm font-bold text-fg dark:text-fg-dark px-3 py-1.5 rounded-md hover:bg-bg-2 dark:hover:bg-bg-dark-2 hover:text-primary transition-all duration-150">Pipeline</a>
     <a href="#topologies" class="text-sm font-bold text-fg dark:text-fg-dark px-3 py-1.5 rounded-md hover:bg-bg-2 dark:hover:bg-bg-dark-2 hover:text-primary transition-all duration-150">Topologies</a>
