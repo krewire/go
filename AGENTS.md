@@ -29,6 +29,9 @@ Sign-On (OIDC/SAML2), MFA (TOTP), session management, and RBAC authorization pla
 
 ## Architecture Rules & Code Discipline
 
+- **The Krewire Pyramid (Tier 4 Platform)**: `auth` is the centralized Tier 4 identity and token federation platform. It depends strictly downward on Tier 2 libraries and Tier 1 kernel.
+- **Zero Peer Coupling**: `auth` is an independent peer to `cloud`, `panel`, `dash`, and `krew`. It must **never** import source code or private packages of peer repositories directly.
+- **Bridge & Gateway Mediation**: Client platforms integrate with `auth` exclusively via standardized protocols (OpenID Connect Discovery, SAML2, OAuth2 Bearer Tokens, and public JWKS keysets) over the HTTP Gateway.
 - **Strict Separation of Concerns**: Core identity rules must not depend on higher-level transport middlewares.
 - **Single Source of Truth (SSOT)**: Do not duplicate permission definitions or token schemas.
 - **Security-First**: Constant-time password comparison, secure token generation, and audit logging.
