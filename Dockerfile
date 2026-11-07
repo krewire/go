@@ -27,7 +27,8 @@ EXPOSE 8443
 
 ENV PORT=8443 \
     CLOUD_DOMAIN=cloud.krewire.com \
-    CLOUD_DB_PATH=/data/cloud.db
+    CLOUD_DB_PATH=/data/cloud.db \
+    AUTH_URL=https://auth.krewire.com
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
   CMD wget --quiet --tries=1 --spider http://127.0.0.1:8443/healthz || exit 1

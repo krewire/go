@@ -57,28 +57,82 @@ func (t *ssoStateTracker) validate(state string) bool {
 
 // handleConsole renders the Krewire Cloud Web Console dashboard.
 func (s *Server) handleConsole(w http.ResponseWriter, r *http.Request) {
-	// 1. Authenticate via session cookie or Authorization header
-	var sess *identity.Session
-	var err error
+	var tenantID string
+	tenantName := "Organization"
+	tenantPlan := "free"
+	var authenticated bool
 
-	cookie, err := r.Cookie("krewire_session")
-	if err == nil && cookie.Value != "" && s.sessionStore != nil {
-		sess, err = s.sessionStore.Get(r.Context(), cookie.Value)
+	// 1. Extract session token from cookie or Authorization header
+	token := ""
+	if cookie, err := r.Cookie("krewire_session"); err == nil && cookie.Value != "" {
+		token = cookie.Value
+	} else if authHdr := r.Header.Get("Authorization"); authHdr != "" {
+		parts := strings.SplitN(authHdr, " ", 2)
+		if len(parts) == 2 && strings.EqualFold(parts[0], "Bearer") {
+			token = strings.TrimSpace(parts[1])
+		}
 	}
 
-	if sess == nil || err != nil {
-		// Not authenticated -> redirect to login
+	// 2. Validate via Centralized Auth Client if available
+	if s.authClient != nil && token != "" {
+		authUser, err := s.authClient.VerifySession(r.Context(), token)
+		if err == nil && authUser != nil {
+			authenticated = true
+			tenantID = authUser.TenantID
+			if tenantID == "" {
+				tenantID = "ten_" + authUser.ID
+			}
+			tenantName = authUser.Name + " Workspace"
+			tenantPlan = "pro"
+		}
+	}
+
+	// 3. Fallback to local sessionStore if in dev mode
+	if !authenticated && s.sessionStore != nil && token != "" {
+		sess, err := s.sessionStore.Get(r.Context(), token)
+		if err == nil && sess != nil && !sess.IsExpired() {
+			authenticated = true
+			tenantID = sess.TenantID
+		}
+	}
+
+	// 4. Dev mode fallback
+	if !authenticated && s.devAuth {
+		authenticated = true
+		tenantID = s.devTenantID
+		tenantName = "Development Tenant"
+		tenantPlan = "pro"
+	}
+
+	if !authenticated {
+		// Not authenticated -> redirect to centralized login
+		scheme := "https"
+		if r.TLS == nil && r.Header.Get("X-Forwarded-Proto") != "https" && (r.Host == "localhost" || strings.HasPrefix(r.Host, "127.0.0.1")) {
+			scheme = "http"
+		}
+		target := fmt.Sprintf("%s://%s/console", scheme, r.Host)
+		if s.authClient != nil && !s.devAuth {
+			http.Redirect(w, r, s.authClient.LoginURL(target), http.StatusFound)
+			return
+		}
 		http.Redirect(w, r, "/login?return_to=/console", http.StatusFound)
 		return
 	}
 
-	tenantID := sess.TenantID
-	tenant, _ := s.store.GetTenant(tenantID)
-	tenantName := "Organization"
-	tenantPlan := "free"
-	if tenant != nil {
-		tenantName = tenant.Name
-		tenantPlan = tenant.Plan
+	// Ensure tenant exists in controlplane store
+	if s.store != nil && tenantID != "" {
+		tenant, _ := s.store.GetTenant(tenantID)
+		if tenant == nil {
+			newTenant := s.store.CreateTenant(tenantName, tenantPlan)
+			if newTenant != nil {
+				tenantID = newTenant.ID
+				tenantName = newTenant.Name
+				tenantPlan = newTenant.Plan
+			}
+		} else {
+			tenantName = tenant.Name
+			tenantPlan = tenant.Plan
+		}
 	}
 
 	projects := s.store.ListProjects(tenantID)

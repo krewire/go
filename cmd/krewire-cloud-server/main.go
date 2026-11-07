@@ -21,6 +21,7 @@ import (
 	"github.com/krewire/cloud/pkg/gateway"
 	"github.com/krewire/cloud/pkg/runner"
 	"github.com/krewire/cloud/pkg/supervisor"
+	kauth "github.com/krewire/krewire/pkg/auth"
 )
 
 const (
@@ -76,6 +77,13 @@ func main() {
 			devAuth = true
 		}
 	}
+
+	authURL := os.Getenv("AUTH_URL")
+	if authURL == "" {
+		authURL = "https://auth.krewire.com"
+	}
+	authClient := kauth.NewClient(authURL)
+
 	sessionStore := identity.NewMemorySessionStore()
 	tokenStore := identity.NewMemoryTokenStore()
 	tokenService := identity.NewTokenService(tokenStore, nil)
@@ -95,6 +103,8 @@ func main() {
 		UserStore:    userStore,
 		AuditLedger:  auditLedger,
 		Evaluator:    evaluator,
+		AuthClient:   authClient,
+		AuthURL:      authURL,
 		DevAuth:      devAuth,
 	})
 

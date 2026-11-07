@@ -22,6 +22,7 @@ import (
 	"github.com/krewire/cloud/pkg/gateway"
 	"github.com/krewire/cloud/pkg/runner"
 	"github.com/krewire/cloud/pkg/supervisor"
+	kauth "github.com/krewire/krewire/pkg/auth"
 )
 
 // Server coordinates HTTP API endpoints for Krewire Cloud.
@@ -39,6 +40,7 @@ type Server struct {
 	evaluator    *rbac.Evaluator
 	broadcaster  *controlplane.LogBroadcaster
 	webauth      *webauth.Handler
+	authClient   *kauth.Client
 	ssoMu        sync.RWMutex
 	ssoProviders map[string]sso.Provider
 	ssoStates    *ssoStateTracker
@@ -61,6 +63,8 @@ type Config struct {
 	Evaluator    *rbac.Evaluator
 	Broadcaster  *controlplane.LogBroadcaster
 	SSOProviders map[string]sso.Provider
+	AuthClient   *kauth.Client
+	AuthURL      string
 	DevAuth      bool
 }
 
@@ -113,6 +117,11 @@ func NewServer(cfg Config) *Server {
 		ssoProviders = make(map[string]sso.Provider)
 	}
 
+	authClient := cfg.AuthClient
+	if authClient == nil && cfg.AuthURL != "" {
+		authClient = kauth.NewClient(cfg.AuthURL)
+	}
+
 	return &Server{
 		store:        cfg.Store,
 		builder:      cfg.Builder,
@@ -127,6 +136,7 @@ func NewServer(cfg Config) *Server {
 		evaluator:    cfg.Evaluator,
 		broadcaster:  broadcaster,
 		webauth:      webauthHandler,
+		authClient:   authClient,
 		ssoProviders: ssoProviders,
 		ssoStates:    newSSOStateTracker(),
 		devAuth:      devAuth,
@@ -145,7 +155,12 @@ func (s *Server) RegisterSSOProvider(name string, provider sso.Provider) {
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 
-	if s.webauth != nil {
+	if s.authClient != nil && !s.devAuth {
+		mux.HandleFunc("GET /login", s.handleDelegatedLogin)
+		mux.HandleFunc("GET /register", s.handleDelegatedRegister)
+		mux.HandleFunc("GET /logout", s.handleCloudLogout)
+		mux.HandleFunc("POST /logout", s.handleCloudLogout)
+	} else if s.webauth != nil {
 		csrfMw := middleware.CSRF()
 		webauthMux := http.NewServeMux()
 		s.webauth.RegisterRoutes(webauthMux)
@@ -618,4 +633,50 @@ func parseQueryInt64(s string, def int64) int64 {
 		return def
 	}
 	return v
+}
+
+func (s *Server) handleDelegatedLogin(w http.ResponseWriter, r *http.Request) {
+	returnTo := r.URL.Query().Get("return_to")
+	if returnTo == "" {
+		scheme := "https"
+		if r.TLS == nil && r.Header.Get("X-Forwarded-Proto") != "https" && (r.Host == "localhost" || strings.HasPrefix(r.Host, "127.0.0.1")) {
+			scheme = "http"
+		}
+		returnTo = fmt.Sprintf("%s://%s/console", scheme, r.Host)
+	}
+	http.Redirect(w, r, s.authClient.LoginURL(returnTo), http.StatusFound)
+}
+
+func (s *Server) handleDelegatedRegister(w http.ResponseWriter, r *http.Request) {
+	returnTo := r.URL.Query().Get("return_to")
+	if returnTo == "" {
+		scheme := "https"
+		if r.TLS == nil && r.Header.Get("X-Forwarded-Proto") != "https" && (r.Host == "localhost" || strings.HasPrefix(r.Host, "127.0.0.1")) {
+			scheme = "http"
+		}
+		returnTo = fmt.Sprintf("%s://%s/console", scheme, r.Host)
+	}
+	http.Redirect(w, r, s.authClient.RegisterURL(returnTo), http.StatusFound)
+}
+
+func (s *Server) handleCloudLogout(w http.ResponseWriter, r *http.Request) {
+	http.SetCookie(w, &http.Cookie{
+		Name:     "krewire_session",
+		Value:    "",
+		Path:     "/",
+		Expires:  time.Unix(0, 0),
+		MaxAge:   -1,
+		HttpOnly: true,
+		SameSite: http.SameSiteLaxMode,
+	})
+	scheme := "https"
+	if r.TLS == nil && r.Header.Get("X-Forwarded-Proto") != "https" && (r.Host == "localhost" || strings.HasPrefix(r.Host, "127.0.0.1")) {
+		scheme = "http"
+	}
+	returnTo := fmt.Sprintf("%s://%s/", scheme, r.Host)
+	if s.authClient != nil {
+		http.Redirect(w, r, s.authClient.LogoutURL(returnTo), http.StatusFound)
+		return
+	}
+	http.Redirect(w, r, "/", http.StatusFound)
 }
