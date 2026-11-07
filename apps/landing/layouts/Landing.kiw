@@ -1,117 +1,99 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>{title}</title>
-  <meta name="description" content="Krewire Cloud is the multi-tenant hybrid PaaS control plane for Go workloads: hermetic builds, process supervisor with zero-downtime blue/green swaps, host-based routing, and metered quotas.">
-  <meta name="theme-color" content="#FAF8F4">
-  <meta name="color-scheme" content="light">
+  <meta name="description" content="Krewire Cloud — Enterprise hybrid PaaS control plane for Go workloads. Hermetic builds, zero-downtime blue/green process supervision, host-based edge routing, and metered multi-tenant quotas.">
   <link rel="canonical" href="https://cloud.krewire.com/">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2339D353'/%3E%3Ctext x='32' y='45' font-family='system-ui,sans-serif' font-size='36' font-weight='900' text-anchor='middle' fill='%230B1F3B'%3E◈%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="/shared/landing.css?v=20261107-pop">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="/assets/krewire.css">
+  <script src="/assets/krewire.js" defer></script>
+  <meta name="theme-color" content="#0B1F3B">
+
+  <!-- OpenGraph -->
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Krewire">
   <meta property="og:title" content="{title}">
-  <meta property="og:description" content="Ship any Go workload with hermetic builds, zero-downtime supervision, and host-based edge routing.">
+  <meta property="og:description" content="Krewire Cloud — Enterprise hybrid PaaS control plane for Go workloads. Hermetic builds, zero-downtime blue/green process supervision, host-based edge routing, and metered multi-tenant quotas.">
+  <meta property="og:image" content="https://cloud.krewire.com/assets/images/krewire-with-mark-h-dark.png">
   <meta property="og:url" content="https://cloud.krewire.com/">
+  <meta property="og:site_name" content="Krewire Cloud">
+
+  <!-- Twitter Card -->
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="{title}">
-  <meta name="twitter:description" content="Ship any Go workload with hermetic builds, zero-downtime supervision, and host-based edge routing.">
+  <meta name="twitter:description" content="Krewire Cloud — Enterprise hybrid PaaS control plane for Go workloads. Hermetic builds, zero-downtime blue/green process supervision, host-based edge routing, and metered multi-tenant quotas.">
 </head>
-<body>
-  <a class="skip-link" href="#main">Skip to content</a>
+<body class="w-full min-w-0 flex flex-col min-h-screen">
 
-  <header class="site-header">
-    <div class="container nav">
-      <a class="brand" href="/" aria-label="Krewire Cloud home">
-        <span class="icon-box bg-primary" aria-hidden="true">◈</span>
-        <span class="brand-text">
-          <span style="font-size:18px;font-weight:900;letter-spacing:-0.03em;">Krewire</span>
-          <small>Cloud Control Plane</small>
-        </span>
-        <span class="badge badge-secondary" style="margin-left:4px">v0.1.0</span>
-      </a>
+  <!-- NAVBAR (Krewire UI) -->
+  <Navbar showSidebarToggle=false showLangToggle=false version={version} />
 
-      <nav class="nav-links" aria-label="Primary Navigation">
-        <a href="#pillars">Pillars</a>
-        <a href="#workloads">Workloads</a>
-        <a href="#features">Capabilities</a>
-        <a href="#pipeline">Pipeline</a>
-        <a href="#config">Config</a>
-        <a href="https://krewire.com/docs">Docs</a>
-        <a href="https://github.com/krewire/cloud" target="_blank" rel="noopener">★ GitHub</a>
-        <a class="btn btn-primary btn-sm" href="/console">Open Console →</a>
-      </nav>
+  <!-- PAGE CONTENT -->
+  <main id="main" class="w-full min-w-0 flex-1 max-w-none">{content}</main>
 
-      <!-- Pure CSS Mobile Navigation Menu (Zero JS) -->
-      <details class="mobile-nav">
-        <summary class="btn btn-outline btn-sm" aria-label="Toggle menu">☰</summary>
-        <div class="mobile-nav-panel">
-          <a href="#pillars">◈ Three Pillars</a>
-          <a href="#workloads">▦ Supported Workloads</a>
-          <a href="#features">⚙ Capabilities</a>
-          <a href="#pipeline">⚡ Pipeline</a>
-          <a href="#config">≡ Config &amp; CLI</a>
-          <a href="https://krewire.com/docs">Documentation</a>
-          <a href="https://github.com/krewire/cloud" target="_blank" rel="noopener">★ GitHub Repository</a>
-          <hr style="border:0;border-top:1px solid var(--border-subtle);margin:4px 0">
-          <a class="btn btn-primary btn-sm" href="/console" style="justify-content:center">Open Console →</a>
-        </div>
-      </details>
-    </div>
-  </header>
-
-  <main id="main">{content}</main>
-
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-columns">
-        <!-- Brand & Mission -->
-        <div>
-          <a class="brand" href="https://krewire.com" aria-label="Krewire home" style="margin-bottom:14px">
-            <span class="icon-box bg-primary">◈</span>
-            <span class="brand-text">
-              <span style="font-size:18px;font-weight:900;letter-spacing:-0.03em;">Krewire</span>
-              <small>Open Source · Indonesia</small>
-            </span>
-          </a>
-          <p style="color:var(--muted);font-size:13.5px;line-height:1.6;margin:12px 0 0;max-width:320px;">
-            End-to-end digital SDLC ecosystem in Go. Secure, sustainable, and scalable modular libraries for every workload.
-          </p>
-        </div>
-
-        <!-- Col 1: Platform -->
-        <div class="footer-nav-col">
-          <h4>Platform</h4>
-          <a href="#pillars">Three Pillars</a>
-          <a href="#workloads">8 Workloads</a>
-          <a href="#features">Capabilities</a>
-          <a href="#pipeline">Deployment Pipeline</a>
-          <a href="/console">Cloud Console</a>
-        </div>
-
-        <!-- Col 2: Documentation -->
-        <div class="footer-nav-col">
-          <h4>Documentation</h4>
-          <a href="https://krewire.com/docs/getting-started">Getting Started</a>
-          <a href="https://krewire.com/docs/architecture">Architecture</a>
-          <a href="https://krewire.com/docs/workloads">Workloads Guide</a>
-          <a href="https://krewire.com/docs/tools/kiw">CLI Reference</a>
-        </div>
-
-        <!-- Col 3: Ecosystem -->
-        <div class="footer-nav-col">
-          <h4>Ecosystem</h4>
-          <a href="https://krewire.com">krewire.com</a>
-          <a href="https://dash.krewire.com">Krewire Dash</a>
-          <a href="https://github.com/krewire/cloud" target="_blank" rel="noopener">GitHub: cloud</a>
-          <a href="https://github.com/krewire/krewire" target="_blank" rel="noopener">GitHub: krewire</a>
-        </div>
-      </div>
-
-      <p class="footer-note">© 2026 Krewire Contributors. Krewire Cloud v0.1.0 — modular Go libraries for every workload.</p>
-    </div>
-  </footer>
+  <!-- FOOTER (Krewire UI) -->
+  <Footer variant="full" version={version} />
 </body>
 </html>
+
+<style>
+/* CSS var tokens for Krewire Design System */
+:root {
+  --primary: #39D353;
+  --primary-content: #0B1F3B;
+  --secondary: #00D1C1;
+  --secondary-content: #0B1F3B;
+  --accent: #FF3B2E;
+  --accent-content: #ffffff;
+  --bg: #FAF8F4;
+  --bg-2: #f2ede4;
+  --fg: #0B1F3B;
+  --muted: #57677d;
+  --border: #0B1F3B;
+  --border-subtle: rgba(11,31,59,.18);
+  --pop-border: 2.5px solid var(--border);
+  --pop-border-thin: 2px solid var(--border);
+  --pop-shadow: 4px 4px 0px var(--border);
+  --pop-shadow-lg: 6px 6px 0px var(--border);
+  --pop-shadow-sm: 2px 2px 0px var(--border);
+  --dot-color: rgba(11,31,59,.08);
+  --radius: 14px;
+  --shadow: var(--pop-shadow);
+  --success: #39D353;
+  --warning: #ffb703;
+  --error: #FF3B2E;
+  --info: #00D1C1;
+  --show-sun: inline;
+  --show-moon: none;
+}
+:root[data-theme="dark"], html[data-theme="dark"], .dark {
+  --primary: #39D353 !important;
+  --primary-content: #0B1F3B !important;
+  --secondary: #112646 !important;
+  --secondary-content: #FAF8F4 !important;
+  --bg: #0B1F3B;
+  --bg-2: #112646;
+  --fg: #FAF8F4;
+  --muted: #9ab0ce;
+  --border: #FAF8F4;
+  --border-subtle: rgba(250,248,244,.2);
+  --pop-border: 2.5px solid var(--border);
+  --pop-border-thin: 2px solid var(--border);
+  --pop-shadow: 4px 4px 0px var(--border);
+  --pop-shadow-lg: 6px 6px 0px var(--border);
+  --pop-shadow-sm: 2px 2px 0px var(--border);
+  --dot-color: rgba(250,248,244,.09);
+  --shadow: var(--pop-shadow);
+  --show-sun: none;
+  --show-moon: inline;
+}
+
+#main {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+</style>
