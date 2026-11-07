@@ -55,16 +55,13 @@ func (t *ssoStateTracker) validate(state string) bool {
 	return time.Now().Before(exp)
 }
 
-// handleConsole delegates console UI to Krewire Dash (https://dash.krewire.com/console).
+// handleConsole renders the Krewire Cloud Console using Krewire UI.
 func (s *Server) handleConsole(w http.ResponseWriter, r *http.Request) {
-	if !s.devAuth {
-		http.Redirect(w, r, "https://dash.krewire.com/console", http.StatusFound)
-		return
-	}
-
 	var tenantID string
 	tenantName := "Organization"
 	tenantPlan := "free"
+	userEmail := ""
+	userName := ""
 	var authenticated bool
 
 	// 1. Extract session token from cookie or Authorization header
@@ -83,21 +80,31 @@ func (s *Server) handleConsole(w http.ResponseWriter, r *http.Request) {
 		authUser, err := s.authClient.VerifySession(r.Context(), token)
 		if err == nil && authUser != nil {
 			authenticated = true
+			userEmail = authUser.Email
+			userName = authUser.Name
 			tenantID = authUser.TenantID
 			if tenantID == "" {
 				tenantID = "ten_" + authUser.ID
 			}
-			tenantName = authUser.Name + " Workspace"
+			if userName != "" {
+				tenantName = userName + " Workspace"
+			}
 			tenantPlan = "pro"
 		}
 	}
 
-	// 3. Fallback to local sessionStore if in dev mode
+	// 3. Fallback to local sessionStore if in dev mode or local auth mode
 	if !authenticated && s.sessionStore != nil && token != "" {
 		sess, err := s.sessionStore.Get(r.Context(), token)
 		if err == nil && sess != nil && !sess.IsExpired() {
 			authenticated = true
 			tenantID = sess.TenantID
+			if s.userStore != nil {
+				if u, err := s.userStore.GetUserByID(r.Context(), sess.UserID); err == nil && u != nil {
+					userEmail = u.Email
+					userName = u.Name
+				}
+			}
 		}
 	}
 
@@ -107,15 +114,21 @@ func (s *Server) handleConsole(w http.ResponseWriter, r *http.Request) {
 		tenantID = s.devTenantID
 		tenantName = "Development Tenant"
 		tenantPlan = "pro"
+		userEmail = "dev@krewire.local"
+		userName = "Developer"
 	}
 
 	if !authenticated {
-		// Not authenticated -> redirect to centralized login
+		// Not authenticated -> redirect to centralized login or local login
 		scheme := "https"
-		if r.TLS == nil && r.Header.Get("X-Forwarded-Proto") != "https" && (r.Host == "localhost" || strings.HasPrefix(r.Host, "127.0.0.1")) {
+		if r.TLS == nil && r.Header.Get("X-Forwarded-Proto") != "https" && (r.Host == "localhost" || strings.HasPrefix(r.Host, "127.0.0.1") || r.Host == "") {
 			scheme = "http"
 		}
-		target := fmt.Sprintf("%s://%s/console", scheme, r.Host)
+		host := r.Host
+		if host == "" {
+			host = "localhost"
+		}
+		target := fmt.Sprintf("%s://%s/console", scheme, host)
 		if s.authClient != nil && !s.devAuth {
 			http.Redirect(w, r, s.authClient.LoginURL(target), http.StatusFound)
 			return
@@ -142,6 +155,14 @@ func (s *Server) handleConsole(w http.ResponseWriter, r *http.Request) {
 
 	projects := s.store.ListProjects(tenantID)
 
+	displayUser := userEmail
+	if displayUser == "" {
+		displayUser = userName
+	}
+	if displayUser == "" {
+		displayUser = "User"
+	}
+
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(http.StatusOK)
 
@@ -151,45 +172,266 @@ func (s *Server) handleConsole(w http.ResponseWriter, r *http.Request) {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Krewire Cloud Console</title>
+    <link rel="icon" type="image/svg+xml" href="https://krewire.com/favicon.svg">
     <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0a0a0c; color: #f0f0f4; margin: 0; padding: 24px; }
-        .container { max-width: 900px; margin: 0 auto; }
-        header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #222; padding-bottom: 16px; margin-bottom: 24px; }
-        h1 { margin: 0; font-size: 20px; }
-        .badge { background: #1f2937; border: 1px solid #374151; padding: 4px 10px; border-radius: 9999px; font-size: 12px; text-transform: uppercase; color: #60a5fa; }
-        .card { background: #141418; border: 1px solid #26262e; border-radius: 8px; padding: 20px; margin-bottom: 16px; }
-        .project-row { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1e1e24; padding: 12px 0; }
-        .project-row:last-child { border-bottom: none; }
-        a.btn { display: inline-block; background: #2563eb; color: #fff; padding: 8px 16px; border-radius: 6px; text-decoration: none; font-size: 14px; }
-        a.btn:hover { background: #1d4ed8; }
-        form.inline { display: inline; }
-        button.logout { background: none; border: 1px solid #374151; color: #9ca3af; padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+        :root {
+            --bg: #FAF8F4;
+            --bg-card: #FFFFFF;
+            --fg: #0B1F3B;
+            --muted: #57677d;
+            --border: #0B1F3B;
+            --pop-border: 2px solid #0B1F3B;
+            --pop-shadow: 4px 4px 0px #0B1F3B;
+            --pop-shadow-sm: 2px 2px 0px #0B1F3B;
+            --pop-shadow-lg: 6px 6px 0px #0B1F3B;
+            --primary: #39D353;
+            --accent: #FFD000;
+            --cyan: #00D1C1;
+            --danger: #FF3B2E;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg);
+            background-image: radial-gradient(rgba(11,31,59,.08) 1.5px, transparent 1.5px);
+            background-size: 18px 18px;
+            color: var(--fg);
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            line-height: 1.5;
+            padding: 24px 16px;
+            min-height: 100vh;
+        }
+        .container { max-width: 1040px; margin: 0 auto; }
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-card);
+            border: var(--pop-border);
+            border-radius: 12px;
+            box-shadow: var(--pop-shadow);
+            padding: 14px 20px;
+            margin-bottom: 24px;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: inherit;
+        }
+        .brand-symbol {
+            display: grid;
+            place-items: center;
+            width: 38px;
+            height: 38px;
+            background: var(--accent);
+            border: var(--pop-border);
+            border-radius: 8px;
+            box-shadow: var(--pop-shadow-sm);
+            font-weight: 900;
+            font-size: 20px;
+        }
+        .brand-text h1 { font-size: 18px; font-weight: 900; letter-spacing: -0.02em; }
+        .brand-text span { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+        .user-bar { display: flex; align-items: center; gap: 12px; }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 10px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-radius: 6px;
+            border: 1.5px solid var(--border);
+            box-shadow: var(--pop-shadow-sm);
+        }
+        .badge-pro { background: var(--accent); color: var(--fg); }
+        .badge-tenant { background: var(--bg); color: var(--fg); }
+        .badge-running { background: #DCFCE7; color: #166534; border-color: #166534; }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            font-size: 12px;
+            font-weight: 800;
+            border-radius: 8px;
+            border: var(--pop-border);
+            box-shadow: var(--pop-shadow-sm);
+            background: var(--bg-card);
+            color: var(--fg);
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+        }
+        .btn:hover { transform: translate(-1.5px, -1.5px); box-shadow: var(--pop-shadow); }
+        .btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0px var(--border); }
+        .btn-primary { background: var(--primary); color: var(--fg); }
+        .btn-accent { background: var(--accent); color: var(--fg); }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: var(--bg-card);
+            border: var(--pop-border);
+            border-radius: 12px;
+            box-shadow: var(--pop-shadow);
+            padding: 16px 20px;
+        }
+        .stat-label {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 4px;
+        }
+        .stat-value {
+            font-size: 26px;
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            color: var(--fg);
+        }
+        .stat-sub { font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 2px; }
+        .main-card {
+            background: var(--bg-card);
+            border: var(--pop-border);
+            border-radius: 12px;
+            box-shadow: var(--pop-shadow);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        .card-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 1.5px solid rgba(11,31,59,0.12);
+        }
+        .card-head h2 { font-size: 18px; font-weight: 900; letter-spacing: -0.02em; }
+        .workload-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 16px;
+            border: var(--pop-border);
+            border-radius: 10px;
+            box-shadow: var(--pop-shadow-sm);
+            margin-bottom: 12px;
+            background: var(--bg);
+        }
+        .workload-info h3 { font-size: 15px; font-weight: 800; margin-bottom: 2px; }
+        .workload-url {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 12px;
+            color: #1d4ed8;
+            text-decoration: underline;
+        }
+        .empty-box {
+            border: 2px dashed rgba(11,31,59,0.3);
+            border-radius: 10px;
+            padding: 36px 20px;
+            text-align: center;
+            background: #FAF8F4;
+        }
+        .cli-box {
+            display: inline-block;
+            background: #0B1F3B;
+            color: #FAF8F4;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 10px 18px;
+            border-radius: 8px;
+            border: var(--pop-border);
+            box-shadow: var(--pop-shadow-sm);
+            margin-top: 14px;
+        }
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--muted);
+            padding: 12px 6px;
+        }
+        .footer a { color: var(--fg); text-decoration: underline; font-weight: 700; }
     </style>
 </head>
 <body>
     <div class="container">
-        <header>
-            <div>
-                <h1>Krewire Cloud Console</h1>
-                <small style="color: #9ca3af;">Tenant: %s <span class="badge">%s</span></small>
-            </div>
-            <div>
-                <form action="/logout" method="POST" class="inline">
-                    <button type="submit" class="logout">Sign out</button>
-                </form>
+        <header class="navbar">
+            <a href="/" class="brand">
+                <div class="brand-symbol">◈</div>
+                <div class="brand-text">
+                    <h1>Krewire Cloud</h1>
+                    <span>Hybrid PaaS Console</span>
+                </div>
+            </a>
+            <div class="user-bar">
+                <span class="badge badge-tenant">%s</span>
+                <span class="badge badge-pro">%s</span>
+                <span style="font-size: 12px; font-weight: 700; color: var(--muted);">%s</span>
+                <a href="/logout" class="btn">Sign out</a>
             </div>
         </header>
 
-        <div class="card">
-            <h3>Active Workloads (%d)</h3>
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Active Workloads</div>
+                <div class="stat-value">%d</div>
+                <div class="stat-sub">Managed applications & workers</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Domain Ingress</div>
+                <div class="stat-value">*.%s</div>
+                <div class="stat-sub">Zero-config automated TLS</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Engine Status</div>
+                <div class="stat-value" style="color: #16a34a;">● 100%% Normal</div>
+                <div class="stat-sub">Hybrid Edge Control Plane</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Platform Plan</div>
+                <div class="stat-value" style="text-transform: capitalize;">%s</div>
+                <div class="stat-sub">Centralized Identity verified</div>
+            </div>
+        </section>
+
+        <main class="main-card">
+            <div class="card-head">
+                <h2>Deployments & Workloads (%d)</h2>
+                <a href="https://krewire.com/docs" target="_blank" class="btn btn-accent">Docs &amp; CLI Guide ↗</a>
+            </div>
             <div id="projects-list">`,
 		html.EscapeString(tenantName),
+		html.EscapeString(tenantPlan),
+		html.EscapeString(displayUser),
+		len(projects),
+		html.EscapeString(s.baseDomain),
 		html.EscapeString(tenantPlan),
 		len(projects),
 	)
 
 	if len(projects) == 0 {
-		fmt.Fprintf(w, `<p style="color: #6b7280;">No workloads deployed yet. Run <code>kiw deploy --cloud</code> to launch your first service.</p>`)
+		fmt.Fprintf(w, `
+            <div class="empty-box">
+                <h3 style="font-size: 16px; font-weight: 900; margin-bottom: 6px;">No workloads deployed yet</h3>
+                <p style="font-size: 13px; color: var(--muted); max-width: 480px; margin: 0 auto;">
+                    Deploy any Go web app, background worker, or microservice instantly using the unified Krewire CLI toolchain.
+                </p>
+                <div>
+                    <div class="cli-box">kiw deploy --cloud</div>
+                </div>
+            </div>`)
 	} else {
 		for _, p := range projects {
 			url := fmt.Sprintf("https://%s.%s", p.Slug, s.baseDomain)
@@ -197,17 +439,19 @@ func (s *Server) handleConsole(w http.ResponseWriter, r *http.Request) {
 				url = fmt.Sprintf("https://%s", p.CustomDomain)
 			}
 			fmt.Fprintf(w, `
-                <div class="project-row">
-                    <div>
-                        <strong>%s</strong> <small style="color: #9ca3af;">(%s)</small><br>
-                        <a href="%s" target="_blank" style="color: #3b82f6; font-size: 13px;">%s</a>
+                <div class="workload-item">
+                    <div class="workload-info">
+                        <h3>%s <span class="badge badge-tenant">%s</span></h3>
+                        <a href="%s" target="_blank" class="workload-url">%s ↗</a>
                     </div>
-                    <div>
-                        <span style="color: #10b981; font-size: 13px;">● Running</span>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span class="badge badge-running">● Running</span>
+                        <a href="%s" target="_blank" class="btn">Open App ↗</a>
                     </div>
                 </div>`,
 				html.EscapeString(p.Name),
 				html.EscapeString(p.Kind),
+				html.EscapeString(url),
 				html.EscapeString(url),
 				html.EscapeString(url),
 			)
@@ -216,7 +460,17 @@ func (s *Server) handleConsole(w http.ResponseWriter, r *http.Request) {
 
 	fmt.Fprintf(w, `
             </div>
-        </div>
+        </main>
+
+        <footer class="footer">
+            <div>◈ <strong>Krewire Ecosystem</strong> · Open Core · Indonesia</div>
+            <div style="display: flex; gap: 16px;">
+                <a href="https://krewire.com" target="_blank">Home</a>
+                <a href="https://auth.krewire.com" target="_blank">Auth</a>
+                <a href="https://dash.krewire.com" target="_blank">Dash</a>
+                <a href="https://api.krewire.com" target="_blank">API Gateway</a>
+            </div>
+        </footer>
     </div>
 </body>
 </html>`)

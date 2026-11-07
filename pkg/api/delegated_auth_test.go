@@ -60,7 +60,7 @@ func TestDelegatedAuth_ConsoleAndLoginFlow(t *testing.T) {
 		t.Errorf("unexpected redirect location: %s", locLogin)
 	}
 
-	// Test B: GET /console in production mode redirects to unified console in Dash
+	// Test B: GET /console when unauthenticated redirects to central auth login
 	reqConsole := httptest.NewRequest(http.MethodGet, "https://cloud.krewire.com/console", nil)
 	recConsole := httptest.NewRecorder()
 	handler.ServeHTTP(recConsole, reqConsole)
@@ -69,8 +69,29 @@ func TestDelegatedAuth_ConsoleAndLoginFlow(t *testing.T) {
 		t.Fatalf("expected redirect 302, got %d", recConsole.Code)
 	}
 	locConsole := recConsole.Header().Get("Location")
-	if locConsole != "https://dash.krewire.com/console" {
-		t.Errorf("expected redirect to https://dash.krewire.com/console, got: %s", locConsole)
+	expectedLoginPrefix := mockAuthServer.URL + "/login?return_to="
+	if !strings.HasPrefix(locConsole, expectedLoginPrefix) {
+		t.Errorf("expected redirect to central login with return_to, got: %s", locConsole)
+	}
+
+	// Test B2: GET /console when authenticated with valid session returns 200 OK and renders console
+	reqConsoleAuth := httptest.NewRequest(http.MethodGet, "https://cloud.krewire.com/console", nil)
+	reqConsoleAuth.AddCookie(&http.Cookie{
+		Name:  "krewire_session",
+		Value: "tok_valid_user",
+	})
+	recConsoleAuth := httptest.NewRecorder()
+	handler.ServeHTTP(recConsoleAuth, reqConsoleAuth)
+
+	if recConsoleAuth.Code != http.StatusOK {
+		t.Fatalf("expected 200 OK for authenticated console, got %d", recConsoleAuth.Code)
+	}
+	body := recConsoleAuth.Body.String()
+	if !strings.Contains(body, "Krewire Cloud Console") {
+		t.Errorf("expected console title in body")
+	}
+	if !strings.Contains(body, "alex@krewire.com") {
+		t.Errorf("expected user email in body")
 	}
 
 	// Test C: GET /logout clears cookie and redirects to central auth logout
