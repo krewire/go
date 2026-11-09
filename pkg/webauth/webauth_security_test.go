@@ -14,6 +14,7 @@ import (
 
 func postTo(mux *http.ServeMux, target string, form url.Values) *httptest.ResponseRecorder {
 	req := httptest.NewRequest(http.MethodPost, target, strings.NewReader(form.Encode()))
+	addCSRF(req)
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	w := httptest.NewRecorder()
 	mux.ServeHTTP(w, req)
@@ -136,4 +137,13 @@ func TestForgotPassword_ResetLinkUsesIssuer(t *testing.T) {
 	if !strings.Contains(body, "https://id.example.test/reset-password?token=") {
 		t.Fatalf("reset e-mail lacks an absolute link: %q", body)
 	}
+}
+
+// testCSRFToken is the double-submit token the tests present.
+const testCSRFToken = "test-csrf-token"
+
+// addCSRF attaches a matching CSRF cookie and header to a form request.
+func addCSRF(req *http.Request) {
+	req.AddCookie(&http.Cookie{Name: "krewire_csrf", Value: testCSRFToken})
+	req.Header.Set("X-CSRF-Token", testCSRFToken)
 }

@@ -13,6 +13,7 @@ import (
 
 	"github.com/krewire/auth/pkg/audit"
 	"github.com/krewire/auth/pkg/identity"
+	"github.com/krewire/auth/pkg/middleware"
 )
 
 // MaxTwoFactorAttempts is the number of wrong TOTP codes accepted for one
@@ -57,7 +58,16 @@ type Config struct {
 	SecureFrom func(*http.Request) bool
 	// Issuer is the externally reachable origin, published in the OIDC
 	// discovery document. When empty it is derived from the request host.
+	// Form submissions whose Origin matches it are accepted.
 	Issuer string
+	// CSRFCookieName names the double-submit CSRF cookie. It defaults to
+	// middleware.CSRFCookieName so that products which additionally wrap
+	// these routes in middleware.CSRF share a single token.
+	CSRFCookieName string
+	// TrustedOrigins lists additional origins (scheme://host[:port]) whose
+	// pages may submit the sign-in forms. The request host and Issuer are
+	// always trusted.
+	TrustedOrigins []string
 }
 
 // Handler handles all authentication web flows and endpoints.
@@ -77,6 +87,8 @@ type Handler struct {
 	clientIPFrom    func(*http.Request) string
 	secureFrom      func(*http.Request) bool
 	issuer          string
+	csrfCookieName  string
+	trustedOrigins  map[string]bool
 
 	mu         sync.RWMutex
 	pending2FA map[string]*PendingChallenge
@@ -99,6 +111,15 @@ func NewHandler(cfg Config) *Handler {
 	if cfg.LoginRedirect == "" {
 		cfg.LoginRedirect = "/dashboard"
 	}
+	if cfg.CSRFCookieName == "" {
+		cfg.CSRFCookieName = middleware.CSRFCookieName
+	}
+	trusted := make(map[string]bool)
+	for _, o := range append([]string{cfg.Issuer}, cfg.TrustedOrigins...) {
+		if origin, ok := originOf(o); ok {
+			trusted[origin] = true
+		}
+	}
 
 	return &Handler{
 		brandName:       cfg.BrandName,
@@ -116,26 +137,30 @@ func NewHandler(cfg Config) *Handler {
 		clientIPFrom:    cfg.ClientIPFrom,
 		secureFrom:      cfg.SecureFrom,
 		issuer:          strings.TrimSuffix(strings.TrimSpace(cfg.Issuer), "/"),
+		csrfCookieName:  cfg.CSRFCookieName,
+		trustedOrigins:  trusted,
 		pending2FA:      make(map[string]*PendingChallenge),
 	}
 }
 
 // RegisterRoutes mounts all authentication routes onto an http.ServeMux or Router.
+// Every POST route is CSRF-protected (see csrfProtect); GET routes never
+// change state.
 func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /login", h.handleLoginView)
-	mux.HandleFunc("POST /login", h.handleLoginSubmit)
+	mux.HandleFunc("POST /login", h.csrfProtect(h.handleLoginSubmit))
 	mux.HandleFunc("GET /register", h.handleRegisterView)
-	mux.HandleFunc("POST /register", h.handleRegisterSubmit)
+	mux.HandleFunc("POST /register", h.csrfProtect(h.handleRegisterSubmit))
 	mux.HandleFunc("GET /forgot-password", h.handleForgotPasswordView)
-	mux.HandleFunc("POST /forgot-password", h.handleForgotPasswordSubmit)
+	mux.HandleFunc("POST /forgot-password", h.csrfProtect(h.handleForgotPasswordSubmit))
 	mux.HandleFunc("GET /reset-password", h.handleResetPasswordView)
-	mux.HandleFunc("POST /reset-password", h.handleResetPasswordSubmit)
+	mux.HandleFunc("POST /reset-password", h.csrfProtect(h.handleResetPasswordSubmit))
 	mux.HandleFunc("GET /2fa/challenge", h.handle2FAChallengeView)
-	mux.HandleFunc("POST /2fa/challenge", h.handle2FAChallengeSubmit)
+	mux.HandleFunc("POST /2fa/challenge", h.csrfProtect(h.handle2FAChallengeSubmit))
 	mux.HandleFunc("GET /2fa/setup", h.handle2FASetupView)
-	mux.HandleFunc("POST /2fa/setup", h.handle2FASetupSubmit)
-	mux.HandleFunc("GET /logout", h.handleLogout)
-	mux.HandleFunc("POST /logout", h.handleLogout)
+	mux.HandleFunc("POST /2fa/setup", h.csrfProtect(h.handle2FASetupSubmit))
+	mux.HandleFunc("GET /logout", h.handleLogoutView)
+	mux.HandleFunc("POST /logout", h.csrfProtect(h.handleLogout))
 	mux.HandleFunc("GET /api/userinfo", h.handleUserInfo)
 	mux.HandleFunc("GET /.well-known/openid-configuration", h.handleOIDCDiscovery)
 }
@@ -280,8 +305,7 @@ func (h *Handler) handleLoginView(w http.ResponseWriter, r *http.Request) {
 		data.SuccessMessage = "Password berhasil diubah. Silakan masuk dengan password baru Anda."
 	}
 
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	_ = tmplLogin.Execute(w, data)
+	h.render(w, r, tmplLogin, http.StatusOK, data)
 }
 
 func (h *Handler) handleLoginSubmit(w http.ResponseWriter, r *http.Request) {
@@ -299,9 +323,7 @@ func (h *Handler) handleLoginSubmit(w http.ResponseWriter, r *http.Request) {
 
 	fail := func(msg string) {
 		h.recordAudit(r, "auth.login", "failure", "", nil, map[string]any{"email": email})
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.WriteHeader(http.StatusUnauthorized)
-		_ = tmplLogin.Execute(w, PageData{
+		h.render(w, r, tmplLogin, http.StatusUnauthorized, PageData{
 			Title:        "Masuk",
 			BrandName:    h.brandName,
 			Email:        email,
@@ -384,8 +406,7 @@ func (h *Handler) completeLogin(w http.ResponseWriter, r *http.Request, user *id
 // --- 2. Register Handlers ---
 
 func (h *Handler) handleRegisterView(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	_ = tmplRegister.Execute(w, PageData{
+	h.render(w, r, tmplRegister, http.StatusOK, PageData{
 		Title:     "Daftar Akun",
 		BrandName: h.brandName,
 	})
@@ -403,9 +424,7 @@ func (h *Handler) handleRegisterSubmit(w http.ResponseWriter, r *http.Request) {
 	passwordConfirm := r.FormValue("password_confirm")
 
 	fail := func(msg string) {
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.WriteHeader(http.StatusBadRequest)
-		_ = tmplRegister.Execute(w, PageData{
+		h.render(w, r, tmplRegister, http.StatusBadRequest, PageData{
 			Title:        "Daftar Akun",
 			BrandName:    h.brandName,
 			Email:        email,
@@ -460,8 +479,7 @@ func (h *Handler) handleRegisterSubmit(w http.ResponseWriter, r *http.Request) {
 // --- 3. Forgot & Reset Password Handlers ---
 
 func (h *Handler) handleForgotPasswordView(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	_ = tmplForgotPassword.Execute(w, PageData{
+	h.render(w, r, tmplForgotPassword, http.StatusOK, PageData{
 		Title:     "Lupa Password",
 		BrandName: h.brandName,
 	})
@@ -475,8 +493,7 @@ func (h *Handler) handleForgotPasswordSubmit(w http.ResponseWriter, r *http.Requ
 
 	email := strings.TrimSpace(r.FormValue("email"))
 	if email == "" {
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		_ = tmplForgotPassword.Execute(w, PageData{
+		h.render(w, r, tmplForgotPassword, http.StatusOK, PageData{
 			Title:        "Lupa Password",
 			BrandName:    h.brandName,
 			ErrorMessage: "Silakan masukkan alamat email Anda.",
@@ -498,8 +515,7 @@ func (h *Handler) handleForgotPasswordSubmit(w http.ResponseWriter, r *http.Requ
 		}
 	}
 
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	_ = tmplForgotPassword.Execute(w, PageData{
+	h.render(w, r, tmplForgotPassword, http.StatusOK, PageData{
 		Title:          "Lupa Password",
 		BrandName:      h.brandName,
 		Email:          email,
@@ -516,8 +532,7 @@ func (h *Handler) handleResetPasswordView(w http.ResponseWriter, r *http.Request
 
 	_, err := h.resetTokenStore.VerifyToken(r.Context(), token)
 	if err != nil {
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		_ = tmplForgotPassword.Execute(w, PageData{
+		h.render(w, r, tmplForgotPassword, http.StatusOK, PageData{
 			Title:        "Lupa Password",
 			BrandName:    h.brandName,
 			ErrorMessage: "Tautan reset password sudah kadaluarsa atau tidak valid. Silakan ajukan permohonan baru.",
@@ -525,8 +540,7 @@ func (h *Handler) handleResetPasswordView(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	_ = tmplResetPassword.Execute(w, PageData{
+	h.render(w, r, tmplResetPassword, http.StatusOK, PageData{
 		Title:     "Setel Ulang Password",
 		BrandName: h.brandName,
 		Token:     token,
@@ -544,9 +558,7 @@ func (h *Handler) handleResetPasswordSubmit(w http.ResponseWriter, r *http.Reque
 	passwordConfirm := r.FormValue("password_confirm")
 
 	fail := func(msg string) {
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.WriteHeader(http.StatusBadRequest)
-		_ = tmplResetPassword.Execute(w, PageData{
+		h.render(w, r, tmplResetPassword, http.StatusBadRequest, PageData{
 			Title:        "Setel Ulang Password",
 			BrandName:    h.brandName,
 			Token:        token,
@@ -610,8 +622,7 @@ func (h *Handler) handle2FAChallengeView(w http.ResponseWriter, r *http.Request)
 		returnTo = challenge.ReturnTo
 	}
 
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	_ = tmpl2FAChallenge.Execute(w, PageData{
+	h.render(w, r, tmpl2FAChallenge, http.StatusOK, PageData{
 		Title:     "Verifikasi 2FA",
 		BrandName: h.brandName,
 		Token:     token,
@@ -662,15 +673,13 @@ func (h *Handler) handle2FAChallengeSubmit(w http.ResponseWriter, r *http.Reques
 			return
 		}
 		h.recordAudit(r, "auth.mfa.challenge", "failure", user.ID, user, map[string]any{"reason": "invalid_code"})
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.WriteHeader(http.StatusUnauthorized)
 		// re-issue token for retry
 		newToken := makeToken()
 		h.mu.Lock()
 		h.pending2FA[newToken] = challenge
 		h.mu.Unlock()
 
-		_ = tmpl2FAChallenge.Execute(w, PageData{
+		h.render(w, r, tmpl2FAChallenge, http.StatusUnauthorized, PageData{
 			Title:        "Verifikasi 2FA",
 			BrandName:    h.brandName,
 			Token:        newToken,
@@ -698,8 +707,7 @@ func (h *Handler) handle2FASetupView(w http.ResponseWriter, r *http.Request) {
 	backupCodes, _, _ := identity.GenerateBackupCodes(8)
 	uri := identity.ProvisioningURI(secret, "user@example.com", h.brandName)
 
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	_ = tmpl2FASetup.Execute(w, PageData{
+	h.render(w, r, tmpl2FASetup, http.StatusOK, PageData{
 		Title:       "Setup 2FA",
 		BrandName:   h.brandName,
 		MFASecret:   secret,
@@ -720,9 +728,7 @@ func (h *Handler) handle2FASetupSubmit(w http.ResponseWriter, r *http.Request) {
 	valid := identity.VerifyCode(secret, code, time.Now().UTC(), 1)
 	if !valid {
 		backupCodes, _, _ := identity.GenerateBackupCodes(8)
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.WriteHeader(http.StatusBadRequest)
-		_ = tmpl2FASetup.Execute(w, PageData{
+		h.render(w, r, tmpl2FASetup, http.StatusBadRequest, PageData{
 			Title:        "Setup 2FA",
 			BrandName:    h.brandName,
 			MFASecret:    secret,
@@ -747,21 +753,61 @@ func (h *Handler) handle2FASetupSubmit(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, h.loginRedirect+"?mfa_enabled=1", http.StatusSeeOther)
 }
 
-// --- 5. Logout Handler ---
+// --- 5. Logout Handlers ---
 
+// handleLogoutView never changes state. With a live session it renders a
+// confirmation form that POSTs to /logout; without one it simply continues
+// to return_to (or the login page).
+func (h *Handler) handleLogoutView(w http.ResponseWriter, r *http.Request) {
+	returnTo := r.URL.Query().Get("return_to")
+	if !isSafeReturnTo(returnTo) {
+		returnTo = ""
+	}
+	if _, ok := h.sessionFromCookie(r); !ok {
+		target := "/login"
+		if returnTo != "" {
+			target = returnTo
+		}
+		http.Redirect(w, r, target, http.StatusSeeOther)
+		return
+	}
+	h.render(w, r, tmplLogout, http.StatusOK, PageData{
+		Title:    "Keluar",
+		ReturnTo: returnTo,
+	})
+}
+
+// handleLogout ends the session. It is mounted for POST only, behind CSRF
+// protection.
 func (h *Handler) handleLogout(w http.ResponseWriter, r *http.Request) {
 	cookie, err := r.Cookie(h.cookieName)
 	if err == nil && cookie.Value != "" {
+		if sess, gerr := h.sessionStore.Get(r.Context(), cookie.Value); gerr == nil {
+			h.recordAudit(r, "auth.logout", "success", sess.UserID, nil, nil)
+		}
 		_ = h.sessionStore.Delete(r.Context(), cookie.Value)
 	}
 	h.clearSessionCookie(w, r)
 
-	returnTo := r.URL.Query().Get("return_to")
+	returnTo := r.FormValue("return_to")
 	if isSafeReturnTo(returnTo) {
 		http.Redirect(w, r, returnTo, http.StatusSeeOther)
 		return
 	}
 	http.Redirect(w, r, "/login", http.StatusSeeOther)
+}
+
+// sessionFromCookie resolves a live session from the session cookie only.
+func (h *Handler) sessionFromCookie(r *http.Request) (*identity.Session, bool) {
+	cookie, err := r.Cookie(h.cookieName)
+	if err != nil || cookie.Value == "" {
+		return nil, false
+	}
+	sess, err := h.sessionStore.Get(r.Context(), cookie.Value)
+	if err != nil || sess == nil || sess.IsExpired() {
+		return nil, false
+	}
+	return sess, true
 }
 
 // --- 6. API Endpoints ---

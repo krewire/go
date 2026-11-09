@@ -126,6 +126,7 @@ body {
 
     <p style="font-size: 0.875rem; font-weight: 700; color: var(--muted); margin-bottom: 0.75rem;">3. Verifikasi dengan memasukkan 6 digit kode pertama:</p>
     <form method="POST" action="/2fa/setup">
+      <input type="hidden" name="csrf_token" value="{{ .CSRFToken }}">
       <input type="hidden" name="secret" value="{{ .MFASecret }}">
       <div class="form-group">
         <input class="form-input" type="text" name="code" required placeholder="000000" maxlength="6">

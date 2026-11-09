@@ -68,6 +68,7 @@ func TestWebAuth_FullFlow(t *testing.T) {
 		"password_confirm": {"Secr3tPassword!"},
 	}
 	req = httptest.NewRequest("POST", "/register", strings.NewReader(regForm.Encode()))
+	addCSRF(req)
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	w = httptest.NewRecorder()
 	mux.ServeHTTP(w, req)
@@ -83,6 +84,7 @@ func TestWebAuth_FullFlow(t *testing.T) {
 		"password": {"WrongPassword!"},
 	}
 	req = httptest.NewRequest("POST", "/login", strings.NewReader(loginBad.Encode()))
+	addCSRF(req)
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	w = httptest.NewRecorder()
 	mux.ServeHTTP(w, req)
@@ -96,6 +98,7 @@ func TestWebAuth_FullFlow(t *testing.T) {
 		"password": {"Secr3tPassword!"},
 	}
 	req = httptest.NewRequest("POST", "/login", strings.NewReader(loginGood.Encode()))
+	addCSRF(req)
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	w = httptest.NewRecorder()
 	mux.ServeHTTP(w, req)
@@ -124,6 +127,7 @@ func TestWebAuth_FullFlow(t *testing.T) {
 
 	// 5. POST /logout -> clears cookie
 	req = httptest.NewRequest("POST", "/logout", nil)
+	addCSRF(req)
 	req.AddCookie(sessionCookie)
 	w = httptest.NewRecorder()
 	mux.ServeHTTP(w, req)
@@ -141,6 +145,7 @@ func TestWebAuth_FullFlow(t *testing.T) {
 	// 6. Forgot Password Flow
 	forgotForm := url.Values{"email": {"john@example.com"}}
 	req = httptest.NewRequest("POST", "/forgot-password", strings.NewReader(forgotForm.Encode()))
+	addCSRF(req)
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	w = httptest.NewRecorder()
 	mux.ServeHTTP(w, req)
@@ -173,6 +178,7 @@ func TestWebAuth_FullFlow(t *testing.T) {
 		"password_confirm": {"BrandNewPassword123!"},
 	}
 	req = httptest.NewRequest("POST", "/reset-password", strings.NewReader(resetForm.Encode()))
+	addCSRF(req)
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	w = httptest.NewRecorder()
 	mux.ServeHTTP(w, req)
@@ -188,6 +194,7 @@ func TestWebAuth_FullFlow(t *testing.T) {
 		"password": {"BrandNewPassword123!"},
 	}
 	req = httptest.NewRequest("POST", "/login", strings.NewReader(loginNew.Encode()))
+	addCSRF(req)
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	w = httptest.NewRecorder()
 	mux.ServeHTTP(w, req)
@@ -202,6 +209,7 @@ func TestWebAuth_FullFlow(t *testing.T) {
 
 	// Login triggers 2FA redirect
 	req = httptest.NewRequest("POST", "/login", strings.NewReader(loginNew.Encode()))
+	addCSRF(req)
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	w = httptest.NewRecorder()
 	mux.ServeHTTP(w, req)
@@ -223,6 +231,7 @@ func TestWebAuth_FullFlow(t *testing.T) {
 		"code":  {code},
 	}
 	req = httptest.NewRequest("POST", "/2fa/challenge", strings.NewReader(twoFAForm.Encode()))
+	addCSRF(req)
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	w = httptest.NewRecorder()
 	mux.ServeHTTP(w, req)
@@ -244,6 +253,7 @@ func TestWebAuth_EdgeCases(t *testing.T) {
 		"password_confirm": {"MismatchPassword!"},
 	}
 	req := httptest.NewRequest("POST", "/register", strings.NewReader(mismatchForm.Encode()))
+	addCSRF(req)
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	w := httptest.NewRecorder()
 	mux.ServeHTTP(w, req)
@@ -259,6 +269,7 @@ func TestWebAuth_EdgeCases(t *testing.T) {
 		"password_confirm": {"short"},
 	}
 	req = httptest.NewRequest("POST", "/register", strings.NewReader(shortForm.Encode()))
+	addCSRF(req)
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	w = httptest.NewRecorder()
 	mux.ServeHTTP(w, req)
@@ -278,6 +289,7 @@ func TestWebAuth_EdgeCases(t *testing.T) {
 		"password": {"GoodPassword123!"},
 	}
 	req = httptest.NewRequest("POST", "/login", strings.NewReader(suspForm.Encode()))
+	addCSRF(req)
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	w = httptest.NewRecorder()
 	mux.ServeHTTP(w, req)
@@ -292,6 +304,7 @@ func TestWebAuth_EdgeCases(t *testing.T) {
 		"password_confirm": {"BrandNewPass123!"},
 	}
 	req = httptest.NewRequest("POST", "/reset-password", strings.NewReader(badResetForm.Encode()))
+	addCSRF(req)
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	w = httptest.NewRecorder()
 	mux.ServeHTTP(w, req)
@@ -326,6 +339,7 @@ func TestWebAuth_OpenRedirectAnd2FAReturnTo(t *testing.T) {
 		"password_confirm": {"SafePassword123!"},
 	}
 	req := httptest.NewRequest("POST", "/register", strings.NewReader(regForm.Encode()))
+	addCSRF(req)
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	w := httptest.NewRecorder()
 	mux.ServeHTTP(w, req)
@@ -349,6 +363,7 @@ func TestWebAuth_OpenRedirectAnd2FAReturnTo(t *testing.T) {
 			"return_to": {mal},
 		}
 		req = httptest.NewRequest("POST", "/login", strings.NewReader(loginForm.Encode()))
+		addCSRF(req)
 		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 		w = httptest.NewRecorder()
 		mux.ServeHTTP(w, req)
@@ -377,6 +392,7 @@ func TestWebAuth_OpenRedirectAnd2FAReturnTo(t *testing.T) {
 			"return_to": {valid},
 		}
 		req = httptest.NewRequest("POST", "/login", strings.NewReader(loginForm.Encode()))
+		addCSRF(req)
 		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 		w = httptest.NewRecorder()
 		mux.ServeHTTP(w, req)
@@ -403,6 +419,7 @@ func TestWebAuth_OpenRedirectAnd2FAReturnTo(t *testing.T) {
 		"return_to": {expectedTarget},
 	}
 	req = httptest.NewRequest("POST", "/login", strings.NewReader(loginWith2FA.Encode()))
+	addCSRF(req)
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	w = httptest.NewRecorder()
 	mux.ServeHTTP(w, req)
@@ -426,6 +443,7 @@ func TestWebAuth_OpenRedirectAnd2FAReturnTo(t *testing.T) {
 		"return_to": {expectedTarget},
 	}
 	req = httptest.NewRequest("POST", "/2fa/challenge", strings.NewReader(challengeForm.Encode()))
+	addCSRF(req)
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	w = httptest.NewRecorder()
 	mux.ServeHTTP(w, req)

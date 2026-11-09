@@ -51,6 +51,7 @@ func auditEvents(t *testing.T, ledger audit.Ledger, action string) []*audit.Even
 
 func postForm(mux *http.ServeMux, target string) *http.Response {
 	req := httptest.NewRequest(http.MethodPost, target, strings.NewReader(url.Values{}.Encode()))
+	addCSRF(req)
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	w := httptest.NewRecorder()
 	mux.ServeHTTP(w, req)
@@ -62,6 +63,7 @@ func TestWebAuth_AuditTrail(t *testing.T) {
 
 	// 1. Failed login records a failure event with the probed email.
 	req := httptest.NewRequest(http.MethodPost, "/login", strings.NewReader("email=ghost@example.com&password=wrong"))
+	addCSRF(req)
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	mux.ServeHTTP(httptest.NewRecorder(), req)
 
@@ -76,6 +78,7 @@ func TestWebAuth_AuditTrail(t *testing.T) {
 	// 2. Register records success with actor and tenant.
 	req = httptest.NewRequest(http.MethodPost, "/register",
 		strings.NewReader("name=Dev&email=dev@example.com&password=longenough8&password_confirm=longenough8"))
+	addCSRF(req)
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	mux.ServeHTTP(httptest.NewRecorder(), req)
 
@@ -90,6 +93,7 @@ func TestWebAuth_AuditTrail(t *testing.T) {
 	// 3. Successful login records success with the session id.
 	req = httptest.NewRequest(http.MethodPost, "/login",
 		strings.NewReader("email=dev@example.com&password=longenough8"))
+	addCSRF(req)
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	mux.ServeHTTP(httptest.NewRecorder(), req)
 

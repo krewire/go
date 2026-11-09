@@ -21,6 +21,8 @@ type PageData struct {
 	MFASecret      string
 	MFAURI         string
 	BackupCodes    []string
+	// CSRFToken is rendered into every form as the csrf_token field.
+	CSRFToken string
 }
 
 //go:embed templates/*.kiw
@@ -56,4 +58,5 @@ var (
 	tmplResetPassword  = loadKiwTemplate("ResetPassword.kiw", "reset")
 	tmpl2FAChallenge   = loadKiwTemplate("TwoFactorChallenge.kiw", "2fa_challenge")
 	tmpl2FASetup       = loadKiwTemplate("TwoFactorSetup.kiw", "2fa_setup")
+	tmplLogout         = loadKiwTemplate("Logout.kiw", "logout")
 )
