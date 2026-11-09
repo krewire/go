@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -51,6 +52,7 @@ func main() {
 	// 1. Initialize Subsystems
 	dbPath := os.Getenv("CLOUD_DB_PATH")
 	var store controlplane.Store
+	persistent := false
 	if dbPath == ":memory:" {
 		store = controlplane.NewMemoryStore()
 	} else {
@@ -60,6 +62,7 @@ func main() {
 			store = controlplane.NewMemoryStore()
 		} else {
 			store = sqliteStore
+			persistent = true
 			defer store.Close()
 		}
 	}
@@ -194,8 +197,37 @@ func main() {
 		}
 	}()
 
+	// Restore the workloads that were running before the last stop. It runs
+	// beside the listener; restored hosts answer 404 until their workload
+	// passes its health probe.
+	restoreCtx, cancelRestore := context.WithCancel(context.Background())
+	restoreDone := make(chan struct{})
+	switch {
+	case !restoreOnStart():
+		log.Println("CLOUD_RESTORE_ON_START=false: workloads that were running before the restart stay stopped")
+		close(restoreDone)
+	case !persistent:
+		log.Println("Workload restore needs a SQLite store (CLOUD_DB_PATH); the in-memory store has nothing to restore")
+		close(restoreDone)
+	default:
+		go func() {
+			defer close(restoreDone)
+			results := apiServer.RestoreWorkloads(restoreCtx)
+			restored := 0
+			for _, r := range results {
+				if r.Restored {
+					restored++
+				}
+			}
+			log.Printf("Restore finished: %d of %d workloads running", restored, len(results))
+		}()
+	}
+
 	<-shutdown
 	fmt.Println("\nShutting down Krewire Cloud gracefully...")
+
+	cancelRestore()
+	<-restoreDone
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
@@ -204,11 +236,27 @@ func main() {
 		fmt.Fprintf(os.Stderr, "Shutdown error: %v\n", err)
 	}
 
-	// Gracefully drain all supervised workloads with SIGTERM before SIGKILL
+	// Gracefully drain all supervised workloads with SIGTERM before SIGKILL.
+	// Deployment records are left untouched, so their desired state stays
+	// running and the next start restores them.
 	sup.DrainAll(drainTimeout())
 	router.Close()
 
 	fmt.Println("Krewire Cloud stopped.")
+}
+
+// restoreOnStart reads CLOUD_RESTORE_ON_START (default true).
+func restoreOnStart() bool {
+	raw := strings.TrimSpace(os.Getenv("CLOUD_RESTORE_ON_START"))
+	if raw == "" {
+		return true
+	}
+	v, err := strconv.ParseBool(raw)
+	if err != nil {
+		log.Printf("Warning: invalid CLOUD_RESTORE_ON_START %q, using true\n", raw)
+		return true
+	}
+	return v
 }
 
 // drainTimeout resolves the workload drain budget from CLOUD_DRAIN_TIMEOUT.

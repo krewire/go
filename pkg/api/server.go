@@ -5,8 +5,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"os"
+	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
@@ -62,6 +64,7 @@ type Server struct {
 	devAuth      bool
 	devTenantID  string
 	sourceRoot   string
+	projectLocks sync.Map // project ID -> *sync.Mutex
 }
 
 // Config configures the Cloud API Server.
@@ -442,29 +445,23 @@ func (s *Server) executeDeploy(proj *controlplane.Project, sourceDir, commitSHA 
 		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 		defer cancel()
 
-		// Persist log lines in chunks to avoid one SQL transaction per line.
-		logBatcher := controlplane.NewLogBatcher(s.store, dep.ID)
-		defer func() { _ = logBatcher.Close() }()
-
-		publishLog := func(level, msg string) {
-			_ = logBatcher.Write(msg)
-			s.broadcaster.Publish(controlplane.LogEntry{
-				DeploymentID: dep.ID,
-				Timestamp:    time.Now().UTC(),
-				Level:        level,
-				Message:      msg,
-			})
-		}
+		dl := s.newDeployLog(dep.ID)
+		defer dl.close()
 
 		_ = s.store.UpdateDeploymentStatus(dep.ID, controlplane.StatusBuilding, 0, "", 0)
-		publishLog("info", fmt.Sprintf("Building workload for %s...", proj.Slug))
+		dl.publish("info", fmt.Sprintf("Building workload for %s...", proj.Slug))
 
 		buildWriter := controlplane.NewLineWriter(func(line string) {
-			publishLog("info", line)
+			dl.publish("info", line)
 		})
 
+		// Each deployment gets its own artifact directory, so a later build
+		// never overwrites the binary that the active deployment (and a
+		// restore after a restart) runs.
+		outputDir := filepath.Join(sourceDir, filepath.FromSlash(runner.DefaultDistSubdir), dep.ID)
 		buildRes, err := s.builder.Build(ctx, runner.BuildOptions{
 			SourceDir:  sourceDir,
+			OutputDir:  outputDir,
 			BinaryName: proj.Slug,
 			Env:        proj.Env,
 			LogWriter:  buildWriter,
@@ -478,57 +475,125 @@ func (s *Server) executeDeploy(proj *controlplane.Project, sourceDir, commitSHA 
 			} else if buildRes != nil {
 				errMsg = buildRes.ErrorMessage
 			}
-			publishLog("error", errMsg)
-			_ = logBatcher.Flush()
-			_ = s.store.UpdateDeploymentStatus(dep.ID, controlplane.StatusFailed, 0, "", 1)
-			s.broadcaster.CloseDeployment(dep.ID, controlplane.StatusFailed)
+			_ = os.RemoveAll(outputDir)
+			dl.fail("build failed: "+errMsg, errMsg)
 			return
 		}
 
-		publishLog("info", fmt.Sprintf("Build completed in %v. Starting process...", buildRes.Duration))
+		artifact, sum, err := recordArtifact(buildRes.BinaryPath)
+		if err == nil {
+			err = s.store.SetDeploymentArtifact(dep.ID, artifact, sum)
+		}
+		if err != nil {
+			_ = os.RemoveAll(outputDir)
+			dl.fail("cannot record build artifact", fmt.Sprintf("Cannot record build artifact: %v", err))
+			return
+		}
+
+		dl.publish("info", fmt.Sprintf("Build completed in %v. Starting process...", buildRes.Duration))
 
 		supWriter := controlplane.NewLineWriter(func(line string) {
-			publishLog("info", line)
+			dl.publish("info", line)
 		})
 
-		inst, err := s.supervisor.Swap(ctx, supervisor.StartOptions{
-			ID:           dep.ID,
-			ProjectID:    proj.ID,
-			BinaryPath:   buildRes.BinaryPath,
-			Env:          proj.Env,
-			AutoRestart:  true,
-			ProbeTimeout: 10 * time.Second,
-			DrainTimeout: 15 * time.Second,
-			LogWriter:    supWriter,
-		}, func(newPort int) error {
-			hosts := []string{fmt.Sprintf("%s.%s", proj.Slug, s.baseDomain)}
-			if proj.CustomDomain != "" {
-				hosts = append(hosts, proj.CustomDomain)
-			}
-			// Routes are owned by the project, so a project of another tenant
-			// with the same slug (possible in databases created before slugs
-			// were globally unique) cannot overwrite them.
-			return s.router.RegisterOwned(proj.ID, newPort, hosts...)
-		})
+		// The project lock orders this swap against a concurrent restore of
+		// the same project.
+		lock := s.projectLock(proj.ID)
+		lock.Lock()
+		inst, err := s.startWorkload(ctx, proj, dep.ID, artifact, supWriter)
 		if err != nil {
-			publishLog("error", fmt.Sprintf("Failed to launch supervisor instance: %v", err))
-			_ = logBatcher.Flush()
-			_ = s.store.UpdateDeploymentStatus(dep.ID, controlplane.StatusFailed, 0, "", 1)
-			s.broadcaster.CloseDeployment(dep.ID, controlplane.StatusFailed)
+			lock.Unlock()
+			_ = os.RemoveAll(outputDir)
+			dl.fail("launch failed: "+err.Error(), fmt.Sprintf("Failed to launch supervisor instance: %v", err))
 			return
 		}
 
 		appURL := fmt.Sprintf("https://%s.%s", proj.Slug, s.baseDomain)
-		publishLog("info", fmt.Sprintf("Workload running at %s (internal port %d)", appURL, inst.Port))
+		dl.publish("info", fmt.Sprintf("Workload running at %s (internal port %d)", appURL, inst.Port))
 		// Persist the tail of the log before publishing the terminal status so
 		// readers that observe "running" also observe every line.
-		_ = logBatcher.Flush()
-		_ = s.store.UpdateDeploymentStatus(dep.ID, controlplane.StatusRunning, inst.Port, appURL, 0)
+		_ = dl.batcher.Flush()
+		previous, _ := s.store.ActivateDeployment(dep.ID, inst.Port, appURL)
+		lock.Unlock()
 		s.broadcaster.CloseDeployment(dep.ID, controlplane.StatusRunning)
+
+		if previous != "" {
+			if prev, err := s.store.GetDeployment(proj.TenantID, previous); err == nil {
+				removeDeploymentArtifact(prev.ArtifactPath, prev.ID)
+			}
+		}
 	}()
 
 	return dep, nil
 }
+
+// startWorkload starts binaryPath for proj with the supervisor's isolation,
+// waits for its health probe, and only then routes the project's hosts to it.
+// Deploy and restore share it, so a restored workload runs exactly like a
+// freshly deployed one.
+func (s *Server) startWorkload(ctx context.Context, proj *controlplane.Project, depID, binaryPath string, logWriter io.Writer) (*supervisor.Instance, error) {
+	return s.supervisor.Swap(ctx, supervisor.StartOptions{
+		ID:           depID,
+		ProjectID:    proj.ID,
+		BinaryPath:   binaryPath,
+		Env:          proj.Env,
+		AutoRestart:  true,
+		ProbeTimeout: 10 * time.Second,
+		DrainTimeout: 15 * time.Second,
+		LogWriter:    logWriter,
+	}, func(newPort int) error {
+		// Routes are owned by the project, so a project of another tenant
+		// with the same slug (possible in databases created before slugs
+		// were globally unique) cannot overwrite them.
+		return s.router.RegisterOwned(proj.ID, newPort, s.projectHosts(proj)...)
+	})
+}
+
+func (s *Server) projectHosts(proj *controlplane.Project) []string {
+	hosts := []string{fmt.Sprintf("%s.%s", proj.Slug, s.baseDomain)}
+	if proj.CustomDomain != "" {
+		hosts = append(hosts, proj.CustomDomain)
+	}
+	return hosts
+}
+
+// projectLock serialises workload swaps for one project.
+func (s *Server) projectLock(projectID string) *sync.Mutex {
+	l, _ := s.projectLocks.LoadOrStore(projectID, &sync.Mutex{})
+	return l.(*sync.Mutex)
+}
+
+// deployLog persists and broadcasts the log of one deployment.
+type deployLog struct {
+	s       *Server
+	depID   string
+	batcher *controlplane.LogBatcher
+}
+
+func (s *Server) newDeployLog(depID string) *deployLog {
+	// Persist log lines in chunks to avoid one SQL transaction per line.
+	return &deployLog{s: s, depID: depID, batcher: controlplane.NewLogBatcher(s.store, depID)}
+}
+
+func (l *deployLog) publish(level, msg string) {
+	_ = l.batcher.Write(msg)
+	l.s.broadcaster.Publish(controlplane.LogEntry{
+		DeploymentID: l.depID,
+		Timestamp:    time.Now().UTC(),
+		Level:        level,
+		Message:      msg,
+	})
+}
+
+// fail logs msg, records reason, and ends the deployment's log stream.
+func (l *deployLog) fail(reason, msg string) {
+	l.publish("error", msg)
+	_ = l.batcher.Flush()
+	_ = l.s.store.FailDeployment(l.depID, reason)
+	l.s.broadcaster.CloseDeployment(l.depID, controlplane.StatusFailed)
+}
+
+func (l *deployLog) close() { _ = l.batcher.Close() }
 
 func (s *Server) handleGetDeployment(w http.ResponseWriter, r *http.Request) {
 	depID := r.PathValue("id")

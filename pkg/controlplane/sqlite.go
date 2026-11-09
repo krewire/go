@@ -142,7 +142,83 @@ func (s *SQLiteStore) migrate() error {
 	if _, err := s.db.Exec(schema); err != nil {
 		return err
 	}
-	return s.migrateTenantExternalID()
+	if err := s.migrateTenantExternalID(); err != nil {
+		return err
+	}
+	return s.migrateRestoreState()
+}
+
+// migrateRestoreState adds the columns workload restore needs: the project's
+// active deployment and desired state, and each deployment's artifact and
+// failure reason. When projects.active_deployment_id is added to an existing
+// database, every project's most recent running deployment becomes its active
+// deployment with desired state running, so the next start tries to restore
+// it. Those deployments have no recorded artifact, so restore marks them
+// failed with a reason instead of guessing a binary path.
+func (s *SQLiteStore) migrateRestoreState() error {
+	columns := []struct{ table, column, ddl string }{
+		{"projects", "active_deployment_id", `ALTER TABLE projects ADD COLUMN active_deployment_id TEXT NOT NULL DEFAULT ''`},
+		{"projects", "desired_state", `ALTER TABLE projects ADD COLUMN desired_state TEXT NOT NULL DEFAULT ''`},
+		{"deployments", "artifact_path", `ALTER TABLE deployments ADD COLUMN artifact_path TEXT NOT NULL DEFAULT ''`},
+		{"deployments", "artifact_sha256", `ALTER TABLE deployments ADD COLUMN artifact_sha256 TEXT NOT NULL DEFAULT ''`},
+		{"deployments", "failure_reason", `ALTER TABLE deployments ADD COLUMN failure_reason TEXT NOT NULL DEFAULT ''`},
+	}
+	backfill := false
+	for _, c := range columns {
+		has, err := s.hasColumn(c.table, c.column)
+		if err != nil {
+			return err
+		}
+		if has {
+			continue
+		}
+		if _, err := s.db.Exec(c.ddl); err != nil {
+			return fmt.Errorf("add %s.%s: %w", c.table, c.column, err)
+		}
+		if c.column == "active_deployment_id" {
+			backfill = true
+		}
+	}
+	if !backfill {
+		return nil
+	}
+
+	rows, err := s.db.Query(`SELECT id, project_id, started_at, finished_at FROM deployments WHERE status = ?`, StatusRunning)
+	if err != nil {
+		return fmt.Errorf("scan running deployments: %w", err)
+	}
+	latest := map[string]struct {
+		id string
+		at time.Time
+	}{}
+	for rows.Next() {
+		var id, projectID string
+		var started time.Time
+		var finished *time.Time
+		if err := rows.Scan(&id, &projectID, &started, &finished); err != nil {
+			_ = rows.Close()
+			return fmt.Errorf("scan running deployment: %w", err)
+		}
+		at := started
+		if finished != nil {
+			at = *finished
+		}
+		if cur, ok := latest[projectID]; !ok || at.After(cur.at) || (at.Equal(cur.at) && id > cur.id) {
+			latest[projectID] = struct {
+				id string
+				at time.Time
+			}{id, at}
+		}
+	}
+	if err := rows.Close(); err != nil {
+		return err
+	}
+	for projectID, d := range latest {
+		if _, err := s.db.Exec(`UPDATE projects SET active_deployment_id = ?, desired_state = ? WHERE id = ?`, d.id, DesiredRunning, projectID); err != nil {
+			return fmt.Errorf("backfill active deployment for %s: %w", projectID, err)
+		}
+	}
+	return nil
 }
 
 // migrateTenantExternalID adds tenants.external_id to databases created
@@ -177,6 +253,26 @@ func (s *SQLiteStore) hasColumn(table, column string) (bool, error) {
 		}
 	}
 	return false, rows.Err()
+}
+
+const projectColumns = `id, tenant_id, name, slug, kind, git_repo, git_branch, build_cmd, run_cmd, env, custom_domain, active_port, active_deployment_id, desired_state, created_at, updated_at`
+
+func scanProject(row interface{ Scan(...any) error }) (*Project, error) {
+	var p Project
+	var envRaw string
+	if err := row.Scan(
+		&p.ID, &p.TenantID, &p.Name, &p.Slug, &p.Kind,
+		&p.GitRepo, &p.GitBranch, &p.BuildCmd, &p.RunCmd,
+		&envRaw, &p.CustomDomain, &p.ActivePort, &p.ActiveDeploymentID, &p.DesiredState,
+		&p.CreatedAt, &p.UpdatedAt,
+	); err != nil {
+		return nil, err
+	}
+	p.Env = make(map[string]string)
+	if envRaw != "" {
+		_ = json.Unmarshal([]byte(envRaw), &p.Env)
+	}
+	return &p, nil
 }
 
 const tenantColumns = `id, name, plan, COALESCE(external_id, ''), memory_limit_mb, max_projects, max_bandwidth_gb, created_at`
@@ -347,28 +443,17 @@ func (s *SQLiteStore) GetProject(tenantID, projectID string) (*Project, error) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 
-	var p Project
-	var envRaw string
-	err := s.db.QueryRow(`
-		SELECT id, tenant_id, name, slug, kind, git_repo, git_branch, build_cmd, run_cmd, env, custom_domain, active_port, created_at, updated_at
+	p, err := scanProject(s.db.QueryRow(`
+		SELECT `+projectColumns+`
 		FROM projects WHERE id = ? AND tenant_id = ?
-	`, projectID, tenantID).Scan(
-		&p.ID, &p.TenantID, &p.Name, &p.Slug, &p.Kind,
-		&p.GitRepo, &p.GitBranch, &p.BuildCmd, &p.RunCmd,
-		&envRaw, &p.CustomDomain, &p.ActivePort, &p.CreatedAt, &p.UpdatedAt,
-	)
+	`, projectID, tenantID))
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, ErrProjectNotFound
 		}
 		return nil, fmt.Errorf("query project: %w", err)
 	}
-
-	p.Env = make(map[string]string)
-	if envRaw != "" {
-		_ = json.Unmarshal([]byte(envRaw), &p.Env)
-	}
-	return &p, nil
+	return p, nil
 }
 
 // GetProjectBySlug finds a project by slug across tenants.
@@ -376,28 +461,17 @@ func (s *SQLiteStore) GetProjectBySlug(slug string) (*Project, error) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 
-	var p Project
-	var envRaw string
-	err := s.db.QueryRow(`
-		SELECT id, tenant_id, name, slug, kind, git_repo, git_branch, build_cmd, run_cmd, env, custom_domain, active_port, created_at, updated_at
+	p, err := scanProject(s.db.QueryRow(`
+		SELECT `+projectColumns+`
 		FROM projects WHERE slug = ? LIMIT 1
-	`, slug).Scan(
-		&p.ID, &p.TenantID, &p.Name, &p.Slug, &p.Kind,
-		&p.GitRepo, &p.GitBranch, &p.BuildCmd, &p.RunCmd,
-		&envRaw, &p.CustomDomain, &p.ActivePort, &p.CreatedAt, &p.UpdatedAt,
-	)
+	`, slug))
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, ErrProjectNotFound
 		}
 		return nil, fmt.Errorf("query project by slug: %w", err)
 	}
-
-	p.Env = make(map[string]string)
-	if envRaw != "" {
-		_ = json.Unmarshal([]byte(envRaw), &p.Env)
-	}
-	return &p, nil
+	return p, nil
 }
 
 // ListProjects returns all projects belonging to a tenant.
@@ -406,7 +480,7 @@ func (s *SQLiteStore) ListProjects(tenantID string) []*Project {
 	defer s.mu.RUnlock()
 
 	rows, err := s.db.Query(`
-		SELECT id, tenant_id, name, slug, kind, git_repo, git_branch, build_cmd, run_cmd, env, custom_domain, active_port, created_at, updated_at
+		SELECT `+projectColumns+`
 		FROM projects WHERE tenant_id = ? ORDER BY created_at ASC
 	`, tenantID)
 	if err != nil {
@@ -416,20 +490,11 @@ func (s *SQLiteStore) ListProjects(tenantID string) []*Project {
 
 	var list []*Project
 	for rows.Next() {
-		var p Project
-		var envRaw string
-		if err := rows.Scan(
-			&p.ID, &p.TenantID, &p.Name, &p.Slug, &p.Kind,
-			&p.GitRepo, &p.GitBranch, &p.BuildCmd, &p.RunCmd,
-			&envRaw, &p.CustomDomain, &p.ActivePort, &p.CreatedAt, &p.UpdatedAt,
-		); err != nil {
+		p, err := scanProject(rows)
+		if err != nil {
 			continue
 		}
-		p.Env = make(map[string]string)
-		if envRaw != "" {
-			_ = json.Unmarshal([]byte(envRaw), &p.Env)
-		}
-		list = append(list, &p)
+		list = append(list, p)
 	}
 	return list
 }
@@ -571,21 +636,17 @@ func (s *SQLiteStore) GetDeployment(tenantID, depID string) (*Deployment, error)
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 
-	var dep Deployment
-	err := s.db.QueryRow(`
-		SELECT id, project_id, tenant_id, commit_sha, status, port, url, exit_code, started_at, finished_at
+	depPtr, err := scanDeployment(s.db.QueryRow(`
+		SELECT `+deploymentColumns+`
 		FROM deployments WHERE id = ? AND tenant_id = ?
-	`, depID, tenantID).Scan(
-		&dep.ID, &dep.ProjectID, &dep.TenantID, &dep.CommitSHA,
-		&dep.Status, &dep.Port, &dep.URL, &dep.ExitCode,
-		&dep.StartedAt, &dep.FinishedAt,
-	)
+	`, depID, tenantID))
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, ErrDeploymentNotFound
 		}
 		return nil, fmt.Errorf("query deployment: %w", err)
 	}
+	dep := *depPtr
 
 	rows, err := s.db.Query(`
 		SELECT message FROM deployment_logs WHERE deployment_id = ? ORDER BY id ASC LIMIT ?
@@ -693,6 +754,149 @@ func (s *SQLiteStore) GetDeploymentLogs(tenantID, depID string, opts LogQueryOpt
 		Offset:       offset,
 		HasMore:      hasMore,
 	}, nil
+}
+
+const deploymentColumns = `id, project_id, tenant_id, commit_sha, status, port, url, exit_code, started_at, finished_at, artifact_path, artifact_sha256, failure_reason`
+
+func scanDeployment(row interface{ Scan(...any) error }) (*Deployment, error) {
+	var d Deployment
+	if err := row.Scan(
+		&d.ID, &d.ProjectID, &d.TenantID, &d.CommitSHA,
+		&d.Status, &d.Port, &d.URL, &d.ExitCode,
+		&d.StartedAt, &d.FinishedAt,
+		&d.ArtifactPath, &d.ArtifactSHA256, &d.FailureReason,
+	); err != nil {
+		return nil, err
+	}
+	return &d, nil
+}
+
+// SetDeploymentArtifact records the built binary and its digest.
+func (s *SQLiteStore) SetDeploymentArtifact(depID, path, sha256Hex string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	res, err := s.db.Exec(`UPDATE deployments SET artifact_path = ?, artifact_sha256 = ? WHERE id = ?`, path, sha256Hex, depID)
+	if err != nil {
+		return fmt.Errorf("record deployment artifact: %w", err)
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return ErrDeploymentNotFound
+	}
+	return nil
+}
+
+// ActivateDeployment marks depID running and makes it the project's active
+// deployment, in one transaction.
+func (s *SQLiteStore) ActivateDeployment(depID string, port int, url string) (string, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	tx, err := s.db.Begin()
+	if err != nil {
+		return "", fmt.Errorf("begin activate deployment: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	var projectID, previous string
+	err = tx.QueryRow(`
+		SELECT d.project_id, p.active_deployment_id
+		FROM deployments d JOIN projects p ON p.id = d.project_id
+		WHERE d.id = ?`, depID).Scan(&projectID, &previous)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return "", ErrDeploymentNotFound
+		}
+		return "", fmt.Errorf("query deployment: %w", err)
+	}
+	if previous == depID {
+		previous = ""
+	}
+
+	now := time.Now().UTC()
+	if _, err := tx.Exec(`
+		UPDATE deployments
+		SET status = ?, port = ?, url = CASE WHEN ? = '' THEN url ELSE ? END,
+		    exit_code = 0, failure_reason = '', finished_at = ?
+		WHERE id = ?`, StatusRunning, port, url, url, now, depID); err != nil {
+		return "", fmt.Errorf("activate deployment: %w", err)
+	}
+	if previous != "" {
+		if _, err := tx.Exec(`UPDATE deployments SET status = ? WHERE id = ? AND status = ?`, StatusStopped, previous, StatusRunning); err != nil {
+			return "", fmt.Errorf("stop superseded deployment: %w", err)
+		}
+	}
+	if _, err := tx.Exec(`
+		UPDATE projects SET active_deployment_id = ?, desired_state = ?, active_port = ?, updated_at = ?
+		WHERE id = ?`, depID, DesiredRunning, port, now, projectID); err != nil {
+		return "", fmt.Errorf("update project active deployment: %w", err)
+	}
+	if err := tx.Commit(); err != nil {
+		return "", fmt.Errorf("commit activate deployment: %w", err)
+	}
+	return previous, nil
+}
+
+// FailDeployment marks depID failed with a reason.
+func (s *SQLiteStore) FailDeployment(depID, reason string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	now := time.Now().UTC()
+	res, err := s.db.Exec(`
+		UPDATE deployments SET status = ?, exit_code = 1, failure_reason = ?, finished_at = ?
+		WHERE id = ?`, StatusFailed, reason, now, depID)
+	if err != nil {
+		return fmt.Errorf("fail deployment: %w", err)
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return ErrDeploymentNotFound
+	}
+	_, err = s.db.Exec(`UPDATE projects SET active_port = 0, updated_at = ? WHERE active_deployment_id = ?`, now, depID)
+	if err != nil {
+		return fmt.Errorf("clear project active port: %w", err)
+	}
+	return nil
+}
+
+// ListRestoreTargets returns the running active deployment of every project
+// whose desired state is running, most recently finished first.
+func (s *SQLiteStore) ListRestoreTargets() ([]RestoreTarget, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	rows, err := s.db.Query(`SELECT `+projectColumns+` FROM projects WHERE desired_state = ? AND active_deployment_id != ''`, DesiredRunning)
+	if err != nil {
+		return nil, fmt.Errorf("query restore projects: %w", err)
+	}
+	var projects []*Project
+	for rows.Next() {
+		p, err := scanProject(rows)
+		if err != nil {
+			_ = rows.Close()
+			return nil, fmt.Errorf("scan restore project: %w", err)
+		}
+		projects = append(projects, p)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+
+	var out []RestoreTarget
+	for _, p := range projects {
+		d, err := scanDeployment(s.db.QueryRow(`SELECT `+deploymentColumns+` FROM deployments WHERE id = ? AND project_id = ?`, p.ActiveDeploymentID, p.ID))
+		if err != nil {
+			if errors.Is(err, sql.ErrNoRows) {
+				continue
+			}
+			return nil, fmt.Errorf("query restore deployment: %w", err)
+		}
+		if d.Status != StatusRunning {
+			continue
+		}
+		out = append(out, RestoreTarget{Project: *p, Deployment: *d})
+	}
+	sortRestoreTargets(out)
+	return out, nil
 }
 
 // Close closes the underlying SQLite database connection.

@@ -562,3 +562,16 @@ func (s *Supervisor) ListInstances() []*Instance {
 	}
 	return list
 }
+
+// HealthyInstance returns a snapshot of a healthy instance serving projectID,
+// if there is one.
+func (s *Supervisor) HealthyInstance(projectID string) (*Instance, bool) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	for _, inst := range s.instances {
+		if snap := inst.snapshot(); snap.ProjectID == projectID && snap.State == StateHealthy {
+			return snap, true
+		}
+	}
+	return nil, false
+}
