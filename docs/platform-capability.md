@@ -52,6 +52,9 @@ Cloud owns:
   a port from 20000 upward, in its own process group, waits until it answers HTTP 200,
   swaps traffic to it, and drains the previous instance's process group (SIGTERM, then
   SIGKILL). Optional isolation is described in [section 10](#security).
+- **Restore after restart**: on startup the server relaunches every project's last
+  running deployment from its recorded build artifact and re-registers its routes
+  (`Server.RestoreWorkloads`, [section 10](#restore-after-restart)).
 - **Host-based routing**: `pkg/gateway` reverse-proxies `<project-slug>.<CLOUD_DOMAIN>`
   to the active instance, with per-IP rate limiting and security headers. Each route is
   owned by one project, and Krewire credentials are stripped before proxying.
@@ -107,8 +110,13 @@ Behaviour that consumers depend on:
 - **No update or delete endpoints.** Projects, tenants, and deployments cannot be changed
   or removed through the API. `git_repo`, `git_branch`, `webhook_secret`, `custom_domain`,
   `build_cmd`, and `run_cmd` exist on the `Project` model, but no endpoint sets them.
-- **Deployment states** used by the pipeline: `queued`, `building`, `running`, `failed`
-  (`stopped` is defined but not set by the API).
+- **Deployment states** used by the pipeline: `queued`, `building`, `running`, `failed`,
+  and `stopped` (a running deployment that a newer deployment of the same project replaced).
+  A failed deployment carries `failure_reason`; a built one carries `artifact_sha256`, the
+  SHA-256 of its binary.
+- **Projects** report `active_deployment_id` (the deployment that serves the project) and
+  `desired_state` (`running` once a deployment has succeeded). Both are read-only; no
+  endpoint changes them.
 - **Webhook secret resolution order:** project secret, then tenant secret, then the
   `CLOUD_WEBHOOK_SECRET` environment variable. An empty secret is always rejected.
 - **Breaking changes in this release (pre-1.0):** tenant creation needs `create` on
@@ -144,6 +152,8 @@ A deployed workload must:
 - answer HTTP `200` on `/healthz` or `/` within 10 seconds of starting;
 - shut down cleanly on SIGTERM. The previous instance gets a 15 second drain before
   SIGKILL.
+- tolerate being restarted from the same binary on a different `PORT` when the Cloud
+  server restarts (see [restore after restart](#restore-after-restart)).
 
 Environment:
 
@@ -186,6 +196,11 @@ wires:
 - `CLOUD_WEBHOOK_SECRET`: the fallback webhook HMAC secret.
 - `CLOUD_LANDING_DIR`: the static landing page directory.
 - `CLOUD_DRAIN_TIMEOUT` (default `10s`): how long shutdown waits for workloads to drain.
+- `CLOUD_RESTORE_ON_START` (default `true`): on startup, relaunch and re-route the
+  workloads that were running before the last stop ([section 10](#restore-after-restart)).
+  `false` leaves them stopped; their records keep desired state `running`, so a later
+  start with restore enabled brings them back. Restore needs the SQLite store: with
+  `CLOUD_DB_PATH=:memory:` (or after the SQLite fallback) there is nothing to restore.
 - `CLOUD_SOURCE_ROOT` (no default): the directory tree API deploys may build from. Each
   tenant's sources live in `<CLOUD_SOURCE_ROOT>/<tenant_id>`, which the operator creates.
   Unset disables `source_dir` deploys; the webhook still works.
@@ -356,17 +371,19 @@ What is not supported (do not assume it):
 
 ### Reliability
 
-- Routes, route ownership, and running instances live only in memory. After a restart,
-  deployment records remain in SQLite, but no workload is restarted or re-routed (not
-  fixed; it needs a restore step that rebuilds or re-launches each project's last
-  successful deployment).
+- Routes, route ownership, and running instances live in memory, but the desired state
+  that rebuilds them is in SQLite and is restored on startup (next section).
 - `/healthz` does not check SQLite, the supervisor, or Auth.
 - If SQLite fails to open, the server silently falls back to the in-memory store (a warning
   is logged).
 - A deployment's build and health probe share a 2 minute timeout.
-- The HTTP server's `WriteTimeout` is 60 s. The deployment log SSE stream is exempt (it
-  sets a 30 s deadline per event), but workload responses proxied through the gateway are
-  not: a workload's own SSE stream or long download is cut after 60 s.
+- The HTTP server's `WriteTimeout` is 60 s. The deployment log SSE stream and workload
+  responses proxied through the gateway are exempt: each write of the response gets its
+  own 30 s deadline (`SSEWriteTimeout`; `gateway.DefaultStreamWriteTimeout`, set with
+  `RouterOptions.StreamWriteTimeout`). A workload's SSE stream or long download runs as long
+  as it makes progress, and a client that stops reading is still cut. WebSocket
+  connections are hijacked by the proxy and are not covered by this change.
+  `ReadTimeout` (30 s) still bounds reading a request, including uploads.
 - Hostnames are `<slug>.<CLOUD_DOMAIN>`. New slugs are unique across tenants, and each
   route is owned by the project that registered it: a deployment whose host is owned by a
   different project fails without touching the existing route. Databases created before
@@ -374,6 +391,66 @@ What is not supported (do not assume it):
   the host.
 - Requests not addressed to the API host go to the workload gateway. Only that path is
   rate limited; `/api/v1/*` is not.
+
+### Restore after restart
+
+Implemented in `pkg/api/restore.go` and wired in `cmd/krewire-cloud-server`
+(`CLOUD_RESTORE_ON_START`, default `true`).
+
+- **What is persisted.** Each deployment records the absolute path and SHA-256 of its built
+  binary (`artifact_path`, `artifact_sha256`) and a `failure_reason`. Each project records
+  its `active_deployment_id` and `desired_state`. A deployment that reaches `running`
+  becomes the project's active deployment with desired state `running`; the deployment it
+  replaces becomes `stopped`.
+- **Artifacts are per deployment.** Builds write to
+  `<source_dir>/.krewire/dist/<deployment_id>/<slug>`, so a later build never overwrites the
+  binary the active deployment runs. When a new deployment becomes active, the replaced
+  deployment's artifact directory is deleted; a failed build's directory is deleted too.
+- **Startup.** After the listener starts, the server takes every project whose desired
+  state is `running` and whose active deployment is still `running`, most recently
+  finished first, and for each one:
+  1. checks that the recorded artifact exists, is an executable regular file (not a
+     symlink), and still has the recorded SHA-256;
+  2. checks that none of its hosts (`<slug>.<CLOUD_DOMAIN>`, custom domain) is already
+     routed to another project;
+  3. starts the binary through the same path as a deploy: the minimal environment plus the
+     project's current `env`, the workload UID/GID, rlimits, and its own process group;
+  4. registers the routes (owned by the project) only after the health probe passes, and
+     records the new port on the deployment and project.
+
+  If a check or the start fails, the deployment is marked `failed` with a
+  `failure_reason` and a log line, no route is registered, and later starts do not retry
+  it; redeploy the project to bring it back. Each restore has 30 s
+  (`api.RestoreTimeout`). Restore runs beside the API: a host answers `404` until its
+  workload is restored, and a project that a newer deployment already serves is skipped.
+- **Ports are reassigned.** A restored workload always gets a freshly allocated port; the
+  recorded port may now belong to another process. Routes follow the new port.
+- **Shutdown.** SIGINT/SIGTERM cancels a running restore, stops the listener, and drains
+  every workload, but leaves deployment records unchanged, so desired state stays
+  `running` and the next start restores them.
+- **Ownership.** When two projects claim the same host (only possible in databases created
+  before slugs were unique across tenants), the most recently deployed one is restored and
+  the other fails with "host ... is routed to another project".
+- **Databases from before this change.** The migration adds the columns and makes each
+  project's latest `running` deployment its active deployment. Those deployments have no
+  recorded artifact, so the first start marks them `failed` ("build artifact was not
+  recorded") instead of guessing a binary; redeploy them once.
+
+Limits:
+
+- Restore relaunches the recorded binary; it never rebuilds. An artifact that is deleted
+  or changed after the build cannot be restored. Webhook deployments build under
+  `$TMPDIR/krewire-cd/<project>/<commit>`, which a reboot or tmp cleaner may empty, and a
+  push of the same commit re-clones that directory and deletes the active artifact. Set
+  `TMPDIR` to persistent storage for webhook deploys you need to survive a reboot.
+- The digest check and the start are not atomic: someone who can write to the artifact
+  directory between them can still swap the binary. The same people can already deploy
+  code, so this only guards against corruption.
+- A workload that crashes past the supervisor's restart limit stays `running` in the store
+  and is restored on the next start.
+- If the server is killed without a graceful shutdown, its workloads may keep running as
+  orphans on their old ports; restore starts new instances on new ports and does not stop
+  the orphans.
 
 ### Security
 
@@ -415,8 +492,10 @@ What is not supported (do not assume it):
   start unless `CLOUD_WORKLOAD_UID` is cleared or set to that user.
 - A source root (`CLOUD_SOURCE_ROOT`) with one directory per tenant ID for API deploys.
   When workloads run as a dedicated UID, built binaries must be readable and executable by
-  that UID (the runner writes them `0755` under `<source_dir>/.krewire/dist`).
-- A writable `CLOUD_DB_PATH`, and wildcard DNS for `*.<CLOUD_DOMAIN>` pointing at the reverse
+  that UID (the runner writes them `0755` under
+  `<source_dir>/.krewire/dist/<deployment_id>/`). Restore needs these artifacts to
+  survive a restart.
+- A writable, persistent `CLOUD_DB_PATH` (required for restore after restart), and wildcard DNS for `*.<CLOUD_DOMAIN>` pointing at the reverse
   proxy.
 - A reachable `AUTH_URL` for console login in delegated mode.
 - To build from source: sibling checkouts of `auth` and `krewire` next to `cloud/`

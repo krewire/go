@@ -34,7 +34,8 @@ private `krewire/internal` repository
   streaming (SSE), a minimal server-rendered console, and login routes (delegated to
   Krewire Auth or served locally in dev mode).
 - **`pkg/controlplane`**: tenants, projects, deployments, and deployment logs, stored
-  in SQLite or in memory.
+  in SQLite or in memory. With SQLite, the server restores running workloads and their
+  routes after a restart (see below).
 - **`pkg/runner`**: runs `go build` on a Go `main` package to produce a stripped static
   binary for the host platform, with an explicit minimal environment.
 - **`pkg/supervisor`**: starts workloads on local ports with a minimal environment and
@@ -72,6 +73,19 @@ Environment variables:
   `<CLOUD_SOURCE_ROOT>/<tenant_id>`. Unset disables `source_dir` deploys.
 - `CLOUD_WORKLOAD_UID` / `CLOUD_WORKLOAD_GID`: run workloads as this unprivileged user
   (server must run as root). Without it, workloads run as the server's user.
+- `CLOUD_RESTORE_ON_START`: `true` (default) relaunches, on startup, every project's last
+  running deployment from its recorded build artifact and re-registers its routes after
+  the health probe passes. Needs the SQLite store; `:memory:` has nothing to restore.
+
+Restart behaviour: a graceful stop (SIGINT/SIGTERM) drains workloads but keeps their
+desired state `running`. On the next start each one is checked (artifact present and
+matching its recorded SHA-256, host not owned by another project), started on a new port
+with the same environment and isolation, and routed once healthy. A deployment that cannot
+be restored is marked `failed` with a `failure_reason` and gets no route; redeploy it. See
+[restore after restart](docs/platform-capability.md#restore-after-restart).
+
+Gateway responses (workload SSE streams, long downloads) are not cut by the server's 60 s
+`WriteTimeout`: each write gets its own 30 s deadline.
 
 Security notes: tenant creation needs the `superadmin` role, workloads and builds do not
 inherit the server environment, and the gateway strips the Krewire session cookie and
