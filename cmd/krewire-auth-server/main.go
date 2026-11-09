@@ -48,8 +48,9 @@ const (
 	// DefaultSessionDuration is the validity window for newly issued sessions.
 	DefaultSessionDuration = 14 * 24 * time.Hour
 
-	// DefaultLoginRedirect is the landing route following successful authentication.
-	DefaultLoginRedirect = "/"
+	// DefaultLoginRedirect is the landing route following successful
+	// authentication without return_to: the signed-in account page.
+	DefaultLoginRedirect = "/account"
 
 	// DefaultReadTimeout is the maximum duration for reading the entire request.
 	DefaultReadTimeout = 15 * time.Second
@@ -149,7 +150,8 @@ func main() {
 			http.NotFound(w, r)
 			return
 		}
-		http.Redirect(w, r, "/login", http.StatusFound)
+		// /account shows the signed-in user or sends the browser to /login.
+		http.Redirect(w, r, DefaultLoginRedirect, http.StatusFound)
 	})
 
 	// 3. Request logging + trusted proxy handling wrap the entire mux.

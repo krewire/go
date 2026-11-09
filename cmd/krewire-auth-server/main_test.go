@@ -146,3 +146,9 @@ func TestLoadConfigSignup(t *testing.T) {
 		t.Fatal("expected invalid AUTH_ALLOW_SIGNUP to be rejected")
 	}
 }
+
+func TestDefaultLoginRedirectIsNotTheLoginPage(t *testing.T) {
+	if DefaultLoginRedirect == "/" || DefaultLoginRedirect == "/login" {
+		t.Fatalf("post-login fallback %q loops back to the sign-in page", DefaultLoginRedirect)
+	}
+}

@@ -196,6 +196,7 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /2fa/setup", h.csrfProtect(h.handle2FASetupSubmit))
 	mux.HandleFunc("GET /logout", h.handleLogoutView)
 	mux.HandleFunc("POST /logout", h.csrfProtect(h.handleLogout))
+	mux.HandleFunc("GET /account", h.handleAccount)
 	mux.HandleFunc("GET /api/userinfo", h.handleUserInfo)
 	mux.HandleFunc("GET /.well-known/openid-configuration", h.handleOIDCDiscovery)
 }
@@ -1011,6 +1012,20 @@ func (h *Handler) sessionFromCookie(r *http.Request) (*identity.Session, bool) {
 		return nil, false
 	}
 	return sess, true
+}
+
+// handleAccount is a minimal signed-in landing page (who am I, 2FA status,
+// sign out). It gives the standalone daemon a sensible post-login target.
+func (h *Handler) handleAccount(w http.ResponseWriter, r *http.Request) {
+	user, ok := h.requireSessionUser(w, r, "/account")
+	if !ok {
+		return
+	}
+	h.render(w, r, tmplAccount, http.StatusOK, PageData{
+		Title:      "Akun",
+		Email:      user.Email,
+		MFAEnabled: user.MFAEnabled,
+	})
 }
 
 // --- 6. API Endpoints ---

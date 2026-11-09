@@ -63,4 +63,5 @@ var (
 	tmpl2FAChallenge   = loadKiwTemplate("TwoFactorChallenge.kiw", "2fa_challenge")
 	tmpl2FASetup       = loadKiwTemplate("TwoFactorSetup.kiw", "2fa_setup")
 	tmplLogout         = loadKiwTemplate("Logout.kiw", "logout")
+	tmplAccount        = loadKiwTemplate("Account.kiw", "account")
 )

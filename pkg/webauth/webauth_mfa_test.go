@@ -155,3 +155,29 @@ func TestSignup_ConfigurableAvailabilityAndRoles(t *testing.T) {
 		t.Fatal("login page still links to registration")
 	}
 }
+
+func TestAccountPage_IsSignedInLanding(t *testing.T) {
+	_, mux, users, sessions, _, _ := setupTestAuth(t)
+
+	w := serve(mux, httptest.NewRequest(http.MethodGet, "/account", nil))
+	if w.Code != http.StatusSeeOther || w.Header().Get("Location") != "/login?return_to=%2Faccount" {
+		t.Fatalf("expected redirect to sign-in, got %d %q", w.Code, w.Header().Get("Location"))
+	}
+
+	user, sess := signedInSession(t, users, sessions)
+	w = serve(mux, withSession(httptest.NewRequest(http.MethodGet, "/account", nil), sess))
+	body := w.Body.String()
+	if w.Code != http.StatusOK || !strings.Contains(body, user.Email) || !strings.Contains(body, `action="/logout"`) || hiddenField(body, "csrf_token") == "" {
+		t.Fatalf("expected account page with e-mail and CSRF-protected logout form (%d)", w.Code)
+	}
+
+	// Signing in without return_to lands on the configured redirect, which
+	// the daemon sets to /account.
+	h := NewHandler(Config{UserStore: users, SessionStore: sessions, LoginRedirect: "/account"})
+	daemonMux := http.NewServeMux()
+	h.RegisterRoutes(daemonMux)
+	resp := postFrom(daemonMux, "192.0.2.110:1", "/login", url.Values{"email": {user.Email}, "password": {"CorrectHorse1!"}})
+	if resp.StatusCode != http.StatusSeeOther || resp.Header.Get("Location") != "/account" {
+		t.Fatalf("expected landing on /account, got %d %q", resp.StatusCode, resp.Header.Get("Location"))
+	}
+}
