@@ -49,6 +49,13 @@ var sqlUserIndexes = []string{
 	`CREATE INDEX IF NOT EXISTS auth_users_tenant_id_idx ON auth_users (tenant_id)`,
 }
 
+// sqlBackupCodesDDL holds MFA recovery codes as HashBackupCode digests.
+const sqlBackupCodesDDL = `CREATE TABLE IF NOT EXISTS auth_mfa_backup_codes (
+  user_id   TEXT NOT NULL,
+  code_hash TEXT NOT NULL,
+  PRIMARY KEY (user_id, code_hash)
+)`
+
 const sqlSessionsDDL = `CREATE TABLE IF NOT EXISTS auth_sessions (
   id         TEXT PRIMARY KEY,
   user_id    TEXT NOT NULL,
@@ -113,7 +120,51 @@ func (s *SQLUserStore) Migrate(ctx context.Context) error {
 			return errs.FailureError(fmt.Sprintf("identity: failed to migrate users index: %v", err))
 		}
 	}
+	if _, err := s.db.ExecContext(ctx, sqlBackupCodesDDL); err != nil {
+		return errs.FailureError(fmt.Sprintf("identity: failed to migrate backup codes table: %v", err))
+	}
 	return nil
+}
+
+// SetBackupCodes implements BackupCodeStore.
+func (s *SQLUserStore) SetBackupCodes(ctx context.Context, userID string, hashes []string) error {
+	if _, err := s.GetUserByID(ctx, userID); err != nil {
+		return err
+	}
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return translateSQLError("store backup codes", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	if _, err := tx.ExecContext(ctx, fmt.Sprintf("DELETE FROM auth_mfa_backup_codes WHERE user_id = %s", s.dialect.Placeholder(1)), userID); err != nil {
+		return translateSQLError("store backup codes", err)
+	}
+	insert := fmt.Sprintf("INSERT INTO auth_mfa_backup_codes (user_id, code_hash) VALUES (%s, %s)", s.dialect.Placeholder(1), s.dialect.Placeholder(2))
+	for _, h := range hashes {
+		if _, err := tx.ExecContext(ctx, insert, userID, h); err != nil {
+			return translateSQLError("store backup codes", err)
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return translateSQLError("store backup codes", err)
+	}
+	return nil
+}
+
+// ConsumeBackupCode implements BackupCodeStore. The DELETE is the single
+// atomic check-and-use step, so concurrent attempts cannot reuse a code.
+func (s *SQLUserStore) ConsumeBackupCode(ctx context.Context, userID, code string) (bool, error) {
+	res, err := s.db.ExecContext(ctx,
+		fmt.Sprintf("DELETE FROM auth_mfa_backup_codes WHERE user_id = %s AND code_hash = %s", s.dialect.Placeholder(1), s.dialect.Placeholder(2)),
+		userID, HashBackupCode(code))
+	if err != nil {
+		return false, translateSQLError("consume backup code", err)
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return false, translateSQLError("consume backup code", err)
+	}
+	return n == 1, nil
 }
 
 func (s *SQLUserStore) CreateUser(ctx context.Context, user *User) error {
@@ -525,8 +576,9 @@ func MigrateSQL(ctx context.Context, db *sql.DB, driver string) error {
 // ----------------------------------------------------------------------------
 
 var (
-	_ UserStore    = (*SQLUserStore)(nil)
-	_ SessionStore = (*SQLSessionStore)(nil)
+	_ BackupCodeStore = (*SQLUserStore)(nil)
+	_ UserStore       = (*SQLUserStore)(nil)
+	_ SessionStore    = (*SQLSessionStore)(nil)
 )
 
 func placeholderList(dialect orm.Dialect, start, count int) string {

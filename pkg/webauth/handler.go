@@ -79,6 +79,10 @@ type Config struct {
 	// RateLimit configures in-memory attempt limiting. The zero value
 	// enables it with the documented defaults.
 	RateLimit RateLimitConfig
+	// BackupCodes stores MFA recovery codes. When nil, the UserStore is used
+	// if it implements identity.BackupCodeStore; otherwise no recovery codes
+	// are issued.
+	BackupCodes identity.BackupCodeStore
 }
 
 // Handler handles all authentication web flows and endpoints.
@@ -102,6 +106,7 @@ type Handler struct {
 	csrfCookieName  string
 	trustedOrigins  map[string]bool
 	limits          *rateLimits
+	backupCodes     identity.BackupCodeStore
 
 	mu         sync.RWMutex
 	pending2FA map[string]*PendingChallenge
@@ -154,6 +159,7 @@ func NewHandler(cfg Config) *Handler {
 		csrfCookieName:  cfg.CSRFCookieName,
 		trustedOrigins:  trusted,
 		limits:          newRateLimits(cfg.RateLimit),
+		backupCodes:     cfg.BackupCodes,
 		pending2FA:      make(map[string]*PendingChallenge),
 	}
 }
@@ -761,8 +767,16 @@ func (h *Handler) handle2FAChallengeSubmit(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	// Validate TOTP code
+	// Validate the TOTP code, or else a one-time recovery code.
 	valid := identity.VerifyCode(user.MFASecret, code, time.Now().UTC(), 1)
+	method := "totp"
+	if !valid && len(code) > 6 {
+		if store := h.backupCodeStore(); store != nil {
+			if used, err := store.ConsumeBackupCode(r.Context(), user.ID, code); err == nil && used {
+				valid, method = true, "backup_code"
+			}
+		}
+	}
 	if !valid {
 		h.limits.mfaIP.hit(ipKey)
 		h.limits.mfaAccount.hit(user.ID)
@@ -792,7 +806,7 @@ func (h *Handler) handle2FAChallengeSubmit(w http.ResponseWriter, r *http.Reques
 	}
 
 	h.limits.mfaAccount.reset(user.ID)
-	h.recordAudit(r, "auth.mfa.challenge", "success", user.ID, user, nil)
+	h.recordAudit(r, "auth.mfa.challenge", "success", user.ID, user, map[string]any{"method": method})
 	finalReturnTo := challenge.ReturnTo
 	if finalReturnTo == "" {
 		finalReturnTo = returnTo
@@ -800,60 +814,110 @@ func (h *Handler) handle2FAChallengeSubmit(w http.ResponseWriter, r *http.Reques
 	h.completeLogin(w, r, user, finalReturnTo)
 }
 
+// requireSessionUser resolves the signed-in user, redirecting to the login
+// page (returning to path afterwards) when there is no live session.
+func (h *Handler) requireSessionUser(w http.ResponseWriter, r *http.Request, path string) (*identity.User, bool) {
+	sess, ok := h.sessionFromCookie(r)
+	if ok {
+		if user, err := h.userStore.GetUserByID(r.Context(), sess.UserID); err == nil {
+			return user, true
+		}
+	}
+	http.Redirect(w, r, "/login?return_to="+url.QueryEscape(path), http.StatusSeeOther)
+	return nil, false
+}
+
+// handle2FASetupView starts TOTP enrolment for the signed-in user.
 func (h *Handler) handle2FASetupView(w http.ResponseWriter, r *http.Request) {
+	user, ok := h.requireSessionUser(w, r, "/2fa/setup")
+	if !ok {
+		return
+	}
+	if user.MFAEnabled {
+		h.render(w, r, tmpl2FASetup, http.StatusOK, PageData{
+			Title: "Setup 2FA", MFAEnabled: true, ReturnTo: h.loginRedirect,
+			SuccessMessage: "Otentikasi dua langkah sudah aktif untuk akun ini.",
+		})
+		return
+	}
+
 	secret, err := identity.GenerateTOTPSecret()
 	if err != nil {
 		http.Error(w, "Failed to generate TOTP secret", http.StatusInternalServerError)
 		return
 	}
-
-	backupCodes, _, _ := identity.GenerateBackupCodes(8)
-	uri := identity.ProvisioningURI(secret, "user@example.com", h.brandName)
-
 	h.render(w, r, tmpl2FASetup, http.StatusOK, PageData{
-		Title:       "Setup 2FA",
-		BrandName:   h.brandName,
-		MFASecret:   secret,
-		MFAURI:      uri,
-		BackupCodes: backupCodes,
+		Title:     "Setup 2FA",
+		Email:     user.Email,
+		MFASecret: secret,
+		MFAURI:    identity.ProvisioningURI(secret, user.Email, h.brandName),
+		ReturnTo:  h.loginRedirect,
 	})
 }
 
+// handle2FASetupSubmit enables TOTP for the signed-in user once they prove
+// possession of the secret, then shows freshly generated recovery codes
+// whose hashes are stored when the user store supports it.
 func (h *Handler) handle2FASetupSubmit(w http.ResponseWriter, r *http.Request) {
-	if err := r.ParseForm(); err != nil {
-		http.Error(w, "Bad Request", http.StatusBadRequest)
+	user, ok := h.requireSessionUser(w, r, "/2fa/setup")
+	if !ok {
+		return
+	}
+	if user.MFAEnabled {
+		// Replacing an active secret would let a hijacked session lock the
+		// owner out; there is no disable/re-enrol flow yet.
+		h.render(w, r, tmpl2FASetup, http.StatusConflict, PageData{
+			Title: "Setup 2FA", MFAEnabled: true, ReturnTo: h.loginRedirect,
+			ErrorMessage: "Otentikasi dua langkah sudah aktif untuk akun ini.",
+		})
 		return
 	}
 
-	secret := r.FormValue("secret")
+	secret := strings.TrimSpace(r.FormValue("secret"))
 	code := strings.TrimSpace(r.FormValue("code"))
-
-	valid := identity.VerifyCode(secret, code, time.Now().UTC(), 1)
-	if !valid {
-		backupCodes, _, _ := identity.GenerateBackupCodes(8)
+	if len(secret) < 16 || !identity.VerifyCode(secret, code, time.Now().UTC(), 1) {
 		h.render(w, r, tmpl2FASetup, http.StatusBadRequest, PageData{
 			Title:        "Setup 2FA",
-			BrandName:    h.brandName,
+			Email:        user.Email,
 			MFASecret:    secret,
-			BackupCodes:  backupCodes,
+			MFAURI:       identity.ProvisioningURI(secret, user.Email, h.brandName),
+			ReturnTo:     h.loginRedirect,
 			ErrorMessage: "Kode verifikasi salah. Pastikan waktu pada perangkat Anda tersinkronisasi.",
 		})
 		return
 	}
 
-	// In production, user would be identified via session
-	cookie, err := r.Cookie(h.cookieName)
-	if err == nil && cookie.Value != "" {
-		sess, err := h.sessionStore.Get(r.Context(), cookie.Value)
-		if err == nil {
-			_ = h.userStore.SetMFA(r.Context(), sess.UserID, true, secret)
-			if user, uerr := h.userStore.GetUserByID(r.Context(), sess.UserID); uerr == nil {
-				h.recordAudit(r, "auth.mfa_enabled", "success", sess.UserID, user, nil)
-			}
+	if err := h.userStore.SetMFA(r.Context(), user.ID, true, secret); err != nil {
+		http.Error(w, "Gagal mengaktifkan 2FA.", http.StatusInternalServerError)
+		return
+	}
+	h.recordAudit(r, "auth.mfa_enabled", "success", user.ID, user, nil)
+
+	var shown []string
+	if store := h.backupCodeStore(); store != nil {
+		plain, hashes, err := identity.GenerateBackupCodes(8)
+		if err == nil && store.SetBackupCodes(r.Context(), user.ID, hashes) == nil {
+			shown = plain
 		}
 	}
+	h.render(w, r, tmpl2FASetup, http.StatusOK, PageData{
+		Title:          "Setup 2FA",
+		MFAEnabled:     true,
+		BackupCodes:    shown,
+		ReturnTo:       h.loginRedirect,
+		SuccessMessage: "Otentikasi dua langkah berhasil diaktifkan.",
+	})
+}
 
-	http.Redirect(w, r, h.loginRedirect+"?mfa_enabled=1", http.StatusSeeOther)
+// backupCodeStore returns the configured recovery-code store, if any.
+func (h *Handler) backupCodeStore() identity.BackupCodeStore {
+	if h.backupCodes != nil {
+		return h.backupCodes
+	}
+	if bs, ok := h.userStore.(identity.BackupCodeStore); ok {
+		return bs
+	}
+	return nil
 }
 
 // --- 5. Logout Handlers ---

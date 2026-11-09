@@ -100,9 +100,24 @@ func GenerateBackupCodes(count int) (plainCodes []string, hashedCodes []string, 
 		formatted := fmt.Sprintf("%s-%s", raw[:5], raw[5:])
 		plainCodes = append(plainCodes, formatted)
 
-		h := sha256.Sum256([]byte(formatted))
-		hashedCodes = append(hashedCodes, hex.EncodeToString(h[:]))
+		hashedCodes = append(hashedCodes, HashBackupCode(formatted))
 	}
 
 	return plainCodes, hashedCodes, nil
+}
+
+// HashBackupCode returns the stored form of a recovery code: the hex SHA-256
+// of its canonical spelling (upper case, "XXXXX-XXXXX"). User input is
+// normalised first, so lower case, spaces and a missing dash are accepted.
+func HashBackupCode(code string) string {
+	h := sha256.Sum256([]byte(normalizeBackupCode(code)))
+	return hex.EncodeToString(h[:])
+}
+
+func normalizeBackupCode(code string) string {
+	c := strings.ToUpper(strings.Join(strings.Fields(code), ""))
+	if len(c) == 10 && !strings.Contains(c, "-") {
+		c = c[:5] + "-" + c[5:]
+	}
+	return c
 }

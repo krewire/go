@@ -60,6 +60,7 @@ body {
 .auth-subtitle { font-size: 0.875rem; font-weight: 500; color: var(--muted); }
 .alert { padding: 0.75rem 1rem; border-radius: 8px; font-size: 0.875rem; font-weight: 700; margin-bottom: 1.25rem; border: 1.5px solid; }
 .alert-danger { background-color: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-text); }
+.alert-success { background-color: var(--success-bg); border-color: var(--success-border); color: var(--success-text); }
 .form-group { margin-bottom: 1.25rem; }
 .form-input {
   width: 100%;
@@ -113,30 +114,41 @@ body {
     {{ if .ErrorMessage }}
       <div class="alert alert-danger">{{ .ErrorMessage }}</div>
     {{ end }}
+    {{ if .SuccessMessage }}
+      <div class="alert alert-success">{{ .SuccessMessage }}</div>
+    {{ end }}
 
-    <p style="font-size: 0.875rem; font-weight: 700; color: var(--muted); margin-bottom: 0.75rem;">1. Masukkan kode rahasia ini ke aplikasi authenticator Anda:</p>
-    <div class="code-block">{{ .MFASecret }}</div>
-
-    <p style="font-size: 0.875rem; font-weight: 700; color: var(--muted); margin-bottom: 0.75rem;">2. Simpan kode cadangan darurat berikut di tempat aman:</p>
-    <div class="backup-grid">
-      {{ range .BackupCodes }}
-        <div>{{ . }}</div>
+    {{ if .MFAEnabled }}
+      {{ if .BackupCodes }}
+        <p style="font-size: 0.875rem; font-weight: 700; color: var(--muted); margin-bottom: 0.75rem;">Simpan kode cadangan berikut di tempat aman. Setiap kode hanya dapat dipakai sekali dan tidak akan ditampilkan lagi:</p>
+        <div class="backup-grid">
+          {{ range .BackupCodes }}
+            <div>{{ . }}</div>
+          {{ end }}
+        </div>
       {{ end }}
-    </div>
+      <a href="{{ .ReturnTo }}" class="btn-primary" style="display: block; text-align: center; text-decoration: none;">Lanjutkan</a>
+    {{ else }}
+      <p style="font-size: 0.875rem; font-weight: 700; color: var(--muted); margin-bottom: 0.75rem;">1. Masukkan kode rahasia ini ke aplikasi authenticator Anda{{ if .Email }} untuk akun {{ .Email }}{{ end }}:</p>
+      <div class="code-block">{{ .MFASecret }}</div>
+      {{ if .MFAURI }}
+        <p style="font-size: 0.75rem; font-weight: 600; color: var(--muted); margin-bottom: 1rem; word-break: break-all;">{{ .MFAURI }}</p>
+      {{ end }}
 
-    <p style="font-size: 0.875rem; font-weight: 700; color: var(--muted); margin-bottom: 0.75rem;">3. Verifikasi dengan memasukkan 6 digit kode pertama:</p>
-    <form method="POST" action="/2fa/setup">
-      <input type="hidden" name="csrf_token" value="{{ .CSRFToken }}">
-      <input type="hidden" name="secret" value="{{ .MFASecret }}">
-      <div class="form-group">
-        <input class="form-input" type="text" name="code" required placeholder="000000" maxlength="6">
+      <p style="font-size: 0.875rem; font-weight: 700; color: var(--muted); margin-bottom: 0.75rem;">2. Verifikasi dengan memasukkan 6 digit kode dari aplikasi. Kode cadangan akan ditampilkan setelah 2FA aktif.</p>
+      <form method="POST" action="/2fa/setup">
+        <input type="hidden" name="csrf_token" value="{{ .CSRFToken }}">
+        <input type="hidden" name="secret" value="{{ .MFASecret }}">
+        <div class="form-group">
+          <input class="form-input" type="text" name="code" required placeholder="000000" maxlength="6" autocomplete="one-time-code">
+        </div>
+        <button type="submit" class="btn-primary">Aktifkan 2FA Sekarang</button>
+      </form>
+
+      <div class="auth-footer">
+        <a href="{{ .ReturnTo }}">Lewati untuk saat ini</a>
       </div>
-      <button type="submit" class="btn-primary">Aktifkan 2FA Sekarang</button>
-    </form>
-
-    <div class="auth-footer">
-      <a href="/dashboard">Lewati untuk saat ini</a>
-    </div>
+    {{ end }}
   </div>
 </body>
 </html>

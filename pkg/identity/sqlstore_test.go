@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -562,5 +563,47 @@ func TestSQLUserStore_EncryptsMFASecrets(t *testing.T) {
 	keyless, _ := identity.NewSQLUserStore(db, sqlTestDriver)
 	if _, err := keyless.GetUserByID(ctx, legacy.ID); err == nil {
 		t.Fatal("expected error reading a sealed secret without the key")
+	}
+}
+
+func TestBackupCodeStores(t *testing.T) {
+	ctx := context.Background()
+	sqlStore, _ := identity.NewSQLUserStore(openTestDB(t), sqlTestDriver)
+	stores := map[string]interface {
+		identity.UserStore
+		identity.BackupCodeStore
+	}{
+		"memory": identity.NewMemoryUserStore(),
+		"sql":    sqlStore,
+	}
+	for name, store := range stores {
+		t.Run(name, func(t *testing.T) {
+			u := &identity.User{TenantID: "ten_1", Email: name + "@example.com", Name: "B", PasswordHash: "h"}
+			if err := store.CreateUser(ctx, u); err != nil {
+				t.Fatal(err)
+			}
+			if err := store.SetBackupCodes(ctx, "usr_missing", nil); err == nil {
+				t.Fatal("expected error for unknown user")
+			}
+			plain, hashes, _ := identity.GenerateBackupCodes(3)
+			if err := store.SetBackupCodes(ctx, u.ID, hashes); err != nil {
+				t.Fatal(err)
+			}
+			if ok, _ := store.ConsumeBackupCode(ctx, u.ID, "AAAAA-BBBBB"); ok {
+				t.Fatal("unknown code accepted")
+			}
+			if ok, err := store.ConsumeBackupCode(ctx, u.ID, " "+strings.ToLower(plain[1])+" "); err != nil || !ok {
+				t.Fatalf("valid code rejected: %v", err)
+			}
+			if ok, _ := store.ConsumeBackupCode(ctx, u.ID, plain[1]); ok {
+				t.Fatal("code accepted twice")
+			}
+			// Regenerating replaces the old set.
+			_, fresh, _ := identity.GenerateBackupCodes(2)
+			_ = store.SetBackupCodes(ctx, u.ID, fresh)
+			if ok, _ := store.ConsumeBackupCode(ctx, u.ID, plain[0]); ok {
+				t.Fatal("old code survived regeneration")
+			}
+		})
 	}
 }

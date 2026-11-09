@@ -1,0 +1,113 @@
+package webauth
+
+import (
+	"context"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"regexp"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/krewire/auth/pkg/identity"
+)
+
+var reBackupCode = regexp.MustCompile(`[0-9A-F]{5}-[0-9A-F]{5}`)
+
+func withSession(req *http.Request, sess *identity.Session) *http.Request {
+	req.AddCookie(&http.Cookie{Name: "test_session", Value: sess.ID})
+	return req
+}
+
+func TestTwoFactorSetup_RequiresSessionAndEnrolsSignedInUser(t *testing.T) {
+	_, mux, users, sessions, _, _ := setupTestAuth(t)
+	user, sess := signedInSession(t, users, sessions)
+
+	// A POST without a session cannot enrol anyone.
+	req := formRequest("/2fa/setup", url.Values{"secret": {"JBSWY3DPEHPK3PXPJBSWY3DP"}, "code": {"000000"}})
+	addCSRF(req)
+	if w := serve(mux, req); w.Code != http.StatusSeeOther {
+		t.Fatalf("expected redirect to sign-in, got %d", w.Code)
+	}
+
+	w := serve(mux, withSession(httptest.NewRequest(http.MethodGet, "/2fa/setup", nil), sess))
+	if w.Code != http.StatusOK {
+		t.Fatalf("GET /2fa/setup with session: %d", w.Code)
+	}
+	body := w.Body.String()
+	secret := hiddenField(body, "secret")
+	if secret == "" || !strings.Contains(body, url.PathEscape(user.Email)) {
+		t.Fatalf("expected a secret and a provisioning URI naming the user's e-mail")
+	}
+	if reBackupCode.MatchString(body) {
+		t.Fatal("backup codes must not be shown before enrolment succeeds")
+	}
+
+	// Wrong code: nothing changes.
+	req = withSession(formRequest("/2fa/setup", url.Values{"secret": {secret}, "code": {"000000"}}), sess)
+	addCSRF(req)
+	if w := serve(mux, req); w.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400 for wrong code, got %d", w.Code)
+	}
+
+	code, _ := identity.GenerateCode(secret, time.Now())
+	req = withSession(formRequest("/2fa/setup", url.Values{"secret": {secret}, "code": {code}}), sess)
+	addCSRF(req)
+	w = serve(mux, req)
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected enrolment page, got %d", w.Code)
+	}
+	codes := reBackupCode.FindAllString(w.Body.String(), -1)
+	if len(codes) != 8 {
+		t.Fatalf("expected 8 backup codes after enrolment, got %d", len(codes))
+	}
+	got, _ := users.GetUserByID(context.Background(), user.ID)
+	if !got.MFAEnabled || got.MFASecret != secret {
+		t.Fatalf("expected MFA enabled with the verified secret")
+	}
+
+	// An active secret cannot be replaced through setup.
+	other, _ := identity.GenerateTOTPSecret()
+	otherCode, _ := identity.GenerateCode(other, time.Now())
+	req = withSession(formRequest("/2fa/setup", url.Values{"secret": {other}, "code": {otherCode}}), sess)
+	addCSRF(req)
+	if w := serve(mux, req); w.Code != http.StatusConflict {
+		t.Fatalf("expected 409 when MFA is already enabled, got %d", w.Code)
+	}
+	if got, _ := users.GetUserByID(context.Background(), user.ID); got.MFASecret != secret {
+		t.Fatal("active TOTP secret was replaced")
+	}
+}
+
+func TestTwoFactorChallenge_AcceptsBackupCodeOnce(t *testing.T) {
+	_, mux, users, sessions, _, _ := setupTestAuth(t)
+	user, sess := signedInSession(t, users, sessions)
+
+	secret, _ := identity.GenerateTOTPSecret()
+	code, _ := identity.GenerateCode(secret, time.Now())
+	req := withSession(formRequest("/2fa/setup", url.Values{"secret": {secret}, "code": {code}}), sess)
+	addCSRF(req)
+	codes := reBackupCode.FindAllString(serve(mux, req).Body.String(), -1)
+	if len(codes) == 0 {
+		t.Fatal("no backup codes issued")
+	}
+
+	challenge := func() string {
+		resp := postFrom(mux, "192.0.2.90:1", "/login", url.Values{"email": {user.Email}, "password": {"CorrectHorse1!"}})
+		loc, _ := url.Parse(resp.Header.Get("Location"))
+		return loc.Query().Get("token")
+	}
+
+	// Lower case and without the dash still matches.
+	typed := strings.ToLower(strings.ReplaceAll(codes[0], "-", ""))
+	resp := postFrom(mux, "192.0.2.90:1", "/2fa/challenge", url.Values{"token": {challenge()}, "code": {typed}})
+	if resp.StatusCode != http.StatusSeeOther || resp.Header.Get("Location") != "/app" {
+		t.Fatalf("backup code sign-in: %d %q", resp.StatusCode, resp.Header.Get("Location"))
+	}
+
+	resp = postFrom(mux, "192.0.2.90:1", "/2fa/challenge", url.Values{"token": {challenge()}, "code": {codes[0]}})
+	if resp.StatusCode != http.StatusUnauthorized {
+		t.Fatalf("reused backup code must be rejected, got %d", resp.StatusCode)
+	}
+}

@@ -23,6 +23,8 @@ type PageData struct {
 	BackupCodes    []string
 	// CSRFToken is rendered into every form as the csrf_token field.
 	CSRFToken string
+	// MFAEnabled switches the 2FA setup page to its completed state.
+	MFAEnabled bool
 }
 
 //go:embed templates/*.kiw

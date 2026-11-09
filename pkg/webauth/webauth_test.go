@@ -312,16 +312,12 @@ func TestWebAuth_EdgeCases(t *testing.T) {
 		t.Fatalf("expected 400 for invalid reset token, got %d", w.Result().StatusCode)
 	}
 
-	// 5. GET /2fa/setup returns setup page
+	// 5. GET /2fa/setup without a session sends the browser to sign in
 	req = httptest.NewRequest("GET", "/2fa/setup", nil)
 	w = httptest.NewRecorder()
 	mux.ServeHTTP(w, req)
-	if w.Result().StatusCode != http.StatusOK {
-		t.Fatalf("expected 200 OK on 2FA setup, got %d", w.Result().StatusCode)
-	}
-	body, _ := io.ReadAll(w.Result().Body)
-	if !strings.Contains(string(body), "Aktivasi Otentikasi 2FA") {
-		t.Fatalf("expected setup text in body")
+	if w.Result().StatusCode != http.StatusSeeOther || w.Result().Header.Get("Location") != "/login?return_to=%2F2fa%2Fsetup" {
+		t.Fatalf("expected redirect to sign-in for 2FA setup, got %d %q", w.Result().StatusCode, w.Result().Header.Get("Location"))
 	}
 
 	_ = resetStore
