@@ -1,12 +1,14 @@
 package webauth
 
 import (
+	"context"
 	"net"
 	"net/http"
 	"strconv"
 	"strings"
-	"sync"
 	"time"
+
+	"github.com/krewire/auth/pkg/state"
 )
 
 // Rate-limit defaults applied when RateLimitConfig fields are zero.
@@ -16,12 +18,10 @@ const (
 	DefaultRateLimitPerAccount = 10
 )
 
-// maxLimiterEntries bounds memory per limiter; expired windows are swept
-// when it is reached.
-const maxLimiterEntries = 100_000
-
-// RateLimitConfig configures in-memory attempt limiting for the sign-in
-// forms. Limits are per process: replicas do not share counters.
+// RateLimitConfig configures attempt limiting for the sign-in forms.
+// Counters live in Config.StateStore: with the default in-memory store each
+// replica counts separately; with a shared store (Redis or SQL) limits
+// apply across all replicas.
 //
 // Counted per window, separately for each route group:
 //   - /login: failed sign-ins per client IP and per e-mail;
@@ -31,6 +31,8 @@ const maxLimiterEntries = 100_000
 //   - /register: every submission per client IP.
 //
 // A blocked request gets HTTP 429 with Retry-After and is not processed.
+// When the state store cannot be reached the forms answer 503 rather
+// than run unlimited.
 type RateLimitConfig struct {
 	// Disabled turns rate limiting off.
 	Disabled bool
@@ -49,7 +51,7 @@ type rateLimits struct {
 	registerIP            *attemptLimiter
 }
 
-func newRateLimits(cfg RateLimitConfig) *rateLimits {
+func newRateLimits(cfg RateLimitConfig, store state.Counter) *rateLimits {
 	if cfg.Disabled {
 		return &rateLimits{} // nil limiters never block
 	}
@@ -62,100 +64,82 @@ func newRateLimits(cfg RateLimitConfig) *rateLimits {
 	if cfg.PerAccount <= 0 {
 		cfg.PerAccount = DefaultRateLimitPerAccount
 	}
-	ip := func() *attemptLimiter { return newAttemptLimiter(cfg.PerIP, cfg.Window) }
-	acct := func() *attemptLimiter { return newAttemptLimiter(cfg.PerAccount, cfg.Window) }
+	ip := func(name string) *attemptLimiter { return newAttemptLimiter(store, name, cfg.PerIP, cfg.Window) }
+	acct := func(name string) *attemptLimiter { return newAttemptLimiter(store, name, cfg.PerAccount, cfg.Window) }
 	return &rateLimits{
-		loginIP: ip(), loginAccount: acct(),
-		mfaIP: ip(), mfaAccount: acct(),
-		resetIP: ip(), resetAccount: acct(),
-		registerIP: ip(),
+		loginIP: ip("login:ip"), loginAccount: acct("login:acct"),
+		mfaIP: ip("mfa:ip"), mfaAccount: acct("mfa:acct"),
+		resetIP: ip("reset:ip"), resetAccount: acct("reset:acct"),
+		registerIP: ip("register:ip"),
 	}
 }
 
-// attemptLimiter counts attempts per key in fixed windows. A nil limiter
-// never blocks.
+// attemptLimiter counts attempts per key in fixed windows of a shared
+// counter store. A nil limiter never blocks.
 type attemptLimiter struct {
-	mu      sync.Mutex
-	limit   int
-	window  time.Duration
-	entries map[string]*attemptWindow
-	now     func() time.Time
+	store  state.Counter
+	name   string
+	limit  int
+	window time.Duration
 }
 
-type attemptWindow struct {
-	start time.Time
-	count int
+func newAttemptLimiter(store state.Counter, name string, limit int, window time.Duration) *attemptLimiter {
+	return &attemptLimiter{store: store, name: name, limit: limit, window: window}
 }
 
-func newAttemptLimiter(limit int, window time.Duration) *attemptLimiter {
-	return &attemptLimiter{limit: limit, window: window, entries: make(map[string]*attemptWindow), now: time.Now}
+// storeKey namespaces and hashes key, so e-mail addresses and IPs do not
+// appear in the shared store verbatim.
+func (l *attemptLimiter) storeKey(key string) string {
+	return "rl:" + l.name + ":" + state.HashKey(key)
 }
 
 // blocked reports whether key has used up its attempts, and for how long.
-func (l *attemptLimiter) blocked(key string) (bool, time.Duration) {
+func (l *attemptLimiter) blocked(ctx context.Context, key string) (bool, time.Duration, error) {
 	if l == nil || key == "" {
-		return false, 0
+		return false, 0, nil
 	}
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	e, ok := l.entries[key]
-	if !ok {
-		return false, 0
+	n, ttl, err := l.store.Count(ctx, l.storeKey(key))
+	if err != nil {
+		return false, 0, err
 	}
-	elapsed := l.now().Sub(e.start)
-	if elapsed >= l.window {
-		delete(l.entries, key)
-		return false, 0
-	}
-	return e.count >= l.limit, l.window - elapsed
+	return n >= int64(l.limit), ttl, nil
 }
 
-// hit counts one attempt for key.
-func (l *attemptLimiter) hit(key string) {
+// hit counts one attempt for key. Errors are ignored: the next blocked
+// check against the same store reports them.
+func (l *attemptLimiter) hit(ctx context.Context, key string) {
 	if l == nil || key == "" {
 		return
 	}
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	now := l.now()
-	e, ok := l.entries[key]
-	if !ok || now.Sub(e.start) >= l.window {
-		if len(l.entries) >= maxLimiterEntries {
-			for k, v := range l.entries {
-				if now.Sub(v.start) >= l.window {
-					delete(l.entries, k)
-				}
-			}
-		}
-		e = &attemptWindow{start: now}
-		l.entries[key] = e
-	}
-	e.count++
+	_, _, _ = l.store.Incr(ctx, l.storeKey(key), l.window)
 }
 
 // reset forgets key, e.g. after a successful sign-in.
-func (l *attemptLimiter) reset(key string) {
+func (l *attemptLimiter) reset(ctx context.Context, key string) {
 	if l == nil || key == "" {
 		return
 	}
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	delete(l.entries, key)
+	_ = l.store.Delete(ctx, l.storeKey(key))
 }
 
-// anyBlocked checks several (limiter, key) pairs and returns the longest wait.
-func anyBlocked(checks ...limitCheck) (bool, time.Duration) {
+// anyBlocked checks several (limiter, key) pairs and returns the longest
+// wait. A store error is returned so the caller can fail closed.
+func anyBlocked(ctx context.Context, checks ...limitCheck) (bool, time.Duration, error) {
 	var blocked bool
 	var wait time.Duration
 	for _, c := range checks {
-		if b, d := c.limiter.blocked(c.key); b {
+		b, d, err := c.limiter.blocked(ctx, c.key)
+		if err != nil {
+			return false, 0, err
+		}
+		if b {
 			blocked = true
 			if d > wait {
 				wait = d
 			}
 		}
 	}
-	return blocked, wait
+	return blocked, wait, nil
 }
 
 type limitCheck struct {
@@ -186,4 +170,12 @@ func setRetryAfter(w http.ResponseWriter, wait time.Duration) {
 		secs = 1
 	}
 	w.Header().Set("Retry-After", strconv.Itoa(secs))
+}
+
+// stateUnavailable answers 503 when the state store fails: the forms never
+// run without their attempt limits or one-time checks.
+func (h *Handler) stateUnavailable(w http.ResponseWriter, r *http.Request, err error) {
+	h.recordAudit(r, "auth.state_store", "failure", "", nil, map[string]any{"error": err.Error()})
+	w.Header().Set("Retry-After", "30")
+	http.Error(w, "Layanan sementara tidak tersedia. Silakan coba lagi.", http.StatusServiceUnavailable)
 }
