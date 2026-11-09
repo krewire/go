@@ -32,9 +32,10 @@ needed) or through the **`krewire-auth-server` daemon** via
 
 - **`pkg/identity`**: User, session, password-reset, and personal access
   token (PAT) models and stores. Memory and SQL (PostgreSQL/SQLite) stores
-  for users and sessions; Redis for sessions; memory-only for reset tokens
-  and PATs. Persistent session stores keep only SHA-256 digests of session
-  identifiers. Passwords use PBKDF2-HMAC-SHA256 (600,000 iterations). Also
+  for users and sessions; Redis for sessions; reset tokens in memory or in
+  a shared `pkg/state` store; memory-only PATs. Persistent session stores
+  keep only SHA-256 digests of session identifiers. Passwords use
+  PBKDF2-HMAC-SHA256 (600,000 iterations). Also
   provides RFC 6238 TOTP, `otpauth://` URIs, hashed recovery codes, and
   optional AES-GCM encryption of TOTP secrets in the SQL store.
 - **`pkg/webauth`**: HTTP handlers and HTML views for `/login`,
@@ -53,10 +54,15 @@ needed) or through the **`krewire-auth-server` daemon** via
 - **`pkg/sso`** (library only, not served by the daemon): OAuth 2.0
   authorization-code client with PKCE helpers and Google/GitHub/Entra ID
   presets, and `VerifyIDToken` for OIDC ID tokens (JWKS signature, `iss`,
-  `aud`, `exp`, `nonce`). SAML 2.0 SP metadata and assertion parsing check
-  issuer, destination, audience, validity, `InResponseTo` and replay, but
-  canonicalization is byte-level, so SAML is not production-grade
-  (architecture §8).
+  `aud`, `exp`, `nonce`). SAML 2.0 SP metadata and assertion parsing verify
+  XML-DSig with Exclusive C14N (signed Response and/or Assertion, tested
+  against xmlsec1-signed and published SimpleSAMLphp responses) and check
+  issuer, destination, audience, validity, `InResponseTo` and replay
+  (`ReplayStore` shares replay protection across replicas; caveats in
+  architecture §8).
+- **`pkg/state`**: Shared short-lived state (attempt counters, one-time
+  claims, single-use values) with memory, Redis and SQL implementations,
+  used for rate limits, 2FA challenges, reset tokens and SAML replay.
 - **`pkg/audit`**: Audit event model, `Ledger` interface, and an in-memory
   ledger. It is not tamper-evident.
 - **`cmd/krewire-auth-server`**: Standalone daemon serving the `webauth`
@@ -89,14 +95,36 @@ Environment variables (full list in
 - `AUTH_COOKIE_CLEAR_DOMAINS`: Old cookie domains to expire on sign-in/sign-out when narrowing the cookie scope
 - `AUTH_ALLOW_SIGNUP` / `AUTH_SIGNUP_ROLES`: Self-registration on/off (default on) and the roles it grants (default `developer`)
 - `AUTH_RATE_LIMIT`, `AUTH_RATE_LIMIT_WINDOW`, `AUTH_RATE_LIMIT_PER_IP`, `AUTH_RATE_LIMIT_PER_ACCOUNT`: Form rate limiting (default on: 15m, 50 per IP, 10 per account)
+- `AUTH_STATE_STORE`: Where rate-limit counters, 2FA challenges and reset tokens live: `memory`, `sql` or `redis` (default: `sql` when `AUTH_DATABASE_DSN` is set, else `memory`)
+- `AUTH_REDIS_URL`: Redis server for `AUTH_STATE_STORE=redis` (`redis://[[user]:password@]host[:port][/db]`, or `rediss://` for TLS)
 - `AUTH_MFA_ENCRYPTION_KEY`: 32-byte key (hex/base64) to encrypt TOTP secrets in the database
 - `AUTH_DEBUG`: Debug logging (also logs undelivered e-mail bodies, which contain reset tokens)
 - `KREWARE_ENV`: `local` (default), `testing`, or `production` (JSON logs)
 
 The daemon also answers `GET /api/userinfo` (claims for a valid session
 cookie or bearer session token), `GET /.well-known/openid-configuration`, and
-`GET /healthz`. Reset tokens, pending 2FA challenges, rate-limit counters, and
-the audit ledger are in memory, so run a single replica.
+`GET /healthz`.
+
+### Running several replicas
+
+Replicas are stateless apart from two shared backends:
+
+1. **Database** (`AUTH_DATABASE_DRIVER=pgx`, `AUTH_DATABASE_DSN=…`) for
+   users, sessions and recovery codes. SQLite only works for replicas on
+   one host sharing the file; use PostgreSQL otherwise.
+2. **State store** for rate-limit counters, pending 2FA challenges and
+   password-reset tokens: `AUTH_STATE_STORE=sql` (the default with a DSN;
+   table `auth_state`, created at start-up) or `AUTH_STATE_STORE=redis`
+   with `AUTH_REDIS_URL`. All replicas must point at the same one.
+
+With both, limits count across replicas, a 2FA challenge or reset link
+issued by one replica works once on any replica, and no sticky sessions are
+needed. If the state store is unreachable the forms answer `503` instead of
+running without limits; a Redis store is also checked at start-up. Without
+a DSN, or with `AUTH_STATE_STORE=memory`, run a single replica. The audit
+ledger is per process in every mode. Library users wire the same stores
+through `webauth.Config.StateStore`, `identity.NewStateResetTokenStore`
+and `sso.SAMLConfig.ReplayStore`.
 
 ### Upgrading from earlier versions
 

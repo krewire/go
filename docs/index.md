@@ -16,6 +16,6 @@ implementation status of each item.
 - **Identity**: user records with tenant label, roles, and status; PBKDF2-SHA256 password hashing; SQL (PostgreSQL/SQLite) or in-memory stores.
 - **Authentication**: password sign-in, TOTP second factor, password reset, opaque server-side sessions, and personal access tokens (library).
 - **Authorization primitives**: `resource:action` permissions, roles with inheritance, and a tenant-isolation check. Products own their own policy.
-- **Federation building blocks**: OAuth 2.0/OIDC client helpers and SAML SP helpers (library only; not served by the daemon; SAML not production-grade).
+- **Federation building blocks**: OAuth 2.0/OIDC client helpers and SAML SP helpers with Exclusive-C14N XML-DSig verification (library only; not served by the daemon).
 - **Web interface**: login, registration, password recovery, and TOTP screens.
 - **Audit**: security event model with an in-memory, non-tamper-evident ledger.
