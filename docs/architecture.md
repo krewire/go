@@ -79,11 +79,16 @@ Each item states what is implemented and what is not.
 - **Password reset** — 32-byte random token, stored as SHA-256 hash, single
   use, issuing a new token invalidates older ones, 30-minute TTL in the web
   flow; a successful reset deletes all of the user's sessions —
-  `password_reset.go`, `pkg/webauth/handler.go`. Only an in-memory token
-  store exists.
+  `password_reset.go`, `pkg/webauth/handler.go`. `MemoryResetTokenStore`
+  is process-local; `StateResetTokenStore` keeps digests in a shared
+  `pkg/state` store (memory, Redis or SQL) and consumes tokens with an
+  atomic take, so a link issued by one replica works once on any replica —
+  `password_reset_state.go`. The daemon uses the latter.
 - **Rate limiting** — the sign-in, 2FA, password-reset and registration
   forms are limited per client IP and per account in fixed windows
-  (`webauth.Config.RateLimit`, on by default) — `pkg/webauth/ratelimit.go`.
+  (`webauth.Config.RateLimit`, on by default). Counters, like pending 2FA
+  challenges, live in `webauth.Config.StateStore` (section 3.5) —
+  `pkg/webauth/ratelimit.go`.
 - **Personal access tokens (PATs)** — `kwp_` prefix, 16-byte id + 32-byte
   secret, only the SHA-256 digest is stored, expiry and revocation, audit hook
   — `pat.go`. Only an in-memory token store exists, and the daemon exposes no
@@ -110,6 +115,32 @@ Each item states what is implemented and what is not.
 - Lifetime: 14 days in the daemon (`DefaultSessionDuration`), 7 days by
   default when embedding `webauth`.
 
+### 3.5 Shared short-lived state — `pkg/state`
+
+Rate-limit counters, pending 2FA challenges, password-reset tokens and SAML
+replay claims must be shared by every replica. `pkg/state` defines
+`Counter` (fixed-window `Incr`/`Count`/`Delete`), `Claimer` (`ClaimOnce`)
+and `KV` (`Put`/`Get`/`Take`/`Delete`), combined as `Store`, with three
+implementations:
+
+- `Memory` — process-local; the default for `webauth.NewHandler` and for
+  the daemon without a database.
+- `Redis` — RESP over TCP without a client library (like the session
+  store), pooled connections, `AUTH`/ACL user, `SELECT`, `rediss://`.
+  `Incr` (INCR + PEXPIRE) and `Take` (GET + DEL) are Lua scripts;
+  `ClaimOnce` is `SET NX PX`.
+- `SQL` — table `auth_state` on PostgreSQL or SQLite (3.35+); `Incr` is one
+  upsert that restarts an expired window, `ClaimOnce` only replaces an
+  expired row, `Take` is `DELETE … RETURNING`; expired rows are swept at
+  most once a minute.
+
+Keys derived from e-mail addresses or bearer tokens are hashed
+(`state.HashKey`). If the store fails, the web forms answer `503` rather
+than run without limits, and SAML parsing rejects the response.
+`pkg/state/statetest` runs one contract suite against all backends
+(`state_test.go`) and `webauth/multireplica_test.go` drives two handler
+instances over one backend.
+
 ### 3.4 Federation / SSO — `pkg/sso` (library only)
 
 The daemon serves **no** SSO routes. The package offers building blocks that
@@ -132,11 +163,14 @@ an embedding product must wire itself (`cloud` mounts
   caller's responsibility, and `Exchange` does not send a PKCE
   `code_verifier`.
 - **SAML 2.0 service provider helpers** — SP metadata generation and
-  `ParseSAMLResponseForRequest` / `ParseSAMLResponse` — `saml.go`. They check
-  the signature, issuer, destination, audience, subject confirmation,
-  validity window, `InResponseTo` and assertion replay (section 8), but the
-  XML canonicalization is still byte-level, so the helpers are not yet
-  suitable for production federation with real IdPs.
+  `ParseSAMLResponseForRequest` / `ParseSAMLResponse` — `saml.go`. They
+  verify XML-DSig enveloped signatures with Exclusive XML Canonicalization
+  (standard library only: `xmltree.go`, `xmldsig.go`) on a signed
+  Response, a signed Assertion, or both, and check issuer, destination,
+  audience, subject confirmation, validity window, `InResponseTo` and
+  assertion replay (section 8). `SAMLConfig.ReplayStore` takes a shared
+  `pkg/state` store for deployments with several replicas. Encrypted
+  assertions, inclusive C14N 1.0 and non-RSA signatures are not supported.
 - Not implemented: Auth acting as an OIDC Provider or SAML Identity Provider,
   account linking between federated and local identities, SCIM provisioning.
 
@@ -357,13 +391,21 @@ State held by one daemon process:
 
 - **Persisted when `AUTH_DATABASE_DSN` is set:** users, sessions (as
   digests), and recovery-code digests.
-- **Always in memory:** password-reset tokens, pending 2FA challenges,
-  rate-limit counters, and the audit ledger. Without a DSN, users and
+- **In the state store (`AUTH_STATE_STORE`):** password-reset token
+  digests, pending 2FA challenges and rate-limit counters. `sql` (the
+  default when `AUTH_DATABASE_DSN` is set) uses the `auth_state` table in
+  the same database; `redis` uses `AUTH_REDIS_URL`; `memory` (the default
+  without a DSN) keeps them in the process.
+- **Always in memory:** the audit ledger. Without a DSN, users and
   sessions are in memory too.
 
-Because some state is only in memory, the daemon supports a **single
-replica**, and a restart cancels pending resets and 2FA challenges, resets
-rate-limit counters, and loses audit history.
+**Several replicas** are supported when all of them share the database
+(`AUTH_DATABASE_DSN`) and a shared state store (`AUTH_STATE_STORE=sql` or
+`redis`): limits then count across replicas, a 2FA challenge or reset link
+issued by one replica can be completed on another exactly once, and no
+sticky sessions are needed. Each replica keeps its own audit ledger. With
+`AUTH_STATE_STORE=memory` run a single replica; a restart then cancels
+pending resets and 2FA challenges and resets rate-limit counters.
 
 ## 8. Security posture and maturity
 
@@ -413,36 +455,61 @@ rate-limit counters, and loses audit history.
 - OIDC ID token verification (signature via JWKS, `iss`, `aud`/`azp`, `exp`,
   `iat`, `nbf`, `nonce`) using only the standard library —
   `pkg/sso/idtoken.go`, `idtoken_test.go`.
-- `ParseSAMLResponse*` rejects documents with more than one
-  Assertion/Signature/SignedInfo, comments, CDATA, DTDs, or processing
-  instructions; takes the digest only from the verified SignedInfo; requires
-  the signature reference to name the assertion ID; accepts only RSA-SHA256/
-  512 (SHA-1 only with `AllowSHA1`); and checks `Status`, `Issuer`,
+- `ParseSAMLResponse*` verifies XML-DSig with Exclusive XML
+  Canonicalization (with or without comments, `InclusiveNamespaces
+  PrefixList` including `#default`) and the enveloped-signature transform:
+  SignedInfo is canonicalised and its RSA signature verified with the
+  configured IdP certificate (never `KeyInfo`) before the reference digest
+  over the canonicalised Response or Assertion is compared. Every signature
+  present must verify; it must sit directly in the Response or the
+  Assertion (at most one each) and reference that element's ID.
+  RSA-SHA256/384/512 with SHA-256/384/512 digests are accepted, SHA-1 only
+  with `AllowSHA1`. The document must have exactly one Assertion, a direct
+  child of the Response, unique IDs, and no comments, CDATA, DTDs,
+  processing instructions or markup in attribute values. Claims are read
+  only after verification. It then checks `Status`, `Issuer`,
   `Destination`, every `AudienceRestriction`, the bearer
   `SubjectConfirmationData` (`Recipient`, `NotOnOrAfter`, `InResponseTo`),
   `Conditions` validity, unsolicited responses (off unless
-  `AllowIdPInitiated`), and assertion replay — `pkg/sso/saml.go`,
-  `saml_checks_test.go`, `saml_wrapping_test.go`.
+  `AllowIdPInitiated`), and assertion replay (`ReplayStore`, shared across
+  replicas, or the process-local `ReplayCache`) — `pkg/sso/saml.go`,
+  `xmldsig.go`, `xmltree.go`. Evidence: the canonicaliser matches 80
+  libxml2 (lxml) Exclusive C14N vectors (`c14n_test.go`); responses signed
+  by xmlsec1 in Okta/Shibboleth-, AD FS- and default-namespace layouts
+  (signed Response, signed Assertion, both; PrefixList; CRLF; SHA-512;
+  SHA-1) and three published SimpleSAMLphp responses from the python3-saml
+  test suite verify, while tampered, prefix-renamed and wrapped variants
+  fail (`saml_fixtures_test.go`, `testdata/saml`); xmlsec1 verifies
+  `SignSAMLResponse` output; the earlier wrapping tests still fail closed
+  (`saml_wrapping_test.go`, `saml_checks_test.go`).
+- Rate-limit counters, pending 2FA challenges, password-reset tokens and
+  SAML replay claims can live in a shared Redis or SQL store with atomic
+  operations, so limits and single-use guarantees hold across replicas;
+  the forms fail closed (`503`) when the store is unavailable —
+  `pkg/state`, `webauth/multireplica_test.go`.
 
 ### Known gaps
 
 **High risk**
 
-- SAML still uses byte-level "canonicalization" instead of exclusive C14N,
-  needs exactly one RSA signature inside the assertion, and has only been
-  tested against the package's own signer. Treat it as unsuitable for
-  production federation until it uses a real XML-DSig implementation and is
-  verified against real IdPs (a larger redesign).
 - When an operator opts into a shared `AUTH_COOKIE_DOMAIN` (the hosted
   image does), every host under that domain receives session tokens; safety
   depends on those hosts stripping `krewire_session` (section 6).
 
 **Medium risk**
 
-- Rate-limit counters, the SAML replay cache, pending 2FA challenges, and
-  reset tokens live in one process. Several replicas would each apply their
-  own limits and could accept a replayed assertion once per replica; shared
-  state (for example Redis) is needed before scaling out.
+- The SAML helpers are library-only and have not yet been run against a
+  live IdP integration in a product; encrypted assertions, inclusive C14N
+  1.0, ECDSA signatures and metadata-driven key rollover are unsupported
+  (responses using them are rejected). Signatures are verified against the
+  single configured IdP certificate; certificate validity dates are not
+  checked.
+- Without AUTH_DATABASE_DSN the audit ledger is per process and in memory,
+  so with several replicas each holds only its own events.
+- `pkg/sso` keeps no OIDC `state`, `nonce` or PKCE verifier itself; an
+  embedding product running several replicas must keep them in shared
+  storage (a `state.KV` with `Take` fits). `identity.MemoryTokenStore`
+  (PATs) is process-local.
 - Recovery codes have 40 bits of entropy and are stored as unsalted
   SHA-256, which resists casual disclosure but not offline brute force of a
   leaked database. TOTP enrolment needs no password re-entry, and there is
@@ -466,7 +533,8 @@ rate-limit counters, and loses audit history.
 
 - No e-mail delivery. Password reset in a deployed daemon works only if an
   operator reads the debug log.
-- Single replica only (section 7).
+- Several replicas need a shared database and `AUTH_STATE_STORE=sql` or
+  `redis` (section 7); the in-memory default is single-replica only.
 
 ## 9. Compatibility expectations for consumers
 
