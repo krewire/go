@@ -128,6 +128,25 @@ func TestAPI_Auth_DeveloperCanDeployToOwnTenant(t *testing.T) {
 	if w.Code != http.StatusAccepted {
 		t.Fatalf("expected 202 Accepted for deployment, got %d: %s", w.Code, w.Body.String())
 	}
+
+	// The build runs in the background; wait for it to finish so it does not
+	// race the temporary source directory's cleanup.
+	var dep controlplane.Deployment
+	_ = json.Unmarshal(w.Body.Bytes(), &dep)
+	waitForDeploymentDone(t, store, tenant.ID, dep.ID)
+}
+
+func waitForDeploymentDone(t *testing.T, store controlplane.Store, tenantID, depID string) {
+	t.Helper()
+	deadline := time.Now().Add(30 * time.Second)
+	for time.Now().Before(deadline) {
+		d, err := store.GetDeployment(tenantID, depID)
+		if err == nil && (d.Status == controlplane.StatusRunning || d.Status == controlplane.StatusFailed) {
+			return
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	t.Fatalf("deployment %s did not finish", depID)
 }
 
 func TestAPI_Auth_TenantMismatchReturns403Forbidden(t *testing.T) {
