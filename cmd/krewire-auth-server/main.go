@@ -5,6 +5,8 @@ package main
 import (
 	"context"
 	"database/sql"
+	"encoding/base64"
+	"encoding/hex"
 	"fmt"
 	"net/http"
 	"os"
@@ -213,6 +215,8 @@ type config struct {
 	// cookies are expired on sign-in and sign-out (migration aid).
 	clearCookieDomains []string
 	rateLimit          webauth.RateLimitConfig
+	// mfaKey (AUTH_MFA_ENCRYPTION_KEY) seals TOTP secrets in the database.
+	mfaKey []byte
 }
 
 func (c *config) hasTLS() bool { return c.tlsCert != "" && c.tlsKey != "" }
@@ -249,6 +253,13 @@ func loadConfig(logger interface {
 	if c.cookieDomain != "" {
 		logger.Warn("session cookie shared with every host under AUTH_COOKIE_DOMAIN; those hosts receive raw session tokens",
 			"domain", c.cookieDomain)
+	}
+	if raw := strings.TrimSpace(os.Getenv("AUTH_MFA_ENCRYPTION_KEY")); raw != "" {
+		key, err := decodeKey(raw)
+		if err != nil {
+			return nil, fmt.Errorf("AUTH_MFA_ENCRYPTION_KEY: %w", err)
+		}
+		c.mfaKey = key
 	}
 	rl, err := loadRateLimit()
 	if err != nil {
@@ -321,6 +332,18 @@ func openStores(logger interface {
 		_ = db.Close()
 		return nil, nil, nil, err
 	}
+	if cfg.mfaKey != nil {
+		if err := users.SetSecretKey(cfg.mfaKey); err != nil {
+			_ = db.Close()
+			return nil, nil, nil, err
+		}
+		n, err := users.EncryptMFASecrets(ctx)
+		if err != nil {
+			_ = db.Close()
+			return nil, nil, nil, err
+		}
+		logger.Info("TOTP secrets encrypted at rest", "rewritten", n)
+	}
 	sessions, err := identity.NewSQLSessionStore(db, cfg.driver)
 	if err != nil {
 		_ = db.Close()
@@ -372,6 +395,20 @@ func (w *loggingResponseWriter) WriteHeader(status int) {
 	w.wroteHeader = true
 	w.status = status
 	w.ResponseWriter.WriteHeader(status)
+}
+
+// decodeKey parses a 32-byte key given as hex or (raw or padded, standard or
+// URL-safe) base64.
+func decodeKey(raw string) ([]byte, error) {
+	if b, err := hex.DecodeString(raw); err == nil && len(b) == 32 {
+		return b, nil
+	}
+	for _, enc := range []*base64.Encoding{base64.StdEncoding, base64.RawStdEncoding, base64.URLEncoding, base64.RawURLEncoding} {
+		if b, err := enc.DecodeString(raw); err == nil && len(b) == 32 {
+			return b, nil
+		}
+	}
+	return nil, fmt.Errorf("expected 32 bytes encoded as hex or base64 (e.g. openssl rand -base64 32)")
 }
 
 // loadRateLimit reads AUTH_RATE_LIMIT (on by default; "off", "false", "0"

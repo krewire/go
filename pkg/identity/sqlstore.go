@@ -2,6 +2,7 @@ package identity
 
 import (
 	"context"
+	"crypto/cipher"
 	"database/sql"
 	"encoding/json"
 	"errors"
@@ -85,6 +86,8 @@ func newSQLDialect(driver string) (orm.Dialect, error) {
 type SQLUserStore struct {
 	db      *sql.DB
 	dialect orm.Dialect
+	// secretAEAD, when set by SetSecretKey, seals mfa_secret at rest.
+	secretAEAD cipher.AEAD
 }
 
 // NewSQLUserStore wraps db as a persistent user store. driver must name the
@@ -138,6 +141,10 @@ func (s *SQLUserStore) CreateUser(ctx context.Context, user *User) error {
 	if err != nil {
 		return err
 	}
+	mfaSecret, err := s.sealSecret(user.ID, user.MFASecret)
+	if err != nil {
+		return err
+	}
 
 	var existingID string
 	var checkQuery string
@@ -161,7 +168,7 @@ func (s *SQLUserStore) CreateUser(ctx context.Context, user *User) error {
 
 	_, err = s.db.ExecContext(ctx, query,
 		user.ID, user.TenantID, user.Email, user.Name, user.PasswordHash,
-		user.MFAEnabled, user.MFASecret, roles, user.Status, user.CreatedAt.UnixNano(),
+		user.MFAEnabled, mfaSecret, roles, user.Status, user.CreatedAt.UnixNano(),
 	)
 	if err != nil {
 		if isUniqueViolation(err) {
@@ -186,7 +193,7 @@ func (s *SQLUserStore) GetUserByTenantAndEmail(ctx context.Context, tenantID, em
 	query := fmt.Sprintf(`SELECT id, tenant_id, email, name, password_hash, mfa_enabled, mfa_secret, roles, status, created_at
   FROM %s WHERE tenant_id = %s AND email = %s`, sqlUsersTable, s.dialect.Placeholder(1), s.dialect.Placeholder(2))
 
-	user, err := scanUser(s.db.QueryRowContext(ctx, query, tenantID, normEmail))
+	user, err := s.scanUser(s.db.QueryRowContext(ctx, query, tenantID, normEmail))
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrUserNotFound
 	}
@@ -200,7 +207,7 @@ func (s *SQLUserStore) getUser(ctx context.Context, column, value string) (*User
 	query := fmt.Sprintf(`SELECT id, tenant_id, email, name, password_hash, mfa_enabled, mfa_secret, roles, status, created_at
   FROM %s WHERE %s = %s`, sqlUsersTable, column, s.dialect.Placeholder(1))
 
-	user, err := scanUser(s.db.QueryRowContext(ctx, query, value))
+	user, err := s.scanUser(s.db.QueryRowContext(ctx, query, value))
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrUserNotFound
 	}
@@ -241,6 +248,10 @@ func (s *SQLUserStore) UpdateUser(ctx context.Context, user *User) error {
 	if err != nil {
 		return err
 	}
+	mfaSecret, err := s.sealSecret(user.ID, user.MFASecret)
+	if err != nil {
+		return err
+	}
 
 	query := fmt.Sprintf(`UPDATE %s SET
     tenant_id = %s, email = %s, name = %s, password_hash = %s,
@@ -255,7 +266,7 @@ func (s *SQLUserStore) UpdateUser(ctx context.Context, user *User) error {
 
 	res, err := s.db.ExecContext(ctx, query,
 		user.TenantID, user.Email, user.Name, user.PasswordHash,
-		user.MFAEnabled, user.MFASecret, roles, user.Status, user.CreatedAt.UnixNano(),
+		user.MFAEnabled, mfaSecret, roles, user.Status, user.CreatedAt.UnixNano(),
 		user.ID,
 	)
 	if err != nil {
@@ -283,6 +294,10 @@ func (s *SQLUserStore) UpdatePassword(ctx context.Context, userID, newPasswordHa
 }
 
 func (s *SQLUserStore) SetMFA(ctx context.Context, userID string, enabled bool, secret string) error {
+	secret, err := s.sealSecret(userID, secret)
+	if err != nil {
+		return err
+	}
 	return s.execUserUpdate(ctx,
 		fmt.Sprintf("UPDATE %s SET mfa_enabled = %s, mfa_secret = %s WHERE id = %s",
 			sqlUsersTable, s.dialect.Placeholder(1), s.dialect.Placeholder(2), s.dialect.Placeholder(3)),
@@ -304,7 +319,7 @@ func (s *SQLUserStore) execUserUpdate(ctx context.Context, query string, args ..
 	return nil
 }
 
-func scanUser(row *sql.Row) (*User, error) {
+func (s *SQLUserStore) scanUser(row *sql.Row) (*User, error) {
 	var (
 		user      User
 		roles     string
@@ -323,6 +338,11 @@ func scanUser(row *sql.Row) (*User, error) {
 	if createdAt != 0 {
 		user.CreatedAt = time.Unix(0, createdAt).UTC()
 	}
+	secret, err := s.openSecret(user.ID, user.MFASecret)
+	if err != nil {
+		return nil, err
+	}
+	user.MFASecret = secret
 	return &user, nil
 }
 

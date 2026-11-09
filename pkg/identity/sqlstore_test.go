@@ -487,3 +487,80 @@ func TestSQLSessionStore_MigratesPlaintextIDs(t *testing.T) {
 		t.Fatalf("second migration changed the digest: %q %v", stored, err)
 	}
 }
+
+func TestSQLUserStore_EncryptsMFASecrets(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	store, _ := identity.NewSQLUserStore(db, sqlTestDriver)
+
+	// A secret written before encryption was enabled.
+	legacy := &identity.User{TenantID: "ten_1", Email: "legacy@example.com", Name: "L", PasswordHash: "h", MFAEnabled: true, MFASecret: "JBSWY3DPEHPK3PXP"}
+	if err := store.CreateUser(ctx, legacy); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := store.SetSecretKey([]byte("short")); err == nil {
+		t.Fatal("expected short key to be rejected")
+	}
+	key := make([]byte, 32)
+	for i := range key {
+		key[i] = byte(i)
+	}
+	if err := store.SetSecretKey(key); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := store.GetUserByID(ctx, legacy.ID); got.MFASecret != "JBSWY3DPEHPK3PXP" {
+		t.Fatalf("plaintext legacy secret must stay readable, got %q", got.MFASecret)
+	}
+	if n, err := store.EncryptMFASecrets(ctx); err != nil || n != 1 {
+		t.Fatalf("EncryptMFASecrets: n=%d err=%v", n, err)
+	}
+	if n, _ := store.EncryptMFASecrets(ctx); n != 0 {
+		t.Fatalf("EncryptMFASecrets must be idempotent, rewrote %d", n)
+	}
+
+	fresh := &identity.User{TenantID: "ten_1", Email: "fresh@example.com", Name: "F", PasswordHash: "h"}
+	if err := store.CreateUser(ctx, fresh); err != nil {
+		t.Fatal(err)
+	}
+	if err := store.SetMFA(ctx, fresh.ID, true, "KRSXG5DJNZTQ"); err != nil {
+		t.Fatal(err)
+	}
+
+	rows, err := db.Query("SELECT id, mfa_secret FROM auth_users")
+	if err != nil {
+		t.Fatal(err)
+	}
+	stored := map[string]string{}
+	for rows.Next() {
+		var id, secret string
+		_ = rows.Scan(&id, &secret)
+		stored[id] = secret
+	}
+	_ = rows.Close()
+	for id, secret := range stored {
+		if len(secret) < 8 || secret[:7] != "enc:v1:" {
+			t.Fatalf("user %s secret not sealed at rest: %q", id, secret)
+		}
+	}
+
+	for id, want := range map[string]string{legacy.ID: "JBSWY3DPEHPK3PXP", fresh.ID: "KRSXG5DJNZTQ"} {
+		if got, err := store.GetUserByID(ctx, id); err != nil || got.MFASecret != want {
+			t.Fatalf("decrypt %s: %q %v", id, got.MFASecret, err)
+		}
+	}
+
+	// Ciphertext is bound to its user: moving it to another row fails.
+	if _, err := db.Exec("UPDATE auth_users SET mfa_secret = ? WHERE id = ?", stored[legacy.ID], fresh.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.GetUserByID(ctx, fresh.ID); err == nil {
+		t.Fatal("swapped ciphertext must not decrypt")
+	}
+
+	// Without the key, sealed secrets are not returned as if they were plaintext.
+	keyless, _ := identity.NewSQLUserStore(db, sqlTestDriver)
+	if _, err := keyless.GetUserByID(ctx, legacy.ID); err == nil {
+		t.Fatal("expected error reading a sealed secret without the key")
+	}
+}

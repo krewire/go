@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"database/sql"
 	"testing"
 	"time"
@@ -93,5 +94,32 @@ func TestLoadConfigRateLimit(t *testing.T) {
 	t.Setenv("AUTH_RATE_LIMIT_PER_IP", "-1")
 	if _, err := loadConfig(nopLogger{}); err == nil {
 		t.Fatal("expected invalid AUTH_RATE_LIMIT_PER_IP to be rejected")
+	}
+}
+
+func TestDecodeKey(t *testing.T) {
+	hexKey := "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+	b64Key := "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+	for _, raw := range []string{hexKey, b64Key, "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"} {
+		k, err := decodeKey(raw)
+		if err != nil || len(k) != 32 || k[31] != 0x1f {
+			t.Fatalf("decodeKey(%q) = %x, %v", raw, k, err)
+		}
+	}
+	if _, err := decodeKey("too-short"); err == nil {
+		t.Fatal("expected short key to be rejected")
+	}
+}
+
+func TestOpenStoresEncryptsMFASecrets(t *testing.T) {
+	key, _ := decodeKey("000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f")
+	cfg := &config{driver: "sqlite", dsn: "file:mfakeytest?mode=memory&cache=shared", mfaKey: key}
+	db, users, _, err := openStores(nopLogger{}, cfg)
+	if err != nil {
+		t.Fatalf("openStores: %v", err)
+	}
+	defer db.Close()
+	if err := users.SetMFA(context.Background(), "missing", true, "X"); err == nil {
+		t.Fatal("expected ErrUserNotFound for an unknown user")
 	}
 }
