@@ -271,3 +271,29 @@ func TestSessionCookie_HostOnlyByDefaultAndLegacyDomainsExpired(t *testing.T) {
 		t.Fatalf("expected legacy .example.com cookie expired and host-only cookie set, got %v", resp.Header.Values("Set-Cookie"))
 	}
 }
+
+func TestLogin_SuspendedAccountGetsGenericError(t *testing.T) {
+	_, mux, users, _, _, _ := setupTestAuth(t)
+	hash, _ := identity.HashPassword("GoodPassword123!")
+	_ = users.CreateUser(context.Background(), &identity.User{Email: "s@example.com", Name: "S", PasswordHash: hash, Status: "suspended"})
+
+	attempt := func(email, password string) (int, string) {
+		req := formRequest("/login", url.Values{"email": {email}, "password": {password}})
+		addCSRF(req)
+		w := serve(mux, req)
+		return w.Code, w.Body.String()
+	}
+	codeSusp, bodySusp := attempt("s@example.com", "GoodPassword123!")
+	codeWrong, bodyWrong := attempt("s@example.com", "WrongPassword1!")
+	codeNone, bodyNone := attempt("nobody@example.com", "WrongPassword1!")
+	if codeSusp != http.StatusUnauthorized || codeWrong != codeSusp || codeNone != codeSusp {
+		t.Fatalf("expected identical 401s, got %d/%d/%d", codeSusp, codeWrong, codeNone)
+	}
+	if strings.Contains(bodySusp, "dinonaktifkan") {
+		t.Fatal("suspended status leaked on the login page")
+	}
+	strip := func(s string) string { return s[:strings.Index(s, `name="email"`)] }
+	if strip(bodySusp) != strip(bodyWrong) || strip(bodyWrong) != strip(bodyNone) {
+		t.Fatal("login failure pages differ between suspended, wrong-password and unknown accounts")
+	}
+}

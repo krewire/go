@@ -390,20 +390,24 @@ func (h *Handler) handleLoginSubmit(w http.ResponseWriter, r *http.Request) {
 		fail(msg)
 	}
 
+	// Unknown e-mail, wrong password and suspended account all produce the
+	// same response, and an unknown e-mail still pays for one password hash,
+	// so the form reveals neither which accounts exist nor their status.
 	user, err := h.userStore.GetUserByEmail(r.Context(), email)
 	if err != nil {
-		failCredentials("Email atau password yang Anda masukkan salah.")
-		return
-	}
-
-	if user.Status == "suspended" {
-		failCredentials("Akun Anda sedang dinonaktifkan. Hubungi administrator.")
+		_, _ = identity.VerifyPassword(password, dummyPasswordHash())
+		failCredentials(invalidCredentialsMessage)
 		return
 	}
 
 	valid, err := identity.VerifyPassword(password, user.PasswordHash)
 	if err != nil || !valid {
-		failCredentials("Email atau password yang Anda masukkan salah.")
+		failCredentials(invalidCredentialsMessage)
+		return
+	}
+	if user.Status == "suspended" {
+		h.recordAudit(r, "auth.login", "failure", user.ID, user, map[string]any{"reason": "suspended"})
+		failCredentials(invalidCredentialsMessage)
 		return
 	}
 	h.limits.loginAccount.reset(acctKey)
@@ -1005,6 +1009,23 @@ func (h *Handler) pruneExpiredChallengesLocked(now time.Time) {
 			delete(h.pending2FA, token)
 		}
 	}
+}
+
+// invalidCredentialsMessage is the single sign-in failure message.
+const invalidCredentialsMessage = "Email atau password yang Anda masukkan salah."
+
+var (
+	dummyHashOnce sync.Once
+	dummyHash     string
+)
+
+// dummyPasswordHash returns a valid hash of a random password, used to keep
+// the cost of a sign-in for an unknown e-mail equal to a real one.
+func dummyPasswordHash() string {
+	dummyHashOnce.Do(func() {
+		dummyHash, _ = identity.HashPassword(makeToken())
+	})
+	return dummyHash
 }
 
 func makeToken() string {
