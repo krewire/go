@@ -21,6 +21,7 @@ import (
 	"github.com/krewire/auth/pkg/audit"
 	"github.com/krewire/auth/pkg/identity"
 	"github.com/krewire/auth/pkg/middleware"
+	"github.com/krewire/auth/pkg/state"
 	"github.com/krewire/auth/pkg/webauth"
 	"github.com/krewire/krewire/pkg/env"
 	"github.com/krewire/krewire/pkg/log"
@@ -104,7 +105,14 @@ func main() {
 		os.Exit(1)
 	}
 
-	resetStore := identity.NewMemoryResetTokenStore()
+	// 1b. Shared short-lived state: rate limits, 2FA challenges, reset
+	// tokens. Replicas must share it (AUTH_STATE_STORE=redis or sql).
+	stateStore, err := openStateStore(logger, cfg, db)
+	if err != nil {
+		logger.Error("failed to open state store", "error", err)
+		os.Exit(1)
+	}
+	resetStore := identity.NewStateResetTokenStore(stateStore)
 	auditLedger := audit.NewMemoryLedger()
 
 	// 2. WebAuth handler.
@@ -114,6 +122,7 @@ func main() {
 		UserStore:          userStore,
 		SessionStore:       sessionStore,
 		ResetTokenStore:    resetStore,
+		StateStore:         stateStore,
 		CookieName:         DefaultSessionCookieName,
 		CookieDomain:       cfg.cookieDomain,
 		ClearCookieDomains: cfg.clearCookieDomains,
@@ -259,6 +268,13 @@ type config struct {
 	// signupRoles (AUTH_SIGNUP_ROLES, default "developer") are granted to
 	// self-registered users.
 	signupRoles []string
+	// stateStore (AUTH_STATE_STORE) selects where rate-limit counters, 2FA
+	// challenges and reset tokens live: "memory", "sql" or "redis". Empty
+	// follows the session store: "sql" with AUTH_DATABASE_DSN, else
+	// "memory".
+	stateStore string
+	// redisURL (AUTH_REDIS_URL) is the Redis server for stateStore=redis.
+	redisURL string
 }
 
 func (c *config) hasTLS() bool { return c.tlsCert != "" && c.tlsKey != "" }
@@ -317,6 +333,29 @@ func loadConfig(logger interface {
 		if c.signupRoles == nil {
 			c.signupRoles = []string{}
 		}
+	}
+	c.stateStore = strings.ToLower(strings.TrimSpace(os.Getenv("AUTH_STATE_STORE")))
+	c.redisURL = strings.TrimSpace(os.Getenv("AUTH_REDIS_URL"))
+	switch c.stateStore {
+	case "":
+		c.stateStore = "memory"
+		if c.dsn != "" {
+			c.stateStore = "sql"
+		}
+	case "memory":
+	case "sql":
+		if c.dsn == "" {
+			return nil, fmt.Errorf("AUTH_STATE_STORE=sql requires AUTH_DATABASE_DSN")
+		}
+	case "redis":
+		if c.redisURL == "" {
+			return nil, fmt.Errorf("AUTH_STATE_STORE=redis requires AUTH_REDIS_URL")
+		}
+		if _, err := state.ParseRedisURL(c.redisURL); err != nil {
+			return nil, fmt.Errorf("AUTH_REDIS_URL: %w", err)
+		}
+	default:
+		return nil, fmt.Errorf("AUTH_STATE_STORE: expected memory, sql or redis, got %q", os.Getenv("AUTH_STATE_STORE"))
 	}
 	rl, err := loadRateLimit()
 	if err != nil {
@@ -408,6 +447,48 @@ func openStores(logger interface {
 	}
 	logger.Info("persistent stores ready", "driver", cfg.driver)
 	return db, users, sessions, nil
+}
+
+// openStateStore returns the store for rate-limit counters, pending 2FA
+// challenges and password reset tokens, selected by cfg.stateStore. The
+// SQL store reuses the identity database handle.
+func openStateStore(logger interface {
+	Info(msg string, args ...any)
+	Warn(msg string, args ...any)
+}, cfg *config, db *sql.DB) (state.Store, error) {
+	switch cfg.stateStore {
+	case "sql":
+		if db == nil {
+			return nil, fmt.Errorf("AUTH_STATE_STORE=sql requires AUTH_DATABASE_DSN")
+		}
+		s, err := state.NewSQL(db, cfg.driver)
+		if err != nil {
+			return nil, err
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), DefaultMigrationTimeout)
+		defer cancel()
+		if err := s.Migrate(ctx); err != nil {
+			return nil, err
+		}
+		logger.Info("shared state store ready", "backend", "sql", "driver", cfg.driver)
+		return s, nil
+	case "redis":
+		opts, err := state.ParseRedisURL(cfg.redisURL)
+		if err != nil {
+			return nil, fmt.Errorf("AUTH_REDIS_URL: %w", err)
+		}
+		r := state.NewRedis(opts)
+		ctx, cancel := context.WithTimeout(context.Background(), DefaultMigrationTimeout)
+		defer cancel()
+		if err := r.Ping(ctx); err != nil {
+			return nil, err
+		}
+		logger.Info("shared state store ready", "backend", "redis", "addr", opts.Addr, "tls", opts.TLS != nil)
+		return r, nil
+	default:
+		logger.Warn("rate limits, 2FA challenges and reset tokens are kept in process memory; run a single replica or set AUTH_STATE_STORE=redis|sql")
+		return state.NewMemory(), nil
+	}
 }
 
 // sqlDriverName maps the accepted AUTH_DATABASE_DRIVER aliases onto the
