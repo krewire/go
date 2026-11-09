@@ -3,6 +3,7 @@ package gateway
 import (
 	"context"
 	"crypto/tls"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httputil"
@@ -65,6 +66,7 @@ type Router struct {
 	baseDomain             string
 	routes                 map[string]*httputil.ReverseProxy
 	ports                  map[string]int
+	owners                 map[string]string
 	transport              *http.Transport
 	tlsManager             *TLSManager
 	rateLimiter            *RateLimiter
@@ -92,6 +94,7 @@ func NewRouterWithOptions(opts RouterOptions) *Router {
 		baseDomain:             baseDomain,
 		routes:                 make(map[string]*httputil.ReverseProxy),
 		ports:                  make(map[string]int),
+		owners:                 make(map[string]string),
 		externalValidator:      opts.DomainValidator,
 		disableSecurityHeaders: opts.DisableSecurityHeaders,
 		disableRateLimit:       opts.DisableRateLimit,
@@ -179,12 +182,52 @@ func (r *Router) HTTPRedirectHandler() http.Handler {
 	return r.tlsManager.HTTPRedirectHandler()
 }
 
-// Register registers or hot-reloads a host mapping to an internal port.
+// ErrHostOwned is returned when a hostname is already routed for a different owner.
+var ErrHostOwned = errors.New("hostname is already routed to another project")
+
+// Register registers or hot-reloads a host mapping to an internal port. It
+// does not check ownership; use RegisterOwned for tenant workloads.
 func (r *Router) Register(hostname string, port int) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	r.registerLocked(strings.ToLower(hostname), port)
+	delete(r.owners, strings.ToLower(hostname))
+}
 
-	hostname = strings.ToLower(hostname)
+// RegisterOwned routes every hostname to port on behalf of owner (for
+// example a project ID). If any hostname is already routed for a different
+// owner, nothing is registered and ErrHostOwned is returned, so one tenant's
+// deployment can never take over another tenant's route. Hosts registered
+// with Register have no owner and can be claimed.
+func (r *Router) RegisterOwned(owner string, port int, hostnames ...string) error {
+	if owner == "" {
+		return errors.New("route owner must not be empty")
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+
+	for _, h := range hostnames {
+		h = strings.ToLower(h)
+		if cur, ok := r.owners[h]; ok && cur != owner {
+			return fmt.Errorf("%w: %s", ErrHostOwned, h)
+		}
+	}
+	for _, h := range hostnames {
+		h = strings.ToLower(h)
+		r.registerLocked(h, port)
+		r.owners[h] = owner
+	}
+	return nil
+}
+
+// Owner returns the owner of a routed hostname, or "" when it has none.
+func (r *Router) Owner(hostname string) string {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	return r.owners[strings.ToLower(hostname)]
+}
+
+func (r *Router) registerLocked(hostname string, port int) {
 	targetURL, _ := url.Parse(fmt.Sprintf("http://127.0.0.1:%d", port))
 
 	proxy := httputil.NewSingleHostReverseProxy(targetURL)
@@ -227,6 +270,7 @@ func (r *Router) Unregister(hostname string) {
 	hostname = strings.ToLower(hostname)
 	delete(r.routes, hostname)
 	delete(r.ports, hostname)
+	delete(r.owners, hostname)
 }
 
 // ServeHTTP inspects the incoming request Host, applies security and rate limiting, and proxies.

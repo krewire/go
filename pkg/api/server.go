@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"regexp"
 	"strconv"
 	"strings"
 	"sync"
@@ -331,13 +332,30 @@ func (s *Server) handleCreateProject(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	if !validSlug(req.Slug) {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid slug: use 1-63 lowercase letters, digits, or hyphens, not starting or ending with a hyphen"})
+		return
+	}
+
 	proj, err := s.store.CreateProject(req.TenantID, req.Name, req.Slug, req.Kind, req.Env)
 	if err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		status := http.StatusBadRequest
+		if errors.Is(err, controlplane.ErrSlugTaken) {
+			status = http.StatusConflict
+		}
+		writeJSON(w, status, map[string]string{"error": err.Error()})
 		return
 	}
 
 	writeJSON(w, http.StatusCreated, proj)
+}
+
+// slugPattern matches a single DNS label, because the slug becomes the
+// workload host <slug>.<CLOUD_DOMAIN>.
+var slugPattern = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
+
+func validSlug(slug string) bool {
+	return slugPattern.MatchString(slug)
 }
 
 func (s *Server) handleListProjects(w http.ResponseWriter, r *http.Request) {
@@ -478,11 +496,14 @@ func (s *Server) executeDeploy(proj *controlplane.Project, sourceDir, commitSHA 
 			DrainTimeout: 15 * time.Second,
 			LogWriter:    supWriter,
 		}, func(newPort int) error {
-			s.router.Register(fmt.Sprintf("%s.%s", proj.Slug, s.baseDomain), newPort)
+			hosts := []string{fmt.Sprintf("%s.%s", proj.Slug, s.baseDomain)}
 			if proj.CustomDomain != "" {
-				s.router.Register(proj.CustomDomain, newPort)
+				hosts = append(hosts, proj.CustomDomain)
 			}
-			return nil
+			// Routes are owned by the project, so a project of another tenant
+			// with the same slug (possible in databases created before slugs
+			// were globally unique) cannot overwrite them.
+			return s.router.RegisterOwned(proj.ID, newPort, hosts...)
 		})
 		if err != nil {
 			publishLog("error", fmt.Sprintf("Failed to launch supervisor instance: %v", err))

@@ -288,6 +288,14 @@ func (s *SQLiteStore) CreateProject(tenantID, name, slug, kind string, env map[s
 	if exists == 1 {
 		return nil, ErrDuplicateSlug
 	}
+	// Slugs name the workload host, so they must be unique across tenants.
+	// Not a UNIQUE index: databases created earlier may already hold
+	// cross-tenant duplicates, and the gateway refuses those routes instead.
+	exists = 0
+	_ = s.db.QueryRow("SELECT 1 FROM projects WHERE slug = ? LIMIT 1", slug).Scan(&exists)
+	if exists == 1 {
+		return nil, ErrSlugTaken
+	}
 
 	if env == nil {
 		env = make(map[string]string)

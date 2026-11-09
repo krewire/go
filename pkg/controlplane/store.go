@@ -168,15 +168,22 @@ func (s *MemoryStore) CreateProject(tenantID, name, slug, kind string, env map[s
 		return nil, ErrTenantNotFound
 	}
 
-	// Count existing projects for tenant
+	// Count existing projects for tenant; slugs are unique across tenants
+	// because they name the workload host.
 	count := 0
+	slugTaken := false
 	for _, p := range s.projects {
 		if p.TenantID == tenantID {
 			if p.Slug == slug {
 				return nil, ErrDuplicateSlug
 			}
 			count++
+		} else if p.Slug == slug {
+			slugTaken = true
 		}
+	}
+	if slugTaken {
+		return nil, ErrSlugTaken
 	}
 
 	if count >= tenant.MaxProjects {

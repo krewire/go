@@ -10,7 +10,10 @@ var (
 	ErrDeploymentNotFound = errors.New("deployment not found")
 	ErrTenantNotFound     = errors.New("tenant not found")
 	ErrDuplicateSlug      = errors.New("project slug already exists for tenant")
-	ErrQuotaExceeded      = errors.New("tenant resource quota exceeded")
+	// ErrSlugTaken means another tenant already uses the slug. Slugs name the
+	// workload host <slug>.<CLOUD_DOMAIN>, so they must be unique across tenants.
+	ErrSlugTaken     = errors.New("project slug is already in use")
+	ErrQuotaExceeded = errors.New("tenant resource quota exceeded")
 )
 
 // DeploymentStatus represents the current state of a deployment execution.
