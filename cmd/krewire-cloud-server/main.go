@@ -65,6 +65,16 @@ func main() {
 	}
 	builder := runner.NewBuilder()
 	sup := supervisor.NewSupervisor(DefaultSupervisorStartPort)
+	isolation, err := supervisor.IsolationFromEnv(os.Getenv)
+	if err != nil {
+		log.Fatalf("Invalid workload isolation settings: %v", err)
+	}
+	if err := sup.SetIsolation(isolation); err != nil {
+		log.Fatalf("Cannot apply workload isolation: %v", err)
+	}
+	if os.Geteuid() == 0 && !isolation.RunAs {
+		log.Printf("Warning: server runs as root and %s is not set, so workloads run as root", supervisor.EnvWorkloadUID)
+	}
 	router := gateway.NewRouterWithOptions(gateway.RouterOptions{
 		BaseDomain: baseDomain,
 		CertDir:    os.Getenv("CLOUD_CERT_DIR"),

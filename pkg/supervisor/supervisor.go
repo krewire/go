@@ -84,6 +84,7 @@ type Supervisor struct {
 	mu        sync.RWMutex
 	instances map[string]*Instance
 	basePort  int32
+	isolation Isolation
 }
 
 // NewSupervisor creates a process supervisor.
@@ -139,8 +140,10 @@ func (s *Supervisor) StartWithOptions(ctx context.Context, opts StartOptions) (*
 		return nil, fmt.Errorf("failed to allocate port: %w", err)
 	}
 
+	iso := s.isolation
 	cmd := exec.Command(opts.BinaryPath)
-	cmd.Env = WorkloadEnv(hostEnv(), opts.Env, port, "")
+	cmd.Env = WorkloadEnv(hostEnv(), opts.Env, port, iso.Home)
+	configureProcess(cmd, iso)
 	if opts.LogWriter != nil {
 		cmd.Stdout = opts.LogWriter
 		cmd.Stderr = opts.LogWriter
@@ -148,6 +151,11 @@ func (s *Supervisor) StartWithOptions(ctx context.Context, opts StartOptions) (*
 
 	if err := cmd.Start(); err != nil {
 		return nil, fmt.Errorf("failed to start process: %w", err)
+	}
+	if err := applyResourceLimits(cmd.Process.Pid, iso.Limits); err != nil {
+		_ = signalProcess(cmd.Process, syscall.SIGKILL)
+		_ = cmd.Wait()
+		return nil, fmt.Errorf("failed to apply resource limits: %w", err)
 	}
 
 	probeTimeout := opts.ProbeTimeout
@@ -183,7 +191,7 @@ func (s *Supervisor) StartWithOptions(ctx context.Context, opts StartOptions) (*
 		// Probe failed: kill process and abort
 		inst.State = StateCrashed
 		if cmd.Process != nil {
-			_ = cmd.Process.Kill()
+			_ = signalProcess(cmd.Process, syscall.SIGKILL)
 			_ = cmd.Wait()
 		}
 		close(waitDone)
@@ -338,8 +346,10 @@ func (s *Supervisor) monitorProcess(inst *Instance, cmd *exec.Cmd) {
 	}
 	inst.mu.Unlock()
 
+	iso := s.Isolation()
 	restartCmd := exec.Command(inst.CmdPath)
-	restartCmd.Env = WorkloadEnv(hostEnv(), inst.Env, inst.Port, "")
+	restartCmd.Env = WorkloadEnv(hostEnv(), inst.Env, inst.Port, iso.Home)
+	configureProcess(restartCmd, iso)
 	if inst.LogWriter != nil {
 		restartCmd.Stdout = inst.LogWriter
 		restartCmd.Stderr = inst.LogWriter
@@ -351,12 +361,20 @@ func (s *Supervisor) monitorProcess(inst *Instance, cmd *exec.Cmd) {
 		inst.mu.Unlock()
 		return
 	}
+	if err := applyResourceLimits(restartCmd.Process.Pid, iso.Limits); err != nil {
+		_ = signalProcess(restartCmd.Process, syscall.SIGKILL)
+		_ = restartCmd.Wait()
+		inst.mu.Lock()
+		inst.State = StateCrashed
+		inst.mu.Unlock()
+		return
+	}
 
 	restartWaitDone := make(chan struct{})
 	inst.mu.Lock()
 	if inst.State == StateStopped {
 		inst.mu.Unlock()
-		_ = restartCmd.Process.Kill()
+		_ = signalProcess(restartCmd.Process, syscall.SIGKILL)
 		_ = restartCmd.Wait()
 		close(restartWaitDone)
 		return
@@ -485,13 +503,13 @@ func (s *Supervisor) stopInstance(inst *Instance, drainTimeout time.Duration) er
 	inst.mu.Unlock()
 
 	if cmd != nil && cmd.Process != nil {
-		_ = cmd.Process.Signal(syscall.SIGTERM)
+		_ = signalProcess(cmd.Process, syscall.SIGTERM)
 
 		if waitDone != nil {
 			select {
 			case <-waitDone:
 			case <-time.After(drainTimeout):
-				_ = cmd.Process.Kill()
+				_ = signalProcess(cmd.Process, syscall.SIGKILL)
 				<-waitDone
 			}
 		}
