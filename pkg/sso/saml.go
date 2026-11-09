@@ -11,7 +11,9 @@ import (
 	"encoding/base64"
 	"encoding/pem"
 	"encoding/xml"
+	"errors"
 	"fmt"
+	"io"
 	"strings"
 	"time"
 
@@ -168,6 +170,15 @@ func ParseSAMLResponse(rawBase64 string, cfg SAMLConfig) (*SAMLUser, error) {
 		return nil, errs.UsageError("sso: invalid base64 saml response")
 	}
 
+	// 0. Structural guard. Signature verification below locates SignedInfo
+	// and the signed payload by byte search, while claims are read through
+	// the struct decoder. Both views must refer to the same single elements,
+	// otherwise signed bytes can be replayed next to forged claims (XML
+	// signature wrapping).
+	if err := checkSAMLStructure(xmlBytes); err != nil {
+		return nil, err
+	}
+
 	var resp samlResponseXML
 	if err := xml.Unmarshal(xmlBytes, &resp); err != nil {
 		return nil, errs.FailureError(fmt.Sprintf("sso: parse saml xml: %v", err))
@@ -197,13 +208,19 @@ func ParseSAMLResponse(rawBase64 string, cfg SAMLConfig) (*SAMLUser, error) {
 	if err != nil {
 		return nil, errs.FailureError(fmt.Sprintf("sso: extract SignedInfo: %v", err))
 	}
+	// Algorithms and the expected digest are taken from the exact bytes whose
+	// signature is verified, never from a separately decoded element.
+	signedInfo, err := decodeSignedInfo(rawSignedInfo)
+	if err != nil {
+		return nil, err
+	}
 	sigBytes, err := base64.StdEncoding.DecodeString(strings.Join(strings.Fields(sig.SignatureValue), ""))
 	if err != nil {
 		return nil, errs.FailureError(fmt.Sprintf("sso: decode signature value: %v", err))
 	}
 
 	var hashAlgo crypto.Hash
-	sigMethod := strings.ToLower(sig.SignedInfo.SignatureMethod.Algorithm)
+	sigMethod := strings.ToLower(signedInfo.SignatureMethod.Algorithm)
 	if strings.Contains(sigMethod, "rsa-sha1") || strings.Contains(sigMethod, "sha1") {
 		hashAlgo = crypto.SHA1
 		h := sha1.Sum([]byte(rawSignedInfo))
@@ -223,12 +240,15 @@ func ParseSAMLResponse(rawBase64 string, cfg SAMLConfig) (*SAMLUser, error) {
 	if err != nil {
 		return nil, errs.FailureError(fmt.Sprintf("sso: extract payload for digest verification: %v", err))
 	}
-	expectedDigest, err := base64.StdEncoding.DecodeString(strings.Join(strings.Fields(sig.SignedInfo.Reference.DigestValue), ""))
+	if root, err := rootLocalName(signedPayload); err != nil || root != "Assertion" {
+		return nil, errs.FailureError("sso: signed payload is not the assertion")
+	}
+	expectedDigest, err := base64.StdEncoding.DecodeString(strings.Join(strings.Fields(signedInfo.Reference.DigestValue), ""))
 	if err != nil {
 		return nil, errs.FailureError(fmt.Sprintf("sso: decode digest value: %v", err))
 	}
 
-	digestAlgo := strings.ToLower(sig.SignedInfo.Reference.DigestMethod.Algorithm)
+	digestAlgo := strings.ToLower(signedInfo.Reference.DigestMethod.Algorithm)
 	var actualDigest []byte
 	if strings.Contains(digestAlgo, "sha1") {
 		d := sha1.Sum([]byte(strings.TrimSpace(signedPayload)))
@@ -277,6 +297,9 @@ func ParseSAMLResponse(rawBase64 string, cfg SAMLConfig) (*SAMLUser, error) {
 	}
 
 	// 7. Extract Claims
+	if strings.TrimSpace(resp.Assertion.Subject.NameID) == "" {
+		return nil, errs.FailureError("sso: saml assertion has no subject NameID")
+	}
 	user := &SAMLUser{
 		NameID:     resp.Assertion.Subject.NameID,
 		Email:      resp.Assertion.Subject.NameID,
@@ -299,6 +322,100 @@ func ParseSAMLResponse(rawBase64 string, cfg SAMLConfig) (*SAMLUser, error) {
 	}
 
 	return user, nil
+}
+
+// samlSignedInfoXML is the subset of ds:SignedInfo the verifier relies on.
+type samlSignedInfoXML struct {
+	XMLName         xml.Name `xml:"SignedInfo"`
+	SignatureMethod struct {
+		Algorithm string `xml:"Algorithm,attr"`
+	} `xml:"SignatureMethod"`
+	Reference struct {
+		URI          string `xml:"URI,attr"`
+		DigestMethod struct {
+			Algorithm string `xml:"Algorithm,attr"`
+		} `xml:"DigestMethod"`
+		DigestValue string `xml:"DigestValue"`
+	} `xml:"Reference"`
+}
+
+// decodeSignedInfo parses the verified SignedInfo bytes.
+func decodeSignedInfo(raw string) (*samlSignedInfoXML, error) {
+	var si samlSignedInfoXML
+	if err := xml.Unmarshal([]byte(raw), &si); err != nil {
+		return nil, errs.FailureError(fmt.Sprintf("sso: parse SignedInfo: %v", err))
+	}
+	if strings.TrimSpace(si.Reference.DigestValue) == "" {
+		return nil, errs.FailureError("sso: SignedInfo has no digest value")
+	}
+	return &si, nil
+}
+
+// rootLocalName returns the local name of the first element in fragment.
+func rootLocalName(fragment string) (string, error) {
+	dec := xml.NewDecoder(strings.NewReader(fragment))
+	for {
+		tok, err := dec.Token()
+		if err != nil {
+			return "", err
+		}
+		if se, ok := tok.(xml.StartElement); ok {
+			return se.Name.Local, nil
+		}
+	}
+}
+
+// checkSAMLStructure rejects documents whose shape would let the byte-level
+// signature checks and the struct decoder disagree about which elements are
+// signed: comments, CDATA, DTDs and processing instructions (which hide
+// markup from the decoder but not from byte search), markup inside attribute
+// values, and anything other than exactly one Assertion, Signature and
+// SignedInfo element.
+func checkSAMLStructure(doc []byte) error {
+	if strings.Contains(string(doc), "<!") {
+		return errs.FailureError("sso: saml response must not contain comments, CDATA or DTDs")
+	}
+
+	counts := map[string]int{}
+	dec := xml.NewDecoder(strings.NewReader(string(doc)))
+	first := true
+	for {
+		tok, err := dec.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return errs.FailureError(fmt.Sprintf("sso: parse saml xml: %v", err))
+		}
+		switch t := tok.(type) {
+		case xml.StartElement:
+			counts[t.Name.Local]++
+			for _, attr := range t.Attr {
+				if strings.ContainsAny(attr.Value, "<>") {
+					return errs.FailureError("sso: saml attribute values must not contain markup")
+				}
+			}
+		case xml.ProcInst:
+			if !first || t.Target != "xml" {
+				return errs.FailureError("sso: saml response must not contain processing instructions")
+			}
+		case xml.Comment, xml.Directive:
+			return errs.FailureError("sso: saml response must not contain comments or directives")
+		}
+		if _, isSpace := tok.(xml.CharData); !isSpace {
+			first = false
+		}
+	}
+
+	for _, name := range []string{"Assertion", "Signature", "SignedInfo"} {
+		if counts[name] != 1 {
+			return errs.FailureError(fmt.Sprintf("sso: saml response must contain exactly one %s element (found %d)", name, counts[name]))
+		}
+	}
+	if counts["Response"] > 1 {
+		return errs.FailureError("sso: saml response must contain at most one Response element")
+	}
+	return nil
 }
 
 func getIDPCertificate(cfg SAMLConfig) (*x509.Certificate, error) {
