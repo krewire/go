@@ -331,6 +331,7 @@ func scanUser(row *sql.Row) (*User, error) {
 // ----------------------------------------------------------------------------
 
 // SQLSessionStore implements SessionStore on a PostgreSQL or SQLite database.
+// Session identifiers are stored only as HashSessionID digests.
 type SQLSessionStore struct {
 	db      *sql.DB
 	dialect orm.Dialect
@@ -349,7 +350,9 @@ func NewSQLSessionStore(db *sql.DB, driver string) (*SQLSessionStore, error) {
 	return &SQLSessionStore{db: db, dialect: dialect}, nil
 }
 
-// Migrate creates the sessions table and its indexes. It is idempotent.
+// Migrate creates the sessions table and its indexes, and rewrites any
+// session identifiers stored in plaintext by earlier versions to their
+// HashSessionID form. It is idempotent.
 func (s *SQLSessionStore) Migrate(ctx context.Context) error {
 	if _, err := s.db.ExecContext(ctx, sqlSessionsDDL); err != nil {
 		return errs.FailureError(fmt.Sprintf("identity: failed to migrate sessions table: %v", err))
@@ -357,6 +360,38 @@ func (s *SQLSessionStore) Migrate(ctx context.Context) error {
 	for _, stmt := range sqlSessionIndexes {
 		if _, err := s.db.ExecContext(ctx, stmt); err != nil {
 			return errs.FailureError(fmt.Sprintf("identity: failed to migrate sessions index: %v", err))
+		}
+	}
+	return s.hashLegacySessionIDs(ctx)
+}
+
+// hashLegacySessionIDs replaces plaintext session identifiers with digests.
+// Sessions keep working: lookups hash the presented token.
+func (s *SQLSessionStore) hashLegacySessionIDs(ctx context.Context) error {
+	query := fmt.Sprintf("SELECT id FROM %s WHERE id NOT LIKE %s", sqlSessionsTable, s.dialect.Placeholder(1))
+	rows, err := s.db.QueryContext(ctx, query, hashedSessionPrefix+"%")
+	if err != nil {
+		return translateSQLError("scan legacy sessions", err)
+	}
+	var legacy []string
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			_ = rows.Close()
+			return translateSQLError("scan legacy sessions", err)
+		}
+		legacy = append(legacy, id)
+	}
+	if err := rows.Close(); err != nil {
+		return translateSQLError("scan legacy sessions", err)
+	}
+	update := fmt.Sprintf("UPDATE %s SET id = %s WHERE id = %s", sqlSessionsTable, s.dialect.Placeholder(1), s.dialect.Placeholder(2))
+	for _, id := range legacy {
+		if isHashedSessionID(id) {
+			continue
+		}
+		if _, err := s.db.ExecContext(ctx, update, HashSessionID(id), id); err != nil {
+			return translateSQLError("hash legacy session id", err)
 		}
 	}
 	return nil
@@ -387,7 +422,7 @@ func (s *SQLSessionStore) Create(ctx context.Context, session *Session) error {
 		sqlSessionsTable, placeholderList(s.dialect, 1, 7))
 
 	if _, err := s.db.ExecContext(ctx, query,
-		session.ID, session.UserID, session.TenantID, roles,
+		HashSessionID(session.ID), session.UserID, session.TenantID, roles,
 		session.ExpiresAt.UnixNano(), session.IPAddress, session.UserAgent,
 	); err != nil {
 		return translateSQLError("create session", err)
@@ -404,10 +439,13 @@ func (s *SQLSessionStore) Get(ctx context.Context, sessionID string) (*Session, 
 		roles     string
 		expiresAt int64
 	)
-	err := s.db.QueryRowContext(ctx, query, sessionID).Scan(
-		&session.ID, &session.UserID, &session.TenantID, &roles,
+	var storedID string
+	err := s.db.QueryRowContext(ctx, query, HashSessionID(sessionID)).Scan(
+		&storedID, &session.UserID, &session.TenantID, &roles,
 		&expiresAt, &session.IPAddress, &session.UserAgent,
 	)
+	// Callers address the session by the token they hold, never the digest.
+	session.ID = sessionID
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, errs.FailureError("identity: session not found or expired")
 	}
@@ -416,7 +454,7 @@ func (s *SQLSessionStore) Get(ctx context.Context, sessionID string) (*Session, 
 	}
 
 	if err := json.Unmarshal([]byte(roles), &session.Roles); err != nil {
-		return nil, errs.FailureError(fmt.Sprintf("identity: corrupt roles payload for session %s: %v", session.ID, err))
+		return nil, errs.FailureError(fmt.Sprintf("identity: corrupt roles payload for session %s: %v", storedID, err))
 	}
 	session.ExpiresAt = time.Unix(0, expiresAt).UTC()
 	if session.IsExpired() {
@@ -427,7 +465,7 @@ func (s *SQLSessionStore) Get(ctx context.Context, sessionID string) (*Session, 
 
 func (s *SQLSessionStore) Delete(ctx context.Context, sessionID string) error {
 	query := fmt.Sprintf("DELETE FROM %s WHERE id = %s", sqlSessionsTable, s.dialect.Placeholder(1))
-	if _, err := s.db.ExecContext(ctx, query, sessionID); err != nil {
+	if _, err := s.db.ExecContext(ctx, query, HashSessionID(sessionID)); err != nil {
 		return translateSQLError("delete session", err)
 	}
 	return nil

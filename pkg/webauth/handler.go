@@ -451,7 +451,8 @@ func (h *Handler) completeLogin(w http.ResponseWriter, r *http.Request, user *id
 	_ = h.sessionStore.Create(r.Context(), session)
 	h.setSessionCookie(w, r, session.ID, expiresAt)
 	h.recordAudit(r, "auth.login", "success", user.ID, user, map[string]any{
-		"session_id": session.ID,
+		// A digest prefix, never the bearer token itself.
+		"session_ref": identity.HashSessionID(session.ID)[len("sha256:"):][:16],
 	})
 
 	target := h.loginRedirect

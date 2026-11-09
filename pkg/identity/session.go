@@ -3,7 +3,9 @@ package identity
 import (
 	"context"
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/hex"
+	"strings"
 	"sync"
 	"time"
 
@@ -66,6 +68,23 @@ func NewSessionID() string {
 	b := make([]byte, 32)
 	_, _ = rand.Read(b)
 	return hex.EncodeToString(b)
+}
+
+// hashedSessionPrefix marks a session identifier stored as its digest.
+const hashedSessionPrefix = "sha256:"
+
+// HashSessionID returns the at-rest form of a session identifier:
+// "sha256:" followed by the hex SHA-256 digest. The SQL and Redis session
+// stores key sessions by this value, so read access to the store does not
+// yield usable session tokens.
+func HashSessionID(id string) string {
+	sum := sha256.Sum256([]byte(id))
+	return hashedSessionPrefix + hex.EncodeToString(sum[:])
+}
+
+// isHashedSessionID reports whether a stored key is already a digest.
+func isHashedSessionID(key string) bool {
+	return strings.HasPrefix(key, hashedSessionPrefix)
 }
 
 func (s *MemorySessionStore) Create(_ context.Context, session *Session) error {

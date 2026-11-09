@@ -107,7 +107,10 @@ func TestWebAuth_AuditTrail(t *testing.T) {
 	if success == nil {
 		t.Fatalf("expected a successful login event, got %+v", logins)
 	}
-	if sid, _ := success.Metadata["session_id"].(string); sid == "" {
+	if _, leaked := success.Metadata["session_id"]; leaked {
+		t.Errorf("audit metadata must not carry the raw session token")
+	}
+	if sid, _ := success.Metadata["session_ref"].(string); len(sid) != 16 {
 		t.Errorf("expected session id in login metadata, got %+v", success.Metadata)
 	}
 }

@@ -420,3 +420,70 @@ func TestSQLStore_MultiTenant(t *testing.T) {
 		t.Errorf("missing auth_sessions_tenant_id_idx index")
 	}
 }
+
+func TestSQLSessionStore_StoresOnlyDigest(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	store, err := identity.NewSQLSessionStore(db, sqlTestDriver)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sess := &identity.Session{UserID: "usr_1", TenantID: "ten_1", ExpiresAt: time.Now().Add(time.Hour)}
+	if err := store.Create(ctx, sess); err != nil {
+		t.Fatal(err)
+	}
+
+	var stored string
+	if err := db.QueryRow("SELECT id FROM auth_sessions").Scan(&stored); err != nil {
+		t.Fatal(err)
+	}
+	if stored == sess.ID || stored != identity.HashSessionID(sess.ID) {
+		t.Fatalf("expected only the digest at rest, got %q", stored)
+	}
+	// The stored digest is not itself a usable token.
+	if _, err := store.Get(ctx, stored); err == nil {
+		t.Fatal("digest from the table must not authenticate")
+	}
+	got, err := store.Get(ctx, sess.ID)
+	if err != nil || got.ID != sess.ID {
+		t.Fatalf("lookup by token: %+v %v", got, err)
+	}
+	if err := store.Delete(ctx, sess.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.Get(ctx, sess.ID); err == nil {
+		t.Fatal("expected session to be deleted")
+	}
+}
+
+func TestSQLSessionStore_MigratesPlaintextIDs(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	legacyID := identity.NewSessionID()
+	if _, err := db.Exec(`INSERT INTO auth_sessions (id, user_id, tenant_id, roles, expires_at) VALUES (?, 'usr_1', 'ten_1', '[]', ?)`,
+		legacyID, time.Now().Add(time.Hour).UnixNano()); err != nil {
+		t.Fatal(err)
+	}
+	if err := identity.MigrateSQL(ctx, db, sqlTestDriver); err != nil {
+		t.Fatalf("re-running migration: %v", err)
+	}
+
+	var stored string
+	if err := db.QueryRow("SELECT id FROM auth_sessions").Scan(&stored); err != nil {
+		t.Fatal(err)
+	}
+	if stored != identity.HashSessionID(legacyID) {
+		t.Fatalf("legacy plaintext id not migrated: %q", stored)
+	}
+	store, _ := identity.NewSQLSessionStore(db, sqlTestDriver)
+	if _, err := store.Get(ctx, legacyID); err != nil {
+		t.Fatalf("migrated session must keep working: %v", err)
+	}
+	// Migration is idempotent.
+	if err := identity.MigrateSQL(ctx, db, sqlTestDriver); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.QueryRow("SELECT id FROM auth_sessions").Scan(&stored); err != nil || stored != identity.HashSessionID(legacyID) {
+		t.Fatalf("second migration changed the digest: %q %v", stored, err)
+	}
+}

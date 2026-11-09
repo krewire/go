@@ -203,3 +203,54 @@ func TestRedisSessionStore(t *testing.T) {
 		t.Errorf("expected sess3 to be deleted")
 	}
 }
+
+func TestRedisSessionStore_StoresOnlyDigest(t *testing.T) {
+	mockRedis := startMockRedis(t)
+	defer mockRedis.close()
+	store := NewRedisSessionStore(RedisOptions{Addr: mockRedis.listener.Addr().String()})
+	ctx := context.Background()
+
+	token := NewSessionID()
+	if err := store.Create(ctx, &Session{ID: token, UserID: "usr_d", ExpiresAt: time.Now().Add(time.Hour)}); err != nil {
+		t.Fatal(err)
+	}
+	mockRedis.mu.Lock()
+	for k, v := range mockRedis.data {
+		if strings.Contains(k, token) || strings.Contains(v, token) {
+			t.Errorf("raw session token stored in redis: %s", k)
+		}
+	}
+	for k, members := range mockRedis.sets {
+		if _, ok := members[token]; ok {
+			t.Errorf("raw session token stored in set %s", k)
+		}
+	}
+	mockRedis.mu.Unlock()
+
+	got, err := store.Get(ctx, token)
+	if err != nil || got.ID != token {
+		t.Fatalf("lookup by token: %+v %v", got, err)
+	}
+	if err := store.DeleteUserSessions(ctx, "usr_d"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.Get(ctx, token); err == nil {
+		t.Fatal("expected session removed by DeleteUserSessions")
+	}
+
+	// Sessions written by earlier versions under the plaintext key still
+	// resolve until they expire, and Delete removes them.
+	legacy := NewSessionID()
+	mockRedis.mu.Lock()
+	mockRedis.data["sess:"+legacy] = fmt.Sprintf(`{"id":%q,"user_id":"usr_l","expires_at":%q}`, legacy, time.Now().Add(time.Hour).Format(time.RFC3339Nano))
+	mockRedis.mu.Unlock()
+	if _, err := store.Get(ctx, legacy); err != nil {
+		t.Fatalf("legacy session lookup: %v", err)
+	}
+	if err := store.Delete(ctx, legacy); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.Get(ctx, legacy); err == nil {
+		t.Fatal("expected legacy session deleted")
+	}
+}
