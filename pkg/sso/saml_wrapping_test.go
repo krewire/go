@@ -3,11 +3,9 @@ package sso_test
 import (
 	"crypto/sha256"
 	"encoding/base64"
-	"fmt"
 	"regexp"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/krewire/auth/pkg/sso"
 )
@@ -17,14 +15,9 @@ import (
 func signedAssertionFor(t *testing.T, nameID string) (signed string, cfg sso.SAMLConfig) {
 	t.Helper()
 	privKey, certPEM := generateTestIdPKeyPair(t)
-	cfg = sso.SAMLConfig{
-		EntityID:       "https://auth.example.test/saml/metadata",
-		IdPCertificate: certPEM,
-	}
-	now := time.Now().UTC()
-	raw := fmt.Sprintf(`<Response xmlns="urn:oasis:names:tc:SAML:2.0:protocol"><Assertion xmlns="urn:oasis:names:tc:SAML:2.0:assertion"><Subject><NameID>%s</NameID></Subject><Conditions NotBefore="%s" NotOnOrAfter="%s"><AudienceRestriction><Audience>%s</Audience></AudienceRestriction></Conditions></Assertion></Response>`,
-		nameID, now.Add(-time.Minute).Format(time.RFC3339), now.Add(10*time.Minute).Format(time.RFC3339), cfg.EntityID)
-	signed, err := sso.SignSAMLResponse(raw, privKey, certPEM)
+	cfg = testSAMLConfig(certPEM)
+	cfg.AllowIdPInitiated = true
+	signed, err := sso.SignSAMLResponse(samlFixture{NameID: nameID, NoInResponse: true}.xml(), privKey, certPEM)
 	if err != nil {
 		t.Fatalf("SignSAMLResponse: %v", err)
 	}
@@ -50,9 +43,9 @@ func TestParseSAMLResponse_RejectsSignedInfoSwap(t *testing.T) {
 		t.Fatal("test setup: could not extract signature parts")
 	}
 
-	now := time.Now().UTC()
-	forgedAssertion := fmt.Sprintf(`<Assertion xmlns="urn:oasis:names:tc:SAML:2.0:assertion"><Subject><NameID>admin@example.test</NameID></Subject><Conditions NotBefore="%s" NotOnOrAfter="%s"><AudienceRestriction><Audience>%s</Audience></AudienceRestriction></Conditions></Assertion>`,
-		now.Add(-time.Minute).Format(time.RFC3339), now.Add(10*time.Minute).Format(time.RFC3339), cfg.EntityID)
+	// An otherwise valid assertion for another user.
+	full := samlFixture{NameID: "admin@example.test", NoInResponse: true}.xml()
+	forgedAssertion := full[strings.Index(full, "<Assertion") : strings.Index(full, "</Assertion>")+len("</Assertion>")]
 	digest := sha256.Sum256([]byte(forgedAssertion))
 	forgedSignedInfo := strings.Replace(legitSignedInfo,
 		legitSignedInfo[strings.Index(legitSignedInfo, "<DigestValue>"):strings.Index(legitSignedInfo, "</DigestValue>")],
@@ -75,7 +68,8 @@ func TestParseSAMLResponse_RejectsSignedInfoSwap(t *testing.T) {
 // the struct decoder would otherwise read claims from.
 func TestParseSAMLResponse_RejectsDuplicateAssertion(t *testing.T) {
 	legit, cfg := signedAssertionFor(t, "attacker@example.test")
-	evil := `<Assertion xmlns="urn:oasis:names:tc:SAML:2.0:assertion"><Subject><NameID>admin@example.test</NameID></Subject></Assertion>`
+	full := samlFixture{NameID: "admin@example.test", NoInResponse: true}.xml()
+	evil := full[strings.Index(full, "<Assertion") : strings.Index(full, "</Assertion>")+len("</Assertion>")]
 	forged := strings.Replace(legit, "</Response>", evil+"</Response>", 1)
 
 	user, err := sso.ParseSAMLResponse(base64.StdEncoding.EncodeToString([]byte(forged)), cfg)
@@ -88,8 +82,10 @@ func TestParseSAMLResponse_RejectsDuplicateAssertion(t *testing.T) {
 // hidden from the struct decoder inside comments.
 func TestParseSAMLResponse_RejectsCommentedPayload(t *testing.T) {
 	legit, cfg := signedAssertionFor(t, "attacker@example.test")
-	forged := strings.Replace(legit, "<Response xmlns=\"urn:oasis:names:tc:SAML:2.0:protocol\">",
-		"<Response xmlns=\"urn:oasis:names:tc:SAML:2.0:protocol\"><!-- note -->", 1)
+	forged := strings.Replace(legit, "<Status>", "<!-- note --><Status>", 1)
+	if forged == legit {
+		t.Fatal("test setup: comment not injected")
+	}
 
 	if _, err := sso.ParseSAMLResponse(base64.StdEncoding.EncodeToString([]byte(forged)), cfg); err == nil {
 		t.Fatal("response containing an XML comment was accepted")

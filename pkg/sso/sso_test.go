@@ -140,39 +140,20 @@ func TestSAML_MetadataAndAssertionParsing(t *testing.T) {
 	}
 
 	privKey, certPEM := generateTestIdPKeyPair(t)
-	cfg := sso.SAMLConfig{
-		EntityID:       "https://auth.krewire.com/saml/metadata",
-		ACSURL:         "https://auth.krewire.com/saml/acs",
-		IdPCertificate: certPEM,
+	cfg := testSAMLConfig(certPEM)
+	parse := func(b64 string, cfg sso.SAMLConfig) (*sso.SAMLUser, error) {
+		return sso.ParseSAMLResponseForRequest(b64, cfg, testRequestID)
 	}
 
-	now := time.Now().UTC()
-	notBefore := now.Add(-5 * time.Minute).Format(time.RFC3339)
-	notOnOrAfter := now.Add(10 * time.Minute).Format(time.RFC3339)
-
-	sampleXML := fmt.Sprintf(`<Response xmlns="urn:oasis:names:tc:SAML:2.0:protocol">
-  <Assertion xmlns="urn:oasis:names:tc:SAML:2.0:assertion">
-    <Subject>
-      <NameID>budi@perusahaan.co.id</NameID>
-    </Subject>
-    <Conditions NotBefore="%s" NotOnOrAfter="%s">
-      <AudienceRestriction>
-        <Audience>https://auth.krewire.com/saml/metadata</Audience>
-      </AudienceRestriction>
-    </Conditions>
-    <AttributeStatement>
-      <Attribute Name="email">
-        <AttributeValue>budi@perusahaan.co.id</AttributeValue>
-      </Attribute>
-      <Attribute Name="givenName">
-        <AttributeValue>Budi</AttributeValue>
-      </Attribute>
-      <Attribute Name="surname">
-        <AttributeValue>Pratama</AttributeValue>
-      </Attribute>
-    </AttributeStatement>
-  </Assertion>
-</Response>`, notBefore, notOnOrAfter)
+	sample := samlFixture{
+		NameID: "budi@perusahaan.co.id",
+		Attributes: `<AttributeStatement>
+      <Attribute Name="email"><AttributeValue>budi@perusahaan.co.id</AttributeValue></Attribute>
+      <Attribute Name="givenName"><AttributeValue>Budi</AttributeValue></Attribute>
+      <Attribute Name="surname"><AttributeValue>Pratama</AttributeValue></Attribute>
+    </AttributeStatement>`,
+	}
+	sampleXML := sample.xml()
 
 	// 1. Signed response parses correctly
 	signedXML, err := sso.SignSAMLResponse(sampleXML, privKey, certPEM)
@@ -181,7 +162,7 @@ func TestSAML_MetadataAndAssertionParsing(t *testing.T) {
 	}
 
 	b64 := base64.StdEncoding.EncodeToString([]byte(signedXML))
-	samlUser, err := sso.ParseSAMLResponse(b64, cfg)
+	samlUser, err := parse(b64, cfg)
 	if err != nil {
 		t.Fatalf("ParseSAMLResponse failed: %v", err)
 	}
@@ -192,76 +173,40 @@ func TestSAML_MetadataAndAssertionParsing(t *testing.T) {
 
 	// 2. Unsigned SAML assertion MUST be rejected
 	unsignedB64 := base64.StdEncoding.EncodeToString([]byte(sampleXML))
-	_, err = sso.ParseSAMLResponse(unsignedB64, cfg)
-	if err == nil {
+	if _, err = parse(unsignedB64, testSAMLConfig(certPEM)); err == nil {
 		t.Fatal("expected error for unsigned SAML response, got nil")
 	}
 
 	// 3. Forged / tampered assertion MUST be rejected
 	tamperedXML := strings.Replace(signedXML, "budi@perusahaan.co.id", "attacker@evil.com", 1)
-	tamperedB64 := base64.StdEncoding.EncodeToString([]byte(tamperedXML))
-	_, err = sso.ParseSAMLResponse(tamperedB64, cfg)
-	if err == nil {
+	if _, err = parse(base64.StdEncoding.EncodeToString([]byte(tamperedXML)), testSAMLConfig(certPEM)); err == nil {
 		t.Fatal("expected error for tampered SAML payload, got nil")
 	}
 
 	// 4. Invalid signature (signed with rogue key) MUST be rejected
 	rogueKey, rogueCert := generateTestIdPKeyPair(t)
 	rogueSigned, _ := sso.SignSAMLResponse(sampleXML, rogueKey, rogueCert)
-	rogueB64 := base64.StdEncoding.EncodeToString([]byte(rogueSigned))
-	_, err = sso.ParseSAMLResponse(rogueB64, cfg)
-	if err == nil {
+	if _, err = parse(base64.StdEncoding.EncodeToString([]byte(rogueSigned)), testSAMLConfig(certPEM)); err == nil {
 		t.Fatal("expected error for assertion signed by untrusted key, got nil")
 	}
 
 	// 5. Expired assertion MUST be rejected
-	expiredNotBefore := now.Add(-30 * time.Minute).Format(time.RFC3339)
-	expiredNotOnOrAfter := now.Add(-10 * time.Minute).Format(time.RFC3339)
-	expiredXML := fmt.Sprintf(`<Response xmlns="urn:oasis:names:tc:SAML:2.0:protocol">
-  <Assertion xmlns="urn:oasis:names:tc:SAML:2.0:assertion">
-    <Subject>
-      <NameID>budi@perusahaan.co.id</NameID>
-    </Subject>
-    <Conditions NotBefore="%s" NotOnOrAfter="%s">
-      <AudienceRestriction>
-        <Audience>https://auth.krewire.com/saml/metadata</Audience>
-      </AudienceRestriction>
-    </Conditions>
-  </Assertion>
-</Response>`, expiredNotBefore, expiredNotOnOrAfter)
-	signedExpired, _ := sso.SignSAMLResponse(expiredXML, privKey, certPEM)
-	_, err = sso.ParseSAMLResponse(base64.StdEncoding.EncodeToString([]byte(signedExpired)), cfg)
-	if err == nil {
+	signedExpired, _ := sso.SignSAMLResponse(samlFixture{NotOnOrAfter: time.Now().Add(-10 * time.Minute)}.xml(), privKey, certPEM)
+	if _, err = parse(base64.StdEncoding.EncodeToString([]byte(signedExpired)), testSAMLConfig(certPEM)); err == nil {
 		t.Fatal("expected error for expired SAML assertion, got nil")
 	}
 
 	// 6. Audience mismatch MUST be rejected
-	mismatchXML := fmt.Sprintf(`<Response xmlns="urn:oasis:names:tc:SAML:2.0:protocol">
-  <Assertion xmlns="urn:oasis:names:tc:SAML:2.0:assertion">
-    <Subject>
-      <NameID>budi@perusahaan.co.id</NameID>
-    </Subject>
-    <Conditions NotBefore="%s" NotOnOrAfter="%s">
-      <AudienceRestriction>
-        <Audience>https://wrong-sp.com/metadata</Audience>
-      </AudienceRestriction>
-    </Conditions>
-  </Assertion>
-</Response>`, notBefore, notOnOrAfter)
-	signedMismatch, _ := sso.SignSAMLResponse(mismatchXML, privKey, certPEM)
-	_, err = sso.ParseSAMLResponse(base64.StdEncoding.EncodeToString([]byte(signedMismatch)), cfg)
-	if err == nil {
+	signedMismatch, _ := sso.SignSAMLResponse(samlFixture{Audience: "https://wrong-sp.com/metadata"}.xml(), privKey, certPEM)
+	if _, err = parse(base64.StdEncoding.EncodeToString([]byte(signedMismatch)), testSAMLConfig(certPEM)); err == nil {
 		t.Fatal("expected error for audience mismatch, got nil")
 	}
 
-	// 7. Verify IdPMetadata configuration path
+	// 7. Verify IdPMetadata configuration path (fresh replay cache)
 	idpMetaXML := fmt.Sprintf(`<EntityDescriptor entityID="https://idp.example.com"><IDPSSODescriptor><KeyDescriptor use="signing"><KeyInfo xmlns="http://www.w3.org/2000/09/xmldsig#"><X509Data><X509Certificate>%s</X509Certificate></X509Data></KeyInfo></KeyDescriptor></IDPSSODescriptor></EntityDescriptor>`, certPEM)
-	cfgMeta := sso.SAMLConfig{
-		EntityID:    "https://auth.krewire.com/saml/metadata",
-		ACSURL:      "https://auth.krewire.com/saml/acs",
-		IdPMetadata: idpMetaXML,
-	}
-	userFromMeta, err := sso.ParseSAMLResponse(b64, cfgMeta)
+	cfgMeta := testSAMLConfig("")
+	cfgMeta.IdPMetadata = idpMetaXML
+	userFromMeta, err := parse(b64, cfgMeta)
 	if err != nil {
 		t.Fatalf("ParseSAMLResponse with IdPMetadata failed: %v", err)
 	}
