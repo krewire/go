@@ -94,21 +94,19 @@ func TestTwoFactorChallenge_LocksAfterMaxAttempts(t *testing.T) {
 	}
 }
 
-func TestTwoFactorChallenge_PrunesExpired(t *testing.T) {
-	h, mux, users, _, _, _ := setupTestAuth(t)
+func TestTwoFactorChallenge_ExpiredIsRejected(t *testing.T) {
+	h, mux, _, _, _, _ := setupTestAuth(t)
 
-	h.mu.Lock()
-	h.pending2FA["stale"] = &PendingChallenge{UserID: "usr_x", ExpiresAt: time.Now().UTC().Add(-time.Minute)}
-	h.mu.Unlock()
-
-	startMFALogin(t, mux, users)
-
-	h.mu.RLock()
-	_, stale := h.pending2FA["stale"]
-	n := len(h.pending2FA)
-	h.mu.RUnlock()
-	if stale || n != 1 {
-		t.Fatalf("expected only the new challenge to remain, stale=%v count=%d", stale, n)
+	if err := h.putChallenge(context.Background(), "stale", &PendingChallenge{UserID: "usr_x", ExpiresAt: time.Now().UTC().Add(-time.Minute)}); err != nil {
+		t.Fatal(err)
+	}
+	w := postTo(mux, "/2fa/challenge", url.Values{"token": {"stale"}, "code": {"000000"}})
+	if w.Result().Header.Get("Location") != "/login" {
+		t.Fatalf("expired challenge accepted: %d %q", w.Code, w.Result().Header.Get("Location"))
+	}
+	// Challenges are not stored under their bearer token.
+	if _, err := h.stateStore.Get(context.Background(), "stale"); err == nil {
+		t.Fatal("challenge stored under the raw token")
 	}
 }
 

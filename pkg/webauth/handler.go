@@ -1,9 +1,11 @@
 package webauth
 
 import (
+	"context"
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -14,6 +16,7 @@ import (
 	"github.com/krewire/auth/pkg/audit"
 	"github.com/krewire/auth/pkg/identity"
 	"github.com/krewire/auth/pkg/middleware"
+	"github.com/krewire/auth/pkg/state"
 	"github.com/krewire/auth/web"
 	kweb "github.com/krewire/krewire/pkg/web"
 	"github.com/krewire/ui/styles"
@@ -94,6 +97,11 @@ type Config struct {
 	// SignupRoles are the roles given to self-registered users. Nil means
 	// []string{"developer"}; an empty non-nil slice grants no roles.
 	SignupRoles []string
+	// StateStore holds rate-limit counters and pending 2FA challenges.
+	// Nil uses an in-memory store private to this handler, which is only
+	// correct for a single replica; give every replica the same shared
+	// store (state.Redis or state.SQL) when running several.
+	StateStore state.Store
 	// BackupCodes stores MFA recovery codes. When nil, the UserStore is used
 	// if it implements identity.BackupCodeStore; otherwise no recovery codes
 	// are issued.
@@ -129,9 +137,7 @@ type Handler struct {
 	totpReplays     identity.TOTPReplayStore
 	disableSignup   bool
 	signupRoles     []string
-
-	mu         sync.RWMutex
-	pending2FA map[string]*PendingChallenge
+	stateStore      state.Store
 }
 
 // NewHandler creates a new web authentication handler.
@@ -156,6 +162,9 @@ func NewHandler(cfg Config) *Handler {
 	}
 	if cfg.CSRFCookieName == "" {
 		cfg.CSRFCookieName = middleware.CSRFCookieName
+	}
+	if cfg.StateStore == nil {
+		cfg.StateStore = state.NewMemory()
 	}
 	trusted := make(map[string]bool)
 	for _, o := range append([]string{cfg.Issuer}, cfg.TrustedOrigins...) {
@@ -190,12 +199,12 @@ func NewHandler(cfg Config) *Handler {
 		csrfCookieName:  cfg.CSRFCookieName,
 		trustedOrigins:  trusted,
 		returnToHosts:   returnToHosts,
-		limits:          newRateLimits(cfg.RateLimit),
+		limits:          newRateLimits(cfg.RateLimit, cfg.StateStore),
 		backupCodes:     cfg.BackupCodes,
 		totpReplays:     cfg.TOTPReplays,
 		disableSignup:   cfg.DisableSignup,
 		signupRoles:     cfg.SignupRoles,
-		pending2FA:      make(map[string]*PendingChallenge),
+		stateStore:      cfg.StateStore,
 	}
 }
 
@@ -448,7 +457,12 @@ func (h *Handler) handleLoginSubmit(w http.ResponseWriter, r *http.Request) {
 	}
 
 	ipKey, acctKey := h.rateKeyIP(r), accountKey(email)
-	if blocked, wait := anyBlocked(limitCheck{h.limits.loginIP, ipKey}, limitCheck{h.limits.loginAccount, acctKey}); blocked {
+	blocked, wait, err := anyBlocked(r.Context(), limitCheck{h.limits.loginIP, ipKey}, limitCheck{h.limits.loginAccount, acctKey})
+	if err != nil {
+		h.stateUnavailable(w, r, err)
+		return
+	}
+	if blocked {
 		h.recordAudit(r, "auth.login", "failure", "", nil, map[string]any{"email": email, "reason": "rate_limited"})
 		setRetryAfter(w, wait)
 		h.render(w, r, tmplLogin, http.StatusTooManyRequests, PageData{
@@ -457,8 +471,8 @@ func (h *Handler) handleLoginSubmit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	failCredentials := func(msg string) {
-		h.limits.loginIP.hit(ipKey)
-		h.limits.loginAccount.hit(acctKey)
+		h.limits.loginIP.hit(r.Context(), ipKey)
+		h.limits.loginAccount.hit(r.Context(), acctKey)
 		fail(msg)
 	}
 
@@ -482,19 +496,19 @@ func (h *Handler) handleLoginSubmit(w http.ResponseWriter, r *http.Request) {
 		failCredentials(invalidCredentialsMessage)
 		return
 	}
-	h.limits.loginAccount.reset(acctKey)
+	h.limits.loginAccount.reset(r.Context(), acctKey)
 
 	// If 2FA enabled, redirect to challenge
 	if user.MFAEnabled {
 		challengeToken := makeToken()
-		h.mu.Lock()
-		h.pruneExpiredChallengesLocked(time.Now().UTC())
-		h.pending2FA[challengeToken] = &PendingChallenge{
+		if err := h.putChallenge(r.Context(), challengeToken, &PendingChallenge{
 			UserID:    user.ID,
 			ReturnTo:  returnTo,
 			ExpiresAt: time.Now().UTC().Add(twoFactorChallengeTTL),
+		}); err != nil {
+			h.stateUnavailable(w, r, err)
+			return
 		}
-		h.mu.Unlock()
 
 		redir := "/2fa/challenge?token=" + challengeToken
 		if returnTo != "" {
@@ -581,14 +595,19 @@ func (h *Handler) handleRegisterSubmit(w http.ResponseWriter, r *http.Request) {
 		})
 	}
 
-	if blocked, wait := anyBlocked(limitCheck{h.limits.registerIP, h.rateKeyIP(r)}); blocked {
+	blocked, wait, err := anyBlocked(r.Context(), limitCheck{h.limits.registerIP, h.rateKeyIP(r)})
+	if err != nil {
+		h.stateUnavailable(w, r, err)
+		return
+	}
+	if blocked {
 		setRetryAfter(w, wait)
 		h.render(w, r, tmplRegister, http.StatusTooManyRequests, PageData{
 			Title: "Daftar Akun", Email: email, ErrorMessage: tooManyAttemptsMessage,
 		})
 		return
 	}
-	h.limits.registerIP.hit(h.rateKeyIP(r))
+	h.limits.registerIP.hit(r.Context(), h.rateKeyIP(r))
 
 	if name == "" || email == "" || password == "" {
 		fail("Semua kolom formulir wajib diisi.")
@@ -660,15 +679,20 @@ func (h *Handler) handleForgotPasswordSubmit(w http.ResponseWriter, r *http.Requ
 	}
 
 	ipKey, acctKey := h.rateKeyIP(r), accountKey(email)
-	if blocked, wait := anyBlocked(limitCheck{h.limits.resetIP, ipKey}, limitCheck{h.limits.resetAccount, acctKey}); blocked {
+	blocked, wait, err := anyBlocked(r.Context(), limitCheck{h.limits.resetIP, ipKey}, limitCheck{h.limits.resetAccount, acctKey})
+	if err != nil {
+		h.stateUnavailable(w, r, err)
+		return
+	}
+	if blocked {
 		setRetryAfter(w, wait)
 		h.render(w, r, tmplForgotPassword, http.StatusTooManyRequests, PageData{
 			Title: "Lupa Password", Email: email, ErrorMessage: tooManyAttemptsMessage,
 		})
 		return
 	}
-	h.limits.resetIP.hit(ipKey)
-	h.limits.resetAccount.hit(acctKey)
+	h.limits.resetIP.hit(r.Context(), ipKey)
+	h.limits.resetAccount.hit(r.Context(), acctKey)
 
 	// Always respond with success message to prevent user enumeration attacks
 	user, err := h.userStore.GetUserByEmail(r.Context(), email)
@@ -736,7 +760,12 @@ func (h *Handler) handleResetPasswordSubmit(w http.ResponseWriter, r *http.Reque
 	}
 
 	ipKey := h.rateKeyIP(r)
-	if blocked, wait := anyBlocked(limitCheck{h.limits.resetIP, ipKey}); blocked {
+	blocked, wait, err := anyBlocked(r.Context(), limitCheck{h.limits.resetIP, ipKey})
+	if err != nil {
+		h.stateUnavailable(w, r, err)
+		return
+	}
+	if blocked {
 		setRetryAfter(w, wait)
 		h.render(w, r, tmplResetPassword, http.StatusTooManyRequests, PageData{
 			Title: "Setel Ulang Password", Token: token, ErrorMessage: tooManyAttemptsMessage,
@@ -756,7 +785,7 @@ func (h *Handler) handleResetPasswordSubmit(w http.ResponseWriter, r *http.Reque
 
 	tokRecord, err := h.resetTokenStore.ConsumeToken(r.Context(), token)
 	if err != nil {
-		h.limits.resetIP.hit(ipKey)
+		h.limits.resetIP.hit(r.Context(), ipKey)
 		fail("Tautan reset password sudah kadaluarsa atau telah digunakan.")
 		return
 	}
@@ -788,11 +817,12 @@ func (h *Handler) handle2FAChallengeView(w http.ResponseWriter, r *http.Request)
 		returnTo = ""
 	}
 
-	h.mu.RLock()
-	challenge, ok := h.pending2FA[token]
-	h.mu.RUnlock()
-
-	if !ok || time.Now().UTC().After(challenge.ExpiresAt) {
+	challenge, err := h.getChallenge(r.Context(), token)
+	if err != nil && !errors.Is(err, state.ErrNotFound) {
+		h.stateUnavailable(w, r, err)
+		return
+	}
+	if err != nil || time.Now().UTC().After(challenge.ExpiresAt) {
 		http.Redirect(w, r, "/login", http.StatusSeeOther)
 		return
 	}
@@ -822,14 +852,14 @@ func (h *Handler) handle2FAChallengeSubmit(w http.ResponseWriter, r *http.Reques
 		returnTo = ""
 	}
 
-	h.mu.Lock()
-	challenge, ok := h.pending2FA[token]
-	if ok {
-		delete(h.pending2FA, token) // one-time use
+	// One-time use: Take removes the challenge atomically, so a token can
+	// be submitted once across all replicas sharing the store.
+	challenge, err := h.takeChallenge(r.Context(), token)
+	if err != nil && !errors.Is(err, state.ErrNotFound) {
+		h.stateUnavailable(w, r, err)
+		return
 	}
-	h.mu.Unlock()
-
-	if !ok || time.Now().UTC().After(challenge.ExpiresAt) {
+	if err != nil || time.Now().UTC().After(challenge.ExpiresAt) {
 		http.Redirect(w, r, "/login", http.StatusSeeOther)
 		return
 	}
@@ -841,7 +871,12 @@ func (h *Handler) handle2FAChallengeSubmit(w http.ResponseWriter, r *http.Reques
 	}
 
 	ipKey := h.rateKeyIP(r)
-	if blocked, wait := anyBlocked(limitCheck{h.limits.mfaIP, ipKey}, limitCheck{h.limits.mfaAccount, user.ID}); blocked {
+	blocked, wait, err := anyBlocked(r.Context(), limitCheck{h.limits.mfaIP, ipKey}, limitCheck{h.limits.mfaAccount, user.ID})
+	if err != nil {
+		h.stateUnavailable(w, r, err)
+		return
+	}
+	if blocked {
 		// The challenge stays consumed: the user signs in again later.
 		h.recordAudit(r, "auth.mfa.challenge", "failure", user.ID, user, map[string]any{"reason": "rate_limited"})
 		setRetryAfter(w, wait)
@@ -880,8 +915,8 @@ func (h *Handler) handle2FAChallengeSubmit(w http.ResponseWriter, r *http.Reques
 		}
 	}
 	if !valid {
-		h.limits.mfaIP.hit(ipKey)
-		h.limits.mfaAccount.hit(user.ID)
+		h.limits.mfaIP.hit(r.Context(), ipKey)
+		h.limits.mfaAccount.hit(r.Context(), user.ID)
 		challenge.Attempts++
 		if challenge.Attempts >= MaxTwoFactorAttempts {
 			// Too many wrong codes: drop the challenge so the second factor
@@ -893,9 +928,10 @@ func (h *Handler) handle2FAChallengeSubmit(w http.ResponseWriter, r *http.Reques
 		h.recordAudit(r, "auth.mfa.challenge", "failure", user.ID, user, map[string]any{"reason": "invalid_code"})
 		// re-issue token for retry
 		newToken := makeToken()
-		h.mu.Lock()
-		h.pending2FA[newToken] = challenge
-		h.mu.Unlock()
+		if err := h.putChallenge(r.Context(), newToken, challenge); err != nil {
+			h.stateUnavailable(w, r, err)
+			return
+		}
 
 		h.render(w, r, tmpl2FAChallenge, http.StatusUnauthorized, PageData{
 			Title:        "Verifikasi 2FA",
@@ -907,7 +943,7 @@ func (h *Handler) handle2FAChallengeSubmit(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	h.limits.mfaAccount.reset(user.ID)
+	h.limits.mfaAccount.reset(r.Context(), user.ID)
 	h.recordAudit(r, "auth.mfa.challenge", "success", user.ID, user, map[string]any{"method": method})
 	finalReturnTo := challenge.ReturnTo
 	if finalReturnTo == "" {
@@ -1193,14 +1229,49 @@ func writeJSON(w http.ResponseWriter, status int, payload map[string]any) {
 	_, _ = w.Write(body)
 }
 
-// pruneExpiredChallengesLocked drops abandoned 2FA challenges so the pending
-// map cannot grow without bound. Callers must hold h.mu for writing.
-func (h *Handler) pruneExpiredChallengesLocked(now time.Time) {
-	for token, c := range h.pending2FA {
-		if now.After(c.ExpiresAt) {
-			delete(h.pending2FA, token)
-		}
+// challengeKey is the state-store key of a pending 2FA challenge; the
+// bearer token itself is not stored.
+func challengeKey(token string) string { return "2fa:" + state.HashKey(token) }
+
+// putChallenge stores a pending 2FA challenge until it expires.
+func (h *Handler) putChallenge(ctx context.Context, token string, c *PendingChallenge) error {
+	data, err := json.Marshal(c)
+	if err != nil {
+		return err
 	}
+	return h.stateStore.Put(ctx, challengeKey(token), string(data), time.Until(c.ExpiresAt))
+}
+
+// getChallenge reads a pending challenge without consuming it.
+func (h *Handler) getChallenge(ctx context.Context, token string) (*PendingChallenge, error) {
+	if token == "" {
+		return nil, state.ErrNotFound
+	}
+	raw, err := h.stateStore.Get(ctx, challengeKey(token))
+	if err != nil {
+		return nil, err
+	}
+	return decodeChallenge(raw)
+}
+
+// takeChallenge removes and returns a pending challenge.
+func (h *Handler) takeChallenge(ctx context.Context, token string) (*PendingChallenge, error) {
+	if token == "" {
+		return nil, state.ErrNotFound
+	}
+	raw, err := h.stateStore.Take(ctx, challengeKey(token))
+	if err != nil {
+		return nil, err
+	}
+	return decodeChallenge(raw)
+}
+
+func decodeChallenge(raw string) (*PendingChallenge, error) {
+	var c PendingChallenge
+	if err := json.Unmarshal([]byte(raw), &c); err != nil || c.UserID == "" {
+		return nil, state.ErrNotFound
+	}
+	return &c, nil
 }
 
 // invalidCredentialsMessage is the single sign-in failure message.
