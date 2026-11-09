@@ -104,19 +104,20 @@ func main() {
 
 	// 2. WebAuth handler.
 	webHandler := webauth.NewHandler(webauth.Config{
-		BrandName:       cfg.brand,
-		DefaultTenantID: cfg.defaultTenant,
-		UserStore:       userStore,
-		SessionStore:    sessionStore,
-		ResetTokenStore: resetStore,
-		CookieName:      DefaultSessionCookieName,
-		CookieDomain:    cfg.cookieDomain,
-		SessionDuration: DefaultSessionDuration,
-		LoginRedirect:   DefaultLoginRedirect,
-		Audit:           auditLedger,
-		ClientIPFrom:    middleware.ClientIP,
-		SecureFrom:      middleware.IsSecure,
-		Issuer:          cfg.publicURL,
+		BrandName:          cfg.brand,
+		DefaultTenantID:    cfg.defaultTenant,
+		UserStore:          userStore,
+		SessionStore:       sessionStore,
+		ResetTokenStore:    resetStore,
+		CookieName:         DefaultSessionCookieName,
+		CookieDomain:       cfg.cookieDomain,
+		ClearCookieDomains: cfg.clearCookieDomains,
+		SessionDuration:    DefaultSessionDuration,
+		LoginRedirect:      DefaultLoginRedirect,
+		Audit:              auditLedger,
+		ClientIPFrom:       middleware.ClientIP,
+		SecureFrom:         middleware.IsSecure,
+		Issuer:             cfg.publicURL,
 		// No mail transport is implemented. Message bodies carry live
 		// password-reset tokens, so they are only written to the log when
 		// debug logging is explicitly enabled (AUTH_DEBUG), never by default.
@@ -206,6 +207,9 @@ type config struct {
 	trustProxy    bool
 	publicURL     string
 	cookieDomain  string
+	// clearCookieDomains lists Domain attributes under which stale session
+	// cookies are expired on sign-in and sign-out (migration aid).
+	clearCookieDomains []string
 }
 
 func (c *config) hasTLS() bool { return c.tlsCert != "" && c.tlsKey != "" }
@@ -227,8 +231,21 @@ func loadConfig(logger interface {
 		publicURL:     strings.TrimSuffix(strings.TrimRight(os.Getenv("AUTH_PUBLIC_URL"), " "), "/"),
 		cookieDomain:  strings.TrimSpace(os.Getenv("AUTH_COOKIE_DOMAIN")),
 	}
-	if c.cookieDomain == "" && strings.Contains(c.publicURL, "krewire.com") {
-		c.cookieDomain = ".krewire.com"
+	// The session cookie is host-only unless AUTH_COOKIE_DOMAIN opts into a
+	// shared parent domain. A Domain attribute sends the session token to
+	// every host under that domain, so no default is derived from the URL.
+	if err := validateCookieDomain(c.cookieDomain); err != nil {
+		return nil, err
+	}
+	for _, d := range splitList(os.Getenv("AUTH_COOKIE_CLEAR_DOMAINS")) {
+		if err := validateCookieDomain(d); err != nil {
+			return nil, fmt.Errorf("AUTH_COOKIE_CLEAR_DOMAINS: %w", err)
+		}
+		c.clearCookieDomains = append(c.clearCookieDomains, d)
+	}
+	if c.cookieDomain != "" {
+		logger.Warn("session cookie shared with every host under AUTH_COOKIE_DOMAIN; those hosts receive raw session tokens",
+			"domain", c.cookieDomain)
 	}
 	if (c.tlsCert == "") != (c.tlsKey == "") {
 		return nil, fmt.Errorf("AUTH_TLS_CERT and AUTH_TLS_KEY must be set together")
@@ -344,6 +361,30 @@ func (w *loggingResponseWriter) WriteHeader(status int) {
 	w.wroteHeader = true
 	w.status = status
 	w.ResponseWriter.WriteHeader(status)
+}
+
+// validateCookieDomain accepts an empty value (host-only cookie) or a bare
+// domain name such as ".example.com" or "example.com".
+func validateCookieDomain(domain string) error {
+	if domain == "" {
+		return nil
+	}
+	name := strings.TrimPrefix(domain, ".")
+	if name == "" || strings.ContainsAny(name, "/:@ \t") || !strings.Contains(name, ".") && name != "localhost" {
+		return fmt.Errorf("invalid cookie domain %q: use a bare domain such as .example.com, or leave empty for a host-only cookie", domain)
+	}
+	return nil
+}
+
+// splitList parses a comma-separated environment value, dropping blanks.
+func splitList(raw string) []string {
+	var out []string
+	for _, part := range strings.Split(raw, ",") {
+		if p := strings.TrimSpace(part); p != "" {
+			out = append(out, p)
+		}
+	}
+	return out
 }
 
 func envOr(key, fallback string) string {

@@ -224,3 +224,50 @@ func TestLogout_PostRequiresCSRF(t *testing.T) {
 		t.Fatalf("expected session to be deleted")
 	}
 }
+
+func TestSessionCookie_HostOnlyByDefaultAndLegacyDomainsExpired(t *testing.T) {
+	users := identity.NewMemoryUserStore()
+	sessions := identity.NewMemorySessionStore()
+	newMux := func(cfg Config) *http.ServeMux {
+		cfg.UserStore, cfg.SessionStore = users, sessions
+		h := NewHandler(cfg)
+		mux := http.NewServeMux()
+		h.RegisterRoutes(mux)
+		return mux
+	}
+	hash, _ := identity.HashPassword("CorrectHorse1!")
+	_ = users.CreateUser(context.Background(), &identity.User{Email: "cookie@example.com", Name: "C", PasswordHash: hash})
+	login := func(mux *http.ServeMux) *http.Response {
+		req := formRequest("/login", url.Values{"email": {"cookie@example.com"}, "password": {"CorrectHorse1!"}})
+		addCSRF(req)
+		return serve(mux, req).Result()
+	}
+
+	resp := login(newMux(Config{}))
+	var live []*http.Cookie
+	for _, c := range resp.Cookies() {
+		if c.Name == "krewire_session" {
+			live = append(live, c)
+		}
+	}
+	if len(live) != 1 || live[0].Domain != "" || !live[0].HttpOnly || live[0].SameSite != http.SameSiteLaxMode {
+		t.Fatalf("expected one host-only HttpOnly SameSite=Lax session cookie, got %+v", live)
+	}
+
+	resp = login(newMux(Config{ClearCookieDomains: []string{".example.com"}}))
+	var expired, set bool
+	for _, c := range resp.Cookies() {
+		if c.Name != "krewire_session" {
+			continue
+		}
+		if c.Domain == "example.com" && c.MaxAge < 0 {
+			expired = true
+		}
+		if c.Domain == "" && c.Value != "" {
+			set = true
+		}
+	}
+	if !expired || !set {
+		t.Fatalf("expected legacy .example.com cookie expired and host-only cookie set, got %v", resp.Header.Values("Set-Cookie"))
+	}
+}

@@ -43,10 +43,18 @@ type Config struct {
 	ResetTokenStore identity.ResetTokenStore
 	CookieName      string
 	CookieSecure    bool
-	CookieDomain    string
-	SessionDuration time.Duration
-	LoginRedirect   string
-	EmailSender     func(toEmail, subject, body string) error
+	// CookieDomain is the session cookie's Domain attribute. Empty (the
+	// default) issues a host-only cookie; a parent domain shares the session
+	// token with every host under it.
+	CookieDomain string
+	// ClearCookieDomains lists Domain attributes under which previously
+	// issued session cookies are expired on sign-in and sign-out. Use it
+	// when moving CookieDomain (for example from ".example.com" to
+	// host-only) so stale shared cookies do not linger in browsers.
+	ClearCookieDomains []string
+	SessionDuration    time.Duration
+	LoginRedirect      string
+	EmailSender        func(toEmail, subject, body string) error
 	// Audit records security events (login, register, password reset, MFA).
 	// Nil disables audit emission.
 	Audit audit.Ledger
@@ -80,6 +88,7 @@ type Handler struct {
 	cookieName      string
 	cookieSecure    bool
 	cookieDomain    string
+	clearDomains    []string
 	sessionDuration time.Duration
 	loginRedirect   string
 	emailSender     func(toEmail, subject, body string) error
@@ -130,6 +139,7 @@ func NewHandler(cfg Config) *Handler {
 		cookieName:      cfg.CookieName,
 		cookieSecure:    cfg.CookieSecure,
 		cookieDomain:    cfg.CookieDomain,
+		clearDomains:    cfg.ClearCookieDomains,
 		sessionDuration: cfg.SessionDuration,
 		loginRedirect:   cfg.LoginRedirect,
 		emailSender:     cfg.EmailSender,
@@ -204,6 +214,7 @@ func (h *Handler) recordAudit(r *http.Request, action, status, target string, us
 }
 
 func (h *Handler) setSessionCookie(w http.ResponseWriter, r *http.Request, sessionID string, expires time.Time) {
+	h.expireLegacyCookies(w, r)
 	c := &http.Cookie{
 		Name:     h.cookieName,
 		Value:    sessionID,
@@ -219,7 +230,29 @@ func (h *Handler) setSessionCookie(w http.ResponseWriter, r *http.Request, sessi
 	http.SetCookie(w, c)
 }
 
+// expireLegacyCookies expires session cookies issued under
+// ClearCookieDomains, skipping the domain currently in use.
+func (h *Handler) expireLegacyCookies(w http.ResponseWriter, r *http.Request) {
+	for _, d := range h.clearDomains {
+		if strings.EqualFold(strings.TrimPrefix(d, "."), strings.TrimPrefix(h.cookieDomain, ".")) {
+			continue
+		}
+		http.SetCookie(w, &http.Cookie{
+			Name:     h.cookieName,
+			Value:    "",
+			Path:     "/",
+			Domain:   d,
+			Expires:  time.Unix(0, 0),
+			MaxAge:   -1,
+			HttpOnly: true,
+			Secure:   h.secure(r),
+			SameSite: http.SameSiteLaxMode,
+		})
+	}
+}
+
 func (h *Handler) clearSessionCookie(w http.ResponseWriter, r *http.Request) {
+	h.expireLegacyCookies(w, r)
 	c := &http.Cookie{
 		Name:     h.cookieName,
 		Value:    "",
@@ -780,8 +813,12 @@ func (h *Handler) handleLogoutView(w http.ResponseWriter, r *http.Request) {
 // handleLogout ends the session. It is mounted for POST only, behind CSRF
 // protection.
 func (h *Handler) handleLogout(w http.ResponseWriter, r *http.Request) {
-	cookie, err := r.Cookie(h.cookieName)
-	if err == nil && cookie.Value != "" {
+	// During a cookie-domain migration a browser may present both a
+	// host-only and a shared cookie; end every session it presents.
+	for _, cookie := range r.Cookies() {
+		if cookie.Name != h.cookieName || cookie.Value == "" {
+			continue
+		}
 		if sess, gerr := h.sessionStore.Get(r.Context(), cookie.Value); gerr == nil {
 			h.recordAudit(r, "auth.logout", "success", sess.UserID, nil, nil)
 		}

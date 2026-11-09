@@ -33,3 +33,41 @@ func TestOpenStoresSQLite3Alias(t *testing.T) {
 type nopLogger struct{}
 
 func (nopLogger) Info(string, ...any) {}
+
+func (nopLogger) Warn(string, ...any) {}
+
+func TestLoadConfigCookieDomainDefaultsToHostOnly(t *testing.T) {
+	t.Setenv("AUTH_PUBLIC_URL", "https://auth.krewire.com")
+	t.Setenv("AUTH_COOKIE_DOMAIN", "")
+	cfg, err := loadConfig(nopLogger{})
+	if err != nil {
+		t.Fatalf("loadConfig: %v", err)
+	}
+	if cfg.cookieDomain != "" {
+		t.Fatalf("expected host-only session cookie by default, got Domain=%q", cfg.cookieDomain)
+	}
+}
+
+func TestLoadConfigCookieDomainOptIn(t *testing.T) {
+	t.Setenv("AUTH_COOKIE_DOMAIN", ".example.com")
+	t.Setenv("AUTH_COOKIE_CLEAR_DOMAINS", ".krewire.com, ")
+	cfg, err := loadConfig(nopLogger{})
+	if err != nil {
+		t.Fatalf("loadConfig: %v", err)
+	}
+	if cfg.cookieDomain != ".example.com" {
+		t.Fatalf("expected explicit cookie domain, got %q", cfg.cookieDomain)
+	}
+	if len(cfg.clearCookieDomains) != 1 || cfg.clearCookieDomains[0] != ".krewire.com" {
+		t.Fatalf("unexpected clear domains %v", cfg.clearCookieDomains)
+	}
+}
+
+func TestLoadConfigRejectsMalformedCookieDomain(t *testing.T) {
+	for _, bad := range []string{"https://example.com", "example.com/path", "example.com:443", "."} {
+		t.Setenv("AUTH_COOKIE_DOMAIN", bad)
+		if _, err := loadConfig(nopLogger{}); err == nil {
+			t.Errorf("expected AUTH_COOKIE_DOMAIN=%q to be rejected", bad)
+		}
+	}
+}
