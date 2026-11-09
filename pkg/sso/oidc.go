@@ -2,6 +2,7 @@ package sso
 
 import (
 	"context"
+	"crypto"
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/base64"
@@ -11,6 +12,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/krewire/krewire/pkg/errs"
@@ -27,12 +29,23 @@ type OIDCConfig struct {
 	RedirectURL  string
 	Scopes       []string
 	HTTPClient   *http.Client
+	// Issuer is the provider's exact "iss" value. VerifyIDToken requires it.
+	Issuer string
+	// JWKSURL is the provider's key set. When empty, VerifyIDToken reads
+	// jwks_uri from Issuer's /.well-known/openid-configuration.
+	JWKSURL string
+	// ClockSkew tolerated when checking exp, iat and nbf (default 2 minutes).
+	ClockSkew time.Duration
 }
 
 // OIDCProvider implements Provider for OAuth2/OIDC.
 type OIDCProvider struct {
 	cfg    OIDCConfig
 	client *http.Client
+
+	jwksMu      sync.Mutex
+	jwks        map[string]crypto.PublicKey
+	jwksFetched time.Time
 }
 
 // NewOIDCProvider creates an OIDC provider.
@@ -208,10 +221,13 @@ func GoogleProvider(clientID, clientSecret, redirectURL string) (*OIDCProvider, 
 		UserInfoURL:  "https://openidconnect.googleapis.com/v1/userinfo",
 		RedirectURL:  redirectURL,
 		Scopes:       []string{"openid", "email", "profile"},
+		Issuer:       "https://accounts.google.com",
+		JWKSURL:      "https://www.googleapis.com/oauth2/v3/certs",
 	})
 }
 
-// GitHubProvider initializes GitHub OAuth2.
+// GitHubProvider initializes GitHub OAuth2. GitHub is not an OpenID
+// Provider and issues no ID tokens, so identity comes from UserInfo only.
 func GitHubProvider(clientID, clientSecret, redirectURL string) (*OIDCProvider, error) {
 	return NewOIDCProvider(OIDCConfig{
 		Name:         "github",
@@ -231,7 +247,20 @@ func MicrosoftAzureProvider(tenantID, clientID, clientSecret, redirectURL string
 		tenantID = "common"
 	}
 	base := fmt.Sprintf("https://login.microsoftonline.com/%s/oauth2/v2.0", tenantID)
+	// A single-tenant app has a fixed issuer. The multi-tenant aliases
+	// (common, organizations, consumers) issue tokens whose iss names the
+	// user's tenant, so Issuer stays empty and VerifyIDToken refuses to run
+	// until the caller pins one.
+	var issuer, jwksURL string
+	switch strings.ToLower(tenantID) {
+	case "common", "organizations", "consumers":
+	default:
+		issuer = fmt.Sprintf("https://login.microsoftonline.com/%s/v2.0", tenantID)
+		jwksURL = fmt.Sprintf("https://login.microsoftonline.com/%s/discovery/v2.0/keys", tenantID)
+	}
 	return NewOIDCProvider(OIDCConfig{
+		Issuer:       issuer,
+		JWKSURL:      jwksURL,
 		Name:         "azure",
 		ClientID:     clientID,
 		ClientSecret: clientSecret,
