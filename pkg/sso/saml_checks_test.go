@@ -174,24 +174,29 @@ func TestSAML_RejectsReferenceToOtherElement(t *testing.T) {
 // resignSHA1 rewrites a signed response to use RSA-SHA1 and a SHA-1 digest.
 func resignSHA1(t *testing.T, signed string, key *rsa.PrivateKey) string {
 	t.Helper()
-	si := reSignedInfo.FindString(signed)
-	payload := signed[strings.Index(signed, "<Assertion"):]
-	payload = payload[:strings.Index(payload, "</Assertion>")+len("</Assertion>")]
-	payload = payload[:strings.Index(payload, "<Signature")] + payload[strings.Index(payload, "</Signature>")+len("</Signature>"):]
-	digest := sha1.Sum([]byte(strings.TrimSpace(payload)))
+	payload, err := sso.CanonicalElementForTest(signed, "Assertion", true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	digest := sha1.Sum(payload)
 
+	si := reSignedInfo.FindString(signed)
 	newSI := strings.Replace(si, "http://www.w3.org/2001/04/xmldsig-more#rsa-sha256", "http://www.w3.org/2000/09/xmldsig#rsa-sha1", 1)
 	newSI = strings.Replace(newSI, "http://www.w3.org/2001/04/xmlenc#sha256", "http://www.w3.org/2000/09/xmldsig#sha1", 1)
 	start := strings.Index(newSI, "<DigestValue>") + len("<DigestValue>")
 	end := strings.Index(newSI, "</DigestValue>")
 	newSI = newSI[:start] + base64.StdEncoding.EncodeToString(digest[:]) + newSI[end:]
+	out := strings.Replace(signed, si, newSI, 1)
 
-	h := sha1.Sum([]byte(newSI))
+	canonicalSI, err := sso.CanonicalElementForTest(out, "SignedInfo", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := sha1.Sum(canonicalSI)
 	sig, err := rsa.SignPKCS1v15(rand.Reader, key, crypto.SHA1, h[:])
 	if err != nil {
 		t.Fatal(err)
 	}
-	out := strings.Replace(signed, si, newSI, 1)
 	oldSig := reSignatureValue.FindStringSubmatch(out)[1]
 	return strings.Replace(out, oldSig, base64.StdEncoding.EncodeToString(sig), 1)
 }
