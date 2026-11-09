@@ -40,11 +40,18 @@ This guide helps developers get up and running with **Krewire Auth** locally.
 - `AUTH_TLS_CERT` / `AUTH_TLS_KEY`: Serve HTTPS directly; both must be set.
 - `AUTH_TRUST_PROXY`: Set to `true` only when the server is reachable exclusively through a reverse proxy; enables `X-Forwarded-Proto`, `X-Real-IP`, and `X-Forwarded-For`.
 - `AUTH_PUBLIC_URL`: Canonical public origin (e.g. `http://localhost:8088`), used as the discovery `issuer` and as the base of password-reset links.
-- `AUTH_COOKIE_DOMAIN`: Domain attribute of the `krewire_session` cookie. Defaults to host-only, or `.krewire.com` when `AUTH_PUBLIC_URL` contains `krewire.com`.
+- `AUTH_COOKIE_DOMAIN`: Domain attribute of the `krewire_session` cookie. Empty (the default) issues a host-only cookie. Setting a parent domain (e.g. `.example.com`) sends the session token to every host under it; only do so when every such host is trusted (see [architecture.md](architecture.md#6-integration-and-trust-boundaries)).
+- `AUTH_COOKIE_CLEAR_DOMAINS`: Comma-separated Domain values under which old session cookies are expired on every sign-in and sign-out. Set it to the previous `AUTH_COOKIE_DOMAIN` when narrowing the cookie scope (for example `.krewire.com`).
+- `AUTH_ALLOW_SIGNUP`: `true` (default) keeps self-registration at `/register` open; `false` disables it.
+- `AUTH_SIGNUP_ROLES`: Comma-separated roles given to self-registered users (default: `developer`; empty grants none).
+- `AUTH_RATE_LIMIT`: Rate limiting of sign-in, 2FA, password reset and registration is on by default; `off` disables it.
+- `AUTH_RATE_LIMIT_WINDOW` / `AUTH_RATE_LIMIT_PER_IP` / `AUTH_RATE_LIMIT_PER_ACCOUNT`: Counting window (Go duration, default `15m`) and limits per client IP (default `50`) and per account (default `10`).
+- `AUTH_MFA_ENCRYPTION_KEY`: 32 bytes as hex or base64 (`openssl rand -base64 32`). When set with a database, TOTP secrets are stored AES-256-GCM encrypted and existing plaintext secrets are encrypted at start-up. Keep the key: encrypted secrets cannot be read without it.
 - `AUTH_DEBUG` (or `KREWARE_DEBUG`): Debug logging. The server has no mail transport; with debug enabled the bodies of undelivered e-mails, including password-reset links, are written to the log.
 - `KREWARE_ENV`: `local` (default), `testing`, or `production` (JSON logs).
 
-There are no session-signing secrets: sessions are random server-side identifiers.
+There are no session-signing secrets: sessions are random server-side
+identifiers, stored in the database only as SHA-256 digests.
 
 ## Running Locally
 
@@ -76,5 +83,7 @@ docker run -p 8088:8088 -v auth_data:/data \
 
 The image defaults to the hosted Krewire settings
 (`AUTH_PUBLIC_URL=https://auth.krewire.com`, `AUTH_COOKIE_DOMAIN=.krewire.com`,
-`AUTH_TRUST_PROXY=true`, SQLite at `/data/auth.db`). Override them when
-self-hosting; see [architecture.md](architecture.md#7-deployment-modes).
+`AUTH_TRUST_PROXY=true`, SQLite at `/data/auth.db`). The shared cookie domain
+is an explicit opt-in for the hosted deployment; clear it (`-e
+AUTH_COOKIE_DOMAIN=`) when self-hosting. See
+[architecture.md](architecture.md#7-deployment-modes).

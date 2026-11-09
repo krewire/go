@@ -2,6 +2,7 @@ package identity
 
 import (
 	"context"
+	"crypto/cipher"
 	"database/sql"
 	"encoding/json"
 	"errors"
@@ -48,6 +49,13 @@ var sqlUserIndexes = []string{
 	`CREATE INDEX IF NOT EXISTS auth_users_tenant_id_idx ON auth_users (tenant_id)`,
 }
 
+// sqlBackupCodesDDL holds MFA recovery codes as HashBackupCode digests.
+const sqlBackupCodesDDL = `CREATE TABLE IF NOT EXISTS auth_mfa_backup_codes (
+  user_id   TEXT NOT NULL,
+  code_hash TEXT NOT NULL,
+  PRIMARY KEY (user_id, code_hash)
+)`
+
 const sqlSessionsDDL = `CREATE TABLE IF NOT EXISTS auth_sessions (
   id         TEXT PRIMARY KEY,
   user_id    TEXT NOT NULL,
@@ -85,6 +93,8 @@ func newSQLDialect(driver string) (orm.Dialect, error) {
 type SQLUserStore struct {
 	db      *sql.DB
 	dialect orm.Dialect
+	// secretAEAD, when set by SetSecretKey, seals mfa_secret at rest.
+	secretAEAD cipher.AEAD
 }
 
 // NewSQLUserStore wraps db as a persistent user store. driver must name the
@@ -110,7 +120,51 @@ func (s *SQLUserStore) Migrate(ctx context.Context) error {
 			return errs.FailureError(fmt.Sprintf("identity: failed to migrate users index: %v", err))
 		}
 	}
+	if _, err := s.db.ExecContext(ctx, sqlBackupCodesDDL); err != nil {
+		return errs.FailureError(fmt.Sprintf("identity: failed to migrate backup codes table: %v", err))
+	}
 	return nil
+}
+
+// SetBackupCodes implements BackupCodeStore.
+func (s *SQLUserStore) SetBackupCodes(ctx context.Context, userID string, hashes []string) error {
+	if _, err := s.GetUserByID(ctx, userID); err != nil {
+		return err
+	}
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return translateSQLError("store backup codes", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	if _, err := tx.ExecContext(ctx, fmt.Sprintf("DELETE FROM auth_mfa_backup_codes WHERE user_id = %s", s.dialect.Placeholder(1)), userID); err != nil {
+		return translateSQLError("store backup codes", err)
+	}
+	insert := fmt.Sprintf("INSERT INTO auth_mfa_backup_codes (user_id, code_hash) VALUES (%s, %s)", s.dialect.Placeholder(1), s.dialect.Placeholder(2))
+	for _, h := range hashes {
+		if _, err := tx.ExecContext(ctx, insert, userID, h); err != nil {
+			return translateSQLError("store backup codes", err)
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return translateSQLError("store backup codes", err)
+	}
+	return nil
+}
+
+// ConsumeBackupCode implements BackupCodeStore. The DELETE is the single
+// atomic check-and-use step, so concurrent attempts cannot reuse a code.
+func (s *SQLUserStore) ConsumeBackupCode(ctx context.Context, userID, code string) (bool, error) {
+	res, err := s.db.ExecContext(ctx,
+		fmt.Sprintf("DELETE FROM auth_mfa_backup_codes WHERE user_id = %s AND code_hash = %s", s.dialect.Placeholder(1), s.dialect.Placeholder(2)),
+		userID, HashBackupCode(code))
+	if err != nil {
+		return false, translateSQLError("consume backup code", err)
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return false, translateSQLError("consume backup code", err)
+	}
+	return n == 1, nil
 }
 
 func (s *SQLUserStore) CreateUser(ctx context.Context, user *User) error {
@@ -138,6 +192,10 @@ func (s *SQLUserStore) CreateUser(ctx context.Context, user *User) error {
 	if err != nil {
 		return err
 	}
+	mfaSecret, err := s.sealSecret(user.ID, user.MFASecret)
+	if err != nil {
+		return err
+	}
 
 	var existingID string
 	var checkQuery string
@@ -161,7 +219,7 @@ func (s *SQLUserStore) CreateUser(ctx context.Context, user *User) error {
 
 	_, err = s.db.ExecContext(ctx, query,
 		user.ID, user.TenantID, user.Email, user.Name, user.PasswordHash,
-		user.MFAEnabled, user.MFASecret, roles, user.Status, user.CreatedAt.UnixNano(),
+		user.MFAEnabled, mfaSecret, roles, user.Status, user.CreatedAt.UnixNano(),
 	)
 	if err != nil {
 		if isUniqueViolation(err) {
@@ -186,7 +244,7 @@ func (s *SQLUserStore) GetUserByTenantAndEmail(ctx context.Context, tenantID, em
 	query := fmt.Sprintf(`SELECT id, tenant_id, email, name, password_hash, mfa_enabled, mfa_secret, roles, status, created_at
   FROM %s WHERE tenant_id = %s AND email = %s`, sqlUsersTable, s.dialect.Placeholder(1), s.dialect.Placeholder(2))
 
-	user, err := scanUser(s.db.QueryRowContext(ctx, query, tenantID, normEmail))
+	user, err := s.scanUser(s.db.QueryRowContext(ctx, query, tenantID, normEmail))
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrUserNotFound
 	}
@@ -200,7 +258,7 @@ func (s *SQLUserStore) getUser(ctx context.Context, column, value string) (*User
 	query := fmt.Sprintf(`SELECT id, tenant_id, email, name, password_hash, mfa_enabled, mfa_secret, roles, status, created_at
   FROM %s WHERE %s = %s`, sqlUsersTable, column, s.dialect.Placeholder(1))
 
-	user, err := scanUser(s.db.QueryRowContext(ctx, query, value))
+	user, err := s.scanUser(s.db.QueryRowContext(ctx, query, value))
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrUserNotFound
 	}
@@ -241,6 +299,10 @@ func (s *SQLUserStore) UpdateUser(ctx context.Context, user *User) error {
 	if err != nil {
 		return err
 	}
+	mfaSecret, err := s.sealSecret(user.ID, user.MFASecret)
+	if err != nil {
+		return err
+	}
 
 	query := fmt.Sprintf(`UPDATE %s SET
     tenant_id = %s, email = %s, name = %s, password_hash = %s,
@@ -255,7 +317,7 @@ func (s *SQLUserStore) UpdateUser(ctx context.Context, user *User) error {
 
 	res, err := s.db.ExecContext(ctx, query,
 		user.TenantID, user.Email, user.Name, user.PasswordHash,
-		user.MFAEnabled, user.MFASecret, roles, user.Status, user.CreatedAt.UnixNano(),
+		user.MFAEnabled, mfaSecret, roles, user.Status, user.CreatedAt.UnixNano(),
 		user.ID,
 	)
 	if err != nil {
@@ -283,6 +345,10 @@ func (s *SQLUserStore) UpdatePassword(ctx context.Context, userID, newPasswordHa
 }
 
 func (s *SQLUserStore) SetMFA(ctx context.Context, userID string, enabled bool, secret string) error {
+	secret, err := s.sealSecret(userID, secret)
+	if err != nil {
+		return err
+	}
 	return s.execUserUpdate(ctx,
 		fmt.Sprintf("UPDATE %s SET mfa_enabled = %s, mfa_secret = %s WHERE id = %s",
 			sqlUsersTable, s.dialect.Placeholder(1), s.dialect.Placeholder(2), s.dialect.Placeholder(3)),
@@ -304,7 +370,7 @@ func (s *SQLUserStore) execUserUpdate(ctx context.Context, query string, args ..
 	return nil
 }
 
-func scanUser(row *sql.Row) (*User, error) {
+func (s *SQLUserStore) scanUser(row *sql.Row) (*User, error) {
 	var (
 		user      User
 		roles     string
@@ -323,6 +389,11 @@ func scanUser(row *sql.Row) (*User, error) {
 	if createdAt != 0 {
 		user.CreatedAt = time.Unix(0, createdAt).UTC()
 	}
+	secret, err := s.openSecret(user.ID, user.MFASecret)
+	if err != nil {
+		return nil, err
+	}
+	user.MFASecret = secret
 	return &user, nil
 }
 
@@ -331,6 +402,7 @@ func scanUser(row *sql.Row) (*User, error) {
 // ----------------------------------------------------------------------------
 
 // SQLSessionStore implements SessionStore on a PostgreSQL or SQLite database.
+// Session identifiers are stored only as HashSessionID digests.
 type SQLSessionStore struct {
 	db      *sql.DB
 	dialect orm.Dialect
@@ -349,7 +421,9 @@ func NewSQLSessionStore(db *sql.DB, driver string) (*SQLSessionStore, error) {
 	return &SQLSessionStore{db: db, dialect: dialect}, nil
 }
 
-// Migrate creates the sessions table and its indexes. It is idempotent.
+// Migrate creates the sessions table and its indexes, and rewrites any
+// session identifiers stored in plaintext by earlier versions to their
+// HashSessionID form. It is idempotent.
 func (s *SQLSessionStore) Migrate(ctx context.Context) error {
 	if _, err := s.db.ExecContext(ctx, sqlSessionsDDL); err != nil {
 		return errs.FailureError(fmt.Sprintf("identity: failed to migrate sessions table: %v", err))
@@ -357,6 +431,38 @@ func (s *SQLSessionStore) Migrate(ctx context.Context) error {
 	for _, stmt := range sqlSessionIndexes {
 		if _, err := s.db.ExecContext(ctx, stmt); err != nil {
 			return errs.FailureError(fmt.Sprintf("identity: failed to migrate sessions index: %v", err))
+		}
+	}
+	return s.hashLegacySessionIDs(ctx)
+}
+
+// hashLegacySessionIDs replaces plaintext session identifiers with digests.
+// Sessions keep working: lookups hash the presented token.
+func (s *SQLSessionStore) hashLegacySessionIDs(ctx context.Context) error {
+	query := fmt.Sprintf("SELECT id FROM %s WHERE id NOT LIKE %s", sqlSessionsTable, s.dialect.Placeholder(1))
+	rows, err := s.db.QueryContext(ctx, query, hashedSessionPrefix+"%")
+	if err != nil {
+		return translateSQLError("scan legacy sessions", err)
+	}
+	var legacy []string
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			_ = rows.Close()
+			return translateSQLError("scan legacy sessions", err)
+		}
+		legacy = append(legacy, id)
+	}
+	if err := rows.Close(); err != nil {
+		return translateSQLError("scan legacy sessions", err)
+	}
+	update := fmt.Sprintf("UPDATE %s SET id = %s WHERE id = %s", sqlSessionsTable, s.dialect.Placeholder(1), s.dialect.Placeholder(2))
+	for _, id := range legacy {
+		if isHashedSessionID(id) {
+			continue
+		}
+		if _, err := s.db.ExecContext(ctx, update, HashSessionID(id), id); err != nil {
+			return translateSQLError("hash legacy session id", err)
 		}
 	}
 	return nil
@@ -387,7 +493,7 @@ func (s *SQLSessionStore) Create(ctx context.Context, session *Session) error {
 		sqlSessionsTable, placeholderList(s.dialect, 1, 7))
 
 	if _, err := s.db.ExecContext(ctx, query,
-		session.ID, session.UserID, session.TenantID, roles,
+		HashSessionID(session.ID), session.UserID, session.TenantID, roles,
 		session.ExpiresAt.UnixNano(), session.IPAddress, session.UserAgent,
 	); err != nil {
 		return translateSQLError("create session", err)
@@ -404,10 +510,13 @@ func (s *SQLSessionStore) Get(ctx context.Context, sessionID string) (*Session, 
 		roles     string
 		expiresAt int64
 	)
-	err := s.db.QueryRowContext(ctx, query, sessionID).Scan(
-		&session.ID, &session.UserID, &session.TenantID, &roles,
+	var storedID string
+	err := s.db.QueryRowContext(ctx, query, HashSessionID(sessionID)).Scan(
+		&storedID, &session.UserID, &session.TenantID, &roles,
 		&expiresAt, &session.IPAddress, &session.UserAgent,
 	)
+	// Callers address the session by the token they hold, never the digest.
+	session.ID = sessionID
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, errs.FailureError("identity: session not found or expired")
 	}
@@ -416,7 +525,7 @@ func (s *SQLSessionStore) Get(ctx context.Context, sessionID string) (*Session, 
 	}
 
 	if err := json.Unmarshal([]byte(roles), &session.Roles); err != nil {
-		return nil, errs.FailureError(fmt.Sprintf("identity: corrupt roles payload for session %s: %v", session.ID, err))
+		return nil, errs.FailureError(fmt.Sprintf("identity: corrupt roles payload for session %s: %v", storedID, err))
 	}
 	session.ExpiresAt = time.Unix(0, expiresAt).UTC()
 	if session.IsExpired() {
@@ -427,7 +536,7 @@ func (s *SQLSessionStore) Get(ctx context.Context, sessionID string) (*Session, 
 
 func (s *SQLSessionStore) Delete(ctx context.Context, sessionID string) error {
 	query := fmt.Sprintf("DELETE FROM %s WHERE id = %s", sqlSessionsTable, s.dialect.Placeholder(1))
-	if _, err := s.db.ExecContext(ctx, query, sessionID); err != nil {
+	if _, err := s.db.ExecContext(ctx, query, HashSessionID(sessionID)); err != nil {
 		return translateSQLError("delete session", err)
 	}
 	return nil
@@ -467,8 +576,9 @@ func MigrateSQL(ctx context.Context, db *sql.DB, driver string) error {
 // ----------------------------------------------------------------------------
 
 var (
-	_ UserStore    = (*SQLUserStore)(nil)
-	_ SessionStore = (*SQLSessionStore)(nil)
+	_ BackupCodeStore = (*SQLUserStore)(nil)
+	_ UserStore       = (*SQLUserStore)(nil)
+	_ SessionStore    = (*SQLSessionStore)(nil)
 )
 
 func placeholderList(dialect orm.Dialect, start, count int) string {

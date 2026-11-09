@@ -8,6 +8,8 @@ import (
 	"time"
 )
 
+var _ BackupCodeStore = (*MemoryUserStore)(nil)
+
 var (
 	ErrUserNotFound      = errors.New("identity: user not found")
 	ErrUserAlreadyExists = errors.New("identity: user with this email already exists")
@@ -25,11 +27,23 @@ type UserStore interface {
 	SetMFA(ctx context.Context, userID string, enabled bool, secret string) error
 }
 
+// BackupCodeStore persists MFA recovery codes as HashBackupCode digests.
+// MemoryUserStore and SQLUserStore implement it; webauth uses it when the
+// configured UserStore does.
+type BackupCodeStore interface {
+	// SetBackupCodes replaces all of a user's recovery code hashes.
+	SetBackupCodes(ctx context.Context, userID string, hashes []string) error
+	// ConsumeBackupCode reports whether code is one of the user's unused
+	// recovery codes and, if so, removes it so it cannot be used again.
+	ConsumeBackupCode(ctx context.Context, userID, code string) (bool, error)
+}
+
 // MemoryUserStore implements UserStore in-memory for testing and development.
 type MemoryUserStore struct {
-	mu     sync.RWMutex
-	users  map[string]*User  // keyed by ID
-	emails map[string]string // email -> ID
+	mu          sync.RWMutex
+	users       map[string]*User               // keyed by ID
+	emails      map[string]string              // email -> ID
+	backupCodes map[string]map[string]struct{} // user ID -> code hashes
 }
 
 // NewMemoryUserStore creates a new in-memory user store.
@@ -128,6 +142,36 @@ func (s *MemoryUserStore) UpdatePassword(_ context.Context, userID, newPasswordH
 
 	u.PasswordHash = newPasswordHash
 	return nil
+}
+
+// SetBackupCodes implements BackupCodeStore.
+func (s *MemoryUserStore) SetBackupCodes(_ context.Context, userID string, hashes []string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if _, ok := s.users[userID]; !ok {
+		return ErrUserNotFound
+	}
+	if s.backupCodes == nil {
+		s.backupCodes = make(map[string]map[string]struct{})
+	}
+	set := make(map[string]struct{}, len(hashes))
+	for _, h := range hashes {
+		set[h] = struct{}{}
+	}
+	s.backupCodes[userID] = set
+	return nil
+}
+
+// ConsumeBackupCode implements BackupCodeStore.
+func (s *MemoryUserStore) ConsumeBackupCode(_ context.Context, userID, code string) (bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	h := HashBackupCode(code)
+	if _, ok := s.backupCodes[userID][h]; !ok {
+		return false, nil
+	}
+	delete(s.backupCodes[userID], h)
+	return true, nil
 }
 
 func (s *MemoryUserStore) SetMFA(_ context.Context, userID string, enabled bool, secret string) error {

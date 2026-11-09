@@ -153,7 +153,9 @@ body {
       <div class="alert alert-danger">{{ .ErrorMessage }}</div>
     {{ end }}
 
+    {{ if not .SignupDisabled }}
     <form method="POST" action="/register">
+      <input type="hidden" name="csrf_token" value="{{ .CSRFToken }}">
       <div class="form-group">
         <label class="form-label" for="name">Nama Lengkap</label>
         <input class="form-input" type="text" id="name" name="name" required autocomplete="name" placeholder="John Doe">
@@ -172,6 +174,7 @@ body {
       </div>
       <button type="submit" class="btn-primary">Daftar Akun</button>
     </form>
+    {{ end }}
 
     <div class="auth-footer">
       Sudah memiliki akun? <a href="/login">Masuk</a>

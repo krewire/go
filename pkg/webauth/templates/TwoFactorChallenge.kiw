@@ -114,6 +114,7 @@ body {
     {{ end }}
 
     <form method="POST" action="/2fa/challenge">
+      <input type="hidden" name="csrf_token" value="{{ .CSRFToken }}">
       <input type="hidden" name="token" value="{{ .Token }}">
       <input type="hidden" name="return_to" value="{{ .ReturnTo }}">
       <div class="form-group">

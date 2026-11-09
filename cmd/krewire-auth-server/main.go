@@ -5,10 +5,13 @@ package main
 import (
 	"context"
 	"database/sql"
+	"encoding/base64"
+	"encoding/hex"
 	"fmt"
 	"net/http"
 	"os"
 	"os/signal"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -45,8 +48,9 @@ const (
 	// DefaultSessionDuration is the validity window for newly issued sessions.
 	DefaultSessionDuration = 14 * 24 * time.Hour
 
-	// DefaultLoginRedirect is the landing route following successful authentication.
-	DefaultLoginRedirect = "/"
+	// DefaultLoginRedirect is the landing route following successful
+	// authentication without return_to: the signed-in account page.
+	DefaultLoginRedirect = "/account"
 
 	// DefaultReadTimeout is the maximum duration for reading the entire request.
 	DefaultReadTimeout = 15 * time.Second
@@ -104,19 +108,23 @@ func main() {
 
 	// 2. WebAuth handler.
 	webHandler := webauth.NewHandler(webauth.Config{
-		BrandName:       cfg.brand,
-		DefaultTenantID: cfg.defaultTenant,
-		UserStore:       userStore,
-		SessionStore:    sessionStore,
-		ResetTokenStore: resetStore,
-		CookieName:      DefaultSessionCookieName,
-		CookieDomain:    cfg.cookieDomain,
-		SessionDuration: DefaultSessionDuration,
-		LoginRedirect:   DefaultLoginRedirect,
-		Audit:           auditLedger,
-		ClientIPFrom:    middleware.ClientIP,
-		SecureFrom:      middleware.IsSecure,
-		Issuer:          cfg.publicURL,
+		BrandName:          cfg.brand,
+		DefaultTenantID:    cfg.defaultTenant,
+		UserStore:          userStore,
+		SessionStore:       sessionStore,
+		ResetTokenStore:    resetStore,
+		CookieName:         DefaultSessionCookieName,
+		CookieDomain:       cfg.cookieDomain,
+		ClearCookieDomains: cfg.clearCookieDomains,
+		RateLimit:          cfg.rateLimit,
+		DisableSignup:      !cfg.allowSignup,
+		SignupRoles:        cfg.signupRoles,
+		SessionDuration:    DefaultSessionDuration,
+		LoginRedirect:      DefaultLoginRedirect,
+		Audit:              auditLedger,
+		ClientIPFrom:       middleware.ClientIP,
+		SecureFrom:         middleware.IsSecure,
+		Issuer:             cfg.publicURL,
 		// No mail transport is implemented. Message bodies carry live
 		// password-reset tokens, so they are only written to the log when
 		// debug logging is explicitly enabled (AUTH_DEBUG), never by default.
@@ -142,7 +150,8 @@ func main() {
 			http.NotFound(w, r)
 			return
 		}
-		http.Redirect(w, r, "/login", http.StatusFound)
+		// /account shows the signed-in user or sends the browser to /login.
+		http.Redirect(w, r, DefaultLoginRedirect, http.StatusFound)
 	})
 
 	// 3. Request logging + trusted proxy handling wrap the entire mux.
@@ -206,6 +215,17 @@ type config struct {
 	trustProxy    bool
 	publicURL     string
 	cookieDomain  string
+	// clearCookieDomains lists Domain attributes under which stale session
+	// cookies are expired on sign-in and sign-out (migration aid).
+	clearCookieDomains []string
+	rateLimit          webauth.RateLimitConfig
+	// mfaKey (AUTH_MFA_ENCRYPTION_KEY) seals TOTP secrets in the database.
+	mfaKey []byte
+	// allowSignup (AUTH_ALLOW_SIGNUP, default true) keeps /register open.
+	allowSignup bool
+	// signupRoles (AUTH_SIGNUP_ROLES, default "developer") are granted to
+	// self-registered users.
+	signupRoles []string
 }
 
 func (c *config) hasTLS() bool { return c.tlsCert != "" && c.tlsKey != "" }
@@ -227,8 +247,51 @@ func loadConfig(logger interface {
 		publicURL:     strings.TrimSuffix(strings.TrimRight(os.Getenv("AUTH_PUBLIC_URL"), " "), "/"),
 		cookieDomain:  strings.TrimSpace(os.Getenv("AUTH_COOKIE_DOMAIN")),
 	}
-	if c.cookieDomain == "" && strings.Contains(c.publicURL, "krewire.com") {
-		c.cookieDomain = ".krewire.com"
+	// The session cookie is host-only unless AUTH_COOKIE_DOMAIN opts into a
+	// shared parent domain. A Domain attribute sends the session token to
+	// every host under that domain, so no default is derived from the URL.
+	if err := validateCookieDomain(c.cookieDomain); err != nil {
+		return nil, err
+	}
+	for _, d := range splitList(os.Getenv("AUTH_COOKIE_CLEAR_DOMAINS")) {
+		if err := validateCookieDomain(d); err != nil {
+			return nil, fmt.Errorf("AUTH_COOKIE_CLEAR_DOMAINS: %w", err)
+		}
+		c.clearCookieDomains = append(c.clearCookieDomains, d)
+	}
+	if c.cookieDomain != "" {
+		logger.Warn("session cookie shared with every host under AUTH_COOKIE_DOMAIN; those hosts receive raw session tokens",
+			"domain", c.cookieDomain)
+	}
+	if raw := strings.TrimSpace(os.Getenv("AUTH_MFA_ENCRYPTION_KEY")); raw != "" {
+		key, err := decodeKey(raw)
+		if err != nil {
+			return nil, fmt.Errorf("AUTH_MFA_ENCRYPTION_KEY: %w", err)
+		}
+		c.mfaKey = key
+	}
+	c.allowSignup = true
+	switch strings.ToLower(strings.TrimSpace(os.Getenv("AUTH_ALLOW_SIGNUP"))) {
+	case "", "1", "true", "yes", "on":
+	case "0", "false", "no", "off":
+		c.allowSignup = false
+	default:
+		return nil, fmt.Errorf("AUTH_ALLOW_SIGNUP: expected true or false, got %q", os.Getenv("AUTH_ALLOW_SIGNUP"))
+	}
+	c.signupRoles = []string{"developer"}
+	if raw, ok := os.LookupEnv("AUTH_SIGNUP_ROLES"); ok {
+		c.signupRoles = splitList(raw)
+		if c.signupRoles == nil {
+			c.signupRoles = []string{}
+		}
+	}
+	rl, err := loadRateLimit()
+	if err != nil {
+		return nil, err
+	}
+	c.rateLimit = rl
+	if rl.Disabled {
+		logger.Warn("rate limiting disabled (AUTH_RATE_LIMIT=off)")
 	}
 	if (c.tlsCert == "") != (c.tlsKey == "") {
 		return nil, fmt.Errorf("AUTH_TLS_CERT and AUTH_TLS_KEY must be set together")
@@ -293,6 +356,18 @@ func openStores(logger interface {
 		_ = db.Close()
 		return nil, nil, nil, err
 	}
+	if cfg.mfaKey != nil {
+		if err := users.SetSecretKey(cfg.mfaKey); err != nil {
+			_ = db.Close()
+			return nil, nil, nil, err
+		}
+		n, err := users.EncryptMFASecrets(ctx)
+		if err != nil {
+			_ = db.Close()
+			return nil, nil, nil, err
+		}
+		logger.Info("TOTP secrets encrypted at rest", "rewritten", n)
+	}
 	sessions, err := identity.NewSQLSessionStore(db, cfg.driver)
 	if err != nil {
 		_ = db.Close()
@@ -344,6 +419,73 @@ func (w *loggingResponseWriter) WriteHeader(status int) {
 	w.wroteHeader = true
 	w.status = status
 	w.ResponseWriter.WriteHeader(status)
+}
+
+// decodeKey parses a 32-byte key given as hex or (raw or padded, standard or
+// URL-safe) base64.
+func decodeKey(raw string) ([]byte, error) {
+	if b, err := hex.DecodeString(raw); err == nil && len(b) == 32 {
+		return b, nil
+	}
+	for _, enc := range []*base64.Encoding{base64.StdEncoding, base64.RawStdEncoding, base64.URLEncoding, base64.RawURLEncoding} {
+		if b, err := enc.DecodeString(raw); err == nil && len(b) == 32 {
+			return b, nil
+		}
+	}
+	return nil, fmt.Errorf("expected 32 bytes encoded as hex or base64 (e.g. openssl rand -base64 32)")
+}
+
+// loadRateLimit reads AUTH_RATE_LIMIT (on by default; "off", "false", "0"
+// or "no" disable it), AUTH_RATE_LIMIT_WINDOW (Go duration),
+// AUTH_RATE_LIMIT_PER_IP and AUTH_RATE_LIMIT_PER_ACCOUNT. Unset values use
+// the webauth defaults.
+func loadRateLimit() (webauth.RateLimitConfig, error) {
+	var rl webauth.RateLimitConfig
+	switch strings.ToLower(strings.TrimSpace(os.Getenv("AUTH_RATE_LIMIT"))) {
+	case "off", "false", "0", "no":
+		rl.Disabled = true
+	}
+	if v := strings.TrimSpace(os.Getenv("AUTH_RATE_LIMIT_WINDOW")); v != "" {
+		d, err := time.ParseDuration(v)
+		if err != nil || d <= 0 {
+			return rl, fmt.Errorf("AUTH_RATE_LIMIT_WINDOW: invalid duration %q", v)
+		}
+		rl.Window = d
+	}
+	for key, dst := range map[string]*int{"AUTH_RATE_LIMIT_PER_IP": &rl.PerIP, "AUTH_RATE_LIMIT_PER_ACCOUNT": &rl.PerAccount} {
+		if v := strings.TrimSpace(os.Getenv(key)); v != "" {
+			n, err := strconv.Atoi(v)
+			if err != nil || n <= 0 {
+				return rl, fmt.Errorf("%s: expected a positive integer, got %q", key, v)
+			}
+			*dst = n
+		}
+	}
+	return rl, nil
+}
+
+// validateCookieDomain accepts an empty value (host-only cookie) or a bare
+// domain name such as ".example.com" or "example.com".
+func validateCookieDomain(domain string) error {
+	if domain == "" {
+		return nil
+	}
+	name := strings.TrimPrefix(domain, ".")
+	if name == "" || strings.ContainsAny(name, "/:@ \t") || !strings.Contains(name, ".") && name != "localhost" {
+		return fmt.Errorf("invalid cookie domain %q: use a bare domain such as .example.com, or leave empty for a host-only cookie", domain)
+	}
+	return nil
+}
+
+// splitList parses a comma-separated environment value, dropping blanks.
+func splitList(raw string) []string {
+	var out []string
+	for _, part := range strings.Split(raw, ",") {
+		if p := strings.TrimSpace(part); p != "" {
+			out = append(out, p)
+		}
+	}
+	return out
 }
 
 func envOr(key, fallback string) string {

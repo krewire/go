@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -418,5 +419,191 @@ func TestSQLStore_MultiTenant(t *testing.T) {
 	}
 	if !foundSessionIdx {
 		t.Errorf("missing auth_sessions_tenant_id_idx index")
+	}
+}
+
+func TestSQLSessionStore_StoresOnlyDigest(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	store, err := identity.NewSQLSessionStore(db, sqlTestDriver)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sess := &identity.Session{UserID: "usr_1", TenantID: "ten_1", ExpiresAt: time.Now().Add(time.Hour)}
+	if err := store.Create(ctx, sess); err != nil {
+		t.Fatal(err)
+	}
+
+	var stored string
+	if err := db.QueryRow("SELECT id FROM auth_sessions").Scan(&stored); err != nil {
+		t.Fatal(err)
+	}
+	if stored == sess.ID || stored != identity.HashSessionID(sess.ID) {
+		t.Fatalf("expected only the digest at rest, got %q", stored)
+	}
+	// The stored digest is not itself a usable token.
+	if _, err := store.Get(ctx, stored); err == nil {
+		t.Fatal("digest from the table must not authenticate")
+	}
+	got, err := store.Get(ctx, sess.ID)
+	if err != nil || got.ID != sess.ID {
+		t.Fatalf("lookup by token: %+v %v", got, err)
+	}
+	if err := store.Delete(ctx, sess.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.Get(ctx, sess.ID); err == nil {
+		t.Fatal("expected session to be deleted")
+	}
+}
+
+func TestSQLSessionStore_MigratesPlaintextIDs(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	legacyID := identity.NewSessionID()
+	if _, err := db.Exec(`INSERT INTO auth_sessions (id, user_id, tenant_id, roles, expires_at) VALUES (?, 'usr_1', 'ten_1', '[]', ?)`,
+		legacyID, time.Now().Add(time.Hour).UnixNano()); err != nil {
+		t.Fatal(err)
+	}
+	if err := identity.MigrateSQL(ctx, db, sqlTestDriver); err != nil {
+		t.Fatalf("re-running migration: %v", err)
+	}
+
+	var stored string
+	if err := db.QueryRow("SELECT id FROM auth_sessions").Scan(&stored); err != nil {
+		t.Fatal(err)
+	}
+	if stored != identity.HashSessionID(legacyID) {
+		t.Fatalf("legacy plaintext id not migrated: %q", stored)
+	}
+	store, _ := identity.NewSQLSessionStore(db, sqlTestDriver)
+	if _, err := store.Get(ctx, legacyID); err != nil {
+		t.Fatalf("migrated session must keep working: %v", err)
+	}
+	// Migration is idempotent.
+	if err := identity.MigrateSQL(ctx, db, sqlTestDriver); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.QueryRow("SELECT id FROM auth_sessions").Scan(&stored); err != nil || stored != identity.HashSessionID(legacyID) {
+		t.Fatalf("second migration changed the digest: %q %v", stored, err)
+	}
+}
+
+func TestSQLUserStore_EncryptsMFASecrets(t *testing.T) {
+	db := openTestDB(t)
+	ctx := context.Background()
+	store, _ := identity.NewSQLUserStore(db, sqlTestDriver)
+
+	// A secret written before encryption was enabled.
+	legacy := &identity.User{TenantID: "ten_1", Email: "legacy@example.com", Name: "L", PasswordHash: "h", MFAEnabled: true, MFASecret: "JBSWY3DPEHPK3PXP"}
+	if err := store.CreateUser(ctx, legacy); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := store.SetSecretKey([]byte("short")); err == nil {
+		t.Fatal("expected short key to be rejected")
+	}
+	key := make([]byte, 32)
+	for i := range key {
+		key[i] = byte(i)
+	}
+	if err := store.SetSecretKey(key); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := store.GetUserByID(ctx, legacy.ID); got.MFASecret != "JBSWY3DPEHPK3PXP" {
+		t.Fatalf("plaintext legacy secret must stay readable, got %q", got.MFASecret)
+	}
+	if n, err := store.EncryptMFASecrets(ctx); err != nil || n != 1 {
+		t.Fatalf("EncryptMFASecrets: n=%d err=%v", n, err)
+	}
+	if n, _ := store.EncryptMFASecrets(ctx); n != 0 {
+		t.Fatalf("EncryptMFASecrets must be idempotent, rewrote %d", n)
+	}
+
+	fresh := &identity.User{TenantID: "ten_1", Email: "fresh@example.com", Name: "F", PasswordHash: "h"}
+	if err := store.CreateUser(ctx, fresh); err != nil {
+		t.Fatal(err)
+	}
+	if err := store.SetMFA(ctx, fresh.ID, true, "KRSXG5DJNZTQ"); err != nil {
+		t.Fatal(err)
+	}
+
+	rows, err := db.Query("SELECT id, mfa_secret FROM auth_users")
+	if err != nil {
+		t.Fatal(err)
+	}
+	stored := map[string]string{}
+	for rows.Next() {
+		var id, secret string
+		_ = rows.Scan(&id, &secret)
+		stored[id] = secret
+	}
+	_ = rows.Close()
+	for id, secret := range stored {
+		if len(secret) < 8 || secret[:7] != "enc:v1:" {
+			t.Fatalf("user %s secret not sealed at rest: %q", id, secret)
+		}
+	}
+
+	for id, want := range map[string]string{legacy.ID: "JBSWY3DPEHPK3PXP", fresh.ID: "KRSXG5DJNZTQ"} {
+		if got, err := store.GetUserByID(ctx, id); err != nil || got.MFASecret != want {
+			t.Fatalf("decrypt %s: %q %v", id, got.MFASecret, err)
+		}
+	}
+
+	// Ciphertext is bound to its user: moving it to another row fails.
+	if _, err := db.Exec("UPDATE auth_users SET mfa_secret = ? WHERE id = ?", stored[legacy.ID], fresh.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.GetUserByID(ctx, fresh.ID); err == nil {
+		t.Fatal("swapped ciphertext must not decrypt")
+	}
+
+	// Without the key, sealed secrets are not returned as if they were plaintext.
+	keyless, _ := identity.NewSQLUserStore(db, sqlTestDriver)
+	if _, err := keyless.GetUserByID(ctx, legacy.ID); err == nil {
+		t.Fatal("expected error reading a sealed secret without the key")
+	}
+}
+
+func TestBackupCodeStores(t *testing.T) {
+	ctx := context.Background()
+	sqlStore, _ := identity.NewSQLUserStore(openTestDB(t), sqlTestDriver)
+	stores := map[string]interface {
+		identity.UserStore
+		identity.BackupCodeStore
+	}{
+		"memory": identity.NewMemoryUserStore(),
+		"sql":    sqlStore,
+	}
+	for name, store := range stores {
+		t.Run(name, func(t *testing.T) {
+			u := &identity.User{TenantID: "ten_1", Email: name + "@example.com", Name: "B", PasswordHash: "h"}
+			if err := store.CreateUser(ctx, u); err != nil {
+				t.Fatal(err)
+			}
+			if err := store.SetBackupCodes(ctx, "usr_missing", nil); err == nil {
+				t.Fatal("expected error for unknown user")
+			}
+			plain, hashes, _ := identity.GenerateBackupCodes(3)
+			if err := store.SetBackupCodes(ctx, u.ID, hashes); err != nil {
+				t.Fatal(err)
+			}
+			if ok, _ := store.ConsumeBackupCode(ctx, u.ID, "AAAAA-BBBBB"); ok {
+				t.Fatal("unknown code accepted")
+			}
+			if ok, err := store.ConsumeBackupCode(ctx, u.ID, " "+strings.ToLower(plain[1])+" "); err != nil || !ok {
+				t.Fatalf("valid code rejected: %v", err)
+			}
+			if ok, _ := store.ConsumeBackupCode(ctx, u.ID, plain[1]); ok {
+				t.Fatal("code accepted twice")
+			}
+			// Regenerating replaces the old set.
+			_, fresh, _ := identity.GenerateBackupCodes(2)
+			_ = store.SetBackupCodes(ctx, u.ID, fresh)
+			if ok, _ := store.ConsumeBackupCode(ctx, u.ID, plain[0]); ok {
+				t.Fatal("old code survived regeneration")
+			}
+		})
 	}
 }

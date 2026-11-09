@@ -187,6 +187,7 @@ body {
     {{ end }}
 
     <form method="POST" action="/login">
+      <input type="hidden" name="csrf_token" value="{{ .CSRFToken }}">
       <input type="hidden" name="return_to" value="{{ .ReturnTo }}">
       <div class="form-group">
         <label class="form-label" for="email">Alamat Email</label>
@@ -215,9 +216,11 @@ body {
       </a>
     </div>
 
+    {{ if not .SignupDisabled }}
     <div class="auth-footer">
       Belum punya akun? <a href="/register">Daftar sekarang</a>
     </div>
+    {{ end }}
   </div>
 </body>
 </html>
