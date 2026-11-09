@@ -76,8 +76,10 @@ func main() {
 		log.Printf("Warning: server runs as root and %s is not set, so workloads run as root", supervisor.EnvWorkloadUID)
 	}
 	router := gateway.NewRouterWithOptions(gateway.RouterOptions{
-		BaseDomain: baseDomain,
-		CertDir:    os.Getenv("CLOUD_CERT_DIR"),
+		BaseDomain:         baseDomain,
+		CertDir:            os.Getenv("CLOUD_CERT_DIR"),
+		StripCookies:       stripCookiesFromEnv(),
+		StripAuthorization: os.Getenv("CLOUD_GATEWAY_STRIP_AUTHORIZATION") == "true",
 	})
 	meter := billing.NewMeter()
 
@@ -220,4 +222,22 @@ func drainTimeout() time.Duration {
 		return fallback
 	}
 	return d
+}
+
+// stripCookiesFromEnv reads CLOUD_GATEWAY_STRIP_COOKIES, a comma-separated
+// list of cookie names the gateway removes before proxying to workloads.
+// Unset keeps gateway.DefaultStripCookies; the list replaces the default, so
+// include krewire_session when overriding it.
+func stripCookiesFromEnv() []string {
+	raw, ok := os.LookupEnv("CLOUD_GATEWAY_STRIP_COOKIES")
+	if !ok {
+		return nil
+	}
+	names := []string{}
+	for _, n := range strings.Split(raw, ",") {
+		if n = strings.TrimSpace(n); n != "" {
+			names = append(names, n)
+		}
+	}
+	return names
 }

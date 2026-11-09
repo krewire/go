@@ -47,6 +47,16 @@ type RouterOptions struct {
 	// UpstreamResponseHeaderTimeout bounds the wait for upstream response
 	// headers. Ignored when Transport is set. Defaults to 30s.
 	UpstreamResponseHeaderTimeout time.Duration
+	// StripCookies names cookies removed from requests before they reach a
+	// workload. nil means DefaultStripCookies; an empty slice strips none.
+	StripCookies []string
+	// StripBearerPrefixes removes the Authorization header when it carries a
+	// bearer token with one of these prefixes. nil means
+	// DefaultStripBearerPrefixes; an empty slice strips none.
+	StripBearerPrefixes []string
+	// StripAuthorization removes every Authorization header. Workloads that
+	// use their own Authorization scheme must leave this off.
+	StripAuthorization bool
 }
 
 // Router provides dynamic host-based reverse proxying, ACME TLS, and edge protections.
@@ -61,6 +71,7 @@ type Router struct {
 	externalValidator      DomainValidator
 	disableSecurityHeaders bool
 	disableRateLimit       bool
+	credentials            credentialFilter
 }
 
 // NewRouter initializes an edge reverse proxy router with default options.
@@ -84,6 +95,7 @@ func NewRouterWithOptions(opts RouterOptions) *Router {
 		externalValidator:      opts.DomainValidator,
 		disableSecurityHeaders: opts.DisableSecurityHeaders,
 		disableRateLimit:       opts.DisableRateLimit,
+		credentials:            newCredentialFilter(opts),
 	}
 
 	r.transport = opts.Transport
@@ -183,8 +195,11 @@ func (r *Router) Register(hostname string, port int) {
 	proxy.FlushInterval = -1
 
 	originalDirector := proxy.Director
+	credentials := r.credentials
 	proxy.Director = func(req *http.Request) {
 		originalDirector(req)
+		// Never forward platform credentials to tenant code.
+		credentials.apply(req.Header)
 		// Preserve original Host and WebSocket upgrade headers
 		req.Header.Set("X-Forwarded-Host", req.Host)
 		if req.TLS != nil {
