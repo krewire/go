@@ -87,7 +87,7 @@ type Config struct {
 	// and localhost are always accepted. Use it for self-hosted deployments
 	// whose products live on another domain (for example admin.example.com).
 	ReturnToHosts []string
-	// RateLimit configures in-memory attempt limiting. The zero value
+	// RateLimit configures attempt limiting (counters in StateStore). The zero value
 	// enables it with the documented defaults.
 	RateLimit RateLimitConfig
 	// DisableSignup turns off self-registration: /register then answers 403
