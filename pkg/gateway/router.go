@@ -58,6 +58,12 @@ type RouterOptions struct {
 	// StripAuthorization removes every Authorization header. Workloads that
 	// use their own Authorization scheme must leave this off.
 	StripAuthorization bool
+	// StreamWriteTimeout bounds each write of a proxied response and replaces
+	// the server's WriteTimeout for it, so long responses (SSE, downloads)
+	// are not cut while they make progress. Defaults to
+	// DefaultStreamWriteTimeout; a negative value keeps the server's
+	// WriteTimeout.
+	StreamWriteTimeout time.Duration
 }
 
 // Router provides dynamic host-based reverse proxying, ACME TLS, and edge protections.
@@ -74,6 +80,7 @@ type Router struct {
 	disableSecurityHeaders bool
 	disableRateLimit       bool
 	credentials            credentialFilter
+	streamWriteTimeout     time.Duration
 }
 
 // NewRouter initializes an edge reverse proxy router with default options.
@@ -99,6 +106,10 @@ func NewRouterWithOptions(opts RouterOptions) *Router {
 		disableSecurityHeaders: opts.DisableSecurityHeaders,
 		disableRateLimit:       opts.DisableRateLimit,
 		credentials:            newCredentialFilter(opts),
+		streamWriteTimeout:     opts.StreamWriteTimeout,
+	}
+	if r.streamWriteTimeout == 0 {
+		r.streamWriteTimeout = DefaultStreamWriteTimeout
 	}
 
 	r.transport = opts.Transport
@@ -320,5 +331,8 @@ func (r *Router) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 		return
 	}
 
+	if r.streamWriteTimeout > 0 {
+		w = newDeadlineWriter(w, r.streamWriteTimeout)
+	}
 	proxy.ServeHTTP(w, req)
 }
