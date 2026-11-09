@@ -91,22 +91,17 @@ func (b *Builder) Build(ctx context.Context, opt BuildOptions) (*BuildResult, er
 	cmd := exec.CommandContext(ctx, "go", args...)
 	cmd.Dir = opt.SourceDir
 
-	// Enforce strict pure Go build
-	env := os.Environ()
-	env = append(env,
-		"CGO_ENABLED=0",
-		fmt.Sprintf("GOOS=%s", opt.TargetOS),
-		fmt.Sprintf("GOARCH=%s", opt.TargetArch),
-	)
-	for k, v := range opt.Env {
-		env = append(env, fmt.Sprintf("%s=%s", k, v))
-	}
+	// Explicit minimal environment: never the server's full os.Environ().
+	env, dropped := BuildEnv(hostEnv(), opt.Env, opt.TargetOS, opt.TargetArch)
 	cmd.Env = env
 
 	var buf bytes.Buffer
 	var multiOut io.Writer = &buf
 	if opt.LogWriter != nil {
 		multiOut = io.MultiWriter(&buf, opt.LogWriter)
+	}
+	for _, k := range dropped {
+		_, _ = fmt.Fprintf(multiOut, "ignoring reserved build environment variable %q\n", k)
 	}
 	cmd.Stdout = multiOut
 	cmd.Stderr = multiOut

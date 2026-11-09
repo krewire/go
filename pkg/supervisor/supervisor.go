@@ -140,12 +140,7 @@ func (s *Supervisor) StartWithOptions(ctx context.Context, opts StartOptions) (*
 	}
 
 	cmd := exec.Command(opts.BinaryPath)
-	cmdEnv := os.Environ()
-	cmdEnv = append(cmdEnv, fmt.Sprintf("PORT=%d", port))
-	for k, v := range opts.Env {
-		cmdEnv = append(cmdEnv, fmt.Sprintf("%s=%s", k, v))
-	}
-	cmd.Env = cmdEnv
+	cmd.Env = WorkloadEnv(hostEnv(), opts.Env, port, "")
 	if opts.LogWriter != nil {
 		cmd.Stdout = opts.LogWriter
 		cmd.Stderr = opts.LogWriter
@@ -344,12 +339,7 @@ func (s *Supervisor) monitorProcess(inst *Instance, cmd *exec.Cmd) {
 	inst.mu.Unlock()
 
 	restartCmd := exec.Command(inst.CmdPath)
-	cmdEnv := os.Environ()
-	cmdEnv = append(cmdEnv, fmt.Sprintf("PORT=%d", inst.Port))
-	for k, v := range inst.Env {
-		cmdEnv = append(cmdEnv, fmt.Sprintf("%s=%s", k, v))
-	}
-	restartCmd.Env = cmdEnv
+	restartCmd.Env = WorkloadEnv(hostEnv(), inst.Env, inst.Port, "")
 	if inst.LogWriter != nil {
 		restartCmd.Stdout = inst.LogWriter
 		restartCmd.Stderr = inst.LogWriter
