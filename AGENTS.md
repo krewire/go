@@ -33,7 +33,7 @@ document planned features as implemented.
 ## Architecture Rules & Code Discipline
 
 - **The Krewire Pyramid (Tier 4 Platform)**: `cloud` is a Tier 4 platform engine. It depends strictly downward on Tier 2 libraries (`pkg/*`) and Tier 1 kernel (`pkg/model`, `pkg/lifecycle`, `pkg/errs`, `pkg/version`). It must never depend upward on Tier 5 apps.
-- **No Product Coupling**: `cloud` must **never** depend on `panel` or `dash`, directly or transitively. `boundary_test.go` enforces this. The one existing peer dependency is `auth`: Cloud compiles in Auth's `identity`, `middleware`, `rbac`, `audit`, `sso`, and `webauth` packages, and the release manifest declares this edge. Do not add new peer imports.
+- **No Product Coupling**: `cloud` must **never** depend on `forge` or `dash`, directly or transitively. `boundary_test.go` enforces this. The one existing peer dependency is `auth`: Cloud compiles in Auth's `identity`, `middleware`, `rbac`, `audit`, `sso`, and `webauth` packages, and the release manifest declares this edge. Do not add new peer imports.
 - **Bridge & Gateway Mediation**: Any communication with peers (e.g. user authentication with `auth`, or workspace sync with `dash`) must be mediated via standard network bridges: API Gateway (`pkg/gateway`), OIDC/OAuth2 Bearer tokens, or pub/sub message brokers.
 - **Strict Separation of Concerns**: Subsystems communicate via well-defined Go interfaces.
 - **Single Source of Truth (SSOT)**: Never duplicate configuration schemas, constants, or version definitions.

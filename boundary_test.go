@@ -13,10 +13,11 @@ import (
 )
 
 // forbiddenProductModules lists Krewire product modules that Cloud must never
-// depend on. Cloud is a horizontal platform capability: Panel and Dash may
+// depend on. Cloud is a horizontal platform capability: Forge/Panel and Dash may
 // consume Cloud, but Cloud must build and run without either of them.
 // See docs/platform-capability.md.
 var forbiddenProductModules = []string{
+	"github.com/krewire/forge",
 	"github.com/krewire/panel",
 	"github.com/krewire/dash",
 }
@@ -33,6 +34,8 @@ func isForbiddenImport(path string) (string, bool) {
 
 func TestIsForbiddenImport(t *testing.T) {
 	cases := map[string]bool{
+		"github.com/krewire/forge":            true,
+		"github.com/krewire/forge/pkg/api":    true,
 		"github.com/krewire/panel":            true,
 		"github.com/krewire/panel/pkg/server": true,
 		"github.com/krewire/dash":             true,

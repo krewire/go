@@ -9,7 +9,7 @@ COPY auth/ ./auth/
 COPY cloud/ ./cloud/
 COPY dash/ ./dash/
 COPY krew/ ./krew/
-COPY panel/ ./panel/
+COPY forge/ ./forge/
 COPY ui/ ./ui/
 
 WORKDIR /workspace/cloud

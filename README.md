@@ -5,7 +5,7 @@ Krewire ecosystem. It builds Go workloads, runs them as supervised processes, an
 `<project>.<CLOUD_DOMAIN>` traffic to them.
 
 Cloud is a **horizontal platform capability**: any consumer can use it over HTTP, and it
-does not depend on Krewire Panel or Krewire Dash. Its responsibilities, consumer
+does not depend on Krewire Forge or Krewire Dash. Its responsibilities, consumer
 interfaces, versioning policy, Auth boundaries, current and planned integrations, and
 maturity are defined in **[docs/platform-capability.md](docs/platform-capability.md)**.
 
