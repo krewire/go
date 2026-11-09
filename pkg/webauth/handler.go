@@ -79,7 +79,7 @@ type Config struct {
 	// pages may submit the sign-in forms. The request host and Issuer are
 	// always trusted.
 	TrustedOrigins []string
-	// RateLimit configures in-memory attempt limiting. The zero value
+	// RateLimit configures attempt limiting (counters in StateStore). The zero value
 	// enables it with the documented defaults.
 	RateLimit RateLimitConfig
 	// DisableSignup turns off self-registration: /register then answers 403
