@@ -46,8 +46,10 @@ func TestDecodeJSONBody_AcceptsPayloadWithinLimit(t *testing.T) {
 }
 
 func TestAPI_OversizedJSONBodyReturns413(t *testing.T) {
-	srv, _, _, _ := setupAuthServer(t, true)
+	srv, sessionStore, _, _ := setupAuthServer(t, true)
 	handler := srv.Handler()
+	// Tenant creation needs a role beyond the implicit developer session.
+	admin := createTestSession(t, sessionStore, "sess_body_admin", srv.devTenantID, "superadmin")
 
 	endpoints := []string{
 		"/api/v1/projects",
@@ -58,6 +60,7 @@ func TestAPI_OversizedJSONBodyReturns413(t *testing.T) {
 		t.Run(endpoint, func(t *testing.T) {
 			req := httptest.NewRequest("POST", endpoint, bytes.NewReader(oversizedJSON(MaxJSONBodyBytes)))
 			req.Header.Set("Content-Type", "application/json")
+			req.Header.Set("Authorization", "Bearer "+admin.ID)
 			w := httptest.NewRecorder()
 
 			handler.ServeHTTP(w, req)

@@ -25,6 +25,13 @@ import (
 	kauth "github.com/krewire/krewire/pkg/auth"
 )
 
+// RBAC action and resource required to create tenants. None of Auth's
+// built-in roles except superadmin grant it.
+const (
+	PermCreateTenantAction = "create"
+	PermTenantsResource    = "tenants"
+)
+
 // Server coordinates HTTP API endpoints for Krewire Cloud.
 type Server struct {
 	store        controlplane.Store
@@ -198,7 +205,9 @@ func (s *Server) Handler() http.Handler {
 
 	mux.HandleFunc("GET /healthz", s.handleHealthz)
 	mux.HandleFunc("POST /api/v1/webhooks/git", s.handleGitWebhook)
-	mux.Handle("POST /api/v1/tenants", s.wrapAuth("", "", s.handleCreateTenant))
+	// Tenants are platform-level resources: only roles that grant
+	// create on tenants (in practice superadmin, "*" on "*") may add them.
+	mux.Handle("POST /api/v1/tenants", s.wrapAuth(PermCreateTenantAction, PermTenantsResource, s.handleCreateTenant))
 	mux.Handle("POST /api/v1/projects", s.wrapAuth("create", "apps", s.handleCreateProject))
 	mux.Handle("GET /api/v1/projects", s.wrapAuth("read", "apps", s.handleListProjects))
 	mux.Handle("POST /api/v1/deploy", s.wrapAuth("deploy", "apps", s.handleDeploy))
