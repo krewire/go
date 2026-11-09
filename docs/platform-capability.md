@@ -45,13 +45,16 @@ Cloud owns:
 - **Tenants, projects, and deployment records**: `pkg/controlplane`, stored in SQLite
   (`SQLiteStore`) or in memory (`MemoryStore`).
 - **Builds**: `pkg/runner` runs `go build -trimpath -ldflags="-s -w" .` with
-  `CGO_ENABLED=0` in the deployment's source directory. The default target is
-  `linux/amd64`.
+  `CGO_ENABLED=0` in the deployment's source directory. The default target is the
+  host's own `GOOS`/`GOARCH`, because the binary runs on the same host;
+  `CLOUD_BUILD_GOOS` and `CLOUD_BUILD_GOARCH` override it.
 - **Process supervision**: `pkg/supervisor` starts the built binary as a child process on
-  a port from 20000 upward, waits until it answers HTTP 200, swaps traffic to it, and
-  drains the previous instance (SIGTERM, then SIGKILL).
+  a port from 20000 upward, in its own process group, waits until it answers HTTP 200,
+  swaps traffic to it, and drains the previous instance's process group (SIGTERM, then
+  SIGKILL). Optional isolation is described in [section 10](#security).
 - **Host-based routing**: `pkg/gateway` reverse-proxies `<project-slug>.<CLOUD_DOMAIN>`
-  to the active instance, with per-IP rate limiting and security headers.
+  to the active instance, with per-IP rate limiting and security headers. Each route is
+  owned by one project, and Krewire credentials are stripped before proxying.
 - **Deployment logs**: stored with the deployment, available as paginated JSON or as a
   Server-Sent Events stream.
 - **Push-to-deploy**: an HMAC-signed Git push webhook that clones a branch and deploys it.
@@ -77,12 +80,12 @@ the form `{"error": "..."}`.
 | Method and path | Auth | Permission (action, resource) | Purpose |
 |---|---|---|---|
 | `GET /healthz` | none | none | Liveness. Always returns `{"status":"healthy","time":...}`; it does not check the store. |
-| `POST /api/v1/tenants` | bearer | none beyond authentication | Create a tenant: `{"name","plan"}` (plan defaults to `free`). |
-| `POST /api/v1/projects` | bearer | `create`, `apps` | Create a project: `{"tenant_id","name","slug","kind","env"}`. |
+| `POST /api/v1/tenants` | bearer | `create`, `tenants` (only `superadmin` among Auth's built-in roles) | Create a tenant: `{"name","plan"}` (plan defaults to `free`). |
+| `POST /api/v1/projects` | bearer | `create`, `apps` | Create a project: `{"tenant_id","name","slug","kind","env"}`. `slug` must be one DNS label (`[a-z0-9-]`, 1-63 characters) and unique across all tenants; a slug another tenant uses returns `409`. |
 | `GET /api/v1/projects?tenant_id=` | bearer | `read`, `apps` | List a tenant's projects. |
-| `POST /api/v1/deploy` | bearer | `deploy`, `apps` | Start a deployment: `{"tenant_id","project_id","source_dir","commit_sha"}`. Returns `202` and the deployment record; the build and start run in the background. |
+| `POST /api/v1/deploy` | bearer | `deploy`, `apps` | Start a deployment: `{"tenant_id","project_id","source_dir","commit_sha"}`. `source_dir` must resolve inside `<CLOUD_SOURCE_ROOT>/<tenant_id>` (see below). Returns `202` and the deployment record; the build and start run in the background. |
 | `GET /api/v1/deployments/{id}?tenant_id=` | bearer | `read`, `apps` | Get a deployment record. |
-| `GET /api/v1/deployments/{id}/logs` | bearer | `read`, `apps` | Logs. JSON with `limit`, `offset`, `after_id`; SSE when `Accept: text/event-stream` or `?stream=true`. |
+| `GET /api/v1/deployments/{id}/logs` | bearer | `read`, `apps` | Logs. JSON with `limit`, `offset`, `after_id`; SSE when `Accept: text/event-stream` or `?stream=true`. The SSE stream is exempt from the server `WriteTimeout`; each event has its own 30 s write deadline. |
 | `POST /api/v1/webhooks/git?project_slug=` or `?tenant_id=&project_id=` | `X-Hub-Signature-256` HMAC | none | GitHub-style push payload; clones the branch and deploys it. |
 
 Behaviour that consumers depend on:
@@ -90,10 +93,14 @@ Behaviour that consumers depend on:
 - **Tenant scoping.** When the caller has a session, an omitted `tenant_id` defaults to
   the session's tenant. A different `tenant_id` returns `403` unless the caller's roles
   grant `*` on `*` (the Auth `superadmin` role).
-- **`source_dir` is a path on the Cloud server's filesystem.** The API does not accept
-  uploads. A consumer can only deploy code that is already on the Cloud host, which means
-  an API consumer has to be on the same host or share a filesystem with it. The Git webhook
-  is the only way to deploy remote code.
+- **`source_dir` is a path under `<CLOUD_SOURCE_ROOT>/<tenant_id>` on the Cloud server.**
+  A relative `source_dir` is resolved against that tenant directory; an absolute one must
+  point inside it. Any `..` element is rejected, symlinks are resolved before the check, and
+  the result must be an existing directory. A path outside the tenant directory returns
+  `403`; an empty, missing, or non-directory path returns `400`. When `CLOUD_SOURCE_ROOT` is
+  not set, every API deploy returns `403`. The API does not accept uploads, so an API
+  consumer has to place code under the source root (same host or shared filesystem). The Git
+  webhook clones into a server-chosen directory and is the only way to deploy remote code.
 - **`kind` is stored but not used.** Every deployment is built with `go build .`, so only
   a Go `main` package at the source root can be deployed. There is no support for the other
   Krewire workload kinds (`site`, `book`, `cli`, and so on).
@@ -104,6 +111,9 @@ Behaviour that consumers depend on:
   (`stopped` is defined but not set by the API).
 - **Webhook secret resolution order:** project secret, then tenant secret, then the
   `CLOUD_WEBHOOK_SECRET` environment variable. An empty secret is always rejected.
+- **Breaking changes in this release (pre-1.0):** tenant creation needs `create` on
+  `tenants`; API deploys need `CLOUD_SOURCE_ROOT` and a `source_dir` inside the tenant
+  directory; slugs must be DNS labels and unique across tenants.
 - **Authentication failures** come from Auth's `middleware.AuthenticateBearer` with
   status `401` and a JSON-like text body, for example `{"error":"unauthorized: missing token"}`.
 
@@ -128,14 +138,27 @@ The browser routes depend on the auth mode (see [section 7](#7-auth-integration-
 
 A deployed workload must:
 
-- be a Go `main` package at the source root that builds with `CGO_ENABLED=0` for
-  `linux/amd64`;
+- be a Go `main` package at the source root that builds with `CGO_ENABLED=0` for the Cloud
+  host's platform (or `CLOUD_BUILD_GOOS`/`CLOUD_BUILD_GOARCH` when set);
 - listen on the port in the `PORT` environment variable;
 - answer HTTP `200` on `/healthz` or `/` within 10 seconds of starting;
 - shut down cleanly on SIGTERM. The previous instance gets a 15 second drain before
   SIGKILL.
 
-Project `env` values are passed to both the build and the process.
+Environment:
+
+- **Workload process:** only `PATH`, `HOME` (or `CLOUD_WORKLOAD_HOME`), `TMPDIR`, `TZ`,
+  `LANG`, `SSL_CERT_FILE`, and `SSL_CERT_DIR` from the server environment, then the
+  project's `env`, then `PORT`. A project cannot override `PORT`. Nothing else from the
+  server environment (for example `CLOUD_WEBHOOK_SECRET`) reaches the workload.
+- **Build:** `PATH`, `HOME`, `TMPDIR`, the Go toolchain, cache, and module proxy variables
+  (`GOROOT`, `GOPATH`, `GOCACHE`, `GOMODCACHE`, `GOTOOLCHAIN`, `GOPROXY`, `GONOPROXY`,
+  `GOPRIVATE`, `GONOSUMDB`, `GOSUMDB`, `GOINSECURE`, `GOFLAGS`), the HTTP proxy variables,
+  and `SSL_CERT_FILE`/`SSL_CERT_DIR` from the server; then the project's `env` except
+  reserved names; then `CGO_ENABLED=0`, `GOOS`, and `GOARCH`. Reserved project variables
+  (`GO*`, `CGO_*`, `LD_*`, `DYLD_*`, `CC`, `CXX`, `AR`, `PKG_CONFIG`, `GCCGO`, `PATH`,
+  `HOME`, `TMPDIR`, proxy and CA variables) are dropped and noted in the build log, because
+  they could make `go build` run arbitrary programs as the server user.
 
 ### 3.4 Go packages
 
@@ -163,6 +186,23 @@ wires:
 - `CLOUD_WEBHOOK_SECRET`: the fallback webhook HMAC secret.
 - `CLOUD_LANDING_DIR`: the static landing page directory.
 - `CLOUD_DRAIN_TIMEOUT` (default `10s`): how long shutdown waits for workloads to drain.
+- `CLOUD_SOURCE_ROOT` (no default): the directory tree API deploys may build from. Each
+  tenant's sources live in `<CLOUD_SOURCE_ROOT>/<tenant_id>`, which the operator creates.
+  Unset disables `source_dir` deploys; the webhook still works.
+- `CLOUD_BUILD_GOOS`, `CLOUD_BUILD_GOARCH` (default: the host platform): build target.
+- `CLOUD_WORKLOAD_UID`, `CLOUD_WORKLOAD_GID` (GID defaults to the UID): run workloads as
+  this unprivileged user. Requires the server to run as root; `0` is rejected, and the
+  server refuses to start if it cannot honour the setting. When the server runs as root
+  without `CLOUD_WORKLOAD_UID`, it logs a warning and workloads run as root.
+- `CLOUD_WORKLOAD_HOME`: `HOME` for workload processes (useful with a workload UID).
+- `CLOUD_WORKLOAD_RLIMIT_NOFILE`, `CLOUD_WORKLOAD_RLIMIT_NPROC`,
+  `CLOUD_WORKLOAD_RLIMIT_AS_MB` (Linux only; the server refuses to start with them
+  elsewhere): per-workload rlimits.
+- `CLOUD_GATEWAY_STRIP_COOKIES` (default `krewire_session,krewire_csrf`): comma-separated
+  cookie names the gateway removes before proxying. Setting it replaces the default list.
+- `CLOUD_GATEWAY_STRIP_AUTHORIZATION=true`: remove every `Authorization` header before
+  proxying. By default only `Bearer kwp_...` (Krewire PATs) is removed, so workloads keep
+  their own `Authorization` schemes.
 
 ## 4. Versioning and compatibility
 
@@ -258,6 +298,14 @@ What is supported:
   session store or PAT token service.
 - Authorization uses Auth's RBAC evaluator and built-in roles. For example, `developer`
   grants `read`, `create`, `update`, and `deploy` on `apps`, and `superadmin` grants `*` on `*`.
+  Creating tenants needs `create` on `tenants`, which only `superadmin` grants.
+- **Tenant mapping (console).** In delegated mode, `/console` maps the Auth identity to a
+  Cloud tenant through the tenant's unique `external_id`: `auth:tenant:<Auth tenant_id>`,
+  or `auth:user:<Auth user id>` when the user has no tenant. The first load creates the
+  Cloud tenant (`GetOrCreateTenantByExternalID`, atomic); later loads, and other users of
+  the same Auth tenant, reuse it. Auth tenant IDs are never used as Cloud tenant IDs. The
+  mapping is used only by the console, because `/api/v1/*` does not accept Auth-issued
+  credentials (below).
 
 What is not supported (do not assume it):
 
@@ -268,9 +316,6 @@ What is not supported (do not assume it):
   the process can obtain a credential that `/api/v1/*` accepts.
 - **No service-to-service authentication.** There are no client credentials, no mTLS on the
   API, and no JWT or OIDC token verification.
-- **No tenant mapping between Auth and Cloud.** In delegated mode, `/console` looks up a
-  Cloud tenant by the Auth user's `tenant_id` (or `ten_<user id>`). Cloud generates its own
-  tenant IDs, so the lookup never matches, and every console load creates a new Cloud tenant.
 - **Credentials do not survive a restart.** Sessions, PATs, users, and audit entries are all
   in memory and are lost when the process restarts.
 
@@ -311,42 +356,68 @@ What is not supported (do not assume it):
 
 ### Reliability
 
-- Routes and running instances live only in memory. After a restart, deployment records
-  remain in SQLite, but no workload is restarted or re-routed.
+- Routes, route ownership, and running instances live only in memory. After a restart,
+  deployment records remain in SQLite, but no workload is restarted or re-routed (not
+  fixed; it needs a restore step that rebuilds or re-launches each project's last
+  successful deployment).
 - `/healthz` does not check SQLite, the supervisor, or Auth.
 - If SQLite fails to open, the server silently falls back to the in-memory store (a warning
   is logged).
 - A deployment's build and health probe share a 2 minute timeout.
-- The HTTP server's `WriteTimeout` is 60 s, which also ends SSE log streams after 60 s.
-  Clients should reconnect and resume with `after_id`.
-- Hostnames are `<slug>.<CLOUD_DOMAIN>` with no tenant component. Slugs are unique only
-  within a tenant, so two tenants with the same slug overwrite each other's route.
+- The HTTP server's `WriteTimeout` is 60 s. The deployment log SSE stream is exempt (it
+  sets a 30 s deadline per event), but workload responses proxied through the gateway are
+  not: a workload's own SSE stream or long download is cut after 60 s.
+- Hostnames are `<slug>.<CLOUD_DOMAIN>`. New slugs are unique across tenants, and each
+  route is owned by the project that registered it: a deployment whose host is owned by a
+  different project fails without touching the existing route. Databases created before
+  this change may still hold the same slug in two tenants; only the first to deploy gets
+  the host.
 - Requests not addressed to the API host go to the workload gateway. Only that path is
   rate limited; `/api/v1/*` is not.
 
 ### Security
 
-- Workloads run as child processes of the server, as the **same OS user**, with no
-  container, namespace, or cgroup isolation. Untrusted tenants are not safe on the same host.
-- Builds and workloads inherit the **server's full environment** (`os.Environ()`), including
-  `CLOUD_WEBHOOK_SECRET` and anything else set for the server.
-- `POST /api/v1/deploy` builds whatever `source_dir` the caller names on the server's
-  filesystem. Any authenticated user with `deploy` on `apps` can choose that path.
-- Any authenticated caller can create tenants. `POST /api/v1/tenants` has no permission check.
+- **Workload isolation is optional and limited.** By default workloads run as the server's
+  OS user. With `CLOUD_WORKLOAD_UID` set and the server running as root, they run as that
+  unprivileged user with no supplementary groups. Every workload gets its own process
+  group, so stopping it also stops its children. On Linux, `CLOUD_WORKLOAD_RLIMIT_*` sets
+  rlimits with `prlimit(2)` immediately after start (the first instants run under the
+  server's limits). There is **no** container, mount, PID, or network namespace, no
+  filesystem jail, and no cgroup CPU or memory accounting: workloads see the host
+  filesystem as their Unix user allows, reach the network and each other's ports on
+  `127.0.0.1`, and share the kernel. Untrusted tenants are still not safe on the same host.
+  `pkg/supervisor.CheckMemoryLimit` remains unused.
+- **Builds run as the server's OS user**, not the workload user. They receive an explicit
+  environment (section 3.3) with toolchain-steering project variables removed, but a build
+  is still `go build` on tenant code.
+- Builds and workloads receive an **explicit, minimal environment** (section 3.3), not
+  `os.Environ()`.
+- `POST /api/v1/deploy` builds only inside `<CLOUD_SOURCE_ROOT>/<tenant_id>`. The check
+  resolves symlinks first, but it cannot stop someone who can write inside that directory
+  from swapping a directory for a symlink between the check and the build. Do not give
+  untrusted users direct write access to the source root.
+- Creating tenants requires `create` on `tenants` (`superadmin`).
+- The gateway removes the `krewire_session` and `krewire_csrf` cookies and Krewire PAT
+  bearer tokens (`kwp_`) before proxying to a workload. Session IDs sent as a bearer token
+  are not recognisable and pass through unless `CLOUD_GATEWAY_STRIP_AUTHORIZATION=true`.
 - The listener is plain HTTP. TLS must be terminated by a reverse proxy that forwards
   `Host` and `X-Forwarded-Proto`.
 - `CLOUD_DEV_AUTH` must never be enabled on a reachable host (see section 7).
 
 ### Operational prerequisites
 
-- A `linux/amd64` host. The runner builds for `linux/amd64` by default, so deployments fail
-  with `exec format error` on other platforms (this is why `TestE2E_01_CLIDeployFlow` fails
-  on macOS).
+- Any platform Go supports; builds target the host by default. Workload isolation by UID
+  needs a Unix host and a root server; rlimits need Linux.
 - `go` on the server's `PATH` at run time for builds, and `git` for the webhook. The root
-  `Dockerfile` runtime image (`alpine:3.20`) installs neither, so deployments cannot build
-  inside that image as written.
+  `Dockerfile` runtime stage is `golang:1.27-alpine` with `git`, sets
+  `CLOUD_SOURCE_ROOT=/data/src`, and runs workloads as the image's `workload` user
+  (UID/GID 10001). Running that image with a non-root `--user` makes the server refuse to
+  start unless `CLOUD_WORKLOAD_UID` is cleared or set to that user.
+- A source root (`CLOUD_SOURCE_ROOT`) with one directory per tenant ID for API deploys.
+  When workloads run as a dedicated UID, built binaries must be readable and executable by
+  that UID (the runner writes them `0755` under `<source_dir>/.krewire/dist`).
 - A writable `CLOUD_DB_PATH`, and wildcard DNS for `*.<CLOUD_DOMAIN>` pointing at the reverse
   proxy.
 - A reachable `AUTH_URL` for console login in delegated mode.
-- To build from source: sibling checkouts of `auth`, `krew`, and `krewire` next to `cloud/`
+- To build from source: sibling checkouts of `auth` and `krewire` next to `cloud/`
   (the `replace` directives), or a `go.work` workspace.

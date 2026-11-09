@@ -25,7 +25,7 @@ private `krewire/internal` repository
  [pkg/controlplane]   [pkg/runner]        [pkg/supervisor]     [pkg/gateway]
  - Tenants, projects  - go build,         - Child processes    - Host routing
  - Deployment records   CGO_ENABLED=0     - Port allocation      (<slug>.CLOUD_DOMAIN)
- - SQLite or memory   - linux/amd64       - Health-probed swap - Rate limit, headers
+ - SQLite or memory   - host GOOS/GOARCH  - Health-probed swap - Rate limit, headers
 ```
 
 ## Subsystems
@@ -36,11 +36,14 @@ private `krewire/internal` repository
 - **`pkg/controlplane`**: tenants, projects, deployments, and deployment logs, stored
   in SQLite or in memory.
 - **`pkg/runner`**: runs `go build` on a Go `main` package to produce a stripped static
-  binary.
-- **`pkg/supervisor`**: starts workloads on local ports, probes `/healthz` or `/`, swaps
-  instances blue/green, and restarts crashed instances with backoff.
-- **`pkg/gateway`**: host-based reverse proxy with per-IP rate limiting and security
-  headers. It also contains an ACME TLS manager and a Redis rate-limit store, which the
+  binary for the host platform, with an explicit minimal environment.
+- **`pkg/supervisor`**: starts workloads on local ports with a minimal environment and
+  their own process group, optionally as an unprivileged user with rlimits (Linux), probes
+  `/healthz` or `/`, swaps instances blue/green, and restarts crashed instances with
+  backoff.
+- **`pkg/gateway`**: host-based reverse proxy with per-IP rate limiting, security
+  headers, per-project route ownership, and removal of Krewire credentials before
+  proxying. It also contains an ACME TLS manager and a Redis rate-limit store, which the
   server does not use yet.
 - **`pkg/billing`, `pkg/secrets`, `pkg/mtls`, `pkg/compliance`**: libraries the server
   does not use yet. There is no payment provider integration.
@@ -50,7 +53,7 @@ private `krewire/internal` repository
 
 ### Run the Control Plane & Gateway Daemon
 
-This needs sibling checkouts of `auth`, `krew`, and `krewire` next to `cloud/` (see the
+This needs sibling checkouts of `auth` and `krewire` next to `cloud/` (see the
 `replace` directives in `go.mod`).
 
 ```bash
@@ -65,6 +68,16 @@ Environment variables:
 - `AUTH_URL`: Krewire Auth server for delegated console login (default: `https://auth.krewire.com`).
 - `CLOUD_DEV_AUTH`: `true` enables local login and an implicit developer session.
   Development only.
+- `CLOUD_SOURCE_ROOT`: directory API deploys may build from; each tenant uses
+  `<CLOUD_SOURCE_ROOT>/<tenant_id>`. Unset disables `source_dir` deploys.
+- `CLOUD_WORKLOAD_UID` / `CLOUD_WORKLOAD_GID`: run workloads as this unprivileged user
+  (server must run as root). Without it, workloads run as the server's user.
+
+Security notes: tenant creation needs the `superadmin` role, workloads and builds do not
+inherit the server environment, and the gateway strips the Krewire session cookie and
+PATs before proxying. Workload isolation is a separate user, a process group, and
+optional Linux rlimits, not a container; do not host untrusted tenants on a shared host.
+See [section 10](docs/platform-capability.md#10-reliability-security-and-operational-prerequisites).
 
 The full list is in [docs/platform-capability.md](docs/platform-capability.md#35-server-configuration).
 
