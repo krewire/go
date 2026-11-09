@@ -10,6 +10,7 @@ COPY cloud/ ./cloud/
 COPY dash/ ./dash/
 COPY krew/ ./krew/
 COPY panel/ ./panel/
+COPY ui/ ./ui/
 
 WORKDIR /workspace/auth
 RUN CGO_ENABLED=0 go build -ldflags="-s -w" -o /bin/krewire-auth-server ./cmd/krewire-auth-server
