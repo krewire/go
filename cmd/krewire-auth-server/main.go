@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -112,6 +113,7 @@ func main() {
 		CookieName:         DefaultSessionCookieName,
 		CookieDomain:       cfg.cookieDomain,
 		ClearCookieDomains: cfg.clearCookieDomains,
+		RateLimit:          cfg.rateLimit,
 		SessionDuration:    DefaultSessionDuration,
 		LoginRedirect:      DefaultLoginRedirect,
 		Audit:              auditLedger,
@@ -210,6 +212,7 @@ type config struct {
 	// clearCookieDomains lists Domain attributes under which stale session
 	// cookies are expired on sign-in and sign-out (migration aid).
 	clearCookieDomains []string
+	rateLimit          webauth.RateLimitConfig
 }
 
 func (c *config) hasTLS() bool { return c.tlsCert != "" && c.tlsKey != "" }
@@ -246,6 +249,14 @@ func loadConfig(logger interface {
 	if c.cookieDomain != "" {
 		logger.Warn("session cookie shared with every host under AUTH_COOKIE_DOMAIN; those hosts receive raw session tokens",
 			"domain", c.cookieDomain)
+	}
+	rl, err := loadRateLimit()
+	if err != nil {
+		return nil, err
+	}
+	c.rateLimit = rl
+	if rl.Disabled {
+		logger.Warn("rate limiting disabled (AUTH_RATE_LIMIT=off)")
 	}
 	if (c.tlsCert == "") != (c.tlsKey == "") {
 		return nil, fmt.Errorf("AUTH_TLS_CERT and AUTH_TLS_KEY must be set together")
@@ -361,6 +372,35 @@ func (w *loggingResponseWriter) WriteHeader(status int) {
 	w.wroteHeader = true
 	w.status = status
 	w.ResponseWriter.WriteHeader(status)
+}
+
+// loadRateLimit reads AUTH_RATE_LIMIT (on by default; "off", "false", "0"
+// or "no" disable it), AUTH_RATE_LIMIT_WINDOW (Go duration),
+// AUTH_RATE_LIMIT_PER_IP and AUTH_RATE_LIMIT_PER_ACCOUNT. Unset values use
+// the webauth defaults.
+func loadRateLimit() (webauth.RateLimitConfig, error) {
+	var rl webauth.RateLimitConfig
+	switch strings.ToLower(strings.TrimSpace(os.Getenv("AUTH_RATE_LIMIT"))) {
+	case "off", "false", "0", "no":
+		rl.Disabled = true
+	}
+	if v := strings.TrimSpace(os.Getenv("AUTH_RATE_LIMIT_WINDOW")); v != "" {
+		d, err := time.ParseDuration(v)
+		if err != nil || d <= 0 {
+			return rl, fmt.Errorf("AUTH_RATE_LIMIT_WINDOW: invalid duration %q", v)
+		}
+		rl.Window = d
+	}
+	for key, dst := range map[string]*int{"AUTH_RATE_LIMIT_PER_IP": &rl.PerIP, "AUTH_RATE_LIMIT_PER_ACCOUNT": &rl.PerAccount} {
+		if v := strings.TrimSpace(os.Getenv(key)); v != "" {
+			n, err := strconv.Atoi(v)
+			if err != nil || n <= 0 {
+				return rl, fmt.Errorf("%s: expected a positive integer, got %q", key, v)
+			}
+			*dst = n
+		}
+	}
+	return rl, nil
 }
 
 // validateCookieDomain accepts an empty value (host-only cookie) or a bare

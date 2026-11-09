@@ -76,6 +76,9 @@ type Config struct {
 	// pages may submit the sign-in forms. The request host and Issuer are
 	// always trusted.
 	TrustedOrigins []string
+	// RateLimit configures in-memory attempt limiting. The zero value
+	// enables it with the documented defaults.
+	RateLimit RateLimitConfig
 }
 
 // Handler handles all authentication web flows and endpoints.
@@ -98,6 +101,7 @@ type Handler struct {
 	issuer          string
 	csrfCookieName  string
 	trustedOrigins  map[string]bool
+	limits          *rateLimits
 
 	mu         sync.RWMutex
 	pending2FA map[string]*PendingChallenge
@@ -149,6 +153,7 @@ func NewHandler(cfg Config) *Handler {
 		issuer:          strings.TrimSuffix(strings.TrimSpace(cfg.Issuer), "/"),
 		csrfCookieName:  cfg.CSRFCookieName,
 		trustedOrigins:  trusted,
+		limits:          newRateLimits(cfg.RateLimit),
 		pending2FA:      make(map[string]*PendingChallenge),
 	}
 }
@@ -370,22 +375,38 @@ func (h *Handler) handleLoginSubmit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	ipKey, acctKey := h.rateKeyIP(r), accountKey(email)
+	if blocked, wait := anyBlocked(limitCheck{h.limits.loginIP, ipKey}, limitCheck{h.limits.loginAccount, acctKey}); blocked {
+		h.recordAudit(r, "auth.login", "failure", "", nil, map[string]any{"email": email, "reason": "rate_limited"})
+		setRetryAfter(w, wait)
+		h.render(w, r, tmplLogin, http.StatusTooManyRequests, PageData{
+			Title: "Masuk", Email: email, ReturnTo: returnTo, ErrorMessage: tooManyAttemptsMessage,
+		})
+		return
+	}
+	failCredentials := func(msg string) {
+		h.limits.loginIP.hit(ipKey)
+		h.limits.loginAccount.hit(acctKey)
+		fail(msg)
+	}
+
 	user, err := h.userStore.GetUserByEmail(r.Context(), email)
 	if err != nil {
-		fail("Email atau password yang Anda masukkan salah.")
+		failCredentials("Email atau password yang Anda masukkan salah.")
 		return
 	}
 
 	if user.Status == "suspended" {
-		fail("Akun Anda sedang dinonaktifkan. Hubungi administrator.")
+		failCredentials("Akun Anda sedang dinonaktifkan. Hubungi administrator.")
 		return
 	}
 
 	valid, err := identity.VerifyPassword(password, user.PasswordHash)
 	if err != nil || !valid {
-		fail("Email atau password yang Anda masukkan salah.")
+		failCredentials("Email atau password yang Anda masukkan salah.")
 		return
 	}
+	h.limits.loginAccount.reset(acctKey)
 
 	// If 2FA enabled, redirect to challenge
 	if user.MFAEnabled {
@@ -465,6 +486,15 @@ func (h *Handler) handleRegisterSubmit(w http.ResponseWriter, r *http.Request) {
 		})
 	}
 
+	if blocked, wait := anyBlocked(limitCheck{h.limits.registerIP, h.rateKeyIP(r)}); blocked {
+		setRetryAfter(w, wait)
+		h.render(w, r, tmplRegister, http.StatusTooManyRequests, PageData{
+			Title: "Daftar Akun", Email: email, ErrorMessage: tooManyAttemptsMessage,
+		})
+		return
+	}
+	h.limits.registerIP.hit(h.rateKeyIP(r))
+
 	if name == "" || email == "" || password == "" {
 		fail("Semua kolom formulir wajib diisi.")
 		return
@@ -534,6 +564,17 @@ func (h *Handler) handleForgotPasswordSubmit(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
+	ipKey, acctKey := h.rateKeyIP(r), accountKey(email)
+	if blocked, wait := anyBlocked(limitCheck{h.limits.resetIP, ipKey}, limitCheck{h.limits.resetAccount, acctKey}); blocked {
+		setRetryAfter(w, wait)
+		h.render(w, r, tmplForgotPassword, http.StatusTooManyRequests, PageData{
+			Title: "Lupa Password", Email: email, ErrorMessage: tooManyAttemptsMessage,
+		})
+		return
+	}
+	h.limits.resetIP.hit(ipKey)
+	h.limits.resetAccount.hit(acctKey)
+
 	// Always respond with success message to prevent user enumeration attacks
 	user, err := h.userStore.GetUserByEmail(r.Context(), email)
 	if err == nil && user != nil {
@@ -599,6 +640,15 @@ func (h *Handler) handleResetPasswordSubmit(w http.ResponseWriter, r *http.Reque
 		})
 	}
 
+	ipKey := h.rateKeyIP(r)
+	if blocked, wait := anyBlocked(limitCheck{h.limits.resetIP, ipKey}); blocked {
+		setRetryAfter(w, wait)
+		h.render(w, r, tmplResetPassword, http.StatusTooManyRequests, PageData{
+			Title: "Setel Ulang Password", Token: token, ErrorMessage: tooManyAttemptsMessage,
+		})
+		return
+	}
+
 	if len(password) < 8 {
 		fail("Password baru minimal 8 karakter.")
 		return
@@ -611,6 +661,7 @@ func (h *Handler) handleResetPasswordSubmit(w http.ResponseWriter, r *http.Reque
 
 	tokRecord, err := h.resetTokenStore.ConsumeToken(r.Context(), token)
 	if err != nil {
+		h.limits.resetIP.hit(ipKey)
 		fail("Tautan reset password sudah kadaluarsa atau telah digunakan.")
 		return
 	}
@@ -694,9 +745,22 @@ func (h *Handler) handle2FAChallengeSubmit(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
+	ipKey := h.rateKeyIP(r)
+	if blocked, wait := anyBlocked(limitCheck{h.limits.mfaIP, ipKey}, limitCheck{h.limits.mfaAccount, user.ID}); blocked {
+		// The challenge stays consumed: the user signs in again later.
+		h.recordAudit(r, "auth.mfa.challenge", "failure", user.ID, user, map[string]any{"reason": "rate_limited"})
+		setRetryAfter(w, wait)
+		h.render(w, r, tmplLogin, http.StatusTooManyRequests, PageData{
+			Title: "Masuk", ReturnTo: returnTo, ErrorMessage: tooManyAttemptsMessage,
+		})
+		return
+	}
+
 	// Validate TOTP code
 	valid := identity.VerifyCode(user.MFASecret, code, time.Now().UTC(), 1)
 	if !valid {
+		h.limits.mfaIP.hit(ipKey)
+		h.limits.mfaAccount.hit(user.ID)
 		challenge.Attempts++
 		if challenge.Attempts >= MaxTwoFactorAttempts {
 			// Too many wrong codes: drop the challenge so the second factor
@@ -722,6 +786,7 @@ func (h *Handler) handle2FAChallengeSubmit(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
+	h.limits.mfaAccount.reset(user.ID)
 	h.recordAudit(r, "auth.mfa.challenge", "success", user.ID, user, nil)
 	finalReturnTo := challenge.ReturnTo
 	if finalReturnTo == "" {

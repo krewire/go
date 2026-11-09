@@ -3,6 +3,7 @@ package main
 import (
 	"database/sql"
 	"testing"
+	"time"
 )
 
 func TestSQLDriverNameResolvesRegisteredDrivers(t *testing.T) {
@@ -69,5 +70,28 @@ func TestLoadConfigRejectsMalformedCookieDomain(t *testing.T) {
 		if _, err := loadConfig(nopLogger{}); err == nil {
 			t.Errorf("expected AUTH_COOKIE_DOMAIN=%q to be rejected", bad)
 		}
+	}
+}
+
+func TestLoadConfigRateLimit(t *testing.T) {
+	t.Setenv("AUTH_RATE_LIMIT_WINDOW", "5m")
+	t.Setenv("AUTH_RATE_LIMIT_PER_IP", "7")
+	t.Setenv("AUTH_RATE_LIMIT_PER_ACCOUNT", "3")
+	cfg, err := loadConfig(nopLogger{})
+	if err != nil {
+		t.Fatalf("loadConfig: %v", err)
+	}
+	if cfg.rateLimit.Disabled || cfg.rateLimit.Window != 5*time.Minute || cfg.rateLimit.PerIP != 7 || cfg.rateLimit.PerAccount != 3 {
+		t.Fatalf("unexpected rate limit config %+v", cfg.rateLimit)
+	}
+
+	t.Setenv("AUTH_RATE_LIMIT", "off")
+	if cfg, _ := loadConfig(nopLogger{}); !cfg.rateLimit.Disabled {
+		t.Fatal("expected AUTH_RATE_LIMIT=off to disable limiting")
+	}
+
+	t.Setenv("AUTH_RATE_LIMIT_PER_IP", "-1")
+	if _, err := loadConfig(nopLogger{}); err == nil {
+		t.Fatal("expected invalid AUTH_RATE_LIMIT_PER_IP to be rejected")
 	}
 }
