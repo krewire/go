@@ -117,8 +117,13 @@ func main() {
 		ClientIPFrom:    middleware.ClientIP,
 		SecureFrom:      middleware.IsSecure,
 		Issuer:          cfg.publicURL,
+		// No mail transport is implemented. Message bodies carry live
+		// password-reset tokens, so they are only written to the log when
+		// debug logging is explicitly enabled (AUTH_DEBUG), never by default.
 		EmailSender: func(toEmail, subject, body string) error {
-			logger.Info("email outbox", "to", toEmail, "subject", subject, "body", body)
+			logger.Info("email outbox: no mail transport configured; message not delivered",
+				"to", toEmail, "subject", subject)
+			logger.Debug("email outbox body", "to", toEmail, "body", body)
 			return nil
 		},
 	})
