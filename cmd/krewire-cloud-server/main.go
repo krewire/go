@@ -107,6 +107,11 @@ func main() {
 		}
 	}
 
+	sourceRoot := strings.TrimSpace(os.Getenv("CLOUD_SOURCE_ROOT"))
+	if sourceRoot == "" {
+		log.Println("CLOUD_SOURCE_ROOT is not set: POST /api/v1/deploy will refuse source_dir; Git webhook deploys still work")
+	}
+
 	apiServer := api.NewServer(api.Config{
 		Store:        store,
 		Builder:      builder,
@@ -123,6 +128,7 @@ func main() {
 		AuthURL:      authURL,
 		LandingDir:   landingDir,
 		DevAuth:      devAuth,
+		SourceRoot:   sourceRoot,
 	})
 
 	apiHandler := apiServer.Handler()

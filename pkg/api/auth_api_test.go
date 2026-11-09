@@ -6,6 +6,8 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -37,6 +39,7 @@ func setupAuthServer(t *testing.T, devAuth bool) (*Server, identity.SessionStore
 		TokenService: tokenService,
 		Evaluator:    evaluator,
 		DevAuth:      devAuth,
+		SourceRoot:   t.TempDir(),
 	})
 	return srv, sessionStore, tokenService, store
 }
@@ -109,9 +112,13 @@ func TestAPI_Auth_DeveloperCanDeployToOwnTenant(t *testing.T) {
 	var createdProj controlplane.Project
 	_ = json.Unmarshal(w.Body.Bytes(), &createdProj)
 
-	// 2. Deploy to own project
+	// 2. Deploy to own project from the tenant's directory under the source root
+	if err := os.MkdirAll(filepath.Join(srv.sourceRoot, tenant.ID, "backend-api"), 0o755); err != nil {
+		t.Fatalf("mkdir source: %v", err)
+	}
 	deployBody, _ := json.Marshal(map[string]any{
 		"project_id": createdProj.ID,
+		"source_dir": "backend-api",
 		"commit_sha": "git_sha_xyz",
 	})
 	req = httptest.NewRequest("POST", "/api/v1/deploy", bytes.NewReader(deployBody))

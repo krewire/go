@@ -58,6 +58,7 @@ func setupE2EEnvironment(t *testing.T) (*Server, *identity.TokenService, identit
 		AuditLedger:  auditLedger,
 		Evaluator:    evaluator,
 		DevAuth:      false,
+		SourceRoot:   t.TempDir(),
 	})
 
 	return srv, tokenService, tokenStore, userStore, store, auditLedger
@@ -83,8 +84,11 @@ func TestE2E_01_CLIDeployFlow(t *testing.T) {
 		t.Fatalf("failed to create project: %v", err)
 	}
 
-	// Prepare minimal compilable Go workload
-	sourceDir := t.TempDir()
+	// Prepare minimal compilable Go workload inside the tenant's source directory
+	sourceDir := filepath.Join(srv.sourceRoot, tenant.ID, "api-service")
+	if err := os.MkdirAll(sourceDir, 0o755); err != nil {
+		t.Fatalf("mkdir source: %v", err)
+	}
 	goMod := "module api-service\n\ngo 1.27.1\n"
 	_ = os.WriteFile(filepath.Join(sourceDir, "go.mod"), []byte(goMod), 0644)
 	mainGo := `package main

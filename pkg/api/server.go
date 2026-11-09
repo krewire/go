@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -54,6 +55,7 @@ type Server struct {
 	ssoStates    *ssoStateTracker
 	devAuth      bool
 	devTenantID  string
+	sourceRoot   string
 }
 
 // Config configures the Cloud API Server.
@@ -75,6 +77,11 @@ type Config struct {
 	AuthURL      string
 	LandingDir   string
 	DevAuth      bool
+	// SourceRoot is the only directory tree POST /api/v1/deploy may build
+	// from. Each tenant's sources live in SourceRoot/<tenant_id>. When empty,
+	// NewServer falls back to CLOUD_SOURCE_ROOT; if that is empty too, API
+	// deploys with source_dir are refused.
+	SourceRoot string
 }
 
 // NewServer initializes the API server.
@@ -136,7 +143,13 @@ func NewServer(cfg Config) *Server {
 		landingDir = os.Getenv("CLOUD_LANDING_DIR")
 	}
 
+	sourceRoot := cfg.SourceRoot
+	if sourceRoot == "" {
+		sourceRoot = os.Getenv("CLOUD_SOURCE_ROOT")
+	}
+
 	return &Server{
+		sourceRoot:   sourceRoot,
 		store:        cfg.Store,
 		builder:      cfg.Builder,
 		supervisor:   cfg.Supervisor,
@@ -376,7 +389,17 @@ func (s *Server) handleDeploy(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	dep, err := s.executeDeploy(proj, req.SourceDir, req.CommitSHA)
+	sourceDir, err := resolveSourceDir(s.sourceRoot, proj.TenantID, req.SourceDir)
+	if err != nil {
+		status := http.StatusBadRequest
+		if errors.Is(err, ErrSourceDeployDisabled) || errors.Is(err, ErrSourceOutsideRoot) {
+			status = http.StatusForbidden
+		}
+		writeJSON(w, status, map[string]string{"error": err.Error()})
+		return
+	}
+
+	dep, err := s.executeDeploy(proj, sourceDir, req.CommitSHA)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
 		return
