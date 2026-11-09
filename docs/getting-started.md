@@ -7,7 +7,7 @@ This guide explains how to set up, build, and run **Krewire Cloud** in a local d
 - **Go**: Version 1.27.1 or newer.
 - **Git**: Configured for your GitHub account.
 - **SQLite**: Pure Go SQLite is used for zero-config persistence.
-- **Docker** (optional): For testing containerized runner execution and staging deployments.
+- **Docker** (optional): For building the server image. Workloads always run as host processes, never in containers.
 
 ## Local Setup
 
@@ -32,19 +32,24 @@ This guide explains how to set up, build, and run **Krewire Cloud** in a local d
 
 Krewire Cloud is configured through environment variables:
 
-- `PORT`: HTTP API port (default: `8443`).
-- `CLOUD_DOMAIN`: Base domain for workload ingress routing (default: `cloud.krewire.com` or `krewire.dev`).
-- `CLOUD_DB_PATH`: SQLite database file path (default: `data/cloud.db`, or `:memory:` for ephemeral test runs).
-- `CLOUD_CERT_DIR`: Directory storing TLS certificates for gateway routing (optional).
-- `CLOUD_RUNNER_CONCURRENCY`: Maximum concurrent builder tasks (default: `4`).
-- `AUTH_URL`: Canonical URL of the Krewire Auth server for SSO/RBAC token verification (default: `https://auth.krewire.com`).
+- `PORT`: plain-HTTP port for the API, console, and gateway (default: `8443`).
+- `CLOUD_DOMAIN`: base domain for workload hostnames (default: `krewire.dev`; the Dockerfile sets `cloud.krewire.com`).
+- `CLOUD_DB_PATH`: SQLite database file path (default: `./cloud.db`, or `:memory:` for ephemeral runs).
+- `CLOUD_CERT_DIR`: ACME certificate cache directory for the gateway TLS manager (default: `/var/lib/krewire/certs`; the TLS manager is not attached to the listener yet).
+- `AUTH_URL`: Krewire Auth server used for delegated console login (default: `https://auth.krewire.com`).
+- `CLOUD_DEV_AUTH`: `true` enables local login and an implicit developer session for API calls without an `Authorization` header. Development only.
+- `CLOUD_WEBHOOK_SECRET`: fallback HMAC secret for the Git push webhook.
+- `CLOUD_LANDING_DIR`: directory of the static landing page served at `/`.
+- `CLOUD_DRAIN_TIMEOUT`: how long shutdown waits for workloads to drain (default: `10s`).
+
+Deployments run `go build` on the server and can only execute on `linux/amd64` hosts. For runtime prerequisites, see [platform-capability.md](platform-capability.md#10-reliability-security-and-operational-prerequisites).
 
 ## Running the Cloud Server Locally
 
 Start the server in development mode:
 
 ```bash
-PORT=8443 CLOUD_DB_PATH=":memory:" go run ./cmd/krewire-cloud-server
+PORT=8443 CLOUD_DEV_AUTH=true CLOUD_DB_PATH=":memory:" go run ./cmd/krewire-cloud-server
 ```
 
 Verify that the health check responds:
@@ -56,9 +61,11 @@ curl -s http://127.0.0.1:8443/healthz
 
 ## Running via Docker
 
-Build and run the production Alpine-based container:
+Build and run the production Alpine-based container from the workspace root (the directory that contains `cloud/`, `auth/`, `krewire/`, and so on):
 
 ```bash
-docker build -t krewire-cloud -f Dockerfile .
+docker build -t krewire-cloud -f cloud/Dockerfile .
 docker run -p 8443:8443 -v cloud_data:/data krewire-cloud
 ```
+
+The Dockerfile has to be built from a workspace root that contains `go.work` and the sibling module directories. Its runtime image does not include `go` or `git`, so deployments cannot build inside it as written.
