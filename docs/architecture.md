@@ -5,45 +5,61 @@ This document details the architectural layers and core subsystems within `githu
 ## Subsystem Architecture
 
 ```text
-                                  Krewire Cloud
-                                        │
-         ┌───────────────────┬──────────┴──────────┬───────────────────┐
-         ▼                   ▼                     ▼                   ▼
-  [pkg/controlplane]   [pkg/gateway]        [pkg/supervisor]     [pkg/secrets]
-  - SQLite/Memory      - Host Routing       - Process Spawning   - AES-GCM-256
-  - Deployments Store  - TLS Handshake      - Auto-Restart Loop  - Envelope KMS
-  - Workload State     - Reverse Proxy      - Health Monitored   - Tenant Scoping
-         │                   │                     │                   │
-         └───────────────────┴──────────┬──────────┴───────────────────┘
-                                        ▼
-                                 [pkg/runner]
-                                 - Build Pipeline
-                                 - Workload Staging
-                                 - Dist Verification
+                         cmd/krewire-cloud-server
+                                    │
+                               [pkg/api]  REST /api/v1, webhook, SSE logs, console
+                                    │
+         ┌──────────────────┬───────┴──────────┬───────────────────┐
+         ▼                  ▼                  ▼                   ▼
+  [pkg/controlplane]   [pkg/runner]     [pkg/supervisor]     [pkg/gateway]
+  - SQLite/Memory      - go build       - Child processes    - Host routing
+  - Tenants/Projects   - CGO_ENABLED=0  - Health probe/swap  - Reverse proxy
+  - Deployments/Logs   - linux/amd64    - Restart w/ backoff - Rate limit/headers
+
+  Libraries not used by the server yet: pkg/billing, pkg/secrets, pkg/mtls, pkg/compliance
 ```
 
 ## Package Overview
 
+For responsibilities, consumer interfaces, Auth boundaries, operating modes, and how
+mature each package is, see [platform-capability.md](platform-capability.md).
+
 - **`pkg/controlplane`**:
-  - The single source of truth for workloads, tenants, deployments, and node topologies.
-  - Exposes standard Go store interfaces (`controlplane.Store`) implemented by pure-Go `SQLiteStore` and thread-safe `MemoryStore`.
+  - The record of tenants, projects, deployments, and deployment logs.
+  - Exposes the `controlplane.Store` interface, implemented by the pure-Go `SQLiteStore`
+    and the thread-safe `MemoryStore`.
 
 - **`pkg/gateway`**:
-  - Ingress router that routes incoming HTTP/HTTPS traffic to live application instances based on domain and subdomain mapping.
-  - Handles dynamic TLS certificate loading from `CLOUD_CERT_DIR` or Let's Encrypt certificates.
+  - Ingress router that proxies HTTP traffic to running workload instances by `Host`
+    (`<slug>.<CLOUD_DOMAIN>`), with per-IP rate limiting and security headers.
+  - Contains an autocert (Let's Encrypt) TLS manager that caches to `CLOUD_CERT_DIR`. The
+    server does not attach it to its listener yet; it serves plain HTTP behind a
+    TLS-terminating proxy.
 
 - **`pkg/supervisor`**:
-  - Process supervisor managing workload operating system processes.
-  - Enforces restart limits, exponential backoff, graceful SIGTERM $\rightarrow$ SIGKILL termination timeouts, and child process reaper logic.
+  - Runs workloads as child processes on allocated local ports.
+  - Probes health, swaps instances blue/green, restarts crashed instances with exponential
+    backoff (up to 5 restarts in 5 minutes), and stops instances with SIGTERM followed by
+    SIGKILL after a timeout.
 
 - **`pkg/runner`**:
-  - Builds and stages workloads into release artifacts. Validates artifact hashes before dispatching to the supervisor.
+  - Runs `go build -trimpath -ldflags="-s -w"` with `CGO_ENABLED=0` (default target
+    `linux/amd64`) and returns the binary path. It does not bundle artifacts or verify
+    their hashes.
 
-- **`pkg/secrets`**:
-  - Zero-knowledge encrypted secret storage using AES-256-GCM. Secrets are injected strictly into process environment memory and never written to disk in plaintext.
+- **`pkg/secrets`** (library, not used by the server):
+  - In-memory secret store with `${secret:NAME}`-style template resolution and rotation
+    callbacks.
 
-- **`pkg/mtls`**:
-  - Mutual TLS authentication and encryption securing inter-node communication between regional runner nodes and the central control plane.
+- **`pkg/mtls`** (library, not used by the server):
+  - Certificate authority helpers for issuing mutual-TLS server and client certificates.
+    No inter-node protocol uses them yet.
 
-- **`pkg/billing`**:
-  - In-memory and persistent meter tracking CPU-time, memory allocations, and network bandwidth against tier thresholds (`free`, `pro`, `team`, `enterprise`).
+- **`pkg/billing`** (library, not used by the server):
+  - Plan tiers (`free`, `pro`, `team`, `enterprise`) with project, memory, bandwidth, and
+    build-minute limits, plus an in-memory usage meter. The control plane enforces the
+    project-count limit on its own, using each tenant's `max_projects`.
+
+- **`pkg/compliance`** (library, not used by the server):
+  - Data-residency check, AES-GCM PII encryption helpers, and data-subject access audit
+    records.

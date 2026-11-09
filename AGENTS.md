@@ -3,10 +3,11 @@
 Agent guide for AI agents working inside the `cloud` repository
 (module = `github.com/krewire/cloud`).
 
-`cloud` is the private enterprise hybrid Platform-as-a-Service (PaaS) and multi-tenant
-cloud control plane for the Krewire ecosystem. It provides the unified execution,
-orchestration, and hosting engine for all eight Krewire workload kinds (`app`, `cli`,
-`site`, `book`, `worker`, `service`, `gateway`, `infra`).
+`cloud` is the private, single-node Platform-as-a-Service (PaaS) engine and multi-tenant
+control plane for the Krewire ecosystem: a horizontal platform capability that builds,
+runs, and routes Go workloads. Read `docs/platform-capability.md` before changing
+responsibilities, consumer interfaces, or Auth integration. Keep it accurate, and do not
+document planned features as implemented.
 
 ## Monorepo Layout
 
@@ -16,9 +17,9 @@ orchestration, and hosting engine for all eight Krewire workload kinds (`app`, `
   - `pkg/controlplane`: Multi-tenant workspace store, project lifecycle, and deployment state.
   - `pkg/runner`: Hermetic, pure-Go workload compiler producing compact binaries (`CGO_ENABLED=0`).
   - `pkg/supervisor`: Dynamic process pool supervisor with port allocation and zero-downtime rolling deploys.
-  - `pkg/gateway`: Host-based edge reverse proxy with dynamic ACME TLS and routing table reload.
-  - `pkg/billing`: Resource quota evaluation, bandwidth limits, and Midtrans payment webhooks.
-  - `pkg/api`: REST and WebSocket API endpoints consumed by developer tooling and console UI.
+  - `pkg/gateway`: Host-based edge reverse proxy with rate limiting. Its ACME TLS manager is not attached to the listener yet.
+  - `pkg/billing`: Plan limits and an in-memory usage meter. The server does not use it yet, and there is no payment integration.
+  - `pkg/api`: REST API (`/api/v1`), Git push webhook, SSE log streaming, and console/login routes.
 - `docs/`: Technical reference, architecture diagrams, and contributor guides.
 - `tools/`: Internal devtools and deployment maintenance utilities.
 - `bin/`: Local compilation binaries (gitignored).
@@ -32,7 +33,7 @@ orchestration, and hosting engine for all eight Krewire workload kinds (`app`, `
 ## Architecture Rules & Code Discipline
 
 - **The Krewire Pyramid (Tier 4 Platform)**: `cloud` is a Tier 4 platform engine. It depends strictly downward on Tier 2 libraries (`pkg/*`) and Tier 1 kernel (`pkg/model`, `pkg/lifecycle`, `pkg/errs`, `pkg/version`). It must never depend upward on Tier 5 apps.
-- **Zero Peer Coupling**: `cloud` is a peer of `panel`, `auth`, `dash`, and `krew`. It must **never** import source code or private packages of peer repositories directly.
+- **No Product Coupling**: `cloud` must **never** depend on `panel` or `dash`, directly or transitively. `boundary_test.go` enforces this. The one existing peer dependency is `auth`: Cloud compiles in Auth's `identity`, `middleware`, `rbac`, `audit`, `sso`, and `webauth` packages, and the release manifest declares this edge. Do not add new peer imports.
 - **Bridge & Gateway Mediation**: Any communication with peers (e.g. user authentication with `auth`, or workspace sync with `dash`) must be mediated via standard network bridges: API Gateway (`pkg/gateway`), OIDC/OAuth2 Bearer tokens, or pub/sub message brokers.
 - **Strict Separation of Concerns**: Subsystems communicate via well-defined Go interfaces.
 - **Single Source of Truth (SSOT)**: Never duplicate configuration schemas, constants, or version definitions.
