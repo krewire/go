@@ -79,6 +79,13 @@ type Config struct {
 	// RateLimit configures in-memory attempt limiting. The zero value
 	// enables it with the documented defaults.
 	RateLimit RateLimitConfig
+	// DisableSignup turns off self-registration: /register then answers 403
+	// and the sign-in page hides its registration link. The zero value keeps
+	// open registration.
+	DisableSignup bool
+	// SignupRoles are the roles given to self-registered users. Nil means
+	// []string{"developer"}; an empty non-nil slice grants no roles.
+	SignupRoles []string
 	// BackupCodes stores MFA recovery codes. When nil, the UserStore is used
 	// if it implements identity.BackupCodeStore; otherwise no recovery codes
 	// are issued.
@@ -107,6 +114,8 @@ type Handler struct {
 	trustedOrigins  map[string]bool
 	limits          *rateLimits
 	backupCodes     identity.BackupCodeStore
+	disableSignup   bool
+	signupRoles     []string
 
 	mu         sync.RWMutex
 	pending2FA map[string]*PendingChallenge
@@ -128,6 +137,9 @@ func NewHandler(cfg Config) *Handler {
 	}
 	if cfg.LoginRedirect == "" {
 		cfg.LoginRedirect = "/dashboard"
+	}
+	if cfg.SignupRoles == nil {
+		cfg.SignupRoles = []string{"developer"}
 	}
 	if cfg.CSRFCookieName == "" {
 		cfg.CSRFCookieName = middleware.CSRFCookieName
@@ -160,6 +172,8 @@ func NewHandler(cfg Config) *Handler {
 		trustedOrigins:  trusted,
 		limits:          newRateLimits(cfg.RateLimit),
 		backupCodes:     cfg.BackupCodes,
+		disableSignup:   cfg.DisableSignup,
+		signupRoles:     cfg.SignupRoles,
 		pending2FA:      make(map[string]*PendingChallenge),
 	}
 }
@@ -470,7 +484,22 @@ func (h *Handler) completeLogin(w http.ResponseWriter, r *http.Request, user *id
 
 // --- 2. Register Handlers ---
 
+// signupClosed answers registration requests when self-registration is off.
+func (h *Handler) signupClosed(w http.ResponseWriter, r *http.Request) bool {
+	if !h.disableSignup {
+		return false
+	}
+	h.render(w, r, tmplRegister, http.StatusForbidden, PageData{
+		Title:        "Daftar Akun",
+		ErrorMessage: "Pendaftaran akun mandiri dinonaktifkan. Hubungi administrator untuk mendapatkan akses.",
+	})
+	return true
+}
+
 func (h *Handler) handleRegisterView(w http.ResponseWriter, r *http.Request) {
+	if h.signupClosed(w, r) {
+		return
+	}
 	h.render(w, r, tmplRegister, http.StatusOK, PageData{
 		Title:     "Daftar Akun",
 		BrandName: h.brandName,
@@ -478,6 +507,9 @@ func (h *Handler) handleRegisterView(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) handleRegisterSubmit(w http.ResponseWriter, r *http.Request) {
+	if h.signupClosed(w, r) {
+		return
+	}
 	if err := r.ParseForm(); err != nil {
 		http.Error(w, "Bad Request", http.StatusBadRequest)
 		return
@@ -532,7 +564,7 @@ func (h *Handler) handleRegisterSubmit(w http.ResponseWriter, r *http.Request) {
 		Email:        email,
 		Name:         name,
 		PasswordHash: hash,
-		Roles:        []string{"developer"},
+		Roles:        append([]string(nil), h.signupRoles...),
 		Status:       "active",
 	}
 

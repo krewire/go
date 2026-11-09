@@ -123,6 +123,7 @@ func (h *Handler) render(w http.ResponseWriter, r *http.Request, tmpl *template.
 	if data.BrandName == "" {
 		data.BrandName = h.brandName
 	}
+	data.SignupDisabled = h.disableSignup
 	hdr := w.Header()
 	hdr.Set("Content-Type", "text/html; charset=utf-8")
 	hdr.Set("Cache-Control", "no-store")

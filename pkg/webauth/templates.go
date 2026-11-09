@@ -25,6 +25,8 @@ type PageData struct {
 	CSRFToken string
 	// MFAEnabled switches the 2FA setup page to its completed state.
 	MFAEnabled bool
+	// SignupDisabled hides the registration form and links.
+	SignupDisabled bool
 }
 
 //go:embed templates/*.kiw

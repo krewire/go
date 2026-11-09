@@ -111,3 +111,47 @@ func TestTwoFactorChallenge_AcceptsBackupCodeOnce(t *testing.T) {
 		t.Fatalf("reused backup code must be rejected, got %d", resp.StatusCode)
 	}
 }
+
+func TestSignup_ConfigurableAvailabilityAndRoles(t *testing.T) {
+	newMux := func(cfg Config) (*http.ServeMux, identity.UserStore) {
+		users := identity.NewMemoryUserStore()
+		cfg.UserStore, cfg.SessionStore = users, identity.NewMemorySessionStore()
+		h := NewHandler(cfg)
+		mux := http.NewServeMux()
+		h.RegisterRoutes(mux)
+		return mux, users
+	}
+	form := url.Values{"name": {"N"}, "email": {"new@example.com"}, "password": {"LongEnough1!"}, "password_confirm": {"LongEnough1!"}}
+
+	// Default: open registration with role developer.
+	mux, users := newMux(Config{})
+	if resp := postFrom(mux, "192.0.2.100:1", "/register", form); resp.StatusCode != http.StatusSeeOther {
+		t.Fatalf("default registration: %d", resp.StatusCode)
+	}
+	if u, _ := users.GetUserByEmail(context.Background(), "new@example.com"); u == nil || len(u.Roles) != 1 || u.Roles[0] != "developer" {
+		t.Fatalf("expected default role developer, got %+v", u)
+	}
+
+	// Custom roles.
+	mux, users = newMux(Config{SignupRoles: []string{"viewer"}})
+	postFrom(mux, "192.0.2.100:1", "/register", form)
+	if u, _ := users.GetUserByEmail(context.Background(), "new@example.com"); u == nil || len(u.Roles) != 1 || u.Roles[0] != "viewer" {
+		t.Fatalf("expected configured role viewer, got %+v", u)
+	}
+
+	// Disabled.
+	mux, users = newMux(Config{DisableSignup: true})
+	if resp := postFrom(mux, "192.0.2.100:1", "/register", form); resp.StatusCode != http.StatusForbidden {
+		t.Fatalf("expected 403 when signup disabled, got %d", resp.StatusCode)
+	}
+	if _, err := users.GetUserByEmail(context.Background(), "new@example.com"); err == nil {
+		t.Fatal("user created although signup is disabled")
+	}
+	w := serve(mux, httptest.NewRequest(http.MethodGet, "/register", nil))
+	if w.Code != http.StatusForbidden || strings.Contains(w.Body.String(), `action="/register"`) {
+		t.Fatalf("GET /register must not offer the form when disabled (%d)", w.Code)
+	}
+	if w := serve(mux, httptest.NewRequest(http.MethodGet, "/login", nil)); strings.Contains(w.Body.String(), `href="/register"`) {
+		t.Fatal("login page still links to registration")
+	}
+}

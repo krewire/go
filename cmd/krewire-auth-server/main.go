@@ -116,6 +116,8 @@ func main() {
 		CookieDomain:       cfg.cookieDomain,
 		ClearCookieDomains: cfg.clearCookieDomains,
 		RateLimit:          cfg.rateLimit,
+		DisableSignup:      !cfg.allowSignup,
+		SignupRoles:        cfg.signupRoles,
 		SessionDuration:    DefaultSessionDuration,
 		LoginRedirect:      DefaultLoginRedirect,
 		Audit:              auditLedger,
@@ -217,6 +219,11 @@ type config struct {
 	rateLimit          webauth.RateLimitConfig
 	// mfaKey (AUTH_MFA_ENCRYPTION_KEY) seals TOTP secrets in the database.
 	mfaKey []byte
+	// allowSignup (AUTH_ALLOW_SIGNUP, default true) keeps /register open.
+	allowSignup bool
+	// signupRoles (AUTH_SIGNUP_ROLES, default "developer") are granted to
+	// self-registered users.
+	signupRoles []string
 }
 
 func (c *config) hasTLS() bool { return c.tlsCert != "" && c.tlsKey != "" }
@@ -260,6 +267,21 @@ func loadConfig(logger interface {
 			return nil, fmt.Errorf("AUTH_MFA_ENCRYPTION_KEY: %w", err)
 		}
 		c.mfaKey = key
+	}
+	c.allowSignup = true
+	switch strings.ToLower(strings.TrimSpace(os.Getenv("AUTH_ALLOW_SIGNUP"))) {
+	case "", "1", "true", "yes", "on":
+	case "0", "false", "no", "off":
+		c.allowSignup = false
+	default:
+		return nil, fmt.Errorf("AUTH_ALLOW_SIGNUP: expected true or false, got %q", os.Getenv("AUTH_ALLOW_SIGNUP"))
+	}
+	c.signupRoles = []string{"developer"}
+	if raw, ok := os.LookupEnv("AUTH_SIGNUP_ROLES"); ok {
+		c.signupRoles = splitList(raw)
+		if c.signupRoles == nil {
+			c.signupRoles = []string{}
+		}
 	}
 	rl, err := loadRateLimit()
 	if err != nil {

@@ -216,9 +216,11 @@ body {
       </a>
     </div>
 
+    {{ if not .SignupDisabled }}
     <div class="auth-footer">
       Belum punya akun? <a href="/register">Daftar sekarang</a>
     </div>
+    {{ end }}
   </div>
 </body>
 </html>

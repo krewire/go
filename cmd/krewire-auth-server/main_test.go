@@ -123,3 +123,26 @@ func TestOpenStoresEncryptsMFASecrets(t *testing.T) {
 		t.Fatal("expected ErrUserNotFound for an unknown user")
 	}
 }
+
+func TestLoadConfigSignup(t *testing.T) {
+	cfg, err := loadConfig(nopLogger{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !cfg.allowSignup || len(cfg.signupRoles) != 1 || cfg.signupRoles[0] != "developer" {
+		t.Fatalf("expected open signup with role developer by default, got %v %v", cfg.allowSignup, cfg.signupRoles)
+	}
+	t.Setenv("AUTH_ALLOW_SIGNUP", "false")
+	t.Setenv("AUTH_SIGNUP_ROLES", "viewer, member")
+	cfg, err = loadConfig(nopLogger{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.allowSignup || len(cfg.signupRoles) != 2 || cfg.signupRoles[1] != "member" {
+		t.Fatalf("unexpected signup config %v %v", cfg.allowSignup, cfg.signupRoles)
+	}
+	t.Setenv("AUTH_ALLOW_SIGNUP", "maybe")
+	if _, err := loadConfig(nopLogger{}); err == nil {
+		t.Fatal("expected invalid AUTH_ALLOW_SIGNUP to be rejected")
+	}
+}
