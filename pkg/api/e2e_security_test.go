@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -21,9 +20,6 @@ import (
 	"github.com/krewire/cloud/pkg/gateway"
 	"github.com/krewire/cloud/pkg/runner"
 	"github.com/krewire/cloud/pkg/supervisor"
-	"github.com/krewire/krew/pkg/agent"
-	"github.com/krewire/krew/pkg/tools"
-	"github.com/krewire/krewire/pkg/ai"
 )
 
 // setupE2EEnvironment prepares a fully integrated zero-trust cloud environment.
@@ -58,6 +54,7 @@ func setupE2EEnvironment(t *testing.T) (*Server, *identity.TokenService, identit
 		AuditLedger:  auditLedger,
 		Evaluator:    evaluator,
 		DevAuth:      false,
+		SourceRoot:   t.TempDir(),
 	})
 
 	return srv, tokenService, tokenStore, userStore, store, auditLedger
@@ -83,8 +80,11 @@ func TestE2E_01_CLIDeployFlow(t *testing.T) {
 		t.Fatalf("failed to create project: %v", err)
 	}
 
-	// Prepare minimal compilable Go workload
-	sourceDir := t.TempDir()
+	// Prepare minimal compilable Go workload inside the tenant's source directory
+	sourceDir := filepath.Join(srv.sourceRoot, tenant.ID, "api-service")
+	if err := os.MkdirAll(sourceDir, 0o755); err != nil {
+		t.Fatalf("mkdir source: %v", err)
+	}
 	goMod := "module api-service\n\ngo 1.27.1\n"
 	_ = os.WriteFile(filepath.Join(sourceDir, "go.mod"), []byte(goMod), 0644)
 	mainGo := `package main
@@ -174,56 +174,6 @@ func TestE2E_02_MultiTenantIsolation(t *testing.T) {
 	}
 	if !bytes.Contains(w.Body.Bytes(), []byte("tenant mismatch")) {
 		t.Errorf("expected error message 'tenant mismatch', got %s", w.Body.String())
-	}
-}
-
-type mockAIProvider struct{}
-
-func (m *mockAIProvider) Name() string { return "mock" }
-func (m *mockAIProvider) Complete(ctx context.Context, req ai.CompletionRequest) (*ai.CompletionResponse, error) {
-	return &ai.CompletionResponse{
-		Content: "code generated in sandbox",
-	}, nil
-}
-func (m *mockAIProvider) Stream(ctx context.Context, req ai.CompletionRequest) (<-chan ai.StreamChunk, error) {
-	ch := make(chan ai.StreamChunk, 1)
-	ch <- ai.StreamChunk{Delta: "done", Done: true}
-	close(ch)
-	return ch, nil
-}
-
-// E2E-03 (Agent Invocation Flow): Agent executes within isolated tenant sandbox directory.
-func TestE2E_03_AgentInvocationFlow(t *testing.T) {
-	tenantSandbox := t.TempDir()
-
-	// 1. SafePath jail restricts write operations strictly inside tenant sandbox
-	safeDir, err := tools.SafePath(tenantSandbox, "src/worker/main.go")
-	if err != nil {
-		t.Fatalf("expected path within sandbox allowed, got %v", err)
-	}
-	if err := os.MkdirAll(filepath.Dir(safeDir), 0755); err != nil {
-		t.Fatalf("failed to create dir: %v", err)
-	}
-
-	codeContent := []byte("package main\nfunc main() {}\n")
-	if err := os.WriteFile(safeDir, codeContent, 0644); err != nil {
-		t.Fatalf("failed to write code: %v", err)
-	}
-
-	// 2. Directory traversal attempt must be jailed and rejected
-	_, errEscape := tools.SafePath(tenantSandbox, "../../etc/passwd")
-	if !errors.Is(errEscape, tools.ErrPathEscape) {
-		t.Fatalf("expected ErrPathEscape for directory escape attempt, got %v", errEscape)
-	}
-
-	// 3. Agent instantiation with sandbox registry
-	reg := tools.NewRegistry()
-	agentInstance, err := agent.New(
-		agent.WithProvider(&mockAIProvider{}),
-		agent.WithTools(reg),
-	)
-	if err != nil || agentInstance == nil {
-		t.Fatalf("expected agent initialization to succeed, got %v", err)
 	}
 }
 

@@ -41,8 +41,9 @@ Krewire Cloud is configured through environment variables:
 - `CLOUD_WEBHOOK_SECRET`: fallback HMAC secret for the Git push webhook.
 - `CLOUD_LANDING_DIR`: directory of the static landing page served at `/`.
 - `CLOUD_DRAIN_TIMEOUT`: how long shutdown waits for workloads to drain (default: `10s`).
+- `CLOUD_RESTORE_ON_START`: restore the workloads and routes that were running before the last stop (default: `true`; needs the SQLite store).
 
-Deployments run `go build` on the server and can only execute on `linux/amd64` hosts. For runtime prerequisites, see [platform-capability.md](platform-capability.md#10-reliability-security-and-operational-prerequisites).
+Deployments run `go build` on the server for the host platform (override with `CLOUD_BUILD_GOOS`/`CLOUD_BUILD_GOARCH`). For runtime prerequisites, see [platform-capability.md](platform-capability.md#10-reliability-security-and-operational-prerequisites).
 
 ## Running the Cloud Server Locally
 

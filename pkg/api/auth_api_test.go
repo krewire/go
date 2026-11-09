@@ -6,6 +6,8 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -37,6 +39,7 @@ func setupAuthServer(t *testing.T, devAuth bool) (*Server, identity.SessionStore
 		TokenService: tokenService,
 		Evaluator:    evaluator,
 		DevAuth:      devAuth,
+		SourceRoot:   t.TempDir(),
 	})
 	return srv, sessionStore, tokenService, store
 }
@@ -109,9 +112,13 @@ func TestAPI_Auth_DeveloperCanDeployToOwnTenant(t *testing.T) {
 	var createdProj controlplane.Project
 	_ = json.Unmarshal(w.Body.Bytes(), &createdProj)
 
-	// 2. Deploy to own project
+	// 2. Deploy to own project from the tenant's directory under the source root
+	if err := os.MkdirAll(filepath.Join(srv.sourceRoot, tenant.ID, "backend-api"), 0o755); err != nil {
+		t.Fatalf("mkdir source: %v", err)
+	}
 	deployBody, _ := json.Marshal(map[string]any{
 		"project_id": createdProj.ID,
+		"source_dir": "backend-api",
 		"commit_sha": "git_sha_xyz",
 	})
 	req = httptest.NewRequest("POST", "/api/v1/deploy", bytes.NewReader(deployBody))
@@ -121,6 +128,25 @@ func TestAPI_Auth_DeveloperCanDeployToOwnTenant(t *testing.T) {
 	if w.Code != http.StatusAccepted {
 		t.Fatalf("expected 202 Accepted for deployment, got %d: %s", w.Code, w.Body.String())
 	}
+
+	// The build runs in the background; wait for it to finish so it does not
+	// race the temporary source directory's cleanup.
+	var dep controlplane.Deployment
+	_ = json.Unmarshal(w.Body.Bytes(), &dep)
+	waitForDeploymentDone(t, store, tenant.ID, dep.ID)
+}
+
+func waitForDeploymentDone(t *testing.T, store controlplane.Store, tenantID, depID string) {
+	t.Helper()
+	deadline := time.Now().Add(30 * time.Second)
+	for time.Now().Before(deadline) {
+		d, err := store.GetDeployment(tenantID, depID)
+		if err == nil && (d.Status == controlplane.StatusRunning || d.Status == controlplane.StatusFailed) {
+			return
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	t.Fatalf("deployment %s did not finish", depID)
 }
 
 func TestAPI_Auth_TenantMismatchReturns403Forbidden(t *testing.T) {

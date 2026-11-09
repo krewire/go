@@ -3,6 +3,8 @@ package controlplane
 import (
 	"crypto/rand"
 	"encoding/hex"
+	"errors"
+	"sort"
 	"sync"
 	"time"
 )
@@ -11,6 +13,10 @@ import (
 type Store interface {
 	CreateTenant(name, plan string) *Tenant
 	GetTenant(id string) (*Tenant, error)
+	// GetOrCreateTenantByExternalID returns the tenant linked to externalID,
+	// creating it with name and plan on first use. It is atomic: concurrent
+	// calls with the same externalID return the same tenant.
+	GetOrCreateTenantByExternalID(externalID, name, plan string) (*Tenant, error)
 	CreateProject(tenantID, name, slug, kind string, env map[string]string) (*Project, error)
 	GetProject(tenantID, projectID string) (*Project, error)
 	GetProjectBySlug(slug string) (*Project, error)
@@ -21,6 +27,23 @@ type Store interface {
 	AppendDeploymentLogs(depID string, lines []string) error
 	GetDeployment(tenantID, depID string) (*Deployment, error)
 	GetDeploymentLogs(tenantID, depID string, opts LogQueryOptions) (*LogQueryResult, error)
+
+	// SetDeploymentArtifact records the built binary and its SHA-256 digest.
+	SetDeploymentArtifact(depID, path, sha256Hex string) error
+	// ActivateDeployment marks the deployment running on port and makes it
+	// the project's active deployment with desired state running. A
+	// different, previously active deployment that was running becomes
+	// stopped. It returns the ID of the previously active deployment ("" when
+	// there was none or it was depID).
+	ActivateDeployment(depID string, port int, url string) (previousID string, err error)
+	// FailDeployment marks the deployment failed with a reason. When it is
+	// the project's active deployment, the project's active port is cleared.
+	FailDeployment(depID, reason string) error
+	// ListRestoreTargets returns, for every project whose desired state is
+	// running, its active deployment when that deployment's status is
+	// running. The most recently finished deployment comes first.
+	ListRestoreTargets() ([]RestoreTarget, error)
+
 	Close() error
 }
 
@@ -88,11 +111,21 @@ func (s *MemoryStore) CreateTenant(name, plan string) *Tenant {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
+	tenant := newTenant(name, plan)
+	tenant.WebhookSecret = generateID("whsec")
+	s.tenants[tenant.ID] = tenant
+	return tenant
+}
+
+// ErrInvalidExternalID is returned for an empty external tenant ID.
+var ErrInvalidExternalID = errors.New("external tenant id must not be empty")
+
+// newTenant builds a tenant record with the plan's default limits.
+func newTenant(name, plan string) *Tenant {
 	tenant := &Tenant{
 		ID:             generateID("ten"),
 		Name:           name,
 		Plan:           plan,
-		WebhookSecret:  generateID("whsec"),
 		MaxProjects:    5,
 		MemoryLimitMB:  512,
 		MaxBandwidthGB: 100,
@@ -108,9 +141,27 @@ func (s *MemoryStore) CreateTenant(name, plan string) *Tenant {
 		tenant.MemoryLimitMB = 32768
 		tenant.MaxBandwidthGB = 5000
 	}
-
-	s.tenants[tenant.ID] = tenant
 	return tenant
+}
+
+// GetOrCreateTenantByExternalID returns or creates the tenant linked to externalID.
+func (s *MemoryStore) GetOrCreateTenantByExternalID(externalID, name, plan string) (*Tenant, error) {
+	if externalID == "" {
+		return nil, ErrInvalidExternalID
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	for _, t := range s.tenants {
+		if t.ExternalID == externalID {
+			return t, nil
+		}
+	}
+	tenant := newTenant(name, plan)
+	tenant.ExternalID = externalID
+	tenant.WebhookSecret = generateID("whsec")
+	s.tenants[tenant.ID] = tenant
+	return tenant, nil
 }
 
 // GetTenant retrieves a tenant by ID.
@@ -135,15 +186,22 @@ func (s *MemoryStore) CreateProject(tenantID, name, slug, kind string, env map[s
 		return nil, ErrTenantNotFound
 	}
 
-	// Count existing projects for tenant
+	// Count existing projects for tenant; slugs are unique across tenants
+	// because they name the workload host.
 	count := 0
+	slugTaken := false
 	for _, p := range s.projects {
 		if p.TenantID == tenantID {
 			if p.Slug == slug {
 				return nil, ErrDuplicateSlug
 			}
 			count++
+		} else if p.Slug == slug {
+			slugTaken = true
 		}
+	}
+	if slugTaken {
+		return nil, ErrSlugTaken
 	}
 
 	if count >= tenant.MaxProjects {
@@ -230,7 +288,7 @@ func (s *MemoryStore) CreateDeployment(tenantID, projectID, commitSHA string) (*
 	}
 
 	s.deployments[dep.ID] = dep
-	return dep, nil
+	return dep.clone(), nil
 }
 
 // UpdateDeploymentStatus updates status and records completion if finished.
@@ -300,7 +358,7 @@ func (s *MemoryStore) GetDeployment(tenantID, depID string) (*Deployment, error)
 	if !ok || dep.TenantID != tenantID {
 		return nil, ErrDeploymentNotFound
 	}
-	return dep, nil
+	return dep.clone(), nil
 }
 
 // GetDeploymentLogs retrieves deployment logs with pagination, after_id filtering, and count metadata.
@@ -384,6 +442,138 @@ func (s *MemoryStore) GetDeploymentLogs(tenantID, depID string, opts LogQueryOpt
 		Offset:       offset,
 		HasMore:      hasMore,
 	}, nil
+}
+
+// SetDeploymentArtifact records the built binary and its digest.
+func (s *MemoryStore) SetDeploymentArtifact(depID, path, sha256Hex string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	dep, ok := s.deployments[depID]
+	if !ok {
+		return ErrDeploymentNotFound
+	}
+	dep.ArtifactPath = path
+	dep.ArtifactSHA256 = sha256Hex
+	return nil
+}
+
+// ActivateDeployment marks depID running and makes it the project's active deployment.
+func (s *MemoryStore) ActivateDeployment(depID string, port int, url string) (string, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	dep, ok := s.deployments[depID]
+	if !ok {
+		return "", ErrDeploymentNotFound
+	}
+	previous := ""
+	now := time.Now().UTC()
+	dep.Status = StatusRunning
+	dep.Port = port
+	if url != "" {
+		dep.URL = url
+	}
+	dep.ExitCode = 0
+	dep.FailureReason = ""
+	dep.FinishedAt = &now
+	if p, ok := s.projects[dep.ProjectID]; ok {
+		if p.ActiveDeploymentID != depID {
+			previous = p.ActiveDeploymentID
+		}
+		if prev, ok := s.deployments[previous]; ok && prev.Status == StatusRunning {
+			prev.Status = StatusStopped
+		}
+		p.ActiveDeploymentID = depID
+		p.DesiredState = DesiredRunning
+		p.ActivePort = port
+		p.UpdatedAt = now
+	}
+	return previous, nil
+}
+
+// FailDeployment marks depID failed with a reason.
+func (s *MemoryStore) FailDeployment(depID, reason string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	dep, ok := s.deployments[depID]
+	if !ok {
+		return ErrDeploymentNotFound
+	}
+	now := time.Now().UTC()
+	dep.Status = StatusFailed
+	dep.ExitCode = 1
+	dep.FailureReason = reason
+	dep.FinishedAt = &now
+	if p, ok := s.projects[dep.ProjectID]; ok && p.ActiveDeploymentID == depID {
+		p.ActivePort = 0
+		p.UpdatedAt = now
+	}
+	return nil
+}
+
+// ListRestoreTargets returns the projects to restore. A MemoryStore starts
+// empty, so after a restart there is never anything to restore.
+func (s *MemoryStore) ListRestoreTargets() ([]RestoreTarget, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	var out []RestoreTarget
+	for _, p := range s.projects {
+		if p.DesiredState != DesiredRunning || p.ActiveDeploymentID == "" {
+			continue
+		}
+		dep, ok := s.deployments[p.ActiveDeploymentID]
+		if !ok || dep.Status != StatusRunning {
+			continue
+		}
+		d := *dep.clone()
+		d.Logs = nil
+		out = append(out, RestoreTarget{Project: *p.clone(), Deployment: d})
+	}
+	sortRestoreTargets(out)
+	return out, nil
+}
+
+// clone returns a copy for restore targets.
+func (p *Project) clone() *Project {
+	c := *p
+	if p.Env != nil {
+		c.Env = make(map[string]string, len(p.Env))
+		for k, v := range p.Env {
+			c.Env[k] = v
+		}
+	}
+	return &c
+}
+
+// clone returns a copy that callers may read while a deployment goroutine
+// keeps updating the original under the store lock. (Projects are still
+// returned by pointer: tests configure them that way, as no update API
+// exists.)
+func (d *Deployment) clone() *Deployment {
+	c := *d
+	c.Logs = append([]string(nil), d.Logs...)
+	if d.FinishedAt != nil {
+		t := *d.FinishedAt
+		c.FinishedAt = &t
+	}
+	return &c
+}
+
+// sortRestoreTargets orders targets most recently finished first, so when two
+// legacy projects share a host the one that held it last is restored first.
+func sortRestoreTargets(targets []RestoreTarget) {
+	finished := func(d Deployment) time.Time {
+		if d.FinishedAt != nil {
+			return *d.FinishedAt
+		}
+		return d.StartedAt
+	}
+	sort.SliceStable(targets, func(i, j int) bool {
+		a, b := finished(targets[i].Deployment), finished(targets[j].Deployment)
+		if !a.Equal(b) {
+			return a.After(b)
+		}
+		return targets[i].Deployment.ID < targets[j].Deployment.ID
+	})
 }
 
 // Close releases any allocated resources (no-op for MemoryStore).

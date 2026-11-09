@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -51,6 +52,7 @@ func main() {
 	// 1. Initialize Subsystems
 	dbPath := os.Getenv("CLOUD_DB_PATH")
 	var store controlplane.Store
+	persistent := false
 	if dbPath == ":memory:" {
 		store = controlplane.NewMemoryStore()
 	} else {
@@ -60,14 +62,29 @@ func main() {
 			store = controlplane.NewMemoryStore()
 		} else {
 			store = sqliteStore
+			persistent = true
 			defer store.Close()
 		}
 	}
-	builder := runner.NewBuilder()
+	// Workloads run on this host, so builds target the host platform unless
+	// CLOUD_BUILD_GOOS / CLOUD_BUILD_GOARCH override it.
+	builder := runner.NewBuilderForTarget(os.Getenv("CLOUD_BUILD_GOOS"), os.Getenv("CLOUD_BUILD_GOARCH"))
 	sup := supervisor.NewSupervisor(DefaultSupervisorStartPort)
+	isolation, err := supervisor.IsolationFromEnv(os.Getenv)
+	if err != nil {
+		log.Fatalf("Invalid workload isolation settings: %v", err)
+	}
+	if err := sup.SetIsolation(isolation); err != nil {
+		log.Fatalf("Cannot apply workload isolation: %v", err)
+	}
+	if os.Geteuid() == 0 && !isolation.RunAs {
+		log.Printf("Warning: server runs as root and %s is not set, so workloads run as root", supervisor.EnvWorkloadUID)
+	}
 	router := gateway.NewRouterWithOptions(gateway.RouterOptions{
-		BaseDomain: baseDomain,
-		CertDir:    os.Getenv("CLOUD_CERT_DIR"),
+		BaseDomain:         baseDomain,
+		CertDir:            os.Getenv("CLOUD_CERT_DIR"),
+		StripCookies:       stripCookiesFromEnv(),
+		StripAuthorization: os.Getenv("CLOUD_GATEWAY_STRIP_AUTHORIZATION") == "true",
 	})
 	meter := billing.NewMeter()
 
@@ -107,6 +124,11 @@ func main() {
 		}
 	}
 
+	sourceRoot := strings.TrimSpace(os.Getenv("CLOUD_SOURCE_ROOT"))
+	if sourceRoot == "" {
+		log.Println("CLOUD_SOURCE_ROOT is not set: POST /api/v1/deploy will refuse source_dir; Git webhook deploys still work")
+	}
+
 	apiServer := api.NewServer(api.Config{
 		Store:        store,
 		Builder:      builder,
@@ -123,6 +145,7 @@ func main() {
 		AuthURL:      authURL,
 		LandingDir:   landingDir,
 		DevAuth:      devAuth,
+		SourceRoot:   sourceRoot,
 	})
 
 	apiHandler := apiServer.Handler()
@@ -174,8 +197,37 @@ func main() {
 		}
 	}()
 
+	// Restore the workloads that were running before the last stop. It runs
+	// beside the listener; restored hosts answer 404 until their workload
+	// passes its health probe.
+	restoreCtx, cancelRestore := context.WithCancel(context.Background())
+	restoreDone := make(chan struct{})
+	switch {
+	case !restoreOnStart():
+		log.Println("CLOUD_RESTORE_ON_START=false: workloads that were running before the restart stay stopped")
+		close(restoreDone)
+	case !persistent:
+		log.Println("Workload restore needs a SQLite store (CLOUD_DB_PATH); the in-memory store has nothing to restore")
+		close(restoreDone)
+	default:
+		go func() {
+			defer close(restoreDone)
+			results := apiServer.RestoreWorkloads(restoreCtx)
+			restored := 0
+			for _, r := range results {
+				if r.Restored {
+					restored++
+				}
+			}
+			log.Printf("Restore finished: %d of %d workloads running", restored, len(results))
+		}()
+	}
+
 	<-shutdown
 	fmt.Println("\nShutting down Krewire Cloud gracefully...")
+
+	cancelRestore()
+	<-restoreDone
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
@@ -184,11 +236,27 @@ func main() {
 		fmt.Fprintf(os.Stderr, "Shutdown error: %v\n", err)
 	}
 
-	// Gracefully drain all supervised workloads with SIGTERM before SIGKILL
+	// Gracefully drain all supervised workloads with SIGTERM before SIGKILL.
+	// Deployment records are left untouched, so their desired state stays
+	// running and the next start restores them.
 	sup.DrainAll(drainTimeout())
 	router.Close()
 
 	fmt.Println("Krewire Cloud stopped.")
+}
+
+// restoreOnStart reads CLOUD_RESTORE_ON_START (default true).
+func restoreOnStart() bool {
+	raw := strings.TrimSpace(os.Getenv("CLOUD_RESTORE_ON_START"))
+	if raw == "" {
+		return true
+	}
+	v, err := strconv.ParseBool(raw)
+	if err != nil {
+		log.Printf("Warning: invalid CLOUD_RESTORE_ON_START %q, using true\n", raw)
+		return true
+	}
+	return v
 }
 
 // drainTimeout resolves the workload drain budget from CLOUD_DRAIN_TIMEOUT.
@@ -204,4 +272,22 @@ func drainTimeout() time.Duration {
 		return fallback
 	}
 	return d
+}
+
+// stripCookiesFromEnv reads CLOUD_GATEWAY_STRIP_COOKIES, a comma-separated
+// list of cookie names the gateway removes before proxying to workloads.
+// Unset keeps gateway.DefaultStripCookies; the list replaces the default, so
+// include krewire_session when overriding it.
+func stripCookiesFromEnv() []string {
+	raw, ok := os.LookupEnv("CLOUD_GATEWAY_STRIP_COOKIES")
+	if !ok {
+		return nil
+	}
+	names := []string{}
+	for _, n := range strings.Split(raw, ",") {
+		if n = strings.TrimSpace(n); n != "" {
+			names = append(names, n)
+		}
+	}
+	return names
 }

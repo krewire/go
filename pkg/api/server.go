@@ -3,9 +3,13 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"os"
+	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"sync"
@@ -23,6 +27,18 @@ import (
 	"github.com/krewire/cloud/pkg/runner"
 	"github.com/krewire/cloud/pkg/supervisor"
 	kauth "github.com/krewire/krewire/pkg/auth"
+)
+
+// SSEWriteTimeout bounds each write of a deployment log stream. It replaces
+// the server's WriteTimeout for that response, which would otherwise end
+// long-running streams.
+const SSEWriteTimeout = 30 * time.Second
+
+// RBAC action and resource required to create tenants. None of Auth's
+// built-in roles except superadmin grant it.
+const (
+	PermCreateTenantAction = "create"
+	PermTenantsResource    = "tenants"
 )
 
 // Server coordinates HTTP API endpoints for Krewire Cloud.
@@ -47,6 +63,8 @@ type Server struct {
 	ssoStates    *ssoStateTracker
 	devAuth      bool
 	devTenantID  string
+	sourceRoot   string
+	projectLocks sync.Map // project ID -> *sync.Mutex
 }
 
 // Config configures the Cloud API Server.
@@ -68,6 +86,11 @@ type Config struct {
 	AuthURL      string
 	LandingDir   string
 	DevAuth      bool
+	// SourceRoot is the only directory tree POST /api/v1/deploy may build
+	// from. Each tenant's sources live in SourceRoot/<tenant_id>. When empty,
+	// NewServer falls back to CLOUD_SOURCE_ROOT; if that is empty too, API
+	// deploys with source_dir are refused.
+	SourceRoot string
 }
 
 // NewServer initializes the API server.
@@ -129,7 +152,13 @@ func NewServer(cfg Config) *Server {
 		landingDir = os.Getenv("CLOUD_LANDING_DIR")
 	}
 
+	sourceRoot := cfg.SourceRoot
+	if sourceRoot == "" {
+		sourceRoot = os.Getenv("CLOUD_SOURCE_ROOT")
+	}
+
 	return &Server{
+		sourceRoot:   sourceRoot,
 		store:        cfg.Store,
 		builder:      cfg.Builder,
 		supervisor:   cfg.Supervisor,
@@ -198,7 +227,9 @@ func (s *Server) Handler() http.Handler {
 
 	mux.HandleFunc("GET /healthz", s.handleHealthz)
 	mux.HandleFunc("POST /api/v1/webhooks/git", s.handleGitWebhook)
-	mux.Handle("POST /api/v1/tenants", s.wrapAuth("", "", s.handleCreateTenant))
+	// Tenants are platform-level resources: only roles that grant
+	// create on tenants (in practice superadmin, "*" on "*") may add them.
+	mux.Handle("POST /api/v1/tenants", s.wrapAuth(PermCreateTenantAction, PermTenantsResource, s.handleCreateTenant))
 	mux.Handle("POST /api/v1/projects", s.wrapAuth("create", "apps", s.handleCreateProject))
 	mux.Handle("GET /api/v1/projects", s.wrapAuth("read", "apps", s.handleListProjects))
 	mux.Handle("POST /api/v1/deploy", s.wrapAuth("deploy", "apps", s.handleDeploy))
@@ -309,13 +340,30 @@ func (s *Server) handleCreateProject(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	if !validSlug(req.Slug) {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid slug: use 1-63 lowercase letters, digits, or hyphens, not starting or ending with a hyphen"})
+		return
+	}
+
 	proj, err := s.store.CreateProject(req.TenantID, req.Name, req.Slug, req.Kind, req.Env)
 	if err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		status := http.StatusBadRequest
+		if errors.Is(err, controlplane.ErrSlugTaken) {
+			status = http.StatusConflict
+		}
+		writeJSON(w, status, map[string]string{"error": err.Error()})
 		return
 	}
 
 	writeJSON(w, http.StatusCreated, proj)
+}
+
+// slugPattern matches a single DNS label, because the slug becomes the
+// workload host <slug>.<CLOUD_DOMAIN>.
+var slugPattern = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
+
+func validSlug(slug string) bool {
+	return slugPattern.MatchString(slug)
 }
 
 func (s *Server) handleListProjects(w http.ResponseWriter, r *http.Request) {
@@ -367,7 +415,17 @@ func (s *Server) handleDeploy(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	dep, err := s.executeDeploy(proj, req.SourceDir, req.CommitSHA)
+	sourceDir, err := resolveSourceDir(s.sourceRoot, proj.TenantID, req.SourceDir)
+	if err != nil {
+		status := http.StatusBadRequest
+		if errors.Is(err, ErrSourceDeployDisabled) || errors.Is(err, ErrSourceOutsideRoot) {
+			status = http.StatusForbidden
+		}
+		writeJSON(w, status, map[string]string{"error": err.Error()})
+		return
+	}
+
+	dep, err := s.executeDeploy(proj, sourceDir, req.CommitSHA)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
 		return
@@ -387,29 +445,23 @@ func (s *Server) executeDeploy(proj *controlplane.Project, sourceDir, commitSHA 
 		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 		defer cancel()
 
-		// Persist log lines in chunks to avoid one SQL transaction per line.
-		logBatcher := controlplane.NewLogBatcher(s.store, dep.ID)
-		defer func() { _ = logBatcher.Close() }()
-
-		publishLog := func(level, msg string) {
-			_ = logBatcher.Write(msg)
-			s.broadcaster.Publish(controlplane.LogEntry{
-				DeploymentID: dep.ID,
-				Timestamp:    time.Now().UTC(),
-				Level:        level,
-				Message:      msg,
-			})
-		}
+		dl := s.newDeployLog(dep.ID)
+		defer dl.close()
 
 		_ = s.store.UpdateDeploymentStatus(dep.ID, controlplane.StatusBuilding, 0, "", 0)
-		publishLog("info", fmt.Sprintf("Building workload for %s...", proj.Slug))
+		dl.publish("info", fmt.Sprintf("Building workload for %s...", proj.Slug))
 
 		buildWriter := controlplane.NewLineWriter(func(line string) {
-			publishLog("info", line)
+			dl.publish("info", line)
 		})
 
+		// Each deployment gets its own artifact directory, so a later build
+		// never overwrites the binary that the active deployment (and a
+		// restore after a restart) runs.
+		outputDir := filepath.Join(sourceDir, filepath.FromSlash(runner.DefaultDistSubdir), dep.ID)
 		buildRes, err := s.builder.Build(ctx, runner.BuildOptions{
 			SourceDir:  sourceDir,
+			OutputDir:  outputDir,
 			BinaryName: proj.Slug,
 			Env:        proj.Env,
 			LogWriter:  buildWriter,
@@ -423,54 +475,125 @@ func (s *Server) executeDeploy(proj *controlplane.Project, sourceDir, commitSHA 
 			} else if buildRes != nil {
 				errMsg = buildRes.ErrorMessage
 			}
-			publishLog("error", errMsg)
-			_ = logBatcher.Flush()
-			_ = s.store.UpdateDeploymentStatus(dep.ID, controlplane.StatusFailed, 0, "", 1)
-			s.broadcaster.CloseDeployment(dep.ID, controlplane.StatusFailed)
+			_ = os.RemoveAll(outputDir)
+			dl.fail("build failed: "+errMsg, errMsg)
 			return
 		}
 
-		publishLog("info", fmt.Sprintf("Build completed in %v. Starting process...", buildRes.Duration))
+		artifact, sum, err := recordArtifact(buildRes.BinaryPath)
+		if err == nil {
+			err = s.store.SetDeploymentArtifact(dep.ID, artifact, sum)
+		}
+		if err != nil {
+			_ = os.RemoveAll(outputDir)
+			dl.fail("cannot record build artifact", fmt.Sprintf("Cannot record build artifact: %v", err))
+			return
+		}
+
+		dl.publish("info", fmt.Sprintf("Build completed in %v. Starting process...", buildRes.Duration))
 
 		supWriter := controlplane.NewLineWriter(func(line string) {
-			publishLog("info", line)
+			dl.publish("info", line)
 		})
 
-		inst, err := s.supervisor.Swap(ctx, supervisor.StartOptions{
-			ID:           dep.ID,
-			ProjectID:    proj.ID,
-			BinaryPath:   buildRes.BinaryPath,
-			Env:          proj.Env,
-			AutoRestart:  true,
-			ProbeTimeout: 10 * time.Second,
-			DrainTimeout: 15 * time.Second,
-			LogWriter:    supWriter,
-		}, func(newPort int) error {
-			s.router.Register(fmt.Sprintf("%s.%s", proj.Slug, s.baseDomain), newPort)
-			if proj.CustomDomain != "" {
-				s.router.Register(proj.CustomDomain, newPort)
-			}
-			return nil
-		})
+		// The project lock orders this swap against a concurrent restore of
+		// the same project.
+		lock := s.projectLock(proj.ID)
+		lock.Lock()
+		inst, err := s.startWorkload(ctx, proj, dep.ID, artifact, supWriter)
 		if err != nil {
-			publishLog("error", fmt.Sprintf("Failed to launch supervisor instance: %v", err))
-			_ = logBatcher.Flush()
-			_ = s.store.UpdateDeploymentStatus(dep.ID, controlplane.StatusFailed, 0, "", 1)
-			s.broadcaster.CloseDeployment(dep.ID, controlplane.StatusFailed)
+			lock.Unlock()
+			_ = os.RemoveAll(outputDir)
+			dl.fail("launch failed: "+err.Error(), fmt.Sprintf("Failed to launch supervisor instance: %v", err))
 			return
 		}
 
 		appURL := fmt.Sprintf("https://%s.%s", proj.Slug, s.baseDomain)
-		publishLog("info", fmt.Sprintf("Workload running at %s (internal port %d)", appURL, inst.Port))
+		dl.publish("info", fmt.Sprintf("Workload running at %s (internal port %d)", appURL, inst.Port))
 		// Persist the tail of the log before publishing the terminal status so
 		// readers that observe "running" also observe every line.
-		_ = logBatcher.Flush()
-		_ = s.store.UpdateDeploymentStatus(dep.ID, controlplane.StatusRunning, inst.Port, appURL, 0)
+		_ = dl.batcher.Flush()
+		previous, _ := s.store.ActivateDeployment(dep.ID, inst.Port, appURL)
+		lock.Unlock()
 		s.broadcaster.CloseDeployment(dep.ID, controlplane.StatusRunning)
+
+		if previous != "" {
+			if prev, err := s.store.GetDeployment(proj.TenantID, previous); err == nil {
+				removeDeploymentArtifact(prev.ArtifactPath, prev.ID)
+			}
+		}
 	}()
 
 	return dep, nil
 }
+
+// startWorkload starts binaryPath for proj with the supervisor's isolation,
+// waits for its health probe, and only then routes the project's hosts to it.
+// Deploy and restore share it, so a restored workload runs exactly like a
+// freshly deployed one.
+func (s *Server) startWorkload(ctx context.Context, proj *controlplane.Project, depID, binaryPath string, logWriter io.Writer) (*supervisor.Instance, error) {
+	return s.supervisor.Swap(ctx, supervisor.StartOptions{
+		ID:           depID,
+		ProjectID:    proj.ID,
+		BinaryPath:   binaryPath,
+		Env:          proj.Env,
+		AutoRestart:  true,
+		ProbeTimeout: 10 * time.Second,
+		DrainTimeout: 15 * time.Second,
+		LogWriter:    logWriter,
+	}, func(newPort int) error {
+		// Routes are owned by the project, so a project of another tenant
+		// with the same slug (possible in databases created before slugs
+		// were globally unique) cannot overwrite them.
+		return s.router.RegisterOwned(proj.ID, newPort, s.projectHosts(proj)...)
+	})
+}
+
+func (s *Server) projectHosts(proj *controlplane.Project) []string {
+	hosts := []string{fmt.Sprintf("%s.%s", proj.Slug, s.baseDomain)}
+	if proj.CustomDomain != "" {
+		hosts = append(hosts, proj.CustomDomain)
+	}
+	return hosts
+}
+
+// projectLock serialises workload swaps for one project.
+func (s *Server) projectLock(projectID string) *sync.Mutex {
+	l, _ := s.projectLocks.LoadOrStore(projectID, &sync.Mutex{})
+	return l.(*sync.Mutex)
+}
+
+// deployLog persists and broadcasts the log of one deployment.
+type deployLog struct {
+	s       *Server
+	depID   string
+	batcher *controlplane.LogBatcher
+}
+
+func (s *Server) newDeployLog(depID string) *deployLog {
+	// Persist log lines in chunks to avoid one SQL transaction per line.
+	return &deployLog{s: s, depID: depID, batcher: controlplane.NewLogBatcher(s.store, depID)}
+}
+
+func (l *deployLog) publish(level, msg string) {
+	_ = l.batcher.Write(msg)
+	l.s.broadcaster.Publish(controlplane.LogEntry{
+		DeploymentID: l.depID,
+		Timestamp:    time.Now().UTC(),
+		Level:        level,
+		Message:      msg,
+	})
+}
+
+// fail logs msg, records reason, and ends the deployment's log stream.
+func (l *deployLog) fail(reason, msg string) {
+	l.publish("error", msg)
+	_ = l.batcher.Flush()
+	_ = l.s.store.FailDeployment(l.depID, reason)
+	l.s.broadcaster.CloseDeployment(l.depID, controlplane.StatusFailed)
+}
+
+func (l *deployLog) close() { _ = l.batcher.Close() }
 
 func (s *Server) handleGetDeployment(w http.ResponseWriter, r *http.Request) {
 	depID := r.PathValue("id")
@@ -579,30 +702,36 @@ func (s *Server) handleStreamDeploymentLogs(w http.ResponseWriter, r *http.Reque
 	w.Header().Set("Connection", "keep-alive")
 	w.Header().Set("X-Accel-Buffering", "no")
 
+	// The server-wide WriteTimeout would end the stream after a fixed time.
+	// Instead, give every event its own write deadline: a live stream can
+	// run as long as the deployment, while a stalled client still times out.
+	rc := http.NewResponseController(w)
+	sendEvent := func(entry controlplane.LogEntry) {
+		_ = rc.SetWriteDeadline(time.Now().Add(SSEWriteTimeout))
+		data, _ := json.Marshal(entry)
+		fmt.Fprintf(w, "data: %s\n\n", data)
+	}
+
 	// 1. Replay historical logs
 	for _, line := range dep.Logs {
-		entry := controlplane.LogEntry{
+		sendEvent(controlplane.LogEntry{
 			DeploymentID: depID,
 			Timestamp:    dep.StartedAt,
 			Level:        "info",
 			Message:      line,
-		}
-		data, _ := json.Marshal(entry)
-		fmt.Fprintf(w, "data: %s\n\n", data)
+		})
 	}
 	flusher.Flush()
 
 	// 2. If deployment has concluded, send final event and return
 	if dep.Status == controlplane.StatusRunning || dep.Status == controlplane.StatusFailed {
-		finalEntry := controlplane.LogEntry{
+		sendEvent(controlplane.LogEntry{
 			DeploymentID: depID,
 			Timestamp:    time.Now().UTC(),
 			Level:        "info",
 			Message:      "Deployment finished: " + string(dep.Status),
 			Final:        true,
-		}
-		data, _ := json.Marshal(finalEntry)
-		fmt.Fprintf(w, "data: %s\n\n", data)
+		})
 		flusher.Flush()
 		return
 	}
@@ -619,8 +748,7 @@ func (s *Server) handleStreamDeploymentLogs(w http.ResponseWriter, r *http.Reque
 			if !ok {
 				return
 			}
-			data, _ := json.Marshal(entry)
-			fmt.Fprintf(w, "data: %s\n\n", data)
+			sendEvent(entry)
 			flusher.Flush()
 			if entry.Final {
 				return
