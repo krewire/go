@@ -27,6 +27,11 @@ import (
 	kauth "github.com/krewire/krewire/pkg/auth"
 )
 
+// SSEWriteTimeout bounds each write of a deployment log stream. It replaces
+// the server's WriteTimeout for that response, which would otherwise end
+// long-running streams.
+const SSEWriteTimeout = 30 * time.Second
+
 // RBAC action and resource required to create tenants. None of Auth's
 // built-in roles except superadmin grant it.
 const (
@@ -632,30 +637,36 @@ func (s *Server) handleStreamDeploymentLogs(w http.ResponseWriter, r *http.Reque
 	w.Header().Set("Connection", "keep-alive")
 	w.Header().Set("X-Accel-Buffering", "no")
 
+	// The server-wide WriteTimeout would end the stream after a fixed time.
+	// Instead, give every event its own write deadline: a live stream can
+	// run as long as the deployment, while a stalled client still times out.
+	rc := http.NewResponseController(w)
+	sendEvent := func(entry controlplane.LogEntry) {
+		_ = rc.SetWriteDeadline(time.Now().Add(SSEWriteTimeout))
+		data, _ := json.Marshal(entry)
+		fmt.Fprintf(w, "data: %s\n\n", data)
+	}
+
 	// 1. Replay historical logs
 	for _, line := range dep.Logs {
-		entry := controlplane.LogEntry{
+		sendEvent(controlplane.LogEntry{
 			DeploymentID: depID,
 			Timestamp:    dep.StartedAt,
 			Level:        "info",
 			Message:      line,
-		}
-		data, _ := json.Marshal(entry)
-		fmt.Fprintf(w, "data: %s\n\n", data)
+		})
 	}
 	flusher.Flush()
 
 	// 2. If deployment has concluded, send final event and return
 	if dep.Status == controlplane.StatusRunning || dep.Status == controlplane.StatusFailed {
-		finalEntry := controlplane.LogEntry{
+		sendEvent(controlplane.LogEntry{
 			DeploymentID: depID,
 			Timestamp:    time.Now().UTC(),
 			Level:        "info",
 			Message:      "Deployment finished: " + string(dep.Status),
 			Final:        true,
-		}
-		data, _ := json.Marshal(finalEntry)
-		fmt.Fprintf(w, "data: %s\n\n", data)
+		})
 		flusher.Flush()
 		return
 	}
@@ -672,8 +683,7 @@ func (s *Server) handleStreamDeploymentLogs(w http.ResponseWriter, r *http.Reque
 			if !ok {
 				return
 			}
-			data, _ := json.Marshal(entry)
-			fmt.Fprintf(w, "data: %s\n\n", data)
+			sendEvent(entry)
 			flusher.Flush()
 			if entry.Final {
 				return
