@@ -63,7 +63,9 @@ func main() {
 			defer store.Close()
 		}
 	}
-	builder := runner.NewBuilder()
+	// Workloads run on this host, so builds target the host platform unless
+	// CLOUD_BUILD_GOOS / CLOUD_BUILD_GOARCH override it.
+	builder := runner.NewBuilderForTarget(os.Getenv("CLOUD_BUILD_GOOS"), os.Getenv("CLOUD_BUILD_GOARCH"))
 	sup := supervisor.NewSupervisor(DefaultSupervisorStartPort)
 	isolation, err := supervisor.IsolationFromEnv(os.Getenv)
 	if err != nil {

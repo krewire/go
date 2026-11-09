@@ -70,3 +70,27 @@ func TestBuilder_IgnoresReservedProjectEnv(t *testing.T) {
 		t.Errorf("expected dropped-variable notice in build log, got %q", logs.String())
 	}
 }
+
+func TestBuilder_TargetDefaults(t *testing.T) {
+	src := t.TempDir()
+	_ = os.WriteFile(filepath.Join(src, "go.mod"), []byte("module target\n\ngo 1.27.1\n"), 0o644)
+	// Fails to compile for any GOOS other than the one the build targets.
+	_ = os.WriteFile(filepath.Join(src, "main.go"), []byte("package main\nfunc main() {}\n"), 0o644)
+	_ = os.WriteFile(filepath.Join(src, "guard_plan9.go"), []byte("package main\nvar _ int = \"plan9 build\"\n"), 0o644)
+
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	defer cancel()
+
+	res, err := NewBuilder().Build(ctx, BuildOptions{SourceDir: src, OutputDir: t.TempDir()})
+	if err != nil || !res.Success {
+		t.Fatalf("host-target build failed: %v %+v", err, res)
+	}
+
+	res, err = NewBuilderForTarget("plan9", "amd64").Build(ctx, BuildOptions{SourceDir: src, OutputDir: t.TempDir()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.Success || !strings.Contains(res.OutputLogs, "plan9 build") {
+		t.Fatalf("builder target was not applied: success=%v logs=%s", res.Success, res.OutputLogs)
+	}
+}
