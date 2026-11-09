@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/krewire/auth/pkg/identity"
+	"github.com/krewire/cloud/pkg/controlplane"
 	"github.com/krewire/krewire/pkg/kiw"
 )
 
@@ -93,6 +94,9 @@ func (t *ssoStateTracker) validate(state string) bool {
 // handleConsole renders the Krewire Cloud Console using Krewire UI.
 func (s *Server) handleConsole(w http.ResponseWriter, r *http.Request) {
 	var tenantID string
+	// externalTenantID is set when the identity comes from Krewire Auth; the
+	// Cloud tenant is then looked up (or created once) by that external ID.
+	var externalTenantID string
 	tenantName := "Organization"
 	tenantPlan := "free"
 	userEmail := ""
@@ -117,10 +121,7 @@ func (s *Server) handleConsole(w http.ResponseWriter, r *http.Request) {
 			authenticated = true
 			userEmail = authUser.Email
 			userName = authUser.Name
-			tenantID = authUser.TenantID
-			if tenantID == "" {
-				tenantID = "ten_" + authUser.ID
-			}
+			externalTenantID = authExternalTenantID(authUser.TenantID, authUser.ID)
 			if userName != "" {
 				tenantName = userName + " Workspace"
 			}
@@ -172,17 +173,28 @@ func (s *Server) handleConsole(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Ensure tenant exists in controlplane store
-	if s.store != nil && tenantID != "" {
-		tenant, _ := s.store.GetTenant(tenantID)
-		if tenant == nil {
-			newTenant := s.store.CreateTenant(tenantName, tenantPlan)
-			if newTenant != nil {
-				tenantID = newTenant.ID
-				tenantName = newTenant.Name
-				tenantPlan = newTenant.Plan
+	// Resolve the Cloud tenant. A Krewire Auth identity maps to a stable
+	// Cloud tenant through its external ID; a local session names a Cloud
+	// tenant directly, and an unknown one is mapped (not re-created) through
+	// a "session:" external ID so repeated loads reuse the same tenant.
+	if s.store != nil {
+		var tenant *controlplane.Tenant
+		var err error
+		switch {
+		case externalTenantID != "":
+			tenant, err = s.store.GetOrCreateTenantByExternalID(externalTenantID, tenantName, tenantPlan)
+		case tenantID != "":
+			tenant, _ = s.store.GetTenant(tenantID)
+			if tenant == nil {
+				tenant, err = s.store.GetOrCreateTenantByExternalID("session:"+tenantID, tenantName, tenantPlan)
 			}
-		} else {
+		}
+		if err != nil {
+			http.Error(w, "failed to resolve tenant", http.StatusInternalServerError)
+			return
+		}
+		if tenant != nil {
+			tenantID = tenant.ID
 			tenantName = tenant.Name
 			tenantPlan = tenant.Plan
 		}
@@ -210,6 +222,16 @@ func (s *Server) handleConsole(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(http.StatusOK)
 	_ = tmplConsole.Execute(w, vm)
+}
+
+// authExternalTenantID names the Cloud tenant that belongs to a Krewire Auth
+// identity: the Auth tenant when the user has one, otherwise a personal
+// tenant keyed by the Auth user ID.
+func authExternalTenantID(authTenantID, authUserID string) string {
+	if authTenantID != "" {
+		return "auth:tenant:" + authTenantID
+	}
+	return "auth:user:" + authUserID
 }
 
 // handleSSORedirect initiates the OAuth2/OIDC redirect to Google, GitHub, or generic OIDC.

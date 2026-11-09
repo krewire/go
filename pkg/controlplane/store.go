@@ -3,6 +3,7 @@ package controlplane
 import (
 	"crypto/rand"
 	"encoding/hex"
+	"errors"
 	"sync"
 	"time"
 )
@@ -11,6 +12,10 @@ import (
 type Store interface {
 	CreateTenant(name, plan string) *Tenant
 	GetTenant(id string) (*Tenant, error)
+	// GetOrCreateTenantByExternalID returns the tenant linked to externalID,
+	// creating it with name and plan on first use. It is atomic: concurrent
+	// calls with the same externalID return the same tenant.
+	GetOrCreateTenantByExternalID(externalID, name, plan string) (*Tenant, error)
 	CreateProject(tenantID, name, slug, kind string, env map[string]string) (*Project, error)
 	GetProject(tenantID, projectID string) (*Project, error)
 	GetProjectBySlug(slug string) (*Project, error)
@@ -88,11 +93,21 @@ func (s *MemoryStore) CreateTenant(name, plan string) *Tenant {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
+	tenant := newTenant(name, plan)
+	tenant.WebhookSecret = generateID("whsec")
+	s.tenants[tenant.ID] = tenant
+	return tenant
+}
+
+// ErrInvalidExternalID is returned for an empty external tenant ID.
+var ErrInvalidExternalID = errors.New("external tenant id must not be empty")
+
+// newTenant builds a tenant record with the plan's default limits.
+func newTenant(name, plan string) *Tenant {
 	tenant := &Tenant{
 		ID:             generateID("ten"),
 		Name:           name,
 		Plan:           plan,
-		WebhookSecret:  generateID("whsec"),
 		MaxProjects:    5,
 		MemoryLimitMB:  512,
 		MaxBandwidthGB: 100,
@@ -108,9 +123,27 @@ func (s *MemoryStore) CreateTenant(name, plan string) *Tenant {
 		tenant.MemoryLimitMB = 32768
 		tenant.MaxBandwidthGB = 5000
 	}
-
-	s.tenants[tenant.ID] = tenant
 	return tenant
+}
+
+// GetOrCreateTenantByExternalID returns or creates the tenant linked to externalID.
+func (s *MemoryStore) GetOrCreateTenantByExternalID(externalID, name, plan string) (*Tenant, error) {
+	if externalID == "" {
+		return nil, ErrInvalidExternalID
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	for _, t := range s.tenants {
+		if t.ExternalID == externalID {
+			return t, nil
+		}
+	}
+	tenant := newTenant(name, plan)
+	tenant.ExternalID = externalID
+	tenant.WebhookSecret = generateID("whsec")
+	s.tenants[tenant.ID] = tenant
+	return tenant, nil
 }
 
 // GetTenant retrieves a tenant by ID.

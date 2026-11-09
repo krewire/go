@@ -34,6 +34,10 @@ type Tenant struct {
 	MaxBandwidthGB int64     `json:"max_bandwidth_gb"`
 	WebhookSecret  string    `json:"webhook_secret,omitempty"`
 	CreatedAt      time.Time `json:"created_at"`
+
+	// ExternalID links the tenant to an identity outside Cloud, such as a
+	// Krewire Auth tenant ("auth:tenant:<id>"). It is unique when set.
+	ExternalID string `json:"external_id,omitempty"`
 }
 
 // Project represents an application or service managed by Krewire Cloud.

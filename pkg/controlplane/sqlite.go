@@ -139,8 +139,81 @@ func (s *SQLiteStore) migrate() error {
 	CREATE INDEX IF NOT EXISTS idx_deployments_tenant ON deployments(tenant_id);
 	CREATE INDEX IF NOT EXISTS idx_deployment_logs_dep ON deployment_logs(deployment_id);
 	`
-	_, err := s.db.Exec(schema)
+	if _, err := s.db.Exec(schema); err != nil {
+		return err
+	}
+	return s.migrateTenantExternalID()
+}
+
+// migrateTenantExternalID adds tenants.external_id to databases created
+// before the column existed.
+func (s *SQLiteStore) migrateTenantExternalID() error {
+	has, err := s.hasColumn("tenants", "external_id")
+	if err != nil {
+		return err
+	}
+	if !has {
+		if _, err := s.db.Exec(`ALTER TABLE tenants ADD COLUMN external_id TEXT`); err != nil {
+			return fmt.Errorf("add tenants.external_id: %w", err)
+		}
+	}
+	_, err = s.db.Exec(`CREATE UNIQUE INDEX IF NOT EXISTS idx_tenants_external_id ON tenants(external_id) WHERE external_id IS NOT NULL`)
 	return err
+}
+
+func (s *SQLiteStore) hasColumn(table, column string) (bool, error) {
+	rows, err := s.db.Query(`SELECT name FROM pragma_table_info(?)`, table)
+	if err != nil {
+		return false, fmt.Errorf("inspect %s columns: %w", table, err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var name string
+		if err := rows.Scan(&name); err != nil {
+			return false, err
+		}
+		if name == column {
+			return true, nil
+		}
+	}
+	return false, rows.Err()
+}
+
+const tenantColumns = `id, name, plan, COALESCE(external_id, ''), memory_limit_mb, max_projects, max_bandwidth_gb, created_at`
+
+func scanTenant(row interface{ Scan(...any) error }) (*Tenant, error) {
+	var t Tenant
+	if err := row.Scan(&t.ID, &t.Name, &t.Plan, &t.ExternalID, &t.MemoryLimitMB, &t.MaxProjects, &t.MaxBandwidthGB, &t.CreatedAt); err != nil {
+		return nil, err
+	}
+	return &t, nil
+}
+
+// GetOrCreateTenantByExternalID returns or creates the tenant linked to externalID.
+func (s *SQLiteStore) GetOrCreateTenantByExternalID(externalID, name, plan string) (*Tenant, error) {
+	if externalID == "" {
+		return nil, ErrInvalidExternalID
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	tenant := newTenant(name, plan)
+	tenant.ExternalID = externalID
+	// The unique index on external_id makes this insert-or-keep atomic, even
+	// across processes sharing the database file.
+	if _, err := s.db.Exec(`
+		INSERT INTO tenants (id, name, plan, external_id, memory_limit_mb, max_projects, max_bandwidth_gb, created_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+		ON CONFLICT(external_id) WHERE external_id IS NOT NULL DO NOTHING
+	`, tenant.ID, tenant.Name, tenant.Plan, tenant.ExternalID, tenant.MemoryLimitMB, tenant.MaxProjects, tenant.MaxBandwidthGB, tenant.CreatedAt); err != nil {
+		return nil, fmt.Errorf("insert tenant for external id: %w", err)
+	}
+
+	t, err := scanTenant(s.db.QueryRow(`SELECT `+tenantColumns+` FROM tenants WHERE external_id = ?`, externalID))
+	if err != nil {
+		return nil, fmt.Errorf("query tenant by external id: %w", err)
+	}
+	return t, nil
 }
 
 // CreateTenant registers a new tenant account with plan limits in SQLite.
@@ -181,18 +254,14 @@ func (s *SQLiteStore) GetTenant(id string) (*Tenant, error) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 
-	var t Tenant
-	err := s.db.QueryRow(`
-		SELECT id, name, plan, memory_limit_mb, max_projects, max_bandwidth_gb, created_at
-		FROM tenants WHERE id = ?
-	`, id).Scan(&t.ID, &t.Name, &t.Plan, &t.MemoryLimitMB, &t.MaxProjects, &t.MaxBandwidthGB, &t.CreatedAt)
+	t, err := scanTenant(s.db.QueryRow(`SELECT `+tenantColumns+` FROM tenants WHERE id = ?`, id))
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, ErrTenantNotFound
 		}
 		return nil, fmt.Errorf("query tenant %q: %w", id, err)
 	}
-	return &t, nil
+	return t, nil
 }
 
 // CreateProject registers a project under a tenant, checking quota and uniqueness.
@@ -255,18 +324,14 @@ func (s *SQLiteStore) CreateProject(tenantID, name, slug, kind string, env map[s
 }
 
 func (s *SQLiteStore) getTenantLocked(id string) (*Tenant, error) {
-	var t Tenant
-	err := s.db.QueryRow(`
-		SELECT id, name, plan, memory_limit_mb, max_projects, max_bandwidth_gb, created_at
-		FROM tenants WHERE id = ?
-	`, id).Scan(&t.ID, &t.Name, &t.Plan, &t.MemoryLimitMB, &t.MaxProjects, &t.MaxBandwidthGB, &t.CreatedAt)
+	t, err := scanTenant(s.db.QueryRow(`SELECT `+tenantColumns+` FROM tenants WHERE id = ?`, id))
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, ErrTenantNotFound
 		}
 		return nil, fmt.Errorf("query tenant %q: %w", id, err)
 	}
-	return &t, nil
+	return t, nil
 }
 
 // GetProject retrieves a project by ID with tenant validation.
