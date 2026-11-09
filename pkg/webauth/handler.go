@@ -15,11 +15,22 @@ import (
 	"github.com/krewire/auth/pkg/identity"
 )
 
+// MaxTwoFactorAttempts is the number of wrong TOTP codes accepted for one
+// password login before the challenge is discarded and the user must sign in
+// with their password again.
+const MaxTwoFactorAttempts = 5
+
+// twoFactorChallengeTTL bounds how long a password-verified login may wait
+// for its second factor.
+const twoFactorChallengeTTL = 5 * time.Minute
+
 // PendingChallenge holds state for a user awaiting 2FA completion.
 type PendingChallenge struct {
 	UserID    string
 	ReturnTo  string
 	ExpiresAt time.Time
+	// Attempts counts rejected codes for this login.
+	Attempts int
 }
 
 // Config configures the webauth HTTP handler.
@@ -325,10 +336,11 @@ func (h *Handler) handleLoginSubmit(w http.ResponseWriter, r *http.Request) {
 	if user.MFAEnabled {
 		challengeToken := makeToken()
 		h.mu.Lock()
+		h.pruneExpiredChallengesLocked(time.Now().UTC())
 		h.pending2FA[challengeToken] = &PendingChallenge{
 			UserID:    user.ID,
 			ReturnTo:  returnTo,
-			ExpiresAt: time.Now().UTC().Add(5 * time.Minute),
+			ExpiresAt: time.Now().UTC().Add(twoFactorChallengeTTL),
 		}
 		h.mu.Unlock()
 
@@ -477,7 +489,9 @@ func (h *Handler) handleForgotPasswordSubmit(w http.ResponseWriter, r *http.Requ
 	if err == nil && user != nil {
 		token, tokenErr := h.resetTokenStore.CreateToken(r.Context(), user.ID, user.Email, 30*time.Minute)
 		if tokenErr == nil && h.emailSender != nil {
-			resetURL := fmt.Sprintf("/reset-password?token=%s", url.QueryEscape(token))
+			// Links in e-mail must be absolute; fall back to a relative path
+			// only when no public issuer URL is configured.
+			resetURL := h.issuer + "/reset-password?token=" + url.QueryEscape(token)
 			subject := fmt.Sprintf("[%s] Petunjuk Reset Password", h.brandName)
 			body := fmt.Sprintf("Halo %s,\n\nKami menerima permintaan untuk mereset password akun Anda di %s.\nSilakan klik tautan berikut untuk membuat password baru:\n\n%s\n\nTautan ini hanya berlaku selama 30 menit.\nJika Anda tidak merasa meminta reset password, abaikan email ini.", user.Name, h.brandName, resetURL)
 			_ = h.emailSender(user.Email, subject, body)
@@ -639,6 +653,14 @@ func (h *Handler) handle2FAChallengeSubmit(w http.ResponseWriter, r *http.Reques
 	// Validate TOTP code
 	valid := identity.VerifyCode(user.MFASecret, code, time.Now().UTC(), 1)
 	if !valid {
+		challenge.Attempts++
+		if challenge.Attempts >= MaxTwoFactorAttempts {
+			// Too many wrong codes: drop the challenge so the second factor
+			// cannot be brute-forced behind a single password check.
+			h.recordAudit(r, "auth.mfa.challenge", "failure", user.ID, user, map[string]any{"reason": "too_many_attempts"})
+			http.Redirect(w, r, "/login", http.StatusSeeOther)
+			return
+		}
 		h.recordAudit(r, "auth.mfa.challenge", "failure", user.ID, user, map[string]any{"reason": "invalid_code"})
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.WriteHeader(http.StatusUnauthorized)
@@ -825,6 +847,16 @@ func writeJSON(w http.ResponseWriter, status int, payload map[string]any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	_, _ = w.Write(body)
+}
+
+// pruneExpiredChallengesLocked drops abandoned 2FA challenges so the pending
+// map cannot grow without bound. Callers must hold h.mu for writing.
+func (h *Handler) pruneExpiredChallengesLocked(now time.Time) {
+	for token, c := range h.pending2FA {
+		if now.After(c.ExpiresAt) {
+			delete(h.pending2FA, token)
+		}
+	}
 }
 
 func makeToken() string {

@@ -117,8 +117,13 @@ func main() {
 		ClientIPFrom:    middleware.ClientIP,
 		SecureFrom:      middleware.IsSecure,
 		Issuer:          cfg.publicURL,
+		// No mail transport is implemented. Message bodies carry live
+		// password-reset tokens, so they are only written to the log when
+		// debug logging is explicitly enabled (AUTH_DEBUG), never by default.
 		EmailSender: func(toEmail, subject, body string) error {
-			logger.Info("email outbox", "to", toEmail, "subject", subject, "body", body)
+			logger.Info("email outbox: no mail transport configured; message not delivered",
+				"to", toEmail, "subject", subject)
+			logger.Debug("email outbox body", "to", toEmail, "body", body)
 			return nil
 		},
 	})
@@ -245,7 +250,7 @@ func openStores(logger interface {
 		return nil, identity.NewMemoryUserStore(), identity.NewMemorySessionStore(), nil
 	}
 
-	db, err := sql.Open(cfg.driver, cfg.dsn)
+	db, err := sql.Open(sqlDriverName(cfg.driver), cfg.dsn)
 	if err != nil {
 		return nil, nil, nil, fmt.Errorf("open %s database: %v", cfg.driver, err)
 	}
@@ -295,6 +300,20 @@ func openStores(logger interface {
 	}
 	logger.Info("persistent stores ready", "driver", cfg.driver)
 	return db, users, sessions, nil
+}
+
+// sqlDriverName maps the accepted AUTH_DATABASE_DRIVER aliases onto the
+// database/sql driver names actually registered by this binary: modernc
+// registers "sqlite" and pgx registers "pgx".
+func sqlDriverName(driver string) string {
+	switch strings.ToLower(strings.TrimSpace(driver)) {
+	case "sqlite", "sqlite3":
+		return "sqlite"
+	case "pgx", "postgres", "postgresql":
+		return "pgx"
+	default:
+		return driver
+	}
 }
 
 // logRequests emits one structured record per completed request.
