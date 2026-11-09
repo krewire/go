@@ -33,12 +33,16 @@ needed) or through the **`krewire-auth-server` daemon** via
 - **`pkg/identity`**: User, session, password-reset, and personal access
   token (PAT) models and stores. Memory and SQL (PostgreSQL/SQLite) stores
   for users and sessions; Redis for sessions; memory-only for reset tokens
-  and PATs. Passwords use PBKDF2-HMAC-SHA256 (600,000 iterations). Also
-  provides RFC 6238 TOTP and `otpauth://` URIs.
+  and PATs. Persistent session stores keep only SHA-256 digests of session
+  identifiers. Passwords use PBKDF2-HMAC-SHA256 (600,000 iterations). Also
+  provides RFC 6238 TOTP, `otpauth://` URIs, hashed recovery codes, and
+  optional AES-GCM encryption of TOTP secrets in the SQL store.
 - **`pkg/webauth`**: HTTP handlers and HTML views for `/login`,
   `/register`, `/forgot-password`, `/reset-password`, `/2fa/challenge`,
-  `/2fa/setup`, `/logout`, plus `GET /api/userinfo` and a discovery
-  document.
+  `/2fa/setup`, `/logout`, `/account`, plus `GET /api/userinfo` and a
+  discovery document. Form posts are CSRF-protected (token plus
+  Origin/Referer check), sign-out is POST-only, and the forms are rate
+  limited per IP and per account.
 - **`pkg/rbac`**: `resource:action` permissions with wildcards, roles with
   inheritance, and the `Evaluator.Can` tenant-isolation check. The built-in
   roles are defaults; products own their authorization policy (see
@@ -48,8 +52,11 @@ needed) or through the **`krewire-auth-server` daemon** via
   and trusted-proxy helpers.
 - **`pkg/sso`** (library only, not served by the daemon): OAuth 2.0
   authorization-code client with PKCE helpers and Google/GitHub/Entra ID
-  presets. ID tokens are not validated. SAML 2.0 SP metadata and assertion
-  parsing are not production-grade (architecture §8).
+  presets, and `VerifyIDToken` for OIDC ID tokens (JWKS signature, `iss`,
+  `aud`, `exp`, `nonce`). SAML 2.0 SP metadata and assertion parsing check
+  issuer, destination, audience, validity, `InResponseTo` and replay, but
+  canonicalization is byte-level, so SAML is not production-grade
+  (architecture §8).
 - **`pkg/audit`**: Audit event model, `Ledger` interface, and an in-memory
   ledger. It is not tamper-evident.
 - **`cmd/krewire-auth-server`**: Standalone daemon serving the `webauth`
@@ -78,14 +85,30 @@ Environment variables (full list in
 - `AUTH_TLS_CERT` / `AUTH_TLS_KEY`: Serve HTTPS directly (must be set together)
 - `AUTH_TRUST_PROXY`: Trust `X-Forwarded-Proto`, `X-Real-IP`, and `X-Forwarded-For` from a fronting proxy
 - `AUTH_PUBLIC_URL`: External origin used as the discovery `issuer` and in reset links (default: derived from the request host)
-- `AUTH_COOKIE_DOMAIN`: Session cookie domain (default: host-only, or `.krewire.com` when `AUTH_PUBLIC_URL` contains `krewire.com`)
+- `AUTH_COOKIE_DOMAIN`: Session cookie domain (default: host-only; a parent domain shares the session with every host under it)
+- `AUTH_COOKIE_CLEAR_DOMAINS`: Old cookie domains to expire on sign-in/sign-out when narrowing the cookie scope
+- `AUTH_ALLOW_SIGNUP` / `AUTH_SIGNUP_ROLES`: Self-registration on/off (default on) and the roles it grants (default `developer`)
+- `AUTH_RATE_LIMIT`, `AUTH_RATE_LIMIT_WINDOW`, `AUTH_RATE_LIMIT_PER_IP`, `AUTH_RATE_LIMIT_PER_ACCOUNT`: Form rate limiting (default on: 15m, 50 per IP, 10 per account)
+- `AUTH_MFA_ENCRYPTION_KEY`: 32-byte key (hex/base64) to encrypt TOTP secrets in the database
 - `AUTH_DEBUG`: Debug logging (also logs undelivered e-mail bodies, which contain reset tokens)
 - `KREWARE_ENV`: `local` (default), `testing`, or `production` (JSON logs)
 
 The daemon also answers `GET /api/userinfo` (claims for a valid session
 cookie or bearer session token), `GET /.well-known/openid-configuration`, and
-`GET /healthz`. Reset tokens, pending 2FA challenges, and the audit ledger are
-in memory, so run a single replica.
+`GET /healthz`. Reset tokens, pending 2FA challenges, rate-limit counters, and
+the audit ledger are in memory, so run a single replica.
+
+### Upgrading from earlier versions
+
+- The session cookie is now host-only unless `AUTH_COOKIE_DOMAIN` is set; the
+  `.krewire.com` default derived from `AUTH_PUBLIC_URL` is gone. Deployments
+  that relied on it must set `AUTH_COOKIE_DOMAIN` explicitly, or set
+  `AUTH_COOKIE_CLEAR_DOMAINS` to the old domain to retire shared cookies.
+- Form posts need the `csrf_token` rendered into each page; scripted clients
+  that posted to `/login` directly must fetch the form first. `GET /logout`
+  now asks for confirmation instead of signing out.
+- Existing plaintext session identifiers are hashed by the start-up
+  migration; sessions keep working.
 
 ## Quality & Tests
 

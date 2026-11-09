@@ -60,14 +60,23 @@ Each item states what is implemented and what is not.
   (Earlier documentation mentioning Argon2id or bcrypt was incorrect.)
 - **TOTP (RFC 6238)** — SHA-1, 6 digits, 30-second period, ±1 step window;
   `otpauth://` provisioning URIs — `totp.go`. Used codes are not tracked, so a
-  code can be replayed inside its validity window.
-- **Backup codes** — `GenerateBackupCodes` produces codes and SHA-256 hashes,
-  but nothing stores them and no flow accepts them. They are display-only.
+  code can be replayed inside its validity window. `SQLUserStore` can seal
+  secrets at rest with AES-256-GCM (`SetSecretKey`, `EncryptMFASecrets`,
+  daemon `AUTH_MFA_ENCRYPTION_KEY`) — `secretbox.go`; without a key they are
+  stored in plaintext.
+- **Recovery (backup) codes** — eight codes are generated when TOTP
+  enrolment succeeds, shown once, and stored as SHA-256 digests through
+  `BackupCodeStore` (implemented by the memory and SQL user stores, table
+  `auth_mfa_backup_codes`). `/2fa/challenge` accepts one in place of a TOTP
+  code and consumes it atomically — `totp.go`, `user.go`, `sqlstore.go`.
 - **Password reset** — 32-byte random token, stored as SHA-256 hash, single
   use, issuing a new token invalidates older ones, 30-minute TTL in the web
   flow; a successful reset deletes all of the user's sessions —
   `password_reset.go`, `pkg/webauth/handler.go`. Only an in-memory token
   store exists.
+- **Rate limiting** — the sign-in, 2FA, password-reset and registration
+  forms are limited per client IP and per account in fixed windows
+  (`webauth.Config.RateLimit`, on by default) — `pkg/webauth/ratelimit.go`.
 - **Personal access tokens (PATs)** — `kwp_` prefix, 16-byte id + 32-byte
   secret, only the SHA-256 digest is stored, expiry and revocation, audit hook
   — `pat.go`. Only an in-memory token store exists, and the daemon exposes no
@@ -80,9 +89,12 @@ Each item states what is implemented and what is not.
   characters) mapped to `{user_id, tenant_id, roles, expires_at, ip, ua}`.
 - Stores: in-memory, SQL (`auth_sessions`), and Redis (`redis.go`; library
   only, not selectable in the daemon).
-- The session identifier is stored **as-is** (not hashed) as the primary key,
-  so read access to the session table is equivalent to holding every live
-  session.
+- The SQL and Redis stores persist only `identity.HashSessionID(id)`
+  (`sha256:` + hex digest) and hash the presented token on lookup, so read
+  access to the store does not yield usable sessions. `SQLSessionStore.Migrate`
+  rewrites plaintext identifiers left by earlier versions; Redis entries under
+  legacy plaintext keys stay readable until their TTL ends. The in-memory
+  store keys sessions by the raw token in process memory.
 - `roles` are copied into the session at login. Role changes take effect for
   `pkg/middleware` consumers only after the user signs in again;
   `/api/userinfo` returns the user's current roles.
@@ -100,13 +112,24 @@ an embedding product must wire itself (`cloud` mounts
 - **OAuth 2.0 / OIDC client** — authorization-code URL construction,
   optional PKCE (`GeneratePKCE`, S256), code exchange, and profile retrieval
   from the provider's userinfo endpoint — `oidc.go`. Presets for Google,
-  GitHub (plain OAuth 2.0, not OIDC), and Microsoft Entra ID. ID tokens are
-  returned but **not validated** (no JWKS retrieval, no signature, `aud`,
-  `iss`, or `nonce` checks); identity comes from the userinfo call. `state`
-  generation and verification are the caller's responsibility.
+  GitHub (plain OAuth 2.0, not OIDC), and Microsoft Entra ID.
+  `OIDCProvider.VerifyIDToken(ctx, idToken, nonce)` verifies an ID token with
+  the standard library: JWS signature (RS/PS/ES 256–512; `none` and HMAC
+  rejected) against the provider JWKS (`OIDCConfig.JWKSURL` or discovery from
+  `Issuer`, cached one hour, refetched on unknown `kid`), `iss`, `aud`/`azp`,
+  `exp`/`iat`/`nbf` with clock skew, and the required `nonce` (`WithNonce`,
+  `GenerateNonce`) — `idtoken.go`. The Google and single-tenant Entra presets
+  carry their issuer; multi-tenant Entra and GitHub do not, and verification
+  refuses to run without one. `Exchange` itself does not verify; callers
+  must call `VerifyIDToken`. `state` generation and verification remain the
+  caller's responsibility, and `Exchange` does not send a PKCE
+  `code_verifier`.
 - **SAML 2.0 service provider helpers** — SP metadata generation and
-  `ParseSAMLResponse` — `saml.go`. See section 8 for its limitations; it is
-  not suitable for production federation.
+  `ParseSAMLResponseForRequest` / `ParseSAMLResponse` — `saml.go`. They check
+  the signature, issuer, destination, audience, subject confirmation,
+  validity window, `InResponseTo` and assertion replay (section 8), but the
+  XML canonicalization is still byte-level, so the helpers are not yet
+  suitable for production federation with real IdPs.
 - Not implemented: Auth acting as an OIDC Provider or SAML Identity Provider,
   account linking between federated and local identities, SCIM provisioning.
 
@@ -133,11 +156,13 @@ an embedding product must wire itself (`cloud` mounts
 - The only implementation is `MemoryLedger`. It is append-only by API
   convention but stores the caller's pointer and has no hash chain or
   signature: it is **not tamper-evident** and is lost on restart.
-- Events emitted by `webauth`: `auth.login` (success/failure),
-  `auth.register` (success; failure when the e-mail exists),
-  `auth.password_reset`, `auth.mfa.challenge` (success/failure),
-  `auth.mfa_enabled`. Logout and reset requests are not audited. The daemon
-  offers no way to read the ledger.
+- Events emitted by `webauth`: `auth.login` (success with a 16-hex-digit
+  `session_ref` digest prefix, never the token; failure, including reasons
+  `suspended` and `rate_limited`), `auth.register` (success; failure when the
+  e-mail exists), `auth.password_reset`, `auth.mfa.challenge`
+  (success with `method` `totp` or `backup_code`; failure), `auth.mfa_enabled`,
+  `auth.logout`, and `auth.csrf` (rejected form posts). Reset requests are
+  not audited. The daemon offers no way to read the ledger.
 
 ## 4. Consumer-facing HTTP API (`cmd/krewire-auth-server`)
 
@@ -147,23 +172,33 @@ here does not exist.
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| GET | `/` | Redirects to `/login`. |
-| GET, POST | `/login` | Password sign-in (HTML form). Accepts `return_to`. Redirects to `/2fa/challenge` when MFA is enabled. |
-| GET, POST | `/register` | Open self-registration into `DEFAULT_TENANT` with role `developer`; `return_to` is ignored. |
+| GET | `/` | Redirects to `/account`. |
+| GET, POST | `/login` | Password sign-in (HTML form). Accepts `return_to`; without it lands on `/account`. Redirects to `/2fa/challenge` when MFA is enabled. |
+| GET, POST | `/register` | Self-registration into `DEFAULT_TENANT` with `AUTH_SIGNUP_ROLES` (default `developer`); `403` when `AUTH_ALLOW_SIGNUP=false`; `return_to` is ignored. |
 | GET, POST | `/forgot-password` | Requests a reset e-mail. Always reports success (no account enumeration through this form). |
 | GET, POST | `/reset-password` | Sets a new password with a reset token. |
-| GET, POST | `/2fa/challenge` | Second-factor step of sign-in; at most 5 wrong codes per password sign-in. |
-| GET, POST | `/2fa/setup` | Enrols TOTP for the signed-in session. |
-| GET, POST | `/logout` | Deletes the session, clears the cookie, honours `return_to`. |
+| GET, POST | `/2fa/challenge` | Second-factor step of sign-in with a TOTP or recovery code; at most 5 wrong codes per password sign-in, plus the per-user rate limit. |
+| GET, POST | `/2fa/setup` | Enrols TOTP for the signed-in user (redirects to `/login` without a session; `409` when MFA is already on) and shows recovery codes once. |
+| GET | `/logout` | No state change: with a session, a confirmation page whose form POSTs to `/logout`; otherwise a redirect to `return_to` or `/login`. |
+| POST | `/logout` | Deletes every session cookie the browser presents, clears the cookie, honours `return_to`. |
+| GET | `/account` | Signed-in landing page (e-mail, 2FA status, sign-out form); redirects to `/login` without a session. |
 | GET | `/api/userinfo` | Returns `sub`, `email`, `name`, `tenant_id`, `roles`, `mfa_enabled`, `session_id` as JSON for a valid session (cookie first, else `Authorization: Bearer <session id>`); `401` otherwise. |
 | GET | `/.well-known/openid-configuration` | Discovery-style metadata (see below). |
 | GET | `/healthz` | `{"status":"healthy","service":"krewire-auth-server"}` |
 
+**Form protection.** Every POST route requires the `csrf_token` field (or
+`X-CSRF-Token` header) to equal the `krewire_csrf` cookie that each rendered
+page issues, and, when the browser sends `Origin` (or else `Referer`), that
+it names the request host or `AUTH_PUBLIC_URL`; otherwise the request gets
+`403`. The forms are rate limited (`429` with `Retry-After`). HTML pages are
+sent with `X-Frame-Options: DENY`, `frame-ancestors 'none'`, `no-store` and
+`Referrer-Policy: same-origin`. Sign-in failures for unknown e-mails, wrong
+passwords and suspended accounts are indistinguishable.
+
 **Session contract.** Successful sign-in sets cookie `krewire_session`
 (`HttpOnly`, `SameSite=Lax`, `Path=/`, `Secure` when the request arrived over
-TLS or a trusted proxy reported `https`). Its `Domain` is
-`AUTH_COOKIE_DOMAIN`, or `.krewire.com` when that is unset and
-`AUTH_PUBLIC_URL` contains `krewire.com`. The same value works as a bearer
+TLS or a trusted proxy reported `https`). It is host-only unless
+`AUTH_COOKIE_DOMAIN` names a parent domain. The same value works as a bearer
 token at `/api/userinfo`.
 
 **`return_to` contract.** Accepted values are relative paths, or absolute
@@ -183,7 +218,7 @@ libraries cannot complete a login against it.
 **Not provided by the daemon:** OAuth 2.0 authorization or token endpoints,
 JWT access or ID tokens, JWKS, SAML endpoints, SSO login with external
 providers, PAT issuance, user/role/tenant administration, audit query, e-mail
-delivery, rate limiting.
+delivery, MFA disable/reset.
 
 ### Core client (`github.com/krewire/krewire/pkg/auth`)
 
@@ -191,6 +226,8 @@ delivery, rate limiting.
 product to delegate sign-in to a daemon:
 
 - `LoginURL`, `RegisterURL`, `LogoutURL` build redirects to the daemon.
+  `LogoutURL` leads to the confirmation page; the user's click performs the
+  CSRF-protected POST.
 - `VerifySession` calls `GET /api/userinfo` with the session as bearer token
   and cookie, and caches successful results in memory for 30 seconds by
   default (`WithCacheTTL`). Logout or revocation therefore reaches a consumer
@@ -220,10 +257,11 @@ the owning product or make configurable):
   agent persona roles (`CodingAssistant`, `DevOpsRunner`,
   `ViewerAssistant`) with `agent:*` and `tools:*` permissions —
   `pkg/rbac/rbac.go`. None of the built-in roles uses `Inherits`.
-- `webauth` assigns role `developer` to every self-registered user —
-  `handleRegisterSubmit`.
-- The `return_to` allowlist and the `.krewire.com` cookie-domain default are
-  Krewire-deployment specific.
+- `webauth` assigns `Config.SignupRoles` to self-registered users, which
+  defaults to `developer` (daemon: `AUTH_SIGNUP_ROLES`).
+- The `return_to` allowlist is Krewire-deployment specific and compiled in.
+  The hosted `Dockerfile` opts into `AUTH_COOKIE_DOMAIN=.krewire.com`; the
+  daemon itself defaults to host-only cookies.
 - `superadmin` is a hard-coded cross-tenant bypass in `Evaluator.Can` and
   `RequireRole`.
 
@@ -239,16 +277,19 @@ the owning product or make configurable):
   forwards the user's session token and trusts the response because it chose
   the URL and uses TLS. Any holder of a user's session token can call
   `/api/userinfo` directly.
-- **Shared cookie domain.** With `Domain=.krewire.com`, browsers send
-  `krewire_session` to every `*.krewire.com` host. Any service on that domain
-  receives the raw session token. If customer workloads are served under it
-  (`cloud`'s Dockerfile sets `CLOUD_DOMAIN=cloud.krewire.com`, and
-  `cloud/pkg/gateway/router.go` forwards `Cookie` headers unchanged),
-  customer code receives visitors' Krewire sessions. Those hosts are also
-  "same-site" with the Auth host, so `SameSite=Lax` does not stop them from
-  submitting forms to Auth, and the daemon's forms carry no CSRF token.
-  Workloads should be served from a separate registrable domain, or the
-  gateway must strip `krewire_session`.
+- **Cookie scope.** The session cookie is host-only by default. When an
+  operator sets `AUTH_COOKIE_DOMAIN` (the hosted image sets `.krewire.com` so
+  that `cloud.krewire.com` can read sessions issued by `auth.krewire.com`),
+  browsers send `krewire_session` to every host under that domain, and any
+  service there receives the raw session token. Hosts serving customer
+  workloads under such a domain must strip the cookie (owned by `cloud`'s
+  gateway), or workloads should live on a separate registrable domain.
+  Sibling hosts are also "same-site", so `SameSite=Lax` does not stop their
+  form posts; the daemon's CSRF token plus `Origin`/`Referer` check does.
+  Migration: set `AUTH_COOKIE_CLEAR_DOMAINS` to the old domain when narrowing
+  the scope, so stale shared cookies are expired at the next sign-in or
+  sign-out (users with an old cookie stay signed in on sibling hosts until
+  then or until it expires).
 - **Reverse proxy.** `X-Forwarded-Proto`, `X-Real-IP`, and
   `X-Forwarded-For` are honoured only with `AUTH_TRUST_PROXY=true`
   (`pkg/middleware/proxy.go`). Enable it only when the daemon is reachable
@@ -274,10 +315,11 @@ Hosted Auth is **not** required for a product to run.
    `krewire/cloud`).
 2. **Self-hosted daemon.** Run `krewire-auth-server` and point consumers at
    it: `AUTH_URL=https://auth.example.com` for `cloud`, or
-   `auth.NewClient("https://auth.example.com")` in other Go services. Outside
-   the `krewire.com`/`krewire.dev` domains, set `AUTH_COOKIE_DOMAIN`
-   explicitly and expect absolute `return_to` URLs to be rejected (relative
-   paths still work) until the allowlist becomes configurable.
+   `auth.NewClient("https://auth.example.com")` in other Go services. The
+   session cookie is host-only unless `AUTH_COOKIE_DOMAIN` is set. Outside
+   the `krewire.com`/`krewire.dev` domains, expect absolute `return_to` URLs
+   to be rejected (relative paths still work) until the allowlist becomes
+   configurable.
 3. **Hosted (`auth.krewire.com`).** The `Dockerfile` targets this
    (`AUTH_PUBLIC_URL=https://auth.krewire.com`,
    `AUTH_COOKIE_DOMAIN=.krewire.com`). **Observed on 2026-11-09:**
@@ -303,13 +345,15 @@ Hosted Auth is assumed by default in some places:
 Environment variables are listed in [getting-started.md](getting-started.md).
 State held by one daemon process:
 
-- **Persisted when `AUTH_DATABASE_DSN` is set:** users and sessions.
-- **Always in memory:** password-reset tokens, pending 2FA challenges, and
-  the audit ledger. Without a DSN, users and sessions are in memory too.
+- **Persisted when `AUTH_DATABASE_DSN` is set:** users, sessions (as
+  digests), and recovery-code digests.
+- **Always in memory:** password-reset tokens, pending 2FA challenges,
+  rate-limit counters, and the audit ledger. Without a DSN, users and
+  sessions are in memory too.
 
 Because some state is only in memory, the daemon supports a **single
-replica**, and a restart cancels pending resets and 2FA challenges and loses
-audit history.
+replica**, and a restart cancels pending resets and 2FA challenges, resets
+rate-limit counters, and loses audit history.
 
 ## 8. Security posture and maturity
 
@@ -317,11 +361,34 @@ audit history.
 
 - Password hashing with PBKDF2-SHA256 at 600k iterations and constant-time
   comparison — `pkg/identity/password.go`.
-- High-entropy random session, reset, PAT, and challenge tokens from
-  `crypto/rand`; reset tokens and PATs are stored only as SHA-256 digests.
+- High-entropy random session, reset, PAT, CSRF, and challenge tokens from
+  `crypto/rand`; reset tokens, PATs, recovery codes, and (in the SQL and
+  Redis stores) session identifiers are stored only as SHA-256 digests —
+  `password_reset.go`, `pat.go`, `session.go`, `sqlstore.go`, `redis.go`.
+- Optional AES-256-GCM encryption of TOTP secrets at rest, bound to the user
+  ID (`AUTH_MFA_ENCRYPTION_KEY`) — `pkg/identity/secretbox.go`.
+- CSRF protection on every daemon form post (double-submit token plus
+  `Origin`/`Referer` check); `GET /logout` changes nothing and sign-out is
+  POST-only; pages forbid framing — `pkg/webauth/csrf.go`,
+  `webauth_csrf_test.go`.
+- Host-only session cookie by default (`Secure`, `HttpOnly`,
+  `SameSite=Lax`); a shared domain is an explicit opt-in, with
+  `AUTH_COOKIE_CLEAR_DOMAINS` to retire an old one —
+  `cmd/krewire-auth-server/main.go`, `pkg/webauth/handler.go`.
+- Rate limiting per client IP and per account on sign-in, 2FA, password
+  reset and registration (`429` + `Retry-After`) —
+  `pkg/webauth/ratelimit.go`, `webauth_ratelimit_test.go`.
+- Sign-in does not reveal whether an account exists or is suspended:
+  identical responses, and unknown e-mails pay for a dummy password hash.
 - Reset invalidates all of the user's sessions; reset tokens are single-use.
-- At most 5 wrong TOTP codes per password sign-in, and abandoned challenges
-  are pruned — `pkg/webauth/handler.go`, `webauth_security_test.go`.
+- At most 5 wrong TOTP codes per password sign-in, abandoned challenges are
+  pruned, and wrong codes also count against a per-user limit across
+  sign-ins — `pkg/webauth/handler.go`, `webauth_security_test.go`.
+- TOTP enrolment requires a signed-in session, names the real account, and
+  cannot overwrite an active secret; recovery codes are stored hashed and
+  accepted once — `webauth_mfa_test.go`.
+- Self-registration and its role are configurable (`AUTH_ALLOW_SIGNUP`,
+  `AUTH_SIGNUP_ROLES`).
 - `return_to` open-redirect validation — `isSafeReturnTo`, tested in
   `webauth_test.go`.
 - Proxy headers are ignored unless explicitly trusted —
@@ -329,47 +396,57 @@ audit history.
 - Uniform response for forgot-password requests.
 - Reset e-mail bodies, which contain live tokens, are logged only at debug
   level because the daemon has no mail transport.
-- `ParseSAMLResponse` rejects documents with more than one
+- OIDC ID token verification (signature via JWKS, `iss`, `aud`/`azp`, `exp`,
+  `iat`, `nbf`, `nonce`) using only the standard library —
+  `pkg/sso/idtoken.go`, `idtoken_test.go`.
+- `ParseSAMLResponse*` rejects documents with more than one
   Assertion/Signature/SignedInfo, comments, CDATA, DTDs, or processing
-  instructions, and takes the digest only from the verified SignedInfo —
-  `pkg/sso/saml.go`, `saml_wrapping_test.go`.
+  instructions; takes the digest only from the verified SignedInfo; requires
+  the signature reference to name the assertion ID; accepts only RSA-SHA256/
+  512 (SHA-1 only with `AllowSHA1`); and checks `Status`, `Issuer`,
+  `Destination`, every `AudienceRestriction`, the bearer
+  `SubjectConfirmationData` (`Recipient`, `NotOnOrAfter`, `InResponseTo`),
+  `Conditions` validity, unsolicited responses (off unless
+  `AllowIdPInitiated`), and assertion replay — `pkg/sso/saml.go`,
+  `saml_checks_test.go`, `saml_wrapping_test.go`.
 
 ### Known gaps
 
 **High risk**
 
-- No CSRF protection on the daemon's forms (`/2fa/setup`, `/logout`, and
-  the other POST routes). `GET /logout` is also state-changing. Combined
-  with the shared cookie domain (section 6), same-site hosts can enrol an
-  attacker-chosen TOTP secret on a signed-in victim's account. The
-  `middleware.CSRF` helper exists, but the templates do not render a token
-  field.
-- Session cookies are shared with every `*.krewire.com` host (section 6).
-- SAML is not production-grade even after hardening. It uses byte-level
-  "canonicalization" instead of exclusive C14N and does not check
-  `Reference URI`, `Issuer`, `Destination`, `Recipient`, or `InResponseTo`.
-  It has no replay cache, accepts SHA-1, accepts assertions that carry no
-  `Audience`, and needs exactly one signature, which must sit inside the
-  assertion. Interoperability with real IdPs has not been demonstrated; the
-  tests use the package's own signer.
-- OIDC ID tokens are not validated (section 3.4).
+- SAML still uses byte-level "canonicalization" instead of exclusive C14N,
+  needs exactly one RSA signature inside the assertion, and has only been
+  tested against the package's own signer. Treat it as unsuitable for
+  production federation until it uses a real XML-DSig implementation and is
+  verified against real IdPs (a larger redesign).
+- When an operator opts into a shared `AUTH_COOKIE_DOMAIN` (the hosted
+  image does), every host under that domain receives session tokens; safety
+  depends on those hosts stripping `krewire_session` (section 6).
 
 **Medium risk**
 
-- No rate limiting or lockout for `/login`, `/register`, or
-  `/forgot-password`.
-- Sign-in reveals suspended accounts: the suspended message is shown before
-  the password is checked.
-- Session identifiers and TOTP secrets are stored in plaintext.
-- `/2fa/setup` (GET) needs no session. Its provisioning URI names a
-  placeholder account (`user@example.com`). Enrolment needs no
-  re-authentication, and there is no flow to disable MFA. Backup codes are
-  shown but never stored.
-- Open self-registration into the default tenant, with no e-mail
-  verification.
-- The audit trail is in memory and not tamper-evident.
-- The standalone daemon's post-login target is `/`, which redirects back to
-  `/login`, so signing in without `return_to` lands on the login page.
+- Rate-limit counters, the SAML replay cache, pending 2FA challenges, and
+  reset tokens live in one process. Several replicas would each apply their
+  own limits and could accept a replayed assertion once per replica; shared
+  state (for example Redis) is needed before scaling out.
+- Used TOTP codes are not tracked, so a code can be replayed within its
+  30-second window (±1 step).
+- Recovery codes have 40 bits of entropy and are stored as unsalted
+  SHA-256, which resists casual disclosure but not offline brute force of a
+  leaked database. TOTP enrolment needs no password re-entry, and there is
+  no flow to disable MFA, reset it, or regenerate recovery codes.
+- TOTP secrets are plaintext at rest unless `AUTH_MFA_ENCRYPTION_KEY` is
+  set; there is no key rotation.
+- Self-registration is open by default (`AUTH_ALLOW_SIGNUP=true`, kept for
+  compatibility), with no e-mail verification.
+- The audit trail is in memory and not tamper-evident (needs a persistent,
+  hash-chained or externally anchored ledger).
+- The CSRF `Origin` check is skipped for requests that carry neither
+  `Origin` nor `Referer` (non-browser clients); the double-submit token is
+  still required.
+- `sso.OIDCProvider.Exchange` does not send a PKCE `code_verifier`, and
+  `VerifyIDToken` must be called explicitly by the embedding product.
+- The `return_to` allowlist is compiled in.
 
 **Operational**
 
