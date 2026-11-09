@@ -1,0 +1,2 @@
+# Signed fixtures and C14N vectors must keep their exact bytes.
+* -text

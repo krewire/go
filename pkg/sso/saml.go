@@ -1,21 +1,17 @@
 package sso
 
 import (
+	"context"
 	"crypto"
-	"crypto/hmac"
 	"crypto/rand"
 	"crypto/rsa"
-	_ "crypto/sha1" // registers crypto.SHA1 for the opt-in AllowSHA1 path
 	"crypto/sha256"
-	_ "crypto/sha512" // registers crypto.SHA512
 	"crypto/x509"
 	"encoding/base64"
 	"encoding/pem"
 	"encoding/xml"
 	"errors"
 	"fmt"
-	"io"
-	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -44,14 +40,30 @@ type SAMLConfig struct {
 	// the caller passes no request ID. Unsolicited SSO is easier to replay
 	// and to use for login CSRF; leave it off unless the IdP requires it.
 	AllowIdPInitiated bool
-	// ReplayCache records consumed assertion IDs until they expire. When nil
-	// a process-wide cache is used; share one cache per SP across replicas'
-	// worth of traffic only if all traffic reaches this process.
+	// ReplayCache records consumed assertion IDs until they expire. When
+	// both it and ReplayStore are nil a process-wide cache is used, which
+	// only protects a single replica.
 	ReplayCache *SAMLReplayCache
+	// ReplayStore, when set, takes precedence over ReplayCache. Use a store
+	// shared by every replica (for example state.Redis or state.SQL from
+	// github.com/krewire/auth/pkg/state) so an assertion is accepted at most
+	// once across the deployment. Store errors reject the response.
+	ReplayStore ReplayStore
+	// Now returns the current time; nil means time.Now. It exists for tests
+	// and for verifying recorded responses.
+	Now func() time.Time
+}
+
+// ReplayStore records one-time identifiers. ClaimOnce stores key for ttl
+// and reports true only for the first caller while the key is live; it must
+// be atomic across every process sharing the store.
+type ReplayStore interface {
+	ClaimOnce(ctx context.Context, key string, ttl time.Duration) (bool, error)
 }
 
 // SAMLReplayCache remembers consumed assertion IDs until their validity ends,
-// so a captured response cannot be posted twice.
+// so a captured response cannot be posted twice. It is process-local; see
+// SAMLConfig.ReplayStore for deployments with several replicas.
 type SAMLReplayCache struct {
 	mu   sync.Mutex
 	seen map[string]time.Time
@@ -60,6 +72,12 @@ type SAMLReplayCache struct {
 // NewSAMLReplayCache returns an empty in-memory replay cache.
 func NewSAMLReplayCache() *SAMLReplayCache {
 	return &SAMLReplayCache{seen: make(map[string]time.Time)}
+}
+
+// ClaimOnce implements ReplayStore.
+func (c *SAMLReplayCache) ClaimOnce(_ context.Context, key string, ttl time.Duration) (bool, error) {
+	now := time.Now()
+	return c.claim(key, now.Add(ttl), now), nil
 }
 
 // claim records id as used until expiry. It reports false when id was
@@ -83,31 +101,10 @@ func (c *SAMLReplayCache) claim(id string, expiry, now time.Time) bool {
 
 var defaultSAMLReplayCache = NewSAMLReplayCache()
 
-// XML-DSig algorithm identifiers accepted by ParseSAMLResponse.
 const (
-	algRSASHA1   = "http://www.w3.org/2000/09/xmldsig#rsa-sha1"
-	algRSASHA256 = "http://www.w3.org/2001/04/xmldsig-more#rsa-sha256"
-	algRSASHA512 = "http://www.w3.org/2001/04/xmldsig-more#rsa-sha512"
-	algSHA1      = "http://www.w3.org/2000/09/xmldsig#sha1"
-	algSHA256    = "http://www.w3.org/2001/04/xmlenc#sha256"
-	algSHA512    = "http://www.w3.org/2001/04/xmlenc#sha512"
-
 	samlStatusSuccess = "urn:oasis:names:tc:SAML:2.0:status:Success"
 	samlBearer        = "urn:oasis:names:tc:SAML:2.0:cm:bearer"
 )
-
-// samlHash maps an accepted signature or digest algorithm URI to its hash.
-func samlHash(uri string, allowSHA1 bool) (crypto.Hash, bool) {
-	switch strings.TrimSpace(uri) {
-	case algRSASHA256, algSHA256:
-		return crypto.SHA256, true
-	case algRSASHA512, algSHA512:
-		return crypto.SHA512, true
-	case algRSASHA1, algSHA1:
-		return crypto.SHA1, allowSHA1
-	}
-	return 0, false
-}
 
 // GenerateSPMetadata produces standard SAML 2.0 XML metadata for identity provider configuration.
 func GenerateSPMetadata(cfg SAMLConfig) string {
@@ -144,48 +141,24 @@ type SAMLUser struct {
 	Attributes map[string][]string
 }
 
-type samlSignatureXML struct {
-	XMLName    xml.Name `xml:"Signature"`
-	SignedInfo struct {
-		CanonicalizationMethod struct {
-			Algorithm string `xml:"Algorithm,attr"`
-		} `xml:"CanonicalizationMethod"`
-		SignatureMethod struct {
-			Algorithm string `xml:"Algorithm,attr"`
-		} `xml:"SignatureMethod"`
-		Reference struct {
-			URI          string `xml:"URI,attr"`
-			DigestMethod struct {
-				Algorithm string `xml:"Algorithm,attr"`
-			} `xml:"DigestMethod"`
-			DigestValue string `xml:"DigestValue"`
-		} `xml:"Reference"`
-	} `xml:"SignedInfo"`
-	SignatureValue string `xml:"SignatureValue"`
-	KeyInfo        struct {
-		X509Data struct {
-			X509Certificate string `xml:"X509Certificate"`
-		} `xml:"X509Data"`
-	} `xml:"KeyInfo"`
-}
-
+// samlResponseXML is the claim view of a response. It is decoded only after
+// verifySAMLDocument has established that the document has exactly one
+// Assertion, a direct child of the Response, covered by a valid signature.
 type samlResponseXML struct {
-	XMLName      xml.Name          `xml:"Response"`
-	Destination  string            `xml:"Destination,attr"`
-	InResponseTo string            `xml:"InResponseTo,attr"`
-	Issuer       string            `xml:"Issuer"`
-	Signature    *samlSignatureXML `xml:"Signature"`
+	XMLName      xml.Name `xml:"Response"`
+	Destination  string   `xml:"Destination,attr"`
+	InResponseTo string   `xml:"InResponseTo,attr"`
+	Issuer       string   `xml:"Issuer"`
 	Status       struct {
 		StatusCode struct {
 			Value string `xml:"Value,attr"`
 		} `xml:"StatusCode"`
 	} `xml:"Status"`
 	Assertion struct {
-		XMLName   xml.Name          `xml:"Assertion"`
-		ID        string            `xml:"ID,attr"`
-		Issuer    string            `xml:"Issuer"`
-		Signature *samlSignatureXML `xml:"Signature"`
-		Subject   struct {
+		XMLName xml.Name `xml:"Assertion"`
+		ID      string   `xml:"ID,attr"`
+		Issuer  string   `xml:"Issuer"`
+		Subject struct {
 			NameID               string `xml:"NameID"`
 			SubjectConfirmations []struct {
 				Method string `xml:"Method,attr"`
@@ -213,59 +186,69 @@ type samlResponseXML struct {
 	} `xml:"Assertion"`
 }
 
-var reAssertionID = regexp.MustCompile(`<(?:\w+:)?Assertion\b[^>]*\sID="([^"]+)"`)
-
 // SignSAMLResponse produces a digitally signed SAML 2.0 response XML string.
-// It exists for tests and IdP simulators: the signature covers the
-// assertion (Reference URI "#<Assertion ID>") using RSA-SHA256.
+// It exists for tests and IdP simulators. Any existing Signature elements
+// are removed; the first Assertion (or, without one, the document element)
+// must carry an ID and is signed with an enveloped XML-DSig signature using
+// exclusive C14N, RSA-SHA256 and a SHA-256 digest. The signature is placed
+// after the signed element's Issuer, as the SAML schema requires.
 func SignSAMLResponse(rawXML string, privKey *rsa.PrivateKey, certPEM string) (string, error) {
 	cleanCert := strings.ReplaceAll(certPEM, "-----BEGIN CERTIFICATE-----", "")
 	cleanCert = strings.ReplaceAll(cleanCert, "-----END CERTIFICATE-----", "")
-	cleanCert = strings.TrimSpace(cleanCert)
 	cleanCert = strings.Join(strings.Fields(cleanCert), "")
 
-	cleanXML := removeSignatureElement(rawXML)
-	payloadToSign, err := extractSignedPayload(rawXML)
+	doc := removeSignatureElement(rawXML)
+	root, err := parseXMLTree([]byte(doc))
 	if err != nil {
-		payloadToSign = cleanXML
+		return "", errs.UsageError(fmt.Sprintf("sso: parse saml xml for signing: %v", err))
 	}
-	digest := sha256.Sum256([]byte(strings.TrimSpace(payloadToSign)))
-	digestB64 := base64.StdEncoding.EncodeToString(digest[:])
-
-	refURI := ""
-	if m := reAssertionID.FindStringSubmatch(cleanXML); m != nil {
-		refURI = "#" + m[1]
+	target := root
+	root.walkElements(func(n *xmlNode) {
+		if target == root && n.local == "Assertion" {
+			target = n
+		}
+	})
+	id, ok := target.attr("ID")
+	if !ok || id == "" {
+		return "", errs.UsageError(fmt.Sprintf("sso: %s to sign has no ID attribute", target.local))
 	}
-	signedInfoXML := fmt.Sprintf(`<SignedInfo xmlns="http://www.w3.org/2000/09/xmldsig#"><CanonicalizationMethod Algorithm="http://www.w3.org/2001/10/xml-exc-c14n#"/><SignatureMethod Algorithm="http://www.w3.org/2001/04/xmldsig-more#rsa-sha256"/><Reference URI="%s"><Transforms><Transform Algorithm="http://www.w3.org/2000/09/xmldsig#enveloped-signature"/><Transform Algorithm="http://www.w3.org/2001/10/xml-exc-c14n#"/></Transforms><DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256"/><DigestValue>%s</DigestValue></Reference></SignedInfo>`, refURI, digestB64)
+	if target.end == target.startTagEnd {
+		return "", errs.UsageError(fmt.Sprintf("sso: %s to sign is empty", target.local))
+	}
 
-	siHash := sha256.Sum256([]byte(signedInfoXML))
+	digest := sha256.Sum256(excC14N(target, c14nOptions{}))
+	var uri strings.Builder
+	_ = xml.EscapeText(&uri, []byte("#"+id))
+	signedInfo := `<SignedInfo>` +
+		`<CanonicalizationMethod Algorithm="` + algExcC14N + `"/>` +
+		`<SignatureMethod Algorithm="` + algRSASHA256 + `"/>` +
+		`<Reference URI="` + uri.String() + `"><Transforms>` +
+		`<Transform Algorithm="` + algEnvelopedSignature + `"/>` +
+		`<Transform Algorithm="` + algExcC14N + `"/>` +
+		`</Transforms><DigestMethod Algorithm="` + algSHA256 + `"/>` +
+		`<DigestValue>` + base64.StdEncoding.EncodeToString(digest[:]) + `</DigestValue>` +
+		`</Reference></SignedInfo>`
+
+	// The Signature declares its own default namespace and SignedInfo uses
+	// no prefix, so its canonical form does not depend on where it is placed.
+	sigTree, err := parseXMLTree([]byte(`<Signature xmlns="` + nsDSig + `">` + signedInfo + `</Signature>`))
+	if err != nil {
+		return "", errs.FailureError(fmt.Sprintf("sso: build SignedInfo: %v", err))
+	}
+	siHash := sha256.Sum256(excC14N(sigTree.elements()[0], c14nOptions{}))
 	sig, err := rsa.SignPKCS1v15(rand.Reader, privKey, crypto.SHA256, siHash[:])
 	if err != nil {
 		return "", errs.FailureError(fmt.Sprintf("sso: sign saml payload: %v", err))
 	}
-	sigB64 := base64.StdEncoding.EncodeToString(sig)
+	sigXML := `<Signature xmlns="` + nsDSig + `">` + signedInfo +
+		`<SignatureValue>` + base64.StdEncoding.EncodeToString(sig) + `</SignatureValue>` +
+		`<KeyInfo><X509Data><X509Certificate>` + cleanCert + `</X509Certificate></X509Data></KeyInfo></Signature>`
 
-	sigXML := fmt.Sprintf(`<Signature xmlns="http://www.w3.org/2000/09/xmldsig#">%s<SignatureValue>%s</SignatureValue><KeyInfo><X509Data><X509Certificate>%s</X509Certificate></X509Data></KeyInfo></Signature>`, signedInfoXML, sigB64, cleanCert)
-
-	if idx := strings.Index(cleanXML, "</Subject>"); idx != -1 {
-		idx += len("</Subject>")
-		return cleanXML[:idx] + sigXML + cleanXML[idx:], nil
+	insertAt := target.startTagEnd
+	if kids := target.elements(); len(kids) > 0 && kids[0].local == "Issuer" {
+		insertAt = kids[0].end
 	}
-	if idx := strings.Index(cleanXML, "<Assertion"); idx != -1 {
-		endIdx := strings.Index(cleanXML[idx:], ">")
-		if endIdx != -1 {
-			insertAt := idx + endIdx + 1
-			return cleanXML[:insertAt] + sigXML + cleanXML[insertAt:], nil
-		}
-	}
-	if idx := strings.Index(cleanXML, "<Response"); idx != -1 {
-		endIdx := strings.Index(cleanXML[idx:], ">")
-		if endIdx != -1 {
-			insertAt := idx + endIdx + 1
-			return cleanXML[:insertAt] + sigXML + cleanXML[insertAt:], nil
-		}
-	}
-	return cleanXML + sigXML, nil
+	return doc[:insertAt] + sigXML + doc[insertAt:], nil
 }
 
 // ParseSAMLResponse validates an unsolicited (IdP-initiated) response; it is
@@ -276,51 +259,34 @@ func ParseSAMLResponse(rawBase64 string, cfg SAMLConfig) (*SAMLUser, error) {
 }
 
 // ParseSAMLResponseForRequest decodes a Base64 SAMLResponse and returns its
-// claims after enforcing: the XML signature over the single assertion
-// (Reference URI "#<Assertion ID>", RSA-SHA256/512, SHA-1 only with
-// AllowSHA1); a Success status; Issuer == cfg.IdPEntityID; Destination (when
-// present) == cfg.ACSURL; an Audience equal to cfg.EntityID in every
-// AudienceRestriction; Conditions NotBefore/NotOnOrAfter; a bearer
-// SubjectConfirmation whose Recipient == cfg.ACSURL and whose NotOnOrAfter
-// has not passed; InResponseTo == requestID (or, with requestID empty and
-// AllowIdPInitiated set, no InResponseTo at all); and a one-time assertion ID
-// (replay cache).
+// claims after enforcing:
 //
-// Canonicalization remains byte-level rather than exclusive C14N, so
-// responses from real IdPs that re-serialise XML may fail verification.
+//   - XML-DSig: every ds:Signature in the document (allowed only as a child
+//     of the Response or of the Assertion, at most one each, at least one in
+//     total) must be an enveloped signature over its parent, referenced as
+//     "#<ID>", with exclusive C14N (with or without comments, honouring
+//     InclusiveNamespaces PrefixList), RSA-SHA256/384/512 and a SHA-256/
+//     384/512 digest (SHA-1 only with AllowSHA1), verified with the
+//     configured IdP certificate. A signed Response covers its assertion.
+//   - Shape: exactly one Assertion, a direct child of the Response; no
+//     comments, CDATA, DTDs, processing instructions, duplicate IDs or
+//     markup in attribute values (signature-wrapping hardening).
+//   - Protocol: a Success status; Issuer == cfg.IdPEntityID; Destination
+//     (when present) == cfg.ACSURL; an Audience equal to cfg.EntityID in
+//     every AudienceRestriction; Conditions NotBefore/NotOnOrAfter; a bearer
+//     SubjectConfirmation whose Recipient == cfg.ACSURL and whose
+//     NotOnOrAfter has not passed; InResponseTo == requestID (or, with
+//     requestID empty and AllowIdPInitiated set, no InResponseTo at all);
+//     and a one-time assertion ID (ReplayStore, else ReplayCache).
 func ParseSAMLResponseForRequest(rawBase64 string, cfg SAMLConfig, requestID string) (*SAMLUser, error) {
 	if cfg.EntityID == "" || cfg.ACSURL == "" || cfg.IdPEntityID == "" {
 		return nil, errs.UsageError("sso: SAMLConfig requires EntityID, ACSURL and IdPEntityID")
 	}
-	xmlBytes, err := base64.StdEncoding.DecodeString(rawBase64)
+	xmlBytes, err := base64.StdEncoding.DecodeString(strings.Join(strings.Fields(rawBase64), ""))
 	if err != nil {
 		return nil, errs.UsageError("sso: invalid base64 saml response")
 	}
 
-	// 0. Structural guard. Signature verification below locates SignedInfo
-	// and the signed payload by byte search, while claims are read through
-	// the struct decoder. Both views must refer to the same single elements,
-	// otherwise signed bytes can be replayed next to forged claims (XML
-	// signature wrapping).
-	if err := checkSAMLStructure(xmlBytes); err != nil {
-		return nil, err
-	}
-
-	var resp samlResponseXML
-	if err := xml.Unmarshal(xmlBytes, &resp); err != nil {
-		return nil, errs.FailureError(fmt.Sprintf("sso: parse saml xml: %v", err))
-	}
-
-	// 1. Enforce presence of digital signature
-	sig := resp.Assertion.Signature
-	if sig == nil {
-		sig = resp.Signature
-	}
-	if sig == nil {
-		return nil, errs.FailureError("sso: saml response or assertion is unsigned")
-	}
-
-	// 2. Resolve IdP certificate for signature verification
 	idpCert, err := getIDPCertificate(cfg)
 	if err != nil {
 		return nil, err
@@ -330,65 +296,22 @@ func ParseSAMLResponseForRequest(rawBase64 string, cfg SAMLConfig, requestID str
 		return nil, errs.FailureError("sso: IdP public key is not RSA")
 	}
 
-	// 3. Verify XMLDSig over SignedInfo
-	rawSignedInfo, err := extractSignedInfo(string(xmlBytes))
-	if err != nil {
-		return nil, errs.FailureError(fmt.Sprintf("sso: extract SignedInfo: %v", err))
-	}
-	// Algorithms and the expected digest are taken from the exact bytes whose
-	// signature is verified, never from a separately decoded element.
-	signedInfo, err := decodeSignedInfo(rawSignedInfo)
+	// 1. Structure and XML signatures. Claims are read only afterwards.
+	verified, err := verifySAMLDocument(xmlBytes, rsaPubKey, cfg.AllowSHA1)
 	if err != nil {
 		return nil, err
 	}
-	sigBytes, err := base64.StdEncoding.DecodeString(strings.Join(strings.Fields(sig.SignatureValue), ""))
-	if err != nil {
-		return nil, errs.FailureError(fmt.Sprintf("sso: decode signature value: %v", err))
-	}
 
-	sigHash, ok := samlHash(signedInfo.SignatureMethod.Algorithm, cfg.AllowSHA1)
-	if !ok || !strings.Contains(signedInfo.SignatureMethod.Algorithm, "rsa-") {
-		return nil, errs.FailureError(fmt.Sprintf("sso: signature algorithm %q not accepted", signedInfo.SignatureMethod.Algorithm))
+	var resp samlResponseXML
+	if err := xml.Unmarshal(xmlBytes, &resp); err != nil {
+		return nil, errs.FailureError(fmt.Sprintf("sso: parse saml xml: %v", err))
 	}
-	h := sigHash.New()
-	h.Write([]byte(rawSignedInfo))
-	if err := rsa.VerifyPKCS1v15(rsaPubKey, sigHash, h.Sum(nil), sigBytes); err != nil {
-		return nil, errs.FailureError(fmt.Sprintf("sso: invalid cryptographic signature: %v", err))
-	}
-
-	// 4. Verify Payload Digest
-	signedPayload, err := extractSignedPayload(string(xmlBytes))
-	if err != nil {
-		return nil, errs.FailureError(fmt.Sprintf("sso: extract payload for digest verification: %v", err))
-	}
-	if root, err := rootLocalName(signedPayload); err != nil || root != "Assertion" {
-		return nil, errs.FailureError("sso: signed payload is not the assertion")
-	}
-	expectedDigest, err := base64.StdEncoding.DecodeString(strings.Join(strings.Fields(signedInfo.Reference.DigestValue), ""))
-	if err != nil {
-		return nil, errs.FailureError(fmt.Sprintf("sso: decode digest value: %v", err))
-	}
-
-	digestHash, ok := samlHash(signedInfo.Reference.DigestMethod.Algorithm, cfg.AllowSHA1)
-	if !ok || strings.Contains(signedInfo.Reference.DigestMethod.Algorithm, "rsa-") {
-		return nil, errs.FailureError(fmt.Sprintf("sso: digest algorithm %q not accepted", signedInfo.Reference.DigestMethod.Algorithm))
-	}
-	d := digestHash.New()
-	d.Write([]byte(strings.TrimSpace(signedPayload)))
-	if !hmac.Equal(d.Sum(nil), expectedDigest) {
-		return nil, errs.FailureError("sso: saml assertion digest mismatch: payload has been tampered")
-	}
-
-	// The signature must reference the assertion that claims are read from.
 	assertion := resp.Assertion
-	if assertion.ID == "" {
-		return nil, errs.FailureError("sso: saml assertion has no ID")
-	}
-	if signedInfo.Reference.URI != "#"+assertion.ID {
-		return nil, errs.FailureError(fmt.Sprintf("sso: signature reference %q does not name assertion %q", signedInfo.Reference.URI, assertion.ID))
+	if assertion.ID == "" || assertion.ID != verified.assertionID {
+		return nil, errs.FailureError("sso: saml assertion has no ID or is not the verified assertion")
 	}
 
-	// Protocol-level checks: status, issuer, destination.
+	// 2. Protocol-level checks: status, issuer, destination.
 	if code := resp.Status.StatusCode.Value; code != "" && code != samlStatusSuccess {
 		return nil, errs.FailureError(fmt.Sprintf("sso: saml response status %q", code))
 	}
@@ -414,12 +337,15 @@ func ParseSAMLResponseForRequest(rawBase64 string, cfg SAMLConfig, requestID str
 		}
 	}
 
-	// 5. Validate Assertion Timing Conditions
+	// 3. Validate Assertion Timing Conditions
 	clockSkew := cfg.ClockSkew
 	if clockSkew <= 0 {
 		clockSkew = 2 * time.Minute
 	}
 	now := time.Now().UTC()
+	if cfg.Now != nil {
+		now = cfg.Now().UTC()
+	}
 
 	conditions := assertion.Conditions
 	if conditions.NotBefore != "" {
@@ -441,7 +367,7 @@ func ParseSAMLResponseForRequest(rawBase64 string, cfg SAMLConfig, requestID str
 		}
 	}
 
-	// 6. Validate AudienceRestriction: at least one, and each must list us.
+	// 4. Validate AudienceRestriction: at least one, and each must list us.
 	if len(conditions.AudienceRestrictions) == 0 {
 		return nil, errs.FailureError("sso: saml assertion has no AudienceRestriction")
 	}
@@ -457,7 +383,7 @@ func ParseSAMLResponseForRequest(rawBase64 string, cfg SAMLConfig, requestID str
 		}
 	}
 
-	// 6b. Bearer subject confirmation bound to this ACS and request.
+	// 5. Bearer subject confirmation bound to this ACS and request.
 	var confirmedUntil time.Time
 	for _, sc := range assertion.Subject.SubjectConfirmations {
 		data := sc.Data
@@ -484,32 +410,49 @@ func ParseSAMLResponseForRequest(rawBase64 string, cfg SAMLConfig, requestID str
 		return nil, errs.FailureError("sso: no valid bearer SubjectConfirmation for this ACS URL and request")
 	}
 
-	// 6c. One-time use: remember the assertion ID until it expires.
+	// 6. One-time use: remember the assertion ID until it expires.
 	expiry := confirmedUntil
 	if conditions.NotOnOrAfter != "" {
 		if na, err := parseSAMLTime(conditions.NotOnOrAfter); err == nil && na.After(expiry) {
 			expiry = na
 		}
 	}
-	cache := cfg.ReplayCache
-	if cache == nil {
-		cache = defaultSAMLReplayCache
-	}
-	if !cache.claim(cfg.IdPEntityID+"|"+assertion.ID, expiry.Add(clockSkew), now) {
-		return nil, errs.FailureError("sso: saml assertion has already been used")
+	replayKey := cfg.IdPEntityID + "|" + assertion.ID
+	if cfg.ReplayStore != nil {
+		ttl := expiry.Add(clockSkew).Sub(now)
+		if ttl < time.Second {
+			ttl = time.Second
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		fresh, err := cfg.ReplayStore.ClaimOnce(ctx, "saml-replay:"+replayKey, ttl)
+		cancel()
+		if err != nil {
+			return nil, errs.FailureError(fmt.Sprintf("sso: saml replay store unavailable: %v", err))
+		}
+		if !fresh {
+			return nil, errs.FailureError("sso: saml assertion has already been used")
+		}
+	} else {
+		cache := cfg.ReplayCache
+		if cache == nil {
+			cache = defaultSAMLReplayCache
+		}
+		if !cache.claim(replayKey, expiry.Add(clockSkew), now) {
+			return nil, errs.FailureError("sso: saml assertion has already been used")
+		}
 	}
 
 	// 7. Extract Claims
-	if strings.TrimSpace(resp.Assertion.Subject.NameID) == "" {
+	if strings.TrimSpace(assertion.Subject.NameID) == "" {
 		return nil, errs.FailureError("sso: saml assertion has no subject NameID")
 	}
 	user := &SAMLUser{
-		NameID:     resp.Assertion.Subject.NameID,
-		Email:      resp.Assertion.Subject.NameID,
+		NameID:     strings.TrimSpace(assertion.Subject.NameID),
+		Email:      strings.TrimSpace(assertion.Subject.NameID),
 		Attributes: make(map[string][]string),
 	}
 
-	for _, attr := range resp.Assertion.AttributeStatement.Attributes {
+	for _, attr := range assertion.AttributeStatement.Attributes {
 		user.Attributes[attr.Name] = attr.Values
 		nameLower := strings.ToLower(attr.Name)
 		if len(attr.Values) > 0 {
@@ -527,98 +470,118 @@ func ParseSAMLResponseForRequest(rawBase64 string, cfg SAMLConfig, requestID str
 	return user, nil
 }
 
-// samlSignedInfoXML is the subset of ds:SignedInfo the verifier relies on.
-type samlSignedInfoXML struct {
-	XMLName         xml.Name `xml:"SignedInfo"`
-	SignatureMethod struct {
-		Algorithm string `xml:"Algorithm,attr"`
-	} `xml:"SignatureMethod"`
-	Reference struct {
-		URI          string `xml:"URI,attr"`
-		DigestMethod struct {
-			Algorithm string `xml:"Algorithm,attr"`
-		} `xml:"DigestMethod"`
-		DigestValue string `xml:"DigestValue"`
-	} `xml:"Reference"`
+// samlVerified describes a document whose signatures verified.
+type samlVerified struct {
+	assertionID     string
+	responseSigned  bool
+	assertionSigned bool
 }
 
-// decodeSignedInfo parses the verified SignedInfo bytes.
-func decodeSignedInfo(raw string) (*samlSignedInfoXML, error) {
-	var si samlSignedInfoXML
-	if err := xml.Unmarshal([]byte(raw), &si); err != nil {
-		return nil, errs.FailureError(fmt.Sprintf("sso: parse SignedInfo: %v", err))
-	}
-	if strings.TrimSpace(si.Reference.DigestValue) == "" {
-		return nil, errs.FailureError("sso: SignedInfo has no digest value")
-	}
-	return &si, nil
-}
-
-// rootLocalName returns the local name of the first element in fragment.
-func rootLocalName(fragment string) (string, error) {
-	dec := xml.NewDecoder(strings.NewReader(fragment))
-	for {
-		tok, err := dec.Token()
-		if err != nil {
-			return "", err
-		}
-		if se, ok := tok.(xml.StartElement); ok {
-			return se.Name.Local, nil
-		}
-	}
-}
-
-// checkSAMLStructure rejects documents whose shape would let the byte-level
-// signature checks and the struct decoder disagree about which elements are
-// signed: comments, CDATA, DTDs and processing instructions (which hide
-// markup from the decoder but not from byte search), markup inside attribute
-// values, and anything other than exactly one Assertion, Signature and
-// SignedInfo element.
-func checkSAMLStructure(doc []byte) error {
+// verifySAMLDocument enforces the document shape that keeps the signature
+// view and the claim view on the same elements, then verifies every
+// signature. Comments, CDATA and DTDs are refused outright: they enable
+// text-node truncation and entity tricks against SAML consumers, and real
+// IdPs do not emit them.
+func verifySAMLDocument(doc []byte, pub *rsa.PublicKey, allowSHA1 bool) (*samlVerified, error) {
 	if strings.Contains(string(doc), "<!") {
-		return errs.FailureError("sso: saml response must not contain comments, CDATA or DTDs")
+		return nil, errs.FailureError("sso: saml response must not contain comments, CDATA or DTDs")
+	}
+	root, err := parseXMLTree(doc)
+	if err != nil {
+		return nil, errs.FailureError(fmt.Sprintf("sso: parse saml xml: %v", err))
+	}
+	if !root.is(nsSAMLP, "Response") {
+		return nil, errs.FailureError("sso: document element is not a samlp:Response")
 	}
 
-	counts := map[string]int{}
-	dec := xml.NewDecoder(strings.NewReader(string(doc)))
-	first := true
-	for {
-		tok, err := dec.Token()
-		if errors.Is(err, io.EOF) {
-			break
+	var (
+		assertions, signatures []*xmlNode
+		responses, signedInfos int
+		ids                    = map[string]int{}
+		shapeErr               error
+	)
+	root.walkElements(func(n *xmlNode) {
+		switch n.local {
+		case "Assertion", "EncryptedAssertion":
+			assertions = append(assertions, n)
+		case "Signature":
+			signatures = append(signatures, n)
+		case "SignedInfo":
+			signedInfos++
+		case "Response":
+			responses++
 		}
-		if err != nil {
-			return errs.FailureError(fmt.Sprintf("sso: parse saml xml: %v", err))
-		}
-		switch t := tok.(type) {
-		case xml.StartElement:
-			counts[t.Name.Local]++
-			for _, attr := range t.Attr {
-				if strings.ContainsAny(attr.Value, "<>") {
-					return errs.FailureError("sso: saml attribute values must not contain markup")
-				}
+		for _, a := range n.attrs {
+			if strings.ContainsAny(a.value, "<>") {
+				shapeErr = errors.New("sso: saml attribute values must not contain markup")
 			}
-		case xml.ProcInst:
-			if !first || t.Target != "xml" {
-				return errs.FailureError("sso: saml response must not contain processing instructions")
+			if a.prefix == "" && (a.local == "ID" || a.local == "Id" || a.local == "id") {
+				ids[a.value]++
 			}
-		case xml.Comment, xml.Directive:
-			return errs.FailureError("sso: saml response must not contain comments or directives")
 		}
-		if _, isSpace := tok.(xml.CharData); !isSpace {
-			first = false
+		for _, c := range n.children {
+			if c.kind == xmlProcInst || c.kind == xmlComment {
+				shapeErr = errors.New("sso: saml response must not contain comments or processing instructions")
+			}
 		}
+	})
+	if shapeErr != nil {
+		return nil, errs.FailureError(shapeErr.Error())
+	}
+	if responses != 1 {
+		return nil, errs.FailureError("sso: saml response must contain exactly one Response element")
+	}
+	if len(assertions) != 1 {
+		return nil, errs.FailureError(fmt.Sprintf("sso: saml response must contain exactly one Assertion element (found %d)", len(assertions)))
+	}
+	assertion := assertions[0]
+	if !assertion.is(nsSAML, "Assertion") {
+		return nil, errs.FailureError("sso: encrypted or foreign assertions are not supported")
+	}
+	if assertion.parent != root {
+		return nil, errs.FailureError("sso: the assertion must be a direct child of the Response")
+	}
+	for id, n := range ids {
+		if n > 1 {
+			return nil, errs.FailureError(fmt.Sprintf("sso: duplicate ID %q in saml response", id))
+		}
+	}
+	if len(signatures) == 0 {
+		return nil, errs.FailureError("sso: saml response or assertion is unsigned")
+	}
+	if signedInfos != len(signatures) {
+		return nil, errs.FailureError("sso: every SignedInfo must belong to its own Signature")
 	}
 
-	for _, name := range []string{"Assertion", "Signature", "SignedInfo"} {
-		if counts[name] != 1 {
-			return errs.FailureError(fmt.Sprintf("sso: saml response must contain exactly one %s element (found %d)", name, counts[name]))
+	out := &samlVerified{}
+	out.assertionID, _ = assertion.attr("ID")
+	for _, sig := range signatures {
+		if !sig.is(nsDSig, "Signature") {
+			return nil, errs.FailureError("sso: Signature element outside the XML-DSig namespace")
+		}
+		switch sig.parent {
+		case root:
+			if out.responseSigned {
+				return nil, errs.FailureError("sso: the Response carries more than one Signature")
+			}
+			out.responseSigned = true
+		case assertion:
+			if out.assertionSigned {
+				return nil, errs.FailureError("sso: the Assertion carries more than one Signature")
+			}
+			out.assertionSigned = true
+		default:
+			return nil, errs.FailureError("sso: a Signature may only sign the Response or the Assertion")
 		}
 	}
-	if counts["Response"] > 1 {
-		return errs.FailureError("sso: saml response must contain at most one Response element")
+	// Every signature present must verify; at least one covers the
+	// assertion, since either it or its Response is signed.
+	for _, sig := range signatures {
+		if err := verifyEnvelopedSignature(sig, pub, allowSHA1); err != nil {
+			return nil, errs.FailureError(fmt.Sprintf("sso: %s signature: %v", sig.parent.local, err))
+		}
 	}
-	return nil
+	return out, nil
 }
 
 func getIDPCertificate(cfg SAMLConfig) (*x509.Certificate, error) {
@@ -669,62 +632,6 @@ func extractCertFromMetadata(metadataXML string) (*x509.Certificate, error) {
 		}
 	}
 	return nil, errs.UsageError("sso: no X509Certificate found in IdP metadata")
-}
-
-func extractSignedInfo(xmlStr string) (string, error) {
-	for _, tag := range []string{"SignedInfo", "ds:SignedInfo"} {
-		startTag := "<" + tag
-		endTag := "</" + tag + ">"
-		start := strings.Index(xmlStr, startTag)
-		if start != -1 {
-			end := strings.Index(xmlStr[start:], endTag)
-			if end != -1 {
-				raw := xmlStr[start : start+end+len(endTag)]
-				return canonicalizeSignedInfo(raw), nil
-			}
-		}
-	}
-	return "", fmt.Errorf("SignedInfo element not found")
-}
-
-func canonicalizeSignedInfo(si string) string {
-	si = strings.TrimSpace(si)
-	if !strings.Contains(si, `xmlns=`) && !strings.Contains(si, `xmlns:ds=`) {
-		if strings.HasPrefix(si, "<ds:SignedInfo") {
-			si = strings.Replace(si, "<ds:SignedInfo", `<ds:SignedInfo xmlns:ds="http://www.w3.org/2000/09/xmldsig#"`, 1)
-		} else {
-			si = strings.Replace(si, "<SignedInfo", `<SignedInfo xmlns="http://www.w3.org/2000/09/xmldsig#"`, 1)
-		}
-	}
-	return si
-}
-
-func extractSignedPayload(xmlStr string) (string, error) {
-	for _, tag := range []string{"Assertion", "saml:Assertion", "saml2:Assertion"} {
-		startTag := "<" + tag
-		endTag := "</" + tag + ">"
-		start := strings.Index(xmlStr, startTag)
-		if start != -1 {
-			end := strings.Index(xmlStr[start:], endTag)
-			if end != -1 {
-				payload := xmlStr[start : start+end+len(endTag)]
-				return removeSignatureElement(payload), nil
-			}
-		}
-	}
-	for _, tag := range []string{"Response", "samlp:Response", "saml2p:Response"} {
-		startTag := "<" + tag
-		endTag := "</" + tag + ">"
-		start := strings.Index(xmlStr, startTag)
-		if start != -1 {
-			end := strings.Index(xmlStr[start:], endTag)
-			if end != -1 {
-				payload := xmlStr[start : start+end+len(endTag)]
-				return removeSignatureElement(payload), nil
-			}
-		}
-	}
-	return "", fmt.Errorf("signed payload not found")
 }
 
 func removeSignatureElement(xmlStr string) string {
