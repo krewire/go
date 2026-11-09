@@ -3,20 +3,24 @@
 Agent guide for AI agents working inside the `auth` repository
 (module = `github.com/krewire/auth`).
 
-`auth` is the private enterprise monorepo providing multi-tenant identity, Single
-Sign-On (OIDC/SAML2), MFA (TOTP), session management, and RBAC authorization platform.
+`auth` provides shared identity and access primitives for Krewire products:
+users, password + TOTP authentication, sessions, personal access tokens, RBAC
+primitives, audit events, and the `krewire-auth-server` sign-in daemon.
+`docs/architecture.md` is the authoritative description of responsibilities,
+the HTTP API, trust boundaries, and implementation status. Keep it accurate
+when behaviour changes, and do not document capabilities the code lacks.
 
 ## Monorepo Layout
 
 - `apps/`: First-party auth applications and managed identity extensions.
 - `cmd/`: Production daemon entry point (`cmd/krewire-auth-server`).
 - `pkg/`: Modular domain subsystems:
-  - `pkg/identity`: Users, passwords, sessions, access tokens, API credentials.
-  - `pkg/rbac`: Role-based access control, policy evaluation, permissions.
-  - `pkg/sso`: Single Sign-On connectors (OIDC, SAML 2.0).
+  - `pkg/identity`: Users, passwords (PBKDF2), TOTP, sessions, reset tokens, personal access tokens.
+  - `pkg/rbac`: Permission/role primitives and tenant-aware evaluation (product policy belongs to products).
+  - `pkg/sso`: OAuth2/OIDC client and SAML SP helpers (library only; not served by the daemon).
   - `pkg/webauth`: Web-based authentication UI, login, registration, 2FA prompt.
-  - `pkg/middleware`: HTTP guards, JWT validation, token extraction.
-  - `pkg/audit`: Tamper-evident audit trail and compliance logging.
+  - `pkg/middleware`: Session/PAT authentication, RBAC guards, CSRF, trusted-proxy helpers (no JWT).
+  - `pkg/audit`: Audit event model and in-memory ledger (not tamper-evident).
 - `docs/`: Technical specifications, architecture docs, and developer guides.
 - `tools/`: Internal devtools and database migration scripts.
 - `bin/`: Local compilation binaries (gitignored).
@@ -29,9 +33,10 @@ Sign-On (OIDC/SAML2), MFA (TOTP), session management, and RBAC authorization pla
 
 ## Architecture Rules & Code Discipline
 
-- **The Krewire Pyramid (Tier 4 Platform)**: `auth` is the centralized Tier 4 identity and token federation platform. It depends strictly downward on Tier 2 libraries and Tier 1 kernel.
+- **The Krewire Pyramid (Tier 4 Platform)**: `auth` is the Tier 4 identity platform. It depends strictly downward on Tier 2 libraries and Tier 1 kernel.
 - **Zero Peer Coupling**: `auth` is an independent peer to `cloud`, `panel`, `dash`, and `krew`. It must **never** import source code or private packages of peer repositories directly.
-- **Bridge & Gateway Mediation**: Client platforms integrate with `auth` exclusively via standardized protocols (OpenID Connect Discovery, SAML2, OAuth2 Bearer Tokens, and public JWKS keysets) over the HTTP Gateway.
+- **Integration surfaces**: Products integrate either by importing `pkg/*` in-process or through the daemon's HTTP API (`/login` redirects plus `GET /api/userinfo` session introspection via `krewire/pkg/auth.Client`). Auth issues no JWTs, publishes no JWKS, and serves no SAML or OAuth2 token endpoints; see `docs/architecture.md` §4.
+- **Hosted Auth is optional**: Never make a product depend on `auth.krewire.com`; every consumer must be able to point at a self-hosted daemon or embed the packages.
 - **Strict Separation of Concerns**: Core identity rules must not depend on higher-level transport middlewares.
 - **Single Source of Truth (SSOT)**: Do not duplicate permission definitions or token schemas.
 - **Security-First**: Constant-time password comparison, secure token generation, and audit logging.

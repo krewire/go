@@ -6,7 +6,7 @@ This guide helps developers get up and running with **Krewire Auth** locally.
 
 - **Go**: Version 1.27.1 or newer.
 - **Git**: Configured for your GitHub account.
-- **SQLite / PostgreSQL**: SQLite is used by default for zero-config local development; PostgreSQL is supported via driver connection strings.
+- **SQLite / PostgreSQL** (optional): without `AUTH_DATABASE_DSN` the server uses in-memory stores; set a DSN for SQLite or PostgreSQL persistence.
 - **Docker** (optional): For containerized local development and staging verification.
 
 ## Local Setup
@@ -30,22 +30,28 @@ This guide helps developers get up and running with **Krewire Auth** locally.
 
 ## Configuration & Environment Variables
 
-Krewire Auth can be configured using environment variables:
+`krewire-auth-server` reads these variables (`cmd/krewire-auth-server/main.go`):
 
 - `PORT`: HTTP port to bind (default: `8088`).
-- `AUTH_TRUST_PROXY`: Set to `true` when running behind a reverse proxy (e.g., Nginx, Envoy).
-- `AUTH_DATABASE_DRIVER`: Database driver to use: `sqlite` (default) or `postgres`.
-- `AUTH_DATABASE_DSN`: Database connection string or SQLite file path (default: `data/auth.db`).
-- `AUTH_PUBLIC_URL`: Canonical public URL of the auth service (e.g., `https://auth.krewire.com` or `http://localhost:8088`).
-- `AUTH_SESSION_SECRET`: Secret key for signing session tokens and cookies.
-- `AUTH_DEV_MODE`: Set to `true` for development mode (relaxed TLS constraints, verbose logging).
+- `AUTH_BRAND`: Brand label on the sign-in pages (default: `Krewire ID`).
+- `DEFAULT_TENANT`: Tenant assigned to self-registered users (default: `default`).
+- `AUTH_DATABASE_DRIVER`: `sqlite` (default), `sqlite3`, `pgx`, `postgres`, or `postgresql`.
+- `AUTH_DATABASE_DSN`: Connection string or SQLite file path. When empty (the default), users and sessions are kept in memory and lost on restart.
+- `AUTH_TLS_CERT` / `AUTH_TLS_KEY`: Serve HTTPS directly; both must be set.
+- `AUTH_TRUST_PROXY`: Set to `true` only when the server is reachable exclusively through a reverse proxy; enables `X-Forwarded-Proto`, `X-Real-IP`, and `X-Forwarded-For`.
+- `AUTH_PUBLIC_URL`: Canonical public origin (e.g. `http://localhost:8088`), used as the discovery `issuer` and as the base of password-reset links.
+- `AUTH_COOKIE_DOMAIN`: Domain attribute of the `krewire_session` cookie. Defaults to host-only, or `.krewire.com` when `AUTH_PUBLIC_URL` contains `krewire.com`.
+- `AUTH_DEBUG` (or `KREWARE_DEBUG`): Debug logging. The server has no mail transport; with debug enabled the bodies of undelivered e-mails, including password-reset links, are written to the log.
+- `KREWARE_ENV`: `local` (default), `testing`, or `production` (JSON logs).
+
+There are no session-signing secrets: sessions are random server-side identifiers.
 
 ## Running Locally
 
 Run the development server directly:
 
 ```bash
-PORT=8088 AUTH_DEV_MODE=true go run ./cmd/krewire-auth-server
+PORT=8088 AUTH_DEBUG=true AUTH_PUBLIC_URL=http://localhost:8088 go run ./cmd/krewire-auth-server
 ```
 
 Verify that the server is healthy:
@@ -57,9 +63,18 @@ curl -s http://127.0.0.1:8088/healthz
 
 ## Running with Docker
 
-You can build and run the production-grade multi-stage container:
+The `Dockerfile` builds from the Krewire workspace root (it copies `go.work`
+and the sibling modules), so run it from the parent directory:
 
 ```bash
-docker build -t krewire-auth -f Dockerfile .
-docker run -p 8088:8088 -v auth_data:/data krewire-auth
+cd ..   # workspace root containing go.work, krewire/, auth/, ...
+docker build -t krewire-auth -f auth/Dockerfile .
+docker run -p 8088:8088 -v auth_data:/data \
+  -e AUTH_PUBLIC_URL=http://localhost:8088 -e AUTH_COOKIE_DOMAIN= -e AUTH_TRUST_PROXY=false \
+  krewire-auth
 ```
+
+The image defaults to the hosted Krewire settings
+(`AUTH_PUBLIC_URL=https://auth.krewire.com`, `AUTH_COOKIE_DOMAIN=.krewire.com`,
+`AUTH_TRUST_PROXY=true`, SQLite at `/data/auth.db`). Override them when
+self-hosting; see [architecture.md](architecture.md#7-deployment-modes).
