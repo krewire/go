@@ -34,9 +34,10 @@ body {
     justify-content: space-between;
     align-items: center;
     background: var(--bg-card);
-    border: var(--pop-border);
-    border-radius: 12px;
-    box-shadow: var(--pop-shadow);
+    border: none;
+    border-bottom: var(--pop-border);
+    border-radius: 0;
+    box-shadow: none;
     padding: 14px 20px;
     margin-bottom: 24px;
 }
