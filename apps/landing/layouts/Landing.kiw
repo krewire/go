@@ -71,6 +71,7 @@
   --pop-shadow: 4px 4px 0px var(--border);
   --pop-shadow-lg: 6px 6px 0px var(--border);
   --pop-shadow-sm: 2px 2px 0px var(--border);
+  --dot-color: rgba(11, 31, 59, 0.05);
 }
 :root[data-theme="dark"], [data-theme="dark"], html[data-theme="dark"] {
   --primary: #39D353;
@@ -87,11 +88,11 @@
   --pop-shadow: 4px 4px 0px var(--primary);
   --pop-shadow-lg: 6px 6px 0px var(--primary);
   --pop-shadow-sm: 2px 2px 0px var(--primary);
+  --dot-color: rgba(250, 248, 244, 0.05);
 }
 .bg-dots {
-  background-image: radial-gradient(var(--border) 1px, transparent 1px);
+  background-image: radial-gradient(var(--dot-color) 1.2px, transparent 1.2px);
   background-size: 20px 20px;
-  background-color: var(--bg);
 }
 .container-site {
   max-width: 1200px;
