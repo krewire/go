@@ -29,7 +29,7 @@
 <body class="w-full min-w-0 flex flex-col min-h-screen">
 
   <!-- NAVBAR (Krewire UI) -->
-  <Navbar BrandName="Krewire Auth" BrandBadge="IAM" hideGitHub=true>
+  <Navbar BrandName="Krewire Auth" BrandBadge="IAM" showEcosystemMenu=true hideGitHub=true>
     <a href="#features" class="text-sm font-bold text-fg dark:text-fg-dark px-3 py-1.5 rounded-md hover:bg-bg-2 dark:hover:bg-bg-dark-2 hover:text-primary transition-all duration-150">Features</a>
     <a href="#standards" class="text-sm font-bold text-fg dark:text-fg-dark px-3 py-1.5 rounded-md hover:bg-bg-2 dark:hover:bg-bg-dark-2 hover:text-primary transition-all duration-150">Standards</a>
     <a href="#security" class="text-sm font-bold text-fg dark:text-fg-dark px-3 py-1.5 rounded-md hover:bg-bg-2 dark:hover:bg-bg-dark-2 hover:text-primary transition-all duration-150">Security</a>
@@ -50,7 +50,7 @@
   <main id="main" class="w-full min-w-0 flex-1 max-w-none">{content}</main>
 
   <!-- FOOTER (Krewire UI) -->
-  <Footer variant="full" version={version} />
+  <Footer variant="full" version={version} showEcosystemFooter=true />
 </body>
 </html>
 
@@ -61,42 +61,104 @@
   --secondary: #00D1C1;
   --secondary-content: #0B1F3B;
   --accent: #FF3B2E;
+  --accent-content: #ffffff;
   --bg: #FAF8F4;
-  --bg-2: #F0EDE6;
+  --bg-2: #f2ede4;
   --fg: #0B1F3B;
-  --muted: #57677D;
+  --muted: #57677d;
   --border: #0B1F3B;
+  --border-subtle: rgba(11,31,59,.18);
   --pop-border: 2.5px solid var(--border);
   --pop-border-thin: 2px solid var(--border);
   --pop-shadow: 4px 4px 0px var(--border);
   --pop-shadow-lg: 6px 6px 0px var(--border);
   --pop-shadow-sm: 2px 2px 0px var(--border);
-  --dot-color: rgba(11, 31, 59, 0.05);
+  --dot-color: rgba(11,31,59,.08);
+  --radius: 14px;
+  --shadow: var(--pop-shadow);
+  --success: #39D353;
+  --warning: #ffb703;
+  --error: #FF3B2E;
+  --info: #00D1C1;
+  --show-sun: inline;
+  --show-moon: none;
 }
-:root[data-theme="dark"], [data-theme="dark"], html[data-theme="dark"] {
-  --primary: #39D353;
-  --primary-content: #0B1F3B;
-  --secondary: #112646;
-  --secondary-content: #FAF8F4;
+:root[data-theme="dark"], html[data-theme="dark"], .dark {
+  --primary: #39D353 !important;
+  --primary-content: #0B1F3B !important;
+  --secondary: #112646 !important;
+  --secondary-content: #FAF8F4 !important;
   --bg: #0B1F3B;
   --bg-2: #112646;
   --fg: #FAF8F4;
-  --muted: #9AB0CE;
+  --muted: #9ab0ce;
   --border: #FAF8F4;
+  --border-subtle: rgba(250,248,244,.2);
   --pop-border: 2.5px solid var(--border);
   --pop-border-thin: 2px solid var(--border);
-  --pop-shadow: 4px 4px 0px var(--primary);
-  --pop-shadow-lg: 6px 6px 0px var(--primary);
-  --pop-shadow-sm: 2px 2px 0px var(--primary);
-  --dot-color: rgba(250, 248, 244, 0.05);
+  --pop-shadow: 4px 4px 0px var(--border);
+  --pop-shadow-lg: 6px 6px 0px var(--border);
+  --pop-shadow-sm: 2px 2px 0px var(--border);
+  --dot-color: rgba(250,248,244,.09);
+  --shadow: var(--pop-shadow);
+  --show-sun: none;
+  --show-moon: inline;
 }
-.bg-dots {
-  background-image: radial-gradient(var(--dot-color) 1.2px, transparent 1.2px);
-  background-size: 20px 20px;
+
+#main {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  overflow: clip;
 }
+
+#main h1,
+#main h2,
+#main h3 {
+  text-wrap: balance;
+}
+
+#main p {
+  text-wrap: pretty;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #main *,
+  #main *::before,
+  #main *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Container & Spacing System */
 .container-site {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 1.5rem;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 82rem !important;
+  padding-left: 1.25rem !important;
+  padding-right: 1.25rem !important;
+  box-sizing: border-box !important;
+}
+@media (min-width: 640px) {
+  .container-site {
+    padding-left: 2rem !important;
+    padding-right: 2rem !important;
+  }
+}
+@media (min-width: 1024px) {
+  .container-site {
+    padding-left: 2.5rem !important;
+    padding-right: 2.5rem !important;
+  }
+}
+@media (min-width: 1280px) {
+  .container-site {
+    padding-left: 3rem !important;
+    padding-right: 3rem !important;
+  }
 }
 </style>
