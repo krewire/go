@@ -29,7 +29,7 @@
 <body class="w-full min-w-0 flex flex-col min-h-screen">
 
   <!-- NAVBAR with custom Krewire Cloud slots for desktop & mobile drawer -->
-  <Navbar BrandName="Krewire Cloud" BrandBadge="PaaS" hideGitHub=true>
+  <Navbar BrandName="Krewire Cloud" BrandBadge="PaaS" showEcosystemMenu=true hideGitHub=true>
     <a href="#capabilities" class="text-sm font-bold text-fg dark:text-fg-dark px-3 py-1.5 rounded-md hover:bg-bg-2 dark:hover:bg-bg-dark-2 hover:text-primary transition-all duration-150">Capabilities</a>
     <a href="#pipeline" class="text-sm font-bold text-fg dark:text-fg-dark px-3 py-1.5 rounded-md hover:bg-bg-2 dark:hover:bg-bg-dark-2 hover:text-primary transition-all duration-150">Pipeline</a>
     <a href="#topologies" class="text-sm font-bold text-fg dark:text-fg-dark px-3 py-1.5 rounded-md hover:bg-bg-2 dark:hover:bg-bg-dark-2 hover:text-primary transition-all duration-150">Topologies</a>
@@ -50,7 +50,7 @@
   <main id="main" class="w-full min-w-0 flex-1 max-w-none">{content}</main>
 
   <!-- FOOTER (Krewire UI) -->
-  <Footer variant="full" version={version} />
+  <Footer variant="full" version={version} showEcosystemFooter=true />
 </body>
 </html>
 
@@ -74,7 +74,7 @@
   --pop-shadow: 4px 4px 0px var(--border);
   --pop-shadow-lg: 6px 6px 0px var(--border);
   --pop-shadow-sm: 2px 2px 0px var(--border);
-  --dot-color: rgba(11,31,59,.05);
+  --dot-color: rgba(11,31,59,.08);
   --radius: 14px;
   --shadow: var(--pop-shadow);
   --success: #39D353;
@@ -100,20 +100,66 @@
   --pop-shadow: 4px 4px 0px var(--border);
   --pop-shadow-lg: 6px 6px 0px var(--border);
   --pop-shadow-sm: 2px 2px 0px var(--border);
-  --dot-color: rgba(250,248,244,.05);
+  --dot-color: rgba(250,248,244,.09);
   --shadow: var(--pop-shadow);
   --show-sun: none;
   --show-moon: inline;
-}
-
-.bg-dots {
-  background-image: radial-gradient(var(--dot-color) 1.2px, transparent 1.2px);
-  background-size: 20px 20px;
 }
 
 #main {
   width: 100% !important;
   max-width: 100% !important;
   min-width: 0 !important;
+  overflow: clip;
+}
+
+#main h1,
+#main h2,
+#main h3 {
+  text-wrap: balance;
+}
+
+#main p {
+  text-wrap: pretty;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #main *,
+  #main *::before,
+  #main *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Container & Spacing System */
+.container-site {
+  margin-left: auto !important;
+  margin-right: auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 82rem !important;
+  padding-left: 1.25rem !important;
+  padding-right: 1.25rem !important;
+  box-sizing: border-box !important;
+}
+@media (min-width: 640px) {
+  .container-site {
+    padding-left: 2rem !important;
+    padding-right: 2rem !important;
+  }
+}
+@media (min-width: 1024px) {
+  .container-site {
+    padding-left: 2.5rem !important;
+    padding-right: 2.5rem !important;
+  }
+}
+@media (min-width: 1280px) {
+  .container-site {
+    padding-left: 3rem !important;
+    padding-right: 3rem !important;
+  }
 }
 </style>
