@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{title}</title>
+  <meta name="description" content="Krewire Auth — Sovereign Enterprise Identity, SSO (OIDC/SAML2), MFA (TOTP), and Hierarchical RBAC Platform. Built with stdlib-first Go security.">
+  <link rel="canonical" href="https://auth.krewire.com/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="/assets/krewire.css">
+  <script src="/assets/krewire.js" defer></script>
+  <meta name="theme-color" content="#0B1F3B">
+
+  <!-- OpenGraph -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{title}">
+  <meta property="og:description" content="Krewire Auth — Sovereign Enterprise Identity, SSO (OIDC/SAML2), MFA (TOTP), and Hierarchical RBAC Platform. Built with stdlib-first Go security.">
+  <meta property="og:image" content="https://auth.krewire.com/assets/images/krewire-with-mark-h-dark.png">
+  <meta property="og:url" content="https://auth.krewire.com/">
+  <meta property="og:site_name" content="Krewire Auth">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="{title}">
+  <meta name="twitter:description" content="Krewire Auth — Sovereign Enterprise Identity, SSO (OIDC/SAML2), MFA (TOTP), and Hierarchical RBAC Platform. Built with stdlib-first Go security.">
+</head>
+<body class="w-full min-w-0 flex flex-col min-h-screen">
+
+  <!-- NAVBAR (Krewire UI) -->
+  <Navbar BrandName="Krewire Auth" BrandBadge="IAM" hideGitHub=true>
+    <a href="#features" class="text-sm font-bold text-fg dark:text-fg-dark px-3 py-1.5 rounded-md hover:bg-bg-2 dark:hover:bg-bg-dark-2 hover:text-primary transition-all duration-150">Features</a>
+    <a href="#standards" class="text-sm font-bold text-fg dark:text-fg-dark px-3 py-1.5 rounded-md hover:bg-bg-2 dark:hover:bg-bg-dark-2 hover:text-primary transition-all duration-150">Standards</a>
+    <a href="#security" class="text-sm font-bold text-fg dark:text-fg-dark px-3 py-1.5 rounded-md hover:bg-bg-2 dark:hover:bg-bg-dark-2 hover:text-primary transition-all duration-150">Security</a>
+    <a href="https://krewire.com/docs" class="text-sm font-bold text-fg dark:text-fg-dark px-3 py-1.5 rounded-md hover:bg-bg-2 dark:hover:bg-bg-dark-2 hover:text-primary transition-all duration-150">Docs</a>
+    <a href="/login" class="btn btn-primary btn-sm ml-2">Sign In →</a>
+
+    <div slot="drawer">
+      <a href="#features" class="mobile-link flex items-center gap-2 px-3 py-2.5 rounded-lg font-bold text-sm text-fg dark:text-fg-dark min-h-[44px] hover:bg-bg-2 dark:hover:bg-bg-dark-2 transition-all">Features</a>
+      <a href="#standards" class="mobile-link flex items-center gap-2 px-3 py-2.5 rounded-lg font-bold text-sm text-fg dark:text-fg-dark min-h-[44px] hover:bg-bg-2 dark:hover:bg-bg-dark-2 transition-all">Standards</a>
+      <a href="#security" class="mobile-link flex items-center gap-2 px-3 py-2.5 rounded-lg font-bold text-sm text-fg dark:text-fg-dark min-h-[44px] hover:bg-bg-2 dark:hover:bg-bg-dark-2 transition-all">Security</a>
+      <a href="https://krewire.com/docs" class="mobile-link flex items-center gap-2 px-3 py-2.5 rounded-lg font-bold text-sm text-fg dark:text-fg-dark min-h-[44px] hover:bg-bg-2 dark:hover:bg-bg-dark-2 transition-all">Documentation</a>
+      <hr class="my-2" style="border-color:var(--pop-border); border-width:1.5px">
+      <a href="/login" class="mobile-link flex items-center justify-center gap-2 px-3 py-3 rounded-lg font-extrabold text-sm min-h-[44px] btn-primary">Sign In →</a>
+    </div>
+  </Navbar>
+
+  <!-- PAGE CONTENT -->
+  <main id="main" class="w-full min-w-0 flex-1 max-w-none">{content}</main>
+
+  <!-- FOOTER (Krewire UI) -->
+  <Footer variant="full" version={version} />
+</body>
+</html>
+
+<style>
+:root {
+  --primary: #39D353;
+  --primary-content: #0B1F3B;
+  --secondary: #00D1C1;
+  --secondary-content: #0B1F3B;
+  --accent: #FF3B2E;
+  --bg: #FAF8F4;
+  --bg-2: #F0EDE6;
+  --fg: #0B1F3B;
+  --muted: #57677D;
+  --border: #0B1F3B;
+  --pop-border: 2.5px solid var(--border);
+  --pop-border-thin: 2px solid var(--border);
+  --pop-shadow: 4px 4px 0px var(--border);
+  --pop-shadow-lg: 6px 6px 0px var(--border);
+  --pop-shadow-sm: 2px 2px 0px var(--border);
+}
+:root[data-theme="dark"], [data-theme="dark"], html[data-theme="dark"] {
+  --primary: #39D353;
+  --primary-content: #0B1F3B;
+  --secondary: #112646;
+  --secondary-content: #FAF8F4;
+  --bg: #0B1F3B;
+  --bg-2: #112646;
+  --fg: #FAF8F4;
+  --muted: #9AB0CE;
+  --border: #FAF8F4;
+  --pop-border: 2.5px solid var(--border);
+  --pop-border-thin: 2px solid var(--border);
+  --pop-shadow: 4px 4px 0px var(--primary);
+  --pop-shadow-lg: 6px 6px 0px var(--primary);
+  --pop-shadow-sm: 2px 2px 0px var(--primary);
+}
+.bg-dots {
+  background-image: radial-gradient(var(--border) 1px, transparent 1px);
+  background-size: 20px 20px;
+  background-color: var(--bg);
+}
+.container-site {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+</style>
