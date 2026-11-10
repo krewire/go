@@ -1,0 +1,237 @@
+name: Release Pipeline (Multi-Track)
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Krewire Auth IAM Multi-Track Release Pipeline (ADR-R7P3K)
+# Tracks: lts, stable, pre-release (rc, beta, alpha), nightly, experimental, dev
+# ─────────────────────────────────────────────────────────────────────────────
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'             # stable (GA)
+      - 'v[0-9]+.[0-9]+.[0-9]+-lts*'        # lts
+      - 'v[0-9]+.[0-9]+.[0-9]+-rc.*'        # rc
+      - 'v[0-9]+.[0-9]+.[0-9]+-beta.*'      # beta
+      - 'v[0-9]+.[0-9]+.[0-9]+-alpha.*'     # alpha
+      - 'v[0-9]+.[0-9]+.[0-9]+-nightly.*'   # nightly tag
+      - 'v[0-9]+.[0-9]+.[0-9]+-exp.*'       # experimental tag
+      - 'v[0-9]+.[0-9]+.[0-9]+-dev.*'       # dev tag
+  schedule:
+    - cron: '0 2 * * *'                      # Nightly build at 02:00 UTC
+  workflow_dispatch:
+    inputs:
+      track:
+        description: 'Release track to build and publish'
+        required: true
+        type: choice
+        default: 'stable'
+        options:
+          - 'lts'
+          - 'stable'
+          - 'rc'
+          - 'beta'
+          - 'alpha'
+          - 'nightly'
+          - 'experimental'
+          - 'dev'
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: release-auth-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  classify:
+    name: Classify Release Track
+    runs-on: ubuntu-latest
+    outputs:
+      track: ${{ steps.meta.outputs.track }}
+      version: ${{ steps.meta.outputs.version }}
+      is_prerelease: ${{ steps.meta.outputs.is_prerelease }}
+    steps:
+      - name: Parse Trigger & Track
+        id: meta
+        run: |
+          REF="${GITHUB_REF:-}"
+          EVENT="${GITHUB_EVENT_NAME}"
+          TRACK="${{ inputs.track }}"
+          
+          if [ "${EVENT}" = "schedule" ]; then
+            TRACK="nightly"
+            DATE_TAG="$(date -u +%Y%m%d)"
+            VER="v0.2.0-nightly.${DATE_TAG}"
+            PRERELEASE="true"
+          elif [[ "${REF}" == refs/tags/* ]]; then
+            TAG="${REF#refs/tags/}"
+            VER="${TAG}"
+            if [[ "${TAG}" =~ -lts ]]; then
+              TRACK="lts"
+              PRERELEASE="false"
+            elif [[ "${TAG}" =~ -rc ]]; then
+              TRACK="rc"
+              PRERELEASE="true"
+            elif [[ "${TAG}" =~ -beta ]]; then
+              TRACK="beta"
+              PRERELEASE="true"
+            elif [[ "${TAG}" =~ -alpha ]]; then
+              TRACK="alpha"
+              PRERELEASE="true"
+            elif [[ "${TAG}" =~ -nightly ]]; then
+              TRACK="nightly"
+              PRERELEASE="true"
+            elif [[ "${TAG}" =~ -exp ]]; then
+              TRACK="experimental"
+              PRERELEASE="true"
+            elif [[ "${TAG}" =~ -dev ]]; then
+              TRACK="dev"
+              PRERELEASE="true"
+            else
+              TRACK="stable"
+              PRERELEASE="false"
+            fi
+          else
+            if [ -z "${TRACK}" ]; then TRACK="dev"; fi
+            DATE_TAG="$(date -u +%Y%m%d)"
+            VER="v0.2.0-${TRACK}.${DATE_TAG}.${GITHUB_SHA::7}"
+            if [ "${TRACK}" = "stable" ] || [ "${TRACK}" = "lts" ]; then
+              PRERELEASE="false"
+            else
+              PRERELEASE="true"
+            fi
+          fi
+
+          echo "track=${TRACK}" >> $GITHUB_OUTPUT
+          echo "version=${VER}" >> $GITHUB_OUTPUT
+          echo "is_prerelease=${PRERELEASE}" >> $GITHUB_OUTPUT
+          echo "Identified Track: ${TRACK}, Version: ${VER}, PreRelease: ${PRERELEASE}"
+
+  quality-gate:
+    name: Mandatory Quality Gates
+    needs: [classify]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+          check-latest: true
+
+      - name: Verify Formatting (gofmt)
+        run: |
+          DIFF=$(gofmt -l .)
+          if [ -n "$DIFF" ]; then
+            echo "::error::Files not formatted with gofmt:"
+            echo "$DIFF"
+            exit 1
+          fi
+
+      - name: Static Analysis (go vet)
+        run: go vet ./...
+
+      - name: Run Test Suite
+        run: go test -v -race ./...
+
+      - name: Verify Pure-Go Build (CGO_ENABLED=0)
+        run: CGO_ENABLED=0 go build -ldflags="-s -w" ./cmd/krewire-auth-server
+
+  build-artifacts:
+    name: Cross-Compile IAM Server Binaries
+    needs: [classify, quality-gate]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: linux
+            arch: amd64
+            suffix: ""
+          - os: linux
+            arch: arm64
+            suffix: ""
+          - os: darwin
+            arch: amd64
+            suffix: ""
+          - os: darwin
+            arch: arm64
+            suffix: ""
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+
+      - name: Build Binary
+        run: |
+          VERSION="${{ needs.classify.outputs.version }}"
+          OUTPUT_NAME="krewire-auth-server-${VERSION}-${{ matrix.os }}-${{ matrix.arch }}${{ matrix.suffix }}"
+          mkdir -p dist
+          
+          CGO_ENABLED=0 GOOS=${{ matrix.os }} GOARCH=${{ matrix.arch }} go build \
+            -ldflags="-s -w -X 'github.com/krewire/auth.VersionStringOverride=${VERSION}'" \
+            -o "dist/${OUTPUT_NAME}" \
+            ./cmd/krewire-auth-server
+            
+          cd dist
+          sha256sum "${OUTPUT_NAME}" > "${OUTPUT_NAME}.sha256"
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: auth-bin-${{ matrix.os }}-${{ matrix.arch }}
+          path: dist/*
+          retention-days: 5
+
+  publish:
+    name: Publish Release & Registry Assets
+    needs: [classify, quality-gate, build-artifacts]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Download Built Binaries
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          pattern: auth-bin-*
+          merge-multiple: true
+
+      - name: Consolidate Checksums
+        run: |
+          cd release-assets
+          cat *.sha256 > SHA256SUMS.txt || true
+          ls -la
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
+        with:
+          tag_name: ${{ needs.classify.outputs.version }}
+          name: Krewire Auth IAM ${{ needs.classify.outputs.version }} (${{ needs.classify.outputs.track }})
+          prerelease: ${{ needs.classify.outputs.is_prerelease == 'true' }}
+          draft: false
+          files: |
+            release-assets/*
+          body: |
+            ### Krewire Auth IAM Platform Release — Track: `${{ needs.classify.outputs.track }}`
+            
+            - **Version**: `${{ needs.classify.outputs.version }}`
+            - **Track**: `${{ needs.classify.outputs.track }}`
+            - **Commit**: `${{ github.sha }}`
+            - **Pure-Go Invariant**: Built with `CGO_ENABLED=0`
+            
+            #### Checksums (SHA-256)
+            ```
+            $(cat release-assets/SHA256SUMS.txt)
+            ```
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
