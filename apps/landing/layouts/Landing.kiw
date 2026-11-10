@@ -34,7 +34,7 @@
     <a href="#pipeline" class="text-sm font-bold text-fg dark:text-fg-dark px-3 py-1.5 rounded-md hover:bg-bg-2 dark:hover:bg-bg-dark-2 hover:text-primary transition-all duration-150">Pipeline</a>
     <a href="#topologies" class="text-sm font-bold text-fg dark:text-fg-dark px-3 py-1.5 rounded-md hover:bg-bg-2 dark:hover:bg-bg-dark-2 hover:text-primary transition-all duration-150">Topologies</a>
     <a href="https://krewire.com/docs" class="text-sm font-bold text-fg dark:text-fg-dark px-3 py-1.5 rounded-md hover:bg-bg-2 dark:hover:bg-bg-dark-2 hover:text-primary transition-all duration-150">Docs</a>
-    <a href="/console" class="btn btn-primary btn-sm ml-2">Console →</a>
+    <a href="https://dash.krewire.com/console" class="btn btn-primary btn-sm ml-2">Console →</a>
 
     <div slot="drawer">
       <a href="#capabilities" class="mobile-link flex items-center gap-2 px-3 py-2.5 rounded-lg font-bold text-sm text-fg dark:text-fg-dark min-h-[44px] hover:bg-bg-2 dark:hover:bg-bg-dark-2 transition-all">Capabilities</a>
@@ -42,7 +42,7 @@
       <a href="#topologies" class="mobile-link flex items-center gap-2 px-3 py-2.5 rounded-lg font-bold text-sm text-fg dark:text-fg-dark min-h-[44px] hover:bg-bg-2 dark:hover:bg-bg-dark-2 transition-all">Topologies</a>
       <a href="https://krewire.com/docs" class="mobile-link flex items-center gap-2 px-3 py-2.5 rounded-lg font-bold text-sm text-fg dark:text-fg-dark min-h-[44px] hover:bg-bg-2 dark:hover:bg-bg-dark-2 transition-all">Documentation</a>
       <hr class="my-2" style="border-color:var(--pop-border); border-width:1.5px">
-      <a href="/console" class="mobile-link flex items-center justify-center gap-2 px-3 py-3 rounded-lg font-extrabold text-sm min-h-[44px] btn-primary">Open Console →</a>
+      <a href="https://dash.krewire.com/console" class="mobile-link flex items-center justify-center gap-2 px-3 py-3 rounded-lg font-extrabold text-sm min-h-[44px] btn-primary">Open Console →</a>
     </div>
   </Navbar>
 

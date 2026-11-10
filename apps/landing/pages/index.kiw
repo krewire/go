@@ -41,7 +41,7 @@ layout: Landing
 
           <!-- Action Buttons -->
           <HStack gap="sm" wrap=true class="w-full sm:w-auto">
-            <Button Variant="primary" Size="lg" Href="/console">Open Cloud Console →</Button>
+            <Button Variant="primary" Size="lg" Href="https://dash.krewire.com/console">Open Dash Console →</Button>
             <Button Variant="outline" Size="lg" Href="https://krewire.com/docs/guides/hybrid-paas-and-cloud">Cloud Architecture Docs →</Button>
           </HStack>
 
@@ -425,7 +425,7 @@ layout: Landing
             <li class="flex items-center gap-2"><span class="text-primary font-bold">●</span> Integrated with Krewire Auth for secure team access</li>
           </ul>
           <HStack gap="sm" wrap=true class="pt-2">
-            <Button Variant="primary" Size="md" Href="/console">Launch Web Console →</Button>
+            <Button Variant="primary" Size="md" Href="https://dash.krewire.com/console">Launch Dash Console →</Button>
             <Button Variant="outline" Size="md" Href="https://krewire.com/docs/guides/hybrid-paas-and-cloud">Documentation</Button>
           </HStack>
         </VStack>
@@ -438,7 +438,7 @@ layout: Landing
               <span class="w-2.5 h-2.5 rounded-full bg-[#ffbd2e]"></span>
               <span class="w-2.5 h-2.5 rounded-full bg-[#39D353]"></span>
             </HStack>
-            <span class="text-2xs font-mono font-bold text-slate-400">cloud.krewire.com/console</span>
+            <span class="text-2xs font-mono font-bold text-slate-400">dash.krewire.com/console</span>
             <span class="badge badge-secondary text-3xs font-mono">LIVE</span>
           </HStack>
           <div class="p-4 sm:p-5 font-mono text-xs text-slate-300 flex flex-col gap-3">
@@ -493,7 +493,7 @@ layout: Landing
           Deploy your Go applications with single-binary simplicity, zero downtime releases, and zero monthly hypervisor overhead.
         </p>
         <HStack gap="sm" wrap=true justify="center" class="w-full sm:w-auto">
-          <Button Variant="primary" Size="lg" Href="/console">Open Cloud Console →</Button>
+          <Button Variant="primary" Size="lg" Href="https://dash.krewire.com/console">Open Dash Console →</Button>
           <Button Variant="outline" Size="lg" Href="https://krewire.com/docs/guides/hybrid-paas-and-cloud">Architecture Docs →</Button>
         </HStack>
         <div class="w-full max-w-md sm:max-w-lg mx-auto text-left mt-2">
