@@ -1,0 +1,14 @@
+project:
+  name: "auth-landing"
+  kind: site
+  version: "v0.1.0"
+  author: "Krewire Contributors"
+
+title: "Krewire Auth — Sovereign Enterprise Identity, SSO, MFA & RBAC"
+
+build:
+  output: ".krewire/build"
+  base: "/"
+
+dev:
+  port: 8091

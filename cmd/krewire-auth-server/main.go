@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"syscall"
@@ -145,14 +146,46 @@ func main() {
 		_, _ = w.Write([]byte(`{"status":"healthy","service":"krewire-auth-server"}`))
 	})
 
-	mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/" {
-			http.NotFound(w, r)
-			return
+	landingDir := os.Getenv("AUTH_LANDING_DIR")
+	if landingDir == "" {
+		candidates := []string{
+			"/app/landing",
+			"apps/landing/.krewire/build",
+			"../apps/landing/.krewire/build",
+			"../../auth/apps/landing/.krewire/build",
 		}
-		// /account shows the signed-in user or sends the browser to /login.
-		http.Redirect(w, r, DefaultLoginRedirect, http.StatusFound)
-	})
+		for _, c := range candidates {
+			if fi, err := os.Stat(c); err == nil && fi.IsDir() {
+				landingDir = c
+				break
+			}
+		}
+	}
+
+	if landingDir != "" {
+		landingFS := http.FileServer(http.Dir(landingDir))
+		mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
+			if r.URL.Path == "/" {
+				landingFS.ServeHTTP(w, r)
+				return
+			}
+			target := filepath.Join(landingDir, filepath.Clean(r.URL.Path))
+			if fi, err := os.Stat(target); err == nil && !fi.IsDir() {
+				landingFS.ServeHTTP(w, r)
+				return
+			}
+			http.NotFound(w, r)
+		})
+	} else {
+		mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
+			if r.URL.Path != "/" {
+				http.NotFound(w, r)
+				return
+			}
+			// /account shows the signed-in user or sends the browser to /login.
+			http.Redirect(w, r, DefaultLoginRedirect, http.StatusFound)
+		})
+	}
 
 	// 3. Request logging + trusted proxy handling wrap the entire mux.
 	handler := logRequests(logger)(middleware.TrustProxy(cfg.trustProxy)(mux))
