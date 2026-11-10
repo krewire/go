@@ -41,7 +41,7 @@ layout: Landing
 
           <!-- Action Buttons -->
           <HStack gap="sm" wrap=true class="w-full sm:w-auto">
-            <Button Variant="primary" Size="lg" Href="/console">Open Cloud Console →</Button>
+            <Button Variant="primary" Size="lg" Href="https://dash.krewire.com/console">Open Dash Console →</Button>
             <Button Variant="outline" Size="lg" Href="https://krewire.com/docs/guides/hybrid-paas-and-cloud">Cloud Architecture Docs →</Button>
           </HStack>
 
@@ -64,9 +64,9 @@ layout: Landing
 <span class="text-slate-400">◈ verify</span>    parsing krewire.yaml (kind=service, tenant=acme)
 <span class="text-primary font-bold">✓ build</span>     hermetic compile: linux/amd64 (<span class="text-[#00D1C1]">cgo=0</span>) in 1.1s
 <span class="text-primary font-bold">✓ artifact</span>  digest sha256:8f3c4e... (12.4 MB stripped binary)
-<span class="text-primary font-bold">✓ spawn</span>     process assigned to internal port :20005 (cgroup isolated)
-<span class="text-primary font-bold">✓ probe</span>     GET http://127.0.0.1:20005/healthz -> <span class="text-primary font-bold">200 OK</span> in 1.2ms
-<span class="text-primary font-bold">✓ route</span>     edge gateway hot-swap: acme-api.krewire.cloud -> :20005
+<span class="text-primary font-bold">✓ spawn</span>     process isolated in cgroup sandbox (PID 14209)
+<span class="text-primary font-bold">✓ probe</span>     GET /healthz -> <span class="text-primary font-bold">200 OK</span> in 1.2ms
+<span class="text-primary font-bold">✓ route</span>     edge gateway hot-swap: acme-api.krewire.cloud -> ACTIVE
 <span class="text-primary font-bold">✓ drain</span>     previous release (pid 14209) gracefully retired after 15s
 
 <span class="text-[#00D1C1] font-bold">● live</span>      release v1.4.2 healthy under tenant <span class="text-primary font-bold">acme</span>
@@ -128,7 +128,7 @@ layout: Landing
           </HStack>
           <h3 class="text-lg font-black tracking-tight mb-2 text-fg dark:text-fg-dark">Zero-Downtime Supervisor</h3>
           <p class="text-xs sm:text-sm text-muted dark:text-muted-dark leading-relaxed mb-4">
-            Active child process lifecycle manager. Spawns new releases on dedicated internal ports, conducts sub-millisecond <code class="code-inline">/healthz</code> verification, and seamlessly hot-swaps edge traffic while gracefully draining existing requests.
+            Active child process lifecycle manager. Spawns new releases in isolated execution sandboxes, conducts sub-millisecond <code class="code-inline">/healthz</code> verification, and seamlessly hot-swaps edge traffic while gracefully draining existing requests.
           </p>
         </div>
         <div class="pt-3 border-t border-pop-thin">
@@ -306,7 +306,7 @@ layout: Landing
         </HStack>
         <h3 class="text-base font-black tracking-tight mb-2 text-fg dark:text-fg-dark">Supervisor Health Check</h3>
         <p class="text-xs text-muted dark:text-muted-dark leading-relaxed">
-          Supervisor allocates an isolated localhost port, injects environment secrets in-memory, launches the child process, and polls <code class="code-inline">/healthz</code> until 200 OK.
+          Supervisor allocates an isolated execution sandbox, injects environment secrets in-memory, launches the child process, and polls <code class="code-inline">/healthz</code> until 200 OK.
         </p>
       </div>
 
@@ -425,7 +425,7 @@ layout: Landing
             <li class="flex items-center gap-2"><span class="text-primary font-bold">●</span> Integrated with Krewire Auth for secure team access</li>
           </ul>
           <HStack gap="sm" wrap=true class="pt-2">
-            <Button Variant="primary" Size="md" Href="/console">Launch Web Console →</Button>
+            <Button Variant="primary" Size="md" Href="https://dash.krewire.com/console">Launch Dash Console →</Button>
             <Button Variant="outline" Size="md" Href="https://krewire.com/docs/guides/hybrid-paas-and-cloud">Documentation</Button>
           </HStack>
         </VStack>
@@ -438,7 +438,7 @@ layout: Landing
               <span class="w-2.5 h-2.5 rounded-full bg-[#ffbd2e]"></span>
               <span class="w-2.5 h-2.5 rounded-full bg-[#39D353]"></span>
             </HStack>
-            <span class="text-2xs font-mono font-bold text-slate-400">cloud.krewire.com/console</span>
+            <span class="text-2xs font-mono font-bold text-slate-400">dash.krewire.com/console</span>
             <span class="badge badge-secondary text-3xs font-mono">LIVE</span>
           </HStack>
           <div class="p-4 sm:p-5 font-mono text-xs text-slate-300 flex flex-col gap-3">
@@ -447,7 +447,7 @@ layout: Landing
                 <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
                 <span class="font-bold text-white">acme-api (service)</span>
               </HStack>
-              <span class="text-emerald-400 font-bold">HEALTHY :20005</span>
+              <span class="text-emerald-400 font-bold">HEALTHY (HOT-SWAPPED)</span>
             </HStack>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-2xs">
               <div class="p-2 rounded bg-slate-900 border border-slate-800">
@@ -464,7 +464,7 @@ layout: Landing
               </div>
             </div>
             <div class="mt-1 p-2.5 rounded bg-black/60 font-mono text-3xs sm:text-2xs leading-relaxed text-slate-400 overflow-x-auto">
-              <div class="text-emerald-400">11:20:14 INFO supervisor: release v1.4.2 active on port :20005</div>
+              <div class="text-emerald-400">11:20:14 INFO supervisor: release v1.4.2 active and verified</div>
               <div>11:20:15 INFO gateway: edge routing updated (subdomain=acme-api)</div>
               <div>11:20:16 INFO healthz: probe ok in 1.1ms status=200</div>
             </div>
@@ -493,7 +493,7 @@ layout: Landing
           Deploy your Go applications with single-binary simplicity, zero downtime releases, and zero monthly hypervisor overhead.
         </p>
         <HStack gap="sm" wrap=true justify="center" class="w-full sm:w-auto">
-          <Button Variant="primary" Size="lg" Href="/console">Open Cloud Console →</Button>
+          <Button Variant="primary" Size="lg" Href="https://dash.krewire.com/console">Open Dash Console →</Button>
           <Button Variant="outline" Size="lg" Href="https://krewire.com/docs/guides/hybrid-paas-and-cloud">Architecture Docs →</Button>
         </HStack>
         <div class="w-full max-w-md sm:max-w-lg mx-auto text-left mt-2">
