@@ -11,6 +11,7 @@ COPY dash/ ./dash/
 COPY krew/ ./krew/
 COPY forge/ ./forge/
 COPY ui/ ./ui/
+COPY internal/ ./internal/
 
 WORKDIR /workspace/auth
 RUN CGO_ENABLED=0 go build -ldflags="-s -w" -o /bin/krewire-auth-server ./cmd/krewire-auth-server
