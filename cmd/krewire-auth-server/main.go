@@ -7,6 +7,8 @@ import (
 	"database/sql"
 	"encoding/base64"
 	"encoding/hex"
+	"errors"
+	"flag"
 	"fmt"
 	"net/http"
 	"os"
@@ -104,8 +106,67 @@ func main() {
 		os.Exit(1)
 	}
 
-	resetStore := identity.NewMemoryResetTokenStore()
-	auditLedger := audit.NewMemoryLedger()
+	// 1.1 CLI mode for user administration
+	if len(os.Args) > 1 && os.Args[1] == "user" {
+		handleUserCLI(os.Args[2:], userStore)
+		return
+	}
+
+	var resetStore identity.ResetTokenStore = identity.NewMemoryResetTokenStore()
+	var auditLedger audit.Ledger = audit.NewMemoryLedger()
+	if db != nil {
+		sqlReset, err := identity.NewSQLResetTokenStore(db, cfg.driver)
+		if err != nil {
+			logger.Error("failed to open reset store", "error", err)
+			os.Exit(1)
+		}
+		resetStore = sqlReset
+
+		sqlAudit, err := audit.NewSQLAuditLedger(db, cfg.driver)
+		if err != nil {
+			logger.Error("failed to open audit ledger", "error", err)
+			os.Exit(1)
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), DefaultMigrationTimeout)
+		if err := sqlAudit.Migrate(ctx); err != nil {
+			cancel()
+			logger.Error("failed to migrate audit ledger", "error", err)
+			os.Exit(1)
+		}
+		cancel()
+		auditLedger = sqlAudit
+	}
+
+	// 1.2 Bootstrap initial admin user if configured
+	if cfg.adminEmail != "" && cfg.adminPassword != "" {
+		ctx, cancel := context.WithTimeout(context.Background(), DefaultMigrationTimeout)
+		_, err := userStore.GetUserByEmail(ctx, cfg.adminEmail)
+		if errors.Is(err, identity.ErrUserNotFound) {
+			hashed, err := identity.HashPassword(cfg.adminPassword)
+			if err != nil {
+				logger.Error("failed to hash admin password", "error", err)
+			} else {
+				adminName := cfg.adminName
+				if adminName == "" {
+					adminName = "Administrator"
+				}
+				adminUser := &identity.User{
+					TenantID:     cfg.defaultTenant,
+					Email:        cfg.adminEmail,
+					Name:         adminName,
+					PasswordHash: hashed,
+					Roles:        []string{"superadmin", "org_admin", "developer"},
+					Status:       "active",
+				}
+				if err := userStore.CreateUser(ctx, adminUser); err != nil {
+					logger.Error("failed to bootstrap admin user", "error", err)
+				} else {
+					logger.Info("bootstrapped initial admin user", "email", cfg.adminEmail)
+				}
+			}
+		}
+		cancel()
+	}
 
 	// 2. WebAuth handler.
 	webHandler := webauth.NewHandler(webauth.Config{
@@ -259,6 +320,10 @@ type config struct {
 	// signupRoles (AUTH_SIGNUP_ROLES, default "developer") are granted to
 	// self-registered users.
 	signupRoles []string
+	// Optional bootstrap admin user
+	adminEmail    string
+	adminPassword string
+	adminName     string
 }
 
 func (c *config) hasTLS() bool { return c.tlsCert != "" && c.tlsKey != "" }
@@ -326,6 +391,11 @@ func loadConfig(logger interface {
 	if rl.Disabled {
 		logger.Warn("rate limiting disabled (AUTH_RATE_LIMIT=off)")
 	}
+
+	c.adminEmail = envOr("AUTH_ADMIN_EMAIL", os.Getenv("AUTH_INITIAL_ADMIN_EMAIL"))
+	c.adminPassword = envOr("AUTH_ADMIN_PASSWORD", os.Getenv("AUTH_INITIAL_ADMIN_PASSWORD"))
+	c.adminName = envOr("AUTH_ADMIN_NAME", os.Getenv("AUTH_INITIAL_ADMIN_NAME"))
+
 	if (c.tlsCert == "") != (c.tlsKey == "") {
 		return nil, fmt.Errorf("AUTH_TLS_CERT and AUTH_TLS_KEY must be set together")
 	}
@@ -537,4 +607,110 @@ func envFlag(keys ...string) bool {
 		}
 	}
 	return false
+}
+
+func handleUserCLI(args []string, userStore identity.UserStore) {
+	if len(args) == 0 {
+		fmt.Println("Usage: krewire-auth-server user <list|create|set-password|delete> [flags]")
+		os.Exit(1)
+	}
+	ctx := context.Background()
+	switch args[0] {
+	case "list":
+		users, err := userStore.ListUsers(ctx, "", 100, 0)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
+		fmt.Printf("Total users: %d\n", len(users))
+		for _, u := range users {
+			fmt.Printf("- ID: %s | Email: %s | Name: %s | Roles: %v | Status: %s | Created: %s\n",
+				u.ID, u.Email, u.Name, u.Roles, u.Status, u.CreatedAt.Format(time.RFC3339))
+		}
+	case "create":
+		fs := flag.NewFlagSet("create", flag.ExitOnError)
+		email := fs.String("email", "", "User email")
+		name := fs.String("name", "", "User display name")
+		password := fs.String("password", "", "User password")
+		rolesStr := fs.String("roles", "developer", "Comma-separated role names")
+		tenant := fs.String("tenant", "default", "Tenant ID")
+		_ = fs.Parse(args[1:])
+
+		if *email == "" || *password == "" {
+			fmt.Fprintln(os.Stderr, "Error: -email and -password are required")
+			os.Exit(1)
+		}
+		hashed, err := identity.HashPassword(*password)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
+		roles := splitList(*rolesStr)
+		u := &identity.User{
+			TenantID:     *tenant,
+			Email:        *email,
+			Name:         *name,
+			PasswordHash: hashed,
+			Roles:        roles,
+			Status:       "active",
+		}
+		if err := userStore.CreateUser(ctx, u); err != nil {
+			fmt.Fprintf(os.Stderr, "Error creating user: %v\n", err)
+			os.Exit(1)
+		}
+		fmt.Printf("User %s created successfully with ID %s\n", u.Email, u.ID)
+	case "set-password":
+		fs := flag.NewFlagSet("set-password", flag.ExitOnError)
+		email := fs.String("email", "", "User email")
+		password := fs.String("password", "", "New password")
+		_ = fs.Parse(args[1:])
+
+		if *email == "" || *password == "" {
+			fmt.Fprintln(os.Stderr, "Error: -email and -password are required")
+			os.Exit(1)
+		}
+		u, err := userStore.GetUserByEmail(ctx, *email)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
+		hashed, err := identity.HashPassword(*password)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
+		if err := userStore.UpdatePassword(ctx, u.ID, hashed); err != nil {
+			fmt.Fprintf(os.Stderr, "Error updating password: %v\n", err)
+			os.Exit(1)
+		}
+		fmt.Printf("Password updated successfully for user %s\n", *email)
+	case "delete":
+		fs := flag.NewFlagSet("delete", flag.ExitOnError)
+		id := fs.String("id", "", "User ID to delete")
+		email := fs.String("email", "", "User email to delete")
+		_ = fs.Parse(args[1:])
+
+		userID := *id
+		if userID == "" && *email != "" {
+			u, err := userStore.GetUserByEmail(ctx, *email)
+			if err != nil {
+				fmt.Fprintf(os.Stderr, "Error finding user: %v\n", err)
+				os.Exit(1)
+			}
+			userID = u.ID
+		}
+		if userID == "" {
+			fmt.Fprintln(os.Stderr, "Error: either -id or -email is required")
+			os.Exit(1)
+		}
+		if err := userStore.DeleteUser(ctx, userID); err != nil {
+			fmt.Fprintf(os.Stderr, "Error deleting user: %v\n", err)
+			os.Exit(1)
+		}
+		fmt.Printf("User %s deleted successfully\n", userID)
+	default:
+		fmt.Fprintf(os.Stderr, "Unknown subcommand %q. Available: list, create, set-password, delete\n", args[0])
+		os.Exit(1)
+	}
+	os.Exit(0)
 }

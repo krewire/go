@@ -25,6 +25,9 @@ type UserStore interface {
 	UpdateUser(ctx context.Context, user *User) error
 	UpdatePassword(ctx context.Context, userID, newPasswordHash string) error
 	SetMFA(ctx context.Context, userID string, enabled bool, secret string) error
+	ListUsers(ctx context.Context, tenantID string, limit, offset int) ([]*User, error)
+	DeleteUser(ctx context.Context, id string) error
+	CountUsers(ctx context.Context, tenantID string) (int, error)
 }
 
 // BackupCodeStore persists MFA recovery codes as HashBackupCode digests.
@@ -186,4 +189,68 @@ func (s *MemoryUserStore) SetMFA(_ context.Context, userID string, enabled bool,
 	u.MFAEnabled = enabled
 	u.MFASecret = secret
 	return nil
+}
+
+func (s *MemoryUserStore) ListUsers(_ context.Context, tenantID string, limit, offset int) ([]*User, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	var matched []*User
+	for _, u := range s.users {
+		if tenantID == "" || u.TenantID == tenantID {
+			copyU := *u
+			matched = append(matched, &copyU)
+		}
+	}
+
+	// Deterministic sorting by CreatedAt DESC, ID ASC
+	for i := 0; i < len(matched)-1; i++ {
+		for j := i + 1; j < len(matched); j++ {
+			if matched[j].CreatedAt.After(matched[i].CreatedAt) ||
+				(matched[j].CreatedAt.Equal(matched[i].CreatedAt) && matched[j].ID < matched[i].ID) {
+				matched[i], matched[j] = matched[j], matched[i]
+			}
+		}
+	}
+
+	if offset >= len(matched) {
+		return []*User{}, nil
+	}
+	end := len(matched)
+	if limit > 0 && offset+limit < end {
+		end = offset + limit
+	}
+	return matched[offset:end], nil
+}
+
+func (s *MemoryUserStore) DeleteUser(_ context.Context, id string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	u, ok := s.users[id]
+	if !ok {
+		return ErrUserNotFound
+	}
+	delete(s.users, id)
+	delete(s.emails, u.Email)
+	if s.backupCodes != nil {
+		delete(s.backupCodes, id)
+	}
+	return nil
+}
+
+func (s *MemoryUserStore) CountUsers(_ context.Context, tenantID string) (int, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	if tenantID == "" {
+		return len(s.users), nil
+	}
+	count := 0
+	for _, u := range s.users {
+		if u.TenantID == tenantID {
+			count++
+		}
+	}
+	return count, nil
 }

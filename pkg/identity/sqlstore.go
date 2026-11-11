@@ -370,13 +370,101 @@ func (s *SQLUserStore) execUserUpdate(ctx context.Context, query string, args ..
 	return nil
 }
 
-func (s *SQLUserStore) scanUser(row *sql.Row) (*User, error) {
+func (s *SQLUserStore) ListUsers(ctx context.Context, tenantID string, limit, offset int) ([]*User, error) {
+	var query string
+	var args []any
+	argIndex := 1
+
+	query = fmt.Sprintf("SELECT id, tenant_id, email, name, password_hash, mfa_enabled, mfa_secret, roles, status, created_at FROM %s", sqlUsersTable)
+	if tenantID != "" {
+		query += fmt.Sprintf(" WHERE tenant_id = %s", s.dialect.Placeholder(argIndex))
+		args = append(args, tenantID)
+		argIndex++
+	}
+	query += " ORDER BY created_at DESC, id ASC"
+
+	if limit > 0 {
+		query += fmt.Sprintf(" LIMIT %d", limit)
+	}
+	if offset > 0 {
+		query += fmt.Sprintf(" OFFSET %d", offset)
+	}
+
+	rows, err := s.db.QueryContext(ctx, query, args...)
+	if err != nil {
+		return nil, translateSQLError("list users", err)
+	}
+	defer func() { _ = rows.Close() }()
+
+	var users []*User
+	for rows.Next() {
+		u, err := s.scanUserScanner(rows)
+		if err != nil {
+			return nil, err
+		}
+		users = append(users, u)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, translateSQLError("list users", err)
+	}
+	return users, nil
+}
+
+func (s *SQLUserStore) DeleteUser(ctx context.Context, id string) error {
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return translateSQLError("begin delete user tx", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	_, _ = tx.ExecContext(ctx, fmt.Sprintf("DELETE FROM auth_mfa_backup_codes WHERE user_id = %s", s.dialect.Placeholder(1)), id)
+	_, _ = tx.ExecContext(ctx, fmt.Sprintf("DELETE FROM auth_sessions WHERE user_id = %s", s.dialect.Placeholder(1)), id)
+	_, _ = tx.ExecContext(ctx, fmt.Sprintf("DELETE FROM auth_personal_access_tokens WHERE user_id = %s", s.dialect.Placeholder(1)), id)
+	_, _ = tx.ExecContext(ctx, fmt.Sprintf("DELETE FROM auth_password_reset_tokens WHERE user_id = %s", s.dialect.Placeholder(1)), id)
+
+	query := fmt.Sprintf("DELETE FROM %s WHERE id = %s", sqlUsersTable, s.dialect.Placeholder(1))
+	res, err := tx.ExecContext(ctx, query, id)
+	if err != nil {
+		return translateSQLError("delete user", err)
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return translateSQLError("delete user", err)
+	}
+	if n == 0 {
+		return ErrUserNotFound
+	}
+
+	return tx.Commit()
+}
+
+func (s *SQLUserStore) CountUsers(ctx context.Context, tenantID string) (int, error) {
+	var query string
+	var args []any
+	if tenantID != "" {
+		query = fmt.Sprintf("SELECT COUNT(*) FROM %s WHERE tenant_id = %s", sqlUsersTable, s.dialect.Placeholder(1))
+		args = []any{tenantID}
+	} else {
+		query = fmt.Sprintf("SELECT COUNT(*) FROM %s", sqlUsersTable)
+	}
+	var count int
+	if err := s.db.QueryRowContext(ctx, query, args...).Scan(&count); err != nil {
+		return 0, translateSQLError("count users", err)
+	}
+	return count, nil
+}
+
+type sqlScanner interface {
+	Scan(dest ...interface{}) error
+}
+
+func (s *SQLUserStore) scanUserScanner(scanner sqlScanner) (*User, error) {
 	var (
 		user      User
 		roles     string
 		createdAt int64
 	)
-	if err := row.Scan(
+	if err := scanner.Scan(
 		&user.ID, &user.TenantID, &user.Email, &user.Name, &user.PasswordHash,
 		&user.MFAEnabled, &user.MFASecret, &roles, &user.Status, &createdAt,
 	); err != nil {
@@ -395,6 +483,10 @@ func (s *SQLUserStore) scanUser(row *sql.Row) (*User, error) {
 	}
 	user.MFASecret = secret
 	return &user, nil
+}
+
+func (s *SQLUserStore) scanUser(row *sql.Row) (*User, error) {
+	return s.scanUserScanner(row)
 }
 
 // ----------------------------------------------------------------------------
@@ -565,10 +657,24 @@ func MigrateSQL(ctx context.Context, db *sql.DB, driver string) error {
 	if err != nil {
 		return err
 	}
+	tokens, err := NewSQLTokenStore(db, driver)
+	if err != nil {
+		return err
+	}
+	resets, err := NewSQLResetTokenStore(db, driver)
+	if err != nil {
+		return err
+	}
 	if err := users.Migrate(ctx); err != nil {
 		return err
 	}
-	return sessions.Migrate(ctx)
+	if err := sessions.Migrate(ctx); err != nil {
+		return err
+	}
+	if err := tokens.Migrate(ctx); err != nil {
+		return err
+	}
+	return resets.Migrate(ctx)
 }
 
 // ----------------------------------------------------------------------------
@@ -598,6 +704,20 @@ func marshalRoles(roles []string) (string, error) {
 		return "", errs.FailureError(fmt.Sprintf("identity: failed to encode roles: %v", err))
 	}
 	return string(payload), nil
+}
+
+func unmarshalRoles(raw string) ([]string, error) {
+	if raw == "" || raw == "[]" {
+		return []string{}, nil
+	}
+	var roles []string
+	if err := json.Unmarshal([]byte(raw), &roles); err != nil {
+		return nil, errs.FailureError(fmt.Sprintf("identity: failed to decode roles: %v", err))
+	}
+	if roles == nil {
+		return []string{}, nil
+	}
+	return roles, nil
 }
 
 // isUniqueViolation reports whether err is a unique-constraint failure. Messages

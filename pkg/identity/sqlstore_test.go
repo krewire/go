@@ -607,3 +607,141 @@ func TestBackupCodeStores(t *testing.T) {
 		})
 	}
 }
+
+func TestSQLUserStore_ListDeleteCount(t *testing.T) {
+	ctx := context.Background()
+	db := openTestDB(t)
+	store, err := identity.NewSQLUserStore(db, sqlTestDriver)
+	if err != nil {
+		t.Fatalf("NewSQLUserStore failed: %v", err)
+	}
+
+	for i := 1; i <= 5; i++ {
+		tenant := "tenant_a"
+		if i > 3 {
+			tenant = "tenant_b"
+		}
+		u := &identity.User{
+			TenantID:     tenant,
+			Email:        strings.ToLower(strings.TrimSpace(string(rune('a'+i-1)))) + "@test.com",
+			Name:         "User " + string(rune('A'+i-1)),
+			PasswordHash: "secret_hash",
+			Roles:        []string{"developer"},
+			Status:       "active",
+		}
+		if err := store.CreateUser(ctx, u); err != nil {
+			t.Fatalf("CreateUser failed: %v", err)
+		}
+	}
+
+	totalA, err := store.CountUsers(ctx, "tenant_a")
+	if err != nil || totalA != 3 {
+		t.Fatalf("expected 3 users for tenant_a, got %d, err: %v", totalA, err)
+	}
+
+	totalB, err := store.CountUsers(ctx, "tenant_b")
+	if err != nil || totalB != 2 {
+		t.Fatalf("expected 2 users for tenant_b, got %d, err: %v", totalB, err)
+	}
+
+	totalAll, err := store.CountUsers(ctx, "")
+	if err != nil || totalAll != 5 {
+		t.Fatalf("expected 5 users in total, got %d, err: %v", totalAll, err)
+	}
+
+	listA, err := store.ListUsers(ctx, "tenant_a", 10, 0)
+	if err != nil || len(listA) != 3 {
+		t.Fatalf("expected 3 users listed for tenant_a, got %d, err: %v", len(listA), err)
+	}
+
+	// Delete user
+	toDelete := listA[0].ID
+	if err := store.DeleteUser(ctx, toDelete); err != nil {
+		t.Fatalf("DeleteUser failed: %v", err)
+	}
+	if _, err := store.GetUserByID(ctx, toDelete); !errors.Is(err, identity.ErrUserNotFound) {
+		t.Fatalf("expected ErrUserNotFound after delete, got %v", err)
+	}
+
+	totalAfter, _ := store.CountUsers(ctx, "tenant_a")
+	if totalAfter != 2 {
+		t.Fatalf("expected 2 users for tenant_a after delete, got %d", totalAfter)
+	}
+}
+
+func TestSQLTokenStore_Lifecycle(t *testing.T) {
+	ctx := context.Background()
+	db := openTestDB(t)
+
+	tokens, err := identity.NewSQLTokenStore(db, sqlTestDriver)
+	if err != nil {
+		t.Fatalf("NewSQLTokenStore failed: %v", err)
+	}
+
+	plain, pat, err := identity.GeneratePAT(ctx, "usr_1", "ten_1", []string{"developer"}, 24*time.Hour)
+	if err != nil {
+		t.Fatalf("GeneratePAT failed: %v", err)
+	}
+
+	if err := tokens.Create(ctx, pat); err != nil {
+		t.Fatalf("Create failed: %v", err)
+	}
+
+	resolved, err := identity.ResolvePAT(ctx, tokens, plain)
+	if err != nil {
+		t.Fatalf("ResolvePAT failed: %v", err)
+	}
+	if resolved.ID != pat.ID || resolved.UserID != "usr_1" {
+		t.Fatalf("unexpected resolved token: %+v", resolved)
+	}
+
+	list, err := tokens.ListByUser(ctx, "usr_1")
+	if err != nil || len(list) != 1 {
+		t.Fatalf("expected 1 token in list, got %d, err: %v", len(list), err)
+	}
+
+	now := time.Now().UTC()
+	if err := tokens.UpdateLastUsed(ctx, pat.ID, now); err != nil {
+		t.Fatalf("UpdateLastUsed failed: %v", err)
+	}
+
+	if err := tokens.Revoke(ctx, pat.ID); err != nil {
+		t.Fatalf("Revoke failed: %v", err)
+	}
+
+	if _, err := identity.ResolvePAT(ctx, tokens, plain); !errors.Is(err, identity.ErrTokenRevoked) {
+		t.Fatalf("expected ErrTokenRevoked, got %v", err)
+	}
+}
+
+func TestSQLResetTokenStore_Lifecycle(t *testing.T) {
+	ctx := context.Background()
+	db := openTestDB(t)
+
+	resets, err := identity.NewSQLResetTokenStore(db, sqlTestDriver)
+	if err != nil {
+		t.Fatalf("NewSQLResetTokenStore failed: %v", err)
+	}
+
+	rawToken, err := resets.CreateToken(ctx, "usr_1", "user@test.com", 15*time.Minute)
+	if err != nil {
+		t.Fatalf("CreateToken failed: %v", err)
+	}
+
+	tok, err := resets.VerifyToken(ctx, rawToken)
+	if err != nil {
+		t.Fatalf("VerifyToken failed: %v", err)
+	}
+	if tok.UserID != "usr_1" || tok.Email != "user@test.com" {
+		t.Fatalf("unexpected token data: %+v", tok)
+	}
+
+	consumed, err := resets.ConsumeToken(ctx, rawToken)
+	if err != nil || !consumed.Used {
+		t.Fatalf("ConsumeToken failed: %v", err)
+	}
+
+	if _, err := resets.ConsumeToken(ctx, rawToken); !errors.Is(err, identity.ErrResetTokenUsed) {
+		t.Fatalf("expected ErrResetTokenUsed on replay, got %v", err)
+	}
+}
