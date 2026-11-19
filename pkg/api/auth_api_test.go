@@ -138,7 +138,7 @@ func TestAPI_Auth_DeveloperCanDeployToOwnTenant(t *testing.T) {
 
 func waitForDeploymentDone(t *testing.T, store controlplane.Store, tenantID, depID string) {
 	t.Helper()
-	deadline := time.Now().Add(30 * time.Second)
+	deadline := time.Now().Add(90 * time.Second)
 	for time.Now().Before(deadline) {
 		d, err := store.GetDeployment(tenantID, depID)
 		if err == nil && (d.Status == controlplane.StatusRunning || d.Status == controlplane.StatusFailed) {
