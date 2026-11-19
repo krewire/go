@@ -128,7 +128,8 @@ jobs:
             git clone --depth 1 https://github.com/krewire/krewire.git ../krewire
           fi
           if [ ! -d "../auth" ]; then
-            git clone --depth 1 "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/krewire/auth.git" ../auth
+            AUTH_URL="https://x-access-token:${{ secrets.CI_TOKEN || secrets.GITHUB_TOKEN }}@github.com/krewire/auth.git"
+            git clone --depth 1 "$AUTH_URL" ../auth
           fi
           go mod tidy
 
@@ -185,7 +186,8 @@ jobs:
             git clone --depth 1 https://github.com/krewire/krewire.git ../krewire
           fi
           if [ ! -d "../auth" ]; then
-            git clone --depth 1 "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/krewire/auth.git" ../auth
+            AUTH_URL="https://x-access-token:${{ secrets.CI_TOKEN || secrets.GITHUB_TOKEN }}@github.com/krewire/auth.git"
+            git clone --depth 1 "$AUTH_URL" ../auth
           fi
           go mod tidy
 
