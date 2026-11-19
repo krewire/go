@@ -1,0 +1,186 @@
+name: Nightly Pipeline
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Krewire Auth IAM Nightly Build Pipeline (ADR-R7P3K)
+# Automated daily build for Auth IAM server binaries
+# Triggered daily on schedule from branch 'main' or via manual dispatch
+# ─────────────────────────────────────────────────────────────────────────────
+
+on:
+  schedule:
+    - cron: '0 2 * * *'                      # Nightly build at 02:00 UTC
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run compilation without publishing release assets'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: nightly-auth-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  classify:
+    name: Prepare Nightly Metadata
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      track: nightly
+      is_prerelease: "true"
+    steps:
+      - name: Generate Version Tag
+        id: meta
+        run: |
+          DATE_TAG="$(date -u +%Y%m%d)"
+          VER="v0.2.0-nightly.${DATE_TAG}"
+          echo "version=${VER}" >> "$GITHUB_OUTPUT"
+          echo "Generated Auth Nightly Version: ${VER}"
+
+  quality-gate:
+    name: Mandatory Quality Gates
+    needs: [classify]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.x'
+          check-latest: true
+
+      - name: Checkout Dependencies
+        run: |
+          if [ ! -d "../krewire" ]; then
+            git clone --depth 1 https://github.com/krewire/krewire.git ../krewire
+          fi
+          go mod tidy
+
+      - name: Verify Formatting (gofmt)
+        run: |
+          DIFF=$(gofmt -l .)
+          if [ -n "$DIFF" ]; then
+            echo "::error::Files not formatted with gofmt:"
+            echo "$DIFF"
+            exit 1
+          fi
+
+      - name: Static Analysis (go vet)
+        run: go vet ./...
+
+      - name: Run Test Suite
+        run: go test -v -race ./...
+
+      - name: Verify Pure-Go Build (CGO_ENABLED=0)
+        run: CGO_ENABLED=0 go build -ldflags="-s -w" ./cmd/krewire-auth-server
+
+  build-artifacts:
+    name: Cross-Compile IAM Server Binaries (Nightly)
+    needs: [classify, quality-gate]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: linux
+            arch: amd64
+            suffix: ""
+          - os: linux
+            arch: arm64
+            suffix: ""
+          - os: darwin
+            arch: amd64
+            suffix: ""
+          - os: darwin
+            arch: arm64
+            suffix: ""
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.x'
+
+      - name: Checkout Dependencies
+        run: |
+          if [ ! -d "../krewire" ]; then
+            git clone --depth 1 https://github.com/krewire/krewire.git ../krewire
+          fi
+          go mod tidy
+
+      - name: Build Binary
+        run: |
+          VERSION="${{ needs.classify.outputs.version }}"
+          OUTPUT_NAME="krewire-auth-server-${VERSION}-${{ matrix.os }}-${{ matrix.arch }}${{ matrix.suffix }}"
+          mkdir -p dist
+          
+          CGO_ENABLED=0 GOOS=${{ matrix.os }} GOARCH=${{ matrix.arch }} go build \
+            -ldflags="-s -w -X 'github.com/krewire/auth.VersionStringOverride=${VERSION}'" \
+            -o "dist/${OUTPUT_NAME}" \
+            ./cmd/krewire-auth-server
+            
+          cd dist
+          sha256sum "${OUTPUT_NAME}" > "${OUTPUT_NAME}.sha256"
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: auth-bin-${{ matrix.os }}-${{ matrix.arch }}
+          path: dist/*
+          retention-days: 5
+
+  publish:
+    name: Publish Nightly Release Assets
+    needs: [classify, quality-gate, build-artifacts]
+    runs-on: ubuntu-latest
+    if: inputs.dry_run != true
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Download Built Binaries
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          pattern: auth-bin-*
+          merge-multiple: true
+
+      - name: Consolidate Checksums
+        run: |
+          cd release-assets
+          cat *.sha256 > SHA256SUMS.txt || true
+          ls -la
+
+      - name: Create or Update Nightly Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.classify.outputs.version }}
+          name: Krewire Auth IAM ${{ needs.classify.outputs.version }} (nightly)
+          prerelease: true
+          draft: false
+          files: |
+            release-assets/*
+          body: |
+            ### Krewire Auth IAM Platform Nightly Release
+            
+            - **Version**: `${{ needs.classify.outputs.version }}`
+            - **Track**: `nightly`
+            - **Commit**: `${{ github.sha }}`
+            - **Build Date**: `$(date -u +"%Y-%m-%d %H:%M:%S UTC")`
+            - **Pure-Go Invariant**: Built with `CGO_ENABLED=0`
+            
+            #### Checksums (SHA-256)
+            ```
+            $(cat release-assets/SHA256SUMS.txt)
+            ```
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
