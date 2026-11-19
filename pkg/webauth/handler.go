@@ -15,6 +15,7 @@ import (
 	"github.com/krewire/auth/pkg/identity"
 	"github.com/krewire/auth/pkg/middleware"
 	"github.com/krewire/auth/web"
+	kweb "github.com/krewire/krewire/pkg/web"
 	"github.com/krewire/ui/styles"
 )
 
@@ -193,46 +194,57 @@ func NewHandler(cfg Config) *Handler {
 	}
 }
 
-// RegisterRoutes mounts all authentication routes onto an http.ServeMux or Router.
+// Router abstracts an HTTP route registrar. Both Krewire's native web.Router
+// (*kweb.Router) and standard library HTTP multiplexers satisfy this interface.
+type Router interface {
+	HandleFunc(pattern string, handler func(http.ResponseWriter, *http.Request))
+}
+
+// RegisterRoutes mounts all authentication routes onto a router.
 // Every POST route is CSRF-protected (see csrfProtect); GET routes never
 // change state.
-func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
+func (h *Handler) RegisterRoutes(router Router) {
 	// Canonical Krewire UI design system & public assets
-	mux.HandleFunc("GET /static/krewire.css", func(w http.ResponseWriter, _ *http.Request) {
+	router.HandleFunc("GET /static/krewire.css", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "text/css; charset=utf-8")
 		w.Header().Set("Cache-Control", "public, max-age=86400")
 		_, _ = w.Write([]byte(styles.CSS))
 	})
-	mux.HandleFunc("GET /favicon.svg", func(w http.ResponseWriter, _ *http.Request) {
+	router.HandleFunc("GET /favicon.svg", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "image/svg+xml")
 		w.Header().Set("Cache-Control", "public, max-age=86400")
 		data, _ := web.WebFS.ReadFile("public/favicon.svg")
 		_, _ = w.Write(data)
 	})
-	mux.HandleFunc("GET /favicon.ico", func(w http.ResponseWriter, _ *http.Request) {
+	router.HandleFunc("GET /favicon.ico", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "image/x-icon")
 		w.Header().Set("Cache-Control", "public, max-age=86400")
 		data, _ := web.WebFS.ReadFile("public/favicon.ico")
 		_, _ = w.Write(data)
 	})
 
-	mux.HandleFunc("GET /login", h.handleLoginView)
-	mux.HandleFunc("POST /login", h.csrfProtect(h.handleLoginSubmit))
-	mux.HandleFunc("GET /register", h.handleRegisterView)
-	mux.HandleFunc("POST /register", h.csrfProtect(h.handleRegisterSubmit))
-	mux.HandleFunc("GET /forgot-password", h.handleForgotPasswordView)
-	mux.HandleFunc("POST /forgot-password", h.csrfProtect(h.handleForgotPasswordSubmit))
-	mux.HandleFunc("GET /reset-password", h.handleResetPasswordView)
-	mux.HandleFunc("POST /reset-password", h.csrfProtect(h.handleResetPasswordSubmit))
-	mux.HandleFunc("GET /2fa/challenge", h.handle2FAChallengeView)
-	mux.HandleFunc("POST /2fa/challenge", h.csrfProtect(h.handle2FAChallengeSubmit))
-	mux.HandleFunc("GET /2fa/setup", h.handle2FASetupView)
-	mux.HandleFunc("POST /2fa/setup", h.csrfProtect(h.handle2FASetupSubmit))
-	mux.HandleFunc("GET /logout", h.handleLogoutView)
-	mux.HandleFunc("POST /logout", h.csrfProtect(h.handleLogout))
-	mux.HandleFunc("GET /account", h.handleAccount)
-	mux.HandleFunc("GET /api/userinfo", h.handleUserInfo)
-	mux.HandleFunc("GET /.well-known/openid-configuration", h.handleOIDCDiscovery)
+	router.HandleFunc("GET /login", h.handleLoginView)
+	router.HandleFunc("POST /login", h.csrfProtect(h.handleLoginSubmit))
+	router.HandleFunc("GET /register", h.handleRegisterView)
+	router.HandleFunc("POST /register", h.csrfProtect(h.handleRegisterSubmit))
+	router.HandleFunc("GET /forgot-password", h.handleForgotPasswordView)
+	router.HandleFunc("POST /forgot-password", h.csrfProtect(h.handleForgotPasswordSubmit))
+	router.HandleFunc("GET /reset-password", h.handleResetPasswordView)
+	router.HandleFunc("POST /reset-password", h.csrfProtect(h.handleResetPasswordSubmit))
+	router.HandleFunc("GET /2fa/challenge", h.handle2FAChallengeView)
+	router.HandleFunc("POST /2fa/challenge", h.csrfProtect(h.handle2FAChallengeSubmit))
+	router.HandleFunc("GET /2fa/setup", h.handle2FASetupView)
+	router.HandleFunc("POST /2fa/setup", h.csrfProtect(h.handle2FASetupSubmit))
+	router.HandleFunc("GET /logout", h.handleLogoutView)
+	router.HandleFunc("POST /logout", h.csrfProtect(h.handleLogout))
+	router.HandleFunc("GET /account", h.handleAccount)
+	router.HandleFunc("GET /api/userinfo", h.handleUserInfo)
+	router.HandleFunc("GET /.well-known/openid-configuration", h.handleOIDCDiscovery)
+}
+
+// RegisterKrewire mounts all authentication routes onto a native Krewire web.Router.
+func (h *Handler) RegisterKrewire(r *kweb.Router) {
+	h.RegisterRoutes(r)
 }
 
 // clientIP resolves the real client address for a request.

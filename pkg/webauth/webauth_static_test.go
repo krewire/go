@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/krewire/auth/pkg/identity"
+	kweb "github.com/krewire/krewire/pkg/web"
 )
 
 func TestWebAuth_StaticAssetsAndDesignSystemCompliance(t *testing.T) {
@@ -21,13 +22,13 @@ func TestWebAuth_StaticAssetsAndDesignSystemCompliance(t *testing.T) {
 		SessionStore:    sessionStore,
 		ResetTokenStore: resetStore,
 	})
-	mux := http.NewServeMux()
-	h.RegisterRoutes(mux)
+	router := kweb.NewRouter()
+	h.RegisterRoutes(router)
 
 	// 1. Verify canonical stylesheet
 	recCSS := httptest.NewRecorder()
 	reqCSS := httptest.NewRequest(http.MethodGet, "/static/krewire.css", nil)
-	mux.ServeHTTP(recCSS, reqCSS)
+	router.ServeHTTP(recCSS, reqCSS)
 	if recCSS.Code != http.StatusOK {
 		t.Fatalf("expected /static/krewire.css to return 200, got %d", recCSS.Code)
 	}
@@ -41,7 +42,7 @@ func TestWebAuth_StaticAssetsAndDesignSystemCompliance(t *testing.T) {
 	// 2. Verify SVG & ICO favicons
 	recSVG := httptest.NewRecorder()
 	reqSVG := httptest.NewRequest(http.MethodGet, "/favicon.svg", nil)
-	mux.ServeHTTP(recSVG, reqSVG)
+	router.ServeHTTP(recSVG, reqSVG)
 	if recSVG.Code != http.StatusOK {
 		t.Fatalf("expected /favicon.svg to return 200, got %d", recSVG.Code)
 	}
@@ -51,7 +52,7 @@ func TestWebAuth_StaticAssetsAndDesignSystemCompliance(t *testing.T) {
 
 	recICO := httptest.NewRecorder()
 	reqICO := httptest.NewRequest(http.MethodGet, "/favicon.ico", nil)
-	mux.ServeHTTP(recICO, reqICO)
+	router.ServeHTTP(recICO, reqICO)
 	if recICO.Code != http.StatusOK {
 		t.Fatalf("expected /favicon.ico to return 200, got %d", recICO.Code)
 	}
@@ -94,7 +95,7 @@ func TestWebAuth_StaticAssetsAndDesignSystemCompliance(t *testing.T) {
 					Value: session.ID,
 				})
 			}
-			mux.ServeHTTP(rec, req)
+			router.ServeHTTP(rec, req)
 			if rec.Code != http.StatusOK {
 				t.Fatalf("expected %s to return 200, got %d", tc.path, rec.Code)
 			}

@@ -26,6 +26,7 @@ import (
 	"github.com/krewire/auth/pkg/webauth"
 	"github.com/krewire/krewire/pkg/env"
 	"github.com/krewire/krewire/pkg/log"
+	"github.com/krewire/krewire/pkg/web"
 
 	// Database drivers registered for runtime selection via AUTH_DATABASE_DRIVER.
 	_ "github.com/jackc/pgx/v5/stdlib" // pgx
@@ -199,10 +200,10 @@ func main() {
 		},
 	})
 
-	mux := http.NewServeMux()
-	webHandler.RegisterRoutes(mux)
+	router := web.NewRouter()
+	webHandler.RegisterRoutes(router)
 
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
+	router.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write([]byte(`{"status":"healthy","service":"krewire-auth-server"}`))
@@ -226,7 +227,7 @@ func main() {
 
 	if landingDir != "" {
 		landingFS := http.FileServer(http.Dir(landingDir))
-		mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
+		router.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
 			if r.URL.Path == "/" {
 				landingFS.ServeHTTP(w, r)
 				return
@@ -239,7 +240,7 @@ func main() {
 			http.NotFound(w, r)
 		})
 	} else {
-		mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
+		router.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
 			if r.URL.Path != "/" {
 				http.NotFound(w, r)
 				return
@@ -249,8 +250,8 @@ func main() {
 		})
 	}
 
-	// 3. Request logging + trusted proxy handling wrap the entire mux.
-	handler := logRequests(logger)(middleware.TrustProxy(cfg.trustProxy)(mux))
+	// 3. Request logging + trusted proxy handling wrap the entire router.
+	handler := logRequests(logger)(middleware.TrustProxy(cfg.trustProxy)(router))
 
 	server := &http.Server{
 		Addr:         ":" + cfg.port,
