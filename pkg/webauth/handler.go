@@ -14,6 +14,8 @@ import (
 	"github.com/krewire/auth/pkg/audit"
 	"github.com/krewire/auth/pkg/identity"
 	"github.com/krewire/auth/pkg/middleware"
+	"github.com/krewire/auth/web"
+	"github.com/krewire/ui/styles"
 )
 
 // MaxTwoFactorAttempts is the number of wrong TOTP codes accepted for one
@@ -195,6 +197,25 @@ func NewHandler(cfg Config) *Handler {
 // Every POST route is CSRF-protected (see csrfProtect); GET routes never
 // change state.
 func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
+	// Canonical Krewire UI design system & public assets
+	mux.HandleFunc("GET /static/krewire.css", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/css; charset=utf-8")
+		w.Header().Set("Cache-Control", "public, max-age=86400")
+		_, _ = w.Write([]byte(styles.CSS))
+	})
+	mux.HandleFunc("GET /favicon.svg", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "image/svg+xml")
+		w.Header().Set("Cache-Control", "public, max-age=86400")
+		data, _ := web.WebFS.ReadFile("public/favicon.svg")
+		_, _ = w.Write(data)
+	})
+	mux.HandleFunc("GET /favicon.ico", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "image/x-icon")
+		w.Header().Set("Cache-Control", "public, max-age=86400")
+		data, _ := web.WebFS.ReadFile("public/favicon.ico")
+		_, _ = w.Write(data)
+	})
+
 	mux.HandleFunc("GET /login", h.handleLoginView)
 	mux.HandleFunc("POST /login", h.csrfProtect(h.handleLoginSubmit))
 	mux.HandleFunc("GET /register", h.handleRegisterView)

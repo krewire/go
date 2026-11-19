@@ -1,0 +1,27 @@
+---
+name: LogoutPage
+description: "Logout confirmation page for Krewire ID"
+---
+{{template "head" .}}
+<body>
+  <div class="auth-card">
+    <div class="auth-header">
+      {{template "brand" .}}
+      <h1 class="auth-title">Keluar dari Akun?</h1>
+      <p class="auth-subtitle">Sesi Anda di perangkat ini akan diakhiri.</p>
+    </div>
+
+    <form method="POST" action="/logout">
+      <input type="hidden" name="csrf_token" value="{{ .CSRFToken }}">
+      <input type="hidden" name="return_to" value="{{ .ReturnTo }}">
+      <button type="submit" class="btn btn-primary" style="width: 100%;">Keluar</button>
+    </form>
+
+    <div class="auth-footer">
+      <a href="/">Batal</a>
+    </div>
+
+    {{template "footer" .}}
+  </div>
+</body>
+</html>

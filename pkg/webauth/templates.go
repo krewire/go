@@ -1,11 +1,10 @@
 package webauth
 
 import (
-	"embed"
 	"fmt"
 	"html/template"
-	"strings"
 
+	"github.com/krewire/auth/web"
 	"github.com/krewire/krewire/pkg/kiw"
 )
 
@@ -29,30 +28,34 @@ type PageData struct {
 	SignupDisabled bool
 }
 
-//go:embed templates/*.kiw
-var templatesFS embed.FS
-
 func loadKiwTemplate(filename, tmplName string) *template.Template {
-	content, err := templatesFS.ReadFile("templates/" + filename)
+	layoutContent, err := web.WebFS.ReadFile("layouts/AuthLayout.kiw")
 	if err != nil {
-		panic(fmt.Sprintf("failed to read %s: %v", filename, err))
+		panic(fmt.Sprintf("failed to read layouts/AuthLayout.kiw: %v", err))
 	}
-	mod, err := kiw.ParseKiw(string(content))
+	layoutMod, err := kiw.ParseKiw(string(layoutContent))
+	if err != nil {
+		panic(fmt.Sprintf("failed to parse layout kiw: %v", err))
+	}
+
+	pageContent, err := web.WebFS.ReadFile("pages/" + filename)
+	if err != nil {
+		panic(fmt.Sprintf("failed to read pages/%s: %v", filename, err))
+	}
+	pageMod, err := kiw.ParseKiw(string(pageContent))
 	if err != nil {
 		panic(fmt.Sprintf("failed to parse kiw %s: %v", filename, err))
 	}
 
-	htmlContent := mod.Body
-	if len(mod.Styles) > 0 {
-		styleTag := "<style>\n" + strings.Join(mod.Styles, "\n") + "\n</style>\n"
-		if strings.Contains(htmlContent, "</head>") {
-			htmlContent = strings.Replace(htmlContent, "</head>", styleTag+"</head>", 1)
-		} else {
-			htmlContent = styleTag + htmlContent
-		}
+	t := template.New(tmplName)
+	if _, err := t.New("layout").Parse(layoutMod.Body); err != nil {
+		panic(fmt.Sprintf("failed to parse layout body for %s: %v", filename, err))
+	}
+	if _, err := t.Parse(pageMod.Body); err != nil {
+		panic(fmt.Sprintf("failed to parse page body for %s: %v", filename, err))
 	}
 
-	return template.Must(template.New(tmplName).Parse(htmlContent))
+	return t
 }
 
 var (
