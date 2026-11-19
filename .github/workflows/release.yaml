@@ -128,8 +128,9 @@ jobs:
             git clone --depth 1 https://github.com/krewire/krewire.git ../krewire
           fi
           if [ ! -d "../auth" ]; then
-            git clone --depth 1 https://github.com/krewire/auth.git ../auth
+            git clone --depth 1 "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/krewire/auth.git" ../auth
           fi
+          go mod tidy
 
       - name: Verify Formatting (gofmt)
         run: |
@@ -184,8 +185,9 @@ jobs:
             git clone --depth 1 https://github.com/krewire/krewire.git ../krewire
           fi
           if [ ! -d "../auth" ]; then
-            git clone --depth 1 https://github.com/krewire/auth.git ../auth
+            git clone --depth 1 "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/krewire/auth.git" ../auth
           fi
+          go mod tidy
 
       - name: Build Binary
         run: |
