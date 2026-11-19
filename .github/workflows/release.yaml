@@ -127,6 +127,7 @@ jobs:
           if [ ! -d "../krewire" ]; then
             git clone --depth 1 https://github.com/krewire/krewire.git ../krewire
           fi
+          go mod tidy
 
       - name: Verify Formatting (gofmt)
         run: |
@@ -180,6 +181,7 @@ jobs:
           if [ ! -d "../krewire" ]; then
             git clone --depth 1 https://github.com/krewire/krewire.git ../krewire
           fi
+          go mod tidy
 
       - name: Build Binary
         run: |
