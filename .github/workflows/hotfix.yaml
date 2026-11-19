@@ -67,7 +67,16 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.24'
+          go-version: '1.27.x'
+
+      - name: Checkout Dependencies
+        run: |
+          if [ ! -d "../krewire" ]; then
+            git clone --depth 1 https://github.com/krewire/krewire.git ../krewire
+          fi
+          if [ ! -d "../auth" ]; then
+            git clone --depth 1 https://github.com/krewire/auth.git ../auth
+          fi
 
       - name: Verify Formatting (gofmt)
         run: |
@@ -98,7 +107,16 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.24'
+          go-version: '1.27.x'
+
+      - name: Checkout Dependencies
+        run: |
+          if [ ! -d "../krewire" ]; then
+            git clone --depth 1 https://github.com/krewire/krewire.git ../krewire
+          fi
+          if [ ! -d "../auth" ]; then
+            git clone --depth 1 https://github.com/krewire/auth.git ../auth
+          fi
 
       - name: Compile Fast-Track Binaries
         run: |
