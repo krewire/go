@@ -44,6 +44,7 @@ This guide helps developers get up and running with **Krewire Auth** locally.
 - `AUTH_COOKIE_CLEAR_DOMAINS`: Comma-separated Domain values under which old session cookies are expired on every sign-in and sign-out. Set it to the previous `AUTH_COOKIE_DOMAIN` when narrowing the cookie scope (for example `.krewire.com`).
 - `AUTH_ALLOW_SIGNUP`: `true` (default) keeps self-registration at `/register` open; `false` disables it.
 - `AUTH_SIGNUP_ROLES`: Comma-separated roles given to self-registered users (default: `developer`; empty grants none).
+- `AUTH_RETURN_TO_HOSTS`: Comma-separated bare hostnames accepted as absolute `return_to` targets in addition to `krewire.com`, `krewire.dev`, and localhost. Use it for self-hosted products on another domain (for example `admin.example.com`).
 - `AUTH_RATE_LIMIT`: Rate limiting of sign-in, 2FA, password reset and registration is on by default; `off` disables it.
 - `AUTH_RATE_LIMIT_WINDOW` / `AUTH_RATE_LIMIT_PER_IP` / `AUTH_RATE_LIMIT_PER_ACCOUNT`: Counting window (Go duration, default `15m`) and limits per client IP (default `50`) and per account (default `10`).
 - `AUTH_MFA_ENCRYPTION_KEY`: 32 bytes as hex or base64 (`openssl rand -base64 32`). When set with a database, TOTP secrets are stored AES-256-GCM encrypted and existing plaintext secrets are encrypted at start-up. Keep the key: encrypted secrets cannot be read without it.

@@ -187,6 +187,7 @@ func main() {
 		ClientIPFrom:       middleware.ClientIP,
 		SecureFrom:         middleware.IsSecure,
 		Issuer:             cfg.publicURL,
+		ReturnToHosts:      cfg.returnToHosts,
 		// No mail transport is implemented. Message bodies carry live
 		// password-reset tokens, so they are only written to the log when
 		// debug logging is explicitly enabled (AUTH_DEBUG), never by default.
@@ -320,6 +321,9 @@ type config struct {
 	// signupRoles (AUTH_SIGNUP_ROLES, default "developer") are granted to
 	// self-registered users.
 	signupRoles []string
+	// returnToHosts (AUTH_RETURN_TO_HOSTS) accepts absolute post-login
+	// redirects to additional hostnames for self-hosted products.
+	returnToHosts []string
 	// Optional bootstrap admin user
 	adminEmail    string
 	adminPassword string
@@ -381,6 +385,12 @@ func loadConfig(logger interface {
 		c.signupRoles = splitList(raw)
 		if c.signupRoles == nil {
 			c.signupRoles = []string{}
+		}
+	}
+	c.returnToHosts = splitList(os.Getenv("AUTH_RETURN_TO_HOSTS"))
+	for _, host := range c.returnToHosts {
+		if strings.ContainsAny(host, "/:@") {
+			return nil, fmt.Errorf("AUTH_RETURN_TO_HOSTS: %q must be a bare hostname", host)
 		}
 	}
 	rl, err := loadRateLimit()

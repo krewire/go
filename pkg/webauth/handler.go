@@ -76,6 +76,11 @@ type Config struct {
 	// pages may submit the sign-in forms. The request host and Issuer are
 	// always trusted.
 	TrustedOrigins []string
+	// ReturnToHosts lists additional hostnames accepted as absolute
+	// return_to targets after sign-in. Hosts under krewire.com, krewire.dev,
+	// and localhost are always accepted. Use it for self-hosted deployments
+	// whose products live on another domain (for example admin.example.com).
+	ReturnToHosts []string
 	// RateLimit configures in-memory attempt limiting. The zero value
 	// enables it with the documented defaults.
 	RateLimit RateLimitConfig
@@ -112,6 +117,7 @@ type Handler struct {
 	issuer          string
 	csrfCookieName  string
 	trustedOrigins  map[string]bool
+	returnToHosts   map[string]bool
 	limits          *rateLimits
 	backupCodes     identity.BackupCodeStore
 	disableSignup   bool
@@ -150,6 +156,12 @@ func NewHandler(cfg Config) *Handler {
 			trusted[origin] = true
 		}
 	}
+	returnToHosts := make(map[string]bool)
+	for _, host := range cfg.ReturnToHosts {
+		if host = strings.ToLower(strings.TrimSpace(host)); host != "" {
+			returnToHosts[host] = true
+		}
+	}
 
 	return &Handler{
 		brandName:       cfg.BrandName,
@@ -170,6 +182,7 @@ func NewHandler(cfg Config) *Handler {
 		issuer:          strings.TrimSuffix(strings.TrimSpace(cfg.Issuer), "/"),
 		csrfCookieName:  cfg.CSRFCookieName,
 		trustedOrigins:  trusted,
+		returnToHosts:   returnToHosts,
 		limits:          newRateLimits(cfg.RateLimit),
 		backupCodes:     cfg.BackupCodes,
 		disableSignup:   cfg.DisableSignup,
@@ -297,7 +310,7 @@ func (h *Handler) clearSessionCookie(w http.ResponseWriter, r *http.Request) {
 
 // --- 1. Login Handlers ---
 
-func isSafeReturnTo(returnTo string) bool {
+func (h *Handler) isSafeReturnTo(returnTo string) bool {
 	if returnTo == "" {
 		return false
 	}
@@ -319,10 +332,10 @@ func isSafeReturnTo(returnTo string) bool {
 		return true
 	}
 
-	// 2. Absolute redirect to trusted domains (*.krewire.com, *.krewire.dev, or localhost)
+	// 2. Absolute redirect to a trusted host.
 	if u.Scheme == "https" || (u.Scheme == "http" && isTrustedLocalhost(u.Hostname())) {
 		host := strings.ToLower(u.Hostname())
-		if isTrustedReturnHost(host) {
+		if isTrustedReturnHost(host) || h.returnToHosts[host] {
 			return true
 		}
 	}
@@ -346,7 +359,7 @@ func isTrustedLocalhost(host string) bool {
 
 func (h *Handler) handleLoginView(w http.ResponseWriter, r *http.Request) {
 	returnTo := r.URL.Query().Get("return_to")
-	if !isSafeReturnTo(returnTo) {
+	if !h.isSafeReturnTo(returnTo) {
 		returnTo = ""
 	}
 
@@ -376,7 +389,7 @@ func (h *Handler) handleLoginSubmit(w http.ResponseWriter, r *http.Request) {
 	email := strings.TrimSpace(r.FormValue("email"))
 	password := r.FormValue("password")
 	returnTo := r.FormValue("return_to")
-	if !isSafeReturnTo(returnTo) {
+	if !h.isSafeReturnTo(returnTo) {
 		returnTo = ""
 	}
 
@@ -477,7 +490,7 @@ func (h *Handler) completeLogin(w http.ResponseWriter, r *http.Request, user *id
 	})
 
 	target := h.loginRedirect
-	if isSafeReturnTo(returnTo) {
+	if h.isSafeReturnTo(returnTo) {
 		target = returnTo
 	}
 	http.Redirect(w, r, target, http.StatusSeeOther)
@@ -733,7 +746,7 @@ func (h *Handler) handleResetPasswordSubmit(w http.ResponseWriter, r *http.Reque
 func (h *Handler) handle2FAChallengeView(w http.ResponseWriter, r *http.Request) {
 	token := r.URL.Query().Get("token")
 	returnTo := r.URL.Query().Get("return_to")
-	if !isSafeReturnTo(returnTo) {
+	if !h.isSafeReturnTo(returnTo) {
 		returnTo = ""
 	}
 
@@ -746,7 +759,7 @@ func (h *Handler) handle2FAChallengeView(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	if returnTo == "" && isSafeReturnTo(challenge.ReturnTo) {
+	if returnTo == "" && h.isSafeReturnTo(challenge.ReturnTo) {
 		returnTo = challenge.ReturnTo
 	}
 
@@ -767,7 +780,7 @@ func (h *Handler) handle2FAChallengeSubmit(w http.ResponseWriter, r *http.Reques
 	token := r.FormValue("token")
 	code := strings.TrimSpace(r.FormValue("code"))
 	returnTo := r.FormValue("return_to")
-	if !isSafeReturnTo(returnTo) {
+	if !h.isSafeReturnTo(returnTo) {
 		returnTo = ""
 	}
 
@@ -960,7 +973,7 @@ func (h *Handler) backupCodeStore() identity.BackupCodeStore {
 // to return_to (or the login page).
 func (h *Handler) handleLogoutView(w http.ResponseWriter, r *http.Request) {
 	returnTo := r.URL.Query().Get("return_to")
-	if !isSafeReturnTo(returnTo) {
+	if !h.isSafeReturnTo(returnTo) {
 		returnTo = ""
 	}
 	if _, ok := h.sessionFromCookie(r); !ok {
@@ -994,7 +1007,7 @@ func (h *Handler) handleLogout(w http.ResponseWriter, r *http.Request) {
 	h.clearSessionCookie(w, r)
 
 	returnTo := r.FormValue("return_to")
-	if isSafeReturnTo(returnTo) {
+	if h.isSafeReturnTo(returnTo) {
 		http.Redirect(w, r, returnTo, http.StatusSeeOther)
 		return
 	}

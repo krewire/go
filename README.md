@@ -88,6 +88,7 @@ Environment variables (full list in
 - `AUTH_COOKIE_DOMAIN`: Session cookie domain (default: host-only; a parent domain shares the session with every host under it)
 - `AUTH_COOKIE_CLEAR_DOMAINS`: Old cookie domains to expire on sign-in/sign-out when narrowing the cookie scope
 - `AUTH_ALLOW_SIGNUP` / `AUTH_SIGNUP_ROLES`: Self-registration on/off (default on) and the roles it grants (default `developer`)
+- `AUTH_RETURN_TO_HOSTS`: Extra bare hostnames accepted as absolute `return_to` targets, for self-hosted products outside `krewire.com`/`krewire.dev`/localhost
 - `AUTH_RATE_LIMIT`, `AUTH_RATE_LIMIT_WINDOW`, `AUTH_RATE_LIMIT_PER_IP`, `AUTH_RATE_LIMIT_PER_ACCOUNT`: Form rate limiting (default on: 15m, 50 per IP, 10 per account)
 - `AUTH_MFA_ENCRYPTION_KEY`: 32-byte key (hex/base64) to encrypt TOTP secrets in the database
 - `AUTH_DEBUG`: Debug logging (also logs undelivered e-mail bodies, which contain reset tokens)

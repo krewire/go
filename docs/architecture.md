@@ -203,8 +203,10 @@ token at `/api/userinfo`.
 
 **`return_to` contract.** Accepted values are relative paths, or absolute
 `https` URLs on `krewire.com`, `krewire.dev`, or their subdomains, or `http`
-on `localhost`/`127.0.0.1`/`::1`. The allowlist is compiled in
-(`isTrustedReturnHost`); other domains fall back to the post-login path.
+on `localhost`/`127.0.0.1`/`::1`. Hosts listed in `AUTH_RETURN_TO_HOSTS`
+(comma-separated bare hostnames, exact match) are also accepted, which lets a
+self-hosted deployment redirect back to its own products. Unlisted domains
+fall back to the post-login path.
 
 **Discovery document.** The document publishes `issuer`,
 `authorization_endpoint` (`/login`), `userinfo_endpoint`, and
@@ -259,7 +261,8 @@ the owning product or make configurable):
   `pkg/rbac/rbac.go`. None of the built-in roles uses `Inherits`.
 - `webauth` assigns `Config.SignupRoles` to self-registered users, which
   defaults to `developer` (daemon: `AUTH_SIGNUP_ROLES`).
-- The `return_to` allowlist is Krewire-deployment specific and compiled in.
+- The `return_to` allowlist defaults to Krewire-owned domains and localhost;
+  operators extend it with `AUTH_RETURN_TO_HOSTS` for self-hosted products.
   The hosted `Dockerfile` opts into `AUTH_COOKIE_DOMAIN=.krewire.com`; the
   daemon itself defaults to host-only cookies.
 - `superadmin` is a hard-coded cross-tenant bypass in `Evaluator.Can` and
@@ -446,7 +449,9 @@ rate-limit counters, and loses audit history.
   still required.
 - `sso.OIDCProvider.Exchange` does not send a PKCE `code_verifier`, and
   `VerifyIDToken` must be called explicitly by the embedding product.
-- The `return_to` allowlist is compiled in.
+- The default `return_to` allowlist covers only Krewire-owned domains and
+  localhost; self-hosted products must add their hostnames with
+  `AUTH_RETURN_TO_HOSTS`.
 
 **Operational**
 
