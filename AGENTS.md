@@ -33,8 +33,8 @@ when behaviour changes, and do not document capabilities the code lacks.
 
 ## Architecture Rules & Code Discipline
 
-- **The Krewire Pyramid (Tier 4 Platform)**: `auth` is the Tier 4 identity platform. It depends strictly downward on Tier 2 libraries and Tier 1 kernel.
-- **Zero Peer Coupling**: `auth` is an independent peer to `cloud`, `panel`, `dash`, and `krew`. It must **never** import source code or private packages of peer repositories directly.
+- **The Krewire Pyramid (Layer 4 Platform)**: `auth` is the Layer 4 identity platform. It depends strictly downward on Layer 2 libraries and Layer 1 kernel primitives.
+- **Zero Peer Coupling**: `auth` is an independent peer to `cloud`, `forge`, `dash`, and `krew`. It must **never** import source code or private packages of peer repositories directly.
 - **Integration surfaces**: Products integrate either by importing `pkg/*` in-process or through the daemon's HTTP API (`/login` redirects plus `GET /api/userinfo` session introspection via `krewire/pkg/auth.Client`). Auth issues no JWTs, publishes no JWKS, and serves no SAML or OAuth2 token endpoints; see `docs/architecture.md` §4.
 - **Hosted Auth is optional**: Never make a product depend on `auth.krewire.com`; every consumer must be able to point at a self-hosted daemon or embed the packages.
 - **Strict Separation of Concerns**: Core identity rules must not depend on higher-level transport middlewares.
