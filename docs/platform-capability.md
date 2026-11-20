@@ -14,9 +14,9 @@ needs fixing.
 Cloud is a **horizontal platform capability**: it builds, runs, and routes workloads for
 any consumer that can reach its HTTP API. It is not part of any single product.
 
-- Cloud does **not** depend on Krewire Forge or Krewire Dash, at build time or at run time
-  (see [section 6](#6-independence-from-forge-and-dash)).
-- Forge and Dash may consume Cloud later. They do not consume it today
+- Cloud does **not** depend on Krewire Dash, at build time or at run time
+  (see [section 6](#6-independence-from-dash)).
+- Dash may consume Cloud later. It does not consume it today
   (see [section 5](#5-consumers-current-and-planned)).
 - No Krewire deployment requires Cloud. The `kiw` CLI deploys through its own targets
   (`binary`, `systemd`, `gh-pages`, `infra`) and never calls Cloud.
@@ -248,7 +248,7 @@ Compatibility policy (set by this document for consumer-facing interfaces):
 
 ## 5. Consumers: current and planned
 
-Current integrations (verified by searching `auth`, `dash`, `forge`, `krewire`, `krew`,
+Current integrations (verified by searching `auth`, `dash`, `krewire`, `krew`,
 `ui`, and `internal` on 2026-11-09):
 
 - **No product calls the Cloud API.** No Go import of `github.com/krewire/cloud` and no HTTP
@@ -260,7 +260,6 @@ Current integrations (verified by searching `auth`, `dash`, `forge`, `krewire`, 
   This is a link only.
 - **`dash`** mentions Cloud in its README and landing copy ("hands finished workloads to
   Krewire Cloud"), but its code has no integration.
-- **`forge`** has no reference to Cloud.
 
 Planned integrations (from `internal/docs`, not implemented):
 
@@ -271,13 +270,13 @@ Planned integrations (from `internal/docs`, not implemented):
 - Multi-node, air-gapped, and federated modes (`internal/docs/roadmaps/2027/*-CLOUD.md`,
   `internal/docs/roadmaps/2028/*-CLOUD.md`).
 
-## 6. Independence from Forge and Dash
+## 6. Independence from Dash
 
-- `go.mod` neither requires nor replaces `github.com/krewire/forge` or `github.com/krewire/dash`.
+- `go.mod` neither requires nor replaces `github.com/krewire/dash`.
 - No Go file imports them, and `go list -deps -test ./...` contains no package from either.
 - `boundary_test.go` enforces all three rules. `TestBoundary_NoPanelOrDashTransitiveDeps`
   runs only without `-short`.
-- The root `Dockerfile` copies `dash/` and `forge/` into the build context because it builds
+- The root `Dockerfile` copies `dash/` into the build context because it builds
   from a workspace root with a `go.work` file that lists them. That is a build-context
   coupling, not a code dependency. Building with the `replace` directives alone does not
   need either directory.
