@@ -166,7 +166,7 @@ layout: Landing
             <span class="text-2xl">⚙️</span>
             <h3 class="font-black text-lg text-fg">Unified Ecosystem Ingress</h3>
             <p class="text-sm text-muted leading-relaxed">
-              Centrally issues sessions for `dash.krewire.com`, `cloud.krewire.com`, and `forge.krewire.com`, mediated through the `api.krewire.com/auth` gateway per ADR-G9W7P.
+              Centrally issues sessions for `dash.krewire.com` and `cloud.krewire.com`, mediated through the `api.krewire.com/auth` gateway per ADR-G9W7P.
             </p>
           </VStack>
         </Card>
