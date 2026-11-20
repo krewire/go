@@ -23,9 +23,42 @@ coverage.txt
 *.swo
 *~
 
-# Environment & secrets
+# Environment & secrets (Zero Secrets Invariant)
 .env
 .env.*
 .env.local
 .env.*.local
 !.env.example
+
+# Local SQLite databases, backups & database dumps
+*.db
+*.db-journal
+*.db-wal
+*.sqlite
+*.sqlite3
+*.sql.gz
+*.sql.dump
+*.dump
+*-backup*.sql
+*.bak
+
+# Runtime data & Docker volumes
+data/
+tmp/
+volumes/
+postgres-data/
+krewire-db-data/
+krewire-cloud-data/
+krewire-dash-data/
+
+# Logs
+*.log
+logs/
+
+# TLS certificates & crypto keys (Zero Secrets Invariant)
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+certs/
