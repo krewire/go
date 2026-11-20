@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"regexp"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -109,6 +110,142 @@ func TestTwoFactorChallenge_AcceptsBackupCodeOnce(t *testing.T) {
 	resp = postFrom(mux, "192.0.2.90:1", "/2fa/challenge", url.Values{"token": {challenge()}, "code": {codes[0]}})
 	if resp.StatusCode != http.StatusUnauthorized {
 		t.Fatalf("reused backup code must be rejected, got %d", resp.StatusCode)
+	}
+}
+
+func TestTwoFactorChallenge_RejectsReplayedTOTPCode(t *testing.T) {
+	_, mux, users, sessions, _, _ := setupTestAuth(t)
+	user, sess := signedInSession(t, users, sessions)
+
+	secret, _ := identity.GenerateTOTPSecret()
+	code, _ := identity.GenerateCode(secret, time.Now())
+	req := withSession(formRequest("/2fa/setup", url.Values{"secret": {secret}, "code": {code}}), sess)
+	addCSRF(req)
+	if w := serve(mux, req); w.Code != http.StatusOK {
+		t.Fatalf("enrolment failed: %d", w.Code)
+	}
+
+	challenge := func() string {
+		resp := postFrom(mux, "192.0.2.91:1", "/login", url.Values{"email": {user.Email}, "password": {"CorrectHorse1!"}})
+		loc, _ := url.Parse(resp.Header.Get("Location"))
+		return loc.Query().Get("token")
+	}
+
+	// 1. Current step code: first use succeeds
+	now := time.Now()
+	currentCode, err := identity.GenerateCode(secret, now)
+	if err != nil {
+		t.Fatalf("GenerateCode: %v", err)
+	}
+
+	resp := postFrom(mux, "192.0.2.91:1", "/2fa/challenge", url.Values{"token": {challenge()}, "code": {currentCode}})
+	if resp.StatusCode != http.StatusSeeOther || resp.Header.Get("Location") != "/app" {
+		t.Fatalf("first TOTP sign-in failed: %d %q", resp.StatusCode, resp.Header.Get("Location"))
+	}
+
+	// 2. Replay of current step code: must be rejected
+	resp = postFrom(mux, "192.0.2.91:1", "/2fa/challenge", url.Values{"token": {challenge()}, "code": {currentCode}})
+	if resp.StatusCode != http.StatusUnauthorized {
+		t.Fatalf("replayed TOTP code must be rejected with 401, got %d", resp.StatusCode)
+	}
+
+	// 3. Clock skew: previous step (-30s) code
+	prevCode, err := identity.GenerateCode(secret, now.Add(-30*time.Second))
+	if err != nil {
+		t.Fatalf("GenerateCode prev: %v", err)
+	}
+	// First use of previous step succeeds
+	resp = postFrom(mux, "192.0.2.91:1", "/2fa/challenge", url.Values{"token": {challenge()}, "code": {prevCode}})
+	if resp.StatusCode != http.StatusSeeOther || resp.Header.Get("Location") != "/app" {
+		t.Fatalf("backward clock-skew TOTP sign-in failed: %d %q", resp.StatusCode, resp.Header.Get("Location"))
+	}
+	// Replay of previous step rejected
+	resp = postFrom(mux, "192.0.2.91:1", "/2fa/challenge", url.Values{"token": {challenge()}, "code": {prevCode}})
+	if resp.StatusCode != http.StatusUnauthorized {
+		t.Fatalf("replayed backward clock-skew TOTP must be rejected, got %d", resp.StatusCode)
+	}
+
+	// 4. Clock skew: next step (+30s) code
+	nextCode, err := identity.GenerateCode(secret, now.Add(30*time.Second))
+	if err != nil {
+		t.Fatalf("GenerateCode next: %v", err)
+	}
+	// First use of next step succeeds
+	resp = postFrom(mux, "192.0.2.91:1", "/2fa/challenge", url.Values{"token": {challenge()}, "code": {nextCode}})
+	if resp.StatusCode != http.StatusSeeOther || resp.Header.Get("Location") != "/app" {
+		t.Fatalf("forward clock-skew TOTP sign-in failed: %d %q", resp.StatusCode, resp.Header.Get("Location"))
+	}
+	// Replay of next step rejected
+	resp = postFrom(mux, "192.0.2.91:1", "/2fa/challenge", url.Values{"token": {challenge()}, "code": {nextCode}})
+	if resp.StatusCode != http.StatusUnauthorized {
+		t.Fatalf("replayed forward clock-skew TOTP must be rejected, got %d", resp.StatusCode)
+	}
+}
+
+func TestTwoFactorChallenge_ConcurrentReplay(t *testing.T) {
+	_, mux, users, sessions, _, _ := setupTestAuth(t)
+	user, sess := signedInSession(t, users, sessions)
+
+	secret, _ := identity.GenerateTOTPSecret()
+	code, _ := identity.GenerateCode(secret, time.Now())
+	req := withSession(formRequest("/2fa/setup", url.Values{"secret": {secret}, "code": {code}}), sess)
+	addCSRF(req)
+	if w := serve(mux, req); w.Code != http.StatusOK {
+		t.Fatalf("enrolment failed: %d", w.Code)
+	}
+
+	challenge := func() string {
+		resp := postFrom(mux, "192.0.2.92:1", "/login", url.Values{"email": {user.Email}, "password": {"CorrectHorse1!"}})
+		loc, _ := url.Parse(resp.Header.Get("Location"))
+		return loc.Query().Get("token")
+	}
+
+	token1 := challenge()
+	token2 := challenge()
+
+	now := time.Now()
+	validCode, err := identity.GenerateCode(secret, now)
+	if err != nil {
+		t.Fatalf("GenerateCode: %v", err)
+	}
+
+	var statusCodes []int
+	var mu sync.Mutex
+	var wg sync.WaitGroup
+	wg.Add(2)
+
+	go func() {
+		defer wg.Done()
+		resp := postFrom(mux, "192.0.2.92:1", "/2fa/challenge", url.Values{"token": {token1}, "code": {validCode}})
+		mu.Lock()
+		statusCodes = append(statusCodes, resp.StatusCode)
+		mu.Unlock()
+	}()
+
+	go func() {
+		defer wg.Done()
+		resp := postFrom(mux, "192.0.2.92:1", "/2fa/challenge", url.Values{"token": {token2}, "code": {validCode}})
+		mu.Lock()
+		statusCodes = append(statusCodes, resp.StatusCode)
+		mu.Unlock()
+	}()
+
+	wg.Wait()
+
+	var successCount, rejectedCount int
+	for _, sc := range statusCodes {
+		if sc == http.StatusSeeOther {
+			successCount++
+		} else if sc == http.StatusUnauthorized {
+			rejectedCount++
+		}
+	}
+
+	if successCount != 1 {
+		t.Fatalf("expected exactly 1 successful authentication under concurrent submission, got %d (statuses: %v)", successCount, statusCodes)
+	}
+	if rejectedCount != 1 {
+		t.Fatalf("expected 1 rejected replay under concurrent submission, got %d (statuses: %v)", rejectedCount, statusCodes)
 	}
 }
 

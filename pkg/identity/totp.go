@@ -57,19 +57,35 @@ func GenerateCode(secret string, t time.Time) (string, error) {
 
 // VerifyCode validates a 6-digit TOTP code with time-drift tolerance window.
 func VerifyCode(secret, code string, t time.Time, window int) bool {
+	_, ok := VerifyCodeStep(secret, code, t, window)
+	return ok
+}
+
+// VerifyCodeStep validates a 6-digit TOTP code with time-drift tolerance window,
+// returning the matching time step counter and whether it matched.
+// Offsets are evaluated starting with the exact current timestamp (0), followed
+// by forward and backward drift tolerance (+1, -1, ..., +window, -window).
+func VerifyCodeStep(secret, code string, t time.Time, window int) (uint64, bool) {
 	cleanCode := strings.TrimSpace(code)
 	if len(cleanCode) != totpDigits {
-		return false
+		return 0, false
 	}
 
-	for i := -window; i <= window; i++ {
+	steps := make([]int, 0, 2*window+1)
+	steps = append(steps, 0)
+	for w := 1; w <= window; w++ {
+		steps = append(steps, w, -w)
+	}
+
+	for _, i := range steps {
 		testTime := t.Add(time.Duration(i*totpPeriod) * time.Second)
 		expected, err := GenerateCode(secret, testTime)
 		if err == nil && expected == cleanCode {
-			return true
+			step := uint64(testTime.Unix() / totpPeriod)
+			return step, true
 		}
 	}
-	return false
+	return 0, false
 }
 
 // ProvisioningURI returns the standard otpauth:// URL for scanning into authenticator apps.

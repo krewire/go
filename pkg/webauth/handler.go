@@ -98,6 +98,9 @@ type Config struct {
 	// if it implements identity.BackupCodeStore; otherwise no recovery codes
 	// are issued.
 	BackupCodes identity.BackupCodeStore
+	// TOTPReplays stores consumed TOTP time steps. When nil, the UserStore is used
+	// if it implements identity.TOTPReplayStore.
+	TOTPReplays identity.TOTPReplayStore
 }
 
 // Handler handles all authentication web flows and endpoints.
@@ -123,6 +126,7 @@ type Handler struct {
 	returnToHosts   map[string]bool
 	limits          *rateLimits
 	backupCodes     identity.BackupCodeStore
+	totpReplays     identity.TOTPReplayStore
 	disableSignup   bool
 	signupRoles     []string
 
@@ -188,6 +192,7 @@ func NewHandler(cfg Config) *Handler {
 		returnToHosts:   returnToHosts,
 		limits:          newRateLimits(cfg.RateLimit),
 		backupCodes:     cfg.BackupCodes,
+		totpReplays:     cfg.TOTPReplays,
 		disableSignup:   cfg.DisableSignup,
 		signupRoles:     cfg.SignupRoles,
 		pending2FA:      make(map[string]*PendingChallenge),
@@ -847,8 +852,26 @@ func (h *Handler) handle2FAChallengeSubmit(w http.ResponseWriter, r *http.Reques
 	}
 
 	// Validate the TOTP code, or else a one-time recovery code.
-	valid := identity.VerifyCode(user.MFASecret, code, time.Now().UTC(), 1)
+	step, valid := identity.VerifyCodeStep(user.MFASecret, code, time.Now().UTC(), 1)
 	method := "totp"
+	if valid {
+		if store := h.totpReplayStore(); store != nil {
+			consumed, err := store.ConsumeTOTPStep(r.Context(), user.ID, step)
+			if err != nil {
+				h.recordAudit(r, "auth.mfa.challenge", "error", user.ID, user, map[string]any{"reason": "store_error"})
+				h.render(w, r, tmpl2FAChallenge, http.StatusInternalServerError, PageData{
+					Title:        "Verifikasi 2FA",
+					BrandName:    h.brandName,
+					ReturnTo:     returnTo,
+					ErrorMessage: "Terjadi kesalahan sistem. Silakan coba kembali.",
+				})
+				return
+			}
+			if !consumed {
+				valid = false // Replay detected!
+			}
+		}
+	}
 	if !valid && len(code) > 6 {
 		if store := h.backupCodeStore(); store != nil {
 			if used, err := store.ConsumeBackupCode(r.Context(), user.ID, code); err == nil && used {
@@ -995,6 +1018,17 @@ func (h *Handler) backupCodeStore() identity.BackupCodeStore {
 	}
 	if bs, ok := h.userStore.(identity.BackupCodeStore); ok {
 		return bs
+	}
+	return nil
+}
+
+// totpReplayStore returns the configured TOTP replay-prevention store, if any.
+func (h *Handler) totpReplayStore() identity.TOTPReplayStore {
+	if h.totpReplays != nil {
+		return h.totpReplays
+	}
+	if trs, ok := h.userStore.(identity.TOTPReplayStore); ok {
+		return trs
 	}
 	return nil
 }

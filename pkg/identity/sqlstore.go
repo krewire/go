@@ -14,6 +14,11 @@ import (
 	"github.com/krewire/krewire/pkg/orm"
 )
 
+var (
+	_ BackupCodeStore = (*SQLUserStore)(nil)
+	_ TOTPReplayStore = (*SQLUserStore)(nil)
+)
+
 // SQL schema objects owned by the identity package.
 const (
 	sqlUsersTable    = "auth_users"
@@ -55,6 +60,18 @@ const sqlBackupCodesDDL = `CREATE TABLE IF NOT EXISTS auth_mfa_backup_codes (
   code_hash TEXT NOT NULL,
   PRIMARY KEY (user_id, code_hash)
 )`
+
+// sqlTOTPReplaysDDL holds consumed TOTP time steps per user to prevent replay within the validity window.
+const sqlTOTPReplaysDDL = `CREATE TABLE IF NOT EXISTS auth_totp_consumed (
+  user_id   TEXT NOT NULL,
+  time_step BIGINT NOT NULL,
+  used_at   BIGINT NOT NULL,
+  PRIMARY KEY (user_id, time_step)
+)`
+
+var sqlTOTPReplayIndexes = []string{
+	`CREATE INDEX IF NOT EXISTS auth_totp_consumed_used_at_idx ON auth_totp_consumed (used_at)`,
+}
 
 const sqlSessionsDDL = `CREATE TABLE IF NOT EXISTS auth_sessions (
   id         TEXT PRIMARY KEY,
@@ -123,6 +140,14 @@ func (s *SQLUserStore) Migrate(ctx context.Context) error {
 	if _, err := s.db.ExecContext(ctx, sqlBackupCodesDDL); err != nil {
 		return errs.FailureError(fmt.Sprintf("identity: failed to migrate backup codes table: %v", err))
 	}
+	if _, err := s.db.ExecContext(ctx, sqlTOTPReplaysDDL); err != nil {
+		return errs.FailureError(fmt.Sprintf("identity: failed to migrate totp consumed table: %v", err))
+	}
+	for _, idx := range sqlTOTPReplayIndexes {
+		if _, err := s.db.ExecContext(ctx, idx); err != nil {
+			return errs.FailureError(fmt.Sprintf("identity: failed to migrate totp consumed index: %v", err))
+		}
+	}
 	return nil
 }
 
@@ -165,6 +190,28 @@ func (s *SQLUserStore) ConsumeBackupCode(ctx context.Context, userID, code strin
 		return false, translateSQLError("consume backup code", err)
 	}
 	return n == 1, nil
+}
+
+// ConsumeTOTPStep implements TOTPReplayStore. The INSERT into auth_totp_consumed
+// is the single atomic check-and-record step. If the (user_id, time_step) pair already
+// exists, a unique constraint violation occurs and false is returned without error.
+func (s *SQLUserStore) ConsumeTOTPStep(ctx context.Context, userID string, step uint64) (bool, error) {
+	if _, err := s.GetUserByID(ctx, userID); err != nil {
+		return false, err
+	}
+	query := fmt.Sprintf(
+		"INSERT INTO auth_totp_consumed (user_id, time_step, used_at) VALUES (%s, %s, %s)",
+		s.dialect.Placeholder(1), s.dialect.Placeholder(2), s.dialect.Placeholder(3),
+	)
+	now := time.Now().Unix()
+	_, err := s.db.ExecContext(ctx, query, userID, int64(step), now)
+	if err != nil {
+		if isUniqueViolation(err) {
+			return false, nil
+		}
+		return false, translateSQLError("consume totp step", err)
+	}
+	return true, nil
 }
 
 func (s *SQLUserStore) CreateUser(ctx context.Context, user *User) error {
@@ -349,10 +396,15 @@ func (s *SQLUserStore) SetMFA(ctx context.Context, userID string, enabled bool, 
 	if err != nil {
 		return err
 	}
-	return s.execUserUpdate(ctx,
+	if err := s.execUserUpdate(ctx,
 		fmt.Sprintf("UPDATE %s SET mfa_enabled = %s, mfa_secret = %s WHERE id = %s",
 			sqlUsersTable, s.dialect.Placeholder(1), s.dialect.Placeholder(2), s.dialect.Placeholder(3)),
-		enabled, secret, userID)
+		enabled, secret, userID); err != nil {
+		return err
+	}
+	// Reset any consumed TOTP time step history on MFA reconfiguration or disable
+	_, _ = s.db.ExecContext(ctx, fmt.Sprintf("DELETE FROM auth_totp_consumed WHERE user_id = %s", s.dialect.Placeholder(1)), userID)
+	return nil
 }
 
 func (s *SQLUserStore) execUserUpdate(ctx context.Context, query string, args ...interface{}) error {
@@ -418,6 +470,7 @@ func (s *SQLUserStore) DeleteUser(ctx context.Context, id string) error {
 	defer func() { _ = tx.Rollback() }()
 
 	_, _ = tx.ExecContext(ctx, fmt.Sprintf("DELETE FROM auth_mfa_backup_codes WHERE user_id = %s", s.dialect.Placeholder(1)), id)
+	_, _ = tx.ExecContext(ctx, fmt.Sprintf("DELETE FROM auth_totp_consumed WHERE user_id = %s", s.dialect.Placeholder(1)), id)
 	_, _ = tx.ExecContext(ctx, fmt.Sprintf("DELETE FROM auth_sessions WHERE user_id = %s", s.dialect.Placeholder(1)), id)
 	_, _ = tx.ExecContext(ctx, fmt.Sprintf("DELETE FROM auth_personal_access_tokens WHERE user_id = %s", s.dialect.Placeholder(1)), id)
 	_, _ = tx.ExecContext(ctx, fmt.Sprintf("DELETE FROM auth_password_reset_tokens WHERE user_id = %s", s.dialect.Placeholder(1)), id)

@@ -59,11 +59,14 @@ Each item states what is implemented and what is not.
   32-byte key, constant-time comparison; minimum length 8 — `password.go`.
   (Earlier documentation mentioning Argon2id or bcrypt was incorrect.)
 - **TOTP (RFC 6238)** — SHA-1, 6 digits, 30-second period, ±1 step window;
-  `otpauth://` provisioning URIs — `totp.go`. Used codes are not tracked, so a
-  code can be replayed inside its validity window. `SQLUserStore` can seal
-  secrets at rest with AES-256-GCM (`SetSecretKey`, `EncryptMFASecrets`,
-  daemon `AUTH_MFA_ENCRYPTION_KEY`) — `secretbox.go`; without a key they are
-  stored in plaintext.
+  `otpauth://` provisioning URIs — `totp.go`. Replay prevention: consumed
+  time steps are recorded per identity via `TOTPReplayStore` (`auth_totp_consumed`
+  table in SQL stores, thread-safe memory map in `MemoryUserStore`), preventing
+  any valid step from being reused within its validity window. Atomic checks
+  guarantee that concurrent requests cannot both consume the same code.
+  `SQLUserStore` can seal secrets at rest with AES-256-GCM (`SetSecretKey`,
+  `EncryptMFASecrets`, daemon `AUTH_MFA_ENCRYPTION_KEY`) — `secretbox.go`;
+  without a key they are stored in plaintext.
 - **Recovery (backup) codes** — eight codes are generated when TOTP
   enrolment succeeds, shown once, and stored as SHA-256 digests through
   `BackupCodeStore` (implemented by the memory and SQL user stores, table
@@ -390,6 +393,10 @@ rate-limit counters, and loses audit history.
 - TOTP enrolment requires a signed-in session, names the real account, and
   cannot overwrite an active secret; recovery codes are stored hashed and
   accepted once — `webauth_mfa_test.go`.
+- TOTP replay prevention: consumed time steps are tracked atomically per
+  identity (`auth_totp_consumed` table, RFC 6238 §5.2), persisting across daemon
+  restarts and guaranteeing that concurrent submissions result in at most one
+  successful authentication — `totp_replay_test.go`, `webauth_mfa_test.go`.
 - Self-registration and its role are configurable (`AUTH_ALLOW_SIGNUP`,
   `AUTH_SIGNUP_ROLES`).
 - `return_to` open-redirect validation — `isSafeReturnTo`, tested in
@@ -432,8 +439,6 @@ rate-limit counters, and loses audit history.
   reset tokens live in one process. Several replicas would each apply their
   own limits and could accept a replayed assertion once per replica; shared
   state (for example Redis) is needed before scaling out.
-- Used TOTP codes are not tracked, so a code can be replayed within its
-  30-second window (±1 step).
 - Recovery codes have 40 bits of entropy and are stored as unsalted
   SHA-256, which resists casual disclosure but not offline brute force of a
   leaked database. TOTP enrolment needs no password re-entry, and there is

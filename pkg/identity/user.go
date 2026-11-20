@@ -9,6 +9,7 @@ import (
 )
 
 var _ BackupCodeStore = (*MemoryUserStore)(nil)
+var _ TOTPReplayStore = (*MemoryUserStore)(nil)
 
 var (
 	ErrUserNotFound      = errors.New("identity: user not found")
@@ -41,19 +42,32 @@ type BackupCodeStore interface {
 	ConsumeBackupCode(ctx context.Context, userID, code string) (bool, error)
 }
 
+// TOTPReplayStore persists consumed TOTP time steps to prevent replay attacks.
+// MemoryUserStore and SQLUserStore implement it; webauth uses it when the
+// configured UserStore does.
+type TOTPReplayStore interface {
+	// ConsumeTOTPStep atomically attempts to consume the given time step for a user.
+	// It returns (true, nil) if the step was fresh and has now been consumed.
+	// It returns (false, nil) if the step was already consumed (replay detected).
+	ConsumeTOTPStep(ctx context.Context, userID string, step uint64) (bool, error)
+}
+
 // MemoryUserStore implements UserStore in-memory for testing and development.
 type MemoryUserStore struct {
 	mu          sync.RWMutex
 	users       map[string]*User               // keyed by ID
 	emails      map[string]string              // email -> ID
 	backupCodes map[string]map[string]struct{} // user ID -> code hashes
+	totpSteps   map[string]map[uint64]struct{} // user ID -> consumed time steps
 }
 
 // NewMemoryUserStore creates a new in-memory user store.
 func NewMemoryUserStore() *MemoryUserStore {
 	return &MemoryUserStore{
-		users:  make(map[string]*User),
-		emails: make(map[string]string),
+		users:       make(map[string]*User),
+		emails:      make(map[string]string),
+		backupCodes: make(map[string]map[string]struct{}),
+		totpSteps:   make(map[string]map[uint64]struct{}),
 	}
 }
 
@@ -177,6 +191,32 @@ func (s *MemoryUserStore) ConsumeBackupCode(_ context.Context, userID, code stri
 	return true, nil
 }
 
+// ConsumeTOTPStep implements TOTPReplayStore.
+func (s *MemoryUserStore) ConsumeTOTPStep(_ context.Context, userID string, step uint64) (bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	if _, ok := s.users[userID]; !ok {
+		return false, ErrUserNotFound
+	}
+
+	if s.totpSteps == nil {
+		s.totpSteps = make(map[string]map[uint64]struct{})
+	}
+	steps, ok := s.totpSteps[userID]
+	if !ok {
+		steps = make(map[uint64]struct{})
+		s.totpSteps[userID] = steps
+	}
+
+	if _, exists := steps[step]; exists {
+		return false, nil // Replay!
+	}
+
+	steps[step] = struct{}{}
+	return true, nil
+}
+
 func (s *MemoryUserStore) SetMFA(_ context.Context, userID string, enabled bool, secret string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -188,6 +228,13 @@ func (s *MemoryUserStore) SetMFA(_ context.Context, userID string, enabled bool,
 
 	u.MFAEnabled = enabled
 	u.MFASecret = secret
+	if !enabled {
+		delete(s.backupCodes, userID)
+		delete(s.totpSteps, userID)
+	} else {
+		// When re-enrolling or setting a new MFA secret, reset consumed time steps
+		delete(s.totpSteps, userID)
+	}
 	return nil
 }
 
@@ -235,6 +282,9 @@ func (s *MemoryUserStore) DeleteUser(_ context.Context, id string) error {
 	delete(s.emails, u.Email)
 	if s.backupCodes != nil {
 		delete(s.backupCodes, id)
+	}
+	if s.totpSteps != nil {
+		delete(s.totpSteps, id)
 	}
 	return nil
 }
