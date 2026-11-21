@@ -7,6 +7,7 @@ Welcome to the **Krewire Cloud** repository documentation. This repository (`git
 - [Getting Started](getting-started.md): Local development setup, configuration, running the cloud server, and local testing.
 - [Platform Capability](platform-capability.md): Cloud's role as a horizontal platform capability. Covers responsibilities, consumer interfaces, versioning, Auth boundaries, current and planned integrations, operating modes, maturity, and operational prerequisites.
 - [Tenant Workload Isolation Boundary](tenant-isolation-boundary.md): Threat models, execution profiles (`host_process` vs `container_sandbox`), fail-closed tenant trust enforcement, and adversarial test evidence.
+- [AI Agent Isolated Runtime & Sandboxing](agent-runtime-sandbox.md): Policy-governed runtime sandboxes for autonomous AI agents, versioned execution profiles, human-in-the-loop Dash approval flow, and audit trails.
 - [Operational Reliability & Disaster Recovery](reliability-and-recovery.md): SLIs, proposed SLO targets, backup schedules, verified automated restore drill test evidence, and operational runbooks.
 - [Architecture & Design](architecture.md): Package layout, plus control plane, supervisor, gateway, and runner internals.
 - [Contributing Guide](contributing.md): Contribution guidelines, testing requirements, quality gates, and code standards.
