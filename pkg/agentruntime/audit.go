@@ -4,6 +4,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/krewire/krewire/pkg/sec"
 )
 
 // PolicyDecision records the policy enforcement verdict for an agent action.
@@ -17,24 +19,8 @@ const (
 
 // ApprovalSignal represents an explicit human or control surface authorization
 // signal (e.g. from Krewire Dash) approving a privileged write operation.
-type ApprovalSignal struct {
-	ApproverID string    `json:"approver_id"`
-	ApprovedAt time.Time `json:"approved_at"`
-	Token      string    `json:"token"`
-	Scope      string    `json:"scope"`
-	ValidUntil time.Time `json:"valid_until"`
-}
-
-// IsValid checks whether the approval signal is active and unexpired.
-func (s *ApprovalSignal) IsValid() bool {
-	if s == nil || s.ApproverID == "" || s.Token == "" {
-		return false
-	}
-	if !s.ValidUntil.IsZero() && time.Now().UTC().After(s.ValidUntil) {
-		return false
-	}
-	return true
-}
+// Aliased from core sec.ApprovalSignal to maintain zero lateral peer coupling.
+type ApprovalSignal = sec.ApprovalSignal
 
 // TaskRecord represents an immutable audit entry for an executed agent task.
 type TaskRecord struct {
