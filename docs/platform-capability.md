@@ -18,11 +18,11 @@ any consumer that can reach its HTTP API. It is not part of any single product.
   (see [section 6](#6-independence-from-dash)).
 - Dash may consume Cloud later. It does not consume it today
   (see [section 5](#5-consumers-current-and-planned)).
-- No Krewire deployment requires Cloud. The `kiw` CLI deploys through its own targets
+- No Krewire deployment requires Cloud. The `krew` CLI deploys through its own targets
   (`binary`, `systemd`, `gh-pages`, `infra`) and never calls Cloud.
 - Cloud depends on two ecosystem modules: `github.com/krewire/krewire` (core libraries)
   and `github.com/krewire/auth` (identity, sessions, RBAC, and audit packages). The
-  release manifest in `krewire/tools/kiw/internal/release/release.go` records the same
+  release manifest in `krew/internal/release/release.go` records the same
   edges: Cloud requires `krewire` and `auth`, and no module requires Cloud.
 
 ```text
@@ -253,9 +253,9 @@ Current integrations (verified by searching `auth`, `dash`, `krewire`, `krew`,
 
 - **No product calls the Cloud API.** No Go import of `github.com/krewire/cloud` and no HTTP
   client for `/api/v1/*` exists in any sibling repository.
-- **`krewire` (`kiw` CLI)** defines `DefaultCloudAPIURL = "https://api.krewire.com/cloud"`
-  and `Config.CloudURL()` in `tools/kiw/internal/config/config.go`, but nothing calls them.
-  `kiw deploy` has no `--cloud` flag or Cloud target.
+- **`krew` CLI** defines `DefaultCloudAPIURL = "https://api.krewire.com/cloud"`
+  and `Config.CloudURL()` in `internal/config/config.go`, but nothing calls them.
+  `krew deploy` has no `--cloud` flag or Cloud target.
 - **`ui`** links to `https://cloud.krewire.com` from its ecosystem and navigation components.
   This is a link only.
 - **`dash`** mentions Cloud in its README and landing copy ("hands finished workloads to
