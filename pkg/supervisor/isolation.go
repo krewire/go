@@ -12,6 +12,30 @@ import (
 // provided on this host, for example switching user while not running as root.
 var ErrIsolationUnavailable = errors.New("workload isolation unavailable")
 
+// ErrUntrustedTenantDeploymentRejected is returned when an untrusted tenant
+// attempts to deploy in host process mode without container sandbox isolation.
+var ErrUntrustedTenantDeploymentRejected = errors.New("untrusted tenant workloads cannot run in host process mode; deployment rejected")
+
+// ErrMissingIsolationPrerequisites is returned when container sandbox isolation
+// prerequisites cannot be verified.
+var ErrMissingIsolationPrerequisites = errors.New("required container sandbox isolation prerequisites missing on host")
+
+// IsolationMode defines the policy for running workloads in host process mode.
+type IsolationMode string
+
+const (
+	// IsolationModeTrustedOnly permits host process execution only for explicitly
+	// trusted tenants (ref cloud#26).
+	IsolationModeTrustedOnly IsolationMode = "trusted_only"
+
+	// IsolationModePermissiveDev allows untrusted tenants in local development
+	// environments only.
+	IsolationModePermissiveDev IsolationMode = "permissive_dev"
+
+	// IsolationModeStrictEnforced requires container sandbox isolation.
+	IsolationModeStrictEnforced IsolationMode = "strict_enforced"
+)
+
 // ResourceLimits are per-process rlimits applied to each workload on Linux.
 // A zero value leaves that limit unchanged. On other platforms, setting any
 // limit makes SetIsolation fail.
@@ -33,6 +57,8 @@ func (l ResourceLimits) IsZero() bool {
 // filesystem (subject to Unix permissions), network namespace, and kernel,
 // and there is no cgroup CPU or memory accounting.
 type Isolation struct {
+	// Mode determines the isolation enforcement mode (e.g. trusted_only).
+	Mode IsolationMode
 	// RunAs enables switching to UID/GID. It requires the server to run as
 	// root, unless UID is already the server's effective UID (then it is a no-op).
 	RunAs bool
@@ -70,6 +96,7 @@ func (iso Isolation) Validate() error {
 
 // Environment variables read by IsolationFromEnv.
 const (
+	EnvIsolationMode        = "CLOUD_ISOLATION_MODE"
 	EnvWorkloadUID          = "CLOUD_WORKLOAD_UID"
 	EnvWorkloadGID          = "CLOUD_WORKLOAD_GID"
 	EnvWorkloadHome         = "CLOUD_WORKLOAD_HOME"
@@ -82,6 +109,16 @@ const (
 // CLOUD_WORKLOAD_GID defaults to CLOUD_WORKLOAD_UID.
 func IsolationFromEnv(getenv func(string) string) (Isolation, error) {
 	var iso Isolation
+	mode := strings.TrimSpace(getenv(EnvIsolationMode))
+	switch IsolationMode(mode) {
+	case IsolationModePermissiveDev:
+		iso.Mode = IsolationModePermissiveDev
+	case IsolationModeStrictEnforced:
+		iso.Mode = IsolationModeStrictEnforced
+	case IsolationModeTrustedOnly:
+		iso.Mode = IsolationModeTrustedOnly
+	}
+
 	uid, err := parseUintEnv(getenv, EnvWorkloadUID, 32)
 	if err != nil {
 		return iso, err
@@ -143,4 +180,21 @@ func (s *Supervisor) Isolation() Isolation {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	return s.isolation
+}
+
+// IsolationMode returns the active isolation enforcement mode.
+func (s *Supervisor) IsolationMode() IsolationMode {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.isolation.Mode == "" {
+		return IsolationModeTrustedOnly
+	}
+	return s.isolation.Mode
+}
+
+// SetIsolationMode sets the isolation enforcement mode.
+func (s *Supervisor) SetIsolationMode(mode IsolationMode) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.isolation.Mode = mode
 }

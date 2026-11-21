@@ -453,16 +453,15 @@ Limits:
 
 ### Security
 
-- **Workload isolation is optional and limited.** By default workloads run as the server's
+- **Workload isolation and tenant trust policy.** By default workloads run as the server's
   OS user. With `CLOUD_WORKLOAD_UID` set and the server running as root, they run as that
   unprivileged user with no supplementary groups. Every workload gets its own process
   group, so stopping it also stops its children. On Linux, `CLOUD_WORKLOAD_RLIMIT_*` sets
   rlimits with `prlimit(2)` immediately after start (the first instants run under the
-  server's limits). There is **no** container, mount, PID, or network namespace, no
-  filesystem jail, and no cgroup CPU or memory accounting: workloads see the host
-  filesystem as their Unix user allows, reach the network and each other's ports on
-  `127.0.0.1`, and share the kernel. Untrusted tenants are still not safe on the same host.
-  `pkg/supervisor.CheckMemoryLimit` remains unused.
+  server's limits). By default, Cloud enforces `trusted_only` mode (`CLOUD_ISOLATION_MODE`):
+  untrusted tenants (`is_trusted=false`) cannot deploy workloads in host process mode.
+  Hosting untrusted tenants on shared infrastructure requires container sandbox isolation.
+  See [docs/tenant-isolation-boundary.md](tenant-isolation-boundary.md).
 - **Builds run as the server's OS user**, not the workload user. They receive an explicit
   environment (section 3.3) with toolchain-steering project variables removed, but a build
   is still `go build` on tenant code.

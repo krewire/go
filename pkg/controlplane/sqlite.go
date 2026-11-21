@@ -145,7 +145,25 @@ func (s *SQLiteStore) migrate() error {
 	if err := s.migrateTenantExternalID(); err != nil {
 		return err
 	}
+	if err := s.migrateTenantTrusted(); err != nil {
+		return err
+	}
 	return s.migrateRestoreState()
+}
+
+// migrateTenantTrusted adds tenants.is_trusted to databases created
+// before the column existed.
+func (s *SQLiteStore) migrateTenantTrusted() error {
+	has, err := s.hasColumn("tenants", "is_trusted")
+	if err != nil {
+		return err
+	}
+	if !has {
+		if _, err := s.db.Exec(`ALTER TABLE tenants ADD COLUMN is_trusted INTEGER NOT NULL DEFAULT 1`); err != nil {
+			return fmt.Errorf("add tenants.is_trusted: %w", err)
+		}
+	}
+	return nil
 }
 
 // migrateRestoreState adds the columns workload restore needs: the project's
@@ -275,13 +293,15 @@ func scanProject(row interface{ Scan(...any) error }) (*Project, error) {
 	return &p, nil
 }
 
-const tenantColumns = `id, name, plan, COALESCE(external_id, ''), memory_limit_mb, max_projects, max_bandwidth_gb, created_at`
+const tenantColumns = `id, name, plan, COALESCE(external_id, ''), memory_limit_mb, max_projects, max_bandwidth_gb, created_at, COALESCE(is_trusted, 1)`
 
 func scanTenant(row interface{ Scan(...any) error }) (*Tenant, error) {
 	var t Tenant
-	if err := row.Scan(&t.ID, &t.Name, &t.Plan, &t.ExternalID, &t.MemoryLimitMB, &t.MaxProjects, &t.MaxBandwidthGB, &t.CreatedAt); err != nil {
+	var isTrusted int
+	if err := row.Scan(&t.ID, &t.Name, &t.Plan, &t.ExternalID, &t.MemoryLimitMB, &t.MaxProjects, &t.MaxBandwidthGB, &t.CreatedAt, &isTrusted); err != nil {
 		return nil, err
 	}
+	t.IsTrusted = isTrusted != 0
 	return &t, nil
 }
 
@@ -298,8 +318,8 @@ func (s *SQLiteStore) GetOrCreateTenantByExternalID(externalID, name, plan strin
 	// The unique index on external_id makes this insert-or-keep atomic, even
 	// across processes sharing the database file.
 	if _, err := s.db.Exec(`
-		INSERT INTO tenants (id, name, plan, external_id, memory_limit_mb, max_projects, max_bandwidth_gb, created_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+		INSERT INTO tenants (id, name, plan, external_id, memory_limit_mb, max_projects, max_bandwidth_gb, created_at, is_trusted)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)
 		ON CONFLICT(external_id) WHERE external_id IS NOT NULL DO NOTHING
 	`, tenant.ID, tenant.Name, tenant.Plan, tenant.ExternalID, tenant.MemoryLimitMB, tenant.MaxProjects, tenant.MaxBandwidthGB, tenant.CreatedAt); err != nil {
 		return nil, fmt.Errorf("insert tenant for external id: %w", err)
@@ -317,29 +337,11 @@ func (s *SQLiteStore) CreateTenant(name, plan string) *Tenant {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-	tenant := &Tenant{
-		ID:             generateID("ten"),
-		Name:           name,
-		Plan:           plan,
-		MaxProjects:    5,
-		MemoryLimitMB:  512,
-		MaxBandwidthGB: 100,
-		CreatedAt:      time.Now().UTC(),
-	}
-
-	if plan == "pro" {
-		tenant.MaxProjects = 25
-		tenant.MemoryLimitMB = 2048
-		tenant.MaxBandwidthGB = 500
-	} else if plan == "enterprise" {
-		tenant.MaxProjects = 500
-		tenant.MemoryLimitMB = 32768
-		tenant.MaxBandwidthGB = 5000
-	}
+	tenant := newTenant(name, plan)
 
 	_, _ = s.db.Exec(`
-		INSERT INTO tenants (id, name, plan, memory_limit_mb, max_projects, max_bandwidth_gb, created_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?)
+		INSERT INTO tenants (id, name, plan, memory_limit_mb, max_projects, max_bandwidth_gb, created_at, is_trusted)
+		VALUES (?, ?, ?, ?, ?, ?, ?, 1)
 	`, tenant.ID, tenant.Name, tenant.Plan, tenant.MemoryLimitMB, tenant.MaxProjects, tenant.MaxBandwidthGB, tenant.CreatedAt)
 
 	return tenant
@@ -358,6 +360,43 @@ func (s *SQLiteStore) GetTenant(id string) (*Tenant, error) {
 		return nil, fmt.Errorf("query tenant %q: %w", id, err)
 	}
 	return t, nil
+}
+
+// SetTenantTrusted sets whether the tenant is trusted for host process execution.
+func (s *SQLiteStore) SetTenantTrusted(tenantID string, trusted bool) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	val := 0
+	if trusted {
+		val = 1
+	}
+	res, err := s.db.Exec(`UPDATE tenants SET is_trusted = ? WHERE id = ?`, val, tenantID)
+	if err != nil {
+		return fmt.Errorf("update tenant trust: %w", err)
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if n == 0 {
+		return ErrTenantNotFound
+	}
+	return nil
+}
+
+// IsTenantTrusted reports whether the tenant is trusted.
+func (s *SQLiteStore) IsTenantTrusted(tenantID string) (bool, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	var trusted int
+	err := s.db.QueryRow(`SELECT COALESCE(is_trusted, 1) FROM tenants WHERE id = ?`, tenantID).Scan(&trusted)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return false, ErrTenantNotFound
+		}
+		return false, fmt.Errorf("query tenant trust: %w", err)
+	}
+	return trusted != 0, nil
 }
 
 // CreateProject registers a project under a tenant, checking quota and uniqueness.

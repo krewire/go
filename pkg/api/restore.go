@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/krewire/cloud/pkg/controlplane"
+	"github.com/krewire/cloud/pkg/supervisor"
 )
 
 // RestoreTimeout bounds the restore of one workload, health probe included.
@@ -84,6 +85,13 @@ func (s *Server) restoreOne(ctx context.Context, t controlplane.RestoreTarget) R
 	proj, err := s.store.GetProject(t.Project.TenantID, t.Project.ID)
 	if err != nil {
 		res.Skipped, res.Reason = true, "project no longer exists"
+		return res
+	}
+
+	// Verify tenant trust boundary during restore (ref cloud#26).
+	trusted, err := s.store.IsTenantTrusted(t.Project.TenantID)
+	if err != nil || (!trusted && s.supervisor.IsolationMode() != supervisor.IsolationModePermissiveDev) {
+		res.Skipped, res.Reason = true, "untrusted tenant workload cannot run in host process mode"
 		return res
 	}
 	if proj.ActiveDeploymentID != dep.ID || proj.DesiredState != controlplane.DesiredRunning {

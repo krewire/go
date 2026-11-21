@@ -13,6 +13,10 @@ import (
 type Store interface {
 	CreateTenant(name, plan string) *Tenant
 	GetTenant(id string) (*Tenant, error)
+	// SetTenantTrusted sets whether the tenant is trusted for host process execution.
+	SetTenantTrusted(tenantID string, trusted bool) error
+	// IsTenantTrusted reports whether the tenant is trusted.
+	IsTenantTrusted(tenantID string) (bool, error)
 	// GetOrCreateTenantByExternalID returns the tenant linked to externalID,
 	// creating it with name and plan on first use. It is atomic: concurrent
 	// calls with the same externalID return the same tenant.
@@ -129,6 +133,7 @@ func newTenant(name, plan string) *Tenant {
 		MaxProjects:    5,
 		MemoryLimitMB:  512,
 		MaxBandwidthGB: 100,
+		IsTrusted:      true,
 		CreatedAt:      time.Now().UTC(),
 	}
 
@@ -174,6 +179,29 @@ func (s *MemoryStore) GetTenant(id string) (*Tenant, error) {
 		return nil, ErrTenantNotFound
 	}
 	return t, nil
+}
+
+// SetTenantTrusted sets whether the tenant is trusted for host process execution.
+func (s *MemoryStore) SetTenantTrusted(tenantID string, trusted bool) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	t, ok := s.tenants[tenantID]
+	if !ok {
+		return ErrTenantNotFound
+	}
+	t.IsTrusted = trusted
+	return nil
+}
+
+// IsTenantTrusted reports whether the tenant is trusted.
+func (s *MemoryStore) IsTenantTrusted(tenantID string) (bool, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	t, ok := s.tenants[tenantID]
+	if !ok {
+		return false, ErrTenantNotFound
+	}
+	return t.IsTrusted, nil
 }
 
 // CreateProject registers a project under a tenant, checking quota constraints.

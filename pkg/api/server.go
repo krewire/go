@@ -230,6 +230,7 @@ func (s *Server) Handler() http.Handler {
 	// Tenants are platform-level resources: only roles that grant
 	// create on tenants (in practice superadmin, "*" on "*") may add them.
 	mux.Handle("POST /api/v1/tenants", s.wrapAuth(PermCreateTenantAction, PermTenantsResource, s.handleCreateTenant))
+	mux.Handle("PUT /api/v1/tenants/{id}/trust", s.wrapAuth(PermCreateTenantAction, PermTenantsResource, s.handleSetTenantTrust))
 	mux.Handle("POST /api/v1/projects", s.wrapAuth("create", "apps", s.handleCreateProject))
 	mux.Handle("GET /api/v1/projects", s.wrapAuth("read", "apps", s.handleListProjects))
 	mux.Handle("POST /api/v1/deploy", s.wrapAuth("deploy", "apps", s.handleDeploy))
@@ -313,6 +314,32 @@ func (s *Server) handleCreateTenant(w http.ResponseWriter, r *http.Request) {
 
 	t := s.store.CreateTenant(req.Name, req.Plan)
 	writeJSON(w, http.StatusCreated, t)
+}
+
+type setTenantTrustReq struct {
+	Trusted bool `json:"trusted"`
+}
+
+func (s *Server) handleSetTenantTrust(w http.ResponseWriter, r *http.Request) {
+	tenantID := r.PathValue("id")
+	if tenantID == "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "tenant id is required"})
+		return
+	}
+	var req setTenantTrustReq
+	if err := decodeJSONBody(w, r, &req); err != nil {
+		writeDecodeError(w, err)
+		return
+	}
+	if err := s.store.SetTenantTrusted(tenantID, req.Trusted); err != nil {
+		if errors.Is(err, controlplane.ErrTenantNotFound) {
+			writeJSON(w, http.StatusNotFound, map[string]string{"error": "tenant not found"})
+			return
+		}
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"id": tenantID, "is_trusted": req.Trusted})
 }
 
 type createProjectReq struct {
@@ -427,6 +454,12 @@ func (s *Server) handleDeploy(w http.ResponseWriter, r *http.Request) {
 
 	dep, err := s.executeDeploy(proj, sourceDir, req.CommitSHA)
 	if err != nil {
+		if errors.Is(err, supervisor.ErrUntrustedTenantDeploymentRejected) {
+			writeJSON(w, http.StatusForbidden, map[string]string{
+				"error": "untrusted tenant workloads cannot run in host process mode; deployment rejected",
+			})
+			return
+		}
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
 		return
 	}
@@ -435,6 +468,15 @@ func (s *Server) handleDeploy(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) executeDeploy(proj *controlplane.Project, sourceDir, commitSHA string) (*controlplane.Deployment, error) {
+	// Enforce tenant trust and isolation boundary (ref cloud#26).
+	trusted, err := s.store.IsTenantTrusted(proj.TenantID)
+	if err != nil {
+		return nil, err
+	}
+	if !trusted && s.supervisor.IsolationMode() != supervisor.IsolationModePermissiveDev {
+		return nil, supervisor.ErrUntrustedTenantDeploymentRejected
+	}
+
 	dep, err := s.store.CreateDeployment(proj.TenantID, proj.ID, commitSHA)
 	if err != nil {
 		return nil, err

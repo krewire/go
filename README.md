@@ -90,8 +90,10 @@ Gateway responses (workload SSE streams, long downloads) are not cut by the serv
 Security notes: tenant creation needs the `superadmin` role, workloads and builds do not
 inherit the server environment, and the gateway strips the Krewire session cookie and
 PATs before proxying. Workload isolation is a separate user, a process group, and
-optional Linux rlimits, not a container; do not host untrusted tenants on a shared host.
-See [section 10](docs/platform-capability.md#10-reliability-security-and-operational-prerequisites).
+optional Linux rlimits, not a container. By default, Cloud enforces `trusted_only` isolation
+mode: untrusted tenants cannot deploy workloads in host process mode (ref [Tenant Isolation Boundary](docs/tenant-isolation-boundary.md)).
+Do not host untrusted tenants on a shared host without container sandbox isolation.
+See [section 10](docs/platform-capability.md#10-reliability-security-and-operational-prerequisites) and [docs/tenant-isolation-boundary.md](docs/tenant-isolation-boundary.md).
 
 The full list is in [docs/platform-capability.md](docs/platform-capability.md#35-server-configuration).
 

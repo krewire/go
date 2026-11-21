@@ -14,6 +14,9 @@ var (
 	// workload host <slug>.<CLOUD_DOMAIN>, so they must be unique across tenants.
 	ErrSlugTaken     = errors.New("project slug is already in use")
 	ErrQuotaExceeded = errors.New("tenant resource quota exceeded")
+	// ErrUntrustedTenantDeploymentRejected is returned when an untrusted tenant
+	// attempts to deploy in host process mode without container sandbox isolation.
+	ErrUntrustedTenantDeploymentRejected = errors.New("untrusted tenant workloads cannot run in host process mode; deployment rejected")
 )
 
 // DeploymentStatus represents the current state of a deployment execution.
@@ -55,6 +58,11 @@ type Tenant struct {
 	// ExternalID links the tenant to an identity outside Cloud, such as a
 	// Krewire Auth tenant ("auth:tenant:<id>"). It is unique when set.
 	ExternalID string `json:"external_id,omitempty"`
+
+	// IsTrusted indicates whether the tenant is permitted to run workloads in
+	// host process mode on shared infrastructure. Untrusted tenants require
+	// container sandbox isolation (ref cloud#26).
+	IsTrusted bool `json:"is_trusted"`
 }
 
 // Project represents an application or service managed by Krewire Cloud.
