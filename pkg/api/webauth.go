@@ -13,7 +13,7 @@ import (
 
 	"github.com/krewire/auth/pkg/identity"
 	"github.com/krewire/cloud/pkg/controlplane"
-	"github.com/krewire/krewire/pkg/kiw"
+	"github.com/krewire/ui/kiw"
 )
 
 //go:embed templates/*.kiw

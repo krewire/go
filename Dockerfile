@@ -13,8 +13,8 @@ COPY ui/ ./ui/
 
 WORKDIR /workspace/cloud
 RUN CGO_ENABLED=0 go build -ldflags="-s -w" -o /bin/krewire-cloud-server ./cmd/krewire-cloud-server
-RUN CGO_ENABLED=0 go build -o /bin/kiw ../krewire/tools/kiw/cmd/kiw
-RUN cd apps/landing && /bin/kiw build
+RUN CGO_ENABLED=0 go build -o /bin/krew ../krew/cmd/krew
+RUN cd apps/landing && /bin/krew build
 
 # ── Stage 2: Runtime ─────────────────────────────────────────────────────────
 # Cloud runs `go build` for every deployment and `git clone` for webhook
