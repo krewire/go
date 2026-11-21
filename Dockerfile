@@ -14,8 +14,8 @@ COPY internal/ ./internal/
 
 WORKDIR /workspace/auth
 RUN CGO_ENABLED=0 go build -ldflags="-s -w" -o /bin/krewire-auth-server ./cmd/krewire-auth-server
-RUN CGO_ENABLED=0 go build -o /bin/kiw ../krewire/tools/kiw/cmd/kiw
-RUN cd apps/landing && /bin/kiw build
+RUN CGO_ENABLED=0 go build -o /bin/krew ../krew/cmd/krew
+RUN cd apps/landing && /bin/krew build
 
 # ── Stage 2: Runtime ─────────────────────────────────────────────────────────
 FROM alpine:3.20
