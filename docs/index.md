@@ -10,7 +10,7 @@ Welcome to the **Krewire Cloud** repository documentation. This repository (`git
 - [AI Agent Isolated Runtime & Sandboxing](agent-runtime-sandbox.md): Policy-governed runtime sandboxes for autonomous AI agents, versioned execution profiles, human-in-the-loop Dash approval flow, and audit trails.
 - [Operational Reliability & Disaster Recovery](reliability-and-recovery.md): SLIs, proposed SLO targets, backup schedules, verified automated restore drill test evidence, and operational runbooks.
 - [Architecture & Design](architecture.md): Package layout, plus control plane, supervisor, gateway, and runner internals.
-- [Contributing Guide](contributing.md): Contribution guidelines, testing requirements, quality gates, and code standards.
+- [Contributing Guide](../CONTRIBUTING.md): Contribution guidelines, testing requirements, quality gates, and code standards.
 
 ## Platform Scope & Responsibilities
 

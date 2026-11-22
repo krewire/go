@@ -136,3 +136,10 @@ docker compose up -d
 cd cloud
 go test -v ./...
 ```
+
+## Documentation Index
+
+- [Documentation Hub](docs/index.md) — PaaS overview, control plane boundaries, and runtime models.
+- [Architecture & Contract](docs/architecture.md) — Edge gateway routing, process supervisor, and multi-tenant isolation.
+- [Getting Started Guide](docs/getting-started.md) — Local daemon setup, Docker Compose stack, and database configuration.
+- [Contributing Guidelines](CONTRIBUTING.md) — Concurrency guidelines, quality gates, and commit standards.
