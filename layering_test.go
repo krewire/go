@@ -27,11 +27,11 @@ func TestLayering(t *testing.T) {
 	root := repoDir(t)
 	fset := token.NewFileSet()
 
-	// Core domain subsystems must never import high-level transport middleware or cmd
+	// Core domain subsystems must never import high-level transport middleware, cmd, or internal app wiring
 	bannedInLeaf := map[string][]string{
-		"identity": {"github.com/krewire/auth/pkg/middleware", "github.com/krewire/auth/cmd"},
-		"rbac":     {"github.com/krewire/auth/pkg/middleware", "github.com/krewire/auth/cmd"},
-		"audit":    {"github.com/krewire/auth/pkg/middleware", "github.com/krewire/auth/cmd"},
+		"identity": {"github.com/krewire/auth/pkg/middleware", "github.com/krewire/auth/cmd", "github.com/krewire/auth/internal"},
+		"rbac":     {"github.com/krewire/auth/pkg/middleware", "github.com/krewire/auth/cmd", "github.com/krewire/auth/internal"},
+		"audit":    {"github.com/krewire/auth/pkg/middleware", "github.com/krewire/auth/cmd", "github.com/krewire/auth/internal"},
 	}
 
 	err := filepath.Walk(filepath.Join(root, "pkg"), func(path string, info os.FileInfo, err error) error {

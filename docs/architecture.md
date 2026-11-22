@@ -25,17 +25,21 @@ Auth does **not** own product authorization policy (what a "project", "deploy",
 or "workspace" may do), product tenancy models (organizations, plans, billing),
 or product user interfaces beyond the sign-in pages it serves.
 
-## 2. Delivery forms
+## 2. Delivery forms & Internal Subsystems
 
 Auth is consumed in two independent ways. Neither requires the other.
 
 1. **Go library** — the `pkg/*` packages are imported in-process. This is how
-   `cloud` and `dash` use Auth today (for example `cloud/pkg/api/server.go`
-   imports `identity`, `middleware`, `rbac`, `sso`, `webauth`, `audit`). No
-   network call to an Auth service is involved.
+   `cloud` and `dash` use Auth today (for example `dash/pkg/api/server.go`
+   imports `identity` and `middleware`). Only stable public contracts live in `pkg/`.
 2. **HTTP daemon** — `cmd/krewire-auth-server` serves the sign-in web flows,
-   a userinfo endpoint, and a discovery document. Consumers that delegate
-   sign-in use the core client `github.com/krewire/krewire/pkg/auth`
+   a userinfo endpoint, and a discovery document. Service orchestration, configuration,
+   and database pooling are decoupled behind private packages:
+   - `internal/app`: Configuration parsing, HTTP server lifecycle, request logging, and CLI user management.
+   - `internal/platform`: Database connection pooling and SQL driver abstraction.
+   - `web/`: Embedded `.kiw` presentation layer (layouts, login pages, and styling assets).
+   - `apps/landing`: Standalone promotional landing site workload.
+   Consumers that delegate sign-in use the core client `github.com/krewire/krewire/pkg/auth`
    (`auth.Client`), which redirects browsers to the daemon and verifies sessions
    by calling `GET /api/userinfo`.
 

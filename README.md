@@ -10,18 +10,28 @@ before integrating. It defines responsibilities, the exact HTTP API,
 trust boundaries, deployment modes (hosted Auth is optional), and known
 security gaps.
 
-## Architecture
+## Architecture & Layout
+
+Krewire Auth strictly separates public domain contracts, private service composition, platform persistence, and presentation:
 
 ```text
-                                  Krewire Auth
-                                       │
-     ┌───────────────┬───────────────┬─┴─────────────┬───────────────┬──────────────┐
-     ▼               ▼               ▼               ▼               ▼              ▼
-[pkg/identity]   [pkg/webauth]   [pkg/rbac]      [pkg/middleware] [pkg/sso]      [pkg/audit]
-- Users, PBKDF2  - Sign-in pages - Roles and     - Session/PAT    - OAuth2/OIDC  - Event model
-- TOTP, reset      + /api/userinfo permissions     auth, RBAC       client (lib)  - In-memory
-- Sessions, PATs - 2FA flows     - Tenant guard    guards, CSRF   - SAML SP        ledger
-                                                                     helpers (lib)
+auth/
+├── cmd/
+│   └── krewire-auth-server/     # Production identity server daemon (thin entrypoint)
+├── internal/                    # Private service implementation (non-exported)
+│   ├── app/                     # Configuration, server lifecycle, logging, and user CLI
+│   └── platform/                # Database connection pooling and driver abstraction
+├── pkg/                         # Reusable public contracts and domain models
+│   ├── identity/                # User, Tenant, Session, PAT domain models & stores
+│   ├── rbac/                    # Hierarchical RBAC and policy evaluation
+│   ├── middleware/              # HTTP authentication & authorization middleware
+│   ├── audit/                   # Tamper-evident hash-chained audit ledger
+│   ├── sso/                     # SSO federation (OIDC / SAML 2.0)
+│   └── webauth/                 # Session cookie & authentication HTTP handlers
+├── web/                         # Embedded presentation layer (.kiw templates and UI assets)
+├── apps/                        # Deployable applications
+│   └── landing/                 # Standalone promotional site workload for Krewire Auth
+└── docs/                        # Architectural specifications and integration guides
 ```
 
 Products use Auth either as a **Go library** (in-process, no Auth service
