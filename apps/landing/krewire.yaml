@@ -3,7 +3,6 @@
 # .kiw sources and emits a static document tree in .krewire/build.
 project:
   name: "cloud-landing"
-  kind: site
   version: "v0.1.0"
   author: "Krewire Contributors"
 

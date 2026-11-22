@@ -1,6 +1,5 @@
 project:
   name: "cloud"
-  kind: service
   version: "v0.1.0"
   author: "Krewire Team"
 
