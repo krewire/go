@@ -109,6 +109,27 @@ See [section 10](docs/platform-capability.md#10-reliability-security-and-operati
 
 The full list is in [docs/platform-capability.md](docs/platform-capability.md#35-server-configuration).
 
+### Docker Compose & Database Container (`krewire-db`)
+
+The repository includes a production-ready `docker-compose.yml` orchestrating the PaaS services and a dedicated PostgreSQL database container:
+
+- **`krewire-db`**: Official PostgreSQL 17 relational database container (`image: krewire-db:latest`, `container_name: krewire-db`) bound to `127.0.0.1:5432`, configured via `.env` credentials, and backed by the persistent volume `krewire-db-data`.
+- **`cloud-server`**: Containerized Cloud PaaS daemon exposed on port 8443.
+- **`landing`**: Static promotional portal exposed on port 8092.
+
+To launch the database container:
+
+```bash
+cd cloud
+docker compose up -d krewire-db
+```
+
+To launch the entire platform stack:
+
+```bash
+docker compose up -d
+```
+
 ### Run Tests
 
 ```bash

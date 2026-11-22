@@ -60,6 +60,20 @@ curl -s http://127.0.0.1:8443/healthz
 # Response: {"status":"healthy","time":"..."}
 ```
 
+## Running with Docker Compose & PostgreSQL (`krewire-db`)
+
+Cloud provides a complete containerized stack in `docker-compose.yml`:
+
+```bash
+# Start the dedicated PostgreSQL 17 database service
+docker compose up -d krewire-db
+
+# Or start the full stack (cloud-server, krewire-db, landing)
+docker compose up -d
+```
+
+The `krewire-db` service exposes PostgreSQL on port 5432 with persistence mounted to `krewire-db-data`. Credentials and database names are loaded from `.env`.
+
 ## Running via Docker
 
 Build and run the production Alpine-based container from the workspace root (the directory that contains `cloud/`, `auth/`, `krewire/`, and so on):
