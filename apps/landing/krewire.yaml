@@ -1,6 +1,5 @@
 project:
   name: "auth-landing"
-  kind: site
   version: "v0.1.0"
   author: "Krewire Contributors"
 
