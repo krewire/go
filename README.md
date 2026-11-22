@@ -15,27 +15,40 @@ landing page, not this server. The intended direction is recorded in ADR-C9L2P i
 private `krewire/internal` repository
 (`docs/adr/ADR-C9L2P-hybrid-paas-platform-architecture.md`).
 
-## Architecture
+## Architecture & Subsystems
+
+Krewire Cloud enforces strict separation between application orchestration, control-plane domain state, execution runtime, and edge gateways:
 
 ```text
-                          krewire-cloud-server (one process)
-                                       │
-       ┌───────────────────┬───────────┴─────────┬───────────────────┐
-       ▼                   ▼                     ▼                   ▼
- [pkg/controlplane]   [pkg/runner]        [pkg/supervisor]     [pkg/gateway]
- - Tenants, projects  - go build,         - Child processes    - Host routing
- - Deployment records   CGO_ENABLED=0     - Port allocation      (<slug>.CLOUD_DOMAIN)
- - SQLite or memory   - host GOOS/GOARCH  - Health-probed swap - Rate limit, headers
+cloud/
+├── cmd/
+│   └── krewire-cloud-server/    # Thin executable daemon entrypoint
+├── internal/
+│   └── app/                     # Configuration loading, daemon composition, and lifecycle
+├── pkg/
+│   ├── controlplane/            # Multi-tenant state (tenants, projects, deployments) in SQLite/memory
+│   ├── runner/                  # Hermetic pure-Go static binary builder (CGO_ENABLED=0)
+│   ├── supervisor/              # Process supervision, port allocation, health-probes, blue/green swap
+│   ├── gateway/                 # Edge reverse proxy, host routing, rate limiting, and security headers
+│   ├── api/                     # REST API (/api/v1/*), SSE logs, webhooks, and console UI
+│   ├── agentruntime/            # Sandboxed autonomous agent runtime engine
+│   ├── billing/                 # Resource metering and quota enforcement
+│   ├── secrets/                 # Secret rotation and secure injection
+│   ├── mtls/                    # Mutual TLS authentication helpers
+│   └── compliance/              # Policy validation and audit logging
+├── docker/                      # Production container deployment assets
+└── docs/                        # Architectural and operational reliability guides
 ```
 
 ## Subsystems
 
+- **`internal/app`**: Configuration parsing (`LoadConfig`), subsystem dependency wiring, HTTP multiplexing, and graceful process draining.
 - **`pkg/api`**: the REST API (`/api/v1/*`), the Git push webhook, deployment log
   streaming (SSE), a minimal server-rendered console, and login routes (delegated to
   Krewire Auth or served locally in dev mode).
 - **`pkg/controlplane`**: tenants, projects, deployments, and deployment logs, stored
   in SQLite or in memory. With SQLite, the server restores running workloads and their
-  routes after a restart (see below).
+  routes after a restart.
 - **`pkg/runner`**: runs `go build` on a Go `main` package to produce a stripped static
   binary for the host platform, with an explicit minimal environment.
 - **`pkg/supervisor`**: starts workloads on local ports with a minimal environment and
@@ -44,10 +57,9 @@ private `krewire/internal` repository
   backoff.
 - **`pkg/gateway`**: host-based reverse proxy with per-IP rate limiting, security
   headers, per-project route ownership, and removal of Krewire credentials before
-  proxying. It also contains an ACME TLS manager and a Redis rate-limit store, which the
-  server does not use yet.
-- **`pkg/billing`, `pkg/secrets`, `pkg/mtls`, `pkg/compliance`**: libraries the server
-  does not use yet. There is no payment provider integration.
+  proxying.
+- **`pkg/agentruntime`**: sandboxed agent execution environment with strict workspace boundaries.
+- **`pkg/billing`, `pkg/secrets`, `pkg/mtls`, `pkg/compliance`**: domain capabilities for enterprise hybrid PaaS.
 - **`cmd/krewire-cloud-server`**: the single-binary daemon.
 
 ## Getting Started

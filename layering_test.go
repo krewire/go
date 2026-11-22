@@ -15,13 +15,14 @@ func TestLayering(t *testing.T) {
 	root := repoDir(t)
 	fset := token.NewFileSet()
 
-	// Leaf/core subsystems must never import high-level orchestrators like pkg/api or cmd
+	// Leaf/core subsystems must never import high-level orchestrators like pkg/api, cmd, or internal app
 	bannedInLeaf := map[string][]string{
-		"controlplane": {"github.com/krewire/cloud/pkg/api", "github.com/krewire/cloud/cmd"},
-		"runner":       {"github.com/krewire/cloud/pkg/api", "github.com/krewire/cloud/cmd"},
-		"supervisor":   {"github.com/krewire/cloud/pkg/api", "github.com/krewire/cloud/cmd"},
-		"gateway":      {"github.com/krewire/cloud/pkg/api", "github.com/krewire/cloud/cmd"},
-		"billing":      {"github.com/krewire/cloud/pkg/api", "github.com/krewire/cloud/cmd"},
+		"controlplane": {"github.com/krewire/cloud/pkg/api", "github.com/krewire/cloud/cmd", "github.com/krewire/cloud/internal", "github.com/krewire/cloud/pkg/agentruntime"},
+		"runner":       {"github.com/krewire/cloud/pkg/api", "github.com/krewire/cloud/cmd", "github.com/krewire/cloud/internal"},
+		"supervisor":   {"github.com/krewire/cloud/pkg/api", "github.com/krewire/cloud/cmd", "github.com/krewire/cloud/internal"},
+		"gateway":      {"github.com/krewire/cloud/pkg/api", "github.com/krewire/cloud/cmd", "github.com/krewire/cloud/internal"},
+		"billing":      {"github.com/krewire/cloud/pkg/api", "github.com/krewire/cloud/cmd", "github.com/krewire/cloud/internal"},
+		"agentruntime": {"github.com/krewire/cloud/pkg/api", "github.com/krewire/cloud/cmd", "github.com/krewire/cloud/internal"},
 	}
 
 	err := filepath.Walk(filepath.Join(root, "pkg"), func(path string, info os.FileInfo, err error) error {
