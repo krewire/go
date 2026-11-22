@@ -128,7 +128,7 @@ Comprehensive documentation is available in the [`docs/`](docs/) directory:
 - [**Overview & Index**](docs/index.md): Package directory, architecture summary, and key identity concepts.
 - [**Architecture & Integration Contract**](docs/architecture.md): Responsibilities, endpoints, session model, RBAC evaluation, and security invariants.
 - [**Getting Started**](docs/getting-started.md): Local installation, environment variables, SQLite/PostgreSQL configuration, and running the daemon.
-- [**Contributing**](docs/contributing.md): Development guidelines, testing standards, and pull request workflows.
+- [**Contributing**](CONTRIBUTING.md): Development guidelines, testing standards, and pull request workflows.
 
 ## Quality & Tests
 

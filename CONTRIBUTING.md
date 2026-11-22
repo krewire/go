@@ -1,35 +1,66 @@
 # Contributing to Krewire Auth
 
-This guide covers the workflow, conventions, and quality gates for contributing to **Krewire Auth** (`github.com/krewire/auth`).
+Thank you for contributing to **Krewire Auth** (`github.com/krewire/auth`), the private enterprise identity, Single Sign-On (OIDC/SAML2), MFA (TOTP), and RBAC platform for the Krewire digital SDLC ecosystem!
 
-See also [docs/contributing.md](docs/contributing.md) and [docs/architecture.md](docs/architecture.md).
+This document explains the development standards, security practices, workflow, and quality gates for contributors.
 
-## Language & Communication
+---
+
+## Language & Communication Standards
 
 - All code, documentation, comments, commit messages, and issues must be in **English**.
-- If communicating in Indonesian or another language in chat, reply in that language, but keep all repository files in English.
+- If communicating in Indonesian or another language in chat, reply in that language, but keep all repository files and code artifacts strictly in English.
 
-## Branching Model
+---
 
-- Trunk-based development: feature/bugfix branches are cut from `main`.
-- Branch naming: `feat/<name>`, `fix/<name>`, `sec/<security-patch>`.
-- One logical change per PR with atomic commits (≤~300 LOC).
+## Development Workflow
 
-## Conventional Commits
+1. **GitHub Issues as Single Source of Truth**:
+   - Every feature, fix, or refactor begins with or references an open GitHub Issue on `krewire/auth` (`ref #<IssueNumber>`).
+   - Update issue checklists (`- [ ]` to `- [x]`) upon completing items.
 
-Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/):
-```text
-feat(identity): add WebAuthn passkey credential store
-fix(rbac): prevent privilege escalation on tenant boundary
-sec(sso): validate OIDC issuer and state nonce
-```
+2. **Branching Convention**:
+   - Create short-lived branches off `main`:
+     - `feat/<short-description>`: for new features.
+     - `fix/<short-description>`: for bug fixes.
+     - `sec/<security-patch>`: for security improvements.
+     - `docs/<short-description>`: for documentation changes.
+     - `refactor/<short-description>`: for refactoring without behavior modification.
+   - Keep commits atomic ($\le$ ~300 LOC per commit).
+
+3. **Conventional Commits**:
+   Format commit messages using [Conventional Commits](https://www.conventionalcommits.org/):
+   ```text
+   feat(identity): add WebAuthn passkey credential store
+   fix(rbac): prevent privilege escalation in inherited roles
+   sec(sso): validate OIDC issuer and state nonce
+   test(identity): add unit tests for token rotation edge cases
+   ```
+
+---
+
+## Code Standards & Guidelines
+
+- **Security First**: Authentication handles sensitive credentials. Never log plaintext passwords, API keys, or raw JWT secrets. Use constant-time comparisons (`crypto/subtle.ConstantTimeCompare`) when comparing security tokens and digests.
+- **Single Responsibility Principle (SRP)**: Keep functions and packages modular. Do not mix database query mechanics into HTTP handler definitions.
+- **Pure Go (`CGO_ENABLED=0`)**: The authentication server and domain libraries must compile cleanly without CGO.
+
+---
 
 ## Quality Gates
 
-Before pushing changes or submitting a PR:
+Before pushing or opening a pull request, run the quality gates locally:
+
 ```bash
-gofmt -l .                                    # must print nothing
-go vet ./...                                  # must pass
-go test -v ./...                              # must pass
-go build -o bin/krewire-auth-server ./cmd/krewire-auth-server # must build
+# 1. Formatting check (must print nothing)
+gofmt -l .
+
+# 2. Static analysis
+go vet ./...
+
+# 3. Unit and race tests
+go test -v -race ./...
+
+# 4. Server build verification
+CGO_ENABLED=0 go build -o bin/krewire-auth-server ./cmd/krewire-auth-server
 ```

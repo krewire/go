@@ -6,7 +6,7 @@ Welcome to the **Krewire Auth** repository documentation. This repository (`gith
 
 - [Getting Started](getting-started.md): Local development setup, environment variables, running the standalone server, and database configuration.
 - [Architecture & Design](architecture.md): Platform responsibilities, consumer HTTP API, authorization ownership, trust boundaries, deployment modes (hosted, self-hosted, embedded), and security posture.
-- [Contributing Guide](contributing.md): Coding conventions, testing requirements, quality gates, and pull request workflow.
+- [Contributing Guide](../CONTRIBUTING.md): Coding conventions, testing requirements, quality gates, and pull request workflow.
 
 ## Repository Responsibilities
 
