@@ -5,7 +5,7 @@ go 1.27.1
 require (
 	github.com/jackc/pgx/v5 v5.12.0
 	github.com/krewire/krewire v0.1.0
-	github.com/krewire/ui v0.2.0
+	github.com/krewire/ui v0.2.3-0.20261122090259-4a9eb9a8999a
 	golang.org/x/crypto v0.58.0
 	modernc.org/sqlite v1.62.0
 )
