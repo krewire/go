@@ -2,7 +2,10 @@ name: krewire
 
 services:
   db:
-    image: postgres:16-alpine
+    build:
+      context: ./docker
+      dockerfile: Dockerfile
+    image: krewire-db:latest
     container_name: krewire-db
     restart: unless-stopped
     ports:

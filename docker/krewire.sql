@@ -5,8 +5,10 @@
 CREATE DATABASE krewire_auth;
 CREATE DATABASE krewire_cloud;
 CREATE DATABASE krewire_dash;
+CREATE DATABASE krewire_forge;
 
 -- Grant permissions to default user
 GRANT ALL PRIVILEGES ON DATABASE krewire_auth TO postgres;
 GRANT ALL PRIVILEGES ON DATABASE krewire_cloud TO postgres;
 GRANT ALL PRIVILEGES ON DATABASE krewire_dash TO postgres;
+GRANT ALL PRIVILEGES ON DATABASE krewire_forge TO postgres;
