@@ -263,7 +263,7 @@ Current integrations (verified by searching `auth`, `dash`, `krewire`, `krew`,
 
 Planned integrations (from `internal/docs`, not implemented):
 
-- `kiw deploy --cloud` targeting managed or self-hosted Cloud (ADR-C9L2P,
+- `krew deploy --cloud` targeting managed or self-hosted Cloud (ADR-C9L2P,
   `internal/docs/roadmaps/2026/2026-Q4-CLOUD.md`).
 - A one-click Dash-to-Cloud deployment pipeline (`dash/pkg/deploy`,
   `internal/docs/roadmaps/2027/2027-Q4-DASH.md`).
@@ -283,7 +283,7 @@ Planned integrations (from `internal/docs`, not implemented):
 - The console template (`pkg/api/templates/Console.kiw`) links to `https://dash.krewire.com`.
   This is a hyperlink, not a runtime call.
 - The landing page's terminal demo (`apps/landing/pages/index.kiw`) shows things that are
-  not implemented: `kiw deploy --cloud`, cgroup isolation, artifact digests, and log
+  not implemented: `krew deploy --cloud`, cgroup isolation, artifact digests, and log
   streaming to `dash.krewire.com`. Treat it as illustrative copy, not evidence of an
   integration.
 

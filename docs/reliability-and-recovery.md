@@ -165,5 +165,5 @@ The disaster recovery and restore procedure is verified by automated integration
    - Route fails closed (safe behavior, returns `404`).
    - Trigger a fresh deployment from git commit via CLI:
      ```bash
-     kiw deploy --project <project_slug> --commit <commit_sha>
+     krew deploy --project <project_slug> --commit <commit_sha>
      ```

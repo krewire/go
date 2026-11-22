@@ -33,9 +33,9 @@ The agent runtime defines three canonical execution profiles (`ProfileType`):
 
 | Profile Type | Memory Limit | Timeout | Network Egress | Write Permission | Human Approval | Allowed Binary Vectors | Use Cases |
 |---|---|---|---|---|---|---|---|
-| `read_only_inspection` | 512 MiB | 30 s | **DENIED** (`false`) | **DENIED** (`false`) | None | `git`, `cat`, `ls`, `grep`, `find`, `stat`, `kiw` | Codebase exploration, AST linting, architectural audits, diff reading. |
-| `build_test` | 2048 MiB | 180 s | **DENIED** (offline) | **ALLOWED** (workspace) | None | `go`, `kiw`, `gofmt`, `git` | Running unit tests, compiling binaries, executing static analysis gates. |
-| `approved_write` | 2048 MiB | 300 s | **ALLOWED** (scoped) | **ALLOWED** (workspace) | **REQUIRED** (`ApprovalSignal`) | `go`, `kiw`, `git` | File mutations, git commits, dependency updates, deployment staging. |
+| `read_only_inspection` | 512 MiB | 30 s | **DENIED** (`false`) | **DENIED** (`false`) | None | `git`, `cat`, `ls`, `grep`, `find`, `stat`, `krew` | Codebase exploration, AST linting, architectural audits, diff reading. |
+| `build_test` | 2048 MiB | 180 s | **DENIED** (offline) | **ALLOWED** (workspace) | None | `go`, `krew`, `gofmt`, `git` | Running unit tests, compiling binaries, executing static analysis gates. |
+| `approved_write` | 2048 MiB | 300 s | **ALLOWED** (scoped) | **ALLOWED** (workspace) | **REQUIRED** (`ApprovalSignal`) | `go`, `krew`, `git` | File mutations, git commits, dependency updates, deployment staging. |
 
 ---
 
