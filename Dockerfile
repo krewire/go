@@ -4,12 +4,14 @@ FROM golang:1.27-alpine AS builder
 WORKDIR /workspace
 
 COPY go.work ./
+RUN go work edit -dropuse=./krewire.com
 COPY krewire/ ./krewire/
 COPY auth/ ./auth/
 COPY cloud/ ./cloud/
 COPY dash/ ./dash/
 COPY krew/ ./krew/
 COPY ui/ ./ui/
+COPY tui/ ./tui/
 COPY internal/ ./internal/
 
 WORKDIR /workspace/auth
