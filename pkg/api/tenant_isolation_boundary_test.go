@@ -7,10 +7,12 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
 	"github.com/krewire/auth/pkg/rbac"
+	"github.com/krewire/cloud/pkg/controlplane"
 	"github.com/krewire/cloud/pkg/supervisor"
 )
 
@@ -46,7 +48,7 @@ func TestTenantIsolation_UntrustedTenantRejectedInHostMode(t *testing.T) {
 	writeWorkload(t, src)
 
 	// Attempt deployment: must fail closed with ErrUntrustedTenantDeploymentRejected
-	_, err = node.srv.executeDeploy(proj, src, "commit_untrusted")
+	_, err = node.srv.executeDeploy(context.Background(), proj, src, "commit_untrusted", apiProvenance())
 	if err != supervisor.ErrUntrustedTenantDeploymentRejected {
 		t.Fatalf("expected ErrUntrustedTenantDeploymentRejected, got: %v", err)
 	}
@@ -57,7 +59,7 @@ func TestTenantIsolation_UntrustedTenantRejectedInHostMode(t *testing.T) {
 	}
 
 	// Deployment should now succeed
-	dep, err := node.srv.executeDeploy(proj, src, "commit_trusted")
+	dep, err := node.srv.executeDeploy(context.Background(), proj, src, "commit_trusted", apiProvenance())
 	if err != nil {
 		t.Fatalf("deployment for trusted tenant failed: %v", err)
 	}
@@ -87,7 +89,7 @@ func TestTenantIsolation_PermissiveDevModeAllowsUntrusted(t *testing.T) {
 	src := filepath.Join(sourceRoot, ten.ID, "dev-app")
 	writeWorkload(t, src)
 
-	dep, err := node.srv.executeDeploy(proj, src, "commit_dev")
+	dep, err := node.srv.executeDeploy(context.Background(), proj, src, "commit_dev", apiProvenance())
 	if err != nil {
 		t.Fatalf("permissive dev mode should allow deployment, got: %v", err)
 	}
@@ -124,7 +126,7 @@ func TestTenantIsolation_RestoreSkipsUntrustedTenant(t *testing.T) {
 	if len(results) != 1 {
 		t.Fatalf("expected 1 result, got %d", len(results))
 	}
-	if !results[0].Skipped || results[0].Reason != "untrusted tenant workload cannot run in host process mode" {
+	if !results[0].Skipped || !strings.Contains(results[0].Reason, "cannot run in host process mode") {
 		t.Fatalf("restore target should be skipped for untrusted tenant: %+v", results[0])
 	}
 }
@@ -166,4 +168,9 @@ func TestTenantIsolation_APITrustEndpointEnforcesRBAC(t *testing.T) {
 	if err != nil || trusted {
 		t.Fatalf("target tenant should now be untrusted, got %v (%v)", trusted, err)
 	}
+}
+
+// apiProvenance is the provenance of a plain API launch in tests.
+func apiProvenance() *controlplane.LaunchProvenance {
+	return &controlplane.LaunchProvenance{Origin: controlplane.OriginAPI}
 }

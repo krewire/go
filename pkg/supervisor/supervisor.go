@@ -58,10 +58,15 @@ type Instance struct {
 	MemoryLimitMB  int64
 	AutoRestart    bool
 	LogWriter      io.Writer
+	// Profile is the execution profile of the current process.
+	Profile Profile
+	// Labels carry launch metadata (for example provenance) for operators.
+	Labels map[string]string
 
 	DrainTimeout time.Duration
 
 	cmd      *exec.Cmd
+	sandbox  sandboxRuntime // nil for host processes
 	waitDone chan struct{}
 	mu       sync.Mutex
 }
@@ -77,6 +82,7 @@ type StartOptions struct {
 	AutoRestart   bool
 	DrainTimeout  time.Duration // default: 15s
 	LogWriter     io.Writer
+	Labels        map[string]string
 }
 
 // Supervisor manages a pool of isolated application processes.
@@ -85,6 +91,8 @@ type Supervisor struct {
 	instances map[string]*Instance
 	basePort  int32
 	isolation Isolation
+	// sandboxVerified is set once SetIsolation has run the sandbox preflight.
+	sandboxVerified bool
 }
 
 // NewSupervisor creates a process supervisor.
@@ -141,21 +149,9 @@ func (s *Supervisor) StartWithOptions(ctx context.Context, opts StartOptions) (*
 	}
 
 	iso := s.isolation
-	cmd := exec.Command(opts.BinaryPath)
-	cmd.Env = WorkloadEnv(hostEnv(), opts.Env, port, iso.Home)
-	configureProcess(cmd, iso)
-	if opts.LogWriter != nil {
-		cmd.Stdout = opts.LogWriter
-		cmd.Stderr = opts.LogWriter
-	}
-
-	if err := cmd.Start(); err != nil {
-		return nil, fmt.Errorf("failed to start process: %w", err)
-	}
-	if err := applyResourceLimits(cmd.Process.Pid, iso.Limits); err != nil {
-		_ = signalProcess(cmd.Process, syscall.SIGKILL)
-		_ = cmd.Wait()
-		return nil, fmt.Errorf("failed to apply resource limits: %w", err)
+	cmd, sb, profile, err := spawn(iso, opts.ID, opts.BinaryPath, opts.Env, port, opts.LogWriter)
+	if err != nil {
+		return nil, err
 	}
 
 	probeTimeout := opts.ProbeTimeout
@@ -181,7 +177,10 @@ func (s *Supervisor) StartWithOptions(ctx context.Context, opts StartOptions) (*
 		AutoRestart:   opts.AutoRestart,
 		DrainTimeout:  drainTimeout,
 		LogWriter:     opts.LogWriter,
+		Profile:       profile,
+		Labels:        opts.Labels,
 		cmd:           cmd,
+		sandbox:       sb,
 		waitDone:      waitDone,
 	}
 	s.instances[opts.ID] = inst
@@ -193,6 +192,9 @@ func (s *Supervisor) StartWithOptions(ctx context.Context, opts StartOptions) (*
 		if cmd.Process != nil {
 			_ = signalProcess(cmd.Process, syscall.SIGKILL)
 			_ = cmd.Wait()
+		}
+		if sb != nil {
+			sb.close()
 		}
 		close(waitDone)
 		return nil, fmt.Errorf("%w: %v", ErrHealthCheckFail, err)
@@ -295,6 +297,12 @@ func (s *Supervisor) monitorProcess(inst *Instance, cmd *exec.Cmd) {
 	_ = cmd.Wait()
 
 	inst.mu.Lock()
+	// The sandbox init was PID 1 of its namespace, so every process of the
+	// sandbox is gone; release the cgroup, sockets and proxies before
+	// anyone waiting on waitDone proceeds.
+	if inst.sandbox != nil && inst.cmd == cmd {
+		inst.sandbox.close()
+	}
 	if inst.waitDone != nil {
 		select {
 		case <-inst.waitDone:
@@ -346,24 +354,10 @@ func (s *Supervisor) monitorProcess(inst *Instance, cmd *exec.Cmd) {
 	}
 	inst.mu.Unlock()
 
-	iso := s.Isolation()
-	restartCmd := exec.Command(inst.CmdPath)
-	restartCmd.Env = WorkloadEnv(hostEnv(), inst.Env, inst.Port, iso.Home)
-	configureProcess(restartCmd, iso)
-	if inst.LogWriter != nil {
-		restartCmd.Stdout = inst.LogWriter
-		restartCmd.Stderr = inst.LogWriter
-	}
-
-	if err := restartCmd.Start(); err != nil {
-		inst.mu.Lock()
-		inst.State = StateCrashed
-		inst.mu.Unlock()
-		return
-	}
-	if err := applyResourceLimits(restartCmd.Process.Pid, iso.Limits); err != nil {
-		_ = signalProcess(restartCmd.Process, syscall.SIGKILL)
-		_ = restartCmd.Wait()
+	// A restart runs under the same isolation as the first start: the
+	// same profile, sandbox policy and limits.
+	restartCmd, restartSB, profile, err := spawn(s.Isolation(), inst.ID, inst.CmdPath, inst.Env, inst.Port, inst.LogWriter)
+	if err != nil {
 		inst.mu.Lock()
 		inst.State = StateCrashed
 		inst.mu.Unlock()
@@ -376,10 +370,15 @@ func (s *Supervisor) monitorProcess(inst *Instance, cmd *exec.Cmd) {
 		inst.mu.Unlock()
 		_ = signalProcess(restartCmd.Process, syscall.SIGKILL)
 		_ = restartCmd.Wait()
+		if restartSB != nil {
+			restartSB.close()
+		}
 		close(restartWaitDone)
 		return
 	}
 	inst.cmd = restartCmd
+	inst.sandbox = restartSB
+	inst.Profile = profile
 	inst.waitDone = restartWaitDone
 	inst.PID = restartCmd.Process.Pid
 	inst.State = StateHealthy
@@ -536,7 +535,59 @@ func (inst *Instance) snapshot() *Instance {
 		AutoRestart:    inst.AutoRestart,
 		DrainTimeout:   inst.DrainTimeout,
 		LogWriter:      inst.LogWriter,
+		Profile:        inst.Profile,
+		Labels:         inst.Labels,
 	}
+}
+
+// spawn starts one workload process under iso: in the namespace sandbox in
+// strict_enforced mode, otherwise as a host child process. There is no other
+// launch path, so no caller can pick a weaker profile than the policy's.
+func spawn(iso Isolation, id, binary string, env map[string]string, port int, logw io.Writer) (*exec.Cmd, sandboxRuntime, Profile, error) {
+	if iso.Mode == IsolationModeStrictEnforced {
+		cmd, sb, err := startSandboxed(iso, sandboxLaunch{ID: id, Binary: binary, Env: env, Port: port, LogWriter: logw})
+		if err != nil {
+			return nil, nil, "", fmt.Errorf("failed to start sandbox: %w", err)
+		}
+		return cmd, sb, ProfileNamespaceSandbox, nil
+	}
+	cmd := exec.Command(binary)
+	cmd.Env = WorkloadEnv(hostEnv(), env, port, iso.Home)
+	configureProcess(cmd, iso)
+	if logw != nil {
+		cmd.Stdout = logw
+		cmd.Stderr = logw
+	}
+	if err := cmd.Start(); err != nil {
+		return nil, nil, "", fmt.Errorf("failed to start process: %w", err)
+	}
+	if err := applyResourceLimits(cmd.Process.Pid, iso.Limits); err != nil {
+		_ = signalProcess(cmd.Process, syscall.SIGKILL)
+		_ = cmd.Wait()
+		return nil, nil, "", fmt.Errorf("failed to apply resource limits: %w", err)
+	}
+	return cmd, nil, ProfileHostProcess, nil
+}
+
+// Usage reports the resource consumption and enforced limits of a workload.
+func (s *Supervisor) Usage(id string) (Usage, error) {
+	s.mu.RLock()
+	inst, ok := s.instances[id]
+	s.mu.RUnlock()
+	if !ok {
+		return Usage{}, ErrProcessNotFound
+	}
+	inst.mu.Lock()
+	sb, pid, profile := inst.sandbox, inst.PID, inst.Profile
+	inst.mu.Unlock()
+	if sb != nil {
+		return sb.usage(), nil
+	}
+	u := Usage{Profile: profile, PID: pid}
+	if rss, err := ReadProcessMemoryMB(pid); err == nil {
+		u.RSSMB = rss
+	}
+	return u, nil
 }
 
 // GetInstance retrieves a snapshot of an instance by ID.

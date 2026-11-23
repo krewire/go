@@ -235,6 +235,7 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /api/v1/projects", s.wrapAuth("read", "apps", s.handleListProjects))
 	mux.Handle("POST /api/v1/deploy", s.wrapAuth("deploy", "apps", s.handleDeploy))
 	mux.Handle("GET /api/v1/deployments/{id}/logs", s.wrapAuth("read", "apps", s.handleStreamDeploymentLogs))
+	mux.Handle("GET /api/v1/deployments/{id}/usage", s.wrapAuth("read", "apps", s.handleDeploymentUsage))
 	mux.Handle("GET /api/v1/deployments/", s.wrapAuth("read", "apps", s.handleGetDeployment))
 
 	// Serve static landing page application if landing directory is configured.
@@ -417,6 +418,9 @@ type deployReq struct {
 	ProjectID string `json:"project_id"`
 	SourceDir string `json:"source_dir"`
 	CommitSHA string `json:"commit_sha"`
+	// Provenance identifies toolchain- and agent-initiated launches. It
+	// never changes authorization or isolation, only the audit record.
+	Provenance *provenanceReq `json:"provenance,omitempty"`
 }
 
 func (s *Server) handleDeploy(w http.ResponseWriter, r *http.Request) {
@@ -435,6 +439,11 @@ func (s *Server) handleDeploy(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	prov, err := buildProvenance(req.Provenance, sess)
+	if err != nil {
+		writeJSON(w, launchErrorStatus(err), map[string]string{"error": err.Error()})
+		return
+	}
 
 	proj, err := s.store.GetProject(req.TenantID, req.ProjectID)
 	if err != nil {
@@ -452,35 +461,44 @@ func (s *Server) handleDeploy(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	dep, err := s.executeDeploy(proj, sourceDir, req.CommitSHA)
+	dep, err := s.executeDeploy(r.Context(), proj, sourceDir, req.CommitSHA, prov)
 	if err != nil {
-		if errors.Is(err, supervisor.ErrUntrustedTenantDeploymentRejected) {
-			writeJSON(w, http.StatusForbidden, map[string]string{
-				"error": "untrusted tenant workloads cannot run in host process mode; deployment rejected",
-			})
-			return
-		}
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		writeJSON(w, launchErrorStatus(err), map[string]string{"error": err.Error()})
 		return
 	}
 
 	writeJSON(w, http.StatusAccepted, dep)
 }
 
-func (s *Server) executeDeploy(proj *controlplane.Project, sourceDir, commitSHA string) (*controlplane.Deployment, error) {
-	// Enforce tenant trust and isolation boundary (ref cloud#26).
-	trusted, err := s.store.IsTenantTrusted(proj.TenantID)
-	if err != nil {
-		return nil, err
+// executeDeploy admits, audits and starts a deployment. It is the only
+// deploy path: API, toolchain and agent requests and Git webhooks all use
+// it, so they share one admission policy (tenant trust and isolation mode),
+// one audit record format and one launch path.
+func (s *Server) executeDeploy(ctx context.Context, proj *controlplane.Project, sourceDir, commitSHA string, prov *controlplane.LaunchProvenance) (*controlplane.Deployment, error) {
+	if prov == nil || prov.Origin == "" {
+		return nil, fmt.Errorf("%w: missing origin", ErrInvalidProvenance)
 	}
-	if !trusted && s.supervisor.IsolationMode() != supervisor.IsolationModePermissiveDev {
-		return nil, supervisor.ErrUntrustedTenantDeploymentRejected
+	if err := s.admitLaunch(proj, prov); err != nil {
+		if aerr := s.auditLaunch(ctx, proj, "", prov, "denied", err); aerr != nil {
+			return nil, aerr
+		}
+		return nil, err
 	}
 
 	dep, err := s.store.CreateDeployment(proj.TenantID, proj.ID, commitSHA)
 	if err != nil {
 		return nil, err
 	}
+	if err := s.store.SetDeploymentProvenance(dep.ID, prov); err != nil {
+		_ = s.store.FailDeployment(dep.ID, "cannot record launch provenance")
+		return nil, err
+	}
+	if err := s.auditLaunch(ctx, proj, dep.ID, prov, "success", nil); err != nil {
+		_ = s.store.FailDeployment(dep.ID, "launch audit unavailable")
+		return nil, err
+	}
+	dep.Provenance = prov
+	labels := provenanceLabels(prov)
 
 	// Execute build and deployment in background
 	go func() {
@@ -507,6 +525,9 @@ func (s *Server) executeDeploy(proj *controlplane.Project, sourceDir, commitSHA 
 			BinaryName: proj.Slug,
 			Env:        proj.Env,
 			LogWriter:  buildWriter,
+			// The build runs on the host; for sandboxed workloads it must
+			// not read outside the tenant's source tree either.
+			Confine: prov.IsolationProfile == string(supervisor.ProfileNamespaceSandbox),
 		})
 		buildWriter.Flush()
 
@@ -542,7 +563,7 @@ func (s *Server) executeDeploy(proj *controlplane.Project, sourceDir, commitSHA 
 		// the same project.
 		lock := s.projectLock(proj.ID)
 		lock.Lock()
-		inst, err := s.startWorkload(ctx, proj, dep.ID, artifact, supWriter)
+		inst, err := s.startWorkload(ctx, proj, dep.ID, artifact, supWriter, labels)
 		if err != nil {
 			lock.Unlock()
 			_ = os.RemoveAll(outputDir)
@@ -573,8 +594,9 @@ func (s *Server) executeDeploy(proj *controlplane.Project, sourceDir, commitSHA 
 // waits for its health probe, and only then routes the project's hosts to it.
 // Deploy and restore share it, so a restored workload runs exactly like a
 // freshly deployed one.
-func (s *Server) startWorkload(ctx context.Context, proj *controlplane.Project, depID, binaryPath string, logWriter io.Writer) (*supervisor.Instance, error) {
+func (s *Server) startWorkload(ctx context.Context, proj *controlplane.Project, depID, binaryPath string, logWriter io.Writer, labels map[string]string) (*supervisor.Instance, error) {
 	return s.supervisor.Swap(ctx, supervisor.StartOptions{
+		Labels:       labels,
 		ID:           depID,
 		ProjectID:    proj.ID,
 		BinaryPath:   binaryPath,

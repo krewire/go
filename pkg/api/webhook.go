@@ -210,9 +210,13 @@ func (s *Server) handleGitWebhook(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// 6. Trigger deployment pipeline asynchronously
-	dep, err := s.executeDeploy(proj, cloneDir, commitSHA)
+	dep, err := s.executeDeploy(r.Context(), proj, cloneDir, commitSHA, &controlplane.LaunchProvenance{
+		Origin:  controlplane.OriginGitWebhook,
+		ActorID: "git-webhook",
+		Client:  r.Header.Get("User-Agent"),
+	})
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		writeJSON(w, launchErrorStatus(err), map[string]string{"error": err.Error()})
 		return
 	}
 

@@ -180,6 +180,8 @@ func (s *SQLiteStore) migrateRestoreState() error {
 		{"deployments", "artifact_path", `ALTER TABLE deployments ADD COLUMN artifact_path TEXT NOT NULL DEFAULT ''`},
 		{"deployments", "artifact_sha256", `ALTER TABLE deployments ADD COLUMN artifact_sha256 TEXT NOT NULL DEFAULT ''`},
 		{"deployments", "failure_reason", `ALTER TABLE deployments ADD COLUMN failure_reason TEXT NOT NULL DEFAULT ''`},
+		// Launch provenance as JSON (krewire/krewire#143).
+		{"deployments", "provenance", `ALTER TABLE deployments ADD COLUMN provenance TEXT NOT NULL DEFAULT ''`},
 	}
 	backfill := false
 	for _, c := range columns {
@@ -795,19 +797,47 @@ func (s *SQLiteStore) GetDeploymentLogs(tenantID, depID string, opts LogQueryOpt
 	}, nil
 }
 
-const deploymentColumns = `id, project_id, tenant_id, commit_sha, status, port, url, exit_code, started_at, finished_at, artifact_path, artifact_sha256, failure_reason`
+const deploymentColumns = `id, project_id, tenant_id, commit_sha, status, port, url, exit_code, started_at, finished_at, artifact_path, artifact_sha256, failure_reason, provenance`
 
 func scanDeployment(row interface{ Scan(...any) error }) (*Deployment, error) {
 	var d Deployment
+	var prov string
 	if err := row.Scan(
 		&d.ID, &d.ProjectID, &d.TenantID, &d.CommitSHA,
 		&d.Status, &d.Port, &d.URL, &d.ExitCode,
 		&d.StartedAt, &d.FinishedAt,
-		&d.ArtifactPath, &d.ArtifactSHA256, &d.FailureReason,
+		&d.ArtifactPath, &d.ArtifactSHA256, &d.FailureReason, &prov,
 	); err != nil {
 		return nil, err
 	}
+	if prov != "" {
+		d.Provenance = &LaunchProvenance{}
+		if err := json.Unmarshal([]byte(prov), d.Provenance); err != nil {
+			return nil, fmt.Errorf("decode provenance of %s: %w", d.ID, err)
+		}
+	}
 	return &d, nil
+}
+
+// SetDeploymentProvenance records who initiated the launch.
+func (s *SQLiteStore) SetDeploymentProvenance(depID string, p *LaunchProvenance) error {
+	var raw []byte
+	if p != nil {
+		var err error
+		if raw, err = json.Marshal(p); err != nil {
+			return err
+		}
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	res, err := s.db.Exec(`UPDATE deployments SET provenance = ? WHERE id = ?`, string(raw), depID)
+	if err != nil {
+		return fmt.Errorf("record deployment provenance: %w", err)
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return ErrDeploymentNotFound
+	}
+	return nil
 }
 
 // SetDeploymentArtifact records the built binary and its digest.

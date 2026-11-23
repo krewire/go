@@ -39,6 +39,9 @@ type BuildOptions struct {
 	TargetArch string
 	Env        map[string]string
 	LogWriter  io.Writer
+	// Confine rejects source trees that refer to files outside SourceDir
+	// (see CheckSourceConfinement). Deploys set it for sandboxed tenants.
+	Confine bool
 }
 
 // BuildResult encapsulates the outcome of a runner execution.
@@ -90,6 +93,12 @@ func (b *Builder) Build(ctx context.Context, opt BuildOptions) (*BuildResult, er
 	}
 	if opt.TargetArch == "" {
 		opt.TargetArch = DefaultTargetArch
+	}
+
+	if opt.Confine {
+		if err := CheckSourceConfinement(opt.SourceDir); err != nil {
+			return &BuildResult{Success: false, Duration: time.Since(start), ErrorMessage: err.Error()}, nil
+		}
 	}
 
 	if err := os.MkdirAll(opt.OutputDir, DefaultDirPerm); err != nil {

@@ -52,7 +52,7 @@ cloud/
 - **`pkg/runner`**: runs `go build` on a Go `main` package to produce a stripped static
   binary for the host platform, with an explicit minimal environment.
 - **`pkg/supervisor`**: starts workloads on local ports with a minimal environment and
-  their own process group, optionally as an unprivileged user with rlimits (Linux), probes
+  their own process group (or, in `strict_enforced` mode, in a Linux namespace sandbox), optionally as an unprivileged user with rlimits (Linux), probes
   `/healthz` or `/`, swaps instances blue/green, and restarts crashed instances with
   backoff.
 - **`pkg/gateway`**: host-based reverse proxy with per-IP rate limiting, security
@@ -101,11 +101,25 @@ Gateway responses (workload SSE streams, long downloads) are not cut by the serv
 
 Security notes: tenant creation needs the `superadmin` role, workloads and builds do not
 inherit the server environment, and the gateway strips the Krewire session cookie and
-PATs before proxying. Workload isolation is a separate user, a process group, and
-optional Linux rlimits, not a container. By default, Cloud enforces `trusted_only` isolation
-mode: untrusted tenants cannot deploy workloads in host process mode (ref [Tenant Isolation Boundary](docs/tenant-isolation-boundary.md)).
-Do not host untrusted tenants on a shared host without container sandbox isolation.
-See [section 10](docs/platform-capability.md#10-reliability-security-and-operational-prerequisites) and [docs/tenant-isolation-boundary.md](docs/tenant-isolation-boundary.md).
+PATs before proxying.
+
+Workload isolation depends on `CLOUD_ISOLATION_MODE`:
+
+- `trusted_only` (default): workloads are host processes (a separate user, a process
+  group, optional Linux rlimits), not a container. Untrusted tenants are rejected.
+- `strict_enforced` (Linux): every workload runs in a namespace sandbox with its own
+  user, mount, PID and network namespaces, a read-only minimal filesystem, no
+  capabilities, a seccomp filter, cgroup v2 memory/CPU/pids limits and egress only
+  through an allow-list proxy. The server refuses to start if the host cannot enforce it.
+- `permissive_dev`: local development only; requires `CLOUD_DEV_AUTH=true`.
+
+Krewire Cloud is **not** safe for untrusted tenants on a shared host unless it runs in
+`strict_enforced` mode on a host where the isolation conformance suite passes, and even
+then the boundary is a shared kernel, not a VM. API, toolchain and AI-agent launches share
+one admission and audit path; agent launches need an approval reference.
+See [docs/tenant-isolation-boundary.md](docs/tenant-isolation-boundary.md) (threat model,
+guarantees per mode, residual risks, conformance suite) and
+[section 10](docs/platform-capability.md#10-reliability-security-and-operational-prerequisites).
 
 The full list is in [docs/platform-capability.md](docs/platform-capability.md#35-server-configuration).
 

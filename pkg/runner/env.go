@@ -53,6 +53,9 @@ func BuildEnv(host []string, project map[string]string, goos, goarch string) (en
 		env = append(env, k+"="+project[k])
 	}
 	env = append(env,
+		// A go.work file in or above the source directory could pull in
+		// modules from outside it (for example another tenant's tree).
+		"GOWORK=off",
 		"CGO_ENABLED=0",
 		fmt.Sprintf("GOOS=%s", goos),
 		fmt.Sprintf("GOARCH=%s", goarch),
