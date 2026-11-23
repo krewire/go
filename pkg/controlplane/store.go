@@ -34,6 +34,8 @@ type Store interface {
 
 	// SetDeploymentArtifact records the built binary and its SHA-256 digest.
 	SetDeploymentArtifact(depID, path, sha256Hex string) error
+	// SetDeploymentProvenance records who initiated the launch.
+	SetDeploymentProvenance(depID string, p *LaunchProvenance) error
 	// ActivateDeployment marks the deployment running on port and makes it
 	// the project's active deployment with desired state running. A
 	// different, previously active deployment that was running becomes
@@ -485,6 +487,18 @@ func (s *MemoryStore) SetDeploymentArtifact(depID, path, sha256Hex string) error
 	return nil
 }
 
+// SetDeploymentProvenance records who initiated the launch.
+func (s *MemoryStore) SetDeploymentProvenance(depID string, p *LaunchProvenance) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	dep, ok := s.deployments[depID]
+	if !ok {
+		return ErrDeploymentNotFound
+	}
+	dep.Provenance = p.clone()
+	return nil
+}
+
 // ActivateDeployment marks depID running and makes it the project's active deployment.
 func (s *MemoryStore) ActivateDeployment(depID string, port int, url string) (string, error) {
 	s.mu.Lock()
@@ -579,6 +593,7 @@ func (p *Project) clone() *Project {
 func (d *Deployment) clone() *Deployment {
 	c := *d
 	c.Logs = append([]string(nil), d.Logs...)
+	c.Provenance = d.Provenance.clone()
 	if d.FinishedAt != nil {
 		t := *d.FinishedAt
 		c.FinishedAt = &t

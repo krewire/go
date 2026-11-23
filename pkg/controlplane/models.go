@@ -110,6 +110,9 @@ type Deployment struct {
 	ArtifactSHA256 string `json:"artifact_sha256,omitempty"`
 	// FailureReason explains why the deployment failed, when it did.
 	FailureReason string `json:"failure_reason,omitempty"`
+	// Provenance records who initiated the launch and under which
+	// isolation policy it was admitted.
+	Provenance *LaunchProvenance `json:"provenance,omitempty"`
 }
 
 // RestoreTarget is a project whose desired state is running together with
