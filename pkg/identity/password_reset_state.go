@@ -19,17 +19,30 @@ import (
 // earlier ones. Used, superseded and expired tokens all report
 // ErrResetTokenInvalid.
 type StateResetTokenStore struct {
-	kv  state.KV
-	now func() time.Time
+	kv     state.KV
+	now    func() time.Time
+	prefix string
 }
 
 // NewStateResetTokenStore returns a reset token store on kv.
 func NewStateResetTokenStore(kv state.KV) *StateResetTokenStore {
-	return &StateResetTokenStore{kv: kv, now: time.Now}
+	return &StateResetTokenStore{kv: kv, now: time.Now, prefix: "reset:"}
 }
 
-func resetTokenKey(hashed string) string { return "reset:tok:" + hashed }
-func resetUserKey(userID string) string  { return "reset:user:" + state.HashKey(userID) }
+// NewStateEmailVerificationStore returns an e-mail verification token
+// store on kv, with the same semantics as NewStateResetTokenStore in a
+// separate key namespace.
+func NewStateEmailVerificationStore(kv state.KV) *StateResetTokenStore {
+	return &StateResetTokenStore{kv: kv, now: time.Now, prefix: "verify:"}
+}
+
+// SetClock replaces the store's time source; tests use it to expire tokens.
+func (s *StateResetTokenStore) SetClock(now func() time.Time) { s.now = now }
+
+func (s *StateResetTokenStore) resetTokenKey(hashed string) string { return s.prefix + "tok:" + hashed }
+func (s *StateResetTokenStore) resetUserKey(userID string) string {
+	return s.prefix + "user:" + state.HashKey(userID)
+}
 
 // CreateToken implements ResetTokenStore.
 func (s *StateResetTokenStore) CreateToken(ctx context.Context, userID, email string, ttl time.Duration) (string, error) {
@@ -51,19 +64,19 @@ func (s *StateResetTokenStore) CreateToken(ctx context.Context, userID, email st
 	if err != nil {
 		return "", err
 	}
-	previous, err := s.kv.Get(ctx, resetUserKey(userID))
+	previous, err := s.kv.Get(ctx, s.resetUserKey(userID))
 	if err != nil && !errors.Is(err, state.ErrNotFound) {
 		return "", fmt.Errorf("identity: reset token store: %w", err)
 	}
-	if err := s.kv.Put(ctx, resetTokenKey(hashed), string(record), ttl); err != nil {
+	if err := s.kv.Put(ctx, s.resetTokenKey(hashed), string(record), ttl); err != nil {
 		return "", fmt.Errorf("identity: reset token store: %w", err)
 	}
 	// The user's latest token is the only valid one.
-	if err := s.kv.Put(ctx, resetUserKey(userID), hashed, ttl); err != nil {
+	if err := s.kv.Put(ctx, s.resetUserKey(userID), hashed, ttl); err != nil {
 		return "", fmt.Errorf("identity: reset token store: %w", err)
 	}
 	if previous != "" && previous != hashed {
-		_ = s.kv.Delete(ctx, resetTokenKey(previous))
+		_ = s.kv.Delete(ctx, s.resetTokenKey(previous))
 	}
 	return rawToken, nil
 }
@@ -71,7 +84,7 @@ func (s *StateResetTokenStore) CreateToken(ctx context.Context, userID, email st
 // VerifyToken implements ResetTokenStore without consuming the token.
 func (s *StateResetTokenStore) VerifyToken(ctx context.Context, rawToken string) (*ResetToken, error) {
 	hashed := hashToken(rawToken)
-	raw, err := s.kv.Get(ctx, resetTokenKey(hashed))
+	raw, err := s.kv.Get(ctx, s.resetTokenKey(hashed))
 	if err != nil {
 		return nil, s.lookupErr(err)
 	}
@@ -82,7 +95,7 @@ func (s *StateResetTokenStore) VerifyToken(ctx context.Context, rawToken string)
 // token succeed at most once, on whichever replica gets there first.
 func (s *StateResetTokenStore) ConsumeToken(ctx context.Context, rawToken string) (*ResetToken, error) {
 	hashed := hashToken(rawToken)
-	raw, err := s.kv.Take(ctx, resetTokenKey(hashed))
+	raw, err := s.kv.Take(ctx, s.resetTokenKey(hashed))
 	if err != nil {
 		return nil, s.lookupErr(err)
 	}
@@ -90,7 +103,7 @@ func (s *StateResetTokenStore) ConsumeToken(ctx context.Context, rawToken string
 	if err != nil {
 		return nil, err
 	}
-	_ = s.kv.Delete(ctx, resetUserKey(tok.UserID))
+	_ = s.kv.Delete(ctx, s.resetUserKey(tok.UserID))
 	tok.Used = true
 	return tok, nil
 }
@@ -111,7 +124,7 @@ func (s *StateResetTokenStore) check(ctx context.Context, raw, hashed string) (*
 	if !s.now().UTC().Before(tok.ExpiresAt) {
 		return nil, ErrResetTokenInvalid
 	}
-	latest, err := s.kv.Get(ctx, resetUserKey(tok.UserID))
+	latest, err := s.kv.Get(ctx, s.resetUserKey(tok.UserID))
 	if err != nil && !errors.Is(err, state.ErrNotFound) {
 		return nil, fmt.Errorf("identity: reset token store: %w", err)
 	}
@@ -121,4 +134,9 @@ func (s *StateResetTokenStore) check(ctx context.Context, raw, hashed string) (*
 	return &tok, nil
 }
 
-var _ ResetTokenStore = (*StateResetTokenStore)(nil)
+var (
+	_ ResetTokenStore             = (*StateResetTokenStore)(nil)
+	_ EmailVerificationTokenStore = (*StateResetTokenStore)(nil)
+	_ EmailVerificationTokenStore = (*SQLResetTokenStore)(nil)
+	_ EmailVerificationTokenStore = (*MemoryResetTokenStore)(nil)
+)

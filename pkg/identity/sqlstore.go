@@ -474,6 +474,7 @@ func (s *SQLUserStore) DeleteUser(ctx context.Context, id string) error {
 	_, _ = tx.ExecContext(ctx, fmt.Sprintf("DELETE FROM auth_sessions WHERE user_id = %s", s.dialect.Placeholder(1)), id)
 	_, _ = tx.ExecContext(ctx, fmt.Sprintf("DELETE FROM auth_personal_access_tokens WHERE user_id = %s", s.dialect.Placeholder(1)), id)
 	_, _ = tx.ExecContext(ctx, fmt.Sprintf("DELETE FROM auth_password_reset_tokens WHERE user_id = %s", s.dialect.Placeholder(1)), id)
+	_, _ = tx.ExecContext(ctx, fmt.Sprintf("DELETE FROM auth_email_verification_tokens WHERE user_id = %s", s.dialect.Placeholder(1)), id)
 
 	query := fmt.Sprintf("DELETE FROM %s WHERE id = %s", sqlUsersTable, s.dialect.Placeholder(1))
 	res, err := tx.ExecContext(ctx, query, id)
@@ -718,6 +719,10 @@ func MigrateSQL(ctx context.Context, db *sql.DB, driver string) error {
 	if err != nil {
 		return err
 	}
+	verifications, err := NewSQLEmailVerificationStore(db, driver)
+	if err != nil {
+		return err
+	}
 	if err := users.Migrate(ctx); err != nil {
 		return err
 	}
@@ -727,7 +732,10 @@ func MigrateSQL(ctx context.Context, db *sql.DB, driver string) error {
 	if err := tokens.Migrate(ctx); err != nil {
 		return err
 	}
-	return resets.Migrate(ctx)
+	if err := resets.Migrate(ctx); err != nil {
+		return err
+	}
+	return verifications.Migrate(ctx)
 }
 
 // ----------------------------------------------------------------------------
