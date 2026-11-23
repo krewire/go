@@ -32,6 +32,9 @@ func TestLayering(t *testing.T) {
 		"identity": {"github.com/krewire/auth/pkg/middleware", "github.com/krewire/auth/cmd", "github.com/krewire/auth/internal"},
 		"rbac":     {"github.com/krewire/auth/pkg/middleware", "github.com/krewire/auth/cmd", "github.com/krewire/auth/internal"},
 		"audit":    {"github.com/krewire/auth/pkg/middleware", "github.com/krewire/auth/cmd", "github.com/krewire/auth/internal"},
+		"state":    {"github.com/krewire/auth/pkg/middleware", "github.com/krewire/auth/pkg/webauth", "github.com/krewire/auth/cmd", "github.com/krewire/auth/internal"},
+		// delegation sits above identity, rbac and audit, below transports.
+		"delegation": {"github.com/krewire/auth/pkg/middleware", "github.com/krewire/auth/pkg/webauth", "github.com/krewire/auth/cmd", "github.com/krewire/auth/internal"},
 	}
 
 	err := filepath.Walk(filepath.Join(root, "pkg"), func(path string, info os.FileInfo, err error) error {
