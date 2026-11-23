@@ -176,6 +176,17 @@ func setRetryAfter(w http.ResponseWriter, wait time.Duration) {
 // run without their attempt limits or one-time checks.
 func (h *Handler) stateUnavailable(w http.ResponseWriter, r *http.Request, err error) {
 	h.recordAudit(r, "auth.state_store", "failure", "", nil, map[string]any{"error": err.Error()})
+	h.logStoreOutage(r, "state store", err)
 	w.Header().Set("Retry-After", "30")
 	http.Error(w, "Layanan sementara tidak tersedia. Silakan coba lagi.", http.StatusServiceUnavailable)
+}
+
+// logStoreOutage tells the operator which store failed and where to look.
+func (h *Handler) logStoreOutage(r *http.Request, store string, err error) {
+	if h.logger == nil {
+		return
+	}
+	h.logger.Error("authentication request refused: "+store+" unavailable (failing closed)",
+		"path", r.URL.Path, "error", err,
+		"hint", "check connectivity to the AUTH_STATE_STORE backend (AUTH_REDIS_URL or AUTH_DATABASE_DSN); GET /readyz reports each store")
 }

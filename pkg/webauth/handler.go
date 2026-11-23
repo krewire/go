@@ -109,7 +109,20 @@ type Config struct {
 	// TOTPReplays stores consumed TOTP time steps. When nil, the UserStore is used
 	// if it implements identity.TOTPReplayStore.
 	TOTPReplays identity.TOTPReplayStore
+	// Logger receives operator diagnostics: state, token and recovery-code
+	// store outages (requests are refused with 503) and audit events that
+	// could not be persisted. *slog.Logger satisfies it. Nil discards them.
+	Logger Logger
 }
+
+// Logger is the diagnostics sink of a Handler.
+type Logger interface {
+	Warn(msg string, args ...any)
+	Error(msg string, args ...any)
+}
+
+// AuditSource is the audit Event.Source of events recorded by this package.
+const AuditSource = "webauth"
 
 // Handler handles all authentication web flows and endpoints.
 type Handler struct {
@@ -135,6 +148,7 @@ type Handler struct {
 	limits          *rateLimits
 	backupCodes     identity.BackupCodeStore
 	totpReplays     identity.TOTPReplayStore
+	logger          Logger
 	disableSignup   bool
 	signupRoles     []string
 	stateStore      state.Store
@@ -202,6 +216,7 @@ func NewHandler(cfg Config) *Handler {
 		limits:          newRateLimits(cfg.RateLimit, cfg.StateStore),
 		backupCodes:     cfg.BackupCodes,
 		totpReplays:     cfg.TOTPReplays,
+		logger:          cfg.Logger,
 		disableSignup:   cfg.DisableSignup,
 		signupRoles:     cfg.SignupRoles,
 		stateStore:      cfg.StateStore,
@@ -291,12 +306,23 @@ func (h *Handler) recordAudit(r *http.Request, action, status, target string, us
 		IPAddress: h.clientIP(r),
 		UserAgent: r.UserAgent(),
 		Metadata:  metadata,
+		Source:    AuditSource,
 	}
 	if user != nil {
 		event.ActorID = user.ID
 		event.TenantID = user.TenantID
 	}
-	_ = h.auditLedger.Record(r.Context(), event)
+	if err := h.auditLedger.Record(r.Context(), event); err != nil && h.logger != nil {
+		h.logger.Error("audit event not persisted: audit ledger write failed",
+			"action", action, "status", status, "target", target, "error", err,
+			"hint", "check the audit database (AUTH_DATABASE_DSN) and run `krewire-auth-server audit verify` once it is back")
+	}
+}
+
+// isTokenRejection reports a one-time token that is unknown, expired or
+// used, as opposed to a store failure.
+func isTokenRejection(err error) bool {
+	return errors.Is(err, identity.ErrResetTokenInvalid) || errors.Is(err, identity.ErrResetTokenUsed)
 }
 
 func (h *Handler) setSessionCookie(w http.ResponseWriter, r *http.Request, sessionID string, expires time.Time) {
@@ -698,6 +724,12 @@ func (h *Handler) handleForgotPasswordSubmit(w http.ResponseWriter, r *http.Requ
 	user, err := h.userStore.GetUserByEmail(r.Context(), email)
 	if err == nil && user != nil {
 		token, tokenErr := h.resetTokenStore.CreateToken(r.Context(), user.ID, user.Email, 30*time.Minute)
+		if tokenErr != nil {
+			// The page stays generic so it does not reveal the account;
+			// no token was issued, and the operator is told why.
+			h.recordAudit(r, "auth.password_reset.request", "failure", user.ID, user, map[string]any{"reason": "store_error"})
+			h.logStoreOutage(r, "reset token store", tokenErr)
+		}
 		if tokenErr == nil && h.emailSender != nil {
 			// Links in e-mail must be absolute; fall back to a relative path
 			// only when no public issuer URL is configured.
@@ -724,6 +756,10 @@ func (h *Handler) handleResetPasswordView(w http.ResponseWriter, r *http.Request
 	}
 
 	_, err := h.resetTokenStore.VerifyToken(r.Context(), token)
+	if err != nil && !isTokenRejection(err) {
+		h.stateUnavailable(w, r, err)
+		return
+	}
 	if err != nil {
 		h.render(w, r, tmplForgotPassword, http.StatusOK, PageData{
 			Title:        "Lupa Password",
@@ -784,6 +820,10 @@ func (h *Handler) handleResetPasswordSubmit(w http.ResponseWriter, r *http.Reque
 	}
 
 	tokRecord, err := h.resetTokenStore.ConsumeToken(r.Context(), token)
+	if err != nil && !isTokenRejection(err) {
+		h.stateUnavailable(w, r, err)
+		return
+	}
 	if err != nil {
 		h.limits.resetIP.hit(r.Context(), ipKey)
 		fail("Tautan reset password sudah kadaluarsa atau telah digunakan.")
@@ -909,7 +949,12 @@ func (h *Handler) handle2FAChallengeSubmit(w http.ResponseWriter, r *http.Reques
 	}
 	if !valid && len(code) > 6 {
 		if store := h.backupCodeStore(); store != nil {
-			if used, err := store.ConsumeBackupCode(r.Context(), user.ID, code); err == nil && used {
+			used, err := store.ConsumeBackupCode(r.Context(), user.ID, code)
+			if err != nil {
+				h.stateUnavailable(w, r, err)
+				return
+			}
+			if used {
 				valid, method = true, "backup_code"
 			}
 		}
