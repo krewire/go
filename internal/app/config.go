@@ -88,6 +88,33 @@ type Config struct {
 	StateStore string
 	// RedisURL (AUTH_REDIS_URL) is the Redis server for StateStore=redis.
 	RedisURL string
+	// AuditKey (AUTH_AUDIT_HMAC_KEY) keys the audit hash chain with
+	// HMAC-SHA256; nil chains with plain SHA-256.
+	AuditKey []byte
+	// RequireDurable (AUTH_REQUIRE_DURABLE_STATE) refuses to start in
+	// development mode, i.e. when any security-critical state would live
+	// only in process memory.
+	RequireDurable bool
+}
+
+// Persistence modes reported at startup and by /readyz.
+const (
+	// ModeDurable keeps users, sessions, one-time tokens, the audit ledger
+	// and rate-limit/2FA state in shared, persistent stores.
+	ModeDurable = "durable"
+	// ModeDevelopment keeps some security-critical state in process memory:
+	// it is lost on restart and not shared between replicas. Use it for
+	// development and single-process deployments only.
+	ModeDevelopment = "development"
+)
+
+// PersistenceMode classifies the configuration: ModeDurable only when the
+// identity database is configured and the state store is not memory.
+func (c *Config) PersistenceMode() string {
+	if c.DSN != "" && c.StateStore != "memory" {
+		return ModeDurable
+	}
+	return ModeDevelopment
 }
 
 // HasTLS reports whether TLS certificate and private key are both configured.
@@ -176,6 +203,19 @@ func LoadConfig(logger Logger) (*Config, error) {
 		}
 	default:
 		return nil, fmt.Errorf("AUTH_STATE_STORE: expected memory, sql or redis, got %q", os.Getenv("AUTH_STATE_STORE"))
+	}
+
+	if raw := strings.TrimSpace(os.Getenv("AUTH_AUDIT_HMAC_KEY")); raw != "" {
+		key, err := DecodeKey(raw)
+		if err != nil {
+			return nil, fmt.Errorf("AUTH_AUDIT_HMAC_KEY: %w", err)
+		}
+		c.AuditKey = key
+	}
+	c.RequireDurable = EnvFlag("AUTH_REQUIRE_DURABLE_STATE")
+	if c.RequireDurable && c.PersistenceMode() != ModeDurable {
+		return nil, fmt.Errorf("AUTH_REQUIRE_DURABLE_STATE is set but security-critical state would be kept in process memory: " +
+			"set AUTH_DATABASE_DSN and AUTH_STATE_STORE=sql or redis")
 	}
 
 	rl, err := LoadRateLimit()

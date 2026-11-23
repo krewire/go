@@ -15,7 +15,6 @@ import (
 
 	"github.com/krewire/auth"
 	"github.com/krewire/auth/internal/platform"
-	"github.com/krewire/auth/pkg/audit"
 	"github.com/krewire/auth/pkg/identity"
 	"github.com/krewire/auth/pkg/middleware"
 	"github.com/krewire/auth/pkg/state"
@@ -143,6 +142,16 @@ func Run(ctx context.Context, args []string, logger Logger) error {
 		return nil
 	}
 
+	auditLedger, err := OpenAuditLedger(ctx, cfg, db)
+	if err != nil {
+		return err
+	}
+
+	// CLI mode for audit chain verification
+	if len(args) > 1 && args[1] == "audit" {
+		return HandleAuditCLI(ctx, args[2:], auditLedger, os.Stdout)
+	}
+
 	// Shared short-lived state: rate limits and 2FA challenges (and reset
 	// tokens without a database). Replicas must share it
 	// (AUTH_STATE_STORE=redis or sql).
@@ -152,26 +161,14 @@ func Run(ctx context.Context, args []string, logger Logger) error {
 	}
 
 	var resetStore identity.ResetTokenStore = identity.NewStateResetTokenStore(stateStore)
-	var auditLedger audit.Ledger = audit.NewMemoryLedger()
 	if db != nil {
 		sqlReset, err := identity.NewSQLResetTokenStore(db, cfg.Driver)
 		if err != nil {
 			return fmt.Errorf("open reset store: %w", err)
 		}
 		resetStore = sqlReset
-
-		sqlAudit, err := audit.NewSQLAuditLedger(db, cfg.Driver)
-		if err != nil {
-			return fmt.Errorf("open audit ledger: %w", err)
-		}
-		mCtx, mCancel := context.WithTimeout(ctx, DefaultMigrationTimeout)
-		if err := sqlAudit.Migrate(mCtx); err != nil {
-			mCancel()
-			return fmt.Errorf("migrate audit ledger: %w", err)
-		}
-		mCancel()
-		auditLedger = sqlAudit
 	}
+	LogPersistenceMode(logger, cfg)
 
 	// Bootstrap initial admin user if configured
 	if cfg.AdminEmail != "" && cfg.AdminPassword != "" {
@@ -224,6 +221,7 @@ func Run(ctx context.Context, args []string, logger Logger) error {
 		SecureFrom:         middleware.IsSecure,
 		Issuer:             cfg.PublicURL,
 		ReturnToHosts:      cfg.ReturnToHosts,
+		Logger:             logger,
 		EmailSender: func(toEmail, subject, body string) error {
 			logger.Info("email outbox: no mail transport configured; message not delivered",
 				"to", toEmail, "subject", subject)
@@ -235,6 +233,7 @@ func Run(ctx context.Context, args []string, logger Logger) error {
 	router := web.NewRouter()
 	webHandler.RegisterRoutes(router)
 
+	router.HandleFunc("GET /readyz", ReadinessHandler(cfg, db, stateStore, auditLedger))
 	router.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
