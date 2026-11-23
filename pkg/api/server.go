@@ -525,6 +525,9 @@ func (s *Server) executeDeploy(ctx context.Context, proj *controlplane.Project, 
 			BinaryName: proj.Slug,
 			Env:        proj.Env,
 			LogWriter:  buildWriter,
+			// The build runs on the host; for sandboxed workloads it must
+			// not read outside the tenant's source tree either.
+			Confine: prov.IsolationProfile == string(supervisor.ProfileNamespaceSandbox),
 		})
 		buildWriter.Flush()
 
