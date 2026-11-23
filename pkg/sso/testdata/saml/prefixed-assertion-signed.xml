@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<saml2p:Response xmlns:saml2p="urn:oasis:names:tc:SAML:2.0:protocol" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:unused="urn:example:unused" Destination="https://sp.fixture.test/acs" ID="_resp-prefixed" InResponseTo="_req-fixture" IssueInstant="2026-01-01T00:00:00Z" Version="2.0">
+    <saml2:Issuer xmlns:saml2="urn:oasis:names:tc:SAML:2.0:assertion" Format="urn:oasis:names:tc:SAML:2.0:nameid-format:entity">https://idp.fixture.test/metadata</saml2:Issuer>
+    <saml2p:Status>
+        <saml2p:StatusCode Value="urn:oasis:names:tc:SAML:2.0:status:Success"/>
+    </saml2p:Status>
+    <saml2:Assertion xmlns:saml2="urn:oasis:names:tc:SAML:2.0:assertion" ID="_assert-prefixed" IssueInstant="2026-01-01T00:00:00Z" Version="2.0">
+        <saml2:Issuer Format="urn:oasis:names:tc:SAML:2.0:nameid-format:entity">https://idp.fixture.test/metadata</saml2:Issuer>
+        <ds:Signature xmlns:ds="http://www.w3.org/2000/09/xmldsig#">
+            <ds:SignedInfo>
+                <ds:CanonicalizationMethod Algorithm="http://www.w3.org/2001/10/xml-exc-c14n#"/>
+                <ds:SignatureMethod Algorithm="http://www.w3.org/2001/04/xmldsig-more#rsa-sha256"/>
+                <ds:Reference URI="#_assert-prefixed">
+                    <ds:Transforms>
+                        <ds:Transform Algorithm="http://www.w3.org/2000/09/xmldsig#enveloped-signature"/>
+                        <ds:Transform Algorithm="http://www.w3.org/2001/10/xml-exc-c14n#">
+                            <ec:InclusiveNamespaces xmlns:ec="http://www.w3.org/2001/10/xml-exc-c14n#" PrefixList="xs"/>
+                        </ds:Transform>
+                    </ds:Transforms>
+                    <ds:DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256"/>
+                    <ds:DigestValue>REHBQYlWwliC9JuU9ODcG71E9aKJ6K88O4SFZhlQSPk=</ds:DigestValue>
+                </ds:Reference>
+            </ds:SignedInfo>
+            <ds:SignatureValue>KcdeA7cMLc2C3ft2EV2BAW/yDEmdoxHEsh4I2p/rlQzbmXdO9ks7Ia6eT+OB0PYm
+UVmdGfDGVQjOiMOyWePNyTMQIC986zHxMNEKwo5kIA31Pw9fOykKgUFMY48zUzh8
+2nryzCOi1SprZUUOLNe/bUDXmgJ5aLTH6gDZ4VPt9GiF6LEZQaVL8Q7YkOyP9B83
+1zu+zJkNt7nnBg0xLor+6QE5toYC5AcRefLN/rkoFagZrevujuuwYYJcgkDepfHX
+KRGZQoKA8NDtGvpDeZ+ItjPN+mz/F9S3nzj7bofkNAk6NlObJ9eApnHvPbK3gnCS
+MOgqDiJNgcjXf0/hbFxbfA==</ds:SignatureValue>
+            <ds:KeyInfo><ds:X509Data><ds:X509Certificate>MIIC+DCCAeCgAwIBAgIUEc/9IdPIzjH8TIvix9Pp0C6W0RAwDQYJKoZIhvcNAQEL
+BQAwGzEZMBcGA1UEAwwQaWRwLmZpeHR1cmUudGVzdDAgFw0yNjExMDkxNDU1MTda
+GA8yMTI2MTAxNjE0NTUxN1owGzEZMBcGA1UEAwwQaWRwLmZpeHR1cmUudGVzdDCC
+ASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBANK1kRoC4s5ETzS2P4WxZ50S
+dHKkKp+Gg7F/FovqUo53PB6j0TVVzoTowO9x+AaENyZ7aJ64xySRMlLsoj+gdDZL
+UnIMDz0nwSHWuhJkVx1SdhJ+Yo+IaYciKVzeSbE4bhAbpVend5BtO4e0Tpl5Cob0
+GNhMbJNL6pZDbtNVQu78aepymN6Cso+u3bXwGLENe15CgjSIism5+CGrxblxpV/d
+hvQlyz5Ar9v3WPRKLAtSMEou5JXxIkSQHUYuNwBImXjbWAwaigdW3mDUMz9FlEwu
+Omnv1dA30N3wkFsoO/tm0rh3sf2idxzabsQ38gGWR/TmlgSk8hLwSCJ11gEUNs0C
+AwEAAaMyMDAwHQYDVR0OBBYEFAm0j2b5apE03aIfBshG+p1xLckQMA8GA1UdEwEB
+/wQFMAMBAf8wDQYJKoZIhvcNAQELBQADggEBAJcR1MsWHz2iI9rlFwphyOiUPoED
+yGDyTqrIm3p1QblLOaxntbLwg2KKk6v6dbn5uC+KguLIeudp8hy97jWV1PmrD/W7
+5BsdPKEAf1LKStqWnNXKYIfFBiPDIJj8g46iJQaY4kNbSKOt5P9eGvmWGAm8jb6/
+M1/lvrXwEAH7e11PSZ3VFp5ES3iOtYO+Sk7xck0LcsS780+uj7b6182wbwUVDDII
+IiW5oGR4yNnu12vZ9oJWMAqn6BOpS9208W8uIERqcINAc4J6DanpxoMzNhpbuvrZ
+SZZ8U/jMS5hQUu/v4fPuddCiO0nr959k/3udlbRqyFPmBYxT4N/qIoaBfG4=
+</ds:X509Certificate></ds:X509Data></ds:KeyInfo>
+        </ds:Signature>
+        <saml2:Subject>
+            <saml2:NameID Format="urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress">alice@fixture.test</saml2:NameID>
+            <saml2:SubjectConfirmation Method="urn:oasis:names:tc:SAML:2.0:cm:bearer">
+                <saml2:SubjectConfirmationData InResponseTo="_req-fixture" NotOnOrAfter="2026-01-01T00:05:00Z" Recipient="https://sp.fixture.test/acs"/>
+            </saml2:SubjectConfirmation>
+        </saml2:Subject>
+        <saml2:Conditions NotBefore="2025-12-31T23:59:00Z" NotOnOrAfter="2026-01-01T00:05:00Z">
+            <saml2:AudienceRestriction>
+                <saml2:Audience>https://sp.fixture.test/metadata</saml2:Audience>
+            </saml2:AudienceRestriction>
+        </saml2:Conditions>
+        <saml2:AuthnStatement AuthnInstant="2026-01-01T00:00:00Z" SessionIndex="_sess-1">
+            <saml2:AuthnContext>
+                <saml2:AuthnContextClassRef>urn:oasis:names:tc:SAML:2.0:ac:classes:PasswordProtectedTransport</saml2:AuthnContextClassRef>
+            </saml2:AuthnContext>
+        </saml2:AuthnStatement>
+        <saml2:AttributeStatement>
+            <saml2:Attribute Name="email" NameFormat="urn:oasis:names:tc:SAML:2.0:attrname-format:unspecified">
+                <saml2:AttributeValue xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="xs:string">alice@fixture.test</saml2:AttributeValue>
+            </saml2:Attribute>
+            <saml2:Attribute Name="firstName">
+                <saml2:AttributeValue xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="xs:string">Alice &amp; &lt;Co&gt; "Ltd"</saml2:AttributeValue>
+            </saml2:Attribute>
+        </saml2:AttributeStatement>
+    </saml2:Assertion>
+</saml2p:Response>

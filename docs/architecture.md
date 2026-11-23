@@ -79,11 +79,16 @@ Each item states what is implemented and what is not.
 - **Password reset** — 32-byte random token, stored as SHA-256 hash, single
   use, issuing a new token invalidates older ones, 30-minute TTL in the web
   flow; a successful reset deletes all of the user's sessions —
-  `password_reset.go`, `pkg/webauth/handler.go`. Only an in-memory token
-  store exists.
+  `password_reset.go`, `pkg/webauth/handler.go`. `MemoryResetTokenStore`
+  is process-local; `StateResetTokenStore` keeps digests in a shared
+  `pkg/state` store (memory, Redis or SQL) and consumes tokens with an
+  atomic take, so a link issued by one replica works once on any replica —
+  `password_reset_state.go`. The daemon uses the latter.
 - **Rate limiting** — the sign-in, 2FA, password-reset and registration
   forms are limited per client IP and per account in fixed windows
-  (`webauth.Config.RateLimit`, on by default) — `pkg/webauth/ratelimit.go`.
+  (`webauth.Config.RateLimit`, on by default). Counters, like pending 2FA
+  challenges, live in `webauth.Config.StateStore` (section 3.5) —
+  `pkg/webauth/ratelimit.go`.
 - **Personal access tokens (PATs)** — `kwp_` prefix, 16-byte id + 32-byte
   secret, only the SHA-256 digest is stored, expiry and revocation, audit hook
   — `pat.go`. Only an in-memory token store exists, and the daemon exposes no
@@ -110,6 +115,32 @@ Each item states what is implemented and what is not.
 - Lifetime: 14 days in the daemon (`DefaultSessionDuration`), 7 days by
   default when embedding `webauth`.
 
+### 3.5 Shared short-lived state — `pkg/state`
+
+Rate-limit counters, pending 2FA challenges, password-reset tokens and SAML
+replay claims must be shared by every replica. `pkg/state` defines
+`Counter` (fixed-window `Incr`/`Count`/`Delete`), `Claimer` (`ClaimOnce`)
+and `KV` (`Put`/`Get`/`Take`/`Delete`), combined as `Store`, with three
+implementations:
+
+- `Memory` — process-local; the default for `webauth.NewHandler` and for
+  the daemon without a database.
+- `Redis` — RESP over TCP without a client library (like the session
+  store), pooled connections, `AUTH`/ACL user, `SELECT`, `rediss://`.
+  `Incr` (INCR + PEXPIRE) and `Take` (GET + DEL) are Lua scripts;
+  `ClaimOnce` is `SET NX PX`.
+- `SQL` — table `auth_state` on PostgreSQL or SQLite (3.35+); `Incr` is one
+  upsert that restarts an expired window, `ClaimOnce` only replaces an
+  expired row, `Take` is `DELETE … RETURNING`; expired rows are swept at
+  most once a minute.
+
+Keys derived from e-mail addresses or bearer tokens are hashed
+(`state.HashKey`). If the store fails, the web forms answer `503` rather
+than run without limits, and SAML parsing rejects the response.
+`pkg/state/statetest` runs one contract suite against all backends
+(`state_test.go`) and `webauth/multireplica_test.go` drives two handler
+instances over one backend.
+
 ### 3.4 Federation / SSO — `pkg/sso` (library only)
 
 The daemon serves **no** SSO routes. The package offers building blocks that
@@ -132,11 +163,14 @@ an embedding product must wire itself (`cloud` mounts
   caller's responsibility, and `Exchange` does not send a PKCE
   `code_verifier`.
 - **SAML 2.0 service provider helpers** — SP metadata generation and
-  `ParseSAMLResponseForRequest` / `ParseSAMLResponse` — `saml.go`. They check
-  the signature, issuer, destination, audience, subject confirmation,
-  validity window, `InResponseTo` and assertion replay (section 8), but the
-  XML canonicalization is still byte-level, so the helpers are not yet
-  suitable for production federation with real IdPs.
+  `ParseSAMLResponseForRequest` / `ParseSAMLResponse` — `saml.go`. They
+  verify XML-DSig enveloped signatures with Exclusive XML Canonicalization
+  (standard library only: `xmltree.go`, `xmldsig.go`) on a signed
+  Response, a signed Assertion, or both, and check issuer, destination,
+  audience, subject confirmation, validity window, `InResponseTo` and
+  assertion replay (section 8). `SAMLConfig.ReplayStore` takes a shared
+  `pkg/state` store for deployments with several replicas. Encrypted
+  assertions, inclusive C14N 1.0 and non-RSA signatures are not supported.
 - Not implemented: Auth acting as an OIDC Provider or SAML Identity Provider,
   account linking between federated and local identities, SCIM provisioning.
 
@@ -158,18 +192,101 @@ an embedding product must wire itself (`cloud` mounts
 
 ### 3.6 Audit — `pkg/audit`
 
-- `Event` model and `Ledger` interface (`Record`, `Query`), plus an adapter
-  from PAT lifecycle events — `audit.go`, `token.go`.
-- The only implementation is `MemoryLedger`. It is append-only by API
-  convention but stores the caller's pointer and has no hash chain or
-  signature: it is **not tamper-evident** and is lost on restart.
-- Events emitted by `webauth`: `auth.login` (success with a 16-hex-digit
-  `session_ref` digest prefix, never the token; failure, including reasons
-  `suspended` and `rate_limited`), `auth.register` (success; failure when the
-  e-mail exists), `auth.password_reset`, `auth.mfa.challenge`
-  (success with `method` `totp` or `backup_code`; failure), `auth.mfa_enabled`,
-  `auth.logout`, and `auth.csrf` (rejected form posts). Reset requests are
-  not audited. The daemon offers no way to read the ledger.
+- `Event` records **who** (`ActorID`; for delegated work also `Provenance`:
+  human, toolchain service, agent, approver, delegation, task, run), **what**
+  (`Action` on `Resource`/`TargetID`), **tenant** (`TenantID`), **when**
+  (`Timestamp`), **source** (`Source` — the emitting component such as
+  `webauth`, `pat` or `delegation` — plus `IPAddress`/`UserAgent`) and
+  **outcome** (`Status`: `success`, `failure`, `denied`).
+- `Ledger` (`Record`, `Query`) is extended by `ChainedLedger` (`Head`,
+  `Verify`). There is no update or delete operation.
+- `SQLAuditLedger` (`auth_audit_events`, PostgreSQL or SQLite) is the durable
+  implementation and the daemon's ledger whenever `AUTH_DATABASE_DSN` is
+  set. `MemoryLedger` chains the same way but is process-local and lost on
+  restart (development only).
+
+**Integrity model.**
+
+1. *Hash chain.* Each event gets `Seq` (1, 2, …), `PrevHash` (the previous
+   event's `Hash`) and `Hash = v1:<alg>:hex(H(canonical))`, where
+   `canonical` is the JSON array of the version, algorithm, `Seq`,
+   `PrevHash`, ID, timestamp (ns), actor, tenant, action, resource, target,
+   status, IP, user agent, source and the stored metadata and provenance
+   JSON. `H` is SHA-256, or HMAC-SHA256 with `AUTH_AUDIT_HMAC_KEY`
+   (`SetHMACKey`).
+2. *One chain across replicas.* Appends take a PostgreSQL advisory
+   transaction lock (`pg_advisory_xact_lock`) before reading the head; on
+   SQLite a unique index on `seq` plus bounded retry resolves races. The
+   chain never forks (tested with 40 concurrent appends from two handles).
+3. *Append-only storage.* Migration installs triggers that abort `UPDATE`
+   and `DELETE` (and `TRUNCATE` on PostgreSQL) on `auth_audit_events`.
+4. *Verification.* `Verify` streams events by `Seq` and fails with an
+   `IntegrityError` (wrapping `ErrIntegrity`) at the first gap or reorder
+   (missing `Seq`), broken `PrevHash` link, hash mismatch (modified event),
+   or a keyed → unkeyed downgrade. Checkpoints (`Head()` output recorded
+   outside the database) are checked too: a checkpoint whose `Seq` is gone
+   or whose hash differs reveals truncation or a rewritten history.
+   `krewire-auth-server audit head|verify [-checkpoint seq:hash]` exposes
+   this to operators.
+
+**What it does and does not protect.** The triggers stop application bugs
+and ordinary accounts from altering history; they do not stop a database
+owner, who can drop them. The chain makes any such edit or deletion
+detectable. Without an HMAC key someone with write access can recompute the
+whole chain; with a key held outside the database (secret manager) they
+cannot. Removing the newest events is only detectable against a checkpoint
+recorded elsewhere, so export `audit head` periodically. Rows written before
+the chain was introduced have `seq` NULL and are reported as `legacy`, not
+verified. Audit writes from `webauth` are best-effort (a failed write is
+logged as an error, the sign-in continues); delegated agent executions are
+refused when they cannot be audited (section 3.7).
+
+- Events emitted by `webauth` (`Source` `webauth`): `auth.login` (success
+  with a 16-hex-digit `session_ref` digest prefix, never the token; failure,
+  including reasons `suspended` and `rate_limited`), `auth.register`
+  (success; failure when the e-mail exists), `auth.password_reset`,
+  `auth.password_reset.request` (failure when the token store is down),
+  `auth.mfa.challenge` (success with `method` `totp` or `backup_code`;
+  failure), `auth.mfa_enabled`, `auth.logout`, `auth.csrf` (rejected form
+  posts) and `auth.state_store` (store outages). PAT lifecycle events use
+  `Source` `pat`. The daemon offers no HTTP API to read the ledger.
+
+### 3.7 Agent and toolchain principals — `pkg/delegation`
+
+The unified developer toolchain acts for humans through non-human
+principals. `delegation.PrincipalKind` names the three kinds — `human`,
+`service` (a toolchain service identity such as the CLI or task
+orchestrator) and `agent` (an AI agent executing tools) — and an agent is
+never treated as an unrestricted user:
+
+- A signed-in human issues a `Grant` (`Service.Issue`) to exactly one
+  service and one agent. It is **tenant-bound** (`TenantID`, defaulting to
+  the delegator's; cross-tenant only where `rbac.Evaluator.Can` allows it),
+  **scope-limited** (explicit `resource:action` permissions, wildcards
+  refused, each one held by the delegator), **time-bounded** (`TTL` ≤
+  `MaxTTL`, default 8 h) and carries the task, run and approver it belongs
+  to. The bearer token (`kwd_…`) is returned once; only its SHA-256 is
+  stored (`MemoryStore`, or `SQLStore` table `auth_delegations`).
+- `Service.Authorize(token, Request{TenantID, AgentID, ServiceID, Action,
+  Resource})` runs on **every** tool execution and denies (`ErrDenied`
+  wrapping `ErrRevoked`, `ErrExpired`, `ErrTenantMismatch`,
+  `ErrPrincipalMismatch`, `ErrScopeDenied` or `ErrDelegatorInactive`) unless
+  the grant is unrevoked, unexpired, for this tenant and these principals,
+  and delegates the permission; with `Config.Users` the delegator must
+  still be active and still hold the permission. Nothing is cached, so a
+  `Revoke` on one replica stops the next execution on all replicas sharing
+  the SQL store.
+- Each `delegation.issue`, `delegation.revoke` and `delegation.authorize`
+  decision is audited with `Source` `delegation`, the agent as actor and
+  `Provenance{HumanID, ServiceID, AgentID, ApproverID, DelegationID,
+  TaskID, RunID}` — the human → toolchain → agent → action chain. If the
+  grant store or the audit ledger fails, the execution is refused with
+  `ErrUnavailable` and audited as `failure` where possible.
+- The scopes are ordinary `pkg/rbac` permissions (for example
+  `tools:exec`, `tools:fs:read`, `apps:deploy`), so they line up with the
+  task and policy contracts products already evaluate. The daemon does not
+  expose delegation endpoints yet; products (toolchain, Dash, Cloud) embed
+  the package against the shared database.
 
 ## 4. Consumer-facing HTTP API (`cmd/krewire-auth-server`)
 
@@ -356,14 +473,34 @@ Environment variables are listed in [getting-started.md](getting-started.md).
 State held by one daemon process:
 
 - **Persisted when `AUTH_DATABASE_DSN` is set:** users, sessions (as
-  digests), and recovery-code digests.
-- **Always in memory:** password-reset tokens, pending 2FA challenges,
-  rate-limit counters, and the audit ledger. Without a DSN, users and
-  sessions are in memory too.
+  digests), PAT digests, password-reset and e-mail verification token
+  digests, recovery-code digests, used TOTP steps, and the hash-chained,
+  append-only audit ledger.
+- **In the state store (`AUTH_STATE_STORE`):** pending 2FA challenges and
+  rate-limit counters (and reset token digests when there is no DSN). `sql` (the
+  default when `AUTH_DATABASE_DSN` is set) uses the `auth_state` table in
+  the same database; `redis` uses `AUTH_REDIS_URL`; `memory` (the default
+  without a DSN) keeps them in the process.
+- **In memory only in development mode:** without a DSN, users, sessions,
+  tokens and the audit ledger; with `AUTH_STATE_STORE=memory`, rate limits
+  and 2FA challenges.
 
-Because some state is only in memory, the daemon supports a **single
-replica**, and a restart cancels pending resets and 2FA challenges, resets
-rate-limit counters, and loses audit history.
+The daemon classifies this at start-up as **durable** (DSN set and state
+store `sql` or `redis`) or **development** (anything in process memory:
+lost on restart, not shared between replicas; single process only), logs a
+warning naming the in-memory state in development mode, and reports the
+mode on `GET /readyz`. `AUTH_REQUIRE_DURABLE_STATE=true` makes development
+mode a start-up error. `/readyz` answers `503` and names the failing store
+(`database`, `state_store:<backend>`, `audit_ledger`) when one is
+unreachable; `/healthz` stays a liveness probe.
+
+**Several replicas** are supported when all of them share the database
+(`AUTH_DATABASE_DSN`) and a shared state store (`AUTH_STATE_STORE=sql` or
+`redis`): limits then count across replicas, a 2FA challenge or reset link
+issued by one replica can be completed on another exactly once, and no
+sticky sessions are needed. All replicas append to one audit chain. With
+`AUTH_STATE_STORE=memory` run a single replica; a restart then cancels
+pending resets and 2FA challenges and resets rate-limit counters.
 
 ## 8. Security posture and maturity
 
@@ -413,36 +550,82 @@ rate-limit counters, and loses audit history.
 - OIDC ID token verification (signature via JWKS, `iss`, `aud`/`azp`, `exp`,
   `iat`, `nbf`, `nonce`) using only the standard library —
   `pkg/sso/idtoken.go`, `idtoken_test.go`.
-- `ParseSAMLResponse*` rejects documents with more than one
-  Assertion/Signature/SignedInfo, comments, CDATA, DTDs, or processing
-  instructions; takes the digest only from the verified SignedInfo; requires
-  the signature reference to name the assertion ID; accepts only RSA-SHA256/
-  512 (SHA-1 only with `AllowSHA1`); and checks `Status`, `Issuer`,
+- `ParseSAMLResponse*` verifies XML-DSig with Exclusive XML
+  Canonicalization (with or without comments, `InclusiveNamespaces
+  PrefixList` including `#default`) and the enveloped-signature transform:
+  SignedInfo is canonicalised and its RSA signature verified with the
+  configured IdP certificate (never `KeyInfo`) before the reference digest
+  over the canonicalised Response or Assertion is compared. Every signature
+  present must verify; it must sit directly in the Response or the
+  Assertion (at most one each) and reference that element's ID.
+  RSA-SHA256/384/512 with SHA-256/384/512 digests are accepted, SHA-1 only
+  with `AllowSHA1`. The document must have exactly one Assertion, a direct
+  child of the Response, unique IDs, and no comments, CDATA, DTDs,
+  processing instructions or markup in attribute values. Claims are read
+  only after verification. It then checks `Status`, `Issuer`,
   `Destination`, every `AudienceRestriction`, the bearer
   `SubjectConfirmationData` (`Recipient`, `NotOnOrAfter`, `InResponseTo`),
   `Conditions` validity, unsolicited responses (off unless
-  `AllowIdPInitiated`), and assertion replay — `pkg/sso/saml.go`,
-  `saml_checks_test.go`, `saml_wrapping_test.go`.
+  `AllowIdPInitiated`), and assertion replay (`ReplayStore`, shared across
+  replicas, or the process-local `ReplayCache`) — `pkg/sso/saml.go`,
+  `xmldsig.go`, `xmltree.go`. Evidence: the canonicaliser matches 80
+  libxml2 (lxml) Exclusive C14N vectors (`c14n_test.go`); responses signed
+  by xmlsec1 in Okta/Shibboleth-, AD FS- and default-namespace layouts
+  (signed Response, signed Assertion, both; PrefixList; CRLF; SHA-512;
+  SHA-1) and three published SimpleSAMLphp responses from the python3-saml
+  test suite verify, while tampered, prefix-renamed and wrapped variants
+  fail (`saml_fixtures_test.go`, `testdata/saml`); xmlsec1 verifies
+  `SignSAMLResponse` output; the earlier wrapping tests still fail closed
+  (`saml_wrapping_test.go`, `saml_checks_test.go`).
+- Rate-limit counters, pending 2FA challenges, password-reset tokens and
+  SAML replay claims can live in a shared Redis or SQL store with atomic
+  operations, so limits and single-use guarantees hold across replicas;
+  the forms fail closed (`503`) when the store is unavailable —
+  `pkg/state`, `webauth/multireplica_test.go`.
+- Durable one-time state: reset and e-mail verification tokens, pending 2FA
+  challenges and recovery codes are single-use under concurrency (atomic
+  conditional `UPDATE`/`DELETE … RETURNING`/`GETDEL`), honour their TTL, and
+  survive restarts; integration tests race 8–16 consumers over two replica
+  handles on SQLite, PostgreSQL (`AUTH_TEST_POSTGRES_DSN`) and Redis —
+  `identity/onetime_token_test.go`, `webauth/multireplica_test.go`.
+- Durable, append-only, hash-chained audit ledger with verification and
+  checkpoints, legacy-table migration, and a provenance chain for delegated
+  agent work — `pkg/audit/chain.go`, `sql_ledger*.go`, `chain_test.go`.
+- Agent and toolchain principals with scope-limited, tenant-bound,
+  expiring, revocable delegation checked on every execution —
+  `pkg/delegation`, `delegation_test.go`.
+- Store outages fail closed with diagnostics: `503` plus an error log naming
+  the store and what to check, `/readyz`, and
+  `AUTH_REQUIRE_DURABLE_STATE` — `webauth/webauth_diagnostics_test.go`,
+  `cmd/krewire-auth-server/durability_test.go`.
 
 ### Known gaps
 
 **High risk**
 
-- SAML still uses byte-level "canonicalization" instead of exclusive C14N,
-  needs exactly one RSA signature inside the assertion, and has only been
-  tested against the package's own signer. Treat it as unsuitable for
-  production federation until it uses a real XML-DSig implementation and is
-  verified against real IdPs (a larger redesign).
 - When an operator opts into a shared `AUTH_COOKIE_DOMAIN` (the hosted
   image does), every host under that domain receives session tokens; safety
   depends on those hosts stripping `krewire_session` (section 6).
 
 **Medium risk**
 
-- Rate-limit counters, the SAML replay cache, pending 2FA challenges, and
-  reset tokens live in one process. Several replicas would each apply their
-  own limits and could accept a replayed assertion once per replica; shared
-  state (for example Redis) is needed before scaling out.
+- The SAML helpers are library-only and have not yet been run against a
+  live IdP integration in a product; encrypted assertions, inclusive C14N
+  1.0, ECDSA signatures and metadata-driven key rollover are unsupported
+  (responses using them are rejected). Signatures are verified against the
+  single configured IdP certificate; certificate validity dates are not
+  checked.
+- Without `AUTH_DATABASE_DSN` the audit ledger is per process and in memory
+  (development mode). With a DSN it is durable and hash-chained, but tail
+  truncation is only detected against checkpoints recorded outside the
+  database, and without `AUTH_AUDIT_HMAC_KEY` a database owner can rewrite
+  and re-chain history (section 3.6).
+- Audit writes from the sign-in forms are best-effort: an outage is logged
+  but does not block sign-in (delegated agent executions do block).
+- `pkg/sso` keeps no OIDC `state`, `nonce` or PKCE verifier itself; an
+  embedding product running several replicas must keep them in shared
+  storage (a `state.KV` with `Take` fits). `identity.MemoryTokenStore`
+  (PATs) is process-local; use `identity.SQLTokenStore`.
 - Recovery codes have 40 bits of entropy and are stored as unsalted
   SHA-256, which resists casual disclosure but not offline brute force of a
   leaked database. TOTP enrolment needs no password re-entry, and there is
@@ -450,9 +633,9 @@ rate-limit counters, and loses audit history.
 - TOTP secrets are plaintext at rest unless `AUTH_MFA_ENCRYPTION_KEY` is
   set; there is no key rotation.
 - Self-registration is open by default (`AUTH_ALLOW_SIGNUP=true`, kept for
-  compatibility), with no e-mail verification.
-- The audit trail is in memory and not tamper-evident (needs a persistent,
-  hash-chained or externally anchored ledger).
+  compatibility), with no e-mail verification flow yet (durable
+  verification token stores exist: `identity.NewSQLEmailVerificationStore`,
+  `identity.NewStateEmailVerificationStore`).
 - The CSRF `Origin` check is skipped for requests that carry neither
   `Origin` nor `Referer` (non-browser clients); the double-submit token is
   still required.
@@ -466,7 +649,8 @@ rate-limit counters, and loses audit history.
 
 - No e-mail delivery. Password reset in a deployed daemon works only if an
   operator reads the debug log.
-- Single replica only (section 7).
+- Several replicas need a shared database and `AUTH_STATE_STORE=sql` or
+  `redis` (section 7); the in-memory default is single-replica only.
 
 ## 9. Compatibility expectations for consumers
 

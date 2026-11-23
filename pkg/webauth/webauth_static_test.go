@@ -64,10 +64,12 @@ func TestWebAuth_StaticAssetsAndDesignSystemCompliance(t *testing.T) {
 	user, session := signedInSession(t, userStore, sessionStore)
 	resetToken, _ := resetStore.CreateToken(context.Background(), user.ID, user.Email, time.Hour)
 
-	h.pending2FA["test_chal"] = &PendingChallenge{
+	if err := h.putChallenge(context.Background(), "test_chal", &PendingChallenge{
 		UserID:    user.ID,
 		ReturnTo:  "/account",
 		ExpiresAt: time.Now().Add(5 * time.Minute),
+	}); err != nil {
+		t.Fatalf("putChallenge: %v", err)
 	}
 
 	// 3. Verify zero custom <style> tags and 100% Krewire UI compliance across ALL web views

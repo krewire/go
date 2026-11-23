@@ -15,7 +15,13 @@ import (
 
 const sqlResetTokensTable = "auth_password_reset_tokens"
 
-const sqlResetTokensDDL = `CREATE TABLE IF NOT EXISTS auth_password_reset_tokens (
+// sqlEmailVerificationTable holds e-mail verification tokens; it has the
+// same shape as the password reset table.
+const sqlEmailVerificationTable = "auth_email_verification_tokens"
+
+// sqlOneTimeTokensDDL is the schema shared by the one-time token tables;
+// %s is the table name.
+const sqlOneTimeTokensDDL = `CREATE TABLE IF NOT EXISTS %s (
   token_hash TEXT PRIMARY KEY,
   user_id    TEXT NOT NULL,
   email      TEXT NOT NULL,
@@ -24,14 +30,23 @@ const sqlResetTokensDDL = `CREATE TABLE IF NOT EXISTS auth_password_reset_tokens
   used       BOOLEAN NOT NULL DEFAULT FALSE
 )`
 
-var sqlResetTokenIndexes = []string{
-	`CREATE INDEX IF NOT EXISTS auth_reset_user_id_idx ON auth_password_reset_tokens (user_id)`,
+// sqlOneTimeTokenIndexes maps each one-time token table to its user index.
+var sqlOneTimeTokenIndexes = map[string]string{
+	sqlResetTokensTable:       `CREATE INDEX IF NOT EXISTS auth_reset_user_id_idx ON auth_password_reset_tokens (user_id)`,
+	sqlEmailVerificationTable: `CREATE INDEX IF NOT EXISTS auth_email_verify_user_id_idx ON auth_email_verification_tokens (user_id)`,
 }
 
 // SQLResetTokenStore implements ResetTokenStore on PostgreSQL or SQLite.
+// The same type backs e-mail verification tokens (see
+// NewSQLEmailVerificationStore) in a table of its own. Tokens are
+// single-use: ConsumeToken flips used with one conditional UPDATE that
+// also rejects expired rows, so concurrent consumers on any number of
+// replicas succeed at most once.
 type SQLResetTokenStore struct {
 	db      *sql.DB
 	dialect orm.Dialect
+	table   string
+	now     func() time.Time
 }
 
 // NewSQLResetTokenStore wraps db as a persistent password reset token store.
@@ -43,17 +58,32 @@ func NewSQLResetTokenStore(db *sql.DB, driver string) (*SQLResetTokenStore, erro
 	if err != nil {
 		return nil, err
 	}
-	return &SQLResetTokenStore{db: db, dialect: dialect}, nil
+	return &SQLResetTokenStore{db: db, dialect: dialect, table: sqlResetTokensTable, now: time.Now}, nil
 }
 
-// Migrate creates the password reset tokens table and indexes.
-func (s *SQLResetTokenStore) Migrate(ctx context.Context) error {
-	if _, err := s.db.ExecContext(ctx, sqlResetTokensDDL); err != nil {
-		return translateSQLError("migrate reset tokens table", err)
+// NewSQLEmailVerificationStore wraps db as a persistent e-mail verification
+// token store (table auth_email_verification_tokens), with the same
+// single-use, expiry and supersede semantics as password reset tokens.
+func NewSQLEmailVerificationStore(db *sql.DB, driver string) (*SQLResetTokenStore, error) {
+	s, err := NewSQLResetTokenStore(db, driver)
+	if err != nil {
+		return nil, err
 	}
-	for _, idx := range sqlResetTokenIndexes {
+	s.table = sqlEmailVerificationTable
+	return s, nil
+}
+
+// SetClock replaces the store's time source; tests use it to expire tokens.
+func (s *SQLResetTokenStore) SetClock(now func() time.Time) { s.now = now }
+
+// Migrate creates the token table and its index.
+func (s *SQLResetTokenStore) Migrate(ctx context.Context) error {
+	if _, err := s.db.ExecContext(ctx, fmt.Sprintf(sqlOneTimeTokensDDL, s.table)); err != nil {
+		return translateSQLError("migrate one-time token table", err)
+	}
+	if idx := sqlOneTimeTokenIndexes[s.table]; idx != "" {
 		if _, err := s.db.ExecContext(ctx, idx); err != nil {
-			return translateSQLError("create reset token index", err)
+			return translateSQLError("create one-time token index", err)
 		}
 	}
 	return nil
@@ -72,7 +102,7 @@ func (s *SQLResetTokenStore) CreateToken(ctx context.Context, userID, email stri
 	rawToken := hex.EncodeToString(b)
 	hashed := hashToken(rawToken)
 
-	now := time.Now().UTC()
+	now := s.now().UTC()
 	expiresAt := now.Add(ttl)
 
 	tx, err := s.db.BeginTx(ctx, nil)
@@ -83,14 +113,14 @@ func (s *SQLResetTokenStore) CreateToken(ctx context.Context, userID, email stri
 
 	// Invalidate any older unused tokens for this user
 	invalidateQuery := fmt.Sprintf(`UPDATE %s SET used = true WHERE user_id = %s AND used = false`,
-		sqlResetTokensTable, s.dialect.Placeholder(1))
+		s.table, s.dialect.Placeholder(1))
 	if _, err := tx.ExecContext(ctx, invalidateQuery, userID); err != nil {
 		return "", translateSQLError("invalidate older reset tokens", err)
 	}
 
 	insertQuery := fmt.Sprintf(`INSERT INTO %s
   (token_hash, user_id, email, expires_at, created_at, used)
-  VALUES (%s)`, sqlResetTokensTable, placeholderList(s.dialect, 1, 6))
+  VALUES (%s)`, s.table, placeholderList(s.dialect, 1, 6))
 
 	_, err = tx.ExecContext(ctx, insertQuery, hashed, userID, email, expiresAt.UnixNano(), now.UnixNano(), false)
 	if err != nil {
@@ -108,7 +138,7 @@ func (s *SQLResetTokenStore) CreateToken(ctx context.Context, userID, email stri
 func (s *SQLResetTokenStore) VerifyToken(ctx context.Context, rawToken string) (*ResetToken, error) {
 	hashed := hashToken(rawToken)
 	query := fmt.Sprintf(`SELECT token_hash, user_id, email, expires_at, used
-  FROM %s WHERE token_hash = %s`, sqlResetTokensTable, s.dialect.Placeholder(1))
+  FROM %s WHERE token_hash = %s`, s.table, s.dialect.Placeholder(1))
 
 	var (
 		tokHash, userID, email string
@@ -124,7 +154,7 @@ func (s *SQLResetTokenStore) VerifyToken(ctx context.Context, rawToken string) (
 	}
 
 	expiresAt := time.Unix(0, expiresAtNanos).UTC()
-	if time.Now().UTC().After(expiresAt) {
+	if !s.now().UTC().Before(expiresAt) {
 		return nil, ErrResetTokenInvalid
 	}
 	if used {
@@ -147,9 +177,11 @@ func (s *SQLResetTokenStore) ConsumeToken(ctx context.Context, rawToken string) 
 		return nil, err
 	}
 
-	query := fmt.Sprintf(`UPDATE %s SET used = true WHERE token_hash = %s AND used = false`,
-		sqlResetTokensTable, s.dialect.Placeholder(1))
-	res, err := s.db.ExecContext(ctx, query, tok.TokenHash)
+	// The expiry is checked again inside the UPDATE so a token that expires
+	// between VerifyToken and here is not consumed.
+	query := fmt.Sprintf(`UPDATE %s SET used = true WHERE token_hash = %s AND used = false AND expires_at > %s`,
+		s.table, s.dialect.Placeholder(1), s.dialect.Placeholder(2))
+	res, err := s.db.ExecContext(ctx, query, tok.TokenHash, s.now().UTC().UnixNano())
 	if err != nil {
 		return nil, translateSQLError("consume reset token", err)
 	}

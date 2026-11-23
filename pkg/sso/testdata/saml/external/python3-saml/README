@@ -1,0 +1,6 @@
+Signed SAML responses published in the python3-saml test suite
+(https://github.com/SAML-Toolkits/python3-saml, commit 52d2ac8,
+tests/data/responses/*.xml.base64, decoded; IdP certificate from
+tests/settings/settings1.json). They were issued by a SimpleSAMLphp IdP and
+signed with xmlseclibs (RSA-SHA1, exclusive C14N), a third XML-DSig
+implementation. MIT licence: see LICENSE in this directory.

@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/krewire/auth/pkg/identity"
+	"github.com/krewire/auth/pkg/state"
 )
 
 func rateLimitedMux(t *testing.T, rl RateLimitConfig) (*http.ServeMux, identity.UserStore) {
@@ -127,15 +128,17 @@ func TestRateLimit_Disabled(t *testing.T) {
 }
 
 func TestAttemptLimiter_WindowExpiry(t *testing.T) {
-	l := newAttemptLimiter(1, time.Minute)
+	store := state.NewMemory()
 	now := time.Unix(1_700_000_000, 0)
-	l.now = func() time.Time { return now }
-	l.hit("k")
-	if b, wait := l.blocked("k"); !b || wait != time.Minute {
-		t.Fatalf("expected blocked for a minute, got %v %v", b, wait)
+	store.SetClock(func() time.Time { return now })
+	l := newAttemptLimiter(store, "test", 1, time.Minute)
+	ctx := context.Background()
+	l.hit(ctx, "k")
+	if b, wait, err := l.blocked(ctx, "k"); err != nil || !b || wait != time.Minute {
+		t.Fatalf("expected blocked for a minute, got %v %v %v", b, wait, err)
 	}
 	now = now.Add(time.Minute)
-	if b, _ := l.blocked("k"); b {
+	if b, _, _ := l.blocked(ctx, "k"); b {
 		t.Fatal("expected window to expire")
 	}
 }

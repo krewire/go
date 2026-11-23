@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/krewire/auth/pkg/state"
 	"github.com/krewire/auth/pkg/webauth"
 )
 
@@ -80,6 +81,40 @@ type Config struct {
 	AdminEmail         string
 	AdminPassword      string
 	AdminName          string
+	// StateStore (AUTH_STATE_STORE) selects where rate-limit counters, 2FA
+	// challenges and reset tokens live: "memory", "sql" or "redis". Empty
+	// follows the session store: "sql" with AUTH_DATABASE_DSN, else
+	// "memory".
+	StateStore string
+	// RedisURL (AUTH_REDIS_URL) is the Redis server for StateStore=redis.
+	RedisURL string
+	// AuditKey (AUTH_AUDIT_HMAC_KEY) keys the audit hash chain with
+	// HMAC-SHA256; nil chains with plain SHA-256.
+	AuditKey []byte
+	// RequireDurable (AUTH_REQUIRE_DURABLE_STATE) refuses to start in
+	// development mode, i.e. when any security-critical state would live
+	// only in process memory.
+	RequireDurable bool
+}
+
+// Persistence modes reported at startup and by /readyz.
+const (
+	// ModeDurable keeps users, sessions, one-time tokens, the audit ledger
+	// and rate-limit/2FA state in shared, persistent stores.
+	ModeDurable = "durable"
+	// ModeDevelopment keeps some security-critical state in process memory:
+	// it is lost on restart and not shared between replicas. Use it for
+	// development and single-process deployments only.
+	ModeDevelopment = "development"
+)
+
+// PersistenceMode classifies the configuration: ModeDurable only when the
+// identity database is configured and the state store is not memory.
+func (c *Config) PersistenceMode() string {
+	if c.DSN != "" && c.StateStore != "memory" {
+		return ModeDurable
+	}
+	return ModeDevelopment
 }
 
 // HasTLS reports whether TLS certificate and private key are both configured.
@@ -144,6 +179,43 @@ func LoadConfig(logger Logger) (*Config, error) {
 		if strings.ContainsAny(host, "/:@") {
 			return nil, fmt.Errorf("AUTH_RETURN_TO_HOSTS: %q must be a bare hostname", host)
 		}
+	}
+
+	c.StateStore = strings.ToLower(strings.TrimSpace(os.Getenv("AUTH_STATE_STORE")))
+	c.RedisURL = strings.TrimSpace(os.Getenv("AUTH_REDIS_URL"))
+	switch c.StateStore {
+	case "":
+		c.StateStore = "memory"
+		if c.DSN != "" {
+			c.StateStore = "sql"
+		}
+	case "memory":
+	case "sql":
+		if c.DSN == "" {
+			return nil, fmt.Errorf("AUTH_STATE_STORE=sql requires AUTH_DATABASE_DSN")
+		}
+	case "redis":
+		if c.RedisURL == "" {
+			return nil, fmt.Errorf("AUTH_STATE_STORE=redis requires AUTH_REDIS_URL")
+		}
+		if _, err := state.ParseRedisURL(c.RedisURL); err != nil {
+			return nil, fmt.Errorf("AUTH_REDIS_URL: %w", err)
+		}
+	default:
+		return nil, fmt.Errorf("AUTH_STATE_STORE: expected memory, sql or redis, got %q", os.Getenv("AUTH_STATE_STORE"))
+	}
+
+	if raw := strings.TrimSpace(os.Getenv("AUTH_AUDIT_HMAC_KEY")); raw != "" {
+		key, err := DecodeKey(raw)
+		if err != nil {
+			return nil, fmt.Errorf("AUTH_AUDIT_HMAC_KEY: %w", err)
+		}
+		c.AuditKey = key
+	}
+	c.RequireDurable = EnvFlag("AUTH_REQUIRE_DURABLE_STATE")
+	if c.RequireDurable && c.PersistenceMode() != ModeDurable {
+		return nil, fmt.Errorf("AUTH_REQUIRE_DURABLE_STATE is set but security-critical state would be kept in process memory: " +
+			"set AUTH_DATABASE_DSN and AUTH_STATE_STORE=sql or redis")
 	}
 
 	rl, err := LoadRateLimit()

@@ -31,7 +31,21 @@ type ResetTokenStore interface {
 	ConsumeToken(ctx context.Context, rawToken string) (*ResetToken, error)
 }
 
-// MemoryResetTokenStore stores reset tokens in memory.
+// EmailVerificationTokenStore persists single-use e-mail verification
+// tokens. It has the ResetTokenStore contract: CreateToken supersedes the
+// user's earlier tokens, VerifyToken checks without consuming, and
+// ConsumeToken succeeds at most once per token across every replica that
+// shares the store. NewSQLEmailVerificationStore and
+// NewStateEmailVerificationStore are the durable implementations; a
+// MemoryResetTokenStore works for tests and single-process development.
+type EmailVerificationTokenStore interface {
+	CreateToken(ctx context.Context, userID, email string, ttl time.Duration) (rawToken string, err error)
+	VerifyToken(ctx context.Context, rawToken string) (*ResetToken, error)
+	ConsumeToken(ctx context.Context, rawToken string) (*ResetToken, error)
+}
+
+// MemoryResetTokenStore stores reset tokens in memory. It is process-local
+// (development and single-process mode only).
 type MemoryResetTokenStore struct {
 	mu     sync.RWMutex
 	tokens map[string]*ResetToken // keyed by sha256(rawToken)

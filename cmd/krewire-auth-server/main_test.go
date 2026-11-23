@@ -156,3 +156,64 @@ func TestDefaultLoginRedirectIsNotTheLoginPage(t *testing.T) {
 		t.Fatalf("post-login fallback %q loops back to the sign-in page", app.DefaultLoginRedirect)
 	}
 }
+
+func TestLoadConfigStateStore(t *testing.T) {
+	t.Setenv("AUTH_DATABASE_DSN", "")
+	t.Setenv("AUTH_STATE_STORE", "")
+	if cfg, err := app.LoadConfig(nopLogger{}); err != nil || cfg.StateStore != "memory" {
+		t.Fatalf("default without DSN: %+v, %v", cfg, err)
+	}
+	t.Setenv("AUTH_DATABASE_DSN", "file:x?mode=memory")
+	if cfg, err := app.LoadConfig(nopLogger{}); err != nil || cfg.StateStore != "sql" {
+		t.Fatalf("default with DSN should follow the SQL session store: %+v, %v", cfg, err)
+	}
+	t.Setenv("AUTH_STATE_STORE", "memory")
+	if cfg, err := app.LoadConfig(nopLogger{}); err != nil || cfg.StateStore != "memory" {
+		t.Fatalf("explicit memory: %+v, %v", cfg, err)
+	}
+	t.Setenv("AUTH_STATE_STORE", "redis")
+	if _, err := app.LoadConfig(nopLogger{}); err == nil {
+		t.Fatal("redis without AUTH_REDIS_URL accepted")
+	}
+	t.Setenv("AUTH_REDIS_URL", "redis://:pw@cache.internal:6379/1")
+	if cfg, err := app.LoadConfig(nopLogger{}); err != nil || cfg.StateStore != "redis" {
+		t.Fatalf("redis: %+v, %v", cfg, err)
+	}
+	t.Setenv("AUTH_REDIS_URL", "http://cache")
+	if _, err := app.LoadConfig(nopLogger{}); err == nil {
+		t.Fatal("non-redis URL accepted")
+	}
+	t.Setenv("AUTH_STATE_STORE", "sql")
+	t.Setenv("AUTH_DATABASE_DSN", "")
+	if _, err := app.LoadConfig(nopLogger{}); err == nil {
+		t.Fatal("sql without AUTH_DATABASE_DSN accepted")
+	}
+	t.Setenv("AUTH_STATE_STORE", "etcd")
+	if _, err := app.LoadConfig(nopLogger{}); err == nil {
+		t.Fatal("unknown backend accepted")
+	}
+}
+
+func TestOpenStateStoreSQLSharesTheDatabase(t *testing.T) {
+	cfg := &app.Config{Driver: "sqlite", DSN: "file:statetest?mode=memory&cache=shared", StateStore: "sql"}
+	db, _, _, err := app.OpenStores(nopLogger{}, cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	store, err := app.OpenStateStore(nopLogger{}, cfg, db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx := context.Background()
+	if ok, err := store.ClaimOnce(ctx, "k", time.Minute); err != nil || !ok {
+		t.Fatalf("ClaimOnce = %v, %v", ok, err)
+	}
+	var n int
+	if err := db.QueryRow("SELECT COUNT(*) FROM auth_state").Scan(&n); err != nil || n != 1 {
+		t.Fatalf("auth_state rows = %d, %v", n, err)
+	}
+	if _, err := app.OpenStateStore(nopLogger{}, &app.Config{StateStore: "redis", RedisURL: "redis://127.0.0.1:1"}, nil); err == nil {
+		t.Fatal("unreachable redis accepted at startup")
+	}
+}

@@ -15,12 +15,57 @@ import (
 
 	"github.com/krewire/auth"
 	"github.com/krewire/auth/internal/platform"
-	"github.com/krewire/auth/pkg/audit"
 	"github.com/krewire/auth/pkg/identity"
 	"github.com/krewire/auth/pkg/middleware"
+	"github.com/krewire/auth/pkg/state"
 	"github.com/krewire/auth/pkg/webauth"
 	"github.com/krewire/krewire/pkg/web"
 )
+
+// OpenStateStore returns the store for rate-limit counters, pending 2FA
+// challenges and (without a database) password reset tokens, selected by
+// cfg.StateStore. The SQL store reuses the identity database handle.
+func OpenStateStore(logger Logger, cfg *Config, db *sql.DB) (state.Store, error) {
+	switch cfg.StateStore {
+	case "sql":
+		if db == nil {
+			return nil, fmt.Errorf("AUTH_STATE_STORE=sql requires AUTH_DATABASE_DSN")
+		}
+		s, err := state.NewSQL(db, cfg.Driver)
+		if err != nil {
+			return nil, err
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), DefaultMigrationTimeout)
+		defer cancel()
+		if err := s.Migrate(ctx); err != nil {
+			return nil, err
+		}
+		if logger != nil {
+			logger.Info("shared state store ready", "backend", "sql", "driver", cfg.Driver)
+		}
+		return s, nil
+	case "redis":
+		opts, err := state.ParseRedisURL(cfg.RedisURL)
+		if err != nil {
+			return nil, fmt.Errorf("AUTH_REDIS_URL: %w", err)
+		}
+		r := state.NewRedis(opts)
+		ctx, cancel := context.WithTimeout(context.Background(), DefaultMigrationTimeout)
+		defer cancel()
+		if err := r.Ping(ctx); err != nil {
+			return nil, err
+		}
+		if logger != nil {
+			logger.Info("shared state store ready", "backend", "redis", "addr", opts.Addr, "tls", opts.TLS != nil)
+		}
+		return r, nil
+	default:
+		if logger != nil {
+			logger.Warn("rate limits, 2FA challenges and reset tokens are kept in process memory; run a single replica or set AUTH_STATE_STORE=redis|sql")
+		}
+		return state.NewMemory(), nil
+	}
+}
 
 // OpenStores initializes persistent stores and runs schema migrations.
 func OpenStores(logger Logger, cfg *Config) (*sql.DB, identity.UserStore, identity.SessionStore, error) {
@@ -97,27 +142,33 @@ func Run(ctx context.Context, args []string, logger Logger) error {
 		return nil
 	}
 
-	var resetStore identity.ResetTokenStore = identity.NewMemoryResetTokenStore()
-	var auditLedger audit.Ledger = audit.NewMemoryLedger()
+	auditLedger, err := OpenAuditLedger(ctx, cfg, db)
+	if err != nil {
+		return err
+	}
+
+	// CLI mode for audit chain verification
+	if len(args) > 1 && args[1] == "audit" {
+		return HandleAuditCLI(ctx, args[2:], auditLedger, os.Stdout)
+	}
+
+	// Shared short-lived state: rate limits and 2FA challenges (and reset
+	// tokens without a database). Replicas must share it
+	// (AUTH_STATE_STORE=redis or sql).
+	stateStore, err := OpenStateStore(logger, cfg, db)
+	if err != nil {
+		return fmt.Errorf("open state store: %w", err)
+	}
+
+	var resetStore identity.ResetTokenStore = identity.NewStateResetTokenStore(stateStore)
 	if db != nil {
 		sqlReset, err := identity.NewSQLResetTokenStore(db, cfg.Driver)
 		if err != nil {
 			return fmt.Errorf("open reset store: %w", err)
 		}
 		resetStore = sqlReset
-
-		sqlAudit, err := audit.NewSQLAuditLedger(db, cfg.Driver)
-		if err != nil {
-			return fmt.Errorf("open audit ledger: %w", err)
-		}
-		mCtx, mCancel := context.WithTimeout(ctx, DefaultMigrationTimeout)
-		if err := sqlAudit.Migrate(mCtx); err != nil {
-			mCancel()
-			return fmt.Errorf("migrate audit ledger: %w", err)
-		}
-		mCancel()
-		auditLedger = sqlAudit
 	}
+	LogPersistenceMode(logger, cfg)
 
 	// Bootstrap initial admin user if configured
 	if cfg.AdminEmail != "" && cfg.AdminPassword != "" {
@@ -156,6 +207,7 @@ func Run(ctx context.Context, args []string, logger Logger) error {
 		UserStore:          userStore,
 		SessionStore:       sessionStore,
 		ResetTokenStore:    resetStore,
+		StateStore:         stateStore,
 		CookieName:         DefaultSessionCookieName,
 		CookieDomain:       cfg.CookieDomain,
 		ClearCookieDomains: cfg.ClearCookieDomains,
@@ -169,6 +221,7 @@ func Run(ctx context.Context, args []string, logger Logger) error {
 		SecureFrom:         middleware.IsSecure,
 		Issuer:             cfg.PublicURL,
 		ReturnToHosts:      cfg.ReturnToHosts,
+		Logger:             logger,
 		EmailSender: func(toEmail, subject, body string) error {
 			logger.Info("email outbox: no mail transport configured; message not delivered",
 				"to", toEmail, "subject", subject)
@@ -180,6 +233,7 @@ func Run(ctx context.Context, args []string, logger Logger) error {
 	router := web.NewRouter()
 	webHandler.RegisterRoutes(router)
 
+	router.HandleFunc("GET /readyz", ReadinessHandler(cfg, db, stateStore, auditLedger))
 	router.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)

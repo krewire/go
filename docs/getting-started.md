@@ -47,6 +47,12 @@ This guide helps developers get up and running with **Krewire Auth** locally.
 - `AUTH_RETURN_TO_HOSTS`: Comma-separated bare hostnames accepted as absolute `return_to` targets in addition to `krewire.com`, `krewire.dev`, and localhost. Use it for self-hosted products on another domain (for example `admin.example.com`).
 - `AUTH_RATE_LIMIT`: Rate limiting of sign-in, 2FA, password reset and registration is on by default; `off` disables it.
 - `AUTH_RATE_LIMIT_WINDOW` / `AUTH_RATE_LIMIT_PER_IP` / `AUTH_RATE_LIMIT_PER_ACCOUNT`: Counting window (Go duration, default `15m`) and limits per client IP (default `50`) and per account (default `10`).
+- `AUTH_STATE_STORE`: Where rate-limit counters, pending 2FA challenges and password-reset tokens (when there is no database) are kept: `memory`, `sql` or `redis`. Default: `sql` when `AUTH_DATABASE_DSN` is set (table `auth_state` in the same database), otherwise `memory`. Every replica must use the same `sql` or `redis` store; `memory` is for a single replica.
+- `AUTH_REDIS_URL`: Redis server for `AUTH_STATE_STORE=redis`, as `redis://[[user]:password@]host[:port][/db]` or `rediss://…` for TLS. Checked at start-up.
+- `AUTH_AUDIT_HMAC_KEY`: 32-byte key (hex or base64) keying the audit hash chain with HMAC-SHA256. Store it outside the database; `krewire-auth-server audit verify` needs it to check keyed events.
+- `AUTH_REQUIRE_DURABLE_STATE`: `true` refuses to start in development mode (no `AUTH_DATABASE_DSN`, or `AUTH_STATE_STORE=memory`). Recommended in production.
+
+Readiness: `GET /readyz` returns `200` with `{"status":"ready","mode":"durable",...}` or `503` naming the unreachable store. Audit chain: `krewire-auth-server audit head` prints a checkpoint to record elsewhere; `krewire-auth-server audit verify [-checkpoint seq:hash]` checks the chain. Integration tests use PostgreSQL when `AUTH_TEST_POSTGRES_DSN` is set and a local `redis-server` when one is installed.
 - `AUTH_MFA_ENCRYPTION_KEY`: 32 bytes as hex or base64 (`openssl rand -base64 32`). When set with a database, TOTP secrets are stored AES-256-GCM encrypted and existing plaintext secrets are encrypted at start-up. Keep the key: encrypted secrets cannot be read without it.
 - `AUTH_DEBUG` (or `KREWARE_DEBUG`): Debug logging. The server has no mail transport; with debug enabled the bodies of undelivered e-mails, including password-reset links, are written to the log.
 - `KREWARE_ENV`: `local` (default), `testing`, or `production` (JSON logs).
