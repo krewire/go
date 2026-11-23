@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/krewire/auth/pkg/state"
 	"github.com/krewire/auth/pkg/webauth"
 )
 
@@ -80,6 +81,13 @@ type Config struct {
 	AdminEmail         string
 	AdminPassword      string
 	AdminName          string
+	// StateStore (AUTH_STATE_STORE) selects where rate-limit counters, 2FA
+	// challenges and reset tokens live: "memory", "sql" or "redis". Empty
+	// follows the session store: "sql" with AUTH_DATABASE_DSN, else
+	// "memory".
+	StateStore string
+	// RedisURL (AUTH_REDIS_URL) is the Redis server for StateStore=redis.
+	RedisURL string
 }
 
 // HasTLS reports whether TLS certificate and private key are both configured.
@@ -144,6 +152,30 @@ func LoadConfig(logger Logger) (*Config, error) {
 		if strings.ContainsAny(host, "/:@") {
 			return nil, fmt.Errorf("AUTH_RETURN_TO_HOSTS: %q must be a bare hostname", host)
 		}
+	}
+
+	c.StateStore = strings.ToLower(strings.TrimSpace(os.Getenv("AUTH_STATE_STORE")))
+	c.RedisURL = strings.TrimSpace(os.Getenv("AUTH_REDIS_URL"))
+	switch c.StateStore {
+	case "":
+		c.StateStore = "memory"
+		if c.DSN != "" {
+			c.StateStore = "sql"
+		}
+	case "memory":
+	case "sql":
+		if c.DSN == "" {
+			return nil, fmt.Errorf("AUTH_STATE_STORE=sql requires AUTH_DATABASE_DSN")
+		}
+	case "redis":
+		if c.RedisURL == "" {
+			return nil, fmt.Errorf("AUTH_STATE_STORE=redis requires AUTH_REDIS_URL")
+		}
+		if _, err := state.ParseRedisURL(c.RedisURL); err != nil {
+			return nil, fmt.Errorf("AUTH_REDIS_URL: %w", err)
+		}
+	default:
+		return nil, fmt.Errorf("AUTH_STATE_STORE: expected memory, sql or redis, got %q", os.Getenv("AUTH_STATE_STORE"))
 	}
 
 	rl, err := LoadRateLimit()
