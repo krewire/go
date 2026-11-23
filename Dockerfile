@@ -4,12 +4,14 @@ FROM golang:1.27-alpine AS builder
 WORKDIR /workspace
 
 COPY go.work ./
+RUN go work edit -dropuse=./krewire.com
 COPY krewire/ ./krewire/
 COPY auth/ ./auth/
 COPY cloud/ ./cloud/
 COPY dash/ ./dash/
 COPY krew/ ./krew/
 COPY ui/ ./ui/
+COPY tui/ ./tui/
 
 WORKDIR /workspace/cloud
 RUN CGO_ENABLED=0 go build -ldflags="-s -w" -o /bin/krewire-cloud-server ./cmd/krewire-cloud-server

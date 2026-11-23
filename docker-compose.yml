@@ -95,6 +95,7 @@ services:
       PORT: 9000
       DASH_BIND: "0.0.0.0"
       DASH_DEV_AUTH: "${DASH_DEV_AUTH:-1}"
+      DASH_DEV_AUTH_ALLOW_REMOTE: "${DASH_DEV_AUTH_ALLOW_REMOTE:-1}"
       DASH_DATA_DIR: /data/workspaces
       DASH_WEB_DIR: /app/web
       DASH_LANDING_DIR: /app/landing
