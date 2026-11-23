@@ -30,7 +30,7 @@ layout: Landing
           <!-- Lead -->
           <p class="text-sm sm:text-base md:text-lg text-muted dark:text-muted-dark leading-relaxed max-w-xl">
             <strong>Krewire Cloud</strong> turns any Go repository into a running, isolated, and automatically routed production service.
-            Hermetic builds, active child process supervision, sub-millisecond blue/green traffic hot-swaps, and granular per-tenant quotas — with zero JS fatigue and 100% Go reliability.
+            Hermetic builds, active child process supervision, sub-millisecond blue/green traffic hot-swaps, and granular per-tenant quotas — with pure Go reliability.
           </p>
 
           <!-- Quick Terminal Command Box -->
