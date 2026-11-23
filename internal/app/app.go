@@ -65,12 +65,21 @@ func NewApp(cfg *Config) (*App, error) {
 		}
 		return nil, fmt.Errorf("invalid workload isolation settings: %w", err)
 	}
+	if err := checkIsolationPolicy(isolation, cfg.DevAuth); err != nil {
+		if persistent && store != nil {
+			_ = store.Close()
+		}
+		return nil, err
+	}
+	// In strict_enforced mode this runs the sandbox preflight: the server
+	// refuses to start on a host that cannot enforce the sandbox.
 	if err := sup.SetIsolation(isolation); err != nil {
 		if persistent && store != nil {
 			_ = store.Close()
 		}
 		return nil, fmt.Errorf("cannot apply workload isolation: %w", err)
 	}
+	log.Print(describeIsolation(isolation))
 	if os.Geteuid() == 0 && !isolation.RunAs {
 		log.Printf("Warning: server runs as root and %s is not set, so workloads run as root", supervisor.EnvWorkloadUID)
 	}
@@ -218,4 +227,34 @@ func (a *App) Run(ctx context.Context) error {
 
 	fmt.Println("Krewire Cloud stopped.")
 	return nil
+}
+
+// checkIsolationPolicy rejects isolation settings that are unsafe outside
+// local development. permissive_dev runs untrusted tenants as host
+// processes, so it is only accepted together with development
+// authentication (CLOUD_DEV_AUTH=true or --dev-auth).
+func checkIsolationPolicy(iso supervisor.Isolation, devAuth bool) error {
+	if iso.Mode == supervisor.IsolationModePermissiveDev && !devAuth {
+		return fmt.Errorf("%s=%s runs untrusted tenants as host processes and is only allowed with CLOUD_DEV_AUTH=true",
+			supervisor.EnvIsolationMode, supervisor.IsolationModePermissiveDev)
+	}
+	return nil
+}
+
+// describeIsolation is the startup log line naming the active boundary.
+func describeIsolation(iso supervisor.Isolation) string {
+	switch iso.Mode {
+	case supervisor.IsolationModeStrictEnforced:
+		p := iso.Sandbox
+		egress := "denied"
+		if len(p.EgressAllow) > 0 {
+			egress = fmt.Sprintf("%d allow-listed destinations", len(p.EgressAllow))
+		}
+		return fmt.Sprintf("Workload isolation: strict_enforced, every workload in the namespace sandbox "+
+			"(memory %d MiB, cpu %d%%, pids %d, /tmp %d MiB, egress %s)", p.MemoryMB, p.CPUPercent, p.PIDs, p.TmpMB, egress)
+	case supervisor.IsolationModePermissiveDev:
+		return "Workload isolation: permissive_dev, every tenant runs as a host process (development only)"
+	default:
+		return "Workload isolation: trusted_only, trusted tenants run as host processes, untrusted tenants are rejected"
+	}
 }
