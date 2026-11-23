@@ -149,13 +149,33 @@ func TestTwoFactorChallenge_RejectsReplayedTOTPCode(t *testing.T) {
 		t.Fatalf("replayed TOTP code must be rejected with 401, got %d", resp.StatusCode)
 	}
 
-	// 3. Clock skew: previous step (-30s) code
-	prevCode, err := identity.GenerateCode(secret, now.Add(-30*time.Second))
-	if err != nil {
-		t.Fatalf("GenerateCode prev: %v", err)
+	// Skew codes are derived from the clock just before use: password
+	// hashing makes each sign-in slow (seconds under -race), so a step
+	// computed from the start of the test can fall out of the ±1 window.
+	// Steps already consumed above are skipped by waiting for the next one.
+	used := map[int64]bool{now.Unix() / 30: true}
+	skewCode := func(offset int64) string {
+		t.Helper()
+		for {
+			n := time.Now()
+			step := n.Unix()/30 + offset
+			if !used[step] {
+				used[step] = true
+				c, err := identity.GenerateCode(secret, time.Unix(step*30, 0))
+				if err != nil {
+					t.Fatalf("GenerateCode: %v", err)
+				}
+				return c
+			}
+			time.Sleep(time.Until(time.Unix((n.Unix()/30+1)*30, 0)))
+		}
 	}
+
+	// 3. Clock skew: previous step (-30s) code
 	// First use of previous step succeeds
-	resp = postFrom(mux, "192.0.2.91:1", "/2fa/challenge", url.Values{"token": {challenge()}, "code": {prevCode}})
+	tok := challenge()
+	prevCode := skewCode(-1)
+	resp = postFrom(mux, "192.0.2.91:1", "/2fa/challenge", url.Values{"token": {tok}, "code": {prevCode}})
 	if resp.StatusCode != http.StatusSeeOther || resp.Header.Get("Location") != "/app" {
 		t.Fatalf("backward clock-skew TOTP sign-in failed: %d %q", resp.StatusCode, resp.Header.Get("Location"))
 	}
@@ -166,12 +186,10 @@ func TestTwoFactorChallenge_RejectsReplayedTOTPCode(t *testing.T) {
 	}
 
 	// 4. Clock skew: next step (+30s) code
-	nextCode, err := identity.GenerateCode(secret, now.Add(30*time.Second))
-	if err != nil {
-		t.Fatalf("GenerateCode next: %v", err)
-	}
 	// First use of next step succeeds
-	resp = postFrom(mux, "192.0.2.91:1", "/2fa/challenge", url.Values{"token": {challenge()}, "code": {nextCode}})
+	tok = challenge()
+	nextCode := skewCode(1)
+	resp = postFrom(mux, "192.0.2.91:1", "/2fa/challenge", url.Values{"token": {tok}, "code": {nextCode}})
 	if resp.StatusCode != http.StatusSeeOther || resp.Header.Get("Location") != "/app" {
 		t.Fatalf("forward clock-skew TOTP sign-in failed: %d %q", resp.StatusCode, resp.Header.Get("Location"))
 	}
