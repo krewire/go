@@ -213,6 +213,16 @@ wires:
 - `CLOUD_WORKLOAD_RLIMIT_NOFILE`, `CLOUD_WORKLOAD_RLIMIT_NPROC`,
   `CLOUD_WORKLOAD_RLIMIT_AS_MB` (Linux only; the server refuses to start with them
   elsewhere): per-workload rlimits.
+- `CLOUD_ISOLATION_MODE` (default `trusted_only`): `trusted_only` runs trusted tenants as
+  host processes and rejects untrusted ones; `strict_enforced` runs every workload in the
+  Linux namespace sandbox and refuses to start if the sandbox preflight fails;
+  `permissive_dev` runs everyone as host processes and is only accepted with
+  `CLOUD_DEV_AUTH=true`. Any other value fails startup.
+- `CLOUD_SANDBOX_MEMORY_MB` (512), `CLOUD_SANDBOX_CPU_PERCENT` (100),
+  `CLOUD_SANDBOX_PIDS` (256), `CLOUD_SANDBOX_TMP_MB` (64), `CLOUD_SANDBOX_EGRESS_ALLOW`
+  (empty: no egress), `CLOUD_SANDBOX_CGROUP_ROOT` (the server's own cgroup),
+  `CLOUD_SANDBOX_STATE_DIR`: sandbox limits and plumbing, only accepted with
+  `strict_enforced`. See [tenant-isolation-boundary.md](tenant-isolation-boundary.md#10-configuration).
 - `CLOUD_GATEWAY_STRIP_COOKIES` (default `krewire_session,krewire_csrf`): comma-separated
   cookie names the gateway removes before proxying. Setting it replaces the default list.
 - `CLOUD_GATEWAY_STRIP_AUTHORIZATION=true`: remove every `Authorization` header before
@@ -283,7 +293,7 @@ Planned integrations (from `internal/docs`, not implemented):
 - The console template (`pkg/api/templates/Console.kiw`) links to `https://dash.krewire.com`.
   This is a hyperlink, not a runtime call.
 - The landing page's terminal demo (`apps/landing/pages/index.kiw`) shows things that are
-  not implemented: `krew deploy --cloud`, cgroup isolation, artifact digests, and log
+  not implemented: `krew deploy --cloud`, cgroup isolation by default (cgroups are only used in `strict_enforced` mode), artifact digests, and log
   streaming to `dash.krewire.com`. Treat it as illustrative copy, not evidence of an
   integration.
 
@@ -453,18 +463,31 @@ Limits:
 
 ### Security
 
-- **Workload isolation and tenant trust policy.** By default workloads run as the server's
-  OS user. With `CLOUD_WORKLOAD_UID` set and the server running as root, they run as that
-  unprivileged user with no supplementary groups. Every workload gets its own process
-  group, so stopping it also stops its children. On Linux, `CLOUD_WORKLOAD_RLIMIT_*` sets
-  rlimits with `prlimit(2)` immediately after start (the first instants run under the
-  server's limits). By default, Cloud enforces `trusted_only` mode (`CLOUD_ISOLATION_MODE`):
-  untrusted tenants (`is_trusted=false`) cannot deploy workloads in host process mode.
-  Hosting untrusted tenants on shared infrastructure requires container sandbox isolation.
-  See [docs/tenant-isolation-boundary.md](tenant-isolation-boundary.md).
-- **Builds run as the server's OS user**, not the workload user. They receive an explicit
-  environment (section 3.3) with toolchain-steering project variables removed, but a build
-  is still `go build` on tenant code.
+- **Workload isolation and tenant trust policy.** In the default `trusted_only` mode
+  workloads are host processes: they run as the server's OS user, or, with
+  `CLOUD_WORKLOAD_UID` set and the server running as root, as that unprivileged user with
+  no supplementary groups. Every workload gets its own process group, so stopping it also
+  stops its children. On Linux, `CLOUD_WORKLOAD_RLIMIT_*` sets rlimits with `prlimit(2)`
+  immediately after start (the first instants run under the server's limits). Untrusted
+  tenants (`is_trusted=false`) are rejected in this mode, for deploys and restores alike.
+  `CLOUD_ISOLATION_MODE=strict_enforced` (Linux only) runs every workload in a namespace
+  sandbox: user, mount, PID, network, IPC, UTS and cgroup namespaces, a minimal read-only
+  filesystem view, no capabilities, a seccomp filter, cgroup v2 memory/CPU/pids limits, a
+  size-capped `/tmp`, and egress only through an allow-list proxy. The server refuses to
+  start in that mode if a probe sandbox fails. Untrusted shared-host multi-tenancy is only
+  supported in `strict_enforced` on hosts where the conformance suite passes. Threat
+  model, exact guarantees and residual risks:
+  [docs/tenant-isolation-boundary.md](tenant-isolation-boundary.md).
+- **Every launch is admitted and audited the same way.** API, toolchain and AI-agent
+  deploys, Git webhooks and restores all go through one admission decision and are written
+  to the audit ledger as `cloud.workload.launch` with their provenance (origin, actor,
+  task, agent run, approval). Agent launches need an approved approval reference. A launch
+  whose audit record cannot be written does not run.
+- **Builds run as the server's OS user**, not the workload user, and are not sandboxed.
+  They receive an explicit environment (section 3.3) with toolchain-steering project
+  variables removed and `GOWORK=off`, but a build is still `go build` on tenant code. For
+  sandboxed tenants the build is confined to the source tree (no symlinks, `replace`
+  paths or `go.work` reaching outside it).
 - Builds and workloads receive an **explicit, minimal environment** (section 3.3), not
   `os.Environ()`.
 - `POST /api/v1/deploy` builds only inside `<CLOUD_SOURCE_ROOT>/<tenant_id>`. The check
@@ -482,7 +505,11 @@ Limits:
 ### Operational prerequisites
 
 - Any platform Go supports; builds target the host by default. Workload isolation by UID
-  needs a Unix host and a root server; rlimits need Linux.
+  needs a Unix host and a root server; rlimits need Linux. `strict_enforced` needs Linux
+  on amd64 or arm64 with user namespaces, cgroup v2 with `cpu`, `memory` and `pids`
+  delegated (systemd `Delegate=yes`, or Docker `--cgroupns=private` with a writable
+  cgroup; verified with `--privileged`), a server built with `CGO_ENABLED=0`, and, for a
+  root server, `CLOUD_WORKLOAD_UID`.
 - `go` on the server's `PATH` at run time for builds, and `git` for the webhook. The root
   `Dockerfile` runtime stage is `golang:1.27-alpine` with `git`, sets
   `CLOUD_SOURCE_ROOT=/data/src`, and runs workloads as the image's `workload` user
