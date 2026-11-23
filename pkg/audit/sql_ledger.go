@@ -2,9 +2,7 @@ package audit
 
 import (
 	"context"
-	"crypto/rand"
 	"database/sql"
-	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"strings"
@@ -30,17 +28,63 @@ const sqlAuditDDL = `CREATE TABLE IF NOT EXISTS auth_audit_events (
   metadata   TEXT NOT NULL DEFAULT '{}'
 )`
 
+// sqlAuditAddedColumns are the columns added after the first release of the
+// table; Migrate adds whichever an existing table lacks. Rows written before
+// chaining keep seq NULL and are reported as legacy by Verify.
+var sqlAuditAddedColumns = []struct{ name, ddl string }{
+	{"source", "source TEXT NOT NULL DEFAULT ''"},
+	{"provenance", "provenance TEXT NOT NULL DEFAULT ''"},
+	{"seq", "seq BIGINT"},
+	{"prev_hash", "prev_hash TEXT NOT NULL DEFAULT ''"},
+	{"hash", "hash TEXT NOT NULL DEFAULT ''"},
+}
+
 var sqlAuditIndexes = []string{
 	`CREATE INDEX IF NOT EXISTS auth_audit_tenant_id_idx ON auth_audit_events (tenant_id)`,
 	`CREATE INDEX IF NOT EXISTS auth_audit_actor_id_idx ON auth_audit_events (actor_id)`,
 	`CREATE INDEX IF NOT EXISTS auth_audit_action_idx ON auth_audit_events (action)`,
 	`CREATE INDEX IF NOT EXISTS auth_audit_timestamp_idx ON auth_audit_events (timestamp)`,
+	`CREATE UNIQUE INDEX IF NOT EXISTS auth_audit_seq_idx ON auth_audit_events (seq)`,
 }
 
-// SQLAuditLedger implements Ledger on PostgreSQL or SQLite.
+// Append-only enforcement: UPDATE and DELETE (and TRUNCATE on PostgreSQL)
+// are rejected by the database itself, whichever client issues them.
+var sqliteAuditTriggers = []string{
+	`CREATE TRIGGER IF NOT EXISTS auth_audit_events_no_update BEFORE UPDATE ON auth_audit_events
+BEGIN SELECT RAISE(ABORT, 'auth_audit_events is append-only'); END`,
+	`CREATE TRIGGER IF NOT EXISTS auth_audit_events_no_delete BEFORE DELETE ON auth_audit_events
+BEGIN SELECT RAISE(ABORT, 'auth_audit_events is append-only'); END`,
+}
+
+var postgresAuditTriggers = []string{
+	`CREATE OR REPLACE FUNCTION auth_audit_events_append_only() RETURNS trigger
+LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'auth_audit_events is append-only'; END $$`,
+	`DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'auth_audit_events_no_modify'
+                 AND tgrelid = 'auth_audit_events'::regclass) THEN
+    CREATE TRIGGER auth_audit_events_no_modify BEFORE UPDATE OR DELETE ON auth_audit_events
+      FOR EACH ROW EXECUTE FUNCTION auth_audit_events_append_only();
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'auth_audit_events_no_truncate'
+                 AND tgrelid = 'auth_audit_events'::regclass) THEN
+    CREATE TRIGGER auth_audit_events_no_truncate BEFORE TRUNCATE ON auth_audit_events
+      FOR EACH STATEMENT EXECUTE FUNCTION auth_audit_events_append_only();
+  END IF;
+END $$`,
+}
+
+// auditLockKey is the PostgreSQL advisory lock serialising migrations and
+// appends to the chain across replicas.
+const auditLockKey = 0x6b77617564 // "kwaud"
+
+// SQLAuditLedger implements ChainedLedger on PostgreSQL or SQLite. Events
+// survive restarts, every replica appends to one hash chain, and the table
+// rejects UPDATE and DELETE.
 type SQLAuditLedger struct {
-	db      *sql.DB
-	dialect orm.Dialect
+	db       *sql.DB
+	dialect  orm.Dialect
+	postgres bool
+	chain    chainer
 }
 
 // NewSQLAuditLedger wraps db as a persistent audit ledger.
@@ -48,107 +92,129 @@ func NewSQLAuditLedger(db *sql.DB, driver string) (*SQLAuditLedger, error) {
 	if db == nil {
 		return nil, errs.UsageError("audit: SQL audit ledger requires a database handle")
 	}
-	var dialect orm.Dialect
+	l := &SQLAuditLedger{db: db}
 	switch strings.ToLower(strings.TrimSpace(driver)) {
 	case "sqlite", "sqlite3":
-		dialect = &orm.SQLiteDialect{}
+		l.dialect = &orm.SQLiteDialect{}
 	case "postgres", "postgresql", "pgx":
-		dialect = &orm.PostgresDialect{}
+		l.dialect = &orm.PostgresDialect{}
+		l.postgres = true
 	default:
 		return nil, errs.UsageError(fmt.Sprintf("audit: unsupported SQL driver %q", driver))
 	}
-	return &SQLAuditLedger{db: db, dialect: dialect}, nil
+	return l, nil
 }
 
-// Migrate creates the audit events table and indexes.
+// SetHMACKey keys the hash chain for events recorded from now on, and is
+// needed to verify keyed events. The key must be at least 16 bytes.
+func (l *SQLAuditLedger) SetHMACKey(key []byte) error {
+	if len(key) < 16 {
+		return errs.UsageError("audit: HMAC key must be at least 16 bytes")
+	}
+	l.chain = chainer{key: append([]byte(nil), key...)}
+	return nil
+}
+
+// Migrate creates the audit events table, adds the integrity and
+// provenance columns to a table from an earlier release, and installs the
+// append-only triggers. It is safe to run concurrently from several
+// replicas.
 func (l *SQLAuditLedger) Migrate(ctx context.Context) error {
-	if _, err := l.db.ExecContext(ctx, sqlAuditDDL); err != nil {
+	tx, err := l.db.BeginTx(ctx, nil)
+	if err != nil {
+		return errs.FailureError(fmt.Sprintf("audit: migrate: %v", err))
+	}
+	defer func() { _ = tx.Rollback() }()
+	if l.postgres {
+		if _, err := tx.ExecContext(ctx, fmt.Sprintf("SELECT pg_advisory_xact_lock(%d)", auditLockKey)); err != nil {
+			return errs.FailureError(fmt.Sprintf("audit: migrate lock: %v", err))
+		}
+	}
+	if _, err := tx.ExecContext(ctx, sqlAuditDDL); err != nil {
 		return errs.FailureError(fmt.Sprintf("audit: migrate table: %v", err))
 	}
+	have, err := l.columns(ctx, tx)
+	if err != nil {
+		return err
+	}
+	for _, c := range sqlAuditAddedColumns {
+		if have[c.name] {
+			continue
+		}
+		if _, err := tx.ExecContext(ctx, "ALTER TABLE "+sqlAuditTable+" ADD COLUMN "+c.ddl); err != nil {
+			return errs.FailureError(fmt.Sprintf("audit: add column %s: %v", c.name, err))
+		}
+	}
 	for _, idx := range sqlAuditIndexes {
-		if _, err := l.db.ExecContext(ctx, idx); err != nil {
+		if _, err := tx.ExecContext(ctx, idx); err != nil {
 			return errs.FailureError(fmt.Sprintf("audit: create index: %v", err))
 		}
 	}
-	return nil
-}
-
-// Record inserts an immutable audit log entry.
-func (l *SQLAuditLedger) Record(ctx context.Context, event *Event) error {
-	if event == nil {
-		return errs.UsageError("audit: event is required")
+	triggers := sqliteAuditTriggers
+	if l.postgres {
+		triggers = postgresAuditTriggers
 	}
-	if event.ID == "" {
-		b := make([]byte, 16)
-		_, _ = rand.Read(b)
-		event.ID = hex.EncodeToString(b)
-	}
-	if event.Timestamp.IsZero() {
-		event.Timestamp = time.Now().UTC()
-	}
-
-	metaJSON := "{}"
-	if len(event.Metadata) > 0 {
-		b, err := json.Marshal(event.Metadata)
-		if err == nil {
-			metaJSON = string(b)
+	for _, trg := range triggers {
+		if _, err := tx.ExecContext(ctx, trg); err != nil {
+			return errs.FailureError(fmt.Sprintf("audit: install append-only trigger: %v", err))
 		}
 	}
-
-	query := fmt.Sprintf(`INSERT INTO %s
-  (id, timestamp, actor_id, tenant_id, action, resource, target_id, status, ip_address, user_agent, metadata)
-  VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)`,
-		sqlAuditTable,
-		l.dialect.Placeholder(1), l.dialect.Placeholder(2), l.dialect.Placeholder(3),
-		l.dialect.Placeholder(4), l.dialect.Placeholder(5), l.dialect.Placeholder(6),
-		l.dialect.Placeholder(7), l.dialect.Placeholder(8), l.dialect.Placeholder(9),
-		l.dialect.Placeholder(10), l.dialect.Placeholder(11),
-	)
-
-	_, err := l.db.ExecContext(ctx, query,
-		event.ID, event.Timestamp.UnixNano(), event.ActorID, event.TenantID,
-		event.Action, event.Resource, event.TargetID, event.Status,
-		event.IPAddress, event.UserAgent, metaJSON,
-	)
-	if err != nil {
-		return errs.FailureError(fmt.Sprintf("audit: record event: %v", err))
+	if err := tx.Commit(); err != nil {
+		return errs.FailureError(fmt.Sprintf("audit: migrate: %v", err))
 	}
 	return nil
 }
 
-// Query searches audit entries matching the given filter.
+func (l *SQLAuditLedger) columns(ctx context.Context, tx *sql.Tx) (map[string]bool, error) {
+	q := `SELECT name FROM pragma_table_info('auth_audit_events')`
+	if l.postgres {
+		q = `SELECT column_name FROM information_schema.columns
+WHERE table_name = 'auth_audit_events' AND table_schema = current_schema()`
+	}
+	rows, err := tx.QueryContext(ctx, q)
+	if err != nil {
+		return nil, errs.FailureError(fmt.Sprintf("audit: inspect table: %v", err))
+	}
+	defer func() { _ = rows.Close() }()
+	have := map[string]bool{}
+	for rows.Next() {
+		var name string
+		if err := rows.Scan(&name); err != nil {
+			return nil, errs.FailureError(fmt.Sprintf("audit: inspect table: %v", err))
+		}
+		have[strings.ToLower(name)] = true
+	}
+	return have, rows.Err()
+}
+
+const sqlAuditColumns = "id, timestamp, actor_id, tenant_id, action, resource, target_id, status, ip_address, user_agent, metadata, source, provenance, seq, prev_hash, hash"
+
+// Query searches audit entries matching the given filter, newest first.
 func (l *SQLAuditLedger) Query(ctx context.Context, filter Filter) ([]*Event, error) {
 	var conditions []string
 	var args []any
-	argIndex := 1
-
+	add := func(cond string, v any) {
+		args = append(args, v)
+		conditions = append(conditions, fmt.Sprintf(cond, l.dialect.Placeholder(len(args))))
+	}
 	if filter.TenantID != "" {
-		conditions = append(conditions, fmt.Sprintf("tenant_id = %s", l.dialect.Placeholder(argIndex)))
-		args = append(args, filter.TenantID)
-		argIndex++
+		add("tenant_id = %s", filter.TenantID)
 	}
 	if filter.ActorID != "" {
-		conditions = append(conditions, fmt.Sprintf("actor_id = %s", l.dialect.Placeholder(argIndex)))
-		args = append(args, filter.ActorID)
-		argIndex++
+		add("actor_id = %s", filter.ActorID)
 	}
 	if filter.Action != "" {
-		conditions = append(conditions, fmt.Sprintf("action = %s", l.dialect.Placeholder(argIndex)))
-		args = append(args, filter.Action)
-		argIndex++
+		add("action = %s", filter.Action)
 	}
 	if !filter.Since.IsZero() {
-		conditions = append(conditions, fmt.Sprintf("timestamp >= %s", l.dialect.Placeholder(argIndex)))
-		args = append(args, filter.Since.UnixNano())
-		argIndex++
+		add("timestamp >= %s", filter.Since.UnixNano())
 	}
 
-	query := fmt.Sprintf("SELECT id, timestamp, actor_id, tenant_id, action, resource, target_id, status, ip_address, user_agent, metadata FROM %s", sqlAuditTable)
+	query := "SELECT " + sqlAuditColumns + " FROM " + sqlAuditTable
 	if len(conditions) > 0 {
 		query += " WHERE " + strings.Join(conditions, " AND ")
 	}
-	query += " ORDER BY timestamp DESC"
-
+	query += " ORDER BY timestamp DESC, seq DESC"
 	if filter.Limit > 0 {
 		query += fmt.Sprintf(" LIMIT %d", filter.Limit)
 	}
@@ -161,38 +227,47 @@ func (l *SQLAuditLedger) Query(ctx context.Context, filter Filter) ([]*Event, er
 
 	var results []*Event
 	for rows.Next() {
-		var (
-			id, actorID, tenantID, action, resource, targetID, status, ip, ua, metaRaw string
-			timestampNanos                                                             int64
-		)
-		if err := rows.Scan(&id, &timestampNanos, &actorID, &tenantID, &action, &resource, &targetID, &status, &ip, &ua, &metaRaw); err != nil {
-			return nil, errs.FailureError(fmt.Sprintf("audit: scan event: %v", err))
+		ev, _, _, err := scanEvent(rows)
+		if err != nil {
+			return nil, err
 		}
-
-		var meta map[string]interface{}
-		if metaRaw != "" && metaRaw != "{}" {
-			_ = json.Unmarshal([]byte(metaRaw), &meta)
-		}
-
-		results = append(results, &Event{
-			ID:        id,
-			Timestamp: time.Unix(0, timestampNanos).UTC(),
-			ActorID:   actorID,
-			TenantID:  tenantID,
-			Action:    action,
-			Resource:  resource,
-			TargetID:  targetID,
-			Status:    status,
-			IPAddress: ip,
-			UserAgent: ua,
-			Metadata:  meta,
-		})
+		results = append(results, ev)
 	}
 	if err := rows.Err(); err != nil {
 		return nil, errs.FailureError(fmt.Sprintf("audit: query events: %v", err))
 	}
-
 	return results, nil
 }
 
-var _ Ledger = (*SQLAuditLedger)(nil)
+// scanEvent reads one row in sqlAuditColumns order and also returns the
+// stored metadata and provenance JSON the hash covers.
+func scanEvent(rows *sql.Rows) (*Event, string, string, error) {
+	var (
+		ev                Event
+		ts                int64
+		metaRaw, provRaw  string
+		seq               sql.NullInt64
+		prevHash, hashStr string
+	)
+	if err := rows.Scan(&ev.ID, &ts, &ev.ActorID, &ev.TenantID, &ev.Action, &ev.Resource,
+		&ev.TargetID, &ev.Status, &ev.IPAddress, &ev.UserAgent, &metaRaw, &ev.Source,
+		&provRaw, &seq, &prevHash, &hashStr); err != nil {
+		return nil, "", "", errs.FailureError(fmt.Sprintf("audit: scan event: %v", err))
+	}
+	ev.Timestamp = time.Unix(0, ts).UTC()
+	if metaRaw != "" && metaRaw != "{}" {
+		_ = json.Unmarshal([]byte(metaRaw), &ev.Metadata)
+	}
+	if provRaw != "" {
+		var p Provenance
+		if json.Unmarshal([]byte(provRaw), &p) == nil {
+			ev.Provenance = &p
+		}
+	}
+	ev.Seq = seq.Int64
+	ev.PrevHash = prevHash
+	ev.Hash = hashStr
+	return &ev, metaRaw, provRaw, nil
+}
+
+var _ ChainedLedger = (*SQLAuditLedger)(nil)

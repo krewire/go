@@ -37,6 +37,7 @@ func TokenEventHook(ledger Ledger) identity.TokenEventHook {
 			Resource:  TokenResource,
 			TargetID:  event.TokenID,
 			Status:    event.Status,
+			Source:    TokenResource,
 			Metadata:  metadata,
 		})
 	}
