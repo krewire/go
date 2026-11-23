@@ -14,7 +14,6 @@ import (
 	"time"
 
 	"github.com/krewire/cloud/pkg/controlplane"
-	"github.com/krewire/cloud/pkg/supervisor"
 )
 
 // RestoreTimeout bounds the restore of one workload, health probe included.
@@ -88,10 +87,16 @@ func (s *Server) restoreOne(ctx context.Context, t controlplane.RestoreTarget) R
 		return res
 	}
 
-	// Verify tenant trust boundary during restore (ref cloud#26).
-	trusted, err := s.store.IsTenantTrusted(t.Project.TenantID)
-	if err != nil || (!trusted && s.supervisor.IsolationMode() != supervisor.IsolationModePermissiveDev) {
-		res.Skipped, res.Reason = true, "untrusted tenant workload cannot run in host process mode"
+	// A restore is a launch like any other: it goes through the same
+	// admission policy as a fresh deploy, under the current isolation mode,
+	// and is audited with the original deployment's provenance.
+	prov := &controlplane.LaunchProvenance{Origin: controlplane.OriginAPI}
+	if dep.Provenance != nil {
+		prov = dep.Provenance
+	}
+	if err := s.admitLaunch(proj, prov); err != nil {
+		_ = s.auditLaunch(ctx, proj, dep.ID, prov, "denied", fmt.Errorf("restore: %w", err))
+		res.Skipped, res.Reason = true, "launch not admitted: "+err.Error()
 		return res
 	}
 	if proj.ActiveDeploymentID != dep.ID || proj.DesiredState != controlplane.DesiredRunning {
@@ -130,7 +135,15 @@ func (s *Server) restoreOne(ctx context.Context, t controlplane.RestoreTarget) R
 	// A fresh port is always allocated: the recorded one may now belong to
 	// another process. The route moves to the new port only after the
 	// health probe passes.
-	inst, err := s.startWorkload(rctx, proj, dep.ID, dep.ArtifactPath, supWriter)
+	if err := s.auditLaunch(ctx, proj, dep.ID, prov, "success", nil); err != nil {
+		return fail(err.Error())
+	}
+	labels := provenanceLabels(prov)
+	if labels == nil {
+		labels = map[string]string{}
+	}
+	labels["restored"] = "true"
+	inst, err := s.startWorkload(rctx, proj, dep.ID, dep.ArtifactPath, supWriter, labels)
 	if err != nil {
 		return fail("workload did not start: " + err.Error())
 	}

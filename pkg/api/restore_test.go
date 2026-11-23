@@ -115,7 +115,7 @@ func deployAndWait(t *testing.T, n *cloudNode, sourceRoot string, tenant *contro
 	}
 	src := filepath.Join(sourceRoot, tenant.ID, slug)
 	writeWorkload(t, src)
-	dep, err := n.srv.executeDeploy(proj, src, "c0ffee")
+	dep, err := n.srv.executeDeploy(context.Background(), proj, src, "c0ffee", apiProvenance())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -371,7 +371,7 @@ func TestDeploy_ArtifactPerDeployment(t *testing.T) {
 	proj, first := deployAndWait(t, n, sourceRoot, tenant, "redeploy")
 
 	src := filepath.Join(sourceRoot, tenant.ID, "redeploy")
-	dep, err := n.srv.executeDeploy(proj, src, "c0ffee2")
+	dep, err := n.srv.executeDeploy(context.Background(), proj, src, "c0ffee2", apiProvenance())
 	if err != nil {
 		t.Fatal(err)
 	}
