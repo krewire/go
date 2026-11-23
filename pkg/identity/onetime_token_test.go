@@ -168,3 +168,57 @@ func runOneTimeContract(t *testing.T, a, peer oneTimeStore, tok string, advance 
 		t.Fatalf("fresh token: %v", err)
 	}
 }
+
+// TestSQLRecoveryCodes_SingleUseAcrossReplicas consumes one MFA recovery
+// code concurrently from two replicas after a restart.
+func TestSQLRecoveryCodes_SingleUseAcrossReplicas(t *testing.T) {
+	ctx := context.Background()
+	for _, dbk := range statetest.SQLDatabases() {
+		t.Run(dbk.Name, func(t *testing.T) {
+			mk := func(db *sql.DB) *identity.SQLUserStore {
+				if err := identity.MigrateSQL(ctx, db, dbk.Driver); err != nil {
+					t.Fatal(err)
+				}
+				s, err := identity.NewSQLUserStore(db, dbk.Driver)
+				if err != nil {
+					t.Fatal(err)
+				}
+				return s
+			}
+			first := dbk.Open(t)
+			u := &identity.User{TenantID: "t1", Email: "mfa@example.test", Name: "MFA"}
+			s := mk(first)
+			if err := s.CreateUser(ctx, u); err != nil {
+				t.Fatal(err)
+			}
+			plain, hashes, err := identity.GenerateBackupCodes(2)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := s.SetBackupCodes(ctx, u.ID, hashes); err != nil {
+				t.Fatal(err)
+			}
+			_ = first.Close()
+
+			a, b := mk(dbk.Reopen(t)), mk(dbk.Reopen(t))
+			var wg sync.WaitGroup
+			var ok atomic.Int64
+			for i := 0; i < 16; i++ {
+				wg.Add(1)
+				go func(s *identity.SQLUserStore) {
+					defer wg.Done()
+					if used, err := s.ConsumeBackupCode(ctx, u.ID, plain[0]); err == nil && used {
+						ok.Add(1)
+					}
+				}([]*identity.SQLUserStore{a, b}[i%2])
+			}
+			wg.Wait()
+			if ok.Load() != 1 {
+				t.Fatalf("recovery code consumed %d times, want 1", ok.Load())
+			}
+			if used, err := b.ConsumeBackupCode(ctx, u.ID, plain[1]); err != nil || !used {
+				t.Fatalf("second code after restart: %v, %v", used, err)
+			}
+		})
+	}
+}

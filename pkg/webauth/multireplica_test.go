@@ -153,6 +153,62 @@ func TestMultiReplica_SharedState(t *testing.T) {
 				}
 			})
 
+			t.Run("concurrent completion of one 2FA challenge succeeds once", func(t *testing.T) {
+				u := p.addUser(t, "race@example.com")
+				secret, _ := identity.GenerateTOTPSecret()
+				if err := p.users.SetMFA(context.Background(), u.ID, true, secret); err != nil {
+					t.Fatal(err)
+				}
+				resp := postFrom(p.a, "192.0.2.30:1", "/login", url.Values{"email": {"race@example.com"}, "password": {"CorrectHorse1!"}})
+				loc, _ := url.Parse(resp.Header.Get("Location"))
+				if loc == nil || loc.Path != "/2fa/challenge" {
+					t.Fatalf("expected challenge redirect, got %d", resp.StatusCode)
+				}
+				token := loc.Query().Get("token")
+				code, _ := identity.GenerateCode(secret, time.Now().UTC())
+				var wg sync.WaitGroup
+				var mu sync.Mutex
+				wins := 0
+				for i := 0; i < 8; i++ {
+					wg.Add(1)
+					go func(mux *http.ServeMux) {
+						defer wg.Done()
+						w := postTo(mux, "/2fa/challenge", url.Values{"token": {token}, "code": {code}})
+						if w.Code == http.StatusSeeOther && w.Result().Header.Get("Location") != "/login" {
+							mu.Lock()
+							wins++
+							mu.Unlock()
+						}
+					}([]*http.ServeMux{p.a, p.b}[i%2])
+				}
+				wg.Wait()
+				if wins != 1 {
+					t.Fatalf("one challenge completed %d times across replicas, want 1", wins)
+				}
+			})
+
+			t.Run("expired 2FA challenge is rejected on every replica", func(t *testing.T) {
+				if backend.Name == "redis" {
+					t.Skip("Redis TTLs run on the server clock; expiry is covered by the state contract test")
+				}
+				u := p.addUser(t, "slow@example.com")
+				secret, _ := identity.GenerateTOTPSecret()
+				if err := p.users.SetMFA(context.Background(), u.ID, true, secret); err != nil {
+					t.Fatal(err)
+				}
+				resp := postFrom(p.a, "192.0.2.31:1", "/login", url.Values{"email": {"slow@example.com"}, "password": {"CorrectHorse1!"}})
+				loc, _ := url.Parse(resp.Header.Get("Location"))
+				if loc == nil || loc.Path != "/2fa/challenge" {
+					t.Fatalf("expected challenge redirect, got %d", resp.StatusCode)
+				}
+				backend.Advance(t, twoFactorChallengeTTL+time.Second)
+				code, _ := identity.GenerateCode(secret, time.Now().UTC())
+				w := postTo(p.b, "/2fa/challenge", url.Values{"token": {loc.Query().Get("token")}, "code": {code}})
+				if w.Result().Header.Get("Location") != "/login" {
+					t.Fatalf("expired challenge accepted: %d %q", w.Code, w.Result().Header.Get("Location"))
+				}
+			})
+
 			t.Run("reset token issued on A is redeemed on B once", func(t *testing.T) {
 				p.addUser(t, "reset@example.com")
 				if resp := postFrom(p.a, "192.0.2.20:1", "/forgot-password", url.Values{"email": {"reset@example.com"}}); resp.StatusCode != http.StatusOK {
