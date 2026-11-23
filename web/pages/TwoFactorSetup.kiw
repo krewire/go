@@ -3,8 +3,9 @@ name: TwoFactorSetupPage
 description: "Two-Factor authentication setup and backup codes page for Krewire ID"
 ---
 {{template "head" .}}
-<body>
-  <div class="auth-card">
+<body class="login-body min-h-screen flex items-center justify-center p-4 bg-bg dark:bg-bg-dark bg-dots">
+  <div class="login-container w-full max-w-md mx-auto">
+    <div class="auth-card card p-8 sm:p-10 bg-surface border-2 border-border shadow-pop rounded-xl">
     <div class="auth-header">
       {{template "brand" .}}
       <h1 class="auth-title">Aktivasi Otentikasi 2FA</h1>
@@ -51,6 +52,7 @@ description: "Two-Factor authentication setup and backup codes page for Krewire 
     {{ end }}
 
     {{template "footer" .}}
+    </div>
   </div>
 </body>
 </html>
