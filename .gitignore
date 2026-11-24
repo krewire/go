@@ -64,5 +64,3 @@ logs/
 certs/
 
 # Go workspace
-go.work
-go.work.sum

@@ -37,3 +37,11 @@ replace github.com/krewire/auth => ../auth
 replace github.com/krewire/krewire => ../krewire
 
 replace github.com/krewire/ui => ../ui
+
+require (
+	github.com/krewire/ui/styles v0.0.0-00010101000000-000000000000
+	github.com/krewire/ui/widget v0.0.0-00010101000000-000000000000
+)
+
+replace github.com/krewire/ui/styles => ../ui/styles
+replace github.com/krewire/ui/widget => ../ui/widget
