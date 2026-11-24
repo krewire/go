@@ -127,6 +127,9 @@ jobs:
             AUTH_URL="https://x-access-token:${{ secrets.CI_TOKEN || secrets.GITHUB_TOKEN }}@github.com/krewire/auth.git"
             git clone --depth 1 "$AUTH_URL" ../auth
           fi
+          if [ ! -d "../ui" ]; then
+            git clone --depth 1 https://github.com/krewire/ui.git ../ui
+          fi
           go mod tidy
 
       - name: Verify Formatting (gofmt)
@@ -184,6 +187,9 @@ jobs:
           if [ ! -d "../auth" ]; then
             AUTH_URL="https://x-access-token:${{ secrets.CI_TOKEN || secrets.GITHUB_TOKEN }}@github.com/krewire/auth.git"
             git clone --depth 1 "$AUTH_URL" ../auth
+          fi
+          if [ ! -d "../ui" ]; then
+            git clone --depth 1 https://github.com/krewire/ui.git ../ui
           fi
           go mod tidy
 
