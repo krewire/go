@@ -121,10 +121,14 @@ Environment variables (full list in
 - `AUTH_RATE_LIMIT`, `AUTH_RATE_LIMIT_WINDOW`, `AUTH_RATE_LIMIT_PER_IP`, `AUTH_RATE_LIMIT_PER_ACCOUNT`: Form rate limiting (default on: 15m, 50 per IP, 10 per account)
 - `AUTH_STATE_STORE`: Where rate-limit counters, 2FA challenges and reset tokens live: `memory`, `sql` or `redis` (default: `sql` when `AUTH_DATABASE_DSN` is set, else `memory`)
 - `AUTH_REDIS_URL`: Redis server for `AUTH_STATE_STORE=redis` (`redis://[[user]:password@]host[:port][/db]`, or `rediss://` for TLS)
+- `AUTH_SMTP_HOST`: SMTP server hostname for outbound email delivery (e.g. `smtp.example.com`). When set, reset emails are dispatched via stdlib `net/smtp`.
+- `AUTH_SMTP_PORT`: SMTP server port (default: `587`).
+- `AUTH_SMTP_USER` / `AUTH_SMTP_PASSWORD`: SMTP credentials for PLAIN authentication.
+- `AUTH_SMTP_FROM`: Sender email address (default: `AUTH_ADMIN_EMAIL` or `no-reply@krewire.local`).
 - `AUTH_MFA_ENCRYPTION_KEY`: 32-byte key (hex/base64) to encrypt TOTP secrets in the database
 - `AUTH_AUDIT_HMAC_KEY`: 32-byte key (hex/base64) that keys the audit hash chain (HMAC-SHA256); keep it outside the database
 - `AUTH_REQUIRE_DURABLE_STATE`: `true` refuses to start in development mode (no `AUTH_DATABASE_DSN`, or `AUTH_STATE_STORE=memory`)
-- `AUTH_DEBUG`: Debug logging (also logs undelivered e-mail bodies, which contain reset tokens)
+- `AUTH_DEBUG`: Debug logging. Structured loggers and audit ledgers automatically redact sensitive tokens, verification links, recovery codes, and message bodies.
 - `KREWARE_ENV`: `local` (default), `testing`, or `production` (JSON logs)
 
 The daemon also answers `GET /api/userinfo` (claims for a valid session
@@ -183,6 +187,23 @@ replica. Library users wire the same stores through
 `webauth.Config.StateStore`, `identity.NewSQLResetTokenStore`,
 `identity.NewStateResetTokenStore`, `audit.NewSQLAuditLedger`,
 `delegation.NewSQLStore` and `sso.SAMLConfig.ReplayStore`.
+
+### Production Mail Provider & Protected Outbox
+
+By default, the Auth server runs with no mail transport configured. When password reset or account verification emails are triggered in this mode:
+- Outbound message dispatch fails closed and returns `ErrNoMailTransport`.
+- Only minimized metadata (`message_id`, SHA-256 `recipient_hash`, masked recipient `u***@example.com`, and `status: delivery_unavailable`) is emitted to the server logger.
+- Full message bodies, one-time reset URLs, and raw tokens are **never** written to application logs, audit events, or debug output at any log level.
+
+To configure production email delivery:
+```bash
+export AUTH_SMTP_HOST="smtp.example.com"
+export AUTH_SMTP_PORT="587"
+export AUTH_SMTP_USER="smtp-username"
+export AUTH_SMTP_PASSWORD="smtp-password"
+export AUTH_SMTP_FROM="noreply@example.com"
+```
+When `AUTH_SMTP_HOST` is configured, messages are securely dispatched via standard library `net/smtp`.
 
 ### Upgrading from earlier versions
 

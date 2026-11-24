@@ -216,7 +216,7 @@ func NewHandler(cfg Config) *Handler {
 		limits:          newRateLimits(cfg.RateLimit, cfg.StateStore),
 		backupCodes:     cfg.BackupCodes,
 		totpReplays:     cfg.TOTPReplays,
-		logger:          cfg.Logger,
+		logger:          audit.NewRedactingWarnErrorLogger(cfg.Logger),
 		disableSignup:   cfg.DisableSignup,
 		signupRoles:     cfg.SignupRoles,
 		stateStore:      cfg.StateStore,
@@ -305,7 +305,7 @@ func (h *Handler) recordAudit(r *http.Request, action, status, target string, us
 		Status:    status,
 		IPAddress: h.clientIP(r),
 		UserAgent: r.UserAgent(),
-		Metadata:  metadata,
+		Metadata:  audit.SanitizeMetadata(metadata),
 		Source:    AuditSource,
 	}
 	if user != nil {
@@ -730,13 +730,23 @@ func (h *Handler) handleForgotPasswordSubmit(w http.ResponseWriter, r *http.Requ
 			h.recordAudit(r, "auth.password_reset.request", "failure", user.ID, user, map[string]any{"reason": "store_error"})
 			h.logStoreOutage(r, "reset token store", tokenErr)
 		}
-		if tokenErr == nil && h.emailSender != nil {
-			// Links in e-mail must be absolute; fall back to a relative path
-			// only when no public issuer URL is configured.
-			resetURL := h.issuer + "/reset-password?token=" + url.QueryEscape(token)
-			subject := fmt.Sprintf("[%s] Petunjuk Reset Password", h.brandName)
-			body := fmt.Sprintf("Halo %s,\n\nKami menerima permintaan untuk mereset password akun Anda di %s.\nSilakan klik tautan berikut untuk membuat password baru:\n\n%s\n\nTautan ini hanya berlaku selama 30 menit.\nJika Anda tidak merasa meminta reset password, abaikan email ini.", user.Name, h.brandName, resetURL)
-			_ = h.emailSender(user.Email, subject, body)
+		if tokenErr == nil {
+			h.recordAudit(r, "auth.password_reset.request", "success", user.ID, user, nil)
+			if h.emailSender != nil {
+				// Links in e-mail must be absolute; fall back to a relative path
+				// only when no public issuer URL is configured.
+				resetURL := h.issuer + "/reset-password?token=" + url.QueryEscape(token)
+				subject := fmt.Sprintf("[%s] Petunjuk Reset Password", h.brandName)
+				body := fmt.Sprintf("Halo %s,\n\nKami menerima permintaan untuk mereset password akun Anda di %s.\nSilakan klik tautan berikut untuk membuat password baru:\n\n%s\n\nTautan ini hanya berlaku selama 30 menit.\nJika Anda tidak merasa meminta reset password, abaikan email ini.", user.Name, h.brandName, resetURL)
+				if sendErr := h.emailSender(user.Email, subject, body); sendErr != nil {
+					h.recordAudit(r, "auth.password_reset.dispatch", "failure", user.ID, user, map[string]any{"reason": "delivery_unavailable"})
+					if h.logger != nil {
+						h.logger.Warn("password reset email dispatch failed", "user_id", user.ID, "error", sendErr)
+					}
+				} else {
+					h.recordAudit(r, "auth.password_reset.dispatch", "success", user.ID, user, nil)
+				}
+			}
 		}
 	}
 

@@ -545,8 +545,7 @@ pending resets and 2FA challenges and resets rate-limit counters.
 - Proxy headers are ignored unless explicitly trusted —
   `pkg/middleware/proxy.go`.
 - Uniform response for forgot-password requests.
-- Reset e-mail bodies, which contain live tokens, are logged only at debug
-  level because the daemon has no mail transport.
+- Reset tokens, verification links, and email bodies are protected by central redaction and are never written to application logs, audit events, or debug output.
 - OIDC ID token verification (signature via JWKS, `iss`, `aud`/`azp`, `exp`,
   `iat`, `nbf`, `nonce`) using only the standard library —
   `pkg/sso/idtoken.go`, `idtoken_test.go`.
@@ -647,8 +646,7 @@ pending resets and 2FA challenges and resets rate-limit counters.
 
 **Operational**
 
-- No e-mail delivery. Password reset in a deployed daemon works only if an
-  operator reads the debug log.
+- Outbound mail delivery: When no mail provider is configured (`AUTH_SMTP_*` unset), dispatches fail closed with `delivery_unavailable` and emit sanitized audit logs without leaking recovery tokens or email bodies. In production, configure standard SMTP via `AUTH_SMTP_HOST`, `AUTH_SMTP_PORT`, `AUTH_SMTP_USER`, and `AUTH_SMTP_PASSWORD`.
 - Several replicas need a shared database and `AUTH_STATE_STORE=sql` or
   `redis` (section 7); the in-memory default is single-replica only.
 

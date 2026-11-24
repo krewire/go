@@ -2,6 +2,8 @@ package webauth
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -134,6 +136,66 @@ func TestForgotPassword_ResetLinkUsesIssuer(t *testing.T) {
 
 	if !strings.Contains(body, "https://id.example.test/reset-password?token=") {
 		t.Fatalf("reset e-mail lacks an absolute link: %q", body)
+	}
+}
+
+type captureLogger struct {
+	logs []string
+}
+
+func (c *captureLogger) Warn(msg string, args ...any) {
+	c.logs = append(c.logs, fmt.Sprintf("WARN: %s %v", msg, args))
+}
+
+func (c *captureLogger) Error(msg string, args ...any) {
+	c.logs = append(c.logs, fmt.Sprintf("ERROR: %s %v", msg, args))
+}
+
+func TestForgotPassword_LogAndAuditRedaction(t *testing.T) {
+	users := identity.NewMemoryUserStore()
+	cl := &captureLogger{}
+	var capturedEmailBody string
+
+	h := NewHandler(Config{
+		UserStore:       users,
+		SessionStore:    identity.NewMemorySessionStore(),
+		ResetTokenStore: identity.NewMemoryResetTokenStore(),
+		Issuer:          "https://id.example.test/",
+		Logger:          cl,
+		EmailSender: func(toEmail, subject, body string) error {
+			capturedEmailBody = body
+			// Simulate delivery failure to trigger warning logger
+			return errors.New("simulated mail drop")
+		},
+	})
+	mux := http.NewServeMux()
+	h.RegisterRoutes(mux)
+
+	postTo(mux, "/register", url.Values{
+		"name": {"Audit User"}, "email": {"audit@example.com"},
+		"password": {"CorrectHorse1!"}, "password_confirm": {"CorrectHorse1!"},
+	})
+	postTo(mux, "/forgot-password", url.Values{"email": {"audit@example.com"}})
+
+	// Extract the actual raw token from the captured body to verify it never appears in logs
+	tokenPrefix := "?token="
+	idx := strings.Index(capturedEmailBody, tokenPrefix)
+	if idx < 0 {
+		t.Fatalf("expected token in email body, got: %s", capturedEmailBody)
+	}
+	rawToken := strings.Fields(capturedEmailBody[idx+len(tokenPrefix):])[0]
+
+	if len(cl.logs) == 0 {
+		t.Fatal("expected warnings in logger on dispatch failure, got none")
+	}
+
+	for _, logLine := range cl.logs {
+		if strings.Contains(logLine, rawToken) {
+			t.Fatalf("logger leaked reset token %q: %s", rawToken, logLine)
+		}
+		if strings.Contains(logLine, capturedEmailBody) {
+			t.Fatalf("logger leaked email body: %s", logLine)
+		}
 	}
 }
 

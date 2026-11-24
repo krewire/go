@@ -81,6 +81,11 @@ type Config struct {
 	AdminEmail         string
 	AdminPassword      string
 	AdminName          string
+	SMTPHost           string
+	SMTPPort           string
+	SMTPUser           string
+	SMTPPassword       string
+	SMTPFrom           string
 	// StateStore (AUTH_STATE_STORE) selects where rate-limit counters, 2FA
 	// challenges and reset tokens live: "memory", "sql" or "redis". Empty
 	// follows the session store: "sql" with AUTH_DATABASE_DSN, else
@@ -230,6 +235,12 @@ func LoadConfig(logger Logger) (*Config, error) {
 	c.AdminEmail = EnvOr("AUTH_ADMIN_EMAIL", os.Getenv("AUTH_INITIAL_ADMIN_EMAIL"))
 	c.AdminPassword = EnvOr("AUTH_ADMIN_PASSWORD", os.Getenv("AUTH_INITIAL_ADMIN_PASSWORD"))
 	c.AdminName = EnvOr("AUTH_ADMIN_NAME", os.Getenv("AUTH_INITIAL_ADMIN_NAME"))
+
+	c.SMTPHost = strings.TrimSpace(os.Getenv("AUTH_SMTP_HOST"))
+	c.SMTPPort = EnvOr("AUTH_SMTP_PORT", "587")
+	c.SMTPUser = strings.TrimSpace(os.Getenv("AUTH_SMTP_USER"))
+	c.SMTPPassword = os.Getenv("AUTH_SMTP_PASSWORD")
+	c.SMTPFrom = EnvOr("AUTH_SMTP_FROM", c.AdminEmail)
 
 	if (c.TLSCert == "") != (c.TLSKey == "") {
 		return nil, fmt.Errorf("AUTH_TLS_CERT and AUTH_TLS_KEY must be set together")

@@ -2,11 +2,15 @@ package app
 
 import (
 	"context"
+	"crypto/rand"
 	"database/sql"
+	"encoding/hex"
 	"errors"
 	"flag"
 	"fmt"
+	"net"
 	"net/http"
+	"net/smtp"
 	"os"
 	"os/signal"
 	"path/filepath"
@@ -15,6 +19,7 @@ import (
 
 	"github.com/krewire/auth"
 	"github.com/krewire/auth/internal/platform"
+	"github.com/krewire/auth/pkg/audit"
 	"github.com/krewire/auth/pkg/identity"
 	"github.com/krewire/auth/pkg/middleware"
 	"github.com/krewire/auth/pkg/state"
@@ -119,8 +124,84 @@ func OpenStores(logger Logger, cfg *Config) (*sql.DB, identity.UserStore, identi
 	return db, users, sessions, nil
 }
 
+// ErrNoMailTransport is returned when an outbound email dispatch is attempted
+// but no production mail transport (such as SMTP) is configured.
+var ErrNoMailTransport = errors.New("auth: no mail transport configured; message delivery unavailable")
+
+func generateMessageID() string {
+	b := make([]byte, 16)
+	_, _ = rand.Read(b)
+	return fmt.Sprintf("msg_%s", hex.EncodeToString(b))
+}
+
+// NewEmailSender creates an email sender function based on the provided configuration.
+// If AUTH_SMTP_HOST is configured, it transmits via net/smtp.
+// Otherwise, it returns a no-transport sender that rejects delivery with ErrNoMailTransport
+// and emits sanitized metadata (message ID, hashed recipient, masked recipient, delivery_unavailable)
+// without logging message bodies or tokens.
+func NewEmailSender(cfg *Config, logger Logger) func(toEmail, subject, body string) error {
+	redactedLogger := audit.NewRedactingLogger(logger)
+	if cfg != nil && cfg.SMTPHost != "" {
+		addr := net.JoinHostPort(cfg.SMTPHost, cfg.SMTPPort)
+		from := cfg.SMTPFrom
+		if from == "" {
+			from = "no-reply@krewire.local"
+		}
+		var auth smtp.Auth
+		if cfg.SMTPUser != "" {
+			auth = smtp.PlainAuth("", cfg.SMTPUser, cfg.SMTPPassword, cfg.SMTPHost)
+		}
+		return func(toEmail, subject, body string) error {
+			msgID := generateMessageID()
+			recipHash := audit.HashRecipient(toEmail)
+			masked := audit.MaskEmail(toEmail)
+
+			msg := []byte(fmt.Sprintf("From: %s\r\nTo: %s\r\nSubject: %s\r\nMessage-ID: <%s>\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n%s",
+				from, toEmail, subject, msgID, body))
+			err := smtp.SendMail(addr, auth, from, []string{toEmail}, msg)
+			if err != nil {
+				if redactedLogger != nil {
+					redactedLogger.Error("failed to dispatch email via smtp",
+						"message_id", msgID,
+						"recipient_hash", recipHash,
+						"recipient", masked,
+						"error", err,
+					)
+				}
+				return fmt.Errorf("smtp dispatch failed: %w", err)
+			}
+			if redactedLogger != nil {
+				redactedLogger.Info("email dispatched via smtp",
+					"message_id", msgID,
+					"recipient_hash", recipHash,
+					"recipient", masked,
+					"status", "delivered",
+				)
+			}
+			return nil
+		}
+	}
+
+	return func(toEmail, subject, body string) error {
+		msgID := generateMessageID()
+		recipHash := audit.HashRecipient(toEmail)
+		masked := audit.MaskEmail(toEmail)
+
+		if redactedLogger != nil {
+			redactedLogger.Warn("email outbox: no mail transport configured; message not delivered",
+				"message_id", msgID,
+				"recipient_hash", recipHash,
+				"recipient", masked,
+				"status", "delivery_unavailable",
+			)
+		}
+		return ErrNoMailTransport
+	}
+}
+
 // Run executes the auth server daemon.
 func Run(ctx context.Context, args []string, logger Logger) error {
+	logger = audit.NewRedactingLogger(logger)
 	logger.Info("starting auth server", "version", auth.Version)
 
 	cfg, err := LoadConfig(logger)
@@ -222,12 +303,7 @@ func Run(ctx context.Context, args []string, logger Logger) error {
 		Issuer:             cfg.PublicURL,
 		ReturnToHosts:      cfg.ReturnToHosts,
 		Logger:             logger,
-		EmailSender: func(toEmail, subject, body string) error {
-			logger.Info("email outbox: no mail transport configured; message not delivered",
-				"to", toEmail, "subject", subject)
-			logger.Debug("email outbox body", "to", toEmail, "body", body)
-			return nil
-		},
+		EmailSender:        NewEmailSender(cfg, logger),
 	})
 
 	router := web.NewRouter()
