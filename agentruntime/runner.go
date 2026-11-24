@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/krewire/krewire/pkg/sec"
+	"github.com/krewire/krewire/sec"
 )
 
 // TaskRequest defines the input parameters for executing an isolated agent task.

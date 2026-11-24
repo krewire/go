@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/krewire/krewire/pkg/redis"
+	"github.com/krewire/hub/redis"
 )
 
 func TestMemoryRateLimitStore(t *testing.T) {

@@ -21,7 +21,7 @@ import (
 	"github.com/krewire/cloud/runner"
 	"github.com/krewire/cloud/supervisor"
 
-	_ "modernc.org/sqlite"
+	_ "github.com/krewire/hub/sqlite"
 )
 
 // cloudNode is one server process: the store, supervisor, router, and API

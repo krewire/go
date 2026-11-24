@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	_ "modernc.org/sqlite"
+	_ "github.com/krewire/hub/sqlite"
 )
 
 // TestDisasterRecovery_OnlineBackupAndRestoreDrill verifies the complete

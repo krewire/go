@@ -26,7 +26,7 @@ import (
 	"github.com/krewire/cloud/gateway"
 	"github.com/krewire/cloud/runner"
 	"github.com/krewire/cloud/supervisor"
-	kauth "github.com/krewire/krewire/pkg/auth"
+	kauth "github.com/krewire/krewire/auth"
 )
 
 // SSEWriteTimeout bounds each write of a deployment log stream. It replaces

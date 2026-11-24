@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	_ "modernc.org/sqlite"
+	_ "github.com/krewire/hub/sqlite"
 )
 
 // SQLiteStore implements the persistent Store interface using embedded SQLite.

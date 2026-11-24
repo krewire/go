@@ -1,4 +1,4 @@
-package app
+package main
 
 import (
 	"context"
@@ -20,7 +20,7 @@ import (
 	"github.com/krewire/cloud/gateway"
 	"github.com/krewire/cloud/runner"
 	"github.com/krewire/cloud/supervisor"
-	kauth "github.com/krewire/krewire/pkg/auth"
+	kauth "github.com/krewire/krewire/auth"
 )
 
 // App coordinates the lifecycle of Krewire Cloud subsystems.

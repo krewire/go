@@ -8,7 +8,7 @@ import (
 	"testing"
 
 	"github.com/krewire/cloud/controlplane"
-	kauth "github.com/krewire/krewire/pkg/auth"
+	kauth "github.com/krewire/krewire/auth"
 )
 
 // newDelegatedConsole returns a Cloud server in delegated mode whose Auth

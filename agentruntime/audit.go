@@ -5,7 +5,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/krewire/krewire/pkg/sec"
+	"github.com/krewire/krewire/sec"
 )
 
 // PolicyDecision records the policy enforcement verdict for an agent action.

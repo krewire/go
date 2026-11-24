@@ -5,20 +5,19 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/krewire/cloud"
-	"github.com/krewire/cloud/internal/app"
+	"github.com/krewire/cloud/version"
 )
 
 func main() {
-	fmt.Printf("Starting Krewire Cloud PaaS Engine v%s...\n", cloud.Version)
+	fmt.Printf("Starting Krewire Cloud PaaS Engine v%s...\n", version.Version)
 
-	cfg, err := app.LoadConfig()
+	cfg, err := LoadConfig()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Configuration error: %v\n", err)
 		os.Exit(1)
 	}
 
-	application, err := app.NewApp(cfg)
+	application, err := NewApp(cfg)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Initialization error: %v\n", err)
 		os.Exit(1)

@@ -9,7 +9,7 @@ import (
 
 	"github.com/krewire/cloud/api"
 	"github.com/krewire/cloud/controlplane"
-	kauth "github.com/krewire/krewire/pkg/auth"
+	kauth "github.com/krewire/krewire/auth"
 )
 
 func TestDelegatedAuth_ConsoleAndLoginFlow(t *testing.T) {

@@ -13,8 +13,8 @@ func repoDir(t *testing.T) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := os.Stat(filepath.Join(dir, "cloud", "go.mod")); err == nil {
-		return filepath.Join(dir, "cloud")
+	if filepath.Base(dir) == "conformance" {
+		return filepath.Dir(dir)
 	}
 	return dir
 }
@@ -24,7 +24,7 @@ func TestPlatform_PureGo(t *testing.T) {
 	if testing.Short() {
 		t.Skip("skipping pure Go check in short mode")
 	}
-	cmd := exec.Command("go", "build", "-o", filepath.Join(t.TempDir(), "server"), "./cmd/krewire-cloud-server")
+	cmd := exec.Command("go", "build", "-o", filepath.Join(t.TempDir(), "server"), "./server")
 	cmd.Dir = repoDir(t)
 	cmd.Env = append(cmd.Environ(), "CGO_ENABLED=0")
 	if out, err := cmd.CombinedOutput(); err != nil {
@@ -49,7 +49,7 @@ func TestPlatform_CrossCompileServer(t *testing.T) {
 	for _, tgt := range targets {
 		t.Run(tgt.goos+"_"+tgt.goarch, func(t *testing.T) {
 			outBin := filepath.Join(t.TempDir(), "krewire-cloud-server-"+tgt.goos+"-"+tgt.goarch)
-			cmd := exec.Command("go", "build", "-o", outBin, "./cmd/krewire-cloud-server")
+			cmd := exec.Command("go", "build", "-o", outBin, "./server")
 			cmd.Dir = repoDir(t)
 			cmd.Env = append(cmd.Environ(), "CGO_ENABLED=0", "GOOS="+tgt.goos, "GOARCH="+tgt.goarch)
 			if out, err := cmd.CombinedOutput(); err != nil {
