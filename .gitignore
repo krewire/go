@@ -62,3 +62,7 @@ logs/
 *.p12
 *.pfx
 certs/
+
+# Go workspace
+go.work
+go.work.sum
