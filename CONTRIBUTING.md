@@ -64,3 +64,12 @@ go test -v -race ./...
 # 4. Server build verification
 CGO_ENABLED=0 go build -o bin/krewire-auth-server ./cmd/krewire-auth-server
 ```
+
+### Integration Testing Matrix (SQL & Redis)
+
+Auth persists state to SQLite, PostgreSQL, and Redis. While unit tests run fast in-memory without external services, full backend integration tests are automatically executed when the environment variables are provided:
+
+- `AUTH_TEST_POSTGRES_DSN`: e.g. `postgres://postgres:password@127.0.0.1:5432/auth_test?sslmode=disable`
+- `AUTH_TEST_REDIS_ADDR`: e.g. `127.0.0.1:6379`
+
+When unset, integration suites skip external service runs and test local SQLite/mock Redis without failure. In CI, ephemeral service containers automatically back all test suites.

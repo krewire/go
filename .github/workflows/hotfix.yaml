@@ -70,6 +70,29 @@ jobs:
     name: Mandatory Quality Gates
     needs: [validate-and-bump]
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: testpassword
+          POSTGRES_DB: auth_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -102,6 +125,9 @@ jobs:
         run: go vet ./...
 
       - name: Run Test Suite
+        env:
+          AUTH_TEST_POSTGRES_DSN: "postgres://postgres:testpassword@127.0.0.1:5432/auth_test?sslmode=disable"
+          AUTH_TEST_REDIS_ADDR: "127.0.0.1:6379"
         run: go test -v -race ./...
 
       - name: Verify Pure-Go Build (CGO_ENABLED=0)
