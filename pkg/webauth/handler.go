@@ -517,6 +517,11 @@ func (h *Handler) handleLoginSubmit(w http.ResponseWriter, r *http.Request) {
 		failCredentials(invalidCredentialsMessage)
 		return
 	}
+	if identity.NeedsRehash(user.PasswordHash) {
+		if newHash, hashErr := identity.HashPassword(password); hashErr == nil {
+			_ = h.userStore.UpdatePassword(r.Context(), user.ID, newHash)
+		}
+	}
 	if user.Status == "suspended" {
 		h.recordAudit(r, "auth.login", "failure", user.ID, user, map[string]any{"reason": "suspended"})
 		failCredentials(invalidCredentialsMessage)

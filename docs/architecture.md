@@ -59,9 +59,7 @@ Each item states what is implemented and what is not.
 
 ### 3.2 Authentication
 
-- **Passwords** — PBKDF2-HMAC-SHA256, 600,000 iterations, 16-byte salt,
-  32-byte key, constant-time comparison; minimum length 8 — `password.go`.
-  (Earlier documentation mentioning Argon2id or bcrypt was incorrect.)
+- **Passwords** — PBKDF2-HMAC-SHA256 (`$pbkdf2-sha256$i=600000$<salt>$<hash>`), 600,000 iterations default (bounded to [10,000, 2,000,000]), 16-byte salt (bounded to [16, 64] bytes), 32-byte key (bounded to [32, 64] bytes), constant-time comparison; minimum length 8 — `password.go`. Iterations, salt length, and key length are validated before executing PBKDF2 to prevent parameter poisoning and CPU exhaustion. Hashes with outdated parameters are transparently upgraded via `NeedsRehash` upon successful authentication.
 - **TOTP (RFC 6238)** — SHA-1, 6 digits, 30-second period, ±1 step window;
   `otpauth://` provisioning URIs — `totp.go`. Replay prevention: consumed
   time steps are recorded per identity via `TOTPReplayStore` (`auth_totp_consumed`

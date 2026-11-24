@@ -49,7 +49,10 @@ needed) or through the **`krewire-auth-server` daemon** via
   reset and verification tokens can also live in a shared `pkg/state`
   store. Persistent session stores
   keep only SHA-256 digests of session identifiers. Passwords use
-  PBKDF2-HMAC-SHA256 (600,000 iterations). Also
+  PBKDF2-HMAC-SHA256 (`$pbkdf2-sha256$i=600000$<salt>$<hash>`) with 600,000
+  iterations default (bounded to [10,000, 2,000,000]), 16-byte salt (16–64 bytes),
+  and 32-byte key (32–64 bytes); parameter bounds are enforced before PBKDF2 execution
+  to prevent CPU/memory exhaustion, and valid legacy hashes are upgraded transparently on login. Also
   provides RFC 6238 TOTP, `otpauth://` URIs, hashed recovery codes, and
   optional AES-GCM encryption of TOTP secrets in the SQL store.
 - **`pkg/webauth`**: HTTP handlers and HTML views for `/login`,
