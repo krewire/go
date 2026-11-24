@@ -320,8 +320,11 @@ func Run(ctx context.Context, args []string, logger Logger) error {
 	if landingDir == "" {
 		candidates := []string{
 			"/app/landing",
+			"landing/.krewire/build",
 			"apps/landing/.krewire/build",
+			"../landing/.krewire/build",
 			"../apps/landing/.krewire/build",
+			"../../auth/landing/.krewire/build",
 			"../../auth/apps/landing/.krewire/build",
 		}
 		for _, c := range candidates {
