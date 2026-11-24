@@ -75,8 +75,7 @@ needed) or through the **`krewire-auth-server` daemon** via
   XML-DSig with Exclusive C14N (signed Response and/or Assertion, tested
   against xmlsec1-signed and published SimpleSAMLphp responses) and check
   issuer, destination, audience, validity, `InResponseTo` and replay
-  (`ReplayStore` shares replay protection across replicas; caveats in
-  architecture §8).
+  (`ReplayStore` shares replay protection across replicas with atomic claim-if-absent semantics, while in-memory `SAMLReplayCache` is bounded to prevent memory exhaustion and fails closed upon capacity exhaustion; multi-replica deployments configure `ReplayStore` via `pkg/state`).
 - **`pkg/state`**: Shared short-lived state (attempt counters, one-time
   claims, single-use values) with memory, Redis and SQL implementations,
   used for rate limits, 2FA challenges, reset tokens and SAML replay.

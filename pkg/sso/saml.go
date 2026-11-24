@@ -49,6 +49,9 @@ type SAMLConfig struct {
 	// github.com/krewire/auth/pkg/state) so an assertion is accepted at most
 	// once across the deployment. Store errors reject the response.
 	ReplayStore ReplayStore
+	// RequireSharedReplayStore, when true, requires ReplayStore to be configured
+	// with a shared storage backend, refusing process-local in-memory replay protection.
+	RequireSharedReplayStore bool
 	// Now returns the current time; nil means time.Now. It exists for tests
 	// and for verifying recorded responses.
 	Now func() time.Time
@@ -61,42 +64,78 @@ type ReplayStore interface {
 	ClaimOnce(ctx context.Context, key string, ttl time.Duration) (bool, error)
 }
 
+const (
+	// DefaultMaxReplayCacheEntries is the hard memory capacity for in-memory SAML replay tracking.
+	DefaultMaxReplayCacheEntries = 10000
+)
+
+var (
+	// ErrReplayCacheExhausted is returned when the in-memory replay cache reaches capacity,
+	// enforcing fail-closed security.
+	ErrReplayCacheExhausted = errors.New("sso: saml replay cache capacity exhausted (failing closed)")
+)
+
 // SAMLReplayCache remembers consumed assertion IDs until their validity ends,
-// so a captured response cannot be posted twice. It is process-local; see
-// SAMLConfig.ReplayStore for deployments with several replicas.
+// so a captured response cannot be posted twice. It enforces a hard maximum entry
+// capacity to prevent memory exhaustion and fails closed when capacity is exceeded.
 type SAMLReplayCache struct {
-	mu   sync.Mutex
-	seen map[string]time.Time
+	mu              sync.Mutex
+	seen            map[string]time.Time
+	maxEntries      int
+	exhaustionCount int64
 }
 
-// NewSAMLReplayCache returns an empty in-memory replay cache.
+// NewSAMLReplayCache returns an empty in-memory replay cache with DefaultMaxReplayCacheEntries.
 func NewSAMLReplayCache() *SAMLReplayCache {
-	return &SAMLReplayCache{seen: make(map[string]time.Time)}
+	return NewBoundedSAMLReplayCache(DefaultMaxReplayCacheEntries)
+}
+
+// NewBoundedSAMLReplayCache returns an in-memory replay cache bounded to maxEntries.
+func NewBoundedSAMLReplayCache(maxEntries int) *SAMLReplayCache {
+	if maxEntries <= 0 {
+		maxEntries = DefaultMaxReplayCacheEntries
+	}
+	return &SAMLReplayCache{
+		seen:       make(map[string]time.Time),
+		maxEntries: maxEntries,
+	}
+}
+
+// ExhaustionCount returns the number of times the cache failed closed due to capacity exhaustion.
+func (c *SAMLReplayCache) ExhaustionCount() int64 {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.exhaustionCount
 }
 
 // ClaimOnce implements ReplayStore.
 func (c *SAMLReplayCache) ClaimOnce(_ context.Context, key string, ttl time.Duration) (bool, error) {
 	now := time.Now()
-	return c.claim(key, now.Add(ttl), now), nil
+	return c.claim(key, now.Add(ttl), now)
 }
 
-// claim records id as used until expiry. It reports false when id was
-// already used and has not yet expired.
-func (c *SAMLReplayCache) claim(id string, expiry, now time.Time) bool {
+// claim records id as used until expiry.
+// If id was already claimed and has not expired, it returns false, nil.
+// If capacity is exhausted after sweeping expired entries, it fails closed returning false, ErrReplayCacheExhausted.
+func (c *SAMLReplayCache) claim(id string, expiry, now time.Time) (bool, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if until, ok := c.seen[id]; ok && now.Before(until) {
-		return false
+		return false, nil
 	}
-	if len(c.seen) >= 1024 {
+	if len(c.seen) >= c.maxEntries/2 {
 		for k, until := range c.seen {
 			if !now.Before(until) {
 				delete(c.seen, k)
 			}
 		}
 	}
+	if len(c.seen) >= c.maxEntries {
+		c.exhaustionCount++
+		return false, ErrReplayCacheExhausted
+	}
 	c.seen[id] = expiry
-	return true
+	return true, nil
 }
 
 var defaultSAMLReplayCache = NewSAMLReplayCache()
@@ -411,18 +450,30 @@ func ParseSAMLResponseForRequest(rawBase64 string, cfg SAMLConfig, requestID str
 	}
 
 	// 6. One-time use: remember the assertion ID until it expires.
+	// Follow the strictest expiry between SubjectConfirmation and Conditions.
 	expiry := confirmedUntil
 	if conditions.NotOnOrAfter != "" {
-		if na, err := parseSAMLTime(conditions.NotOnOrAfter); err == nil && na.After(expiry) {
+		if na, err := parseSAMLTime(conditions.NotOnOrAfter); err == nil && !na.IsZero() && na.Before(expiry) {
 			expiry = na
 		}
 	}
-	replayKey := cfg.IdPEntityID + "|" + assertion.ID
+
+	spID := cfg.EntityID
+	if spID == "" {
+		spID = cfg.ACSURL
+	}
+	replayKey := cfg.IdPEntityID + "|" + spID + "|" + assertion.ID
+
+	if cfg.RequireSharedReplayStore && cfg.ReplayStore == nil {
+		return nil, errs.UsageError("sso: saml replay protection requires a shared ReplayStore when RequireSharedReplayStore is enabled (process-local cache refused)")
+	}
+
+	ttl := expiry.Add(clockSkew).Sub(now)
+	if ttl < time.Second {
+		ttl = time.Second
+	}
+
 	if cfg.ReplayStore != nil {
-		ttl := expiry.Add(clockSkew).Sub(now)
-		if ttl < time.Second {
-			ttl = time.Second
-		}
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		fresh, err := cfg.ReplayStore.ClaimOnce(ctx, "saml-replay:"+replayKey, ttl)
 		cancel()
@@ -437,7 +488,11 @@ func ParseSAMLResponseForRequest(rawBase64 string, cfg SAMLConfig, requestID str
 		if cache == nil {
 			cache = defaultSAMLReplayCache
 		}
-		if !cache.claim(replayKey, expiry.Add(clockSkew), now) {
+		fresh, err := cache.claim(replayKey, expiry.Add(clockSkew), now)
+		if err != nil {
+			return nil, errs.FailureError(fmt.Sprintf("sso: saml replay cache failure: %v", err))
+		}
+		if !fresh {
 			return nil, errs.FailureError("sso: saml assertion has already been used")
 		}
 	}

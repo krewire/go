@@ -565,7 +565,7 @@ pending resets and 2FA challenges and resets rate-limit counters.
   `SubjectConfirmationData` (`Recipient`, `NotOnOrAfter`, `InResponseTo`),
   `Conditions` validity, unsolicited responses (off unless
   `AllowIdPInitiated`), and assertion replay (`ReplayStore`, shared across
-  replicas, or the process-local `ReplayCache`) — `pkg/sso/saml.go`,
+  replicas via `pkg/state`, or the bounded, fail-closed in-memory `ReplayCache` namespaced by IdP and SP identity) — `pkg/sso/saml.go`,
   `xmldsig.go`, `xmltree.go`. Evidence: the canonicaliser matches 80
   libxml2 (lxml) Exclusive C14N vectors (`c14n_test.go`); responses signed
   by xmlsec1 in Okta/Shibboleth-, AD FS- and default-namespace layouts
