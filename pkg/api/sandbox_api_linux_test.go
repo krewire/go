@@ -15,8 +15,8 @@ import (
 	"time"
 
 	"github.com/krewire/auth/pkg/rbac"
-	"github.com/krewire/cloud/services/controlplane"
-	"github.com/krewire/cloud/services/supervisor"
+	"github.com/krewire/cloud/controlplane"
+	"github.com/krewire/cloud/supervisor"
 )
 
 // TestStrictEnforced_UntrustedTenantRunsSandboxed deploys an untrusted

@@ -21,11 +21,11 @@ import (
 	"github.com/krewire/auth/pkg/rbac"
 	"github.com/krewire/auth/pkg/sso"
 	"github.com/krewire/auth/pkg/webauth"
+	"github.com/krewire/cloud/controlplane"
+	"github.com/krewire/cloud/gateway"
 	"github.com/krewire/cloud/pkg/billing"
-	"github.com/krewire/cloud/services/controlplane"
-	"github.com/krewire/cloud/services/gateway"
-	"github.com/krewire/cloud/services/runner"
-	"github.com/krewire/cloud/services/supervisor"
+	"github.com/krewire/cloud/runner"
+	"github.com/krewire/cloud/supervisor"
 	kauth "github.com/krewire/krewire/pkg/auth"
 )
 

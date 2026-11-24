@@ -13,7 +13,7 @@ import (
 	"github.com/krewire/auth/pkg/middleware"
 	"github.com/krewire/auth/pkg/rbac"
 	"github.com/krewire/auth/pkg/sso"
-	"github.com/krewire/cloud/services/controlplane"
+	"github.com/krewire/cloud/controlplane"
 )
 
 func setupConsoleServer(t *testing.T) (*Server, identity.UserStore, identity.SessionStore, *audit.MemoryLedger) {

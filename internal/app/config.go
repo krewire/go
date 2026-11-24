@@ -66,8 +66,11 @@ func LoadConfig() (*Config, error) {
 	if landingDir == "" {
 		candidates := []string{
 			"/app/landing",
+			"landing/.krewire/build",
 			"apps/landing/.krewire/build",
+			"../landing/.krewire/build",
 			"../apps/landing/.krewire/build",
+			"../../cloud/landing/.krewire/build",
 			"../../cloud/apps/landing/.krewire/build",
 		}
 		for _, c := range candidates {

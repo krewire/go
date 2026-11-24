@@ -2,10 +2,10 @@ go 1.27.3
 
 use (
 	.
+	./agentruntime
 	./cmd/krewire-cloud-server
-	./services/agentruntime
-	./services/controlplane
-	./services/gateway
-	./services/runner
-	./services/supervisor
+	./controlplane
+	./gateway
+	./runner
+	./supervisor
 )

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/krewire/cloud/services/controlplane"
+	"github.com/krewire/cloud/controlplane"
 	kauth "github.com/krewire/krewire/pkg/auth"
 )
 

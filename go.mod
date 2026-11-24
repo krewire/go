@@ -42,17 +42,17 @@ replace github.com/krewire/ui => ../ui
 require (
 	github.com/krewire/ui/styles v0.0.0-00010101000000-000000000000
 	github.com/krewire/ui/widget v0.0.0-00010101000000-000000000000
-	github.com/krewire/cloud/services/agentruntime v0.0.0-00010101000000-000000000000
-	github.com/krewire/cloud/services/controlplane v0.0.0-00010101000000-000000000000
-	github.com/krewire/cloud/services/gateway v0.0.0-00010101000000-000000000000
-	github.com/krewire/cloud/services/runner v0.0.0-00010101000000-000000000000
-	github.com/krewire/cloud/services/supervisor v0.0.0-00010101000000-000000000000
+	github.com/krewire/cloud/agentruntime v0.0.0-00010101000000-000000000000
+	github.com/krewire/cloud/controlplane v0.0.0-00010101000000-000000000000
+	github.com/krewire/cloud/gateway v0.0.0-00010101000000-000000000000
+	github.com/krewire/cloud/runner v0.0.0-00010101000000-000000000000
+	github.com/krewire/cloud/supervisor v0.0.0-00010101000000-000000000000
 )
 
 replace github.com/krewire/ui/styles => ../ui/styles
 replace github.com/krewire/ui/widget => ../ui/widget
-replace github.com/krewire/cloud/services/agentruntime => ./services/agentruntime
-replace github.com/krewire/cloud/services/controlplane => ./services/controlplane
-replace github.com/krewire/cloud/services/gateway => ./services/gateway
-replace github.com/krewire/cloud/services/runner => ./services/runner
-replace github.com/krewire/cloud/services/supervisor => ./services/supervisor
+replace github.com/krewire/cloud/agentruntime => ./agentruntime
+replace github.com/krewire/cloud/controlplane => ./controlplane
+replace github.com/krewire/cloud/gateway => ./gateway
+replace github.com/krewire/cloud/runner => ./runner
+replace github.com/krewire/cloud/supervisor => ./supervisor

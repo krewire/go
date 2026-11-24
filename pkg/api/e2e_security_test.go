@@ -15,11 +15,11 @@ import (
 	"github.com/krewire/auth/pkg/audit"
 	"github.com/krewire/auth/pkg/identity"
 	"github.com/krewire/auth/pkg/rbac"
+	"github.com/krewire/cloud/controlplane"
+	"github.com/krewire/cloud/gateway"
 	"github.com/krewire/cloud/pkg/billing"
-	"github.com/krewire/cloud/services/controlplane"
-	"github.com/krewire/cloud/services/gateway"
-	"github.com/krewire/cloud/services/runner"
-	"github.com/krewire/cloud/services/supervisor"
+	"github.com/krewire/cloud/runner"
+	"github.com/krewire/cloud/supervisor"
 )
 
 // setupE2EEnvironment prepares a fully integrated zero-trust cloud environment.
