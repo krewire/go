@@ -3,4 +3,9 @@ go 1.27.3
 use (
 	.
 	./cmd/krewire-cloud-server
+	./services/agentruntime
+	./services/controlplane
+	./services/gateway
+	./services/runner
+	./services/supervisor
 )

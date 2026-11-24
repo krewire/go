@@ -17,7 +17,7 @@ func TestLayering(t *testing.T) {
 
 	// Leaf/core subsystems must never import high-level orchestrators like pkg/api, cmd, or internal app
 	bannedInLeaf := map[string][]string{
-		"controlplane": {"github.com/krewire/cloud/pkg/api", "github.com/krewire/cloud/cmd", "github.com/krewire/cloud/internal", "github.com/krewire/cloud/pkg/agentruntime"},
+		"controlplane": {"github.com/krewire/cloud/pkg/api", "github.com/krewire/cloud/cmd", "github.com/krewire/cloud/internal", "github.com/krewire/cloud/services/agentruntime"},
 		"runner":       {"github.com/krewire/cloud/pkg/api", "github.com/krewire/cloud/cmd", "github.com/krewire/cloud/internal"},
 		"supervisor":   {"github.com/krewire/cloud/pkg/api", "github.com/krewire/cloud/cmd", "github.com/krewire/cloud/internal"},
 		"gateway":      {"github.com/krewire/cloud/pkg/api", "github.com/krewire/cloud/cmd", "github.com/krewire/cloud/internal"},
@@ -25,46 +25,52 @@ func TestLayering(t *testing.T) {
 		"agentruntime": {"github.com/krewire/cloud/pkg/api", "github.com/krewire/cloud/cmd", "github.com/krewire/cloud/internal"},
 	}
 
-	err := filepath.Walk(filepath.Join(root, "pkg"), func(path string, info os.FileInfo, err error) error {
-		if err != nil || info.IsDir() || !strings.HasSuffix(path, ".go") {
-			return err
+	for _, scanDir := range []string{"pkg", "services"} {
+		dirPath := filepath.Join(root, scanDir)
+		if _, statErr := os.Stat(dirPath); statErr != nil {
+			continue
 		}
+		err := filepath.Walk(dirPath, func(path string, info os.FileInfo, err error) error {
+			if err != nil || info.IsDir() || !strings.HasSuffix(path, ".go") {
+				return err
+			}
 
-		// Skip test files
-		if strings.HasSuffix(path, "_test.go") {
-			return nil
-		}
+			// Skip test files
+			if strings.HasSuffix(path, "_test.go") {
+				return nil
+			}
 
-		rel, _ := filepath.Rel(root, path)
-		parts := strings.Split(rel, string(os.PathSeparator))
-		if len(parts) < 2 {
-			return nil
-		}
-		subsystem := parts[1]
+			rel, _ := filepath.Rel(root, path)
+			parts := strings.Split(rel, string(os.PathSeparator))
+			if len(parts) < 2 {
+				return nil
+			}
+			subsystem := parts[1]
 
-		banned, exists := bannedInLeaf[subsystem]
-		if !exists {
-			return nil
-		}
+			banned, exists := bannedInLeaf[subsystem]
+			if !exists {
+				return nil
+			}
 
-		node, parseErr := parser.ParseFile(fset, path, nil, parser.ImportsOnly)
-		if parseErr != nil {
-			t.Fatalf("failed to parse %s: %v", path, parseErr)
-		}
+			node, parseErr := parser.ParseFile(fset, path, nil, parser.ImportsOnly)
+			if parseErr != nil {
+				t.Fatalf("failed to parse %s: %v", path, parseErr)
+			}
 
-		for _, imp := range node.Imports {
-			val, _ := strconv.Unquote(imp.Path.Value)
-			for _, b := range banned {
-				if strings.HasPrefix(val, b) {
-					t.Errorf("layering violation in %s: subsystem %q must not import %q", rel, subsystem, val)
+			for _, imp := range node.Imports {
+				val, _ := strconv.Unquote(imp.Path.Value)
+				for _, b := range banned {
+					if strings.HasPrefix(val, b) {
+						t.Errorf("layering violation in %s: subsystem %q must not import %q", rel, subsystem, val)
+					}
 				}
 			}
+
+			return nil
+		})
+
+		if err != nil {
+			t.Fatalf("failed walking %s directory: %v", scanDir, err)
 		}
-
-		return nil
-	})
-
-	if err != nil {
-		t.Fatalf("failed walking pkg directory: %v", err)
 	}
 }

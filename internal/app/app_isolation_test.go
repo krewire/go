@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/krewire/cloud/pkg/supervisor"
+	"github.com/krewire/cloud/services/supervisor"
 )
 
 func TestCheckIsolationPolicy(t *testing.T) {

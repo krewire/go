@@ -13,7 +13,7 @@ import (
 	"runtime"
 	"time"
 
-	"github.com/krewire/cloud/pkg/controlplane"
+	"github.com/krewire/cloud/services/controlplane"
 )
 
 // RestoreTimeout bounds the restore of one workload, health probe included.

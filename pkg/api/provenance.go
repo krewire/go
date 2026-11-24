@@ -10,8 +10,8 @@ import (
 	"github.com/krewire/auth/pkg/audit"
 	"github.com/krewire/auth/pkg/identity"
 	"github.com/krewire/auth/pkg/middleware"
-	"github.com/krewire/cloud/pkg/controlplane"
-	"github.com/krewire/cloud/pkg/supervisor"
+	"github.com/krewire/cloud/services/controlplane"
+	"github.com/krewire/cloud/services/supervisor"
 )
 
 // Errors of the launch admission path.

@@ -22,10 +22,10 @@ import (
 	"github.com/krewire/auth/pkg/sso"
 	"github.com/krewire/auth/pkg/webauth"
 	"github.com/krewire/cloud/pkg/billing"
-	"github.com/krewire/cloud/pkg/controlplane"
-	"github.com/krewire/cloud/pkg/gateway"
-	"github.com/krewire/cloud/pkg/runner"
-	"github.com/krewire/cloud/pkg/supervisor"
+	"github.com/krewire/cloud/services/controlplane"
+	"github.com/krewire/cloud/services/gateway"
+	"github.com/krewire/cloud/services/runner"
+	"github.com/krewire/cloud/services/supervisor"
 	kauth "github.com/krewire/krewire/pkg/auth"
 )
 

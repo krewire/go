@@ -35,13 +35,24 @@ require (
 replace github.com/krewire/auth => ../auth
 
 replace github.com/krewire/krewire => ../krewire
+replace github.com/krewire/krewire/pkg/router => ../krewire/pkg/router
 
 replace github.com/krewire/ui => ../ui
 
 require (
 	github.com/krewire/ui/styles v0.0.0-00010101000000-000000000000
 	github.com/krewire/ui/widget v0.0.0-00010101000000-000000000000
+	github.com/krewire/cloud/services/agentruntime v0.0.0-00010101000000-000000000000
+	github.com/krewire/cloud/services/controlplane v0.0.0-00010101000000-000000000000
+	github.com/krewire/cloud/services/gateway v0.0.0-00010101000000-000000000000
+	github.com/krewire/cloud/services/runner v0.0.0-00010101000000-000000000000
+	github.com/krewire/cloud/services/supervisor v0.0.0-00010101000000-000000000000
 )
 
 replace github.com/krewire/ui/styles => ../ui/styles
 replace github.com/krewire/ui/widget => ../ui/widget
+replace github.com/krewire/cloud/services/agentruntime => ./services/agentruntime
+replace github.com/krewire/cloud/services/controlplane => ./services/controlplane
+replace github.com/krewire/cloud/services/gateway => ./services/gateway
+replace github.com/krewire/cloud/services/runner => ./services/runner
+replace github.com/krewire/cloud/services/supervisor => ./services/supervisor

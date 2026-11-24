@@ -12,7 +12,7 @@ import (
 	"time"
 
 	"github.com/krewire/auth/pkg/identity"
-	"github.com/krewire/cloud/pkg/controlplane"
+	"github.com/krewire/cloud/services/controlplane"
 	"github.com/krewire/ui/kiw"
 )
 

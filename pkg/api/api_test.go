@@ -8,10 +8,10 @@ import (
 	"testing"
 
 	"github.com/krewire/cloud/pkg/billing"
-	"github.com/krewire/cloud/pkg/controlplane"
-	"github.com/krewire/cloud/pkg/gateway"
-	"github.com/krewire/cloud/pkg/runner"
-	"github.com/krewire/cloud/pkg/supervisor"
+	"github.com/krewire/cloud/services/controlplane"
+	"github.com/krewire/cloud/services/gateway"
+	"github.com/krewire/cloud/services/runner"
+	"github.com/krewire/cloud/services/supervisor"
 )
 
 func TestAPI_Server(t *testing.T) {

@@ -14,10 +14,10 @@ import (
 	"github.com/krewire/auth/pkg/identity"
 	"github.com/krewire/auth/pkg/rbac"
 	"github.com/krewire/cloud/pkg/billing"
-	"github.com/krewire/cloud/pkg/controlplane"
-	"github.com/krewire/cloud/pkg/gateway"
-	"github.com/krewire/cloud/pkg/runner"
-	"github.com/krewire/cloud/pkg/supervisor"
+	"github.com/krewire/cloud/services/controlplane"
+	"github.com/krewire/cloud/services/gateway"
+	"github.com/krewire/cloud/services/runner"
+	"github.com/krewire/cloud/services/supervisor"
 )
 
 func setupAuthServer(t *testing.T, devAuth bool) (*Server, identity.SessionStore, *identity.TokenService, controlplane.Store) {
