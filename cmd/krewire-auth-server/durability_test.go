@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/krewire/auth/audit"
 	"github.com/krewire/auth/internal/app"
-	"github.com/krewire/auth/pkg/audit"
-	"github.com/krewire/auth/pkg/state"
+	"github.com/krewire/auth/state"
 )
 
 func TestLoadConfigDurability(t *testing.T) {

@@ -29,53 +29,60 @@ func TestLayering(t *testing.T) {
 
 	// Core domain subsystems must never import high-level transport middleware, cmd, or internal app wiring
 	bannedInLeaf := map[string][]string{
-		"identity": {"github.com/krewire/auth/pkg/middleware", "github.com/krewire/auth/cmd", "github.com/krewire/auth/internal"},
-		"rbac":     {"github.com/krewire/auth/pkg/middleware", "github.com/krewire/auth/cmd", "github.com/krewire/auth/internal"},
-		"audit":    {"github.com/krewire/auth/pkg/middleware", "github.com/krewire/auth/cmd", "github.com/krewire/auth/internal"},
-		"state":    {"github.com/krewire/auth/pkg/middleware", "github.com/krewire/auth/pkg/webauth", "github.com/krewire/auth/cmd", "github.com/krewire/auth/internal"},
+		"identity": {"github.com/krewire/auth/middleware", "github.com/krewire/auth/cmd", "github.com/krewire/auth/internal"},
+		"rbac":     {"github.com/krewire/auth/middleware", "github.com/krewire/auth/cmd", "github.com/krewire/auth/internal"},
+		"audit":    {"github.com/krewire/auth/middleware", "github.com/krewire/auth/cmd", "github.com/krewire/auth/internal"},
+		"state":    {"github.com/krewire/auth/middleware", "github.com/krewire/auth/webauth", "github.com/krewire/auth/cmd", "github.com/krewire/auth/internal"},
 		// delegation sits above identity, rbac and audit, below transports.
-		"delegation": {"github.com/krewire/auth/pkg/middleware", "github.com/krewire/auth/pkg/webauth", "github.com/krewire/auth/cmd", "github.com/krewire/auth/internal"},
+		"delegation": {"github.com/krewire/auth/middleware", "github.com/krewire/auth/webauth", "github.com/krewire/auth/cmd", "github.com/krewire/auth/internal"},
 	}
 
-	err := filepath.Walk(filepath.Join(root, "pkg"), func(path string, info os.FileInfo, err error) error {
-		if err != nil || info.IsDir() || !strings.HasSuffix(path, ".go") {
-			return err
+	domains := []string{"identity", "rbac", "audit", "state", "delegation", "sso", "webauth", "middleware"}
+	for _, domain := range domains {
+		dirPath := filepath.Join(root, domain)
+		if _, statErr := os.Stat(dirPath); statErr != nil {
+			continue
 		}
+		err := filepath.Walk(dirPath, func(path string, info os.FileInfo, err error) error {
+			if err != nil || info.IsDir() || !strings.HasSuffix(path, ".go") {
+				return err
+			}
 
-		if strings.HasSuffix(path, "_test.go") {
-			return nil
-		}
+			if strings.HasSuffix(path, "_test.go") {
+				return nil
+			}
 
-		rel, _ := filepath.Rel(root, path)
-		parts := strings.Split(rel, string(os.PathSeparator))
-		if len(parts) < 2 {
-			return nil
-		}
-		subsystem := parts[1]
+			rel, _ := filepath.Rel(root, path)
+			parts := strings.Split(rel, string(os.PathSeparator))
+			if len(parts) < 1 {
+				return nil
+			}
+			subsystem := parts[0]
 
-		banned, exists := bannedInLeaf[subsystem]
-		if !exists {
-			return nil
-		}
+			banned, exists := bannedInLeaf[subsystem]
+			if !exists {
+				return nil
+			}
 
-		node, parseErr := parser.ParseFile(fset, path, nil, parser.ImportsOnly)
-		if parseErr != nil {
-			t.Fatalf("failed to parse %s: %v", path, parseErr)
-		}
+			node, parseErr := parser.ParseFile(fset, path, nil, parser.ImportsOnly)
+			if parseErr != nil {
+				t.Fatalf("failed to parse %s: %v", path, parseErr)
+			}
 
-		for _, imp := range node.Imports {
-			val, _ := strconv.Unquote(imp.Path.Value)
-			for _, b := range banned {
-				if strings.HasPrefix(val, b) {
-					t.Errorf("layering violation in %s: subsystem %q must not import %q", rel, subsystem, val)
+			for _, imp := range node.Imports {
+				val, _ := strconv.Unquote(imp.Path.Value)
+				for _, b := range banned {
+					if strings.HasPrefix(val, b) {
+						t.Errorf("layering violation in %s: subsystem %q must not import %q", rel, subsystem, val)
+					}
 				}
 			}
+
+			return nil
+		})
+
+		if err != nil {
+			t.Fatalf("failed walking %s directory: %v", domain, err)
 		}
-
-		return nil
-	})
-
-	if err != nil {
-		t.Fatalf("failed walking pkg directory: %v", err)
 	}
 }

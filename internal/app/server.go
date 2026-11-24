@@ -18,12 +18,12 @@ import (
 	"time"
 
 	"github.com/krewire/auth"
+	"github.com/krewire/auth/audit"
+	"github.com/krewire/auth/identity"
 	"github.com/krewire/auth/internal/platform"
-	"github.com/krewire/auth/pkg/audit"
-	"github.com/krewire/auth/pkg/identity"
-	"github.com/krewire/auth/pkg/middleware"
-	"github.com/krewire/auth/pkg/state"
-	"github.com/krewire/auth/pkg/webauth"
+	"github.com/krewire/auth/middleware"
+	"github.com/krewire/auth/state"
+	"github.com/krewire/auth/webauth"
 	"github.com/krewire/krewire/pkg/web"
 )
 

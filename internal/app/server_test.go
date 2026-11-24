@@ -10,7 +10,7 @@ import (
 	"testing"
 
 	"github.com/krewire/auth/internal/app"
-	"github.com/krewire/auth/pkg/middleware"
+	"github.com/krewire/auth/middleware"
 )
 
 type testLogger struct {
