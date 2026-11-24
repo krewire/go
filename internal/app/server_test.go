@@ -3,11 +3,14 @@ package app_test
 import (
 	"errors"
 	"fmt"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"sync"
 	"testing"
 
 	"github.com/krewire/auth/internal/app"
+	"github.com/krewire/auth/pkg/middleware"
 )
 
 type testLogger struct {
@@ -116,5 +119,86 @@ func TestEmailSender_SMTPFailureRedacted(t *testing.T) {
 	logs := logger.Output()
 	if strings.Contains(logs, token) {
 		t.Fatalf("token leaked to error logs: %s", logs)
+	}
+}
+
+func TestLoadConfig_TrustedProxies(t *testing.T) {
+	t.Setenv("AUTH_TRUSTED_PROXIES", "10.0.0.0/8, 172.16.0.1, 192.168.1.0/24")
+	cfg, err := app.LoadConfig(nil)
+	if err != nil {
+		t.Fatalf("LoadConfig unexpected error: %v", err)
+	}
+	if !cfg.TrustProxy {
+		t.Fatal("expected TrustProxy to be true")
+	}
+	if len(cfg.TrustedProxyRanges) != 3 {
+		t.Fatalf("expected 3 proxy ranges, got %d", len(cfg.TrustedProxyRanges))
+	}
+}
+
+func TestLoadConfig_InvalidTrustedProxies(t *testing.T) {
+	t.Setenv("AUTH_TRUSTED_PROXIES", "invalid-network-cidr")
+	_, err := app.LoadConfig(nil)
+	if err == nil {
+		t.Fatal("expected error for invalid CIDR, got nil")
+	}
+	if !strings.Contains(err.Error(), "AUTH_TRUSTED_PROXIES") {
+		t.Fatalf("error missing AUTH_TRUSTED_PROXIES prefix: %v", err)
+	}
+}
+
+func TestLoadConfig_TrustProxyWithoutExplicitRanges(t *testing.T) {
+	t.Setenv("AUTH_TRUST_PROXY", "true")
+	t.Setenv("AUTH_TRUSTED_PROXIES", "")
+	cfg, err := app.LoadConfig(nil)
+	if err != nil {
+		t.Fatalf("LoadConfig unexpected error: %v", err)
+	}
+	if !cfg.TrustProxy {
+		t.Fatal("expected TrustProxy to be true")
+	}
+	if len(cfg.TrustedProxyRanges) == 0 {
+		t.Fatal("expected default private networks when AUTH_TRUST_PROXY=true")
+	}
+}
+
+func TestServerLogRequests_ProxyIntegration(t *testing.T) {
+	trusted, _ := middleware.ParseCIDRs("10.0.0.0/8")
+
+	logger := &testLogger{}
+	var capturedIP string
+	handler := middleware.TrustProxyNetworks(trusted...)(
+		app.LogRequests(logger)(
+			http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				capturedIP = middleware.ClientIP(r)
+				w.WriteHeader(http.StatusOK)
+			}),
+		),
+	)
+
+	// 1. Untrusted peer trying to spoof X-Forwarded-For
+	rec1 := httptest.NewRecorder()
+	req1 := httptest.NewRequest(http.MethodGet, "/test", nil)
+	req1.RemoteAddr = "203.0.113.100:1234"
+	req1.Header.Set("X-Forwarded-For", "1.1.1.1")
+	handler.ServeHTTP(rec1, req1)
+	if capturedIP != "203.0.113.100" {
+		t.Fatalf("untrusted peer: expected 203.0.113.100, got %q", capturedIP)
+	}
+
+	// 2. Trusted proxy forwarding valid client IP
+	rec2 := httptest.NewRecorder()
+	req2 := httptest.NewRequest(http.MethodGet, "/test", nil)
+	req2.RemoteAddr = "10.0.0.1:4567"
+	req2.Header.Set("X-Forwarded-For", "203.0.113.50")
+	handler.ServeHTTP(rec2, req2)
+	if capturedIP != "203.0.113.50" {
+		t.Fatalf("trusted proxy: expected 203.0.113.50, got %q", capturedIP)
+	}
+
+	// 3. Logger records the validated client IP
+	logs := logger.Output()
+	if !strings.Contains(logs, "203.0.113.50") {
+		t.Fatalf("logger expected to record validated IP 203.0.113.50: %s", logs)
 	}
 }

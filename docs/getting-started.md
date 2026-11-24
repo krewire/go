@@ -38,7 +38,8 @@ This guide helps developers get up and running with **Krewire Auth** locally.
 - `AUTH_DATABASE_DRIVER`: `sqlite` (default), `sqlite3`, `pgx`, `postgres`, or `postgresql`.
 - `AUTH_DATABASE_DSN`: Connection string or SQLite file path. When empty (the default), users and sessions are kept in memory and lost on restart.
 - `AUTH_TLS_CERT` / `AUTH_TLS_KEY`: Serve HTTPS directly; both must be set.
-- `AUTH_TRUST_PROXY`: Set to `true` only when the server is reachable exclusively through a reverse proxy; enables `X-Forwarded-Proto`, `X-Real-IP`, and `X-Forwarded-For`.
+- `AUTH_TRUST_PROXY`: Set to `true` to enable proxy forwarding header trust (defaults to loopback and private networks if `AUTH_TRUSTED_PROXIES` is unset).
+- `AUTH_TRUSTED_PROXIES`: Comma-separated list of trusted proxy CIDRs or IP addresses (e.g. `127.0.0.1/32,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16`). Forwarding headers (`X-Forwarded-Proto`, `X-Real-IP`, and `X-Forwarded-For`) are trusted only when the connecting peer matches this list.
 - `AUTH_PUBLIC_URL`: Canonical public origin (e.g. `http://localhost:8088`), used as the discovery `issuer` and as the base of password-reset links.
 - `AUTH_COOKIE_DOMAIN`: Domain attribute of the `krewire_session` cookie. Empty (the default) issues a host-only cookie. Setting a parent domain (e.g. `.example.com`) sends the session token to every host under it; only do so when every such host is trusted (see [architecture.md](architecture.md#6-integration-and-trust-boundaries)).
 - `AUTH_COOKIE_CLEAR_DOMAINS`: Comma-separated Domain values under which old session cookies are expired on every sign-in and sign-out. Set it to the previous `AUTH_COOKIE_DOMAIN` when narrowing the cookie scope (for example `.krewire.com`).

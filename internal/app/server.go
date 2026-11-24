@@ -355,7 +355,7 @@ func Run(ctx context.Context, args []string, logger Logger) error {
 		})
 	}
 
-	handler := LogRequests(logger)(middleware.TrustProxy(cfg.TrustProxy)(router))
+	handler := middleware.TrustProxyNetworks(cfg.TrustedProxyRanges...)(LogRequests(logger)(router))
 
 	srv := &http.Server{
 		Addr:         ":" + cfg.Port,

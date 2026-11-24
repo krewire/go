@@ -418,9 +418,10 @@ the owning product or make configurable):
   sign-out (users with an old cookie stay signed in on sibling hosts until
   then or until it expires).
 - **Reverse proxy.** `X-Forwarded-Proto`, `X-Real-IP`, and
-  `X-Forwarded-For` are honoured only with `AUTH_TRUST_PROXY=true`
-  (`pkg/middleware/proxy.go`). Enable it only when the daemon is reachable
-  exclusively through that proxy.
+  `X-Forwarded-For` are honoured only when the immediate peer belongs to a
+  configured trusted proxy network (`AUTH_TRUSTED_PROXIES` or `AUTH_TRUST_PROXY=true`,
+  `pkg/middleware/proxy.go`). Multi-hop `X-Forwarded-For` chains are evaluated right-to-left
+  using a trusted-hop algorithm, ignoring untrusted or spoofed upstream headers.
 - **Tenancy.** `tenant_id` is a label on users and sessions. The daemon
   creates every user in one `DEFAULT_TENANT`; there is no API to create
   tenants or move users. Isolation is enforced only where a consumer calls

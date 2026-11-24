@@ -112,7 +112,8 @@ Environment variables (full list in
 - `AUTH_DATABASE_DRIVER`: `sqlite` (default), `sqlite3`, `pgx`, `postgres`, or `postgresql`
 - `AUTH_DATABASE_DSN`: Data source name; empty keeps users and sessions in memory
 - `AUTH_TLS_CERT` / `AUTH_TLS_KEY`: Serve HTTPS directly (must be set together)
-- `AUTH_TRUST_PROXY`: Trust `X-Forwarded-Proto`, `X-Real-IP`, and `X-Forwarded-For` from a fronting proxy
+- `AUTH_TRUST_PROXY`: Boolean flag to enable proxy forwarding header trust. When enabled without `AUTH_TRUSTED_PROXIES`, defaults to loopback and private networks.
+- `AUTH_TRUSTED_PROXIES`: Explicit comma-separated CIDR networks and/or IP addresses of trusted reverse proxies (e.g. `127.0.0.1/32,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16`). Forwarding headers (`X-Forwarded-For`, `X-Real-IP`, `X-Forwarded-Proto`) are trusted only when the connecting peer belongs to one of these networks.
 - `AUTH_PUBLIC_URL`: External origin used as the discovery `issuer` and in reset links (default: derived from the request host)
 - `AUTH_COOKIE_DOMAIN`: Session cookie domain (default: host-only; a parent domain shares the session with every host under it)
 - `AUTH_COOKIE_CLEAR_DOMAINS`: Old cookie domains to expire on sign-in/sign-out when narrowing the cookie scope

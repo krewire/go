@@ -4,11 +4,13 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"fmt"
+	"net"
 	"os"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/krewire/auth/pkg/middleware"
 	"github.com/krewire/auth/pkg/state"
 	"github.com/krewire/auth/pkg/webauth"
 )
@@ -71,6 +73,8 @@ type Config struct {
 	TLSCert            string
 	TLSKey             string
 	TrustProxy         bool
+	TrustedProxies     []string
+	TrustedProxyRanges []*net.IPNet
 	PublicURL          string
 	CookieDomain       string
 	ClearCookieDomains []string
@@ -138,6 +142,29 @@ func LoadConfig(logger Logger) (*Config, error) {
 		TrustProxy:    EnvFlag("AUTH_TRUST_PROXY"),
 		PublicURL:     strings.TrimSuffix(strings.TrimRight(os.Getenv("AUTH_PUBLIC_URL"), " "), "/"),
 		CookieDomain:  strings.TrimSpace(os.Getenv("AUTH_COOKIE_DOMAIN")),
+	}
+
+	trustedProxiesRaw := strings.TrimSpace(os.Getenv("AUTH_TRUSTED_PROXIES"))
+	if trustedProxiesRaw != "" {
+		c.TrustedProxies = SplitList(trustedProxiesRaw)
+		ranges, err := middleware.ParseCIDRs(c.TrustedProxies...)
+		if err != nil {
+			return nil, fmt.Errorf("AUTH_TRUSTED_PROXIES: %w", err)
+		}
+		c.TrustedProxyRanges = ranges
+		c.TrustProxy = true
+	} else if c.TrustProxy {
+		c.TrustedProxyRanges = middleware.DefaultPrivateNetworks()
+		if logger != nil {
+			logger.Warn("AUTH_TRUST_PROXY is enabled without explicit AUTH_TRUSTED_PROXIES; defaulting to private and loopback networks")
+		}
+	}
+	if raw, ok := os.LookupEnv("AUTH_TRUST_PROXY"); ok {
+		switch strings.ToLower(strings.TrimSpace(raw)) {
+		case "0", "false", "no", "off":
+			c.TrustProxy = false
+			c.TrustedProxyRanges = nil
+		}
 	}
 
 	if err := ValidateCookieDomain(c.CookieDomain); err != nil {
