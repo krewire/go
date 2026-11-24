@@ -123,6 +123,9 @@ jobs:
           if [ ! -d "../krewire" ]; then
             git clone --depth 1 https://github.com/krewire/krewire.git ../krewire
           fi
+          if [ ! -d "../ui" ]; then
+            git clone --depth 1 https://github.com/krewire/ui.git ../ui
+          fi
           go mod tidy
 
       - name: Verify Formatting (gofmt)
@@ -176,6 +179,9 @@ jobs:
         run: |
           if [ ! -d "../krewire" ]; then
             git clone --depth 1 https://github.com/krewire/krewire.git ../krewire
+          fi
+          if [ ! -d "../ui" ]; then
+            git clone --depth 1 https://github.com/krewire/ui.git ../ui
           fi
           go mod tidy
 
