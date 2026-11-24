@@ -10,7 +10,7 @@ import (
 	"time"
 
 	"github.com/krewire/auth/identity"
-	_ "modernc.org/sqlite"
+	_ "github.com/krewire/hub/sqlite"
 )
 
 const sqlTestDriver = "sqlite"

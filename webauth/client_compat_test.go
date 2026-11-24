@@ -11,11 +11,11 @@ import (
 	"testing"
 
 	"github.com/krewire/auth/identity"
-	kauth "github.com/krewire/krewire/pkg/auth"
+	kauth "github.com/krewire/krewire/auth"
 )
 
 // TestCoreClientCompatibility drives the daemon routes the way products do
-// through github.com/krewire/krewire/pkg/auth: browser redirects to
+// through github.com/krewire/krewire/auth: browser redirects to
 // LoginURL/LogoutURL and server-side VerifySession against /api/userinfo.
 func TestCoreClientCompatibility(t *testing.T) {
 	users := identity.NewMemoryUserStore()

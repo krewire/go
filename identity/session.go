@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/krewire/krewire/pkg/errs"
+	"github.com/krewire/krewire/errs"
 )
 
 // User represents an authenticated identity in Krewire Auth.

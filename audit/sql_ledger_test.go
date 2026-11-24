@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/krewire/auth/audit"
-	_ "modernc.org/sqlite"
+	_ "github.com/krewire/hub/sqlite"
 )
 
 func TestSQLAuditLedger_RecordAndQuery(t *testing.T) {

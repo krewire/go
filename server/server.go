@@ -1,4 +1,4 @@
-package app
+package main
 
 import (
 	"context"
@@ -17,14 +17,13 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/krewire/auth"
 	"github.com/krewire/auth/audit"
 	"github.com/krewire/auth/identity"
-	"github.com/krewire/auth/internal/platform"
 	"github.com/krewire/auth/middleware"
 	"github.com/krewire/auth/state"
+	"github.com/krewire/auth/version"
 	"github.com/krewire/auth/webauth"
-	"github.com/krewire/krewire/pkg/web"
+	"github.com/krewire/krewire/web"
 )
 
 // OpenStateStore returns the store for rate-limit counters, pending 2FA
@@ -84,7 +83,7 @@ func OpenStores(logger Logger, cfg *Config) (*sql.DB, identity.UserStore, identi
 	ctx, cancel := context.WithTimeout(context.Background(), DefaultMigrationTimeout)
 	defer cancel()
 
-	db, err := platform.OpenDatabase(ctx, cfg.Driver, cfg.DSN)
+	db, err := OpenDatabase(ctx, cfg.Driver, cfg.DSN)
 	if err != nil {
 		return nil, nil, nil, err
 	}
@@ -202,7 +201,7 @@ func NewEmailSender(cfg *Config, logger Logger) func(toEmail, subject, body stri
 // Run executes the auth server daemon.
 func Run(ctx context.Context, args []string, logger Logger) error {
 	logger = audit.NewRedactingLogger(logger)
-	logger.Info("starting auth server", "version", auth.Version)
+	logger.Info("starting auth server", "version", version.Version)
 
 	cfg, err := LoadConfig(logger)
 	if err != nil {

@@ -9,8 +9,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/krewire/krewire/pkg/errs"
-	"github.com/krewire/krewire/pkg/orm"
+	"github.com/krewire/krewire/errs"
+	"github.com/krewire/krewire/orm"
 )
 
 const sqlResetTokensTable = "auth_password_reset_tokens"

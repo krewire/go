@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/krewire/auth/identity"
-	kweb "github.com/krewire/krewire/pkg/web"
+	kweb "github.com/krewire/krewire/web"
 )
 
 func TestWebAuth_StaticAssetsAndDesignSystemCompliance(t *testing.T) {

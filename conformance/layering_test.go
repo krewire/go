@@ -16,8 +16,8 @@ func repoDir(t *testing.T) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := os.Stat(filepath.Join(dir, "auth", "go.mod")); err == nil {
-		return filepath.Join(dir, "auth")
+	if filepath.Base(dir) == "conformance" {
+		return filepath.Dir(dir)
 	}
 	return dir
 }

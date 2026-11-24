@@ -18,7 +18,7 @@ import (
 	"github.com/krewire/auth/middleware"
 	"github.com/krewire/auth/state"
 	"github.com/krewire/auth/web"
-	kweb "github.com/krewire/krewire/pkg/web"
+	kweb "github.com/krewire/krewire/web"
 	"github.com/krewire/ui/styles"
 )
 

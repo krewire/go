@@ -22,8 +22,8 @@ import (
 
 	"github.com/krewire/auth/state"
 
-	_ "github.com/jackc/pgx/v5/stdlib" // pgx driver for the PostgreSQL backend
-	_ "modernc.org/sqlite"             // sqlite driver for the SQLite backend
+	_ "github.com/krewire/hub/postgres" // pgx driver for the PostgreSQL backend
+	_ "github.com/krewire/hub/sqlite"   // sqlite driver for the SQLite backend
 )
 
 // Clock is a settable time source shared by a test and its stores.

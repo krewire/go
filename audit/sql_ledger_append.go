@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/krewire/krewire/pkg/errs"
+	"github.com/krewire/krewire/errs"
 )
 
 // maxAppendAttempts bounds retries when concurrent appenders race for the

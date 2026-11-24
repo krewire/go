@@ -1,4 +1,4 @@
-package app_test
+package main
 
 import (
 	"errors"
@@ -9,7 +9,6 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/krewire/auth/internal/app"
 	"github.com/krewire/auth/middleware"
 )
 
@@ -38,9 +37,9 @@ func (l *testLogger) Output() string {
 
 func TestEmailSender_NoMailTransport(t *testing.T) {
 	logger := &testLogger{}
-	cfg := &app.Config{}
+	cfg := &Config{}
 
-	sender := app.NewEmailSender(cfg, logger)
+	sender := NewEmailSender(cfg, logger)
 
 	toEmail := "user@example.com"
 	rawToken := "tok_secret_999888777"
@@ -48,7 +47,7 @@ func TestEmailSender_NoMailTransport(t *testing.T) {
 	body := fmt.Sprintf("Click to reset: https://id.krewire.com/reset-password?token=%s", rawToken)
 
 	err := sender(toEmail, subject, body)
-	if !errors.Is(err, app.ErrNoMailTransport) {
+	if !errors.Is(err, ErrNoMailTransport) {
 		t.Fatalf("expected ErrNoMailTransport, got %v", err)
 	}
 
@@ -79,9 +78,9 @@ func TestEmailSender_NoMailTransport(t *testing.T) {
 
 func TestEmailSender_DebugLoggingDoesNotLeakSecrets(t *testing.T) {
 	logger := &testLogger{}
-	cfg := &app.Config{}
+	cfg := &Config{}
 
-	sender := app.NewEmailSender(cfg, logger)
+	sender := NewEmailSender(cfg, logger)
 
 	token := "sensitive_auth_token_value_abc123"
 	recoveryCode := "ABCDE-12345"
@@ -100,13 +99,13 @@ func TestEmailSender_DebugLoggingDoesNotLeakSecrets(t *testing.T) {
 
 func TestEmailSender_SMTPFailureRedacted(t *testing.T) {
 	logger := &testLogger{}
-	cfg := &app.Config{
+	cfg := &Config{
 		SMTPHost: "127.0.0.1",
 		SMTPPort: "65534", // closed port
 		SMTPFrom: "auth@krewire.test",
 	}
 
-	sender := app.NewEmailSender(cfg, logger)
+	sender := NewEmailSender(cfg, logger)
 
 	token := "tok_smtp_secret_456"
 	body := fmt.Sprintf("Your reset token: https://auth.krewire.test/reset-password?token=%s", token)
@@ -124,7 +123,7 @@ func TestEmailSender_SMTPFailureRedacted(t *testing.T) {
 
 func TestLoadConfig_TrustedProxies(t *testing.T) {
 	t.Setenv("AUTH_TRUSTED_PROXIES", "10.0.0.0/8, 172.16.0.1, 192.168.1.0/24")
-	cfg, err := app.LoadConfig(nil)
+	cfg, err := LoadConfig(nil)
 	if err != nil {
 		t.Fatalf("LoadConfig unexpected error: %v", err)
 	}
@@ -138,7 +137,7 @@ func TestLoadConfig_TrustedProxies(t *testing.T) {
 
 func TestLoadConfig_InvalidTrustedProxies(t *testing.T) {
 	t.Setenv("AUTH_TRUSTED_PROXIES", "invalid-network-cidr")
-	_, err := app.LoadConfig(nil)
+	_, err := LoadConfig(nil)
 	if err == nil {
 		t.Fatal("expected error for invalid CIDR, got nil")
 	}
@@ -150,7 +149,7 @@ func TestLoadConfig_InvalidTrustedProxies(t *testing.T) {
 func TestLoadConfig_TrustProxyWithoutExplicitRanges(t *testing.T) {
 	t.Setenv("AUTH_TRUST_PROXY", "true")
 	t.Setenv("AUTH_TRUSTED_PROXIES", "")
-	cfg, err := app.LoadConfig(nil)
+	cfg, err := LoadConfig(nil)
 	if err != nil {
 		t.Fatalf("LoadConfig unexpected error: %v", err)
 	}
@@ -168,7 +167,7 @@ func TestServerLogRequests_ProxyIntegration(t *testing.T) {
 	logger := &testLogger{}
 	var capturedIP string
 	handler := middleware.TrustProxyNetworks(trusted...)(
-		app.LogRequests(logger)(
+		LogRequests(logger)(
 			http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				capturedIP = middleware.ClientIP(r)
 				w.WriteHeader(http.StatusOK)

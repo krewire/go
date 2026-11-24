@@ -19,7 +19,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/krewire/krewire/pkg/errs"
+	"github.com/krewire/krewire/errs"
 )
 
 // Defaults for ID token verification.

@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/krewire/krewire/pkg/errs"
-	"github.com/krewire/krewire/pkg/orm"
+	"github.com/krewire/krewire/errs"
+	"github.com/krewire/krewire/orm"
 )
 
 const sqlAuditTable = "auth_audit_events"

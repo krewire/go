@@ -15,7 +15,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/krewire/krewire/pkg/errs"
+	"github.com/krewire/krewire/errs"
 )
 
 // OIDCConfig contains endpoints and credentials for an OpenID Connect provider.

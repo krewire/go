@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/krewire/krewire/pkg/errs"
+	"github.com/krewire/krewire/errs"
 )
 
 // encryptedSecretPrefix marks an mfa_secret value sealed with AES-256-GCM.

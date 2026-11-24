@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/krewire/krewire/pkg/errs"
+	"github.com/krewire/krewire/errs"
 )
 
 // RedisOptions configures the Redis connection for session storage.

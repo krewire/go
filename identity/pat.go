@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/krewire/krewire/pkg/errs"
+	"github.com/krewire/krewire/errs"
 )
 
 const (

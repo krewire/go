@@ -16,7 +16,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/krewire/krewire/pkg/errs"
+	"github.com/krewire/krewire/errs"
 )
 
 // SAMLConfig defines Service Provider and Identity Provider metadata for SAML 2.0.

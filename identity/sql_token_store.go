@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/krewire/krewire/pkg/errs"
-	"github.com/krewire/krewire/pkg/orm"
+	"github.com/krewire/krewire/errs"
+	"github.com/krewire/krewire/orm"
 )
 
 const sqlTokensTable = "auth_personal_access_tokens"

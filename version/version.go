@@ -1,6 +1,6 @@
-package auth
+package version
 
-import "github.com/krewire/krewire/pkg/version"
+import "github.com/krewire/krewire/version"
 
 // Version is the current semantic version of the Krewire Auth private platform.
 var Version = version.MustParseVersion("0.2.0")

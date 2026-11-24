@@ -1,4 +1,4 @@
-package platform
+package main
 
 import (
 	"context"
@@ -7,25 +7,21 @@ import (
 	"strings"
 	"time"
 
-	// Database drivers registered for runtime selection via AUTH_DATABASE_DRIVER.
-	_ "github.com/jackc/pgx/v5/stdlib"
-	_ "modernc.org/sqlite"
+	_ "github.com/krewire/hub/postgres"
+	_ "github.com/krewire/hub/sqlite"
 )
 
 const (
-	// SQLite connection pool defaults.
 	DefaultSQLiteMaxOpenConns    = 25
 	DefaultSQLiteMaxIdleConns    = 5
 	DefaultSQLiteConnMaxLifetime = 10 * time.Minute
 
-	// Remote DB connection pool defaults.
 	DefaultRemoteMaxOpenConns    = 25
 	DefaultRemoteMaxIdleConns    = 10
 	DefaultRemoteConnMaxIdleTime = 5 * time.Minute
 	DefaultRemoteConnMaxLifetime = 30 * time.Minute
 )
 
-// SQLDriverName maps accepted driver aliases to registered driver names.
 func SQLDriverName(driver string) string {
 	switch strings.ToLower(strings.TrimSpace(driver)) {
 	case "sqlite", "sqlite3":
@@ -37,7 +33,6 @@ func SQLDriverName(driver string) string {
 	}
 }
 
-// OpenDatabase opens and configures an SQL database connection pool.
 func OpenDatabase(ctx context.Context, driver, dsn string) (*sql.DB, error) {
 	name := SQLDriverName(driver)
 	db, err := sql.Open(name, dsn)
