@@ -35,8 +35,8 @@ func TestIsForbiddenImport(t *testing.T) {
 		"github.com/krewire/dash":            true,
 		"github.com/krewire/dash/pkg/deploy": true,
 		"github.com/krewire/dashboard":       false,
-		"github.com/krewire/auth/pkg/rbac":   false,
-		"github.com/krewire/cloud/pkg/api":   false,
+		"github.com/krewire/auth/rbac":       false,
+		"github.com/krewire/cloud/api":       false,
 	}
 	for path, want := range cases {
 		if _, got := isForbiddenImport(path); got != want {

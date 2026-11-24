@@ -8,11 +8,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/krewire/auth/pkg/audit"
-	"github.com/krewire/auth/pkg/identity"
-	"github.com/krewire/auth/pkg/middleware"
-	"github.com/krewire/auth/pkg/rbac"
-	"github.com/krewire/auth/pkg/sso"
+	"github.com/krewire/auth/audit"
+	"github.com/krewire/auth/identity"
+	"github.com/krewire/auth/middleware"
+	"github.com/krewire/auth/rbac"
+	"github.com/krewire/auth/sso"
 	"github.com/krewire/cloud/controlplane"
 )
 

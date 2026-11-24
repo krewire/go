@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/krewire/auth/pkg/audit"
-	"github.com/krewire/auth/pkg/identity"
-	"github.com/krewire/auth/pkg/rbac"
+	"github.com/krewire/auth/audit"
+	"github.com/krewire/auth/identity"
+	"github.com/krewire/auth/rbac"
 	"github.com/krewire/cloud/controlplane"
 	"github.com/krewire/cloud/supervisor"
 )

@@ -7,9 +7,9 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/krewire/auth/pkg/audit"
-	"github.com/krewire/auth/pkg/identity"
-	"github.com/krewire/auth/pkg/middleware"
+	"github.com/krewire/auth/audit"
+	"github.com/krewire/auth/identity"
+	"github.com/krewire/auth/middleware"
 	"github.com/krewire/cloud/controlplane"
 	"github.com/krewire/cloud/supervisor"
 )

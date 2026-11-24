@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/krewire/auth/pkg/rbac"
+	"github.com/krewire/auth/rbac"
 )
 
 func mkdirAll(t *testing.T, p string) string {

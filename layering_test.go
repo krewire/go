@@ -17,15 +17,15 @@ func TestLayering(t *testing.T) {
 
 	// Leaf/core subsystems must never import high-level orchestrators like pkg/api, cmd, or internal app
 	bannedInLeaf := map[string][]string{
-		"controlplane": {"github.com/krewire/cloud/pkg/api", "github.com/krewire/cloud/cmd", "github.com/krewire/cloud/internal", "github.com/krewire/cloud/agentruntime"},
-		"runner":       {"github.com/krewire/cloud/pkg/api", "github.com/krewire/cloud/cmd", "github.com/krewire/cloud/internal"},
-		"supervisor":   {"github.com/krewire/cloud/pkg/api", "github.com/krewire/cloud/cmd", "github.com/krewire/cloud/internal"},
-		"gateway":      {"github.com/krewire/cloud/pkg/api", "github.com/krewire/cloud/cmd", "github.com/krewire/cloud/internal"},
-		"billing":      {"github.com/krewire/cloud/pkg/api", "github.com/krewire/cloud/cmd", "github.com/krewire/cloud/internal"},
-		"agentruntime": {"github.com/krewire/cloud/pkg/api", "github.com/krewire/cloud/cmd", "github.com/krewire/cloud/internal"},
+		"controlplane": {"github.com/krewire/cloud/api", "github.com/krewire/cloud/cmd", "github.com/krewire/cloud/internal", "github.com/krewire/cloud/agentruntime"},
+		"runner":       {"github.com/krewire/cloud/api", "github.com/krewire/cloud/cmd", "github.com/krewire/cloud/internal"},
+		"supervisor":   {"github.com/krewire/cloud/api", "github.com/krewire/cloud/cmd", "github.com/krewire/cloud/internal"},
+		"gateway":      {"github.com/krewire/cloud/api", "github.com/krewire/cloud/cmd", "github.com/krewire/cloud/internal"},
+		"billing":      {"github.com/krewire/cloud/api", "github.com/krewire/cloud/cmd", "github.com/krewire/cloud/internal"},
+		"agentruntime": {"github.com/krewire/cloud/api", "github.com/krewire/cloud/cmd", "github.com/krewire/cloud/internal"},
 	}
 
-	for _, scanDir := range []string{"pkg", "agentruntime", "controlplane", "gateway", "runner", "supervisor"} {
+	for _, scanDir := range []string{"agentruntime", "controlplane", "gateway", "runner", "supervisor", "billing", "compliance", "mtls", "secrets"} {
 		dirPath := filepath.Join(root, scanDir)
 		if _, statErr := os.Stat(dirPath); statErr != nil {
 			continue
@@ -46,9 +46,6 @@ func TestLayering(t *testing.T) {
 				return nil
 			}
 			subsystem := parts[0]
-			if subsystem == "pkg" && len(parts) >= 2 {
-				subsystem = parts[1]
-			}
 
 			banned, exists := bannedInLeaf[subsystem]
 			if !exists {

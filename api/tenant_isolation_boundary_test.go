@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/krewire/auth/pkg/rbac"
+	"github.com/krewire/auth/rbac"
 	"github.com/krewire/cloud/controlplane"
 	"github.com/krewire/cloud/supervisor"
 )
