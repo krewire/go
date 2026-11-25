@@ -20,7 +20,7 @@ Security and sustainability invariants enforced by `web`:
 ## Core Concepts & APIs
 
 - `WebFS embed.FS`: Embedded filesystem containing:
-  - `layouts/AuthLayout.kiw`: Shared Pop-Brutalist authentication layout.
+  - `layouts/AuthLayout.kiw`: Shared clean, modern authentication layout.
   - `pages/Login.kiw`, `pages/Register.kiw`, `pages/ForgotPassword.kiw`, `pages/ResetPassword.kiw`, `pages/TwoFactorChallenge.kiw`, `pages/TwoFactorSetup.kiw`, `pages/Logout.kiw`, `pages/Account.kiw`.
   - `public/favicon.ico`, `public/favicon.svg`.
 
