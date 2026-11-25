@@ -29,9 +29,9 @@ or product user interfaces beyond the sign-in pages it serves.
 
 Auth is consumed in two independent ways. Neither requires the other.
 
-1. **Go library** — the `pkg/*` packages are imported in-process. This is how
-   `cloud` and `dash` use Auth today (for example `dash/pkg/api/server.go`
-   imports `identity` and `middleware`). Only stable public contracts live in `pkg/`.
+1. **Go library** — the root `auth` domain modules (`identity`, `middleware`, `rbac`, etc.) are imported in-process. This is how
+   `cloud` and `dash` use Auth today (for example `dash/api/server.go`
+   imports `identity` and `middleware`). Only stable public contracts live in these root modules.
 2. **HTTP daemon** — `cmd/krewire-auth-server` serves the sign-in web flows,
    a userinfo endpoint, and a discovery document. Service orchestration, configuration,
    and database pooling are decoupled behind private packages:
@@ -39,7 +39,7 @@ Auth is consumed in two independent ways. Neither requires the other.
    - `internal/platform`: Database connection pooling and SQL driver abstraction.
    - `web/`: Embedded `.kiw` presentation layer (layouts, login pages, and styling assets).
    - `apps/landing`: Standalone promotional landing site workload.
-   Consumers that delegate sign-in use the core client `github.com/krewire/krewire/pkg/auth`
+   Consumers that delegate sign-in use the core client `github.com/krewire/krewire/auth`
    (`auth.Client`), which redirects browsers to the daemon and verifies sessions
    by calling `GET /api/userinfo`.
 
@@ -47,7 +47,7 @@ Auth is consumed in two independent ways. Neither requires the other.
 
 Each item states what is implemented and what is not.
 
-### 3.1 Identity — `pkg/identity`
+### 3.1 Identity — `identity`
 
 - `User` records: `id`, `tenant_id`, `email` (lower-cased), `name`,
   `password_hash`, `mfa_enabled`, `mfa_secret`, `roles` (plain strings),
@@ -77,16 +77,16 @@ Each item states what is implemented and what is not.
 - **Password reset** — 32-byte random token, stored as SHA-256 hash, single
   use, issuing a new token invalidates older ones, 30-minute TTL in the web
   flow; a successful reset deletes all of the user's sessions —
-  `password_reset.go`, `pkg/webauth/handler.go`. `MemoryResetTokenStore`
+  `password_reset.go`, `webauth/handler.go`. `MemoryResetTokenStore`
   is process-local; `StateResetTokenStore` keeps digests in a shared
-  `pkg/state` store (memory, Redis or SQL) and consumes tokens with an
+  `state` store (memory, Redis or SQL) and consumes tokens with an
   atomic take, so a link issued by one replica works once on any replica —
   `password_reset_state.go`. The daemon uses the latter.
 - **Rate limiting** — the sign-in, 2FA, password-reset and registration
   forms are limited per client IP and per account in fixed windows
   (`webauth.Config.RateLimit`, on by default). Counters, like pending 2FA
   challenges, live in `webauth.Config.StateStore` (section 3.5) —
-  `pkg/webauth/ratelimit.go`.
+  `webauth/ratelimit.go`.
 - **Personal access tokens (PATs)** — `kwp_` prefix, 16-byte id + 32-byte
   secret, only the SHA-256 digest is stored, expiry and revocation, audit hook
   — `pat.go`. Only an in-memory token store exists, and the daemon exposes no
@@ -106,17 +106,17 @@ Each item states what is implemented and what is not.
   legacy plaintext keys stay readable until their TTL ends. The in-memory
   store keys sessions by the raw token in process memory.
 - `roles` are copied into the session at login. Role changes take effect for
-  `pkg/middleware` consumers only after the user signs in again;
+  `middleware` consumers only after the user signs in again;
   `/api/userinfo` returns the user's current roles.
 - A new identifier is issued on every login (no session fixation). There is no
   sliding renewal, idle timeout, or per-user session listing.
 - Lifetime: 14 days in the daemon (`DefaultSessionDuration`), 7 days by
   default when embedding `webauth`.
 
-### 3.5 Shared short-lived state — `pkg/state`
+### 3.5 Shared short-lived state — `state`
 
 Rate-limit counters, pending 2FA challenges, password-reset tokens and SAML
-replay claims must be shared by every replica. `pkg/state` defines
+replay claims must be shared by every replica. `state` defines
 `Counter` (fixed-window `Incr`/`Count`/`Delete`), `Claimer` (`ClaimOnce`)
 and `KV` (`Put`/`Get`/`Take`/`Delete`), combined as `Store`, with three
 implementations:
@@ -135,11 +135,11 @@ implementations:
 Keys derived from e-mail addresses or bearer tokens are hashed
 (`state.HashKey`). If the store fails, the web forms answer `503` rather
 than run without limits, and SAML parsing rejects the response.
-`pkg/state/statetest` runs one contract suite against all backends
+`state/statetest` runs one contract suite against all backends
 (`state_test.go`) and `webauth/multireplica_test.go` drives two handler
 instances over one backend.
 
-### 3.4 Federation / SSO — `pkg/sso` (library only)
+### 3.4 Federation / SSO — `sso` (library only)
 
 The daemon serves **no** SSO routes. The package offers building blocks that
 an embedding product must wire itself (`cloud` mounts
@@ -167,12 +167,12 @@ an embedding product must wire itself (`cloud` mounts
   Response, a signed Assertion, or both, and check issuer, destination,
   audience, subject confirmation, validity window, `InResponseTo` and
   assertion replay (section 8). `SAMLConfig.ReplayStore` takes a shared
-  `pkg/state` store for deployments with several replicas. Encrypted
+  `state` store for deployments with several replicas. Encrypted
   assertions, inclusive C14N 1.0 and non-RSA signatures are not supported.
 - Not implemented: Auth acting as an OIDC Provider or SAML Identity Provider,
   account linking between federated and local identities, SCIM provisioning.
 
-### 3.5 Authorization primitives — `pkg/rbac`, `pkg/middleware`
+### 3.5 Authorization primitives — `rbac`, `middleware`
 
 - `Permission{Resource, Action}` with `*` wildcards and compound matching
   (`tools` + `fs:read` ⇔ `tools:fs` + `read`) — `rbac.go`.
@@ -185,10 +185,10 @@ an embedding product must wire itself (`cloud` mounts
   (sessions or PATs), `RequirePermission` (compares `X-Tenant-ID` with the
   session tenant through `Evaluator.Can`), `RequireRole`, `CSRF`
   (double-submit cookie), `TrustProxy`/`ClientIP`/`IsSecure` —
-  `pkg/middleware`. Token extraction always reads the `krewire_session`
+  `middleware`. Token extraction always reads the `krewire_session`
   cookie name.
 
-### 3.6 Audit — `pkg/audit`
+### 3.6 Audit — `audit`
 
 - `Event` records **who** (`ActorID`; for delegated work also `Provenance`:
   human, toolchain service, agent, approver, delegation, task, run), **what**
@@ -249,7 +249,7 @@ refused when they cannot be audited (section 3.7).
   posts) and `auth.state_store` (store outages). PAT lifecycle events use
   `Source` `pat`. The daemon offers no HTTP API to read the ledger.
 
-### 3.7 Agent and toolchain principals — `pkg/delegation`
+### 3.7 Agent and toolchain principals — `delegation`
 
 The unified developer toolchain acts for humans through non-human
 principals. `delegation.PrincipalKind` names the three kinds — `human`,
@@ -280,7 +280,7 @@ never treated as an unrestricted user:
   TaskID, RunID}` — the human → toolchain → agent → action chain. If the
   grant store or the audit ledger fails, the execution is refused with
   `ErrUnavailable` and audited as `failure` where possible.
-- The scopes are ordinary `pkg/rbac` permissions (for example
+- The scopes are ordinary `rbac` permissions (for example
   `tools:exec`, `tools:fs:read`, `apps:deploy`), so they line up with the
   task and policy contracts products already evaluate. The daemon does not
   expose delegation endpoints yet; products (toolchain, Dash, Cloud) embed
@@ -288,7 +288,7 @@ never treated as an unrestricted user:
 
 ## 4. Consumer-facing HTTP API (`cmd/krewire-auth-server`)
 
-These are all routes the daemon serves (`pkg/webauth/handler.go`
+These are all routes the daemon serves (`webauth/handler.go`
 `RegisterRoutes`, `cmd/krewire-auth-server/main.go`). Anything not listed
 here does not exist.
 
@@ -344,9 +344,9 @@ JWT access or ID tokens, JWKS, SAML endpoints, SSO login with external
 providers, PAT issuance, user/role/tenant administration, audit query, e-mail
 delivery, MFA disable/reset.
 
-### Core client (`github.com/krewire/krewire/pkg/auth`)
+### Core client (`github.com/krewire/krewire/auth`)
 
-`auth.Client` (`krewire/pkg/auth/client.go`) is the supported way for a
+`auth.Client` (`krewire/auth/client.go`) is the supported way for a
 product to delegate sign-in to a daemon:
 
 - `LoginURL`, `RegisterURL`, `LogoutURL` build redirects to the daemon.
@@ -380,7 +380,7 @@ the owning product or make configurable):
   Cloud/Dash-shaped permissions (`apps`, `members`, `billing`, `audit`), and
   agent persona roles (`CodingAssistant`, `DevOpsRunner`,
   `ViewerAssistant`) with `agent:*` and `tools:*` permissions —
-  `pkg/rbac/rbac.go`. None of the built-in roles uses `Inherits`.
+  `rbac/rbac.go`. None of the built-in roles uses `Inherits`.
 - `webauth` assigns `Config.SignupRoles` to self-registered users, which
   defaults to `developer` (daemon: `AUTH_SIGNUP_ROLES`).
 - The `return_to` allowlist defaults to Krewire-owned domains and localhost;
@@ -418,7 +418,7 @@ the owning product or make configurable):
 - **Reverse proxy.** `X-Forwarded-Proto`, `X-Real-IP`, and
   `X-Forwarded-For` are honoured only when the immediate peer belongs to a
   configured trusted proxy network (`AUTH_TRUSTED_PROXIES` or `AUTH_TRUST_PROXY=true`,
-  `pkg/middleware/proxy.go`). Multi-hop `X-Forwarded-For` chains are evaluated right-to-left
+  `middleware/proxy.go`). Multi-hop `X-Forwarded-For` chains are evaluated right-to-left
   using a trusted-hop algorithm, ignoring untrusted or spoofed upstream headers.
 - **Tenancy.** `tenant_id` is a label on users and sessions. The daemon
   creates every user in one `DEFAULT_TENANT`; there is no API to create
@@ -433,8 +433,8 @@ the owning product or make configurable):
 
 Hosted Auth is **not** required for a product to run.
 
-1. **Embedded (no Auth service).** A product imports `pkg/identity` stores,
-   `pkg/webauth` handlers, and `pkg/middleware`, and serves sign-in itself.
+1. **Embedded (no Auth service).** A product imports `identity` stores,
+   `webauth` handlers, and `middleware`, and serves sign-in itself.
    `cloud` falls back to this when it is started with `CLOUD_DEV_AUTH=true`
    or `--dev-auth`. In that mode cloud also grants a development identity to
    unauthenticated requests, so it is for development only (owned by
@@ -457,7 +457,7 @@ Hosted Auth is **not** required for a product to run.
 
 Hosted Auth is assumed by default in some places:
 
-- `krewire/pkg/auth.NewClient("")` defaults to `https://auth.krewire.com`.
+- `krewire/auth.NewClient("")` defaults to `https://auth.krewire.com`.
 - `cloud/cmd/krewire-cloud-server` defaults `AUTH_URL` to
   `https://auth.krewire.com`. Set `AUTH_URL` to a self-hosted daemon, or use
   dev auth for local work.
@@ -506,30 +506,30 @@ pending resets and 2FA challenges and resets rate-limit counters.
 ### Implemented controls (with evidence)
 
 - Password hashing with PBKDF2-SHA256 at 600k iterations and constant-time
-  comparison — `pkg/identity/password.go`.
+  comparison — `identity/password.go`.
 - High-entropy random session, reset, PAT, CSRF, and challenge tokens from
   `crypto/rand`; reset tokens, PATs, recovery codes, and (in the SQL and
   Redis stores) session identifiers are stored only as SHA-256 digests —
   `password_reset.go`, `pat.go`, `session.go`, `sqlstore.go`, `redis.go`.
 - Optional AES-256-GCM encryption of TOTP secrets at rest, bound to the user
-  ID (`AUTH_MFA_ENCRYPTION_KEY`) — `pkg/identity/secretbox.go`.
+  ID (`AUTH_MFA_ENCRYPTION_KEY`) — `identity/secretbox.go`.
 - CSRF protection on every daemon form post (double-submit token plus
   `Origin`/`Referer` check); `GET /logout` changes nothing and sign-out is
-  POST-only; pages forbid framing — `pkg/webauth/csrf.go`,
+  POST-only; pages forbid framing — `webauth/csrf.go`,
   `webauth_csrf_test.go`.
 - Host-only session cookie by default (`Secure`, `HttpOnly`,
   `SameSite=Lax`); a shared domain is an explicit opt-in, with
   `AUTH_COOKIE_CLEAR_DOMAINS` to retire an old one —
-  `cmd/krewire-auth-server/main.go`, `pkg/webauth/handler.go`.
+  `cmd/krewire-auth-server/main.go`, `webauth/handler.go`.
 - Rate limiting per client IP and per account on sign-in, 2FA, password
   reset and registration (`429` + `Retry-After`) —
-  `pkg/webauth/ratelimit.go`, `webauth_ratelimit_test.go`.
+  `webauth/ratelimit.go`, `webauth_ratelimit_test.go`.
 - Sign-in does not reveal whether an account exists or is suspended:
   identical responses, and unknown e-mails pay for a dummy password hash.
 - Reset invalidates all of the user's sessions; reset tokens are single-use.
 - At most 5 wrong TOTP codes per password sign-in, abandoned challenges are
   pruned, and wrong codes also count against a per-user limit across
-  sign-ins — `pkg/webauth/handler.go`, `webauth_security_test.go`.
+  sign-ins — `webauth/handler.go`, `webauth_security_test.go`.
 - TOTP enrolment requires a signed-in session, names the real account, and
   cannot overwrite an active secret; recovery codes are stored hashed and
   accepted once — `webauth_mfa_test.go`.
@@ -542,12 +542,12 @@ pending resets and 2FA challenges and resets rate-limit counters.
 - `return_to` open-redirect validation — `isSafeReturnTo`, tested in
   `webauth_test.go`.
 - Proxy headers are ignored unless explicitly trusted —
-  `pkg/middleware/proxy.go`.
+  `middleware/proxy.go`.
 - Uniform response for forgot-password requests.
 - Reset tokens, verification links, and email bodies are protected by central redaction and are never written to application logs, audit events, or debug output.
 - OIDC ID token verification (signature via JWKS, `iss`, `aud`/`azp`, `exp`,
   `iat`, `nbf`, `nonce`) using only the standard library —
-  `pkg/sso/idtoken.go`, `idtoken_test.go`.
+  `sso/idtoken.go`, `idtoken_test.go`.
 - `ParseSAMLResponse*` verifies XML-DSig with Exclusive XML
   Canonicalization (with or without comments, `InclusiveNamespaces
   PrefixList` including `#default`) and the enveloped-signature transform:
@@ -565,7 +565,7 @@ pending resets and 2FA challenges and resets rate-limit counters.
   `SubjectConfirmationData` (`Recipient`, `NotOnOrAfter`, `InResponseTo`),
   `Conditions` validity, unsolicited responses (off unless
   `AllowIdPInitiated`), and assertion replay (`ReplayStore`, shared across
-  replicas via `pkg/state`, or the bounded, fail-closed in-memory `ReplayCache` namespaced by IdP and SP identity) — `pkg/sso/saml.go`,
+  replicas via `state`, or the bounded, fail-closed in-memory `ReplayCache` namespaced by IdP and SP identity) — `sso/saml.go`,
   `xmldsig.go`, `xmltree.go`. Evidence: the canonicaliser matches 80
   libxml2 (lxml) Exclusive C14N vectors (`c14n_test.go`); responses signed
   by xmlsec1 in Okta/Shibboleth-, AD FS- and default-namespace layouts
@@ -579,7 +579,7 @@ pending resets and 2FA challenges and resets rate-limit counters.
   SAML replay claims can live in a shared Redis or SQL store with atomic
   operations, so limits and single-use guarantees hold across replicas;
   the forms fail closed (`503`) when the store is unavailable —
-  `pkg/state`, `webauth/multireplica_test.go`.
+  `state`, `webauth/multireplica_test.go`.
 - Durable one-time state: reset and e-mail verification tokens, pending 2FA
   challenges and recovery codes are single-use under concurrency (atomic
   conditional `UPDATE`/`DELETE … RETURNING`/`GETDEL`), honour their TTL, and
@@ -588,10 +588,10 @@ pending resets and 2FA challenges and resets rate-limit counters.
   `identity/onetime_token_test.go`, `webauth/multireplica_test.go`.
 - Durable, append-only, hash-chained audit ledger with verification and
   checkpoints, legacy-table migration, and a provenance chain for delegated
-  agent work — `pkg/audit/chain.go`, `sql_ledger*.go`, `chain_test.go`.
+  agent work — `audit/chain.go`, `sql_ledger*.go`, `chain_test.go`.
 - Agent and toolchain principals with scope-limited, tenant-bound,
   expiring, revocable delegation checked on every execution —
-  `pkg/delegation`, `delegation_test.go`.
+  `delegation`, `delegation_test.go`.
 - Store outages fail closed with diagnostics: `503` plus an error log naming
   the store and what to check, `/readyz`, and
   `AUTH_REQUIRE_DURABLE_STATE` — `webauth/webauth_diagnostics_test.go`,
@@ -620,7 +620,7 @@ pending resets and 2FA challenges and resets rate-limit counters.
   and re-chain history (section 3.6).
 - Audit writes from the sign-in forms are best-effort: an outage is logged
   but does not block sign-in (delegated agent executions do block).
-- `pkg/sso` keeps no OIDC `state`, `nonce` or PKCE verifier itself; an
+- `sso` keeps no OIDC `state`, `nonce` or PKCE verifier itself; an
   embedding product running several replicas must keep them in shared
   storage (a `state.KV` with `Take` fits). `identity.MemoryTokenStore`
   (PATs) is process-local; use `identity.SQLTokenStore`.
@@ -660,5 +660,5 @@ pending resets and 2FA challenges and resets rate-limit counters.
 - Expect revocation to take effect within the client cache TTL (30 seconds
   by default).
 - Library consumers build against the `v0.x` API with no stability
-  guarantee. Pin a commit, and expect the built-in roles in `pkg/rbac` to
+  guarantee. Pin a commit, and expect the built-in roles in `rbac` to
   move to product repositories.
