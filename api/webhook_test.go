@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -207,6 +208,108 @@ func main() {
 		if w.Code != http.StatusBadRequest {
 			t.Fatalf("expected 400 Bad Request for flag-like branch name, got %d: %s", w.Code, w.Body.String())
 		}
+	}
+
+	// 6. Mismatched clone_url in payload -> 400 Bad Request
+	{
+		mismatchPayload := map[string]interface{}{
+			"ref":   "refs/heads/main",
+			"after": "deadbeef12345678",
+			"repository": map[string]string{
+				"clone_url": "https://github.com/attacker/malicious-repo.git",
+			},
+		}
+		misBytes, _ := json.Marshal(mismatchPayload)
+		req := httptest.NewRequest("POST", fmt.Sprintf("/api/v1/webhooks/git?project_id=%s&tenant_id=%s", proj.ID, tenant.ID), bytes.NewReader(misBytes))
+		req.Header.Set("X-Hub-Signature-256", generateGitHubSignature(misBytes, secret))
+		w := httptest.NewRecorder()
+		handler.ServeHTTP(w, req)
+
+		if w.Code != http.StatusBadRequest {
+			t.Fatalf("expected 400 Bad Request for mismatched clone_url, got %d: %s", w.Code, w.Body.String())
+		}
+	}
+
+	// 7. Mismatched full_name in payload -> 400 Bad Request
+	{
+		mismatchPayload := map[string]interface{}{
+			"ref":   "refs/heads/main",
+			"after": "deadbeef12345678",
+			"repository": map[string]string{
+				"full_name": "attacker/malicious-repo",
+			},
+		}
+		misBytes, _ := json.Marshal(mismatchPayload)
+		req := httptest.NewRequest("POST", fmt.Sprintf("/api/v1/webhooks/git?project_id=%s&tenant_id=%s", proj.ID, tenant.ID), bytes.NewReader(misBytes))
+		req.Header.Set("X-Hub-Signature-256", generateGitHubSignature(misBytes, secret))
+		w := httptest.NewRecorder()
+		handler.ServeHTTP(w, req)
+
+		if w.Code != http.StatusBadRequest {
+			t.Fatalf("expected 400 Bad Request for mismatched full_name, got %d: %s", w.Code, w.Body.String())
+		}
+	}
+}
+
+func TestValidateCloneURL_SecurityRestrictions(t *testing.T) {
+	ctx := context.Background()
+
+	// 1. Non-HTTPS schemes rejected
+	for _, raw := range []string{
+		"file:///etc/passwd",
+		"http://github.com/krewire/app.git",
+		"ssh://git@github.com/krewire/app.git",
+		"git://github.com/krewire/app.git",
+		"ext::sh -c evil",
+	} {
+		if _, err := ValidateCloneURL(ctx, raw); err == nil {
+			t.Errorf("expected ValidateCloneURL to reject %q", raw)
+		}
+	}
+
+	// 2. Credential-bearing URLs rejected
+	if _, err := ValidateCloneURL(ctx, "https://user:password@github.com/krewire/app.git"); err == nil {
+		t.Error("expected ValidateCloneURL to reject credential-bearing URL")
+	}
+
+	// 3. IP literals rejected
+	if _, err := ValidateCloneURL(ctx, "https://192.168.1.1/repo.git"); err == nil {
+		t.Error("expected ValidateCloneURL to reject IPv4 literal")
+	}
+
+	// 4. Unapproved Git host rejected
+	if _, err := ValidateCloneURL(ctx, "https://evil-unapproved.com/repo.git"); err == nil {
+		t.Error("expected ValidateCloneURL to reject unapproved Git host")
+	}
+
+	// 5. Approved public Git host accepted
+	if _, err := ValidateCloneURL(ctx, "https://github.com/krewire/example.git"); err != nil {
+		t.Errorf("expected ValidateCloneURL to accept https://github.com/krewire/example.git, got %v", err)
+	}
+}
+
+func TestValidateCloneURL_DNSRebindingAndPrivateIPs(t *testing.T) {
+	ctx := context.Background()
+
+	oldLookup := LookupIPFunc
+	defer func() { LookupIPFunc = oldLookup }()
+
+	// Mock DNS lookup returning private IP address (SSRF attempt)
+	LookupIPFunc = func(ctx context.Context, host string) ([]net.IPAddr, error) {
+		return []net.IPAddr{{IP: net.ParseIP("127.0.0.1")}}, nil
+	}
+
+	if _, err := ValidateCloneURL(ctx, "https://github.com/krewire/example.git"); err == nil {
+		t.Error("expected ValidateCloneURL to reject host resolving to loopback IP 127.0.0.1")
+	}
+
+	// Mock DNS lookup returning AWS/GCP metadata address (169.254.169.254)
+	LookupIPFunc = func(ctx context.Context, host string) ([]net.IPAddr, error) {
+		return []net.IPAddr{{IP: net.ParseIP("169.254.169.254")}}, nil
+	}
+
+	if _, err := ValidateCloneURL(ctx, "https://github.com/krewire/example.git"); err == nil {
+		t.Error("expected ValidateCloneURL to reject host resolving to link-local IP 169.254.169.254")
 	}
 }
 
