@@ -6,7 +6,25 @@ Welcome to the **Krewire Auth** repository documentation. This repository (`gith
 
 - [Getting Started](getting-started.md): Local development setup, environment variables, running the standalone server, and database configuration.
 - [Architecture & Design](architecture.md): Platform responsibilities, consumer HTTP API, authorization ownership, trust boundaries, deployment modes (hosted, self-hosted, embedded), and security posture.
+- [Module Reference](modules/index.md): Overview of the 12-module architecture, dependency hierarchy, and cross-module verification commands.
 - [Contributing Guide](../CONTRIBUTING.md): Coding conventions, testing requirements, quality gates, and pull request workflow.
+
+## Module Reference
+
+Detailed documentation for each of the 12 independent Go modules in `github.com/krewire/auth` (see [Module Reference Index](modules/index.md)):
+
+- [audit](modules/audit.md): Tamper-evident hash-chained audit ledger, provenance tracking, and log redaction.
+- [conformance](modules/conformance.md): Layering guard and pure-Go / cross-compilation verification suite.
+- [delegation](modules/delegation.md): Bounded human-to-service-to-agent authority grants and per-call authorization.
+- [identity](modules/identity.md): Users, PBKDF2 passwords, TOTP/backup codes, sessions, PATs, and reset tokens.
+- [middleware](modules/middleware.md): HTTP authentication (session/PAT), RBAC guards, double-submit CSRF, and trusted proxies.
+- [rbac](modules/rbac.md): Tenant-isolated `resource:action` permission matching and role inheritance.
+- [server](modules/server.md): Standalone `krewire-auth-server` HTTP daemon, readiness checks, and audit CLI.
+- [sso](modules/sso.md): OAuth 2.0 / OIDC client, ID token JWKS verification, and hardened SAML 2.0 SP.
+- [state](modules/state.md): Atomic shared short-lived security state (`Memory`, `Redis`, `SQL`).
+- [version](modules/version.md): Semantic version and ecosystem compatibility declarations.
+- [web](modules/web.md): Embedded `.kiw` UI layouts, authentication pages, and static assets.
+- [webauth](modules/webauth.md): Browser sign-in, registration, 2FA, password recovery, and OIDC discovery routes.
 
 ## Repository Responsibilities
 
