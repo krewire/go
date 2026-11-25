@@ -16,7 +16,7 @@
 
 ## 1. Executive Summary & Objective
 
-In modern agentic software development, autonomous AI agents (such as Krewire Krew and developer assistants) require execution access to run compilers, linters, test runners, and file inspection tools. However, **AI-generated commands, code, and arguments must be treated as untrusted input**.
+In modern agentic software development, autonomous AI agents (such as Krewire Agent and developer assistants) require execution access to run compilers, linters, test runners, and file inspection tools. However, **AI-generated commands, code, and arguments must be treated as untrusted input**.
 
 Per **Pillar 1: Secure (S1)** and the [AI-Native Engineering Ecosystem Model](https://github.com/krewire/internal/issues/8), agent execution must be:
 - **Isolated**: Strictly contained within tenant workspace boundaries; path traversal attempts outside root fail closed.
