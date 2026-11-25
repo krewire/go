@@ -115,22 +115,22 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.27.x'
-          check-latest: true
+          go-version: '1.27.3'
+          cache: false
 
-      - name: Checkout Dependencies
+      - name: Provision First-Party Dependencies
         run: |
-          if [ ! -d "../krewire" ]; then
-            git clone --depth 1 https://github.com/krewire/krewire.git ../krewire
-          fi
+          mkdir -p ..
+          for repo in krewire hub ui; do
+            if [ ! -d "../${repo}" ]; then
+              echo "Cloning krewire/${repo}..."
+              git clone --depth 1 "https://github.com/krewire/${repo}.git" "../${repo}"
+            fi
+          done
           if [ ! -d "../auth" ]; then
             AUTH_URL="https://x-access-token:${{ secrets.CI_TOKEN || secrets.GITHUB_TOKEN }}@github.com/krewire/auth.git"
             git clone --depth 1 "$AUTH_URL" ../auth
           fi
-          if [ ! -d "../ui" ]; then
-            git clone --depth 1 https://github.com/krewire/ui.git ../ui
-          fi
-          go mod tidy
 
       - name: Verify Formatting (gofmt)
         run: |
@@ -141,14 +141,23 @@ jobs:
             exit 1
           fi
 
+      - name: Module Manifest Verification
+        run: |
+          for mod in agentruntime api billing compliance conformance controlplane gateway mtls runner secrets server supervisor version; do
+            echo "▶ Verifying module manifests in ${mod}..."
+            (cd "${mod}" && go mod verify)
+          done
+
       - name: Static Analysis (go vet)
-        run: go vet ./...
+        run: go vet ./agentruntime/... ./api/... ./billing/... ./compliance/... ./conformance/... ./controlplane/... ./gateway/... ./mtls/... ./runner/... ./secrets/... ./server/... ./supervisor/... ./version/...
 
       - name: Run Test Suite
-        run: go test -v -race ./...
+        run: go test -v -race ./agentruntime/... ./api/... ./billing/... ./compliance/... ./conformance/... ./controlplane/... ./gateway/... ./mtls/... ./runner/... ./secrets/... ./server/... ./supervisor/... ./version/...
 
       - name: Verify Pure-Go Build (CGO_ENABLED=0)
-        run: CGO_ENABLED=0 go build -ldflags="-s -w" ./cmd/krewire-cloud-server
+        run: |
+          CGO_ENABLED=0 go build ./agentruntime/... ./api/... ./billing/... ./compliance/... ./conformance/... ./controlplane/... ./gateway/... ./mtls/... ./runner/... ./secrets/... ./supervisor/... ./version/...
+          CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /dev/null ./server
 
   build-artifacts:
     name: Cross-Compile Server Binaries
@@ -170,6 +179,9 @@ jobs:
           - os: darwin
             arch: arm64
             suffix: ""
+          - os: windows
+            arch: amd64
+            suffix: ".exe"
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -177,21 +189,22 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.27.x'
+          go-version: '1.27.3'
+          cache: false
 
-      - name: Checkout Dependencies
+      - name: Provision First-Party Dependencies
         run: |
-          if [ ! -d "../krewire" ]; then
-            git clone --depth 1 https://github.com/krewire/krewire.git ../krewire
-          fi
+          mkdir -p ..
+          for repo in krewire hub ui; do
+            if [ ! -d "../${repo}" ]; then
+              echo "Cloning krewire/${repo}..."
+              git clone --depth 1 "https://github.com/krewire/${repo}.git" "../${repo}"
+            fi
+          done
           if [ ! -d "../auth" ]; then
             AUTH_URL="https://x-access-token:${{ secrets.CI_TOKEN || secrets.GITHUB_TOKEN }}@github.com/krewire/auth.git"
             git clone --depth 1 "$AUTH_URL" ../auth
           fi
-          if [ ! -d "../ui" ]; then
-            git clone --depth 1 https://github.com/krewire/ui.git ../ui
-          fi
-          go mod tidy
 
       - name: Build Binary
         run: |
@@ -199,10 +212,10 @@ jobs:
           OUTPUT_NAME="krewire-cloud-server-${VERSION}-${{ matrix.os }}-${{ matrix.arch }}${{ matrix.suffix }}"
           mkdir -p dist
           
-          CGO_ENABLED=0 GOOS=${{ matrix.os }} GOARCH=${{ matrix.arch }} go build \
-            -ldflags="-s -w -X 'github.com/krewire/cloud.VersionStringOverride=${VERSION}'" \
+          CGO_ENABLED=0 GOOS=${{ matrix.os }} GOARCH=${{ matrix.arch }} go build -trimpath \
+            -ldflags="-s -w -X 'github.com/krewire/cloud/version.rawVersion=${VERSION}'" \
             -o "dist/${OUTPUT_NAME}" \
-            ./cmd/krewire-cloud-server
+            ./server
             
           cd dist
           sha256sum "${OUTPUT_NAME}" > "${OUTPUT_NAME}.sha256"
@@ -246,7 +259,7 @@ jobs:
           files: |
             release-assets/*
           body: |
-            ### Krewire Cloud PaaS Release — Track: `${{ needs.classify.outputs.track }}`
+            ### Krewire Cloud PaaS Platform Release — Track: `${{ needs.classify.outputs.track }}`
             
             - **Version**: `${{ needs.classify.outputs.version }}`
             - **Track**: `${{ needs.classify.outputs.track }}`

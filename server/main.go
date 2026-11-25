@@ -9,7 +9,7 @@ import (
 )
 
 func main() {
-	fmt.Printf("Starting Krewire Cloud PaaS Engine v%s...\n", version.Version)
+	fmt.Printf("Starting Krewire Cloud PaaS Engine v%s...\n", version.VersionString())
 
 	cfg, err := LoadConfig()
 	if err != nil {
