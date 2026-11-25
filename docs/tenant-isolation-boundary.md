@@ -9,7 +9,7 @@
 | Date | 2026-11-23 |
 | Status | Enforced; untrusted multi-tenancy only on hosts that pass the conformance suite (section 9) |
 | Issues | `krewire/krewire#143` (supersedes the `cloud#26` version of this document) |
-| Code | `pkg/supervisor` (policy, sandbox, seccomp, egress proxy), `pkg/api/provenance.go`, `pkg/runner/confine.go` |
+| Code | `supervisor` (policy, sandbox, seccomp, egress proxy), `api/provenance.go`, `runner/confine.go` |
 
 Krewire Cloud is a single-node PaaS. This document states what separates a tenant
 workload from the host, the control plane and other tenants in each supported mode, how
@@ -208,7 +208,7 @@ server to forbid them.
   Restores are audited with the original deployment's provenance.
 - Provenance is stored on the deployment (`GET /api/v1/deployments/{id}` returns it) and
   attached to the running instance as labels.
-- `pkg/agentruntime` (agent task sandboxes, [agent-runtime-sandbox.md](agent-runtime-sandbox.md))
+- `agentruntime` (agent task sandboxes, [agent-runtime-sandbox.md](agent-runtime-sandbox.md))
   is a library that no Cloud API endpoint calls; it cannot start Cloud workloads, so it
   is not a second launch path.
 
@@ -259,7 +259,7 @@ trusted tenants only.
 # On the target host, as the user the server runs as, with a delegated cgroup:
 CGO_ENABLED=0 KREWIRE_REQUIRE_SANDBOX=1 KREWIRE_TEST_CGROUP_ROOT=/sys/fs/cgroup/<delegated> \
   go test -count=1 -run 'Sandbox|StrictEnforced|Egress|Admit|Provenance' \
-  ./pkg/supervisor ./pkg/api
+  ./supervisor ./api
 ```
 
 `KREWIRE_REQUIRE_SANDBOX=1` turns "sandbox unavailable" skips into failures.

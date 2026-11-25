@@ -28,11 +28,11 @@ any consumer that can reach its HTTP API. It is not part of any single product.
 ```text
    consumers (HTTP)                         Krewire Cloud (single process)
  ┌──────────────────┐   /api/v1/*    ┌──────────────────────────────────────────┐
- │ API clients      │ ─────────────► │ pkg/api ──► pkg/controlplane (SQLite/mem) │
+ │ API clients      │ ─────────────► │ api ──► controlplane (SQLite/mem) │
  │ Git push webhook │ ─────────────► │    │                                     │
- │ Browser (console)│ ─────────────► │    ├──► pkg/runner   (go build)          │
- └──────────────────┘                │    ├──► pkg/supervisor (OS processes)   │
-                                     │    └──► pkg/gateway  (host routing) ◄────┼── workload traffic
+ │ Browser (console)│ ─────────────► │    ├──► runner   (go build)          │
+ └──────────────────┘                │    ├──► supervisor (OS processes)   │
+                                     │    └──► gateway  (host routing) ◄────┼── workload traffic
  ┌──────────────────┐  redirect +    │                                          │   <slug>.CLOUD_DOMAIN
  │ Krewire Auth     │ ◄───────────── │ console login / session check (optional) │
  └──────────────────┘ /api/userinfo  └──────────────────────────────────────────┘
@@ -42,20 +42,20 @@ any consumer that can reach its HTTP API. It is not part of any single product.
 
 Cloud owns:
 
-- **Tenants, projects, and deployment records**: `pkg/controlplane`, stored in SQLite
+- **Tenants, projects, and deployment records**: `controlplane`, stored in SQLite
   (`SQLiteStore`) or in memory (`MemoryStore`).
-- **Builds**: `pkg/runner` runs `go build -trimpath -ldflags="-s -w" .` with
+- **Builds**: `runner` runs `go build -trimpath -ldflags="-s -w" .` with
   `CGO_ENABLED=0` in the deployment's source directory. The default target is the
   host's own `GOOS`/`GOARCH`, because the binary runs on the same host;
   `CLOUD_BUILD_GOOS` and `CLOUD_BUILD_GOARCH` override it.
-- **Process supervision**: `pkg/supervisor` starts the built binary as a child process on
+- **Process supervision**: `supervisor` starts the built binary as a child process on
   a port from 20000 upward, in its own process group, waits until it answers HTTP 200,
   swaps traffic to it, and drains the previous instance's process group (SIGTERM, then
   SIGKILL). Optional isolation is described in [section 10](#security).
 - **Restore after restart**: on startup the server relaunches every project's last
   running deployment from its recorded build artifact and re-registers its routes
   (`Server.RestoreWorkloads`, [section 10](#restore-after-restart)).
-- **Host-based routing**: `pkg/gateway` reverse-proxies `<project-slug>.<CLOUD_DOMAIN>`
+- **Host-based routing**: `gateway` reverse-proxies `<project-slug>.<CLOUD_DOMAIN>`
   to the active instance, with per-IP rate limiting and security headers. Each route is
   owned by one project, and Krewire credentials are stripped before proxying.
 - **Deployment logs**: stored with the deployment, available as paginated JSON or as a
@@ -76,7 +76,7 @@ Cloud does not own:
 
 ### 3.1 HTTP API
 
-Registered in `pkg/api/server.go` (`Server.Handler`). Request bodies are JSON, capped at
+Registered in `api/server.go` (`Server.Handler`). Request bodies are JSON, capped at
 1 MiB (webhook: 2 MiB); oversized bodies get `413`. Handler errors are JSON objects of
 the form `{"error": "..."}`.
 
@@ -173,8 +173,8 @@ Environment:
 ### 3.4 Go packages
 
 The module is private and has no importers in the Krewire workspace. Its packages
-(`pkg/api`, `pkg/controlplane`, `pkg/gateway`, `pkg/runner`, `pkg/supervisor`,
-`pkg/billing`, `pkg/secrets`, `pkg/mtls`, `pkg/compliance`) are internal building blocks
+(`api`, `controlplane`, `gateway`, `runner`, `supervisor`,
+`billing`, `secrets`, `mtls`, `compliance`) are internal building blocks
 of the server, not a supported library API. Consumers should integrate over HTTP.
 
 ### 3.5 Server configuration
@@ -275,7 +275,7 @@ Planned integrations (from `internal/docs`, not implemented):
 
 - `krew deploy --cloud` targeting managed or self-hosted Cloud (ADR-C9L2P,
   `internal/docs/roadmaps/2026/2026-Q4-CLOUD.md`).
-- A one-click Dash-to-Cloud deployment pipeline (`dash/pkg/deploy`,
+- A one-click Dash-to-Cloud deployment pipeline (`dash/deploy`,
   `internal/docs/roadmaps/2027/2027-Q4-DASH.md`).
 - Multi-node, air-gapped, and federated modes (`internal/docs/roadmaps/2027/*-CLOUD.md`,
   `internal/docs/roadmaps/2028/*-CLOUD.md`).
@@ -290,7 +290,7 @@ Planned integrations (from `internal/docs`, not implemented):
   from a workspace root with a `go.work` file that lists them. That is a build-context
   coupling, not a code dependency. Building with the `replace` directives alone does not
   need either directory.
-- The console template (`pkg/api/templates/Console.kiw`) links to `https://dash.krewire.com`.
+- The console template (`api/templates/Console.kiw`) links to `https://dash.krewire.com`.
   This is a hyperlink, not a runtime call.
 - The landing page's terminal demo (`apps/landing/pages/index.kiw`) shows things that are
   not implemented: `krew deploy --cloud`, cgroup isolation by default (cgroups are only used in `strict_enforced` mode), artifact digests, and log
@@ -300,7 +300,7 @@ Planned integrations (from `internal/docs`, not implemented):
 ## 7. Auth integration boundaries
 
 Cloud uses Auth in two ways: as **Go libraries** compiled into the binary
-(`auth/pkg/identity`, `middleware`, `rbac`, `audit`, `sso`, `webauth`), and optionally as a
+(`auth/identity`, `middleware`, `rbac`, `audit`, `sso`, `webauth`), and optionally as a
 **remote server** for console login. The Auth server never calls Cloud.
 
 `cmd/krewire-cloud-server` always sets an Auth client (`AUTH_URL` has a default), so the
@@ -309,7 +309,7 @@ server runs in one of two modes:
 - **Delegated mode** (default):
   - `/login`, `/register`, and `/logout` redirect to `AUTH_URL` with `return_to`.
   - `/console` reads the `krewire_session` cookie or bearer token and checks it with
-    `GET AUTH_URL/api/userinfo` (`krewire/pkg/auth.Client.VerifySession`, 30 s cache).
+    `GET AUTH_URL/api/userinfo` (`krewire/auth.Client.VerifySession`, 30 s cache).
 - **Local mode** (`CLOUD_DEV_AUTH=true`):
   - Auth's `webauth` handler runs inside Cloud, backed by in-memory user and session stores.
   - Any `/api/v1/*` request **without** an `Authorization` header gets an implicit
@@ -356,25 +356,25 @@ What is not supported (do not assume it):
   The repository contains an nginx edge config (`apps/landing/nginx/cloud.krewire.com.conf`)
   that proxies to `127.0.0.1:8093`, but the server is not serving behind it.
 - **Hybrid (central control plane with remote runner nodes): not implemented.**
-  `pkg/mtls` can issue certificates, but nothing uses it. There is no node registration,
+  `mtls` can issue certificates, but nothing uses it. There is no node registration,
   no remote runner protocol, and no multi-node scheduling.
 
 ## 9. Maturity by package
 
 - **Wired into the server:**
-  - `pkg/api`
-  - `pkg/controlplane` (SQLite and memory)
-  - `pkg/runner`
-  - `pkg/supervisor` (health probe, blue/green swap, auto-restart with backoff: at most 5
+  - `api`
+  - `controlplane` (SQLite and memory)
+  - `runner`
+  - `supervisor` (health probe, blue/green swap, auto-restart with backoff: at most 5
     restarts in 5 minutes, then the instance is marked crashed)
-  - `pkg/gateway` routing, rate limiting (in-memory store), and security headers
+  - `gateway` routing, rate limiting (in-memory store), and security headers
 - **Library only (implemented and tested, not used by the server):**
-  - `pkg/gateway` ACME TLS manager. The listener is plain HTTP.
-  - `pkg/gateway` Redis rate-limit store.
-  - `pkg/billing` (`Meter` is passed to the API server but never called). The project-count
+  - `gateway` ACME TLS manager. The listener is plain HTTP.
+  - `gateway` Redis rate-limit store.
+  - `billing` (`Meter` is passed to the API server but never called). The project-count
     limit is enforced separately by the store from the tenant's `max_projects`.
-  - `pkg/supervisor.CheckMemoryLimit` (never called, and the API sets no memory limit).
-  - `pkg/secrets`, `pkg/mtls`, `pkg/compliance`.
+  - `supervisor.CheckMemoryLimit` (never called, and the API sets no memory limit).
+  - `secrets`, `mtls`, `compliance`.
 
 ## 10. Reliability, security, and operational prerequisites
 
@@ -403,7 +403,7 @@ What is not supported (do not assume it):
 
 ### Restore after restart
 
-Implemented in `pkg/api/restore.go` and wired in `cmd/krewire-cloud-server`
+Implemented in `api/restore.go` and wired in `cmd/krewire-cloud-server`
 (`CLOUD_RESTORE_ON_START`, default `true`).
 
 - **What is persisted.** Each deployment records the absolute path and SHA-256 of its built

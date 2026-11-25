@@ -9,7 +9,7 @@
 | Date | 2026-11-21 |
 | Status | Approved & Verified |
 | Target Issue | `krewire/cloud#24` |
-| Verification Test | `pkg/api/backup_drill_test.go` |
+| Verification Test | `api/backup_drill_test.go` |
 
 ---
 
@@ -33,10 +33,10 @@ All SLIs have explicit operational definitions, defined measurement intervals, a
 
 | Indicator ID | Name | Operational Definition & Formula | Measurement Window | Data Source | Proposed SLO Target | Alert Threshold |
 |---|---|---|---|---|---|---|
-| `SLI-01` | **Control Plane Availability** | Proportion of successful control plane requests: $\frac{\text{Count}(\text{HTTP } 2xx, 3xx, 4xx)}{\text{Total Requests} - \text{Client Errors}(4xx)} \times 100\%$ | 30-Day Rolling Window | Edge Gateway Access Logs (`pkg/gateway`) | **$\ge 99.90\%$** | Error rate $> 0.1\%$ over 5 min window |
+| `SLI-01` | **Control Plane Availability** | Proportion of successful control plane requests: $\frac{\text{Count}(\text{HTTP } 2xx, 3xx, 4xx)}{\text{Total Requests} - \text{Client Errors}(4xx)} \times 100\%$ | 30-Day Rolling Window | Edge Gateway Access Logs (`gateway`) | **$\ge 99.90\%$** | Error rate $> 0.1\%$ over 5 min window |
 | `SLI-02` | **API Latency (p95 / p99)** | Elapsed wall-clock time from HTTP request receipt to response stream completion for `/api/v1/*`. | 5-Minute Sliding Window | API Middleware Metrics & Access Logs | **p95 $< 150\text{ ms}$, p99 $< 500\text{ ms}$** | p95 $> 300\text{ ms}$ for 10 min |
 | `SLI-03` | **Deployment Success Rate** | Proportion of build and deploy operations reaching `running` state with verified passing health probes: $\frac{\text{Successful Deployments}}{\text{Total Triggered Deployments}} \times 100\%$ | 7-Day Rolling Window | SQLite Deployments Table (`status='running'`) | **$\ge 98.0\%$** | $\ge 2$ consecutive deployment failures for any tenant |
-| `SLI-04` | **Restore Mean Time to Recover (MTTR)** | Wall-clock elapsed time required to restore all active workloads and bind edge routes following a node restart or failure. | Per Incident / Node Restart Event | Restore Audit Log (`pkg/api/restore.go`) | **$< 30\text{ seconds}$** | Any restore target unresolved after 45 seconds |
+| `SLI-04` | **Restore Mean Time to Recover (MTTR)** | Wall-clock elapsed time required to restore all active workloads and bind edge routes following a node restart or failure. | Per Incident / Node Restart Event | Restore Audit Log (`api/restore.go`) | **$< 30\text{ seconds}$** | Any restore target unresolved after 45 seconds |
 | `SLI-05` | **Worker Job Processing Reliability** | Proportion of background jobs processed to completion without timeout or unexpected exit: $\frac{\text{Jobs Completed}}{\text{Jobs Dispatched}} \times 100\%$ | 24-Hour Rolling Window | Supervisor Process Exit Codes | **$\ge 99.5\%$** | Worker failure rate $> 1.0\%$ over 15 min |
 
 *Note: In accordance with project policy, availability percentages are proposals until validated by $\ge 90$ days of continuous production telemetry.*
@@ -63,7 +63,7 @@ Krewire Cloud components are decoupled behind clean boundaries. Failures in upst
 | Dependency | Criticality | Failure Scenario | Degraded Mode Behavior | Recovery Action |
 |---|---|---|---|---|
 | **SQLite Store** (`CLOUD_DB_PATH`) | Critical | File lock timeout or disk full condition. | Read operations serve cached state; write operations fail closed (`HTTP 503`). Server refuses corrupted startup. | Rotate WAL, vacuum database, or restore from snapshot. |
-| **Edge Gateway** (`pkg/gateway`) | Critical | Host proxy process termination or port conflict. | Workloads remain running locally on allocated loopback ports; external routing halts. | Supervisor automatically restarts gateway listener; routes re-register dynamically. |
+| **Edge Gateway** (`gateway`) | Critical | Host proxy process termination or port conflict. | Workloads remain running locally on allocated loopback ports; external routing halts. | Supervisor automatically restarts gateway listener; routes re-register dynamically. |
 | **Auth Service** (Lateral Peer) | Medium | Auth platform (`krewire/auth`) unreachable. | Existing valid sessions continue using cached JWKS public keys. New logins fail with `HTTP 401`. | Fall back to local PAT bearer token authentication or recovery admin key. |
 | **Workload Process** (Supervised) | Low (Isolated) | Tenant application crashes or exits unexpectedly. | Other tenants unaffected. Supervisor records exit code, attempts exponential restart, and marks failed after 3 crashes. | Check deployment logs via `/api/v1/projects/:id/logs`; redeploy artifact. |
 
@@ -89,7 +89,7 @@ Krewire Cloud components are decoupled behind clean boundaries. Failures in upst
 
 ## 5. Verified Disaster Recovery Drill Protocol
 
-The disaster recovery and restore procedure is verified by automated integration tests (`cloud/pkg/api/backup_drill_test.go`):
+The disaster recovery and restore procedure is verified by automated integration tests (`cloud/api/backup_drill_test.go`):
 
 ### 5.1 Drill Lifecycle Steps
 1. **Online Snapshot Generation**:

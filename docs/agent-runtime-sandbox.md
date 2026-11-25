@@ -9,8 +9,8 @@
 | Date | 2026-11-21 |
 | Status | Approved & Implemented |
 | Target Issue | `krewire/cloud#25` (Parent: `krewire/internal#8`) |
-| Package Path | `cloud/pkg/agentruntime` |
-| Verification Test | `pkg/agentruntime/agentruntime_test.go` |
+| Package Path | `cloud/agentruntime` |
+| Verification Test | `agentruntime/agentruntime_test.go` |
 
 ---
 
@@ -48,7 +48,7 @@ The agent runtime defines three canonical execution profiles (`ProfileType`):
 ════════════════════════════════╪═════════════════════════════════ [Trust Boundary]
                    ┌─────────────────────────┐
                    │   Agent Runtime Guard   │
-                   │ (pkg/agentruntime)      │
+                   │ (agentruntime)      │
                    └────────────┬────────────┘
                                 │
          ┌──────────────────────┼──────────────────────┐
@@ -116,7 +116,7 @@ Platform secrets, database credentials, and session tokens must never be exposed
 
 ## 6. Verification & Automated Test Coverage
 
-The agent runtime sandbox is validated by automated integration tests (`cloud/pkg/agentruntime/agentruntime_test.go`):
+The agent runtime sandbox is validated by automated integration tests (`cloud/agentruntime/agentruntime_test.go`):
 - `TestAgentRuntime_ReadOnlyTaskSuccess`: Verifies standard read-only tool execution and audit record generation.
 - `TestAgentRuntime_WorkspaceEscapeRejected`: Verifies traversal attempts outside workspace root are blocked with `ErrWorkspaceEscape`.
 - `TestAgentRuntime_CrossTenantAccessForbidden`: Verifies cross-tenant workspace execution attempts are denied.

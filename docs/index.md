@@ -21,4 +21,4 @@ What is implemented today (details and evidence in [platform-capability.md](plat
 - **Process supervision and health**: health-probed blue/green swaps, plus automatic restart with backoff.
 - **Tenancy and quotas**: tenant-scoped API access through Krewire Auth RBAC, and a project-count limit per tenant.
 
-Libraries that exist but are not used by the server yet: mTLS certificate issuance (`pkg/mtls`), secret templating and rotation (`pkg/secrets`), usage metering (`pkg/billing`), and compliance helpers (`pkg/compliance`).
+Libraries that exist but are not used by the server yet: mTLS certificate issuance (`mtls`), secret templating and rotation (`secrets`), usage metering (`billing`), and compliance helpers (`compliance`).
