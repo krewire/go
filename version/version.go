@@ -2,6 +2,8 @@ package version
 
 import "github.com/krewire/krewire/version"
 
+var rawVersion = ""
+
 // Version is the current semantic version of the Krewire Auth private platform.
 var Version = version.MustParseVersion("0.2.0")
 
@@ -13,5 +15,8 @@ var EcosystemRequires = map[string]version.Version{
 
 // VersionString returns the formatted version identifier.
 func VersionString() string {
+	if rawVersion != "" {
+		return rawVersion
+	}
 	return Version.String()
 }

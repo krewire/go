@@ -13,32 +13,6 @@ use (
 	./version
 	./web
 	./webauth
-	../cloud/agentruntime
-	../cloud/api
-	../cloud/billing
-	../cloud/compliance
-	../cloud/conformance
-	../cloud/controlplane
-	../cloud/gateway
-	../cloud/mtls
-	../cloud/runner
-	../cloud/secrets
-	../cloud/server
-	../cloud/supervisor
-	../cloud/version
-	../dash/api
-	../dash/audit
-	../dash/authn
-	../dash/authz
-	../dash/conformance
-	../dash/egress
-	../dash/fs
-	../dash/metrics
-	../dash/sandbox
-	../dash/server
-	../dash/session
-	../dash/terminal
-	../dash/version
 	../hub/mysql
 	../hub/plugin
 	../hub/postgres
@@ -48,12 +22,6 @@ use (
 	../hub/svelte
 	../hub/tailwind
 	../hub/vue
-	../krew/cli
-	../krew/conformance
-	../krew/core
-	../krew/version
-	../krewire.com/examples/todo-app
-	../krewire.com/mcp
 	../krewire/ai
 	../krewire/apicontract
 	../krewire/app
@@ -91,8 +59,6 @@ use (
 	../krewire/version
 	../krewire/web
 	../krewire/workgraph
-	../tui/core
-	../tui/term
 	../ui/components
 	../ui/core
 	../ui/dsl

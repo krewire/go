@@ -138,18 +138,18 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.27.x'
-          check-latest: true
+          go-version: '1.27.3'
+          cache: false
 
-      - name: Checkout Dependencies
+      - name: Provision First-Party Dependencies
         run: |
-          if [ ! -d "../krewire" ]; then
-            git clone --depth 1 https://github.com/krewire/krewire.git ../krewire
-          fi
-          if [ ! -d "../ui" ]; then
-            git clone --depth 1 https://github.com/krewire/ui.git ../ui
-          fi
-          go mod tidy
+          mkdir -p ..
+          for repo in krewire hub ui; do
+            if [ ! -d "../${repo}" ]; then
+              echo "Cloning krewire/${repo}..."
+              git clone --depth 1 "https://github.com/krewire/${repo}.git" "../${repo}"
+            fi
+          done
 
       - name: Verify Formatting (gofmt)
         run: |
@@ -160,17 +160,26 @@ jobs:
             exit 1
           fi
 
+      - name: Module Manifest Verification
+        run: |
+          for mod in audit conformance delegation identity middleware rbac server sso state version web webauth; do
+            echo "▶ Verifying module manifests in ${mod}..."
+            (cd "${mod}" && go mod verify)
+          done
+
       - name: Static Analysis (go vet)
-        run: go vet ./...
+        run: go vet ./audit/... ./conformance/... ./delegation/... ./identity/... ./middleware/... ./rbac/... ./server/... ./sso/... ./state/... ./version/... ./web/... ./webauth/...
 
       - name: Run Test Suite
         env:
           AUTH_TEST_POSTGRES_DSN: "postgres://postgres:testpassword@127.0.0.1:5432/auth_test?sslmode=disable"
           AUTH_TEST_REDIS_ADDR: "127.0.0.1:6379"
-        run: go test -v -race ./...
+        run: go test -v -race ./audit/... ./conformance/... ./delegation/... ./identity/... ./middleware/... ./rbac/... ./server/... ./sso/... ./state/... ./version/... ./web/... ./webauth/...
 
       - name: Verify Pure-Go Build (CGO_ENABLED=0)
-        run: CGO_ENABLED=0 go build -ldflags="-s -w" ./cmd/krewire-auth-server
+        run: |
+          CGO_ENABLED=0 go build ./audit/... ./conformance/... ./delegation/... ./identity/... ./middleware/... ./rbac/... ./sso/... ./state/... ./version/... ./web/... ./webauth/...
+          CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /dev/null ./server
 
   build-artifacts:
     name: Cross-Compile IAM Server Binaries
@@ -192,6 +201,9 @@ jobs:
           - os: darwin
             arch: arm64
             suffix: ""
+          - os: windows
+            arch: amd64
+            suffix: ".exe"
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -199,17 +211,18 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.27.x'
+          go-version: '1.27.3'
+          cache: false
 
-      - name: Checkout Dependencies
+      - name: Provision First-Party Dependencies
         run: |
-          if [ ! -d "../krewire" ]; then
-            git clone --depth 1 https://github.com/krewire/krewire.git ../krewire
-          fi
-          if [ ! -d "../ui" ]; then
-            git clone --depth 1 https://github.com/krewire/ui.git ../ui
-          fi
-          go mod tidy
+          mkdir -p ..
+          for repo in krewire hub ui; do
+            if [ ! -d "../${repo}" ]; then
+              echo "Cloning krewire/${repo}..."
+              git clone --depth 1 "https://github.com/krewire/${repo}.git" "../${repo}"
+            fi
+          done
 
       - name: Build Binary
         run: |
@@ -217,10 +230,10 @@ jobs:
           OUTPUT_NAME="krewire-auth-server-${VERSION}-${{ matrix.os }}-${{ matrix.arch }}${{ matrix.suffix }}"
           mkdir -p dist
           
-          CGO_ENABLED=0 GOOS=${{ matrix.os }} GOARCH=${{ matrix.arch }} go build \
-            -ldflags="-s -w -X 'github.com/krewire/auth.VersionStringOverride=${VERSION}'" \
+          CGO_ENABLED=0 GOOS=${{ matrix.os }} GOARCH=${{ matrix.arch }} go build -trimpath \
+            -ldflags="-s -w -X 'github.com/krewire/auth/version.rawVersion=${VERSION}'" \
             -o "dist/${OUTPUT_NAME}" \
-            ./cmd/krewire-auth-server
+            ./server
             
           cd dist
           sha256sum "${OUTPUT_NAME}" > "${OUTPUT_NAME}.sha256"
