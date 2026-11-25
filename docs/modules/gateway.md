@@ -47,6 +47,15 @@ Because browsers send domain-scoped cookies to subdomains (`<slug>.<CLOUD_DOMAIN
 - `stream.go`: Wraps `http.ResponseWriter` with `deadlineWriter` (`DefaultStreamWriteTimeout = 30s`) using `http.ResponseController.SetWriteDeadline`, allowing long-lived SSE/downloads to run while making progress without hitting a fixed whole-response `WriteTimeout`.
 - `TLSManager` (`NewTLSManager(opts TLSConfigOptions)`): `autocert.Manager` wrapper caching certificates in `CertDir` (`CLOUD_CERT_DIR` or `/var/lib/krewire/certs`), enforcing `HostPolicy` against `BaseDomain`, subdomains, and `DomainValidator`, plus `HTTPRedirectHandler()` for HTTP-01 challenges and HTTPS redirects.
 
+### Trusted Reverse-Proxy & Host Configuration
+
+When deploying the gateway behind an external reverse proxy (e.g., Cloudflare, Nginx, or AWS ALB):
+
+1. **Host Header Integrity**: The external reverse proxy must preserve the incoming host authority (`proxy_set_header Host $host;`) or set `X-Forwarded-Host`. The gateway's `cleanAndValidateHost` parses and validates the authority, rejecting userinfo (`@`), control characters, trailing-dot ambiguity, IP literals, and invalid RFC 1123 label syntax with `HTTP 400 Bad Request`.
+2. **Safe-by-Construction Redirects**: HTTP-to-HTTPS redirects constructed by `HTTPRedirectHandler` strictly validate the host against the configured `BaseDomain`, tenant subdomains, and registered custom domains (`DomainValidator`). Unregistered or unknown host headers are never emitted into `Location: https://...` headers and automatically fallback to the canonical `BaseDomain`, neutralizing Host-header injection and open redirect risks.
+3. **Protocol & Client IP Verification**: When terminating TLS externally, ensure `X-Forwarded-Proto: https` is forwarded. Client IP extraction for rate limiting inspects `X-Forwarded-For` right-to-left exclusively when the immediate peer is in `TrustedProxies`.
+
+
 ## Realistic Usage Example
 
 ```go
