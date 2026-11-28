@@ -274,11 +274,11 @@ Current integrations (verified by searching `auth`, `dash`, `krewire`, `krew`,
 Planned integrations (from `internal/docs`, not implemented):
 
 - `krew deploy --cloud` targeting managed or self-hosted Cloud (ADR-C9L2P,
-  `internal/docs/roadmaps/2026/2026-Q4-CLOUD.md`).
+  `internal/docs/roadmap/2027/2027-Q1.md`).
 - A one-click Dash-to-Cloud deployment pipeline (`dash/deploy`,
-  `internal/docs/roadmaps/2027/2027-Q4-DASH.md`).
-- Multi-node, air-gapped, and federated modes (`internal/docs/roadmaps/2027/*-CLOUD.md`,
-  `internal/docs/roadmaps/2028/*-CLOUD.md`).
+  `internal/docs/roadmap/2028/2028-Q4.md`).
+- Multi-node, air-gapped, and federated modes (`internal/docs/roadmap/2028/2028-Q3.md`,
+  `internal/docs/roadmap/2029/2029-Q4.md`).
 
 ## 6. Independence from Dash
 
