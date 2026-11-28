@@ -273,7 +273,7 @@ Current integrations (verified by searching `auth`, `dash`, `krewire`, `krew`,
 
 Planned integrations (from `internal/docs`, not implemented):
 
-- `krew deploy --cloud` targeting managed or self-hosted Cloud (ADR-C9L2P,
+- `krew deploy --cloud` targeting managed or self-hosted Cloud (ADR-006,
   `internal/docs/roadmap/2027/2027-Q1.md`).
 - A one-click Dash-to-Cloud deployment pipeline (`dash/deploy`,
   `internal/docs/roadmap/2028/2028-Q4.md`).
