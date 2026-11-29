@@ -51,7 +51,7 @@ layout: Landing
 
       <!-- Interactive Token & Auth Mockup Card -->
       <div class="min-w-0 w-full">
-        <Card variant="default" class="w-full bg-bg-2" style="border:var(--pop-border); box-shadow:var(--pop-shadow-lg)">
+        <Card variant="default" class="w-full card-glass">
           <div class="flex items-center justify-between pb-3 mb-3 border-b" style="border-color:var(--border)">
             <HStack gap="xs">
               <span class="inline-block w-3 h-3 rounded-full bg-[#FF5F57]"></span>
@@ -88,7 +88,7 @@ layout: Landing
 <!-- =====================================================================
      CAPABILITIES SECTION
      ===================================================================== -->
-<section id="features" class="w-full py-12 sm:py-16 md:py-20" style="border-bottom:var(--pop-border); background:var(--bg)">
+<section id="features" class="w-full py-12 sm:py-16 md:py-20" style="border-bottom: 1px solid var(--border-subtle, rgba(226, 222, 212, 0.6)); background:var(--bg)">
   <div class="container-site">
     <VStack gap="lg" align="start">
       <VStack gap="xs" align="start">
@@ -106,7 +106,7 @@ layout: Landing
 
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full pt-4">
         <!-- Feature 1 -->
-        <Card class="p-6 bg-bg-2" style="border:var(--pop-border); box-shadow:var(--pop-shadow)">
+        <Card class="p-6 card-glass">
           <VStack gap="sm" align="start">
             <span class="text-2xl">🌐</span>
             <h3 class="font-black text-lg text-fg">OIDC & PKCE Federation</h3>
@@ -117,7 +117,7 @@ layout: Landing
         </Card>
 
         <!-- Feature 2 -->
-        <Card class="p-6 bg-bg-2" style="border:var(--pop-border); box-shadow:var(--pop-shadow)">
+        <Card class="p-6 card-glass">
           <VStack gap="sm" align="start">
             <span class="text-2xl">🏢</span>
             <h3 class="font-black text-lg text-fg">SAML 2.0 Enterprise SSO</h3>
@@ -128,7 +128,7 @@ layout: Landing
         </Card>
 
         <!-- Feature 3 -->
-        <Card class="p-6 bg-bg-2" style="border:var(--pop-border); box-shadow:var(--pop-shadow)">
+        <Card class="p-6 card-glass">
           <VStack gap="sm" align="start">
             <span class="text-2xl">🔑</span>
             <h3 class="font-black text-lg text-fg">TOTP Multi-Factor Auth (MFA)</h3>
@@ -139,7 +139,7 @@ layout: Landing
         </Card>
 
         <!-- Feature 4 -->
-        <Card class="p-6 bg-bg-2" style="border:var(--pop-border); box-shadow:var(--pop-shadow)">
+        <Card class="p-6 card-glass">
           <VStack gap="sm" align="start">
             <span class="text-2xl">🛡️</span>
             <h3 class="font-black text-lg text-fg">Hierarchical RBAC Engine</h3>
@@ -150,7 +150,7 @@ layout: Landing
         </Card>
 
         <!-- Feature 5 -->
-        <Card class="p-6 bg-bg-2" style="border:var(--pop-border); box-shadow:var(--pop-shadow)">
+        <Card class="p-6 card-glass">
           <VStack gap="sm" align="start">
             <span class="text-2xl">🔒</span>
             <h3 class="font-black text-lg text-fg">PBKDF2-SHA256 & Session Guard</h3>
@@ -161,7 +161,7 @@ layout: Landing
         </Card>
 
         <!-- Feature 6 -->
-        <Card class="p-6 bg-bg-2" style="border:var(--pop-border); box-shadow:var(--pop-shadow)">
+        <Card class="p-6 card-glass">
           <VStack gap="sm" align="start">
             <span class="text-2xl">⚙️</span>
             <h3 class="font-black text-lg text-fg">Unified Ecosystem Ingress</h3>
@@ -178,7 +178,7 @@ layout: Landing
 <!-- =====================================================================
      STANDARDS & ARCHITECTURE
      ===================================================================== -->
-<section id="standards" class="w-full py-12 sm:py-16 md:py-20" style="border-bottom:var(--pop-border); background:var(--bg-2)">
+<section id="standards" class="w-full py-12 sm:py-16 md:py-20" style="border-bottom: 1px solid var(--border-subtle, rgba(226, 222, 212, 0.6)); background:var(--bg-2)">
   <div class="container-site">
     <VStack gap="lg" align="start">
       <VStack gap="xs" align="start">
@@ -195,7 +195,7 @@ layout: Landing
       </VStack>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 w-full pt-4">
-        <Card class="p-6 bg-bg" style="border:var(--pop-border); box-shadow:var(--pop-shadow)">
+        <Card class="p-6 card-glass">
           <VStack gap="xs" align="start">
             <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-fg text-bg">RFC 6749 / 7636</span>
             <h4 class="font-bold text-lg text-fg mt-2">OAuth 2.0 & PKCE</h4>
@@ -205,7 +205,7 @@ layout: Landing
           </VStack>
         </Card>
 
-        <Card class="p-6 bg-bg" style="border:var(--pop-border); box-shadow:var(--pop-shadow)">
+        <Card class="p-6 card-glass">
           <VStack gap="xs" align="start">
             <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-fg text-bg">OASIS SAML 2.0</span>
             <h4 class="font-bold text-lg text-fg mt-2">Enterprise Federation</h4>
@@ -215,7 +215,7 @@ layout: Landing
           </VStack>
         </Card>
 
-        <Card class="p-6 bg-bg" style="border:var(--pop-border); box-shadow:var(--pop-shadow)">
+        <Card class="p-6 card-glass">
           <VStack gap="xs" align="start">
             <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-fg text-bg">RFC 6238 / 4226</span>
             <h4 class="font-bold text-lg text-fg mt-2">Time-Based One-Time Password</h4>
