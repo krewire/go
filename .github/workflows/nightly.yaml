@@ -8,7 +8,7 @@ name: Nightly Pipeline
 
 on:
   schedule:
-    - cron: '0 2 * * *'                      # Nightly build at 02:00 UTC
+    - cron: '0 18 * * *'                      # Nightly build at 18:00 UTC (01:00 UTC+7)
   workflow_dispatch:
     inputs:
       dry_run:

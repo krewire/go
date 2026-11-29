@@ -96,7 +96,7 @@ jobs:
               PRERELEASE="false"
             fi
           else
-            if [ -z "${TRACK}" ]; then TRACK="dev"; fi
+            if [ -z "${TRACK}" ]; then TRACK="canary"; fi
             DATE_TAG="$(date -u +%Y%m%d)"
             VER="v0.2.0-${TRACK}.${DATE_TAG}.${GITHUB_SHA::7}"
             if [ "${TRACK}" = "stable" ] || [ "${TRACK}" = "lts" ]; then
