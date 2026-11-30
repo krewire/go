@@ -246,9 +246,6 @@
   --surface-muted: var(--bg-2);
   --text: var(--fg);
   --text-muted: var(--fg-muted);
-  --shadow: var(--pop-shadow);
-  --shadow-sm: var(--pop-shadow-sm);
-  --shadow-lg: var(--pop-shadow-lg);
 
   /* Canonical Brand Accent Palette */
   --accent-cyan: #00D1C1;
@@ -357,9 +354,6 @@ html.dark,
   --surface-muted: #18221d;
   --text: var(--fg);
   --text-muted: var(--fg-muted);
-  --shadow: var(--pop-shadow);
-  --shadow-sm: var(--pop-shadow-sm);
-  --shadow-lg: var(--pop-shadow-lg);
 
   /* Canonical Brand Accent Palette */
   --accent-cyan: #2dd4bf;
@@ -1539,10 +1533,12 @@ header.top-bar, .top-bar {
 
 /* Auth Card and Typography Aliases */
 .login-card, .auth-card {
-  background-color: var(--surface, #ffffff);
-  border: var(--pop-border, 1px solid var(--border, #e2ded4));
+  background-color: var(--surface-glass, rgba(255, 255, 255, 0.85));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-glass, var(--border, #e2ded4));
   border-radius: 14px;
-  box-shadow: var(--pop-shadow, var(--shadow-md, 0 4px 6px -1px rgba(11, 31, 59, 0.08)));
+  box-shadow: 0 10px 30px -4px rgba(11, 31, 59, 0.1), var(--shadow-md, 0 4px 6px -1px rgba(11, 31, 59, 0.08));
   padding: 2.5rem;
   transition: box-shadow 0.2s ease, transform 0.2s ease;
   box-sizing: border-box;
