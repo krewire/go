@@ -46,6 +46,9 @@ services:
       AUTH_DATABASE_DRIVER: "${AUTH_DATABASE_DRIVER:-pgx}"
       AUTH_DATABASE_DSN: "${AUTH_DATABASE_DSN}"
       AUTH_LANDING_DIR: /app/landing
+      AUTH_ADMIN_EMAIL: "${AUTH_ADMIN_EMAIL:-}"
+      AUTH_ADMIN_PASSWORD: "${AUTH_ADMIN_PASSWORD:-}"
+      AUTH_ADMIN_NAME: "${AUTH_ADMIN_NAME:-}"
     depends_on:
       db:
         condition: service_healthy
