@@ -35,8 +35,11 @@ func TestWebAuth_StaticAssetsAndDesignSystemCompliance(t *testing.T) {
 	if ct := recCSS.Header().Get("Content-Type"); !strings.Contains(ct, "text/css") {
 		t.Errorf("expected text/css Content-Type, got %q", ct)
 	}
-	if !strings.Contains(recCSS.Body.String(), ".auth-card") {
-		t.Errorf("expected stylesheet to define .auth-card class")
+	css := recCSS.Body.String()
+	for _, token := range []string{":root", ".container", ".flex"} {
+		if !strings.Contains(css, token) {
+			t.Errorf("expected canonical stylesheet to define %q", token)
+		}
 	}
 
 	// 2. Verify SVG & ICO favicons
