@@ -24,6 +24,15 @@ cloud/
 └── version/      # Version metadata and build provenance
 ```
 
+## Architecture & Invariants
+
+- **Layer 4 PaaS Engine**: Operates with zero lateral peer coupling (never imports `github.com/krewire/dash`).
+- **Pure Go & CGO-Free**: All workloads and control plane modules compile with `CGO_ENABLED=0`.
+
+## Prerequisites
+
+- [Go](https://go.dev/) 1.27.3 or higher
+
 ## Quality Gates
 
 Before submitting changes:

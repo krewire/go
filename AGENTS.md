@@ -23,10 +23,10 @@ Coordinated via `go.work` across 13 independent Go modules:
 
 ## Invariants
 
-- **Pure Multi-Module Monorepo**: No `go.mod` at repository root.
+- **Pure Multi-Module Monorepo**: No `go.mod` at repository root; coordinated via `go.work`.
 - **Pure Go & CGO-Free**: All code must compile cleanly with `CGO_ENABLED=0`.
 - **Zero Lateral Peer Coupling**: Never import `github.com/krewire/dash` directly.
-- **English Language**: All code, docstrings, and commit messages in English.
+- **Language Standards**: All code, docstrings, and commit messages strictly in English. If the human writes in Indonesian or another language, reply in their language in chat while keeping stored artifacts in English.
 
 ## Quality Gates
 
