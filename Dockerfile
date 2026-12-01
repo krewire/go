@@ -3,21 +3,18 @@ FROM golang:1.27-alpine AS builder
 
 WORKDIR /workspace
 
-COPY go.work ./
-RUN go work edit -dropuse=./krewire.com
 COPY krewire/ ./krewire/
-COPY auth/ ./auth/
-COPY cloud/ ./cloud/
-COPY dash/ ./dash/
-COPY krew/ ./krew/
+COPY hub/ ./hub/
+COPY agent/ ./agent/
 COPY ui/ ./ui/
 COPY tui/ ./tui/
-COPY internal/ ./internal/
+COPY krew/ ./krew/
+COPY auth/ ./auth/
 
 WORKDIR /workspace/auth
-RUN CGO_ENABLED=0 go build -ldflags="-s -w" -o /bin/krewire-auth-server ./cmd/krewire-auth-server
-RUN CGO_ENABLED=0 go build -o /bin/krew ../krew/cmd/krew
-RUN cd apps/landing && /bin/krew build
+RUN CGO_ENABLED=0 go build -ldflags="-s -w" -o /bin/krewire-auth-server ./server
+RUN cd /workspace/krew && CGO_ENABLED=0 go build -o /bin/krew ./cli
+RUN cd /workspace/auth/landing && /bin/krew build
 
 # ── Stage 2: Runtime ─────────────────────────────────────────────────────────
 FROM alpine:3.20
@@ -26,7 +23,7 @@ RUN apk add --no-cache ca-certificates tzdata wget sqlite-libs
 
 WORKDIR /app
 COPY --from=builder /bin/krewire-auth-server /app/krewire-auth-server
-COPY --from=builder /workspace/auth/apps/landing/.krewire/build/ /app/landing/
+COPY --from=builder /workspace/auth/landing/.krewire/build/ /app/landing/
 
 RUN mkdir -p /data
 
