@@ -281,6 +281,9 @@ func Run(ctx context.Context, args []string, logger Logger) error {
 		bCancel()
 	}
 
+	// Enforce immutable superadmin model policy across all persistence operations.
+	userStore = identity.NewPolicyEnforcedUserStore(userStore, identity.NewImmutableSuperadminPolicy(cfg.AdminEmail))
+
 	webHandler := webauth.NewHandler(webauth.Config{
 		BrandName:          cfg.Brand,
 		DefaultTenantID:    cfg.DefaultTenant,
@@ -357,7 +360,11 @@ func Run(ctx context.Context, args []string, logger Logger) error {
 		})
 	}
 
-	handler := middleware.TrustProxyNetworks(cfg.TrustedProxyRanges...)(LogRequests(logger)(router))
+	handler := middleware.TrustProxyNetworks(cfg.TrustedProxyRanges...)(
+		middleware.ImmutableSuperadminGuard(sessionStore, userStore, cfg.AdminEmail, DefaultSessionCookieName)(
+			LogRequests(logger)(router),
+		),
+	)
 
 	srv := &http.Server{
 		Addr:         ":" + cfg.Port,
