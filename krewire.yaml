@@ -1,8 +1,0 @@
-project:
-  name: "cloud"
-  version: "v0.1.0"
-  author: "Krewire Team"
-
-service:
-  port: 8443
-  host: "0.0.0.0"
