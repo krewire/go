@@ -24,6 +24,11 @@ auth/
 ```
 
 > **Database Driver Invariant**: All third-party database drivers (`modernc.org/sqlite`, `github.com/jackc/pgx/v5`, `github.com/go-sql-driver/mysql`) are decoupled via [`krewire/hub`](https://github.com/krewire/hub). `auth` uses Go standard library `database/sql` driver registrations.
+> **Layering Invariant**: Layer 4 enterprise IAM platform with zero lateral peer coupling (`cloud`, `dash` are never imported).
+
+## Prerequisites
+
+- [Go](https://go.dev/) 1.27.3 or higher
 
 ## Quality Gates
 
