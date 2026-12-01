@@ -75,6 +75,11 @@ jobs:
           CGO_ENABLED=0 go build ./agentruntime/... ./api/... ./billing/... ./compliance/... ./conformance/... ./controlplane/... ./gateway/... ./mtls/... ./runner/... ./secrets/... ./supervisor/... ./version/...
           CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /dev/null ./server
 
+      - name: Verify Pure-Go Sandbox Enforcement (CGO_ENABLED=0)
+        env:
+          KREWIRE_REQUIRE_SANDBOX: '1'
+        run: CGO_ENABLED=0 go test -v ./api -run TestStrictEnforced_UntrustedTenantRunsSandboxed
+
       - name: Cross-Compilation Smoke Test
         run: |
           mkdir -p dist
