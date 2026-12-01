@@ -61,7 +61,7 @@ layout: Landing
             <span class="text-xs font-mono font-bold text-slate-400 ml-2">kiw deploy --cloud (cloud-server runtime)</span>
           </HStack>
           <pre class="m-0 p-5 font-mono text-xs sm:text-sm text-[#FAF8F4] overflow-x-auto leading-relaxed"><code><span class="text-primary font-bold">$</span> kiw deploy --cloud --project acme-api --env prod
-<span class="text-slate-400">◈ verify</span>    parsing krewire.yaml (kind=service, tenant=acme)
+<span class="text-slate-400">◈ verify</span>    parsing zero-configuration conventions (kind=service, tenant=acme)
 <span class="text-primary font-bold">✓ build</span>     hermetic compile: linux/amd64 (<span class="text-[#00D1C1]">cgo=0</span>) in 1.1s
 <span class="text-primary font-bold">✓ artifact</span>  digest sha256:8f3c4e... (12.4 MB stripped binary)
 <span class="text-primary font-bold">✓ spawn</span>     process isolated in cgroup sandbox (PID 14209)
@@ -282,7 +282,7 @@ layout: Landing
         </HStack>
         <h3 class="text-base font-black tracking-tight mb-2 text-fg dark:text-fg-dark">Manifest Validation</h3>
         <p class="text-xs text-muted dark:text-muted-dark leading-relaxed">
-          The runner parses <code class="code-inline">krewire.yaml</code>, confirms the workload kind, evaluates resource quotas, and verifies tenant access credentials.
+          The runner parses <code class="code-inline">zero-configuration conventions</code>, confirms the workload kind, evaluates resource quotas, and verifies tenant access credentials.
         </p>
       </div>
 

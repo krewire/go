@@ -234,7 +234,7 @@ wires:
 Facts:
 
 - The only release tag is `v0.2.0` (commit `cd1130c`, 2026-11-05). `version.go` declares
-  `0.2.0`. `krewire.yaml` still says `v0.1.0` and is stale.
+  `0.2.0`. zero-configuration conventions still says `v0.1.0` and is stale.
 - The HTTP API lives under the `/api/v1` prefix. No `/api/v2` exists, and the API does not
   report its version (no version endpoint or header).
 - `go.mod` requires `github.com/krewire/auth v0.1.0` and `github.com/krewire/krewire v0.1.0`,
