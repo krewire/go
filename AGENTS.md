@@ -1,6 +1,6 @@
 # AGENTS.md — Krewire Cloud PaaS Monorepo
 
-Agent guide for AI agents working inside the `cloud` repository.
+Agent guide for AI agents working inside the `cloud` repository ([krewire.com](https://krewire.com)).
 
 `cloud` is the private Platform-as-a-Service (PaaS) engine and multi-tenant control plane for the Krewire ecosystem: a horizontal platform capability that builds, runs, and routes Go workloads.
 
@@ -32,9 +32,11 @@ Coordinated via `go.work` across 13 independent Go modules:
 
 ```bash
 gofmt -l .
-go vet ./...
-go test ./...
-CGO_ENABLED=0 go build ./...
+for mod in $(awk '/^\t\.\//{print $1"/..."}' go.work); do
+  go vet "$mod"
+  go test "$mod"
+  CGO_ENABLED=0 go build "$mod"
+done
 ```
 
 
@@ -52,13 +54,13 @@ All AI coding agents and contributors should use **Krewire MCP** to ground archi
 ### Setup & Installation
 
 #### Option A: Remote MCP Server (Recommended)
-Connect any MCP-compatible client (Antigravity, Cursor `.cursor/mcp.json`, Claude Desktop `claude_desktop_config.json`) to `https://krewire.com/mcp/sse`:
+Connect any MCP-compatible client (Antigravity, Cursor `.cursor/mcp.json`, Claude Desktop `claude_desktop_config.json`) to the single unified endpoint `https://krewire.com/mcp` (JSON-RPC over POST, SSE over GET):
 
 ```json
 {
   "mcpServers": {
     "krewire": {
-      "url": "https://krewire.com/mcp/sse"
+      "url": "https://krewire.com/mcp"
     }
   }
 }
