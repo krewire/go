@@ -116,7 +116,7 @@ The `krew` CLI is the unified entry point:
 Krewire projects feature native bidirectional Model Context Protocol (MCP) support for AI coding assistants (Antigravity, Cursor, Claude Desktop, OpenCode):
 
 - **stdio transport**: Connect local IDEs and desktop assistants directly with `krew mcp --stdio`. Configured out of the box in `opencode.json` and `.cursor/mcp.json`.
-- **SSE / HTTP transport**: Access telemetry and tools over network streams via `krew dash` at `http://127.0.0.1:4000/mcp/sse`.
+- **HTTP transport**: Access telemetry and tools over one unified endpoint via `krew dash` at `http://127.0.0.1:4000/mcp` (POST JSON-RPC, GET with `Accept: text/event-stream` for SSE; legacy `/mcp/sse` and `/mcp/message` aliases remain).
 
 ### MCP Resources
 - `krewire://project/info` — Project metadata, workload kind, Go runtime, and active services.

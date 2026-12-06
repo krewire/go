@@ -374,8 +374,8 @@ kiw dash stop
 - `GET /api/metrics`: Live memory allocation, system memory, goroutine count, and GC cycles.
 - `GET /api/health`: Standardized health check response.
 - `GET /api/events`: Real-time Server-Sent Events (SSE) pulse stream (`text/event-stream`).
-- `GET /mcp/sse`: Native Model Context Protocol (MCP) SSE endpoint for AI coding agents.
-- `POST /mcp/message`: Native MCP JSON-RPC message endpoint.
+- `GET /mcp`: Unified Model Context Protocol (MCP) endpoint for AI coding agents — POST carries JSON-RPC, GET with `Accept: text/event-stream` opens the SSE stream.
+- `GET /mcp/sse`, `POST /mcp/message`: Backward-compatible MCP aliases for SSE and JSON-RPC messaging.
 
 ### `kiw gateway`
 Runs the Krewire API Gateway reverse proxy for microservices, routing inbound HTTP requests to upstream services via local service discovery or static URLs with built-in tracing, rate limiting, and CORS.
@@ -410,7 +410,7 @@ kiw mcp --port 4000 --host 127.0.0.1 # Run standalone over HTTP/SSE
 **Supported Resources & Tools:**
 - **Resources**: `krewire://project/info`, `krewire://project/routes`, `krewire://runtime/metrics`, `krewire://runtime/health`.
 - **Tools**: `kiw_inspect_project`, `kiw_list_routes`, `kiw_make_scaffold`, `kiw_get_metrics`, `kiw_run_tests`.
-- **Dash Integration**: `kiw dash` (or `kiw dashboard`) also mounts MCP at `http://127.0.0.1:4000/mcp/sse` and `http://127.0.0.1:4000/mcp/message`.
+- **Dash Integration**: `kiw dash` (or `kiw dashboard`) also mounts the unified MCP endpoint at `http://127.0.0.1:4000/mcp` (POST JSON-RPC, GET SSE), with legacy aliases at `http://127.0.0.1:4000/mcp/sse` and `http://127.0.0.1:4000/mcp/message`.
 
 ---
 

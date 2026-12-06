@@ -1,6 +1,6 @@
 # AGENTS.md — Krewire Core Monorepo
 
-Agent guide for AI agents working inside the foundational `krewire` repository.
+Agent guide for AI agents working inside the foundational `krewire` repository ([https://krewire.com](https://krewire.com)).
 
 This repository is structured as a **Pure Multi-Module Monorepo** comprising **35 independent domain modules** coordinated locally via `go.work`, with zero `go.mod` at the repository root.
 
@@ -22,13 +22,16 @@ templates/boost ──► krew ──► <module> (web, orm, sec, router) ──
 
 ## Multi-Module Monorepo Layout
 
-Every package is an independent Go module with its own `go.mod`:
+Every package is an independent Go module with its own `go.mod`. Because `go.work` also references sibling modules (`../hub/*`, `../ui/*`), running `go vet ./...` or `go test ./...` at the `krewire/` root fails; target local modules explicitly instead:
 ```bash
 # Testing a specific module:
 cd orm && go test -v ./...
-# Running all tests via go.work:
-go test ./...
+# Running across all 35 local modules from krewire/ root:
+for mod in $(awk '/^\t\.\//{print $1"/..."}' go.work); do go test "$mod" || exit 1; done
 ```
+
+### Downstream Blast Radius
+Changes to `krewire/*` immediately propagate via `go.work` to `hub`, `tui`, `agent`, `krew`, `auth`, `cloud`, `dash`, and `krewire.com`. Run `../bin/krew ws verify --affected --docs --imports` from the workspace root after modifying shared core APIs.
 
 ## Task & Progress Tracking (GitHub Issues SSOT)
 
@@ -47,12 +50,12 @@ go test ./...
 
 ## Quality Gates
 
-Before finishing any task, run:
+Before finishing any task, run all 4 gates across every modified module (or all 35 local modules):
 ```bash
 gofmt -l .        # must return 0 lines
-go vet ./...      # must exit with code 0
-go test ./...     # all tests must pass
-CGO_ENABLED=0 go build ./... # pure-Go compilation must succeed
+for mod in $(awk '/^\t\.\//{print $1"/..."}' go.work); do
+  go vet "$mod" && go test "$mod" && CGO_ENABLED=0 go build "$mod" || exit 1
+done
 ```
 
 
@@ -62,21 +65,21 @@ CGO_ENABLED=0 go build ./... # pure-Go compilation must succeed
 
 All AI coding agents and contributors should use **Krewire MCP** to ground architectural decisions, `.kiw` UI usage, migrations, and documentation lookups in the authoritative ecosystem state:
 
-- **Architecture & Layering**: `get_ecosystem()`, `get_architecture_rules()`, `check_layering_rule(from, to)`
-- **Documentation**: `search_docs(query, locale, limit)`, `get_doc(path, locale)`, `list_docs(locale)`
-- **UI Components**: `list_components(category)`, `get_component(name)`
-- **CLI & Scaffolding**: `get_cli_commands()`, `generate_migration(table_name, migration_name)`, `scaffold_project_config(template, name)`
+- **Architecture & Layering**: `get_ecosystem()`, `get_architecture_rules()`, `check_layering_rule(from, to)` (remote MCP) · `kiw_ecosystem_topology`, `kiw_check_import`, `kiw_ws_sync_check` (local `krew mcp`)
+- **Documentation & Verification**: `search_docs(query, locale, limit)`, `get_doc(path, locale)`, `list_docs(locale)` (remote MCP) · `kiw_check_docs`, `kiw_verify`, `kiw_context` (local `krew mcp`)
+- **UI Components & Packages**: `list_components(category)`, `get_component(name)`, `recommend_packages` (remote MCP)
+- **CLI & Scaffolding**: `get_cli_commands()`, `generate_migration(table_name, migration_name)`, `scaffold_project_config(template, name)` (remote MCP) · `kiw_inspect_project`, `kiw_list_routes`, `kiw_make_scaffold`, `kiw_get_metrics`, `kiw_run_tests` (local `krew mcp`)
 
 ### Setup & Installation
 
 #### Option A: Remote MCP Server (Recommended)
-Connect any MCP-compatible client (Antigravity, Cursor `.cursor/mcp.json`, Claude Desktop `claude_desktop_config.json`) to `https://krewire.com/mcp/sse`:
+Connect any MCP-compatible client (Antigravity, Cursor `.cursor/mcp.json`, Claude Desktop `claude_desktop_config.json`) to the single unified endpoint `https://krewire.com/mcp` (JSON-RPC over POST, SSE over GET):
 
 ```json
 {
   "mcpServers": {
     "krewire": {
-      "url": "https://krewire.com/mcp/sse"
+      "url": "https://krewire.com/mcp"
     }
   }
 }
