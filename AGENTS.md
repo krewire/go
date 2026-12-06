@@ -1,6 +1,6 @@
 # AGENTS.md — Krewire Auth Monorepo
 
-Agent guide for AI agents working inside the `auth` repository.
+Agent guide for AI agents working inside the `auth` repository ([krewire.com](https://krewire.com)).
 
 `auth` provides shared identity and access primitives for Krewire products:
 users, password + TOTP authentication, sessions, personal access tokens, RBAC
@@ -34,9 +34,11 @@ Coordinated via `go.work` across 12 independent Go modules:
 Before concluding any work:
 ```bash
 gofmt -l .
-go vet ./...
-go test ./...
-CGO_ENABLED=0 go build ./...
+for mod in $(awk '/^\t\.\//{print $1"/..."}' go.work); do
+  go vet "$mod"
+  go test "$mod"
+  CGO_ENABLED=0 go build "$mod"
+done
 ```
 
 
@@ -54,13 +56,13 @@ All AI coding agents and contributors should use **Krewire MCP** to ground archi
 ### Setup & Installation
 
 #### Option A: Remote MCP Server (Recommended)
-Connect any MCP-compatible client (Antigravity, Cursor `.cursor/mcp.json`, Claude Desktop `claude_desktop_config.json`) to `https://krewire.com/mcp/sse`:
+Connect any MCP-compatible client (Antigravity, Cursor `.cursor/mcp.json`, Claude Desktop `claude_desktop_config.json`) to the single unified endpoint `https://krewire.com/mcp` (JSON-RPC over POST, SSE over GET):
 
 ```json
 {
   "mcpServers": {
     "krewire": {
-      "url": "https://krewire.com/mcp/sse"
+      "url": "https://krewire.com/mcp"
     }
   }
 }
