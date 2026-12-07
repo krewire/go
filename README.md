@@ -1,6 +1,6 @@
 # Krewire Auth (`github.com/krewire/auth`)
 
-Shared identity, authentication, and access primitives for the Krewire digital SDLC ecosystem: user identity, password and TOTP authentication, sessions, personal access tokens, a tenant-aware role/permission evaluator, durable audit events, and a lightweight sign-in daemon.
+Shared identity, authentication, and access primitives for the [Krewire](https://krewire.com) digital SDLC ecosystem: user identity, password and TOTP authentication, sessions, personal access tokens, a tenant-aware role/permission evaluator, durable audit events, and a lightweight sign-in daemon.
 
 The repository operates as a **Pure Multi-Module Monorepo** comprising **12 independent Go modules** linked via `go.work`, with zero `go.mod` at the repository root.
 
@@ -35,9 +35,11 @@ auth/
 Before submitting changes:
 ```bash
 gofmt -l .
-go vet ./...
-go test ./...
-CGO_ENABLED=0 go build ./...
+for mod in $(awk '/^\t\.\//{print $1"/..."}' go.work); do
+  go vet "$mod"
+  go test "$mod"
+  CGO_ENABLED=0 go build "$mod"
+done
 ```
 
 ## License

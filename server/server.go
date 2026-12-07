@@ -14,6 +14,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"strings"
 	"syscall"
 	"time"
 
@@ -338,18 +339,28 @@ func Run(ctx context.Context, args []string, logger Logger) error {
 	}
 	if landingDir != "" {
 		landingFS := http.FileServer(http.Dir(landingDir))
+		router.Static("/assets", filepath.Join(landingDir, "assets"))
 		router.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
-			if r.URL.Path == "/" {
-				landingFS.ServeHTTP(w, r)
+			landingFS.ServeHTTP(w, r)
+		})
+		cleanBase := filepath.Clean(landingDir) + string(filepath.Separator)
+		router.NotFound = func(w http.ResponseWriter, r *http.Request, _ web.Params) {
+			if r.Method != http.MethodGet && r.Method != http.MethodHead {
+				http.NotFound(w, r)
 				return
 			}
-			target := filepath.Join(landingDir, filepath.Clean(r.URL.Path))
+			rel := strings.TrimPrefix(filepath.Clean("/"+r.URL.Path), "/")
+			target := filepath.Join(landingDir, rel)
+			if !strings.HasPrefix(target, cleanBase) {
+				http.NotFound(w, r)
+				return
+			}
 			if fi, err := os.Stat(target); err == nil && !fi.IsDir() {
 				landingFS.ServeHTTP(w, r)
 				return
 			}
 			http.NotFound(w, r)
-		})
+		}
 	} else {
 		router.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
 			if r.URL.Path != "/" {
