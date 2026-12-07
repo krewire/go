@@ -43,4 +43,5 @@ use (
 	../ui/core
 	../ui/kiw
 	../ui/node
+	../ui/styles
 )
