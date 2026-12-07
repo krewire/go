@@ -1,6 +1,6 @@
 # `conformance` — Architectural Boundary, Layering & Platform Verification
 
-**Import path:** `github.com/krewire/cloud/conformance` (package `cloud_test`)  
+**Import path:** `github.com/krewire/services/cloud/conformance` (package `cloud_test`)  
 **Source directory:** `cloud/conformance/`
 
 ## Purpose & PaaS Role

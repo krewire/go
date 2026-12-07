@@ -4,7 +4,7 @@ FROM nginx:alpine@sha256:df221db836e1754089190208cee7eeda94f233197056426eda74a43
 
 LABEL org.opencontainers.image.title="krewire-landing-cloud" \
       org.opencontainers.image.description="Krewire Cloud product landing page application" \
-      org.opencontainers.image.source="https://github.com/krewire/cloud" \
+      org.opencontainers.image.source="https://github.com/krewire/services/cloud" \
       org.opencontainers.image.version="v0.1.0" \
       org.opencontainers.image.licenses="MIT"
 

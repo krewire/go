@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/krewire/auth/rbac"
-	"github.com/krewire/cloud/controlplane"
-	"github.com/krewire/cloud/supervisor"
+	"github.com/krewire/services/auth/rbac"
+	"github.com/krewire/services/cloud/controlplane"
+	"github.com/krewire/services/cloud/supervisor"
 )
 
 // TestTenantIsolation_UntrustedTenantRejectedInHostMode verifies that an untrusted

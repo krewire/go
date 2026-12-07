@@ -1,6 +1,6 @@
 # `server` — `krewire-cloud-server` Daemon Entrypoint & Lifecycle
 
-**Import path:** `github.com/krewire/cloud/server`  
+**Import path:** `github.com/krewire/services/cloud/server`  
 **Source directory:** `cloud/server/`
 
 ## Purpose & PaaS Role
@@ -11,7 +11,7 @@
 
 - **Layer:** Layer 4 (PaaS binary entrypoint).
 - **Internal Cloud dependencies (`go.mod`):** `api`, `billing`, `controlplane`, `gateway`, `runner`, `supervisor`, `version`.
-- **Ecosystem dependencies:** `github.com/krewire/auth/{audit,identity,rbac}`, `github.com/krewire/krewire/{auth,router}`.
+- **Ecosystem dependencies:** `github.com/krewire/services/auth/{audit,identity,rbac}`, `github.com/krewire/krewire/{auth,router}`.
 - **Conformance:** `conformance/platform_test.go` verifies `CGO_ENABLED=0` builds and cross-compilation of `./server` for `linux/amd64`, `darwin/arm64`, and `windows/amd64`.
 
 ## Core Concepts & APIs

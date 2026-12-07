@@ -1,6 +1,6 @@
 # Krewire Cloud — Developer & Contributor Documentation
 
-Welcome to the **Krewire Cloud** repository documentation. This repository (`github.com/krewire/cloud`) implements a single-node Platform-as-a-Service (PaaS) engine and multi-tenant control plane for Krewire.
+Welcome to the **Krewire Cloud** repository documentation. This repository (`github.com/krewire/services/cloud`) implements a single-node Platform-as-a-Service (PaaS) engine and multi-tenant control plane for Krewire.
 
 ## Documentation Index
 

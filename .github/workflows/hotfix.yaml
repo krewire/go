@@ -90,7 +90,7 @@ jobs:
             fi
           done
           if [ ! -d "../auth" ]; then
-            AUTH_URL="https://x-access-token:${{ secrets.CI_TOKEN || secrets.GITHUB_TOKEN }}@github.com/krewire/auth.git"
+            AUTH_URL="https://x-access-token:${{ secrets.CI_TOKEN || secrets.GITHUB_TOKEN }}@github.com/krewire/services/auth.git"
             git clone --depth 1 "$AUTH_URL" ../auth
           fi
 
@@ -145,7 +145,7 @@ jobs:
             fi
           done
           if [ ! -d "../auth" ]; then
-            AUTH_URL="https://x-access-token:${{ secrets.CI_TOKEN || secrets.GITHUB_TOKEN }}@github.com/krewire/auth.git"
+            AUTH_URL="https://x-access-token:${{ secrets.CI_TOKEN || secrets.GITHUB_TOKEN }}@github.com/krewire/services/auth.git"
             git clone --depth 1 "$AUTH_URL" ../auth
           fi
 
@@ -157,7 +157,7 @@ jobs:
             for ARCH in amd64 arm64; do
               OUT="krewire-cloud-server-${VERSION}-${OS}-${ARCH}"
               CGO_ENABLED=0 GOOS=$OS GOARCH=$ARCH go build -trimpath \
-                -ldflags="-s -w -X 'github.com/krewire/cloud/version.rawVersion=${VERSION}'" \
+                -ldflags="-s -w -X 'github.com/krewire/services/cloud/version.rawVersion=${VERSION}'" \
                 -o "dist/${OUT}" \
                 ./server
               cd dist && sha256sum "${OUT}" > "${OUT}.sha256" && cd ..

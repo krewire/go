@@ -44,7 +44,7 @@ jobs:
             fi
           done
           if [ ! -d "../auth" ]; then
-            AUTH_URL="https://x-access-token:${{ secrets.CI_TOKEN || secrets.GITHUB_TOKEN }}@github.com/krewire/auth.git"
+            AUTH_URL="https://x-access-token:${{ secrets.CI_TOKEN || secrets.GITHUB_TOKEN }}@github.com/krewire/services/auth.git"
             git clone --depth 1 "$AUTH_URL" ../auth
           fi
 

@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/krewire/cloud/api"
-	"github.com/krewire/cloud/controlplane"
 	kauth "github.com/krewire/krewire/auth"
+	"github.com/krewire/services/cloud/api"
+	"github.com/krewire/services/cloud/controlplane"
 )
 
 func TestDelegatedAuth_ConsoleAndLoginFlow(t *testing.T) {

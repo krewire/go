@@ -1,4 +1,4 @@
-module github.com/krewire/cloud/supervisor
+module github.com/krewire/services/cloud/supervisor
 
 go 1.27.3
 

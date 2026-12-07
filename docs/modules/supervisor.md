@@ -1,6 +1,6 @@
 # `supervisor` — Workload Process Supervision, Isolation & Linux Sandbox
 
-**Import path:** `github.com/krewire/cloud/supervisor`  
+**Import path:** `github.com/krewire/services/cloud/supervisor`  
 **Source directory:** `cloud/supervisor/`
 
 ## Purpose & PaaS Role
@@ -57,7 +57,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/krewire/cloud/supervisor"
+	"github.com/krewire/services/cloud/supervisor"
 )
 
 func main() {

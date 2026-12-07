@@ -16,7 +16,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/krewire/cloud/controlplane"
+	"github.com/krewire/services/cloud/controlplane"
 )
 
 func generateGitHubSignature(payload []byte, secret string) string {

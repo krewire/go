@@ -12,11 +12,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/krewire/auth/audit"
-	"github.com/krewire/auth/identity"
-	"github.com/krewire/auth/rbac"
-	"github.com/krewire/cloud/controlplane"
-	"github.com/krewire/cloud/supervisor"
+	"github.com/krewire/services/auth/audit"
+	"github.com/krewire/services/auth/identity"
+	"github.com/krewire/services/auth/rbac"
+	"github.com/krewire/services/cloud/controlplane"
+	"github.com/krewire/services/cloud/supervisor"
 )
 
 func TestBuildProvenance(t *testing.T) {

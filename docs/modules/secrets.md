@@ -1,6 +1,6 @@
 # `secrets` — Secret Storage, Template Resolution & Rotation
 
-**Import path:** `github.com/krewire/cloud/secrets`  
+**Import path:** `github.com/krewire/services/cloud/secrets`  
 **Source directory:** `cloud/secrets/`
 
 ## Purpose & PaaS Role
@@ -36,7 +36,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/krewire/cloud/secrets"
+	"github.com/krewire/services/cloud/secrets"
 )
 
 func main() {

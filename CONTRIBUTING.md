@@ -1,6 +1,6 @@
 # Contributing to Krewire Cloud
 
-Guidelines for contributing to **Krewire Cloud** (`github.com/krewire/cloud`, [krewire.com](https://krewire.com)).
+Guidelines for contributing to **Krewire Cloud** (`github.com/krewire/services/cloud`, [krewire.com](https://krewire.com)).
 
 > All code, comments, docstrings, commit messages, and documentation are strictly in **English**.
 

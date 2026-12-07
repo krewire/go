@@ -14,10 +14,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/krewire/cloud/api"
-	"github.com/krewire/cloud/controlplane"
-	"github.com/krewire/cloud/gateway"
-	"github.com/krewire/cloud/supervisor"
+	"github.com/krewire/services/cloud/api"
+	"github.com/krewire/services/cloud/controlplane"
+	"github.com/krewire/services/cloud/gateway"
+	"github.com/krewire/services/cloud/supervisor"
 )
 
 // TestDeploymentLifecycle_EndToEnd_BlueGreen verifies the blue-green invariant:

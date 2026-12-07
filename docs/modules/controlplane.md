@@ -1,6 +1,6 @@
 # `controlplane` — Tenant, Project, Deployment & Log State Store
 
-**Import path:** `github.com/krewire/cloud/controlplane`  
+**Import path:** `github.com/krewire/services/cloud/controlplane`  
 **Source directory:** `cloud/controlplane/`
 
 ## Purpose & PaaS Role
@@ -48,7 +48,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/krewire/cloud/controlplane"
+	"github.com/krewire/services/cloud/controlplane"
 )
 
 func main() {

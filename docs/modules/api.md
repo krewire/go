@@ -1,6 +1,6 @@
 # `api` — Cloud Control-Plane HTTP API & Deployment Orchestrator
 
-**Import path:** `github.com/krewire/cloud/api`  
+**Import path:** `github.com/krewire/services/cloud/api`  
 **Source directory:** `cloud/api/`
 
 ## Purpose & PaaS Role
@@ -12,7 +12,7 @@
 - **Layer:** Layer 4 (PaaS orchestrator).
 - **Internal Cloud dependencies (`go.mod`):** `agentruntime`, `billing`, `compliance`, `controlplane`, `gateway`, `mtls`, `runner`, `secrets`, `supervisor`.
 - **Ecosystem dependencies:**
-  - `github.com/krewire/auth/{audit,identity,middleware,rbac,sso,webauth}` (Layer 4 IAM sibling interfaces/helpers)
+  - `github.com/krewire/services/auth/{audit,identity,middleware,rbac,sso,webauth}` (Layer 4 IAM sibling interfaces/helpers)
   - `github.com/krewire/krewire/{auth,router}` (Layer 2 core libraries)
 - **Lateral decoupling:** Never imports `github.com/krewire/dash`. Human, toolchain (`krew`), and AI agent deploys share a single admission, provenance, and audit path.
 
@@ -65,11 +65,11 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/krewire/cloud/api"
-	"github.com/krewire/cloud/controlplane"
-	"github.com/krewire/cloud/gateway"
-	"github.com/krewire/cloud/runner"
-	"github.com/krewire/cloud/supervisor"
+	"github.com/krewire/services/cloud/api"
+	"github.com/krewire/services/cloud/controlplane"
+	"github.com/krewire/services/cloud/gateway"
+	"github.com/krewire/services/cloud/runner"
+	"github.com/krewire/services/cloud/supervisor"
 )
 
 func main() {

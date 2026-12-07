@@ -7,11 +7,11 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/krewire/auth/audit"
-	"github.com/krewire/auth/identity"
-	"github.com/krewire/auth/middleware"
-	"github.com/krewire/cloud/controlplane"
-	"github.com/krewire/cloud/supervisor"
+	"github.com/krewire/services/auth/audit"
+	"github.com/krewire/services/auth/identity"
+	"github.com/krewire/services/auth/middleware"
+	"github.com/krewire/services/cloud/controlplane"
+	"github.com/krewire/services/cloud/supervisor"
 )
 
 // Errors of the launch admission path.

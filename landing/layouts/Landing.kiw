@@ -31,7 +31,7 @@
   <!-- NAVBAR (Krewire UI) -->
   <Navbar BrandName="Krewire Cloud" BrandBadge="PaaS"
           showEcosystemMenu=true
-          gitHubURL="https://github.com/krewire/cloud"
+          gitHubURL="https://github.com/krewire/services/cloud"
           actionHref="https://dash.krewire.com/console" actionLabel="Console →">
     <a href="#capabilities" class="text-sm font-bold text-fg dark:text-fg-dark px-3 py-1.5 rounded-md hover:bg-bg-2 dark:hover:bg-bg-dark-2 hover:text-primary transition-all duration-150">Capabilities</a>
     <a href="#pipeline" class="text-sm font-bold text-fg dark:text-fg-dark px-3 py-1.5 rounded-md hover:bg-bg-2 dark:hover:bg-bg-dark-2 hover:text-primary transition-all duration-150">Pipeline</a>

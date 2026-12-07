@@ -1,4 +1,4 @@
-module github.com/krewire/cloud/version
+module github.com/krewire/services/cloud/version
 
 go 1.27.3
 

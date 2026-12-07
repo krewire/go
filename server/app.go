@@ -11,16 +11,16 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/krewire/auth/audit"
-	"github.com/krewire/auth/identity"
-	"github.com/krewire/auth/rbac"
-	"github.com/krewire/cloud/api"
-	"github.com/krewire/cloud/billing"
-	"github.com/krewire/cloud/controlplane"
-	"github.com/krewire/cloud/gateway"
-	"github.com/krewire/cloud/runner"
-	"github.com/krewire/cloud/supervisor"
 	kauth "github.com/krewire/krewire/auth"
+	"github.com/krewire/services/auth/audit"
+	"github.com/krewire/services/auth/identity"
+	"github.com/krewire/services/auth/rbac"
+	"github.com/krewire/services/cloud/api"
+	"github.com/krewire/services/cloud/billing"
+	"github.com/krewire/services/cloud/controlplane"
+	"github.com/krewire/services/cloud/gateway"
+	"github.com/krewire/services/cloud/runner"
+	"github.com/krewire/services/cloud/supervisor"
 )
 
 // App coordinates the lifecycle of Krewire Cloud subsystems.

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/krewire/cloud/version"
+	"github.com/krewire/services/cloud/version"
 )
 
 func main() {

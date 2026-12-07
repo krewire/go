@@ -17,12 +17,12 @@ func TestLayering(t *testing.T) {
 
 	// Leaf/core subsystems must never import high-level orchestrators like pkg/api, cmd, or internal app
 	bannedInLeaf := map[string][]string{
-		"controlplane": {"github.com/krewire/cloud/api", "github.com/krewire/cloud/cmd", "github.com/krewire/cloud/internal", "github.com/krewire/cloud/agentruntime"},
-		"runner":       {"github.com/krewire/cloud/api", "github.com/krewire/cloud/cmd", "github.com/krewire/cloud/internal"},
-		"supervisor":   {"github.com/krewire/cloud/api", "github.com/krewire/cloud/cmd", "github.com/krewire/cloud/internal"},
-		"gateway":      {"github.com/krewire/cloud/api", "github.com/krewire/cloud/cmd", "github.com/krewire/cloud/internal"},
-		"billing":      {"github.com/krewire/cloud/api", "github.com/krewire/cloud/cmd", "github.com/krewire/cloud/internal"},
-		"agentruntime": {"github.com/krewire/cloud/api", "github.com/krewire/cloud/cmd", "github.com/krewire/cloud/internal"},
+		"controlplane": {"github.com/krewire/services/cloud/api", "github.com/krewire/services/cloud/cmd", "github.com/krewire/services/cloud/internal", "github.com/krewire/services/cloud/agentruntime"},
+		"runner":       {"github.com/krewire/services/cloud/api", "github.com/krewire/services/cloud/cmd", "github.com/krewire/services/cloud/internal"},
+		"supervisor":   {"github.com/krewire/services/cloud/api", "github.com/krewire/services/cloud/cmd", "github.com/krewire/services/cloud/internal"},
+		"gateway":      {"github.com/krewire/services/cloud/api", "github.com/krewire/services/cloud/cmd", "github.com/krewire/services/cloud/internal"},
+		"billing":      {"github.com/krewire/services/cloud/api", "github.com/krewire/services/cloud/cmd", "github.com/krewire/services/cloud/internal"},
+		"agentruntime": {"github.com/krewire/services/cloud/api", "github.com/krewire/services/cloud/cmd", "github.com/krewire/services/cloud/internal"},
 	}
 
 	for _, scanDir := range []string{"agentruntime", "controlplane", "gateway", "runner", "supervisor", "billing", "compliance", "mtls", "secrets"} {

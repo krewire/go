@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/krewire/auth/identity"
-	"github.com/krewire/auth/rbac"
+	"github.com/krewire/services/auth/identity"
+	"github.com/krewire/services/auth/rbac"
 )
 
 func createTestSession(t *testing.T, store identity.SessionStore, id, tenantID string, roles ...string) *identity.Session {

@@ -1,6 +1,6 @@
 # `version` — Platform Version & Ecosystem Compatibility
 
-**Import path:** `github.com/krewire/cloud/version`  
+**Import path:** `github.com/krewire/services/cloud/version`  
 **Source directory:** `cloud/version/`
 
 ## Purpose & PaaS Role
@@ -27,7 +27,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/krewire/cloud/version"
+	"github.com/krewire/services/cloud/version"
 )
 
 func main() {

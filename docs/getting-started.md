@@ -13,7 +13,7 @@ This guide explains how to set up, build, and run **Krewire Cloud** in a local d
 
 1. **Clone the repository** (or use the monorepo workspace):
    ```bash
-   git clone https://github.com/krewire/cloud.git
+   git clone https://github.com/krewire/services/cloud.git
    cd cloud
    ```
 

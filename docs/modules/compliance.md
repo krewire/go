@@ -1,6 +1,6 @@
 # `compliance` — Data Residency, PII Encryption & PDP Audit Helpers
 
-**Import path:** `github.com/krewire/cloud/compliance`  
+**Import path:** `github.com/krewire/services/cloud/compliance`  
 **Source directory:** `cloud/compliance/`
 
 ## Purpose & PaaS Role
@@ -12,7 +12,7 @@
 ## Architectural Position
 
 - **Layer:** Layer 4 (PaaS subsystem).
-- **Dependencies (`go.mod`):** Go standard library (`crypto/aes`, `crypto/cipher`, `crypto/rand`, `encoding/base64`) plus `github.com/krewire/auth/audit` for the `audit.Ledger` interface.
+- **Dependencies (`go.mod`):** Go standard library (`crypto/aes`, `crypto/cipher`, `crypto/rand`, `encoding/base64`) plus `github.com/krewire/services/auth/audit` for the `audit.Ledger` interface.
 - **Layering rules:** Leaf subsystem; scanned by `conformance/layering_test.go`.
 
 ## Core Concepts & APIs (`compliance.go`)
@@ -47,8 +47,8 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/krewire/auth/audit"
-	"github.com/krewire/cloud/compliance"
+	"github.com/krewire/services/auth/audit"
+	"github.com/krewire/services/cloud/compliance"
 )
 
 func main() {

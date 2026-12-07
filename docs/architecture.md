@@ -1,6 +1,6 @@
 # Krewire Cloud — Architecture & Internal Design
 
-This document details the architectural layers and core subsystems within `github.com/krewire/cloud`.
+This document details the architectural layers and core subsystems within `github.com/krewire/services/cloud`.
 
 ## Subsystem Architecture
 

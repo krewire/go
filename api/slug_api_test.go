@@ -6,7 +6,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/krewire/auth/rbac"
+	"github.com/krewire/services/auth/rbac"
 )
 
 func TestAPI_CreateProject_SlugRules(t *testing.T) {

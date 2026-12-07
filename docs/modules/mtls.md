@@ -1,6 +1,6 @@
 # `mtls` — Internal Service Mesh Root CA & Mutual TLS
 
-**Import path:** `github.com/krewire/cloud/mtls`  
+**Import path:** `github.com/krewire/services/cloud/mtls`  
 **Source directory:** `cloud/mtls/`
 
 ## Purpose & PaaS Role
@@ -34,7 +34,7 @@ import (
 	"log"
 	"net"
 
-	"github.com/krewire/cloud/mtls"
+	"github.com/krewire/services/cloud/mtls"
 )
 
 func main() {

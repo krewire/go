@@ -1,6 +1,6 @@
 # `gateway` — Edge Reverse Proxy, Rate Limiting & ACME TLS
 
-**Import path:** `github.com/krewire/cloud/gateway`  
+**Import path:** `github.com/krewire/services/cloud/gateway`  
 **Source directory:** `cloud/gateway/`
 
 ## Purpose & PaaS Role
@@ -65,7 +65,7 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/krewire/cloud/gateway"
+	"github.com/krewire/services/cloud/gateway"
 )
 
 func main() {

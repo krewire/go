@@ -8,12 +8,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/krewire/auth/audit"
-	"github.com/krewire/auth/identity"
-	"github.com/krewire/auth/middleware"
-	"github.com/krewire/auth/rbac"
-	"github.com/krewire/auth/sso"
-	"github.com/krewire/cloud/controlplane"
+	"github.com/krewire/services/auth/audit"
+	"github.com/krewire/services/auth/identity"
+	"github.com/krewire/services/auth/middleware"
+	"github.com/krewire/services/auth/rbac"
+	"github.com/krewire/services/auth/sso"
+	"github.com/krewire/services/cloud/controlplane"
 )
 
 func setupConsoleServer(t *testing.T) (*Server, identity.UserStore, identity.SessionStore, *audit.MemoryLedger) {

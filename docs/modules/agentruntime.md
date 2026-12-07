@@ -1,6 +1,6 @@
 # `agentruntime` — Policy-Governed AI Agent Execution Sandbox
 
-**Import path:** `github.com/krewire/cloud/agentruntime`  
+**Import path:** `github.com/krewire/services/cloud/agentruntime`  
 **Source directory:** `cloud/agentruntime/`
 
 ## Purpose & PaaS Role
@@ -19,7 +19,7 @@ For the higher-level architecture and Dash approval flow, see [AI Agent Isolated
 
 - **Layer:** Layer 4 (PaaS subsystem).
 - **Dependencies (`go.mod`):** Pure Go standard library plus `github.com/krewire/krewire/sec` (Layer 2) for `SafePath` traversal guards and `sec.ApprovalSignal`.
-- **Layering rules (`conformance/layering_test.go`):** `agentruntime` is a leaf subsystem and must **never** import `github.com/krewire/cloud/api`, `cmd`, or `internal`.
+- **Layering rules (`conformance/layering_test.go`):** `agentruntime` is a leaf subsystem and must **never** import `github.com/krewire/services/cloud/api`, `cmd`, or `internal`.
 - **Lateral decoupling:** `ApprovalSignal` is type-aliased to `sec.ApprovalSignal` (`type ApprovalSignal = sec.ApprovalSignal`) so `agentruntime` validates approvals from Krewire Dash without importing `github.com/krewire/dash`.
 
 ## Core Concepts & APIs
@@ -77,7 +77,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/krewire/cloud/agentruntime"
+	"github.com/krewire/services/cloud/agentruntime"
 )
 
 func main() {

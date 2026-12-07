@@ -11,8 +11,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/krewire/auth/identity"
-	"github.com/krewire/cloud/controlplane"
+	"github.com/krewire/services/auth/identity"
+	"github.com/krewire/services/cloud/controlplane"
 	"github.com/krewire/ui/kiw"
 )
 

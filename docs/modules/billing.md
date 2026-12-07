@@ -1,6 +1,6 @@
 # `billing` — Plan Tiers, Quotas & Usage Metering
 
-**Import path:** `github.com/krewire/cloud/billing`  
+**Import path:** `github.com/krewire/services/cloud/billing`  
 **Source directory:** `cloud/billing/`
 
 ## Purpose & PaaS Role
@@ -50,7 +50,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/krewire/cloud/billing"
+	"github.com/krewire/services/cloud/billing"
 )
 
 func main() {

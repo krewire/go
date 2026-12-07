@@ -1,4 +1,4 @@
-# Krewire Cloud (`github.com/krewire/cloud`)
+# Krewire Cloud (`github.com/krewire/services/cloud`)
 
 Private, Platform-as-a-Service (PaaS) engine and multi-tenant control plane for the [Krewire](https://krewire.com) digital SDLC ecosystem. It compiles Go workloads hermetically, executes them as supervised processes, and routes `<project>.<CLOUD_DOMAIN>` traffic to them.
 

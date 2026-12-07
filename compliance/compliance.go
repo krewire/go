@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/krewire/auth/audit"
+	"github.com/krewire/services/auth/audit"
 )
 
 var (

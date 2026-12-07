@@ -1,6 +1,6 @@
 # `runner` — Hermetic CGO-Free Workload Builder
 
-**Import path:** `github.com/krewire/cloud/runner`  
+**Import path:** `github.com/krewire/services/cloud/runner`  
 **Source directory:** `cloud/runner/`
 
 ## Purpose & PaaS Role
@@ -51,7 +51,7 @@ import (
 	"log"
 	"os"
 
-	"github.com/krewire/cloud/runner"
+	"github.com/krewire/services/cloud/runner"
 )
 
 func main() {

@@ -1,6 +1,6 @@
 # Krewire Cloud as a Horizontal Platform Capability
 
-This document defines what Krewire Cloud (`github.com/krewire/cloud`) is responsible
+This document defines what Krewire Cloud (`github.com/krewire/services/cloud`) is responsible
 for, what it exposes to consumers, how it relates to Krewire Auth, and how mature each
 part is. It describes the code as it is, not as planned. Planned work is marked as
 **planned** and points to its source.
@@ -21,7 +21,7 @@ any consumer that can reach its HTTP API. It is not part of any single product.
 - No Krewire deployment requires Cloud. The `krew` CLI deploys through its own targets
   (`binary`, `systemd`, `gh-pages`, `infra`) and never calls Cloud.
 - Cloud depends on two ecosystem modules: `github.com/krewire/krewire` (core libraries)
-  and `github.com/krewire/auth` (identity, sessions, RBAC, and audit packages). The
+  and `github.com/krewire/services/auth` (identity, sessions, RBAC, and audit packages). The
   release manifest in `krew/internal/release/release.go` records the same
   edges: Cloud requires `krewire` and `auth`, and no module requires Cloud.
 
@@ -237,7 +237,7 @@ Facts:
   `0.2.0`. zero-configuration conventions still says `v0.1.0` and is stale.
 - The HTTP API lives under the `/api/v1` prefix. No `/api/v2` exists, and the API does not
   report its version (no version endpoint or header).
-- `go.mod` requires `github.com/krewire/auth v0.1.0` and `github.com/krewire/krewire v0.1.0`,
+- `go.mod` requires `github.com/krewire/services/auth v0.1.0` and `github.com/krewire/krewire v0.1.0`,
   but `replace` directives point both at sibling checkouts (`../auth`, `../krewire`). Builds
   therefore use whatever is checked out next to `cloud/`, not the tagged versions.
   `EcosystemRequires` in `version.go` declares minimum versions `0.2.0` for both.
@@ -261,7 +261,7 @@ Compatibility policy (set by this document for consumer-facing interfaces):
 Current integrations (verified by searching `auth`, `dash`, `krewire`, `krew`,
 `ui`, and `internal` on 2026-11-09):
 
-- **No product calls the Cloud API.** No Go import of `github.com/krewire/cloud` and no HTTP
+- **No product calls the Cloud API.** No Go import of `github.com/krewire/services/cloud` and no HTTP
   client for `/api/v1/*` exists in any sibling repository.
 - **`krew` CLI** defines `DefaultCloudAPIURL = "https://api.krewire.com/cloud"`
   and `Config.CloudURL()` in `internal/config/config.go`, but nothing calls them.
