@@ -1,6 +1,6 @@
 # Module `version`
 
-**Import path:** `github.com/krewire/auth/version`
+**Import path:** `github.com/krewire/services/auth/version`
 
 ## Purpose & Security Role
 
@@ -27,7 +27,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/krewire/auth/version"
+	"github.com/krewire/services/auth/version"
 )
 
 func printVersion() {

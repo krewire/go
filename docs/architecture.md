@@ -1,6 +1,6 @@
 # Krewire Auth — Architecture, Integration Contracts, and Trust Boundaries
 
-This document defines what Krewire Auth (`github.com/krewire/auth`) is as a
+This document defines what Krewire Auth (`github.com/krewire/services/auth`) is as a
 shared identity and access platform, what consumers can rely on, and where its
 responsibilities end. Every statement describes behaviour implemented in this
 repository; planned work is labelled as such. Source paths are given so claims

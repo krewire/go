@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/krewire/auth/identity"
-	"github.com/krewire/auth/state/statetest"
+	"github.com/krewire/services/auth/identity"
+	"github.com/krewire/services/auth/state/statetest"
 )
 
 // TestRedisSessionStore_RealRedisMatrix runs the full session contract against

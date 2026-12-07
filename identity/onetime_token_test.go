@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/krewire/auth/identity"
-	"github.com/krewire/auth/state/statetest"
+	"github.com/krewire/services/auth/identity"
+	"github.com/krewire/services/auth/state/statetest"
 )
 
 // oneTimeStore is the contract shared by reset and e-mail verification

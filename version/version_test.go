@@ -3,7 +3,7 @@ package version_test
 import (
 	"testing"
 
-	"github.com/krewire/auth/version"
+	"github.com/krewire/services/auth/version"
 )
 
 func TestVersion(t *testing.T) {

@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/krewire/auth/audit"
-	"github.com/krewire/auth/identity"
+	"github.com/krewire/services/auth/audit"
+	"github.com/krewire/services/auth/identity"
 )
 
 type recordingLogger struct {

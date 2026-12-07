@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/krewire/auth/identity"
-	"github.com/krewire/auth/middleware"
+	"github.com/krewire/services/auth/identity"
+	"github.com/krewire/services/auth/middleware"
 )
 
 func TestImmutableSuperadminGuard(t *testing.T) {

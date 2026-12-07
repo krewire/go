@@ -20,7 +20,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/krewire/auth/state"
+	"github.com/krewire/services/auth/state"
 
 	_ "github.com/krewire/hub/postgres" // pgx driver for the PostgreSQL backend
 	_ "github.com/krewire/hub/sqlite"   // sqlite driver for the SQLite backend

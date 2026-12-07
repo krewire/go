@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/krewire/auth/state"
+	"github.com/krewire/services/auth/state"
 )
 
 // StateResetTokenStore keeps password reset tokens in a state.KV, so a

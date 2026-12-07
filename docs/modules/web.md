@@ -1,6 +1,6 @@
 # Module `web`
 
-**Import path:** `github.com/krewire/auth/web`
+**Import path:** `github.com/krewire/services/auth/web`
 
 ## Purpose & Security Role
 
@@ -32,7 +32,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/krewire/auth/web"
+	"github.com/krewire/services/auth/web"
 )
 
 func readLoginTemplate() (string, error) {

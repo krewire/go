@@ -1,6 +1,6 @@
 # Krewire Auth — Developer & Contributor Documentation
 
-Welcome to the **Krewire Auth** repository documentation. This repository (`github.com/krewire/auth`) provides shared identity, authentication, session, and role-based access primitives for Krewire products.
+Welcome to the **Krewire Auth** repository documentation. This repository (`github.com/krewire/services/auth`) provides shared identity, authentication, session, and role-based access primitives for Krewire products.
 
 ## Documentation Index
 
@@ -11,7 +11,7 @@ Welcome to the **Krewire Auth** repository documentation. This repository (`gith
 
 ## Module Reference
 
-Detailed documentation for each of the 12 independent Go modules in `github.com/krewire/auth` (see [Module Reference Index](modules/index.md)):
+Detailed documentation for each of the 12 independent Go modules in `github.com/krewire/services/auth` (see [Module Reference Index](modules/index.md)):
 
 - [audit](modules/audit.md): Tamper-evident hash-chained audit ledger, provenance tracking, and log redaction.
 - [conformance](modules/conformance.md): Layering guard and pure-Go / cross-compilation verification suite.

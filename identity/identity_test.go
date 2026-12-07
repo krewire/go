@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/krewire/auth/identity"
+	"github.com/krewire/services/auth/identity"
 )
 
 func TestPasswordHashing(t *testing.T) {

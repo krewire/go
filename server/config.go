@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/krewire/auth/middleware"
-	"github.com/krewire/auth/state"
-	"github.com/krewire/auth/webauth"
+	"github.com/krewire/services/auth/middleware"
+	"github.com/krewire/services/auth/state"
+	"github.com/krewire/services/auth/webauth"
 )
 
 const (

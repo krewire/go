@@ -1,6 +1,6 @@
 # Module `server`
 
-**Import path:** `github.com/krewire/auth/server` (`package main`)
+**Import path:** `github.com/krewire/services/auth/server` (`package main`)
 
 ## Purpose & Security Role
 

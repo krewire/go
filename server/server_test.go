@@ -9,7 +9,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/krewire/auth/middleware"
+	"github.com/krewire/services/auth/middleware"
 )
 
 type testLogger struct {

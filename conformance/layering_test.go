@@ -29,12 +29,12 @@ func TestLayering(t *testing.T) {
 
 	// Core domain subsystems must never import high-level transport middleware, cmd, or internal app wiring
 	bannedInLeaf := map[string][]string{
-		"identity": {"github.com/krewire/auth/middleware", "github.com/krewire/auth/cmd", "github.com/krewire/auth/internal"},
-		"rbac":     {"github.com/krewire/auth/middleware", "github.com/krewire/auth/cmd", "github.com/krewire/auth/internal"},
-		"audit":    {"github.com/krewire/auth/middleware", "github.com/krewire/auth/cmd", "github.com/krewire/auth/internal"},
-		"state":    {"github.com/krewire/auth/middleware", "github.com/krewire/auth/webauth", "github.com/krewire/auth/cmd", "github.com/krewire/auth/internal"},
+		"identity": {"github.com/krewire/services/auth/middleware", "github.com/krewire/services/auth/cmd", "github.com/krewire/services/auth/internal"},
+		"rbac":     {"github.com/krewire/services/auth/middleware", "github.com/krewire/services/auth/cmd", "github.com/krewire/services/auth/internal"},
+		"audit":    {"github.com/krewire/services/auth/middleware", "github.com/krewire/services/auth/cmd", "github.com/krewire/services/auth/internal"},
+		"state":    {"github.com/krewire/services/auth/middleware", "github.com/krewire/services/auth/webauth", "github.com/krewire/services/auth/cmd", "github.com/krewire/services/auth/internal"},
 		// delegation sits above identity, rbac and audit, below transports.
-		"delegation": {"github.com/krewire/auth/middleware", "github.com/krewire/auth/webauth", "github.com/krewire/auth/cmd", "github.com/krewire/auth/internal"},
+		"delegation": {"github.com/krewire/services/auth/middleware", "github.com/krewire/services/auth/webauth", "github.com/krewire/services/auth/cmd", "github.com/krewire/services/auth/internal"},
 	}
 
 	domains := []string{"identity", "rbac", "audit", "state", "delegation", "sso", "webauth", "middleware"}

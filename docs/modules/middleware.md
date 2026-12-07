@@ -1,6 +1,6 @@
 # Module `middleware`
 
-**Import path:** `github.com/krewire/auth/middleware`
+**Import path:** `github.com/krewire/services/auth/middleware`
 
 ## Purpose & Security Role
 
@@ -17,8 +17,8 @@ Security invariants enforced by `middleware`:
 
 - **Layer**: Layer 4 (IAM) HTTP transport middleware.
 - **Dependencies**:
-  - `github.com/krewire/auth/identity` (`Session`, `SessionStore`, `PersonalAccessToken`, `TokenService`, `IsPAT`)
-  - `github.com/krewire/auth/rbac` (`Evaluator`, `RoleSuperAdmin`)
+  - `github.com/krewire/services/auth/identity` (`Session`, `SessionStore`, `PersonalAccessToken`, `TokenService`, `IsPAT`)
+  - `github.com/krewire/services/auth/rbac` (`Evaluator`, `RoleSuperAdmin`)
 - **Layering & Lateral Decoupling**: Sits above `identity` and `rbac`. Leaf domain modules (`identity`, `rbac`, `audit`, `state`, `delegation`) are forbidden from importing `middleware`.
 
 ## Core Concepts & APIs
@@ -58,9 +58,9 @@ package main
 import (
 	"net/http"
 
-	"github.com/krewire/auth/identity"
-	"github.com/krewire/auth/middleware"
-	"github.com/krewire/auth/rbac"
+	"github.com/krewire/services/auth/identity"
+	"github.com/krewire/services/auth/middleware"
+	"github.com/krewire/services/auth/rbac"
 )
 
 func buildAPIMux(sessions identity.SessionStore, tokens *identity.TokenService, eval *rbac.Evaluator) http.Handler {

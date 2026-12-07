@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/krewire/auth/identity"
+	"github.com/krewire/services/auth/identity"
 )
 
 func TestGeneratePAT_FormatAndFields(t *testing.T) {

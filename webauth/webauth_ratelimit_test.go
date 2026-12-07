@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/krewire/auth/identity"
-	"github.com/krewire/auth/state"
+	"github.com/krewire/services/auth/identity"
+	"github.com/krewire/services/auth/state"
 )
 
 func rateLimitedMux(t *testing.T, rl RateLimitConfig) (*http.ServeMux, identity.UserStore) {

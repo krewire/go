@@ -1,6 +1,6 @@
 # Module `delegation`
 
-**Import path:** `github.com/krewire/auth/delegation`
+**Import path:** `github.com/krewire/services/auth/delegation`
 
 ## Purpose & Security Role
 
@@ -18,9 +18,9 @@ An AI agent never operates as an unrestricted user. Instead, a human issues a ti
 
 - **Layer**: Layer 4 (IAM) domain service.
 - **Dependencies**:
-  - `github.com/krewire/auth/audit` (provenance-linked audit trail)
-  - `github.com/krewire/auth/identity` (`User`, `UserStore`)
-  - `github.com/krewire/auth/rbac` (`Evaluator`, `ParsePermission`)
+  - `github.com/krewire/services/auth/audit` (provenance-linked audit trail)
+  - `github.com/krewire/services/auth/identity` (`User`, `UserStore`)
+  - `github.com/krewire/services/auth/rbac` (`Evaluator`, `ParsePermission`)
   - `github.com/krewire/krewire/orm` (SQL dialect support)
 - **Layering & Lateral Decoupling**: Sits above `identity`, `rbac`, and `audit`, and below transport layers. Enforced by `conformance/layering_test.go`, `delegation` must never import `middleware`, `webauth`, `cmd`, or `internal`.
 
@@ -58,9 +58,9 @@ import (
 	"context"
 	"time"
 
-	"github.com/krewire/auth/audit"
-	"github.com/krewire/auth/delegation"
-	"github.com/krewire/auth/identity"
+	"github.com/krewire/services/auth/audit"
+	"github.com/krewire/services/auth/delegation"
+	"github.com/krewire/services/auth/identity"
 )
 
 func runDelegatedTool(ctx context.Context, store delegation.Store, users identity.UserStore, ledger audit.Ledger, human *identity.User) error {

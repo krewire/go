@@ -13,7 +13,7 @@ This guide helps developers get up and running with **Krewire Auth** locally.
 
 1. **Clone the repository** (or work within the Krewire workspace root):
    ```bash
-   git clone https://github.com/krewire/auth.git
+   git clone https://github.com/krewire/services/auth.git
    cd auth
    ```
 

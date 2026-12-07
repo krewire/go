@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/krewire/auth/state"
-	"github.com/krewire/auth/state/statetest"
+	"github.com/krewire/services/auth/state"
+	"github.com/krewire/services/auth/state/statetest"
 )
 
 func TestMain(m *testing.M) {

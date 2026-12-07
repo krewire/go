@@ -1,6 +1,6 @@
 # Module `audit`
 
-**Import path:** `github.com/krewire/auth/audit`
+**Import path:** `github.com/krewire/services/auth/audit`
 
 ## Purpose & Security Role
 
@@ -18,7 +18,7 @@ Security invariants enforced by `audit`:
 
 - **Layer**: Layer 4 (IAM) leaf domain module.
 - **Dependencies**:
-  - `github.com/krewire/auth/identity` (for `TokenEventHook` integration)
+  - `github.com/krewire/services/auth/identity` (for `TokenEventHook` integration)
   - `github.com/krewire/krewire/errs` (structured error types)
   - `github.com/krewire/krewire/orm` (SQL dialect placeholder abstraction)
 - **Layering & Lateral Decoupling**: Enforced by `conformance/layering_test.go`, `audit` must never import `middleware`, `cmd`, or `internal`, and never imports lateral peers (`cloud`, `dash`, `krew`).
@@ -59,7 +59,7 @@ import (
 	"database/sql"
 	"log"
 
-	"github.com/krewire/auth/audit"
+	"github.com/krewire/services/auth/audit"
 )
 
 func setupAudit(ctx context.Context, db *sql.DB, hmacKey []byte) (*audit.SQLAuditLedger, error) {

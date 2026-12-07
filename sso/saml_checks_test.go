@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/krewire/auth/sso"
+	"github.com/krewire/services/auth/sso"
 )
 
 const (

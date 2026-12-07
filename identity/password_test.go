@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/krewire/auth/identity"
+	"github.com/krewire/services/auth/identity"
 	"golang.org/x/crypto/pbkdf2"
 )
 

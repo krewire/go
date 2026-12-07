@@ -3,7 +3,7 @@ package rbac_test
 import (
 	"testing"
 
-	"github.com/krewire/auth/rbac"
+	"github.com/krewire/services/auth/rbac"
 )
 
 func TestPermission_Matching(t *testing.T) {

@@ -31,7 +31,7 @@
   <!-- NAVBAR (Krewire UI) -->
   <Navbar BrandName="Krewire Auth" BrandBadge="IAM"
           showEcosystemMenu=true
-          gitHubURL="https://github.com/krewire/auth"
+          gitHubURL="https://github.com/krewire/services/auth"
           actionHref="/login" actionLabel="Sign In →">
     <a href="#features" class="text-sm font-bold text-fg dark:text-fg-dark px-3 py-1.5 rounded-md hover:bg-bg-2 dark:hover:bg-bg-dark-2 hover:text-primary transition-all duration-150">Features</a>
     <a href="#standards" class="text-sm font-bold text-fg dark:text-fg-dark px-3 py-1.5 rounded-md hover:bg-bg-2 dark:hover:bg-bg-dark-2 hover:text-primary transition-all duration-150">Standards</a>

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/krewire/auth/state"
+	"github.com/krewire/services/auth/state"
 )
 
 // Rate-limit defaults applied when RateLimitConfig fields are zero.

@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/krewire/auth/audit"
-	"github.com/krewire/auth/state/statetest"
+	"github.com/krewire/services/auth/audit"
+	"github.com/krewire/services/auth/state/statetest"
 )
 
 func provEvent(i int) *audit.Event {

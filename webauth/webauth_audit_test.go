@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/krewire/auth/audit"
-	"github.com/krewire/auth/identity"
+	"github.com/krewire/services/auth/audit"
+	"github.com/krewire/services/auth/identity"
 )
 
 // setupAuditAuth builds a handler wired to an in-memory audit ledger with

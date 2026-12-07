@@ -1,3 +1,3 @@
-module github.com/krewire/auth/server
+module github.com/krewire/services/auth/server
 
 go 1.27.3

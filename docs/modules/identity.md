@@ -1,6 +1,6 @@
 # Module `identity`
 
-**Import path:** `github.com/krewire/auth/identity`
+**Import path:** `github.com/krewire/services/auth/identity`
 
 ## Purpose & Security Role
 
@@ -18,7 +18,7 @@ Key security invariants:
 
 - **Layer**: Layer 4 (IAM) core domain module.
 - **Dependencies**:
-  - `github.com/krewire/auth/state` (shared state for `StateResetTokenStore`)
+  - `github.com/krewire/services/auth/state` (shared state for `StateResetTokenStore`)
   - `github.com/krewire/krewire/errs` (structured error types)
   - `github.com/krewire/krewire/orm` (SQLite & PostgreSQL dialect helpers)
   - `golang.org/x/crypto/pbkdf2` (PBKDF2 key derivation)
@@ -63,8 +63,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/krewire/auth/audit"
-	"github.com/krewire/auth/identity"
+	"github.com/krewire/services/auth/audit"
+	"github.com/krewire/services/auth/identity"
 )
 
 func mintAndVerifyPAT(ctx context.Context, store identity.TokenStore, ledger audit.Ledger) (*identity.PersonalAccessToken, error) {

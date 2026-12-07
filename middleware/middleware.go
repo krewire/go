@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/krewire/auth/identity"
-	"github.com/krewire/auth/rbac"
+	"github.com/krewire/services/auth/identity"
+	"github.com/krewire/services/auth/rbac"
 )
 
 type contextKey string

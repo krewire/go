@@ -26,7 +26,7 @@ Coordinated via `go.work` across 12 independent Go modules:
 
 - **Pure Go & CGO-Free**: All modules must compile with `CGO_ENABLED=0`.
 - **Database Isolation**: Third-party database drivers are consumed via `krewire/hub/*`.
-- **Downward Dependencies & Zero Peer Coupling**: Follow 6-layer pyramid architecture rules (Layer 4); never import `github.com/krewire/cloud` or `github.com/krewire/dash`.
+- **Downward Dependencies & Zero Peer Coupling**: Follow 6-layer pyramid architecture rules (Layer 4); never import `github.com/krewire/services/cloud` or `github.com/krewire/dash`.
 - **Language Standards**: All code, docstrings, commit messages, and documentation strictly in English. If the human writes in Indonesian or another language, reply in their language in chat while keeping stored artifacts in English.
 
 ## Quality Gates

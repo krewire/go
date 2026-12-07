@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/krewire/auth/audit"
-	"github.com/krewire/auth/identity"
-	"github.com/krewire/auth/rbac"
+	"github.com/krewire/services/auth/audit"
+	"github.com/krewire/services/auth/identity"
+	"github.com/krewire/services/auth/rbac"
 )
 
 // Request is one tool execution an agent asks to perform.

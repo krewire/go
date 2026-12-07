@@ -4,7 +4,7 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/krewire/auth/identity"
+	"github.com/krewire/services/auth/identity"
 )
 
 const patContextKey contextKey = "krewire_auth_pat"

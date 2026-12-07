@@ -1,6 +1,6 @@
 # Contributing to Krewire Auth
 
-Guidelines for contributing to **Krewire Auth** (`github.com/krewire/auth`, [krewire.com](https://krewire.com)).
+Guidelines for contributing to **Krewire Auth** (`github.com/krewire/services/auth`, [krewire.com](https://krewire.com)).
 
 > All code, comments, docstrings, commit messages, and documentation are strictly in **English**.
 

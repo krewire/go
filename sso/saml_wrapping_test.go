@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/krewire/auth/sso"
+	"github.com/krewire/services/auth/sso"
 )
 
 // signedAssertionFor returns a legitimately signed response for nameID, as an

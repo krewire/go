@@ -1,6 +1,6 @@
 # Module `webauth`
 
-**Import path:** `github.com/krewire/auth/webauth`
+**Import path:** `github.com/krewire/services/auth/webauth`
 
 ## Purpose & Security Role
 
@@ -50,11 +50,11 @@ package main
 import (
 	"net/http"
 
-	"github.com/krewire/auth/audit"
-	"github.com/krewire/auth/identity"
-	"github.com/krewire/auth/middleware"
-	"github.com/krewire/auth/state"
-	"github.com/krewire/auth/webauth"
+	"github.com/krewire/services/auth/audit"
+	"github.com/krewire/services/auth/identity"
+	"github.com/krewire/services/auth/middleware"
+	"github.com/krewire/services/auth/state"
+	"github.com/krewire/services/auth/webauth"
 )
 
 func newAuthRouter(users identity.UserStore, sessions identity.SessionStore, st state.Store, ledger audit.Ledger) http.Handler {

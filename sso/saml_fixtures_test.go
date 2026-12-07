@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/krewire/auth/sso"
+	"github.com/krewire/services/auth/sso"
 )
 
 // Fixtures in testdata/saml were signed by xmlsec1 (libxmlsec1/libxml2), an

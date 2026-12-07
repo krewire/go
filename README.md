@@ -1,4 +1,4 @@
-# Krewire Auth (`github.com/krewire/auth`)
+# Krewire Auth (`github.com/krewire/services/auth`)
 
 Shared identity, authentication, and access primitives for the [Krewire](https://krewire.com) digital SDLC ecosystem: user identity, password and TOTP authentication, sessions, personal access tokens, a tenant-aware role/permission evaluator, durable audit events, and a lightweight sign-in daemon.
 

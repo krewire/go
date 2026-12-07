@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/krewire/auth/identity"
+	"github.com/krewire/services/auth/identity"
 )
 
 var reBackupCode = regexp.MustCompile(`[0-9A-F]{5}-[0-9A-F]{5}`)

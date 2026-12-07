@@ -6,7 +6,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/krewire/auth/audit"
+	"github.com/krewire/services/auth/audit"
 )
 
 type memoryLogger struct {

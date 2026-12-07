@@ -1,6 +1,6 @@
 # Module `rbac`
 
-**Import path:** `github.com/krewire/auth/rbac`
+**Import path:** `github.com/krewire/services/auth/rbac`
 
 ## Purpose & Security Role
 
@@ -48,7 +48,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/krewire/auth/rbac"
+	"github.com/krewire/services/auth/rbac"
 )
 
 func checkAccess() {

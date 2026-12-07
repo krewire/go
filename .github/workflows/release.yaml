@@ -238,7 +238,7 @@ jobs:
           mkdir -p dist
           
           CGO_ENABLED=0 GOOS=${{ matrix.os }} GOARCH=${{ matrix.arch }} go build -trimpath \
-            -ldflags="-s -w -X 'github.com/krewire/auth/version.rawVersion=${VERSION}'" \
+            -ldflags="-s -w -X 'github.com/krewire/services/auth/version.rawVersion=${VERSION}'" \
             -o "dist/${OUTPUT_NAME}" \
             ./server
             

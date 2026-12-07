@@ -13,12 +13,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/krewire/auth/audit"
-	"github.com/krewire/auth/identity"
-	"github.com/krewire/auth/middleware"
-	"github.com/krewire/auth/state"
-	"github.com/krewire/auth/web"
 	kweb "github.com/krewire/krewire/web"
+	"github.com/krewire/services/auth/audit"
+	"github.com/krewire/services/auth/identity"
+	"github.com/krewire/services/auth/middleware"
+	"github.com/krewire/services/auth/state"
+	"github.com/krewire/services/auth/web"
 	"github.com/krewire/ui/styles"
 )
 

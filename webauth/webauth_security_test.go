@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/krewire/auth/identity"
+	"github.com/krewire/services/auth/identity"
 )
 
 func postTo(mux *http.ServeMux, target string, form url.Values) *httptest.ResponseRecorder {

@@ -1,6 +1,6 @@
 # Module `sso`
 
-**Import path:** `github.com/krewire/auth/sso`
+**Import path:** `github.com/krewire/services/auth/sso`
 
 ## Purpose & Security Role
 
@@ -51,7 +51,7 @@ package main
 import (
 	"context"
 
-	"github.com/krewire/auth/sso"
+	"github.com/krewire/services/auth/sso"
 )
 
 func startAndFinishOIDC(ctx context.Context, clientID, clientSecret, redirectURL, stateParam, code, expectedNonce string) (*sso.SSOUser, error) {

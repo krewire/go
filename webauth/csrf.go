@@ -7,7 +7,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/krewire/auth/middleware"
+	"github.com/krewire/services/auth/middleware"
 )
 
 // maxFormBytes bounds the size of a form body accepted by the sign-in routes.

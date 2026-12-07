@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/krewire/auth/audit"
-	"github.com/krewire/auth/identity"
+	"github.com/krewire/services/auth/audit"
+	"github.com/krewire/services/auth/identity"
 )
 
 func TestTokenEventHook_RecordsLifecycle(t *testing.T) {

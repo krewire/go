@@ -8,8 +8,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/krewire/auth/identity"
-	"github.com/krewire/auth/rbac"
+	"github.com/krewire/services/auth/identity"
+	"github.com/krewire/services/auth/rbac"
 )
 
 // ImmutableSuperadminGuard is a global HTTP middleware that blocks mutating

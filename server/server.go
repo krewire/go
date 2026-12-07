@@ -18,13 +18,13 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/krewire/auth/audit"
-	"github.com/krewire/auth/identity"
-	"github.com/krewire/auth/middleware"
-	"github.com/krewire/auth/state"
-	"github.com/krewire/auth/version"
-	"github.com/krewire/auth/webauth"
 	"github.com/krewire/krewire/web"
+	"github.com/krewire/services/auth/audit"
+	"github.com/krewire/services/auth/identity"
+	"github.com/krewire/services/auth/middleware"
+	"github.com/krewire/services/auth/state"
+	"github.com/krewire/services/auth/version"
+	"github.com/krewire/services/auth/webauth"
 )
 
 // OpenStateStore returns the store for rate-limit counters, pending 2FA

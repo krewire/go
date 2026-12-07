@@ -1,6 +1,6 @@
 # Module `state`
 
-**Import path:** `github.com/krewire/auth/state` (plus test contract subpackage `github.com/krewire/auth/state/statetest`)
+**Import path:** `github.com/krewire/services/auth/state` (plus test contract subpackage `github.com/krewire/services/auth/state/statetest`)
 
 ## Purpose & Security Role
 
@@ -50,7 +50,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/krewire/auth/state"
+	"github.com/krewire/services/auth/state"
 )
 
 func claimAssertionOnce(ctx context.Context, redisURL, assertionID string) (bool, error) {

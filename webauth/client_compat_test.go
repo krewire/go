@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/krewire/auth/identity"
 	kauth "github.com/krewire/krewire/auth"
+	"github.com/krewire/services/auth/identity"
 )
 
 // TestCoreClientCompatibility drives the daemon routes the way products do

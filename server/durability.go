@@ -13,8 +13,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/krewire/auth/audit"
-	"github.com/krewire/auth/state"
+	"github.com/krewire/services/auth/audit"
+	"github.com/krewire/services/auth/state"
 )
 
 // OpenAuditLedger returns the SQL hash-chained ledger when a database is

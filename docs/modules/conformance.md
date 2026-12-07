@@ -1,10 +1,10 @@
 # Module `conformance`
 
-**Import path:** `github.com/krewire/auth/conformance`
+**Import path:** `github.com/krewire/services/auth/conformance`
 
 ## Purpose & Security Role
 
-The `conformance` module enforces the architectural and build invariants of the `github.com/krewire/auth` repository. Rather than exporting runtime APIs, it houses automated Go test suites (`package auth_test`) that act as continuous quality gates against architectural drift, upward dependency leaks, and CGO contamination.
+The `conformance` module enforces the architectural and build invariants of the `github.com/krewire/services/auth` repository. Rather than exporting runtime APIs, it houses automated Go test suites (`package auth_test`) that act as continuous quality gates against architectural drift, upward dependency leaks, and CGO contamination.
 
 Specifically, it verifies:
 

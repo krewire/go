@@ -3,7 +3,7 @@ package audit
 import (
 	"context"
 
-	"github.com/krewire/auth/identity"
+	"github.com/krewire/services/auth/identity"
 )
 
 // TokenResource is the audit resource name used for personal access token events.

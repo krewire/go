@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/krewire/auth/identity"
 	_ "github.com/krewire/hub/sqlite"
+	"github.com/krewire/services/auth/identity"
 )
 
 func TestMemoryUserStore_TOTPReplay(t *testing.T) {

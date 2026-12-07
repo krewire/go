@@ -46,7 +46,7 @@ type SAMLConfig struct {
 	ReplayCache *SAMLReplayCache
 	// ReplayStore, when set, takes precedence over ReplayCache. Use a store
 	// shared by every replica (for example state.Redis or state.SQL from
-	// github.com/krewire/auth/state) so an assertion is accepted at most
+	// github.com/krewire/services/auth/state) so an assertion is accepted at most
 	// once across the deployment. Store errors reject the response.
 	ReplayStore ReplayStore
 	// RequireSharedReplayStore, when true, requires ReplayStore to be configured

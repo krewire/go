@@ -6,10 +6,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/krewire/auth/audit"
-	"github.com/krewire/auth/delegation"
-	"github.com/krewire/auth/identity"
-	"github.com/krewire/auth/state/statetest"
+	"github.com/krewire/services/auth/audit"
+	"github.com/krewire/services/auth/delegation"
+	"github.com/krewire/services/auth/identity"
+	"github.com/krewire/services/auth/state/statetest"
 )
 
 type fixture struct {

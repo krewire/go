@@ -1,3 +1,3 @@
-module github.com/krewire/auth/middleware
+module github.com/krewire/services/auth/middleware
 
 go 1.27.3
