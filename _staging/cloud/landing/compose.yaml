@@ -1,9 +1,0 @@
-services:
-  landing-cloud:
-    build:
-      context: .
-    image: krewire-landing-cloud:latest
-    container_name: krewire-landing-cloud
-    restart: unless-stopped
-    ports:
-      - "127.0.0.1:8095:80"
