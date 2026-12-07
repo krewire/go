@@ -1,0 +1,110 @@
+name: CI Pipeline
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Krewire Auth IAM Continuous Integration Pipeline
+# Validates all twelve Auth modules across quality gates, static analysis, and race tests
+# Triggered on pull requests and pushes to main
+# ─────────────────────────────────────────────────────────────────────────────
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-auth-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-gate:
+    name: Mandatory Quality Gates
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: testpassword
+          POSTGRES_DB: auth_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.3'
+          cache: false
+
+      - name: Provision First-Party Dependencies
+        run: |
+          mkdir -p ..
+          for repo in krewire hub ui agent; do
+            if [ ! -d "../${repo}" ]; then
+              echo "Cloning krewire/${repo}..."
+              git clone --depth 1 "https://github.com/krewire/${repo}.git" "../${repo}"
+            fi
+          done
+
+      - name: Verify Formatting (gofmt)
+        run: |
+          DIFF=$(gofmt -l .)
+          if [ -n "$DIFF" ]; then
+            echo "::error::Files not formatted with gofmt:"
+            echo "$DIFF"
+            exit 1
+          fi
+
+      - name: Module Manifest Verification
+        run: |
+          for mod in audit conformance delegation identity middleware rbac server sso state version web webauth; do
+            echo "▶ Verifying module manifests in ${mod}..."
+            (cd "${mod}" && go mod verify)
+          done
+
+      - name: Static Analysis (go vet)
+        run: go vet ./audit/... ./conformance/... ./delegation/... ./identity/... ./middleware/... ./rbac/... ./server/... ./sso/... ./state/... ./version/... ./web/... ./webauth/...
+
+      - name: Run Test Suite
+        env:
+          AUTH_TEST_POSTGRES_DSN: "postgres://postgres:testpassword@127.0.0.1:5432/auth_test?sslmode=disable"
+          AUTH_TEST_REDIS_ADDR: "127.0.0.1:6379"
+        run: go test -v -race ./audit/... ./conformance/... ./delegation/... ./identity/... ./middleware/... ./rbac/... ./server/... ./sso/... ./state/... ./version/... ./web/... ./webauth/...
+
+      - name: Verify Pure-Go Build (CGO_ENABLED=0)
+        run: |
+          CGO_ENABLED=0 go build ./audit/... ./conformance/... ./delegation/... ./identity/... ./middleware/... ./rbac/... ./sso/... ./state/... ./version/... ./web/... ./webauth/...
+          CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /dev/null ./server
+
+      - name: Cross-Compilation Smoke Test
+        run: |
+          mkdir -p dist
+          for target in "linux/amd64" "linux/arm64" "darwin/arm64" "windows/amd64"; do
+            IFS="/" read -r OS ARCH <<< "$target"
+            OUT="krewire-auth-server-${OS}-${ARCH}"
+            if [ "$OS" = "windows" ]; then OUT="${OUT}.exe"; fi
+            echo "▶ Compiling ${OUT}..."
+            CGO_ENABLED=0 GOOS=$OS GOARCH=$ARCH go build -trimpath -ldflags="-s -w" -o "dist/${OUT}" ./server
+          done
+          ls -la dist/

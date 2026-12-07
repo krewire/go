@@ -1,0 +1,231 @@
+name: Nightly Pipeline
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Krewire Auth IAM Nightly Build Pipeline (ADR-R7P3K)
+# Automated daily build for Auth IAM server binaries
+# Triggered daily on schedule from branch 'main' or via manual dispatch
+# ─────────────────────────────────────────────────────────────────────────────
+
+on:
+  schedule:
+    - cron: '0 18 * * *'                      # Nightly build at 18:00 UTC (01:00 UTC+7)
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run compilation without publishing release assets'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: nightly-auth-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  classify:
+    name: Prepare Nightly Metadata
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      track: nightly
+      is_prerelease: "true"
+    steps:
+      - name: Generate Version Tag
+        id: meta
+        run: |
+          DATE_TAG="$(date -u +%Y%m%d)"
+          VER="v0.2.0-nightly.${DATE_TAG}"
+          echo "version=${VER}" >> "$GITHUB_OUTPUT"
+          echo "Generated Auth Nightly Version: ${VER}"
+
+  quality-gate:
+    name: Mandatory Quality Gates
+    needs: [classify]
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: testpassword
+          POSTGRES_DB: auth_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.3'
+          cache: false
+
+      - name: Provision First-Party Dependencies
+        run: |
+          mkdir -p ..
+          for repo in krewire hub ui agent; do
+            if [ ! -d "../${repo}" ]; then
+              echo "Cloning krewire/${repo}..."
+              git clone --depth 1 "https://github.com/krewire/${repo}.git" "../${repo}"
+            fi
+          done
+
+      - name: Verify Formatting (gofmt)
+        run: |
+          DIFF=$(gofmt -l .)
+          if [ -n "$DIFF" ]; then
+            echo "::error::Files not formatted with gofmt:"
+            echo "$DIFF"
+            exit 1
+          fi
+
+      - name: Module Manifest Verification
+        run: |
+          for mod in audit conformance delegation identity middleware rbac server sso state version web webauth; do
+            echo "▶ Verifying module manifests in ${mod}..."
+            (cd "${mod}" && go mod verify)
+          done
+
+      - name: Static Analysis (go vet)
+        run: go vet ./audit/... ./conformance/... ./delegation/... ./identity/... ./middleware/... ./rbac/... ./server/... ./sso/... ./state/... ./version/... ./web/... ./webauth/...
+
+      - name: Run Test Suite
+        env:
+          AUTH_TEST_POSTGRES_DSN: "postgres://postgres:testpassword@127.0.0.1:5432/auth_test?sslmode=disable"
+          AUTH_TEST_REDIS_ADDR: "127.0.0.1:6379"
+        run: go test -v -race ./audit/... ./conformance/... ./delegation/... ./identity/... ./middleware/... ./rbac/... ./server/... ./sso/... ./state/... ./version/... ./web/... ./webauth/...
+
+      - name: Verify Pure-Go Build (CGO_ENABLED=0)
+        run: |
+          CGO_ENABLED=0 go build ./audit/... ./conformance/... ./delegation/... ./identity/... ./middleware/... ./rbac/... ./sso/... ./state/... ./version/... ./web/... ./webauth/...
+          CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /dev/null ./server
+
+  build-artifacts:
+    name: Cross-Compile IAM Server Binaries (Nightly)
+    needs: [classify, quality-gate]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: linux
+            arch: amd64
+            suffix: ""
+          - os: linux
+            arch: arm64
+            suffix: ""
+          - os: darwin
+            arch: amd64
+            suffix: ""
+          - os: darwin
+            arch: arm64
+            suffix: ""
+          - os: windows
+            arch: amd64
+            suffix: ".exe"
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.3'
+          cache: false
+
+      - name: Provision First-Party Dependencies
+        run: |
+          mkdir -p ..
+          for repo in krewire hub ui agent; do
+            if [ ! -d "../${repo}" ]; then
+              echo "Cloning krewire/${repo}..."
+              git clone --depth 1 "https://github.com/krewire/${repo}.git" "../${repo}"
+            fi
+          done
+
+      - name: Build Binary
+        run: |
+          VERSION="${{ needs.classify.outputs.version }}"
+          OUTPUT_NAME="krewire-auth-server-${VERSION}-${{ matrix.os }}-${{ matrix.arch }}${{ matrix.suffix }}"
+          mkdir -p dist
+          
+          CGO_ENABLED=0 GOOS=${{ matrix.os }} GOARCH=${{ matrix.arch }} go build -trimpath \
+            -ldflags="-s -w -X 'github.com/krewire/services/auth/version.rawVersion=${VERSION}'" \
+            -o "dist/${OUTPUT_NAME}" \
+            ./server
+            
+          cd dist
+          sha256sum "${OUTPUT_NAME}" > "${OUTPUT_NAME}.sha256"
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: auth-bin-${{ matrix.os }}-${{ matrix.arch }}
+          path: dist/*
+          retention-days: 5
+
+  publish:
+    name: Publish Nightly Release Assets
+    needs: [classify, quality-gate, build-artifacts]
+    runs-on: ubuntu-latest
+    if: inputs.dry_run != true
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Download Built Binaries
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          pattern: auth-bin-*
+          merge-multiple: true
+
+      - name: Consolidate Checksums
+        run: |
+          cd release-assets
+          cat *.sha256 > SHA256SUMS.txt || true
+          ls -la
+
+      - name: Create or Update Nightly Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.classify.outputs.version }}
+          name: Krewire Auth IAM ${{ needs.classify.outputs.version }} (nightly)
+          prerelease: true
+          draft: false
+          files: |
+            release-assets/*
+          body: |
+            ### Krewire Auth IAM Platform Nightly Release
+            
+            - **Version**: `${{ needs.classify.outputs.version }}`
+            - **Track**: `nightly`
+            - **Commit**: `${{ github.sha }}`
+            - **Build Date**: `$(date -u +"%Y-%m-%d %H:%M:%S UTC")`
+            - **Pure-Go Invariant**: Built with `CGO_ENABLED=0`
+            
+            #### Checksums (SHA-256)
+            ```
+            $(cat release-assets/SHA256SUMS.txt)
+            ```
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

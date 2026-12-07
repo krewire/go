@@ -1,0 +1,254 @@
+---
+title: "Krewire Auth — Sovereign Enterprise Identity, SSO, MFA & RBAC"
+description: "Sovereign enterprise identity platform providing OpenID Connect (OIDC/PKCE), SAML 2.0 federation, TOTP multi-factor authentication, and hierarchical RBAC."
+layout: Landing
+---
+
+<!-- =====================================================================
+     HERO SECTION
+     ===================================================================== -->
+<section class="w-full bg-dots py-10 sm:py-16 md:py-20" style="border-bottom:var(--pop-border)">
+  <div class="container-site">
+    <div class="flex flex-col lg:grid lg:grid-cols-[1.1fr_0.9fr] lg:items-center gap-10 lg:gap-14">
+
+      <!-- Copy Column -->
+      <div class="min-w-0 w-full">
+        <VStack gap="md" align="start">
+          <HStack gap="xs" class="badge">
+            <span class="badge-dot" aria-hidden="true"></span>
+            <span>Enterprise Identity & Access Management · OIDC · SAML 2.0 · Open Core</span>
+          </HStack>
+
+          <h1 class="font-black tracking-tight leading-tight text-fg break-words"
+              style="font-size:clamp(32px,5.5vw,56px); letter-spacing:-0.04em">
+            Sovereign Identity.<br>
+            Zero-Trust Access.<br>
+            <span class="text-primary" style="color:var(--primary)">Stdlib-First Go Security.</span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-muted leading-relaxed max-w-xl">
+            <strong>Krewire Auth</strong> is the private enterprise identity, Single Sign-On (SSO), and access control platform for modern Go architectures.
+            Retain complete sovereignty over your user credentials, tokens, and authorization policies without relying on third-party identity SaaS monopolies.
+          </p>
+
+          <!-- Quick Terminal Command Box -->
+          <VStack gap="xs" align="start" class="w-full max-w-xl">
+            <Terminal Command="curl -s https://auth.krewire.com/.well-known/openid-configuration" />
+            <Terminal Command="kiw auth create-client --name acme-portal --type confidential" PromptColor="muted" />
+          </VStack>
+
+          <!-- Action Buttons -->
+          <HStack gap="sm" wrap=true class="w-full sm:w-auto pt-2">
+            <Button Variant="primary" Size="lg" Href="/login">Sign In to Account →</Button>
+            <Button Variant="outline" Size="lg" Href="/register">Register New Account</Button>
+          </HStack>
+
+          <p class="text-xs font-bold text-muted">
+            OIDC Discovery & PKCE · SAML 2.0 SP/IdP · RFC 6238 TOTP MFA · PBKDF2-SHA256 · Pure-Go (CGO=0)
+          </p>
+        </VStack>
+      </div>
+
+      <!-- Interactive Token & Auth Mockup Card -->
+      <div class="min-w-0 w-full">
+        <Card variant="default" class="w-full card-glass">
+          <div class="flex items-center justify-between pb-3 mb-3 border-b" style="border-color:var(--border)">
+            <HStack gap="xs">
+              <span class="inline-block w-3 h-3 rounded-full bg-[#FF5F57]"></span>
+              <span class="inline-block w-3 h-3 rounded-full bg-[#FEBC2E]"></span>
+              <span class="inline-block w-3 h-3 rounded-full bg-[#28C840]"></span>
+            </HStack>
+            <span class="text-xs font-mono font-bold text-muted">auth.krewire.com — token introspection</span>
+            <span class="text-xs font-bold px-2 py-0.5 rounded bg-primary text-fg" style="background:var(--primary); color:var(--primary-content)">VALID</span>
+          </div>
+
+          <pre class="font-mono text-xs sm:text-sm leading-relaxed overflow-x-auto text-fg p-2"><code><span style="color:var(--muted)"># Standard OpenID Connect Token Introspection</span>
+{
+  <span style="color:var(--secondary)">"active"</span>: <span class="font-bold text-primary" style="color:var(--primary)">true</span>,
+  <span style="color:var(--secondary)">"sub"</span>: <span style="color:var(--fg)">"usr_8832a0f1"</span>,
+  <span style="color:var(--secondary)">"tenant_id"</span>: <span style="color:var(--fg)">"ten_acme_corp"</span>,
+  <span style="color:var(--secondary)">"scope"</span>: <span style="color:var(--fg)">"openid profile email rbac:eval"</span>,
+  <span style="color:var(--secondary)">"mfa"</span>: {
+    <span style="color:var(--secondary)">"totp_verified"</span>: <span class="font-bold text-primary" style="color:var(--primary)">true</span>,
+    <span style="color:var(--secondary)">"amr"</span>: [<span style="color:var(--fg)">"pwd"</span>, <span style="color:var(--fg)">"totp"</span>]
+  },
+  <span style="color:var(--secondary)">"permissions"</span>: [
+    <span style="color:var(--fg)">"apps:deploy"</span>,
+    <span style="color:var(--fg)">"workspaces:write"</span>,
+    <span style="color:var(--fg)">"panel:manage"</span>
+  ]
+}</code></pre>
+        </Card>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     CAPABILITIES SECTION
+     ===================================================================== -->
+<section id="features" class="w-full py-12 sm:py-16 md:py-20" style="border-bottom: 1px solid var(--border-subtle, rgba(226, 222, 212, 0.6)); background:var(--bg)">
+  <div class="container-site">
+    <VStack gap="lg" align="start">
+      <VStack gap="xs" align="start">
+        <HStack gap="xs" class="badge">
+          <span>◈</span>
+          <span>Security & Standards</span>
+        </HStack>
+        <h2 class="font-black text-2xl sm:text-3xl md:text-4xl text-fg" style="letter-spacing:-0.03em">
+          Industrial-Grade Security Built on Cryptographic Primitives
+        </h2>
+        <p class="text-muted text-base max-w-2xl">
+          Engineered with Go standard library cryptography (`crypto/subtle`, `crypto/rand`, `crypto/sha256`), Krewire Auth eliminates external attack surfaces and vulnerable third-party token libraries.
+        </p>
+      </VStack>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full pt-4">
+        <!-- Feature 1 -->
+        <Card class="p-6 card-glass">
+          <VStack gap="sm" align="start">
+            <span class="text-2xl">🌐</span>
+            <h3 class="font-black text-lg text-fg">OIDC & PKCE Federation</h3>
+            <p class="text-sm text-muted leading-relaxed">
+              Full OpenID Connect specification compliance with automated `/.well-known/openid-configuration` discovery, public JWKS endpoint, and mandatory Proof Key for Code Exchange (PKCE).
+            </p>
+          </VStack>
+        </Card>
+
+        <!-- Feature 2 -->
+        <Card class="p-6 card-glass">
+          <VStack gap="sm" align="start">
+            <span class="text-2xl">🏢</span>
+            <h3 class="font-black text-lg text-fg">SAML 2.0 Enterprise SSO</h3>
+            <p class="text-sm text-muted leading-relaxed">
+              Native SAML 2.0 Identity Provider (IdP) and Service Provider (SP) support. Integrate seamlessly with Okta, Microsoft Entra ID, PingIdentity, and Google Workspace.
+            </p>
+          </VStack>
+        </Card>
+
+        <!-- Feature 3 -->
+        <Card class="p-6 card-glass">
+          <VStack gap="sm" align="start">
+            <span class="text-2xl">🔑</span>
+            <h3 class="font-black text-lg text-fg">TOTP Multi-Factor Auth (MFA)</h3>
+            <p class="text-sm text-muted leading-relaxed">
+              Standard RFC 6238 Time-based One-Time Password support with QR code provisioning for Google Authenticator, 1Password, and YubiKey, backed by hashed recovery emergency codes.
+            </p>
+          </VStack>
+        </Card>
+
+        <!-- Feature 4 -->
+        <Card class="p-6 card-glass">
+          <VStack gap="sm" align="start">
+            <span class="text-2xl">🛡️</span>
+            <h3 class="font-black text-lg text-fg">Hierarchical RBAC Engine</h3>
+            <p class="text-sm text-muted leading-relaxed">
+              Multi-tenant Role-Based Access Control enforcing `tenant:resource:action` boundaries. Evaluates granular access decisions with sub-millisecond in-memory cache lookup.
+            </p>
+          </VStack>
+        </Card>
+
+        <!-- Feature 5 -->
+        <Card class="p-6 card-glass">
+          <VStack gap="sm" align="start">
+            <span class="text-2xl">🔒</span>
+            <h3 class="font-black text-lg text-fg">PBKDF2-SHA256 & Session Guard</h3>
+            <p class="text-sm text-muted leading-relaxed">
+              Password storage with 100,000 iterations of PBKDF2-SHA256, constant-time validation to prevent timing attacks, and HttpOnly `SameSite=Lax` cryptographic session cookies.
+            </p>
+          </VStack>
+        </Card>
+
+        <!-- Feature 6 -->
+        <Card class="p-6 card-glass">
+          <VStack gap="sm" align="start">
+            <span class="text-2xl">⚙️</span>
+            <h3 class="font-black text-lg text-fg">Unified Ecosystem Ingress</h3>
+            <p class="text-sm text-muted leading-relaxed">
+              Centrally issues sessions for `dash.krewire.com` and `cloud.krewire.com`, mediated through the `api.krewire.com/auth` gateway per ADR-G9W7P.
+            </p>
+          </VStack>
+        </Card>
+      </div>
+    </VStack>
+  </div>
+</section>
+
+<!-- =====================================================================
+     STANDARDS & ARCHITECTURE
+     ===================================================================== -->
+<section id="standards" class="w-full py-12 sm:py-16 md:py-20" style="border-bottom: 1px solid var(--border-subtle, rgba(226, 222, 212, 0.6)); background:var(--bg-2)">
+  <div class="container-site">
+    <VStack gap="lg" align="start">
+      <VStack gap="xs" align="start">
+        <HStack gap="xs" class="badge">
+          <span>⚙️</span>
+          <span>Open Specifications</span>
+        </HStack>
+        <h2 class="font-black text-2xl sm:text-3xl md:text-4xl text-fg" style="letter-spacing:-0.03em">
+          Zero Vendor Lock-In. 100% Open Standards.
+        </h2>
+        <p class="text-muted text-base max-w-2xl">
+          Connect your web applications, SPAs, native apps, and server microservices using standard HTTP headers and RFC-compliant flows.
+        </p>
+      </VStack>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 w-full pt-4">
+        <Card class="p-6 card-glass">
+          <VStack gap="xs" align="start">
+            <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-fg text-bg">RFC 6749 / 7636</span>
+            <h4 class="font-bold text-lg text-fg mt-2">OAuth 2.0 & PKCE</h4>
+            <p class="text-sm text-muted leading-relaxed">
+              Cryptographically secures client authentication for public SPAs and mobile applications without exposing client secrets in browser memory.
+            </p>
+          </VStack>
+        </Card>
+
+        <Card class="p-6 card-glass">
+          <VStack gap="xs" align="start">
+            <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-fg text-bg">OASIS SAML 2.0</span>
+            <h4 class="font-bold text-lg text-fg mt-2">Enterprise Federation</h4>
+            <p class="text-sm text-muted leading-relaxed">
+              Accept enterprise XML metadata exchanges and signed assertion artifacts for corporate multi-tenant authentication requirements.
+            </p>
+          </VStack>
+        </Card>
+
+        <Card class="p-6 card-glass">
+          <VStack gap="xs" align="start">
+            <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-fg text-bg">RFC 6238 / 4226</span>
+            <h4 class="font-bold text-lg text-fg mt-2">Time-Based One-Time Password</h4>
+            <p class="text-sm text-muted leading-relaxed">
+              Native zero-dependency TOTP counter generation and verification with configurable drift tolerance and anti-replay protection.
+            </p>
+          </VStack>
+        </Card>
+      </div>
+    </VStack>
+  </div>
+</section>
+
+<!-- =====================================================================
+     CTA SECTION
+     ===================================================================== -->
+<section class="w-full bg-dots py-16 sm:py-20 md:py-24 text-center">
+  <div class="container-site max-w-3xl">
+    <VStack gap="md" align="center">
+      <HStack gap="xs" class="badge">
+        <span>🔒</span>
+        <span>Secure Your Infrastructure</span>
+      </HStack>
+      <h2 class="font-black text-3xl sm:text-4xl md:text-5xl text-fg" style="letter-spacing:-0.04em">
+        Take Control of Your Identity Plane
+      </h2>
+      <p class="text-muted text-base sm:text-lg max-w-xl">
+        Deploy Krewire Auth in seconds as a standalone CGO-free binary, or manage team identities directly through the Dash console.
+      </p>
+      <HStack gap="sm" wrap=true class="justify-center pt-2">
+        <Button Variant="primary" Size="lg" Href="/login">Sign In to Account →</Button>
+        <Button Variant="outline" Size="lg" Href="https://dash.krewire.com/console">Open Dash Console</Button>
+      </HStack>
+    </VStack>
+  </div>
+</section>

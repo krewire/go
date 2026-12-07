@@ -1,0 +1,38 @@
+---
+name: TwoFactorChallengePage
+description: "Two-Factor authentication challenge page for Krewire ID"
+---
+{{template "head" .}}
+<body class="login-body min-h-screen flex items-center justify-center p-4 bg-bg dark:bg-bg-dark bg-dots">
+  <div class="login-container w-full max-w-md mx-auto">
+    <div class="auth-card card p-8 sm:p-10 bg-surface border-2 border-border shadow-pop rounded-xl">
+    <div class="auth-header">
+      {{template "brand" .}}
+      <h1 class="auth-title">Verifikasi Dua Langkah</h1>
+      <p class="auth-subtitle">Masukkan 6 digit kode dari aplikasi Google Authenticator atau kode cadangan Anda.</p>
+    </div>
+
+    {{ if .ErrorMessage }}
+      <div class="alert alert-danger">{{ .ErrorMessage }}</div>
+    {{ end }}
+
+    <form method="POST" action="/2fa/challenge">
+      <input type="hidden" name="csrf_token" value="{{ .CSRFToken }}">
+      <input type="hidden" name="token" value="{{ .Token }}">
+      <input type="hidden" name="return_to" value="{{ .ReturnTo }}">
+      <div class="form-group">
+        <label class="form-label" for="code">Kode Otentikasi (TOTP / Backup Code)</label>
+        <input class="form-input" type="text" id="code" name="code" required autocomplete="one-time-code" placeholder="123456" autofocus maxlength="12" style="font-size: 1.25rem; font-weight: 700; letter-spacing: 0.25em; text-align: center;">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width: 100%;">Verifikasi &amp; Lanjutkan</button>
+    </form>
+
+    <div class="auth-footer">
+      <a href="/login">Batal dan kembali ke login</a>
+    </div>
+
+    {{template "footer" .}}
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,571 @@
+{
+ "docs": {
+  "nested-ns": "<r:Root xmlns:r=\"urn:r\" xmlns:a=\"urn:a\" xmlns:b=\"urn:b\" xmlns=\"urn:default\" xmlns:unused=\"urn:unused\">\n  <a:Apex b:attr=\"2\" attr=\"1\" a:z=\"&quot;q&quot;\" xml:lang=\"en\">\n    <Child xmlns:c=\"urn:c\" c:x=\"y\">text &amp; &lt;more&gt;</Child>\n    <b:Other/>\n    <NoNS xmlns=\"\">plain<!-- note --><?pi data?></NoNS>\n    <r:Deep><a:Leaf a:k=\"v\ttab\"/></r:Deep>\n  </a:Apex>\n</r:Root>",
+  "default-redeclared": "<Root xmlns=\"urn:one\"><Apex xmlns=\"urn:two\"><In xmlns=\"urn:one\">x</In><In2 xmlns=\"\">y</In2></Apex></Root>",
+  "saml-like": "<samlp:Response xmlns:samlp=\"urn:oasis:names:tc:SAML:2.0:protocol\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" ID=\"r1\"><saml:Assertion xmlns:saml=\"urn:oasis:names:tc:SAML:2.0:assertion\" ID=\"a1\"><saml:AttributeStatement><saml:Attribute Name=\"n\"><saml:AttributeValue xsi:type=\"xs:string\">v</saml:AttributeValue></saml:Attribute></saml:AttributeStatement></saml:Assertion></samlp:Response>",
+  "attr-sorting": "<Root xmlns:z=\"urn:a\" xmlns:a=\"urn:z\"><Apex z:b=\"1\" a:a=\"2\" b=\"3\" a=\"4\" xml:space=\"preserve\" z:a=\"5\">&#xD;crlf&#13;</Apex></Root>",
+  "empty-and-whitespace": "<Root>\n<Apex   b = 'single \"quote\"'   a=\"x&#x9;y&#xA;z\" >\n   <E/>   <F></F>\n</Apex>\n</Root>"
+ },
+ "cases": [
+  {
+   "doc": "nested-ns",
+   "apex": "Apex",
+   "comments": false,
+   "prefixes": "",
+   "want": "<a:Apex xmlns:a=\"urn:a\" xmlns:b=\"urn:b\" attr=\"1\" xml:lang=\"en\" a:z=\"&quot;q&quot;\" b:attr=\"2\">\n    <Child xmlns=\"urn:default\" xmlns:c=\"urn:c\" c:x=\"y\">text &amp; &lt;more&gt;</Child>\n    <b:Other></b:Other>\n    <NoNS>plain<?pi data?></NoNS>\n    <r:Deep xmlns:r=\"urn:r\"><a:Leaf a:k=\"v tab\"></a:Leaf></r:Deep>\n  </a:Apex>"
+  },
+  {
+   "doc": "nested-ns",
+   "apex": "Apex",
+   "comments": false,
+   "prefixes": "xs",
+   "want": "<a:Apex xmlns:a=\"urn:a\" xmlns:b=\"urn:b\" attr=\"1\" xml:lang=\"en\" a:z=\"&quot;q&quot;\" b:attr=\"2\">\n    <Child xmlns=\"urn:default\" xmlns:c=\"urn:c\" c:x=\"y\">text &amp; &lt;more&gt;</Child>\n    <b:Other></b:Other>\n    <NoNS>plain<?pi data?></NoNS>\n    <r:Deep xmlns:r=\"urn:r\"><a:Leaf a:k=\"v tab\"></a:Leaf></r:Deep>\n  </a:Apex>"
+  },
+  {
+   "doc": "nested-ns",
+   "apex": "Apex",
+   "comments": false,
+   "prefixes": "b unused",
+   "want": "<a:Apex xmlns:a=\"urn:a\" xmlns:b=\"urn:b\" xmlns:unused=\"urn:unused\" attr=\"1\" xml:lang=\"en\" a:z=\"&quot;q&quot;\" b:attr=\"2\">\n    <Child xmlns=\"urn:default\" xmlns:c=\"urn:c\" c:x=\"y\">text &amp; &lt;more&gt;</Child>\n    <b:Other></b:Other>\n    <NoNS>plain<?pi data?></NoNS>\n    <r:Deep xmlns:r=\"urn:r\"><a:Leaf a:k=\"v tab\"></a:Leaf></r:Deep>\n  </a:Apex>"
+  },
+  {
+   "doc": "nested-ns",
+   "apex": "Apex",
+   "comments": false,
+   "prefixes": "a xsi",
+   "want": "<a:Apex xmlns:a=\"urn:a\" xmlns:b=\"urn:b\" attr=\"1\" xml:lang=\"en\" a:z=\"&quot;q&quot;\" b:attr=\"2\">\n    <Child xmlns=\"urn:default\" xmlns:c=\"urn:c\" c:x=\"y\">text &amp; &lt;more&gt;</Child>\n    <b:Other></b:Other>\n    <NoNS>plain<?pi data?></NoNS>\n    <r:Deep xmlns:r=\"urn:r\"><a:Leaf a:k=\"v tab\"></a:Leaf></r:Deep>\n  </a:Apex>"
+  },
+  {
+   "doc": "nested-ns",
+   "apex": "Apex",
+   "comments": true,
+   "prefixes": "",
+   "want": "<a:Apex xmlns:a=\"urn:a\" xmlns:b=\"urn:b\" attr=\"1\" xml:lang=\"en\" a:z=\"&quot;q&quot;\" b:attr=\"2\">\n    <Child xmlns=\"urn:default\" xmlns:c=\"urn:c\" c:x=\"y\">text &amp; &lt;more&gt;</Child>\n    <b:Other></b:Other>\n    <NoNS>plain<!-- note --><?pi data?></NoNS>\n    <r:Deep xmlns:r=\"urn:r\"><a:Leaf a:k=\"v tab\"></a:Leaf></r:Deep>\n  </a:Apex>"
+  },
+  {
+   "doc": "nested-ns",
+   "apex": "Apex",
+   "comments": true,
+   "prefixes": "xs",
+   "want": "<a:Apex xmlns:a=\"urn:a\" xmlns:b=\"urn:b\" attr=\"1\" xml:lang=\"en\" a:z=\"&quot;q&quot;\" b:attr=\"2\">\n    <Child xmlns=\"urn:default\" xmlns:c=\"urn:c\" c:x=\"y\">text &amp; &lt;more&gt;</Child>\n    <b:Other></b:Other>\n    <NoNS>plain<!-- note --><?pi data?></NoNS>\n    <r:Deep xmlns:r=\"urn:r\"><a:Leaf a:k=\"v tab\"></a:Leaf></r:Deep>\n  </a:Apex>"
+  },
+  {
+   "doc": "nested-ns",
+   "apex": "Apex",
+   "comments": true,
+   "prefixes": "b unused",
+   "want": "<a:Apex xmlns:a=\"urn:a\" xmlns:b=\"urn:b\" xmlns:unused=\"urn:unused\" attr=\"1\" xml:lang=\"en\" a:z=\"&quot;q&quot;\" b:attr=\"2\">\n    <Child xmlns=\"urn:default\" xmlns:c=\"urn:c\" c:x=\"y\">text &amp; &lt;more&gt;</Child>\n    <b:Other></b:Other>\n    <NoNS>plain<!-- note --><?pi data?></NoNS>\n    <r:Deep xmlns:r=\"urn:r\"><a:Leaf a:k=\"v tab\"></a:Leaf></r:Deep>\n  </a:Apex>"
+  },
+  {
+   "doc": "nested-ns",
+   "apex": "Apex",
+   "comments": true,
+   "prefixes": "a xsi",
+   "want": "<a:Apex xmlns:a=\"urn:a\" xmlns:b=\"urn:b\" attr=\"1\" xml:lang=\"en\" a:z=\"&quot;q&quot;\" b:attr=\"2\">\n    <Child xmlns=\"urn:default\" xmlns:c=\"urn:c\" c:x=\"y\">text &amp; &lt;more&gt;</Child>\n    <b:Other></b:Other>\n    <NoNS>plain<!-- note --><?pi data?></NoNS>\n    <r:Deep xmlns:r=\"urn:r\"><a:Leaf a:k=\"v tab\"></a:Leaf></r:Deep>\n  </a:Apex>"
+  },
+  {
+   "doc": "nested-ns",
+   "apex": "Root",
+   "comments": false,
+   "prefixes": "",
+   "want": "<r:Root xmlns:r=\"urn:r\">\n  <a:Apex xmlns:a=\"urn:a\" xmlns:b=\"urn:b\" attr=\"1\" xml:lang=\"en\" a:z=\"&quot;q&quot;\" b:attr=\"2\">\n    <Child xmlns=\"urn:default\" xmlns:c=\"urn:c\" c:x=\"y\">text &amp; &lt;more&gt;</Child>\n    <b:Other></b:Other>\n    <NoNS>plain<?pi data?></NoNS>\n    <r:Deep><a:Leaf a:k=\"v tab\"></a:Leaf></r:Deep>\n  </a:Apex>\n</r:Root>"
+  },
+  {
+   "doc": "nested-ns",
+   "apex": "Root",
+   "comments": false,
+   "prefixes": "xs",
+   "want": "<r:Root xmlns:r=\"urn:r\">\n  <a:Apex xmlns:a=\"urn:a\" xmlns:b=\"urn:b\" attr=\"1\" xml:lang=\"en\" a:z=\"&quot;q&quot;\" b:attr=\"2\">\n    <Child xmlns=\"urn:default\" xmlns:c=\"urn:c\" c:x=\"y\">text &amp; &lt;more&gt;</Child>\n    <b:Other></b:Other>\n    <NoNS>plain<?pi data?></NoNS>\n    <r:Deep><a:Leaf a:k=\"v tab\"></a:Leaf></r:Deep>\n  </a:Apex>\n</r:Root>"
+  },
+  {
+   "doc": "nested-ns",
+   "apex": "Root",
+   "comments": false,
+   "prefixes": "b unused",
+   "want": "<r:Root xmlns:b=\"urn:b\" xmlns:r=\"urn:r\" xmlns:unused=\"urn:unused\">\n  <a:Apex xmlns:a=\"urn:a\" attr=\"1\" xml:lang=\"en\" a:z=\"&quot;q&quot;\" b:attr=\"2\">\n    <Child xmlns=\"urn:default\" xmlns:c=\"urn:c\" c:x=\"y\">text &amp; &lt;more&gt;</Child>\n    <b:Other></b:Other>\n    <NoNS>plain<?pi data?></NoNS>\n    <r:Deep><a:Leaf a:k=\"v tab\"></a:Leaf></r:Deep>\n  </a:Apex>\n</r:Root>"
+  },
+  {
+   "doc": "nested-ns",
+   "apex": "Root",
+   "comments": false,
+   "prefixes": "a xsi",
+   "want": "<r:Root xmlns:a=\"urn:a\" xmlns:r=\"urn:r\">\n  <a:Apex xmlns:b=\"urn:b\" attr=\"1\" xml:lang=\"en\" a:z=\"&quot;q&quot;\" b:attr=\"2\">\n    <Child xmlns=\"urn:default\" xmlns:c=\"urn:c\" c:x=\"y\">text &amp; &lt;more&gt;</Child>\n    <b:Other></b:Other>\n    <NoNS>plain<?pi data?></NoNS>\n    <r:Deep><a:Leaf a:k=\"v tab\"></a:Leaf></r:Deep>\n  </a:Apex>\n</r:Root>"
+  },
+  {
+   "doc": "nested-ns",
+   "apex": "Root",
+   "comments": true,
+   "prefixes": "",
+   "want": "<r:Root xmlns:r=\"urn:r\">\n  <a:Apex xmlns:a=\"urn:a\" xmlns:b=\"urn:b\" attr=\"1\" xml:lang=\"en\" a:z=\"&quot;q&quot;\" b:attr=\"2\">\n    <Child xmlns=\"urn:default\" xmlns:c=\"urn:c\" c:x=\"y\">text &amp; &lt;more&gt;</Child>\n    <b:Other></b:Other>\n    <NoNS>plain<!-- note --><?pi data?></NoNS>\n    <r:Deep><a:Leaf a:k=\"v tab\"></a:Leaf></r:Deep>\n  </a:Apex>\n</r:Root>"
+  },
+  {
+   "doc": "nested-ns",
+   "apex": "Root",
+   "comments": true,
+   "prefixes": "xs",
+   "want": "<r:Root xmlns:r=\"urn:r\">\n  <a:Apex xmlns:a=\"urn:a\" xmlns:b=\"urn:b\" attr=\"1\" xml:lang=\"en\" a:z=\"&quot;q&quot;\" b:attr=\"2\">\n    <Child xmlns=\"urn:default\" xmlns:c=\"urn:c\" c:x=\"y\">text &amp; &lt;more&gt;</Child>\n    <b:Other></b:Other>\n    <NoNS>plain<!-- note --><?pi data?></NoNS>\n    <r:Deep><a:Leaf a:k=\"v tab\"></a:Leaf></r:Deep>\n  </a:Apex>\n</r:Root>"
+  },
+  {
+   "doc": "nested-ns",
+   "apex": "Root",
+   "comments": true,
+   "prefixes": "b unused",
+   "want": "<r:Root xmlns:b=\"urn:b\" xmlns:r=\"urn:r\" xmlns:unused=\"urn:unused\">\n  <a:Apex xmlns:a=\"urn:a\" attr=\"1\" xml:lang=\"en\" a:z=\"&quot;q&quot;\" b:attr=\"2\">\n    <Child xmlns=\"urn:default\" xmlns:c=\"urn:c\" c:x=\"y\">text &amp; &lt;more&gt;</Child>\n    <b:Other></b:Other>\n    <NoNS>plain<!-- note --><?pi data?></NoNS>\n    <r:Deep><a:Leaf a:k=\"v tab\"></a:Leaf></r:Deep>\n  </a:Apex>\n</r:Root>"
+  },
+  {
+   "doc": "nested-ns",
+   "apex": "Root",
+   "comments": true,
+   "prefixes": "a xsi",
+   "want": "<r:Root xmlns:a=\"urn:a\" xmlns:r=\"urn:r\">\n  <a:Apex xmlns:b=\"urn:b\" attr=\"1\" xml:lang=\"en\" a:z=\"&quot;q&quot;\" b:attr=\"2\">\n    <Child xmlns=\"urn:default\" xmlns:c=\"urn:c\" c:x=\"y\">text &amp; &lt;more&gt;</Child>\n    <b:Other></b:Other>\n    <NoNS>plain<!-- note --><?pi data?></NoNS>\n    <r:Deep><a:Leaf a:k=\"v tab\"></a:Leaf></r:Deep>\n  </a:Apex>\n</r:Root>"
+  },
+  {
+   "doc": "default-redeclared",
+   "apex": "Apex",
+   "comments": false,
+   "prefixes": "",
+   "want": "<Apex xmlns=\"urn:two\"><In xmlns=\"urn:one\">x</In><In2 xmlns=\"\">y</In2></Apex>"
+  },
+  {
+   "doc": "default-redeclared",
+   "apex": "Apex",
+   "comments": false,
+   "prefixes": "xs",
+   "want": "<Apex xmlns=\"urn:two\"><In xmlns=\"urn:one\">x</In><In2 xmlns=\"\">y</In2></Apex>"
+  },
+  {
+   "doc": "default-redeclared",
+   "apex": "Apex",
+   "comments": false,
+   "prefixes": "b unused",
+   "want": "<Apex xmlns=\"urn:two\"><In xmlns=\"urn:one\">x</In><In2 xmlns=\"\">y</In2></Apex>"
+  },
+  {
+   "doc": "default-redeclared",
+   "apex": "Apex",
+   "comments": false,
+   "prefixes": "a xsi",
+   "want": "<Apex xmlns=\"urn:two\"><In xmlns=\"urn:one\">x</In><In2 xmlns=\"\">y</In2></Apex>"
+  },
+  {
+   "doc": "default-redeclared",
+   "apex": "Apex",
+   "comments": true,
+   "prefixes": "",
+   "want": "<Apex xmlns=\"urn:two\"><In xmlns=\"urn:one\">x</In><In2 xmlns=\"\">y</In2></Apex>"
+  },
+  {
+   "doc": "default-redeclared",
+   "apex": "Apex",
+   "comments": true,
+   "prefixes": "xs",
+   "want": "<Apex xmlns=\"urn:two\"><In xmlns=\"urn:one\">x</In><In2 xmlns=\"\">y</In2></Apex>"
+  },
+  {
+   "doc": "default-redeclared",
+   "apex": "Apex",
+   "comments": true,
+   "prefixes": "b unused",
+   "want": "<Apex xmlns=\"urn:two\"><In xmlns=\"urn:one\">x</In><In2 xmlns=\"\">y</In2></Apex>"
+  },
+  {
+   "doc": "default-redeclared",
+   "apex": "Apex",
+   "comments": true,
+   "prefixes": "a xsi",
+   "want": "<Apex xmlns=\"urn:two\"><In xmlns=\"urn:one\">x</In><In2 xmlns=\"\">y</In2></Apex>"
+  },
+  {
+   "doc": "default-redeclared",
+   "apex": "Root",
+   "comments": false,
+   "prefixes": "",
+   "want": "<Root xmlns=\"urn:one\"><Apex xmlns=\"urn:two\"><In xmlns=\"urn:one\">x</In><In2 xmlns=\"\">y</In2></Apex></Root>"
+  },
+  {
+   "doc": "default-redeclared",
+   "apex": "Root",
+   "comments": false,
+   "prefixes": "xs",
+   "want": "<Root xmlns=\"urn:one\"><Apex xmlns=\"urn:two\"><In xmlns=\"urn:one\">x</In><In2 xmlns=\"\">y</In2></Apex></Root>"
+  },
+  {
+   "doc": "default-redeclared",
+   "apex": "Root",
+   "comments": false,
+   "prefixes": "b unused",
+   "want": "<Root xmlns=\"urn:one\"><Apex xmlns=\"urn:two\"><In xmlns=\"urn:one\">x</In><In2 xmlns=\"\">y</In2></Apex></Root>"
+  },
+  {
+   "doc": "default-redeclared",
+   "apex": "Root",
+   "comments": false,
+   "prefixes": "a xsi",
+   "want": "<Root xmlns=\"urn:one\"><Apex xmlns=\"urn:two\"><In xmlns=\"urn:one\">x</In><In2 xmlns=\"\">y</In2></Apex></Root>"
+  },
+  {
+   "doc": "default-redeclared",
+   "apex": "Root",
+   "comments": true,
+   "prefixes": "",
+   "want": "<Root xmlns=\"urn:one\"><Apex xmlns=\"urn:two\"><In xmlns=\"urn:one\">x</In><In2 xmlns=\"\">y</In2></Apex></Root>"
+  },
+  {
+   "doc": "default-redeclared",
+   "apex": "Root",
+   "comments": true,
+   "prefixes": "xs",
+   "want": "<Root xmlns=\"urn:one\"><Apex xmlns=\"urn:two\"><In xmlns=\"urn:one\">x</In><In2 xmlns=\"\">y</In2></Apex></Root>"
+  },
+  {
+   "doc": "default-redeclared",
+   "apex": "Root",
+   "comments": true,
+   "prefixes": "b unused",
+   "want": "<Root xmlns=\"urn:one\"><Apex xmlns=\"urn:two\"><In xmlns=\"urn:one\">x</In><In2 xmlns=\"\">y</In2></Apex></Root>"
+  },
+  {
+   "doc": "default-redeclared",
+   "apex": "Root",
+   "comments": true,
+   "prefixes": "a xsi",
+   "want": "<Root xmlns=\"urn:one\"><Apex xmlns=\"urn:two\"><In xmlns=\"urn:one\">x</In><In2 xmlns=\"\">y</In2></Apex></Root>"
+  },
+  {
+   "doc": "saml-like",
+   "apex": "Assertion",
+   "comments": false,
+   "prefixes": "",
+   "want": "<saml:Assertion xmlns:saml=\"urn:oasis:names:tc:SAML:2.0:assertion\" ID=\"a1\"><saml:AttributeStatement><saml:Attribute Name=\"n\"><saml:AttributeValue xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"xs:string\">v</saml:AttributeValue></saml:Attribute></saml:AttributeStatement></saml:Assertion>"
+  },
+  {
+   "doc": "saml-like",
+   "apex": "Assertion",
+   "comments": false,
+   "prefixes": "xs",
+   "want": "<saml:Assertion xmlns:saml=\"urn:oasis:names:tc:SAML:2.0:assertion\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" ID=\"a1\"><saml:AttributeStatement><saml:Attribute Name=\"n\"><saml:AttributeValue xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"xs:string\">v</saml:AttributeValue></saml:Attribute></saml:AttributeStatement></saml:Assertion>"
+  },
+  {
+   "doc": "saml-like",
+   "apex": "Assertion",
+   "comments": false,
+   "prefixes": "b unused",
+   "want": "<saml:Assertion xmlns:saml=\"urn:oasis:names:tc:SAML:2.0:assertion\" ID=\"a1\"><saml:AttributeStatement><saml:Attribute Name=\"n\"><saml:AttributeValue xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"xs:string\">v</saml:AttributeValue></saml:Attribute></saml:AttributeStatement></saml:Assertion>"
+  },
+  {
+   "doc": "saml-like",
+   "apex": "Assertion",
+   "comments": false,
+   "prefixes": "a xsi",
+   "want": "<saml:Assertion xmlns:saml=\"urn:oasis:names:tc:SAML:2.0:assertion\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" ID=\"a1\"><saml:AttributeStatement><saml:Attribute Name=\"n\"><saml:AttributeValue xsi:type=\"xs:string\">v</saml:AttributeValue></saml:Attribute></saml:AttributeStatement></saml:Assertion>"
+  },
+  {
+   "doc": "saml-like",
+   "apex": "Assertion",
+   "comments": true,
+   "prefixes": "",
+   "want": "<saml:Assertion xmlns:saml=\"urn:oasis:names:tc:SAML:2.0:assertion\" ID=\"a1\"><saml:AttributeStatement><saml:Attribute Name=\"n\"><saml:AttributeValue xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"xs:string\">v</saml:AttributeValue></saml:Attribute></saml:AttributeStatement></saml:Assertion>"
+  },
+  {
+   "doc": "saml-like",
+   "apex": "Assertion",
+   "comments": true,
+   "prefixes": "xs",
+   "want": "<saml:Assertion xmlns:saml=\"urn:oasis:names:tc:SAML:2.0:assertion\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" ID=\"a1\"><saml:AttributeStatement><saml:Attribute Name=\"n\"><saml:AttributeValue xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"xs:string\">v</saml:AttributeValue></saml:Attribute></saml:AttributeStatement></saml:Assertion>"
+  },
+  {
+   "doc": "saml-like",
+   "apex": "Assertion",
+   "comments": true,
+   "prefixes": "b unused",
+   "want": "<saml:Assertion xmlns:saml=\"urn:oasis:names:tc:SAML:2.0:assertion\" ID=\"a1\"><saml:AttributeStatement><saml:Attribute Name=\"n\"><saml:AttributeValue xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"xs:string\">v</saml:AttributeValue></saml:Attribute></saml:AttributeStatement></saml:Assertion>"
+  },
+  {
+   "doc": "saml-like",
+   "apex": "Assertion",
+   "comments": true,
+   "prefixes": "a xsi",
+   "want": "<saml:Assertion xmlns:saml=\"urn:oasis:names:tc:SAML:2.0:assertion\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" ID=\"a1\"><saml:AttributeStatement><saml:Attribute Name=\"n\"><saml:AttributeValue xsi:type=\"xs:string\">v</saml:AttributeValue></saml:Attribute></saml:AttributeStatement></saml:Assertion>"
+  },
+  {
+   "doc": "saml-like",
+   "apex": "AttributeValue",
+   "comments": false,
+   "prefixes": "",
+   "want": "<saml:AttributeValue xmlns:saml=\"urn:oasis:names:tc:SAML:2.0:assertion\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"xs:string\">v</saml:AttributeValue>"
+  },
+  {
+   "doc": "saml-like",
+   "apex": "AttributeValue",
+   "comments": false,
+   "prefixes": "xs",
+   "want": "<saml:AttributeValue xmlns:saml=\"urn:oasis:names:tc:SAML:2.0:assertion\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"xs:string\">v</saml:AttributeValue>"
+  },
+  {
+   "doc": "saml-like",
+   "apex": "AttributeValue",
+   "comments": false,
+   "prefixes": "b unused",
+   "want": "<saml:AttributeValue xmlns:saml=\"urn:oasis:names:tc:SAML:2.0:assertion\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"xs:string\">v</saml:AttributeValue>"
+  },
+  {
+   "doc": "saml-like",
+   "apex": "AttributeValue",
+   "comments": false,
+   "prefixes": "a xsi",
+   "want": "<saml:AttributeValue xmlns:saml=\"urn:oasis:names:tc:SAML:2.0:assertion\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"xs:string\">v</saml:AttributeValue>"
+  },
+  {
+   "doc": "saml-like",
+   "apex": "AttributeValue",
+   "comments": true,
+   "prefixes": "",
+   "want": "<saml:AttributeValue xmlns:saml=\"urn:oasis:names:tc:SAML:2.0:assertion\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"xs:string\">v</saml:AttributeValue>"
+  },
+  {
+   "doc": "saml-like",
+   "apex": "AttributeValue",
+   "comments": true,
+   "prefixes": "xs",
+   "want": "<saml:AttributeValue xmlns:saml=\"urn:oasis:names:tc:SAML:2.0:assertion\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"xs:string\">v</saml:AttributeValue>"
+  },
+  {
+   "doc": "saml-like",
+   "apex": "AttributeValue",
+   "comments": true,
+   "prefixes": "b unused",
+   "want": "<saml:AttributeValue xmlns:saml=\"urn:oasis:names:tc:SAML:2.0:assertion\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"xs:string\">v</saml:AttributeValue>"
+  },
+  {
+   "doc": "saml-like",
+   "apex": "AttributeValue",
+   "comments": true,
+   "prefixes": "a xsi",
+   "want": "<saml:AttributeValue xmlns:saml=\"urn:oasis:names:tc:SAML:2.0:assertion\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"xs:string\">v</saml:AttributeValue>"
+  },
+  {
+   "doc": "attr-sorting",
+   "apex": "Apex",
+   "comments": false,
+   "prefixes": "",
+   "want": "<Apex xmlns:a=\"urn:z\" xmlns:z=\"urn:a\" a=\"4\" b=\"3\" xml:space=\"preserve\" z:a=\"5\" z:b=\"1\" a:a=\"2\">&#xD;crlf&#xD;</Apex>"
+  },
+  {
+   "doc": "attr-sorting",
+   "apex": "Apex",
+   "comments": false,
+   "prefixes": "xs",
+   "want": "<Apex xmlns:a=\"urn:z\" xmlns:z=\"urn:a\" a=\"4\" b=\"3\" xml:space=\"preserve\" z:a=\"5\" z:b=\"1\" a:a=\"2\">&#xD;crlf&#xD;</Apex>"
+  },
+  {
+   "doc": "attr-sorting",
+   "apex": "Apex",
+   "comments": false,
+   "prefixes": "b unused",
+   "want": "<Apex xmlns:a=\"urn:z\" xmlns:z=\"urn:a\" a=\"4\" b=\"3\" xml:space=\"preserve\" z:a=\"5\" z:b=\"1\" a:a=\"2\">&#xD;crlf&#xD;</Apex>"
+  },
+  {
+   "doc": "attr-sorting",
+   "apex": "Apex",
+   "comments": false,
+   "prefixes": "a xsi",
+   "want": "<Apex xmlns:a=\"urn:z\" xmlns:z=\"urn:a\" a=\"4\" b=\"3\" xml:space=\"preserve\" z:a=\"5\" z:b=\"1\" a:a=\"2\">&#xD;crlf&#xD;</Apex>"
+  },
+  {
+   "doc": "attr-sorting",
+   "apex": "Apex",
+   "comments": true,
+   "prefixes": "",
+   "want": "<Apex xmlns:a=\"urn:z\" xmlns:z=\"urn:a\" a=\"4\" b=\"3\" xml:space=\"preserve\" z:a=\"5\" z:b=\"1\" a:a=\"2\">&#xD;crlf&#xD;</Apex>"
+  },
+  {
+   "doc": "attr-sorting",
+   "apex": "Apex",
+   "comments": true,
+   "prefixes": "xs",
+   "want": "<Apex xmlns:a=\"urn:z\" xmlns:z=\"urn:a\" a=\"4\" b=\"3\" xml:space=\"preserve\" z:a=\"5\" z:b=\"1\" a:a=\"2\">&#xD;crlf&#xD;</Apex>"
+  },
+  {
+   "doc": "attr-sorting",
+   "apex": "Apex",
+   "comments": true,
+   "prefixes": "b unused",
+   "want": "<Apex xmlns:a=\"urn:z\" xmlns:z=\"urn:a\" a=\"4\" b=\"3\" xml:space=\"preserve\" z:a=\"5\" z:b=\"1\" a:a=\"2\">&#xD;crlf&#xD;</Apex>"
+  },
+  {
+   "doc": "attr-sorting",
+   "apex": "Apex",
+   "comments": true,
+   "prefixes": "a xsi",
+   "want": "<Apex xmlns:a=\"urn:z\" xmlns:z=\"urn:a\" a=\"4\" b=\"3\" xml:space=\"preserve\" z:a=\"5\" z:b=\"1\" a:a=\"2\">&#xD;crlf&#xD;</Apex>"
+  },
+  {
+   "doc": "attr-sorting",
+   "apex": "Root",
+   "comments": false,
+   "prefixes": "",
+   "want": "<Root><Apex xmlns:a=\"urn:z\" xmlns:z=\"urn:a\" a=\"4\" b=\"3\" xml:space=\"preserve\" z:a=\"5\" z:b=\"1\" a:a=\"2\">&#xD;crlf&#xD;</Apex></Root>"
+  },
+  {
+   "doc": "attr-sorting",
+   "apex": "Root",
+   "comments": false,
+   "prefixes": "xs",
+   "want": "<Root><Apex xmlns:a=\"urn:z\" xmlns:z=\"urn:a\" a=\"4\" b=\"3\" xml:space=\"preserve\" z:a=\"5\" z:b=\"1\" a:a=\"2\">&#xD;crlf&#xD;</Apex></Root>"
+  },
+  {
+   "doc": "attr-sorting",
+   "apex": "Root",
+   "comments": false,
+   "prefixes": "b unused",
+   "want": "<Root><Apex xmlns:a=\"urn:z\" xmlns:z=\"urn:a\" a=\"4\" b=\"3\" xml:space=\"preserve\" z:a=\"5\" z:b=\"1\" a:a=\"2\">&#xD;crlf&#xD;</Apex></Root>"
+  },
+  {
+   "doc": "attr-sorting",
+   "apex": "Root",
+   "comments": false,
+   "prefixes": "a xsi",
+   "want": "<Root xmlns:a=\"urn:z\"><Apex xmlns:z=\"urn:a\" a=\"4\" b=\"3\" xml:space=\"preserve\" z:a=\"5\" z:b=\"1\" a:a=\"2\">&#xD;crlf&#xD;</Apex></Root>"
+  },
+  {
+   "doc": "attr-sorting",
+   "apex": "Root",
+   "comments": true,
+   "prefixes": "",
+   "want": "<Root><Apex xmlns:a=\"urn:z\" xmlns:z=\"urn:a\" a=\"4\" b=\"3\" xml:space=\"preserve\" z:a=\"5\" z:b=\"1\" a:a=\"2\">&#xD;crlf&#xD;</Apex></Root>"
+  },
+  {
+   "doc": "attr-sorting",
+   "apex": "Root",
+   "comments": true,
+   "prefixes": "xs",
+   "want": "<Root><Apex xmlns:a=\"urn:z\" xmlns:z=\"urn:a\" a=\"4\" b=\"3\" xml:space=\"preserve\" z:a=\"5\" z:b=\"1\" a:a=\"2\">&#xD;crlf&#xD;</Apex></Root>"
+  },
+  {
+   "doc": "attr-sorting",
+   "apex": "Root",
+   "comments": true,
+   "prefixes": "b unused",
+   "want": "<Root><Apex xmlns:a=\"urn:z\" xmlns:z=\"urn:a\" a=\"4\" b=\"3\" xml:space=\"preserve\" z:a=\"5\" z:b=\"1\" a:a=\"2\">&#xD;crlf&#xD;</Apex></Root>"
+  },
+  {
+   "doc": "attr-sorting",
+   "apex": "Root",
+   "comments": true,
+   "prefixes": "a xsi",
+   "want": "<Root xmlns:a=\"urn:z\"><Apex xmlns:z=\"urn:a\" a=\"4\" b=\"3\" xml:space=\"preserve\" z:a=\"5\" z:b=\"1\" a:a=\"2\">&#xD;crlf&#xD;</Apex></Root>"
+  },
+  {
+   "doc": "empty-and-whitespace",
+   "apex": "Apex",
+   "comments": false,
+   "prefixes": "",
+   "want": "<Apex a=\"x&#x9;y&#xA;z\" b=\"single &quot;quote&quot;\">\n   <E></E>   <F></F>\n</Apex>"
+  },
+  {
+   "doc": "empty-and-whitespace",
+   "apex": "Apex",
+   "comments": false,
+   "prefixes": "xs",
+   "want": "<Apex a=\"x&#x9;y&#xA;z\" b=\"single &quot;quote&quot;\">\n   <E></E>   <F></F>\n</Apex>"
+  },
+  {
+   "doc": "empty-and-whitespace",
+   "apex": "Apex",
+   "comments": false,
+   "prefixes": "b unused",
+   "want": "<Apex a=\"x&#x9;y&#xA;z\" b=\"single &quot;quote&quot;\">\n   <E></E>   <F></F>\n</Apex>"
+  },
+  {
+   "doc": "empty-and-whitespace",
+   "apex": "Apex",
+   "comments": false,
+   "prefixes": "a xsi",
+   "want": "<Apex a=\"x&#x9;y&#xA;z\" b=\"single &quot;quote&quot;\">\n   <E></E>   <F></F>\n</Apex>"
+  },
+  {
+   "doc": "empty-and-whitespace",
+   "apex": "Apex",
+   "comments": true,
+   "prefixes": "",
+   "want": "<Apex a=\"x&#x9;y&#xA;z\" b=\"single &quot;quote&quot;\">\n   <E></E>   <F></F>\n</Apex>"
+  },
+  {
+   "doc": "empty-and-whitespace",
+   "apex": "Apex",
+   "comments": true,
+   "prefixes": "xs",
+   "want": "<Apex a=\"x&#x9;y&#xA;z\" b=\"single &quot;quote&quot;\">\n   <E></E>   <F></F>\n</Apex>"
+  },
+  {
+   "doc": "empty-and-whitespace",
+   "apex": "Apex",
+   "comments": true,
+   "prefixes": "b unused",
+   "want": "<Apex a=\"x&#x9;y&#xA;z\" b=\"single &quot;quote&quot;\">\n   <E></E>   <F></F>\n</Apex>"
+  },
+  {
+   "doc": "empty-and-whitespace",
+   "apex": "Apex",
+   "comments": true,
+   "prefixes": "a xsi",
+   "want": "<Apex a=\"x&#x9;y&#xA;z\" b=\"single &quot;quote&quot;\">\n   <E></E>   <F></F>\n</Apex>"
+  },
+  {
+   "doc": "empty-and-whitespace",
+   "apex": "Root",
+   "comments": false,
+   "prefixes": "",
+   "want": "<Root>\n<Apex a=\"x&#x9;y&#xA;z\" b=\"single &quot;quote&quot;\">\n   <E></E>   <F></F>\n</Apex>\n</Root>"
+  },
+  {
+   "doc": "empty-and-whitespace",
+   "apex": "Root",
+   "comments": false,
+   "prefixes": "xs",
+   "want": "<Root>\n<Apex a=\"x&#x9;y&#xA;z\" b=\"single &quot;quote&quot;\">\n   <E></E>   <F></F>\n</Apex>\n</Root>"
+  },
+  {
+   "doc": "empty-and-whitespace",
+   "apex": "Root",
+   "comments": false,
+   "prefixes": "b unused",
+   "want": "<Root>\n<Apex a=\"x&#x9;y&#xA;z\" b=\"single &quot;quote&quot;\">\n   <E></E>   <F></F>\n</Apex>\n</Root>"
+  },
+  {
+   "doc": "empty-and-whitespace",
+   "apex": "Root",
+   "comments": false,
+   "prefixes": "a xsi",
+   "want": "<Root>\n<Apex a=\"x&#x9;y&#xA;z\" b=\"single &quot;quote&quot;\">\n   <E></E>   <F></F>\n</Apex>\n</Root>"
+  },
+  {
+   "doc": "empty-and-whitespace",
+   "apex": "Root",
+   "comments": true,
+   "prefixes": "",
+   "want": "<Root>\n<Apex a=\"x&#x9;y&#xA;z\" b=\"single &quot;quote&quot;\">\n   <E></E>   <F></F>\n</Apex>\n</Root>"
+  },
+  {
+   "doc": "empty-and-whitespace",
+   "apex": "Root",
+   "comments": true,
+   "prefixes": "xs",
+   "want": "<Root>\n<Apex a=\"x&#x9;y&#xA;z\" b=\"single &quot;quote&quot;\">\n   <E></E>   <F></F>\n</Apex>\n</Root>"
+  },
+  {
+   "doc": "empty-and-whitespace",
+   "apex": "Root",
+   "comments": true,
+   "prefixes": "b unused",
+   "want": "<Root>\n<Apex a=\"x&#x9;y&#xA;z\" b=\"single &quot;quote&quot;\">\n   <E></E>   <F></F>\n</Apex>\n</Root>"
+  },
+  {
+   "doc": "empty-and-whitespace",
+   "apex": "Root",
+   "comments": true,
+   "prefixes": "a xsi",
+   "want": "<Root>\n<Apex a=\"x&#x9;y&#xA;z\" b=\"single &quot;quote&quot;\">\n   <E></E>   <F></F>\n</Apex>\n</Root>"
+  }
+ ]
+}

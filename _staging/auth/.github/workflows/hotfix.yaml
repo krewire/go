@@ -1,0 +1,202 @@
+name: Hotfix Pipeline
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Krewire Auth IAM Emergency Hotfix Pipeline (ADR-R7P3K)
+# Fast-track pipeline for critical security patches, zero-days, and IAM hotfixes
+# ─────────────────────────────────────────────────────────────────────────────
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_branch:
+        description: 'Branch to apply hotfix onto (e.g. main, lts/v0.2)'
+        required: true
+        default: 'main'
+      base_version:
+        description: 'Current base version to patch (e.g. 0.2.0)'
+        required: true
+        default: '0.2.0'
+      issue_ref:
+        description: 'GitHub Issue / CVE Reference (e.g. #19, CVE-2026-XXXX)'
+        required: true
+  push:
+    branches:
+      - 'hotfix'
+      - 'hotfix/**'
+      - 'hotfix-*'
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: hotfix-auth-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate-and-bump:
+    name: Validate Hotfix & Compute Patch Version
+    runs-on: ubuntu-latest
+    outputs:
+      hotfix_version: ${{ steps.calc.outputs.version }}
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Compute Hotfix Version
+        id: calc
+        run: |
+          git fetch --tags || true
+          BASE="${{ inputs.base_version }}"
+          if [ -z "$BASE" ]; then
+            LAST_TAG="$(git describe --tags --abbrev=0 2>/dev/null || echo '0.2.0')"
+            BASE="$(echo "$LAST_TAG" | sed -E 's/-.*//' | tr -d 'v')"
+          fi
+          MAJOR=$(echo "$BASE" | cut -d. -f1 | tr -d 'v')
+          MINOR=$(echo "$BASE" | cut -d. -f2)
+          PATCH=$(echo "$BASE" | cut -d. -f3 | cut -d- -f1)
+          NEW_PATCH=$((PATCH + 1))
+          HOTFIX_VER="v${MAJOR}.${MINOR}.${NEW_PATCH}"
+          while git rev-parse -q --verify "refs/tags/${HOTFIX_VER}" >/dev/null; do
+            NEW_PATCH=$((NEW_PATCH + 1))
+            HOTFIX_VER="v${MAJOR}.${MINOR}.${NEW_PATCH}"
+          done
+          echo "Computed Hotfix Version: ${HOTFIX_VER}"
+          echo "version=${HOTFIX_VER}" >> $GITHUB_OUTPUT
+
+  quality-gate:
+    name: Mandatory Quality Gates
+    needs: [validate-and-bump]
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: testpassword
+          POSTGRES_DB: auth_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.3'
+          cache: false
+
+      - name: Provision First-Party Dependencies
+        run: |
+          mkdir -p ..
+          for repo in krewire hub ui agent; do
+            if [ ! -d "../${repo}" ]; then
+              echo "Cloning krewire/${repo}..."
+              git clone --depth 1 "https://github.com/krewire/${repo}.git" "../${repo}"
+            fi
+          done
+
+      - name: Verify Formatting (gofmt)
+        run: |
+          DIFF=$(gofmt -l .)
+          if [ -n "$DIFF" ]; then
+            echo "::error::Files not formatted with gofmt:"
+            echo "$DIFF"
+            exit 1
+          fi
+
+      - name: Module Manifest Verification
+        run: |
+          for mod in audit conformance delegation identity middleware rbac server sso state version web webauth; do
+            echo "▶ Verifying module manifests in ${mod}..."
+            (cd "${mod}" && go mod verify)
+          done
+
+      - name: Static Analysis (go vet)
+        run: go vet ./audit/... ./conformance/... ./delegation/... ./identity/... ./middleware/... ./rbac/... ./server/... ./sso/... ./state/... ./version/... ./web/... ./webauth/...
+
+      - name: Run Test Suite
+        env:
+          AUTH_TEST_POSTGRES_DSN: "postgres://postgres:testpassword@127.0.0.1:5432/auth_test?sslmode=disable"
+          AUTH_TEST_REDIS_ADDR: "127.0.0.1:6379"
+        run: go test -v -race ./audit/... ./conformance/... ./delegation/... ./identity/... ./middleware/... ./rbac/... ./server/... ./sso/... ./state/... ./version/... ./web/... ./webauth/...
+
+      - name: Verify Pure-Go Build (CGO_ENABLED=0)
+        run: |
+          CGO_ENABLED=0 go build ./audit/... ./conformance/... ./delegation/... ./identity/... ./middleware/... ./rbac/... ./sso/... ./state/... ./version/... ./web/... ./webauth/...
+          CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /dev/null ./server
+
+  build-and-publish:
+    name: Fast-Track Hotfix Build & Publish
+    needs: [validate-and-bump, quality-gate]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.3'
+          cache: false
+
+      - name: Provision First-Party Dependencies
+        run: |
+          mkdir -p ..
+          for repo in krewire hub ui agent; do
+            if [ ! -d "../${repo}" ]; then
+              echo "Cloning krewire/${repo}..."
+              git clone --depth 1 "https://github.com/krewire/${repo}.git" "../${repo}"
+            fi
+          done
+
+      - name: Compile Fast-Track Binaries
+        run: |
+          VERSION="${{ needs.validate-and-bump.outputs.hotfix_version }}"
+          mkdir -p dist
+          for OS in linux darwin; do
+            for ARCH in amd64 arm64; do
+              OUT="krewire-auth-server-${VERSION}-${OS}-${ARCH}"
+              CGO_ENABLED=0 GOOS=$OS GOARCH=$ARCH go build -trimpath \
+                -ldflags="-s -w -X 'github.com/krewire/services/auth/version.rawVersion=${VERSION}'" \
+                -o "dist/${OUT}" \
+                ./server
+              cd dist && sha256sum "${OUT}" > "${OUT}.sha256" && cd ..
+            done
+          done
+          cd dist && cat *.sha256 > SHA256SUMS.txt
+
+      - name: Create Emergency GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.validate-and-bump.outputs.hotfix_version }}
+          name: Krewire Auth IAM Hotfix ${{ needs.validate-and-bump.outputs.hotfix_version }}
+          prerelease: false
+          draft: false
+          files: dist/*
+          body: |
+            ### 🚨 Krewire Auth IAM Emergency Hotfix Release: `${{ needs.validate-and-bump.outputs.hotfix_version }}`
+            
+            - **Reference**: `${{ inputs.issue_ref }}`
+            - **Target Branch**: `${{ inputs.target_branch || github.ref }}`
+            - **Quality Gate**: Passed all tests, static analysis, and race checks.
+            - **Pure-Go Invariant**: Built with `CGO_ENABLED=0`
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
