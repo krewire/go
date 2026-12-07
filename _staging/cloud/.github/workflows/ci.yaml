@@ -1,0 +1,93 @@
+name: CI Pipeline
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Krewire Cloud PaaS Continuous Integration Pipeline
+# Validates all thirteen Cloud modules across quality gates, static analysis, and race tests
+# Triggered on pull requests and pushes to main
+# ─────────────────────────────────────────────────────────────────────────────
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-cloud-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-gate:
+    name: Mandatory Quality Gates
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.3'
+          cache: false
+
+      - name: Provision First-Party Dependencies
+        run: |
+          mkdir -p ..
+          for repo in krewire hub ui agent; do
+            if [ ! -d "../${repo}" ]; then
+              echo "Cloning krewire/${repo}..."
+              git clone --depth 1 "https://github.com/krewire/${repo}.git" "../${repo}"
+            fi
+          done
+          if [ ! -d "../auth" ]; then
+            AUTH_URL="https://x-access-token:${{ secrets.CI_TOKEN || secrets.GITHUB_TOKEN }}@github.com/krewire/services/auth.git"
+            git clone --depth 1 "$AUTH_URL" ../auth
+          fi
+
+      - name: Verify Formatting (gofmt)
+        run: |
+          DIFF=$(gofmt -l .)
+          if [ -n "$DIFF" ]; then
+            echo "::error::Files not formatted with gofmt:"
+            echo "$DIFF"
+            exit 1
+          fi
+
+      - name: Module Manifest Verification
+        run: |
+          for mod in agentruntime api billing compliance conformance controlplane gateway mtls runner secrets server supervisor version; do
+            echo "▶ Verifying module manifests in ${mod}..."
+            (cd "${mod}" && go mod verify)
+          done
+
+      - name: Static Analysis (go vet)
+        run: go vet ./agentruntime/... ./api/... ./billing/... ./compliance/... ./conformance/... ./controlplane/... ./gateway/... ./mtls/... ./runner/... ./secrets/... ./server/... ./supervisor/... ./version/...
+
+      - name: Run Test Suite
+        run: go test -v -race ./agentruntime/... ./api/... ./billing/... ./compliance/... ./conformance/... ./controlplane/... ./gateway/... ./mtls/... ./runner/... ./secrets/... ./server/... ./supervisor/... ./version/...
+
+      - name: Verify Pure-Go Build (CGO_ENABLED=0)
+        run: |
+          CGO_ENABLED=0 go build ./agentruntime/... ./api/... ./billing/... ./compliance/... ./conformance/... ./controlplane/... ./gateway/... ./mtls/... ./runner/... ./secrets/... ./supervisor/... ./version/...
+          CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /dev/null ./server
+
+      - name: Verify Pure-Go Sandbox Enforcement (CGO_ENABLED=0)
+        env:
+          KREWIRE_REQUIRE_SANDBOX: '1'
+        run: CGO_ENABLED=0 go test -v ./api -run TestStrictEnforced_UntrustedTenantRunsSandboxed
+
+      - name: Cross-Compilation Smoke Test
+        run: |
+          mkdir -p dist
+          for target in "linux/amd64" "linux/arm64" "darwin/arm64" "windows/amd64"; do
+            IFS="/" read -r OS ARCH <<< "$target"
+            OUT="krewire-cloud-server-${OS}-${ARCH}"
+            if [ "$OS" = "windows" ]; then OUT="${OUT}.exe"; fi
+            echo "▶ Compiling ${OUT}..."
+            CGO_ENABLED=0 GOOS=$OS GOARCH=$ARCH go build -trimpath -ldflags="-s -w" -o "dist/${OUT}" ./server
+          done
+          ls -la dist/
