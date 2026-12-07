@@ -1,6 +1,6 @@
 # Krewire Cloud (`github.com/krewire/cloud`)
 
-Private, Platform-as-a-Service (PaaS) engine and multi-tenant control plane for the Krewire digital SDLC ecosystem. It compiles Go workloads hermetically, executes them as supervised processes, and routes `<project>.<CLOUD_DOMAIN>` traffic to them.
+Private, Platform-as-a-Service (PaaS) engine and multi-tenant control plane for the [Krewire](https://krewire.com) digital SDLC ecosystem. It compiles Go workloads hermetically, executes them as supervised processes, and routes `<project>.<CLOUD_DOMAIN>` traffic to them.
 
 The repository operates as a **Pure Multi-Module Monorepo** comprising **13 independent Go modules** linked via `go.work`, with zero `go.mod` at the repository root.
 
@@ -38,9 +38,11 @@ cloud/
 Before submitting changes:
 ```bash
 gofmt -l .
-go vet ./...
-go test ./...
-CGO_ENABLED=0 go build ./...
+for mod in $(awk '/^\t\.\//{print $1"/..."}' go.work); do
+  go vet "$mod"
+  go test "$mod"
+  CGO_ENABLED=0 go build "$mod"
+done
 ```
 
 ## License

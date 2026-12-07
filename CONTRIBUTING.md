@@ -1,6 +1,6 @@
 # Contributing to Krewire Cloud
 
-Guidelines for contributing to **Krewire Cloud** (`github.com/krewire/cloud`).
+Guidelines for contributing to **Krewire Cloud** (`github.com/krewire/cloud`, [krewire.com](https://krewire.com)).
 
 > All code, comments, docstrings, commit messages, and documentation are strictly in **English**.
 
@@ -14,7 +14,9 @@ Guidelines for contributing to **Krewire Cloud** (`github.com/krewire/cloud`).
 
 ```bash
 gofmt -l .
-go vet ./...
-go test ./...
-CGO_ENABLED=0 go build ./...
+for mod in $(awk '/^\t\.\//{print $1"/..."}' go.work); do
+  go vet "$mod"
+  go test "$mod"
+  CGO_ENABLED=0 go build "$mod"
+done
 ```
