@@ -1,6 +1,8 @@
 # `ai`
 
-Import: `github.com/krewire/krewire/ai`
+Import: `github.com/krewire/agent/core`
+
+> Repository: this package moved from Core to [`krewire/agent`](https://github.com/krewire/agent) (module `github.com/krewire/agent/core`, package `ai`). It is not a Core module; this page is kept for cross-reference.
 
 ## Purpose
 

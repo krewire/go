@@ -1,0 +1,2063 @@
+{
+  "$defs": {
+    "link": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "description": "home, page, product and category are resolved at render time; url is a manual link.",
+          "enum": [
+            "home",
+            "page",
+            "product",
+            "category",
+            "url"
+          ]
+        },
+        "target": {
+          "description": "Slug or id of the page, product or category.",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "type": "string"
+        },
+        "url": {
+          "description": "Manual URL: relative, http, https, mailto or tel. javascript: and data: are refused.",
+          "maxLength": 2048,
+          "pattern": "^(?!\\s*([jJ][aA][vV][aA][sS][cC][rR][iI][pP][tT]|[dD][aA][tT][aA]|[vV][bB][sS][cC][rR][iI][pP][tT]):)",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "type": "object"
+    },
+    "section": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/section.buttons"
+        },
+        {
+          "$ref": "#/$defs/section.carousel"
+        },
+        {
+          "$ref": "#/$defs/section.columns"
+        },
+        {
+          "$ref": "#/$defs/section.curtain"
+        },
+        {
+          "$ref": "#/$defs/section.divider"
+        },
+        {
+          "$ref": "#/$defs/section.faq"
+        },
+        {
+          "$ref": "#/$defs/section.feature_list"
+        },
+        {
+          "$ref": "#/$defs/section.frame"
+        },
+        {
+          "$ref": "#/$defs/section.group"
+        },
+        {
+          "$ref": "#/$defs/section.image_list"
+        },
+        {
+          "$ref": "#/$defs/section.nav"
+        },
+        {
+          "$ref": "#/$defs/section.order_form"
+        },
+        {
+          "$ref": "#/$defs/section.quote"
+        },
+        {
+          "$ref": "#/$defs/section.spacer"
+        },
+        {
+          "$ref": "#/$defs/section.tabs"
+        },
+        {
+          "$ref": "#/$defs/section.template"
+        },
+        {
+          "$ref": "#/$defs/section.testimonials"
+        },
+        {
+          "$ref": "#/$defs/section.text"
+        },
+        {
+          "$ref": "#/$defs/section.text_image"
+        }
+      ]
+    },
+    "section.buttons": {
+      "additionalProperties": false,
+      "description": "Call-to-action buttons. Rendered by the krewire/ui component SectionButtons.",
+      "properties": {
+        "id": {
+          "description": "Anchor id; unique in the page.",
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "type": "string"
+        },
+        "props": {
+          "additionalProperties": false,
+          "properties": {
+            "align": {
+              "description": "Horizontal alignment.",
+              "enum": [
+                "left",
+                "center",
+                "right"
+              ],
+              "type": "string"
+            },
+            "background": {
+              "description": "Background design token.",
+              "enum": [
+                "subtle",
+                "muted",
+                "primary",
+                "dark"
+              ],
+              "type": "string"
+            },
+            "items": {
+              "description": "Buttons in order.",
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "event": {
+                    "description": "Tracking event fired on click or submit, mapped to each platform's event name.",
+                    "enum": [
+                      "view_content",
+                      "add_to_cart",
+                      "begin_checkout",
+                      "lead"
+                    ],
+                    "type": "string"
+                  },
+                  "label": {
+                    "description": "Button text.",
+                    "maxLength": 80,
+                    "type": "string"
+                  },
+                  "link": {
+                    "$ref": "#/$defs/link",
+                    "description": "Typed link: home, page, product, category or a manual url."
+                  },
+                  "newTab": {
+                    "description": "Open in a new tab.",
+                    "type": "boolean"
+                  },
+                  "pixelGoogleAds": {
+                    "description": "Google Ads AW-ID/LABEL for this element; empty inherits the page, then the store.",
+                    "maxLength": 100,
+                    "pattern": "^AW-[0-9]{6,15}(/[A-Za-z0-9_-]{1,64})?$",
+                    "type": "string"
+                  },
+                  "pixelMeta": {
+                    "description": "Meta Pixel ID for this element; empty inherits the page, then the store.",
+                    "maxLength": 64,
+                    "pattern": "^[0-9]{10,20}$",
+                    "type": "string"
+                  },
+                  "pixelTiktok": {
+                    "description": "TikTok Pixel ID for this element; empty inherits the page, then the store.",
+                    "maxLength": 64,
+                    "pattern": "^[A-Z0-9]{20}$",
+                    "type": "string"
+                  },
+                  "variant": {
+                    "description": "Button style.",
+                    "enum": [
+                      "primary",
+                      "secondary",
+                      "ghost"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "label",
+                  "link"
+                ],
+                "type": "object"
+              },
+              "maxItems": 6,
+              "type": "array"
+            },
+            "label": {
+              "description": "Accessible name of the group.",
+              "maxLength": 120,
+              "type": "string"
+            },
+            "spacing": {
+              "description": "Vertical padding.",
+              "enum": [
+                "none",
+                "sm",
+                "md",
+                "lg",
+                "xl"
+              ],
+              "type": "string"
+            },
+            "width": {
+              "description": "Content width; empty inherits the page and store default.",
+              "enum": [
+                "narrow",
+                "wide",
+                "full"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "type": "object"
+        },
+        "type": {
+          "const": "buttons"
+        },
+        "visibility": {
+          "$ref": "#/$defs/visibility"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    "section.carousel": {
+      "additionalProperties": false,
+      "description": "Carousel; each child group is a slide. Rendered by the krewire/ui component SectionCarousel.",
+      "properties": {
+        "children": {
+          "items": {
+            "$ref": "#/$defs/section.group"
+          },
+          "maxItems": 24,
+          "type": "array"
+        },
+        "id": {
+          "description": "Anchor id; unique in the page.",
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "type": "string"
+        },
+        "props": {
+          "additionalProperties": false,
+          "properties": {
+            "background": {
+              "description": "Background design token.",
+              "enum": [
+                "subtle",
+                "muted",
+                "primary",
+                "dark"
+              ],
+              "type": "string"
+            },
+            "label": {
+              "description": "Accessible name of the carousel.",
+              "maxLength": 120,
+              "type": "string"
+            },
+            "spacing": {
+              "description": "Vertical padding.",
+              "enum": [
+                "none",
+                "sm",
+                "md",
+                "lg",
+                "xl"
+              ],
+              "type": "string"
+            },
+            "width": {
+              "description": "Content width; empty inherits the page and store default.",
+              "enum": [
+                "narrow",
+                "wide",
+                "full"
+              ],
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "type": {
+          "const": "carousel"
+        },
+        "visibility": {
+          "$ref": "#/$defs/visibility"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    "section.columns": {
+      "additionalProperties": false,
+      "description": "Responsive columns; each child group is a column. Rendered by the krewire/ui component SectionColumns.",
+      "properties": {
+        "children": {
+          "items": {
+            "$ref": "#/$defs/section.group"
+          },
+          "maxItems": 24,
+          "type": "array"
+        },
+        "id": {
+          "description": "Anchor id; unique in the page.",
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "type": "string"
+        },
+        "props": {
+          "additionalProperties": false,
+          "properties": {
+            "align": {
+              "description": "Vertical alignment.",
+              "enum": [
+                "start",
+                "center"
+              ],
+              "type": "string"
+            },
+            "background": {
+              "description": "Background design token.",
+              "enum": [
+                "subtle",
+                "muted",
+                "primary",
+                "dark"
+              ],
+              "type": "string"
+            },
+            "cols": {
+              "description": "Columns from the breakpoint up.",
+              "enum": [
+                "2",
+                "3",
+                "4"
+              ],
+              "type": "string"
+            },
+            "gap": {
+              "description": "Column gap.",
+              "enum": [
+                "sm",
+                "md",
+                "lg"
+              ],
+              "type": "string"
+            },
+            "spacing": {
+              "description": "Vertical padding.",
+              "enum": [
+                "none",
+                "sm",
+                "md",
+                "lg",
+                "xl"
+              ],
+              "type": "string"
+            },
+            "width": {
+              "description": "Content width; empty inherits the page and store default.",
+              "enum": [
+                "narrow",
+                "wide",
+                "full"
+              ],
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "type": {
+          "const": "columns"
+        },
+        "visibility": {
+          "$ref": "#/$defs/visibility"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    "section.curtain": {
+      "additionalProperties": false,
+      "description": "Collapsible reveal of text and nested sections. Rendered by the krewire/ui component SectionCurtain.",
+      "properties": {
+        "children": {
+          "items": {
+            "$ref": "#/$defs/section"
+          },
+          "maxItems": 24,
+          "type": "array"
+        },
+        "id": {
+          "description": "Anchor id; unique in the page.",
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "type": "string"
+        },
+        "props": {
+          "additionalProperties": false,
+          "properties": {
+            "background": {
+              "description": "Background design token.",
+              "enum": [
+                "subtle",
+                "muted",
+                "primary",
+                "dark"
+              ],
+              "type": "string"
+            },
+            "label": {
+              "description": "Summary text that toggles the curtain.",
+              "maxLength": 120,
+              "type": "string"
+            },
+            "open": {
+              "description": "Start expanded.",
+              "type": "boolean"
+            },
+            "spacing": {
+              "description": "Vertical padding.",
+              "enum": [
+                "none",
+                "sm",
+                "md",
+                "lg",
+                "xl"
+              ],
+              "type": "string"
+            },
+            "text": {
+              "description": "Rich text shown when there are no children. HTML is sanitized with the krewire/ui#9 allow-list before rendering.",
+              "maxLength": 20000,
+              "type": "string"
+            },
+            "width": {
+              "description": "Content width; empty inherits the page and store default.",
+              "enum": [
+                "narrow",
+                "wide",
+                "full"
+              ],
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "type": {
+          "const": "curtain"
+        },
+        "visibility": {
+          "$ref": "#/$defs/visibility"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    "section.divider": {
+      "additionalProperties": false,
+      "description": "Horizontal rule. Rendered by the krewire/ui component SectionDivider.",
+      "properties": {
+        "id": {
+          "description": "Anchor id; unique in the page.",
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "type": "string"
+        },
+        "props": {
+          "additionalProperties": false,
+          "properties": {
+            "background": {
+              "description": "Background design token.",
+              "enum": [
+                "subtle",
+                "muted",
+                "primary",
+                "dark"
+              ],
+              "type": "string"
+            },
+            "spacing": {
+              "description": "Vertical padding.",
+              "enum": [
+                "none",
+                "sm",
+                "md",
+                "lg",
+                "xl"
+              ],
+              "type": "string"
+            },
+            "variant": {
+              "description": "Line style.",
+              "enum": [
+                "solid",
+                "dashed",
+                "dotted"
+              ],
+              "type": "string"
+            },
+            "width": {
+              "description": "Content width; empty inherits the page and store default.",
+              "enum": [
+                "narrow",
+                "wide",
+                "full"
+              ],
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "type": {
+          "const": "divider"
+        },
+        "visibility": {
+          "$ref": "#/$defs/visibility"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    "section.faq": {
+      "additionalProperties": false,
+      "description": "Searchable FAQ. Rendered by the krewire/ui component SectionFAQ.",
+      "properties": {
+        "id": {
+          "description": "Anchor id; unique in the page.",
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "type": "string"
+        },
+        "props": {
+          "additionalProperties": false,
+          "properties": {
+            "background": {
+              "description": "Background design token.",
+              "enum": [
+                "subtle",
+                "muted",
+                "primary",
+                "dark"
+              ],
+              "type": "string"
+            },
+            "emptyText": {
+              "description": "Text when nothing matches.",
+              "maxLength": 200,
+              "type": "string"
+            },
+            "heading": {
+              "description": "Section heading.",
+              "maxLength": 200,
+              "type": "string"
+            },
+            "items": {
+              "description": "Questions.",
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "answer": {
+                    "description": "Answer, sanitized. HTML is sanitized with the krewire/ui#9 allow-list before rendering.",
+                    "maxLength": 10000,
+                    "type": "string"
+                  },
+                  "open": {
+                    "description": "Start expanded.",
+                    "type": "boolean"
+                  },
+                  "question": {
+                    "description": "Question.",
+                    "maxLength": 300,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "question",
+                  "answer"
+                ],
+                "type": "object"
+              },
+              "maxItems": 100,
+              "type": "array"
+            },
+            "level": {
+              "description": "Heading level (default 2); one h1 per page and no skipped levels.",
+              "enum": [
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "type": "string"
+            },
+            "searchLabel": {
+              "description": "Search box label.",
+              "maxLength": 80,
+              "type": "string"
+            },
+            "spacing": {
+              "description": "Vertical padding.",
+              "enum": [
+                "none",
+                "sm",
+                "md",
+                "lg",
+                "xl"
+              ],
+              "type": "string"
+            },
+            "width": {
+              "description": "Content width; empty inherits the page and store default.",
+              "enum": [
+                "narrow",
+                "wide",
+                "full"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "type": "object"
+        },
+        "type": {
+          "const": "faq"
+        },
+        "visibility": {
+          "$ref": "#/$defs/visibility"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    "section.feature_list": {
+      "additionalProperties": false,
+      "description": "Feature grid. Rendered by the krewire/ui component SectionFeatureList.",
+      "properties": {
+        "id": {
+          "description": "Anchor id; unique in the page.",
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "type": "string"
+        },
+        "props": {
+          "additionalProperties": false,
+          "properties": {
+            "background": {
+              "description": "Background design token.",
+              "enum": [
+                "subtle",
+                "muted",
+                "primary",
+                "dark"
+              ],
+              "type": "string"
+            },
+            "cols": {
+              "description": "Columns from the breakpoint up.",
+              "enum": [
+                "2",
+                "3",
+                "4"
+              ],
+              "type": "string"
+            },
+            "heading": {
+              "description": "Section heading.",
+              "maxLength": 200,
+              "type": "string"
+            },
+            "items": {
+              "description": "Features.",
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "icon": {
+                    "description": "Decorative icon text or emoji.",
+                    "maxLength": 8,
+                    "type": "string"
+                  },
+                  "text": {
+                    "description": "Feature text.",
+                    "maxLength": 1000,
+                    "type": "string"
+                  },
+                  "title": {
+                    "description": "Feature title.",
+                    "maxLength": 120,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title"
+                ],
+                "type": "object"
+              },
+              "maxItems": 24,
+              "type": "array"
+            },
+            "level": {
+              "description": "Heading level (default 2); one h1 per page and no skipped levels.",
+              "enum": [
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "type": "string"
+            },
+            "spacing": {
+              "description": "Vertical padding.",
+              "enum": [
+                "none",
+                "sm",
+                "md",
+                "lg",
+                "xl"
+              ],
+              "type": "string"
+            },
+            "width": {
+              "description": "Content width; empty inherits the page and store default.",
+              "enum": [
+                "narrow",
+                "wide",
+                "full"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "type": "object"
+        },
+        "type": {
+          "const": "feature_list"
+        },
+        "visibility": {
+          "$ref": "#/$defs/visibility"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    "section.frame": {
+      "additionalProperties": false,
+      "description": "Bordered container. Rendered by the krewire/ui component SectionFrame.",
+      "properties": {
+        "children": {
+          "items": {
+            "$ref": "#/$defs/section"
+          },
+          "maxItems": 24,
+          "type": "array"
+        },
+        "id": {
+          "description": "Anchor id; unique in the page.",
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "type": "string"
+        },
+        "props": {
+          "additionalProperties": false,
+          "properties": {
+            "background": {
+              "description": "Background design token.",
+              "enum": [
+                "subtle",
+                "muted",
+                "primary",
+                "dark"
+              ],
+              "type": "string"
+            },
+            "heading": {
+              "description": "Section heading.",
+              "maxLength": 200,
+              "type": "string"
+            },
+            "level": {
+              "description": "Heading level (default 2); one h1 per page and no skipped levels.",
+              "enum": [
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "type": "string"
+            },
+            "spacing": {
+              "description": "Vertical padding.",
+              "enum": [
+                "none",
+                "sm",
+                "md",
+                "lg",
+                "xl"
+              ],
+              "type": "string"
+            },
+            "variant": {
+              "description": "Frame style.",
+              "enum": [
+                "shadow",
+                "plain"
+              ],
+              "type": "string"
+            },
+            "width": {
+              "description": "Content width; empty inherits the page and store default.",
+              "enum": [
+                "narrow",
+                "wide",
+                "full"
+              ],
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "type": {
+          "const": "frame"
+        },
+        "visibility": {
+          "$ref": "#/$defs/visibility"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    "section.group": {
+      "additionalProperties": false,
+      "description": "Plain container; the pane of columns, tabs and carousels. Rendered by the krewire/ui component SectionGroup.",
+      "properties": {
+        "children": {
+          "items": {
+            "$ref": "#/$defs/section"
+          },
+          "maxItems": 24,
+          "type": "array"
+        },
+        "id": {
+          "description": "Anchor id; unique in the page.",
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "type": "string"
+        },
+        "props": {
+          "additionalProperties": false,
+          "properties": {
+            "background": {
+              "description": "Background design token.",
+              "enum": [
+                "subtle",
+                "muted",
+                "primary",
+                "dark"
+              ],
+              "type": "string"
+            },
+            "label": {
+              "description": "Tab or slide label when the group is a pane.",
+              "maxLength": 120,
+              "type": "string"
+            },
+            "spacing": {
+              "description": "Vertical padding.",
+              "enum": [
+                "none",
+                "sm",
+                "md",
+                "lg",
+                "xl"
+              ],
+              "type": "string"
+            },
+            "width": {
+              "description": "Content width; empty inherits the page and store default.",
+              "enum": [
+                "narrow",
+                "wide",
+                "full"
+              ],
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "type": {
+          "const": "group"
+        },
+        "visibility": {
+          "$ref": "#/$defs/visibility"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    "section.image_list": {
+      "additionalProperties": false,
+      "description": "Image grid. Rendered by the krewire/ui component SectionImageList.",
+      "properties": {
+        "id": {
+          "description": "Anchor id; unique in the page.",
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "type": "string"
+        },
+        "props": {
+          "additionalProperties": false,
+          "properties": {
+            "background": {
+              "description": "Background design token.",
+              "enum": [
+                "subtle",
+                "muted",
+                "primary",
+                "dark"
+              ],
+              "type": "string"
+            },
+            "cols": {
+              "description": "Columns from the breakpoint up.",
+              "enum": [
+                "2",
+                "3",
+                "4"
+              ],
+              "type": "string"
+            },
+            "heading": {
+              "description": "Section heading.",
+              "maxLength": 200,
+              "type": "string"
+            },
+            "items": {
+              "description": "Images; alt is required (empty only for decorative images).",
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "alt": {
+                    "description": "Alternative text.",
+                    "maxLength": 300,
+                    "type": "string"
+                  },
+                  "caption": {
+                    "description": "Caption.",
+                    "maxLength": 300,
+                    "type": "string"
+                  },
+                  "link": {
+                    "$ref": "#/$defs/link",
+                    "description": "Typed link: home, page, product, category or a manual url."
+                  },
+                  "src": {
+                    "description": "Image URL.",
+                    "format": "uri-reference",
+                    "maxLength": 2048,
+                    "pattern": "^(?!\\s*[a-zA-Z][a-zA-Z0-9+.-]*:)|^\\s*[hH][tT][tT][pP][sS]?:",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "src",
+                  "alt"
+                ],
+                "type": "object"
+              },
+              "maxItems": 48,
+              "type": "array"
+            },
+            "level": {
+              "description": "Heading level (default 2); one h1 per page and no skipped levels.",
+              "enum": [
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "type": "string"
+            },
+            "spacing": {
+              "description": "Vertical padding.",
+              "enum": [
+                "none",
+                "sm",
+                "md",
+                "lg",
+                "xl"
+              ],
+              "type": "string"
+            },
+            "width": {
+              "description": "Content width; empty inherits the page and store default.",
+              "enum": [
+                "narrow",
+                "wide",
+                "full"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "type": "object"
+        },
+        "type": {
+          "const": "image_list"
+        },
+        "visibility": {
+          "$ref": "#/$defs/visibility"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    "section.nav": {
+      "additionalProperties": false,
+      "description": "Navigation links. Rendered by the krewire/ui component SectionNav.",
+      "properties": {
+        "id": {
+          "description": "Anchor id; unique in the page.",
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "type": "string"
+        },
+        "props": {
+          "additionalProperties": false,
+          "properties": {
+            "align": {
+              "description": "Horizontal alignment.",
+              "enum": [
+                "left",
+                "center",
+                "right"
+              ],
+              "type": "string"
+            },
+            "background": {
+              "description": "Background design token.",
+              "enum": [
+                "subtle",
+                "muted",
+                "primary",
+                "dark"
+              ],
+              "type": "string"
+            },
+            "items": {
+              "description": "Links.",
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "label": {
+                    "description": "Link text.",
+                    "maxLength": 80,
+                    "type": "string"
+                  },
+                  "link": {
+                    "$ref": "#/$defs/link",
+                    "description": "Typed link: home, page, product, category or a manual url."
+                  }
+                },
+                "required": [
+                  "label",
+                  "link"
+                ],
+                "type": "object"
+              },
+              "maxItems": 12,
+              "type": "array"
+            },
+            "label": {
+              "description": "Accessible name of the navigation.",
+              "maxLength": 120,
+              "type": "string"
+            },
+            "spacing": {
+              "description": "Vertical padding.",
+              "enum": [
+                "none",
+                "sm",
+                "md",
+                "lg",
+                "xl"
+              ],
+              "type": "string"
+            },
+            "width": {
+              "description": "Content width; empty inherits the page and store default.",
+              "enum": [
+                "narrow",
+                "wide",
+                "full"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "type": "object"
+        },
+        "type": {
+          "const": "nav"
+        },
+        "visibility": {
+          "$ref": "#/$defs/visibility"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    "section.order_form": {
+      "additionalProperties": false,
+      "description": "Order form posted to the store. Rendered by the krewire/ui component SectionOrderForm.",
+      "properties": {
+        "id": {
+          "description": "Anchor id; unique in the page.",
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "type": "string"
+        },
+        "props": {
+          "additionalProperties": false,
+          "properties": {
+            "background": {
+              "description": "Background design token.",
+              "enum": [
+                "subtle",
+                "muted",
+                "primary",
+                "dark"
+              ],
+              "type": "string"
+            },
+            "event": {
+              "description": "Tracking event fired on click or submit, mapped to each platform's event name.",
+              "enum": [
+                "view_content",
+                "add_to_cart",
+                "begin_checkout",
+                "lead"
+              ],
+              "type": "string"
+            },
+            "fields": {
+              "description": "Customer fields in order.",
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "label": {
+                    "description": "Visible label.",
+                    "maxLength": 120,
+                    "type": "string"
+                  },
+                  "name": {
+                    "description": "Field kind.",
+                    "enum": [
+                      "name",
+                      "email",
+                      "phone",
+                      "address",
+                      "quantity",
+                      "note"
+                    ],
+                    "type": "string"
+                  },
+                  "required": {
+                    "description": "Required field.",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "name",
+                  "label"
+                ],
+                "type": "object"
+              },
+              "maxItems": 6,
+              "type": "array"
+            },
+            "heading": {
+              "description": "Section heading.",
+              "maxLength": 200,
+              "type": "string"
+            },
+            "level": {
+              "description": "Heading level (default 2); one h1 per page and no skipped levels.",
+              "enum": [
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "type": "string"
+            },
+            "pixelGoogleAds": {
+              "description": "Google Ads AW-ID/LABEL for this element; empty inherits the page, then the store.",
+              "maxLength": 100,
+              "pattern": "^AW-[0-9]{6,15}(/[A-Za-z0-9_-]{1,64})?$",
+              "type": "string"
+            },
+            "pixelMeta": {
+              "description": "Meta Pixel ID for this element; empty inherits the page, then the store.",
+              "maxLength": 64,
+              "pattern": "^[0-9]{10,20}$",
+              "type": "string"
+            },
+            "pixelTiktok": {
+              "description": "TikTok Pixel ID for this element; empty inherits the page, then the store.",
+              "maxLength": 64,
+              "pattern": "^[A-Z0-9]{20}$",
+              "type": "string"
+            },
+            "product": {
+              "description": "Fixed product id.",
+              "maxLength": 120,
+              "type": "string"
+            },
+            "productLabel": {
+              "description": "Label of the product select.",
+              "maxLength": 120,
+              "type": "string"
+            },
+            "products": {
+              "description": "Product options.",
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "label": {
+                    "description": "Option text.",
+                    "maxLength": 200,
+                    "type": "string"
+                  },
+                  "value": {
+                    "description": "Option value.",
+                    "maxLength": 120,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "value",
+                  "label"
+                ],
+                "type": "object"
+              },
+              "maxItems": 50,
+              "type": "array"
+            },
+            "spacing": {
+              "description": "Vertical padding.",
+              "enum": [
+                "none",
+                "sm",
+                "md",
+                "lg",
+                "xl"
+              ],
+              "type": "string"
+            },
+            "submitLabel": {
+              "description": "Submit button text.",
+              "maxLength": 80,
+              "type": "string"
+            },
+            "text": {
+              "description": "Intro text.",
+              "maxLength": 2000,
+              "type": "string"
+            },
+            "width": {
+              "description": "Content width; empty inherits the page and store default.",
+              "enum": [
+                "narrow",
+                "wide",
+                "full"
+              ],
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "type": {
+          "const": "order_form"
+        },
+        "visibility": {
+          "$ref": "#/$defs/visibility"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    "section.quote": {
+      "additionalProperties": false,
+      "description": "Pull quote. Rendered by the krewire/ui component SectionQuote.",
+      "properties": {
+        "id": {
+          "description": "Anchor id; unique in the page.",
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "type": "string"
+        },
+        "props": {
+          "additionalProperties": false,
+          "properties": {
+            "align": {
+              "description": "Horizontal alignment.",
+              "enum": [
+                "left",
+                "center",
+                "right"
+              ],
+              "type": "string"
+            },
+            "author": {
+              "description": "Who said it.",
+              "maxLength": 120,
+              "type": "string"
+            },
+            "background": {
+              "description": "Background design token.",
+              "enum": [
+                "subtle",
+                "muted",
+                "primary",
+                "dark"
+              ],
+              "type": "string"
+            },
+            "quote": {
+              "description": "Quoted text.",
+              "maxLength": 2000,
+              "type": "string"
+            },
+            "source": {
+              "description": "Role, company or source.",
+              "maxLength": 200,
+              "type": "string"
+            },
+            "spacing": {
+              "description": "Vertical padding.",
+              "enum": [
+                "none",
+                "sm",
+                "md",
+                "lg",
+                "xl"
+              ],
+              "type": "string"
+            },
+            "width": {
+              "description": "Content width; empty inherits the page and store default.",
+              "enum": [
+                "narrow",
+                "wide",
+                "full"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "quote"
+          ],
+          "type": "object"
+        },
+        "type": {
+          "const": "quote"
+        },
+        "visibility": {
+          "$ref": "#/$defs/visibility"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    "section.spacer": {
+      "additionalProperties": false,
+      "description": "Vertical space. Rendered by the krewire/ui component SectionSpacer.",
+      "properties": {
+        "id": {
+          "description": "Anchor id; unique in the page.",
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "type": "string"
+        },
+        "props": {
+          "additionalProperties": false,
+          "properties": {
+            "background": {
+              "description": "Background design token.",
+              "enum": [
+                "subtle",
+                "muted",
+                "primary",
+                "dark"
+              ],
+              "type": "string"
+            },
+            "size": {
+              "description": "Height.",
+              "enum": [
+                "sm",
+                "md",
+                "lg",
+                "xl"
+              ],
+              "type": "string"
+            },
+            "spacing": {
+              "description": "Vertical padding.",
+              "enum": [
+                "none",
+                "sm",
+                "md",
+                "lg",
+                "xl"
+              ],
+              "type": "string"
+            },
+            "width": {
+              "description": "Content width; empty inherits the page and store default.",
+              "enum": [
+                "narrow",
+                "wide",
+                "full"
+              ],
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "type": {
+          "const": "spacer"
+        },
+        "visibility": {
+          "$ref": "#/$defs/visibility"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    "section.tabs": {
+      "additionalProperties": false,
+      "description": "Tabs; each child group is a tab labelled by its label prop. Rendered by the krewire/ui component SectionTabs.",
+      "properties": {
+        "children": {
+          "items": {
+            "$ref": "#/$defs/section.group"
+          },
+          "maxItems": 24,
+          "type": "array"
+        },
+        "id": {
+          "description": "Anchor id; unique in the page.",
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "type": "string"
+        },
+        "props": {
+          "additionalProperties": false,
+          "properties": {
+            "background": {
+              "description": "Background design token.",
+              "enum": [
+                "subtle",
+                "muted",
+                "primary",
+                "dark"
+              ],
+              "type": "string"
+            },
+            "label": {
+              "description": "Accessible name of the tab list.",
+              "maxLength": 120,
+              "type": "string"
+            },
+            "spacing": {
+              "description": "Vertical padding.",
+              "enum": [
+                "none",
+                "sm",
+                "md",
+                "lg",
+                "xl"
+              ],
+              "type": "string"
+            },
+            "width": {
+              "description": "Content width; empty inherits the page and store default.",
+              "enum": [
+                "narrow",
+                "wide",
+                "full"
+              ],
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "type": {
+          "const": "tabs"
+        },
+        "visibility": {
+          "$ref": "#/$defs/visibility"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    "section.template": {
+      "additionalProperties": false,
+      "description": "A reusable saved block, resolved through a TemplateStore. Rendered by the krewire/ui component SectionTemplate.",
+      "properties": {
+        "id": {
+          "description": "Anchor id; unique in the page.",
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "type": "string"
+        },
+        "props": {
+          "additionalProperties": false,
+          "properties": {
+            "background": {
+              "description": "Background design token.",
+              "enum": [
+                "subtle",
+                "muted",
+                "primary",
+                "dark"
+              ],
+              "type": "string"
+            },
+            "spacing": {
+              "description": "Vertical padding.",
+              "enum": [
+                "none",
+                "sm",
+                "md",
+                "lg",
+                "xl"
+              ],
+              "type": "string"
+            },
+            "templateId": {
+              "description": "Id of the saved block.",
+              "maxLength": 64,
+              "type": "string"
+            },
+            "width": {
+              "description": "Content width; empty inherits the page and store default.",
+              "enum": [
+                "narrow",
+                "wide",
+                "full"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "templateId"
+          ],
+          "type": "object"
+        },
+        "type": {
+          "const": "template"
+        },
+        "visibility": {
+          "$ref": "#/$defs/visibility"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    "section.testimonials": {
+      "additionalProperties": false,
+      "description": "Testimonial cards. Rendered by the krewire/ui component SectionTestimonials.",
+      "properties": {
+        "id": {
+          "description": "Anchor id; unique in the page.",
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "type": "string"
+        },
+        "props": {
+          "additionalProperties": false,
+          "properties": {
+            "background": {
+              "description": "Background design token.",
+              "enum": [
+                "subtle",
+                "muted",
+                "primary",
+                "dark"
+              ],
+              "type": "string"
+            },
+            "cols": {
+              "description": "Columns from the breakpoint up.",
+              "enum": [
+                "2",
+                "3",
+                "4"
+              ],
+              "type": "string"
+            },
+            "heading": {
+              "description": "Section heading.",
+              "maxLength": 200,
+              "type": "string"
+            },
+            "items": {
+              "description": "Testimonials.",
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "avatar": {
+                    "description": "Avatar image URL.",
+                    "format": "uri-reference",
+                    "maxLength": 2048,
+                    "pattern": "^(?!\\s*[a-zA-Z][a-zA-Z0-9+.-]*:)|^\\s*[hH][tT][tT][pP][sS]?:",
+                    "type": "string"
+                  },
+                  "avatarAlt": {
+                    "description": "Avatar alternative text.",
+                    "maxLength": 300,
+                    "type": "string"
+                  },
+                  "name": {
+                    "description": "Customer name.",
+                    "maxLength": 120,
+                    "type": "string"
+                  },
+                  "quote": {
+                    "description": "Quote.",
+                    "maxLength": 2000,
+                    "type": "string"
+                  },
+                  "role": {
+                    "description": "Role or city.",
+                    "maxLength": 120,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "quote",
+                  "name"
+                ],
+                "type": "object"
+              },
+              "maxItems": 24,
+              "type": "array"
+            },
+            "level": {
+              "description": "Heading level (default 2); one h1 per page and no skipped levels.",
+              "enum": [
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "type": "string"
+            },
+            "spacing": {
+              "description": "Vertical padding.",
+              "enum": [
+                "none",
+                "sm",
+                "md",
+                "lg",
+                "xl"
+              ],
+              "type": "string"
+            },
+            "width": {
+              "description": "Content width; empty inherits the page and store default.",
+              "enum": [
+                "narrow",
+                "wide",
+                "full"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "type": "object"
+        },
+        "type": {
+          "const": "testimonials"
+        },
+        "visibility": {
+          "$ref": "#/$defs/visibility"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    "section.text": {
+      "additionalProperties": false,
+      "description": "Heading and rich text. Rendered by the krewire/ui component SectionText.",
+      "properties": {
+        "id": {
+          "description": "Anchor id; unique in the page.",
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "type": "string"
+        },
+        "props": {
+          "additionalProperties": false,
+          "properties": {
+            "align": {
+              "description": "Horizontal alignment.",
+              "enum": [
+                "left",
+                "center",
+                "right"
+              ],
+              "type": "string"
+            },
+            "background": {
+              "description": "Background design token.",
+              "enum": [
+                "subtle",
+                "muted",
+                "primary",
+                "dark"
+              ],
+              "type": "string"
+            },
+            "heading": {
+              "description": "Section heading.",
+              "maxLength": 200,
+              "type": "string"
+            },
+            "level": {
+              "description": "Heading level (default 2); one h1 per page and no skipped levels.",
+              "enum": [
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "type": "string"
+            },
+            "spacing": {
+              "description": "Vertical padding.",
+              "enum": [
+                "none",
+                "sm",
+                "md",
+                "lg",
+                "xl"
+              ],
+              "type": "string"
+            },
+            "text": {
+              "description": "Rich text, sanitized before rendering. HTML is sanitized with the krewire/ui#9 allow-list before rendering.",
+              "maxLength": 20000,
+              "type": "string"
+            },
+            "width": {
+              "description": "Content width; empty inherits the page and store default.",
+              "enum": [
+                "narrow",
+                "wide",
+                "full"
+              ],
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "type": {
+          "const": "text"
+        },
+        "visibility": {
+          "$ref": "#/$defs/visibility"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    "section.text_image": {
+      "additionalProperties": false,
+      "description": "Text beside an image. Rendered by the krewire/ui component SectionTextImage.",
+      "properties": {
+        "id": {
+          "description": "Anchor id; unique in the page.",
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "type": "string"
+        },
+        "props": {
+          "additionalProperties": false,
+          "properties": {
+            "alt": {
+              "description": "Alternative text; required with image.",
+              "maxLength": 300,
+              "type": "string"
+            },
+            "background": {
+              "description": "Background design token.",
+              "enum": [
+                "subtle",
+                "muted",
+                "primary",
+                "dark"
+              ],
+              "type": "string"
+            },
+            "buttonLabel": {
+              "description": "Call-to-action text.",
+              "maxLength": 80,
+              "type": "string"
+            },
+            "heading": {
+              "description": "Section heading.",
+              "maxLength": 200,
+              "type": "string"
+            },
+            "image": {
+              "description": "Image URL.",
+              "format": "uri-reference",
+              "maxLength": 2048,
+              "pattern": "^(?!\\s*[a-zA-Z][a-zA-Z0-9+.-]*:)|^\\s*[hH][tT][tT][pP][sS]?:",
+              "type": "string"
+            },
+            "imagePosition": {
+              "description": "Image side.",
+              "enum": [
+                "left",
+                "right"
+              ],
+              "type": "string"
+            },
+            "level": {
+              "description": "Heading level (default 2); one h1 per page and no skipped levels.",
+              "enum": [
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "type": "string"
+            },
+            "link": {
+              "$ref": "#/$defs/link",
+              "description": "Typed link: home, page, product, category or a manual url."
+            },
+            "spacing": {
+              "description": "Vertical padding.",
+              "enum": [
+                "none",
+                "sm",
+                "md",
+                "lg",
+                "xl"
+              ],
+              "type": "string"
+            },
+            "text": {
+              "description": "Rich text, sanitized. HTML is sanitized with the krewire/ui#9 allow-list before rendering.",
+              "maxLength": 20000,
+              "type": "string"
+            },
+            "width": {
+              "description": "Content width; empty inherits the page and store default.",
+              "enum": [
+                "narrow",
+                "wide",
+                "full"
+              ],
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "type": {
+          "const": "text_image"
+        },
+        "visibility": {
+          "$ref": "#/$defs/visibility"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    "visibility": {
+      "additionalProperties": false,
+      "properties": {
+        "device": {
+          "description": "Rendered as a CSS class; the HTML is the same on every device.",
+          "enum": [
+            "all",
+            "desktop",
+            "mobile"
+          ]
+        },
+        "login": {
+          "description": "Decided on the server; member sections are never sent to anonymous visitors.",
+          "enum": [
+            "any",
+            "member",
+            "guest"
+          ]
+        }
+      },
+      "type": "object"
+    }
+  },
+  "$id": "https://krewire.com/schemas/landing-page.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "A landing page stored as a tree of typed sections. Containers nest up to the depth limit; Validate reports problems as {path, rule, message}.",
+  "properties": {
+    "description": {
+      "type": "string"
+    },
+    "global": {
+      "description": "Id of the store's global settings record; empty uses the store default.",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+      "type": "string"
+    },
+    "lang": {
+      "type": "string"
+    },
+    "pixels": {
+      "additionalProperties": false,
+      "properties": {
+        "googleAds": {
+          "description": "Google Ads AW-ID or AW-ID/LABEL; empty inherits the store default.",
+          "pattern": "^AW-[0-9]{6,15}(/[A-Za-z0-9_-]{1,64})?$",
+          "type": "string"
+        },
+        "meta": {
+          "description": "Meta Pixel ID; empty inherits the store default.",
+          "pattern": "^[0-9]{10,20}$",
+          "type": "string"
+        },
+        "tiktok": {
+          "description": "TikTok Pixel ID; empty inherits the store default.",
+          "pattern": "^[A-Z0-9]{20}$",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "schemaVersion": {
+      "const": 2
+    },
+    "sections": {
+      "items": {
+        "$ref": "#/$defs/section"
+      },
+      "maxItems": 500,
+      "type": "array"
+    },
+    "seo": {
+      "additionalProperties": false,
+      "properties": {
+        "canonical": {
+          "description": "Canonical URL: relative, http or https.",
+          "format": "uri-reference",
+          "maxLength": 2048,
+          "type": "string"
+        },
+        "description": {
+          "description": "Overrides the meta and og:description.",
+          "maxLength": 500,
+          "type": "string"
+        },
+        "noindex": {
+          "description": "Emit \u003cmeta name=\"robots\" content=\"noindex\"\u003e.",
+          "type": "boolean"
+        },
+        "ogImage": {
+          "description": "og:image URL: relative, http or https.",
+          "format": "uri-reference",
+          "maxLength": 2048,
+          "type": "string"
+        },
+        "title": {
+          "description": "Overrides \u003ctitle\u003e and og:title.",
+          "maxLength": 200,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "slug": {
+      "pattern": "^[a-z0-9][a-z0-9-]{0,127}$",
+      "type": "string"
+    },
+    "theme": {
+      "additionalProperties": false,
+      "properties": {
+        "font": {
+          "description": "Overrides the store default font.",
+          "enum": [
+            "sans",
+            "serif",
+            "mono",
+            "display"
+          ]
+        },
+        "width": {
+          "description": "Overrides the store default page width.",
+          "enum": [
+            "narrow",
+            "default",
+            "wide",
+            "full"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "title": {
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "title",
+    "sections"
+  ],
+  "title": "Krewire landing page",
+  "type": "object"
+}

@@ -100,7 +100,7 @@ title: "Home"
 
 <section class="hero">
   <h1>Build Fast with Pure Go</h1>
-  <p>Pure Go efficiency, 10-30 MB memory footprints, and instant cold starts.</p>
+  <p>Pure Go efficiency, small memory footprints, and fast process start.</p>
   <a href="/docs" class="btn btn-primary">Read Documentation</a>
 </section>
 

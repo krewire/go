@@ -88,3 +88,29 @@ The harness reports `evidenced_maturity` as the highest level its evidence suppo
 ### Coverage
 
 No coverage percentage is claimed. A coverage threshold becomes a promotion criterion only after CI enforces it.
+
+---
+
+## 6. Starter fixtures
+
+Application starters have their own fixture in [`conformance/starter`](../../conformance/starter) (krewire/krewire#853). It answers one question: does a project generated from the **committed** sources work for somebody who clones it?
+
+| Gate | What is checked |
+|---|---|
+| `store.export` | `git archive HEAD` of `krewire`, `ui` and `hub`. Files that exist only in a working tree are not there. |
+| `store.scaffold`, `store.secrets` | Renders `templates/new/store` from the export; nothing looks like a credential and sample values are placeholders. |
+| `store.ignore` | Every ignore pattern is anchored and none matches a file or directory of the project, as decided by `git check-ignore`. |
+| `store.resolve`, `store.clone` | `go mod tidy` against the export, commit to a fresh repository, clone it and compare the file lists. |
+| `store.build`, `store.artifacts` | `CGO_ENABLED=0 go build -trimpath` in the clone with module downloads off. The output directory must exist and hold no empty file. |
+| `store.format`, `store.vet`, `store.test` | The quality gates of the generated project. |
+| `store.start`, `store.probe.*`, `store.shutdown` | Runs the binary: home page, product page, reserved subdomain, unknown host, staff roles, checkout, settlement and a clean stop. |
+
+The settlement probes send a forged notification, a signed one the provider does not confirm, a return-page visit with `?status=success` and a staff request for `paid`. All of them must leave the order unpaid. Ten concurrent notifications after the provider confirms must settle it exactly once.
+
+```bash
+KREWIRE_CONFORMANCE_OUT=out go test -v ./conformance/starter
+```
+
+The report is `out/store-starter.json` (`kind: StarterQualificationReport`): the commit of each source and whether its working tree was dirty, the toolchain, every gate as `model.VerificationEvidence` with its failure reason, and the size and SHA-256 of each artifact. CI uploads it with the conformance evidence. A release candidate is verified when `verified` is true and `sources.krewire.commit` is the candidate's commit.
+
+Only the resolve step may use the network, and only for third-party modules missing from the module cache. Commit before you run the fixture: uncommitted changes are reported as `dirty` and are not tested. It is skipped with `-short` and outside a git checkout.

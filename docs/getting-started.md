@@ -1,6 +1,6 @@
 # Getting Started with Krewire Core Monorepo
 
-This guide helps developers get up and running with the **Krewire core monorepo** (`github.com/krewire/krewire`), containing 35 domain modules without root `go.mod`, 100% Go Standard Library, CGO-free, and autonomous AI engine.
+This guide helps developers get up and running with the **Krewire core monorepo** (`github.com/krewire/krewire`), containing 36 domain modules without root `go.mod`, 100% Go Standard Library, CGO-free, and autonomous AI engine.
 
 ## Prerequisites
 
@@ -19,7 +19,7 @@ This guide helps developers get up and running with the **Krewire core monorepo*
 2. **Build the `krew` CLI**:
    The `krew` CLI is the unified entrypoint for the ecosystem:
    ```bash
-   cd ../krew && go build -o ../bin/krew ./cmd/krew
+   cd ../krew && go build -o ../bin/krew ./cli
    ```
    Verify that `krew` runs:
    ```bash
@@ -50,37 +50,46 @@ go test -v ./model/...
 
 Krewire enables an immediate, reproducible onboarding experience with pure Go toolchain:
 
+Steps 1–3 are executable documentation: CI runs them in a clean temporary
+directory with `GOWORK=off` (see [Executable Documentation](verification/executable-docs.md)).
+
 ### 1. Scaffold a New Project
+<!-- docs:run id=quickstart-new session=quickstart requires=krew,go expect="created hello-world/go.mod" -->
 ```bash
-krew new hello-world
+krew new hello-world --no-input
 cd hello-world
 ```
-*Expected Output*:
+*Expected Output* (excerpt):
 ```text
-Created project hello-world (module: example.com/hello-world)
-Equipped starter template with main.go and zero-configuration conventions.
+created hello-world/go.mod
+created hello-world/main.go
+...
+Next steps:
+  cd hello-world
+  krew dev
 ```
 
 ### 2. Inspect Project Shape
+<!-- docs:run id=quickstart-info session=quickstart requires=krew expect="Module path" -->
 ```bash
 krew info
 ```
-*Expected Output*:
+*Expected Output* (excerpt):
 ```text
-Project: hello-world
-Shape:   app (main.go)
-Go:      1.24+ (pure Go, CGO_ENABLED=0)
-Output:  .krewire/build
+─ Project ────────────────────────────────────
+  Directory        /path/to/hello-world
+  Module path      hello-world
 ```
 
 ### 3. Build Production Artifacts
+<!-- docs:run id=quickstart-build session=quickstart requires=krew,go timeout=5m -->
 ```bash
 krew build
 ```
-*Expected Output*:
+*Expected Output* (excerpt):
 ```text
-INFO building binary kind=app entry=. output=.krewire/build/bin/hello-world
-created .krewire/build/bin/hello-world
+INFO building binary entry=. output=/path/to/hello-world/.krewire/build/bin/hello-world
+created /path/to/hello-world/.krewire/build/bin/hello-world
 ```
 
 ### 4. Run the Application
@@ -103,7 +112,7 @@ Add ready-made UI components with `krew add ui/<name>` (browse with `krew ui lis
 See the [command reference](tools/krew/commands.md).
 
 ### 6. Troubleshooting & FAQ
-- **Error: `kiw: command not found`**: Ensure `$(go env GOPATH)/bin` or `./bin` is added to your `$PATH`.
+- **Error: `krew: command not found`**: Ensure `$(go env GOPATH)/bin` or `./bin` is added to your `$PATH`.
 - **Port Conflict (`bind: address already in use`)**: Specify a custom port via `PORT=8088 krew run` or configure `dev.port: 8088` via directory conventions or CLI flags.
 - **Pure-Go Invariant**: All builds enforce `CGO_ENABLED=0` by default; no host C compilers or native shared libraries are required.
 

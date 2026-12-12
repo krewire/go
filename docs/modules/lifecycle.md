@@ -76,6 +76,7 @@ type Startable interface {
 
 ## Example Usage
 
+<!-- docs:compile id=lifecycle-example -->
 ```go
 package main
 
@@ -114,7 +115,7 @@ func main() {
 	}
 
 	worker := &WorkerService{}
-	kernel.Supervisor.Register(worker)
+	kernel.Supervisor.Add(worker)
 
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
@@ -131,3 +132,7 @@ func main() {
 
 - **Pure Mechanics**: `lifecycle` owns process execution mechanics, not application routing, business models, or config parsing.
 - **Standard Library Primitives**: Built directly on `context.Context`, `sync.Mutex`, and standard channel traps.
+
+## Zero-Downtime Socket Handoff (`lifecycle/handoff`)
+
+`Listen(name, network, addr)` reuses a socket inherited from a predecessor; `Ready()` signals it; `ServeHTTP(srv, ln).Drain(ctx)` drains without losing accepted connections. `Upgrade(ctx)` re-executes the binary (self-upgrade); `Runner.Reload(ctx, cmd)` swaps children while owning the sockets (`krew dev`); `SendFiles`/`ReceiveFiles` pass descriptors with `SCM_RIGHTS`. Unix only; other platforms fall back to stop-then-start. Protocol: [Phase 1 architecture §5](../foundation/phase1/architecture.md).

@@ -168,7 +168,7 @@ An agent's self-reported claim of success is never considered proof of correctne
 
 Krewire projects are never dependent on proprietary AI providers:
 - Removing or disabling Boost (`AGENTS.md`, `.agents/`) has zero impact on application runtime.
-- The `krew` devtool CLI and all 35 modular domain modules compile, run, test, and deploy identically with or without AI agents.
+- The `krew` devtool CLI and all 36 modular domain modules compile, run, test, and deploy identically with or without AI agents.
 - Developers can swap agent engines (Krew, Claude Code, Cursor, Copilot, OpenCode) seamlessly because all agents consume the same open standard (`krew context --json`).
 
 ---
@@ -180,7 +180,7 @@ The AI engineering model enforces Krewire's Three Pillars:
 1. **Secure**:
    - Agents operate under least-privilege sandboxes with SafePath traversal guards and zero stored secrets.
 2. **Sustain**:
-   - Agent workflows enforce lean footprints (10–30 MB RAM) and prevent dependency bloat from creeping into repositories.
+   - Agent workflows enforce lean footprints and prevent dependency bloat from creeping into repositories.
 3. **Scalable**:
    - Code produced by agents adheres strictly to the 7-stage progressive pipeline and 6-layer pyramid architecture, preventing monolithic rot.
 

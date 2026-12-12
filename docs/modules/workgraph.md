@@ -258,3 +258,7 @@ change once both are on `main`.
   `ChangedFiles` in each repository and prefix its paths with the module
   directory used in `go.work` or `modules`.
 * Remote cache: deferred by design (#135 non-goal).
+
+## Build artifact cache (`workgraph/cas`, `workgraph/hermetic`)
+
+Unlike the result cache above, `cas` stores build artifacts: SHA-256 Merkle input roots (`HashTree`, `HashPath`), immutable blobs in `.krew/cache/cas/{h[0:2]}/{h[2:4]}/{h}`, verified action entries in `.krew/cache/ac/`, hard-link restore, LRU `Prune` and `Clean`. `hermetic.Builder` runs reproducible CGO-free `go build`s keyed on the input root, argv, pinned environment and toolchain, and `BuildMatrix` cross-compiles and checks linkage (`CheckStatic`). CLI wiring: [krew Phase 1 integration](../tools/krew/phase1-integration.md).

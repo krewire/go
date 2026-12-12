@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://krewire.dev/schema/commerce/catalog.schema.json",
+  "title": "Krewire commerce catalog",
+  "description": "Products, variants, order bumps, coupons, checkout fields, checkout design and success behaviour. Money is integer minor units; validate with the Go Validate methods after schema validation.",
+  "$ref": "#/$defs/product",
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"},
+    "amount": {
+      "type": "object",
+      "required": ["minor", "currency"],
+      "additionalProperties": false,
+      "properties": {
+        "minor": {"type": "integer", "description": "Integer minor units (whole rupiah for IDR)."},
+        "currency": {"type": "string", "pattern": "^[A-Z]{3}$"}
+      }
+    },
+    "product": {
+      "type": "object",
+      "required": ["id", "name", "kind", "price"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"type": "string", "minLength": 1},
+        "kind": {"enum": ["physical", "digital"], "description": "physical requires weight_grams > 0 and an address at checkout; digital never requires an address."},
+        "sku": {"type": "string"},
+        "price": {"$ref": "#/$defs/amount", "description": "Fallback price for variants without their own price."},
+        "weight_grams": {"type": "integer", "minimum": 0},
+        "delivery_url": {"type": "string", "format": "uri", "pattern": "^https://"},
+        "variants": {"type": "array", "items": {"$ref": "#/$defs/variant"}},
+        "bumps": {"type": "array", "items": {"$ref": "#/$defs/order_bump"}},
+        "fields": {"type": "array", "items": {"$ref": "#/$defs/checkout_field"}},
+        "design": {"$ref": "#/$defs/checkout_design"},
+        "success": {"$ref": "#/$defs/success_behavior"},
+        "fee_bearer": {"enum": ["merchant", "customer"]}
+      }
+    },
+    "variant": {
+      "type": "object",
+      "required": ["id", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"type": "string"},
+        "sku": {"type": "string"},
+        "price": {"$ref": "#/$defs/amount", "description": "Overrides the product price when set."},
+        "track_stock": {"type": "boolean"},
+        "stock": {"type": "integer", "minimum": 0},
+        "attributes": {"type": "object", "additionalProperties": {"type": "string"}},
+        "weight_grams": {"type": "integer", "minimum": 0}
+      }
+    },
+    "order_bump": {
+      "type": "object",
+      "required": ["id", "name", "price"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"type": "string", "minLength": 1},
+        "description": {"type": "string"},
+        "price": {"$ref": "#/$defs/amount", "description": "Must be above zero."},
+        "product_id": {"$ref": "#/$defs/id"}
+      }
+    },
+    "coupon": {
+      "type": "object",
+      "required": ["code", "kind"],
+      "additionalProperties": false,
+      "properties": {
+        "code": {"$ref": "#/$defs/id"},
+        "kind": {"enum": ["percent", "fixed"]},
+        "percent_bps": {"type": "integer", "minimum": 1, "maximum": 10000, "description": "Basis points; 1000 = 10%."},
+        "amount": {"$ref": "#/$defs/amount"},
+        "min_order": {"$ref": "#/$defs/amount"},
+        "starts_at": {"type": "string", "format": "date-time"},
+        "ends_at": {"type": "string", "format": "date-time"},
+        "max_uses": {"type": "integer", "minimum": 0},
+        "max_uses_per_customer": {"type": "integer", "minimum": 0},
+        "product_ids": {"type": "array", "items": {"$ref": "#/$defs/id"}}
+      }
+    },
+    "checkout_field": {
+      "type": "object",
+      "required": ["key", "label", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "key": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,39}$", "description": "Unique within the product."},
+        "label": {"type": "string", "minLength": 1},
+        "type": {"enum": ["text", "textarea", "number", "email", "phone", "date", "select", "radio", "checkbox"]},
+        "required": {"type": "boolean"},
+        "options": {"type": "array", "items": {"type": "string"}},
+        "order": {"type": "integer"},
+        "placeholder": {"type": "string"},
+        "max_length": {"type": "integer", "minimum": 0}
+      }
+    },
+    "checkout_design": {
+      "type": "object",
+      "required": ["layout"],
+      "additionalProperties": false,
+      "properties": {
+        "layout": {"enum": ["summary_right", "summary_left", "no_sidebar"]},
+        "primary_color": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"},
+        "accent_color": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"},
+        "background_color": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"},
+        "section_titles": {
+          "type": "object",
+          "propertyNames": {"enum": ["buyer", "items", "bumps", "payment", "summary", "benefits"]},
+          "additionalProperties": {"type": "string", "maxLength": 80}
+        },
+        "benefits": {"type": "array", "maxItems": 20, "items": {"type": "string", "minLength": 1, "maxLength": 200}}
+      }
+    },
+    "success_behavior": {
+      "type": "object",
+      "required": ["mode"],
+      "additionalProperties": false,
+      "description": "headline and whatsapp_text may use {{buyer_name}}, {{buyer_first_name}}, {{order_id}}, {{product_name}}, {{store_name}} and {{total}} (alias { name }).",
+      "properties": {
+        "mode": {"enum": ["page", "redirect", "whatsapp"]},
+        "headline": {"type": "string"},
+        "video_url": {"type": "string", "pattern": "^https://"},
+        "note": {"type": "string"},
+        "redirect_url": {"type": "string", "description": "Absolute URL whose scheme is in the allow-list (https by default)."},
+        "whatsapp_phone": {"type": "string", "pattern": "^\\+?[1-9][0-9]{7,14}$"},
+        "whatsapp_text": {"type": "string"}
+      }
+    }
+  }
+}

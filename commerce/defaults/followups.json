@@ -1,0 +1,23 @@
+[
+  {
+    "key": "unpaid_order",
+    "name": "Unpaid order reminder",
+    "locale": "en",
+    "contexts": ["order", "customer", "store", "payment_link"],
+    "body": "Hi {{buyer_first_name}}, this is {{store_name}}. Your order {{order_id}} ({{total}}) is still waiting for payment.\nPay here before {{payment_expires_at}}: {{payment_url}}\nReply to this message if you need help."
+  },
+  {
+    "key": "shipping_update",
+    "name": "Shipping update",
+    "locale": "en",
+    "contexts": ["order", "customer", "store"],
+    "body": "Hi {{buyer_first_name}}, good news: order {{order_id}} from {{store_name}} has shipped with {{courier}}.\nTracking number: {{tracking_number}}"
+  },
+  {
+    "key": "thank_you",
+    "name": "Thank-you note",
+    "locale": "en",
+    "contexts": ["order", "customer", "store", "product"],
+    "body": "Thank you for your order, {{buyer_first_name}}! We hope you enjoy {{product_name}}.\nOrder {{order_id}} · {{store_name}}"
+  }
+]

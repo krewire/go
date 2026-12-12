@@ -69,6 +69,9 @@ jobs:
           if [ ! -d "../ui" ]; then
             git clone --depth 1 https://github.com/krewire/ui.git ../ui
           fi
+      - name: Test the source bundler
+        working-directory: .github/scripts/go/srcbundle
+        run: GOWORK=off go test -race -count=1 ./...
       - name: Build all declared targets
         run: .github/scripts/sh/build-release.sh "${VERSION}" "${CHANNEL}" dist
       - name: Attest build provenance
@@ -117,17 +120,15 @@ jobs:
           grep -qF "${VERSION}" release-manifest.json
           grep -qF "${CHANNEL}" release-manifest.json
 
-          # Verify source archive integrity and module structure
+          # Source bundle contract: workspace-complete. Extract it into a clean
+          # directory outside the checkout and resolve, verify, and build every
+          # go.work member (core + bundled hub/ui siblings).
           bundle="krewire-${VERSION}-source.tar.gz"
-          if [ -f "${bundle}" ]; then
-            mkdir -p extracted
-            tar -xzf "${bundle}" -C extracted
-            test -f extracted/go.work
-            test -f extracted/model/go.mod
-            (cd extracted && for mod in $(find . -maxdepth 3 -name "go.mod" -not -path "*/.*" -exec dirname {} \; | sort); do
-              (cd "$mod" && go mod verify)
-            done)
-          fi
+          grep -qF "\"source_bundle\": \"${bundle}\"" release-manifest.json
+          grep -qF '"source_contract": "workspace-complete"' release-manifest.json
+          test -f "${bundle}"
+          clean="$(mktemp -d)"
+          "${GITHUB_WORKSPACE}/.github/scripts/sh/verify-source-bundle.sh" "${bundle}" "${clean}"
 
           # If standalone binary exists, run binary smoke test
           bin="ai_${VERSION}_linux_amd64"

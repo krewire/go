@@ -1,0 +1,88 @@
+package server
+
+import (
+	"context"
+	"fmt"
+	"net/http"
+	"strings"
+
+	"<% .Module %>/internal/shop"
+
+	"github.com/krewire/krewire/commerce"
+	"github.com/krewire/krewire/mail"
+	"github.com/krewire/krewire/web"
+)
+
+// paymentWebhook is the only way an order becomes paid: the notification is
+// verified, the status is confirmed with the provider, amounts are compared
+// and the change is applied at most once.
+func (s *Server) paymentWebhook(w http.ResponseWriter, r *http.Request) {
+	payload, err := s.gateway.Read(r)
+	if err != nil {
+		web.WriteProblem(w, http.StatusBadRequest, "unreadable notification")
+		return
+	}
+	status, answer := s.settle(r.Context(), payload)
+	web.JSON(w, status, answer)
+}
+
+// settlementAnswer is what the provider (and an operator reading its delivery
+// log) sees.
+type settlementAnswer struct {
+	Action  commerce.SettlementAction `json:"action,omitempty"`
+	Code    commerce.ReasonCode       `json:"code,omitempty"`
+	Applied bool                      `json:"applied"`
+}
+
+func (s *Server) settle(ctx context.Context, payload []byte) (int, settlementAnswer) {
+	ev, err := s.gateway.VerifyWebhook(payload)
+	if err != nil {
+		s.log.Warn("payment notification rejected", "error", err)
+		return http.StatusUnauthorized, settlementAnswer{Action: commerce.ActionRejectMismatch, Code: commerce.ReasonSignatureInvalid}
+	}
+	sh, err := s.shops.ByInvoice(ctx, ev.OrderID)
+	if err != nil {
+		return commerce.HTTPStatus(err), settlementAnswer{Action: commerce.ActionRejectMismatch, Code: commerce.ReasonOrderMismatch}
+	}
+	d, res, err := sh.Orders.SettleWebhook(ctx, s.settler, s.gateway, payload)
+	if err != nil {
+		s.log.Error("settlement failed", "store", sh.ID, "error", err)
+		return http.StatusServiceUnavailable, settlementAnswer{Action: commerce.ActionRetryLater}
+	}
+	s.log.Info("settlement", "store", sh.ID, "order", res.Order.ID, "action", d.Action, "code", d.Reason.Code, "applied", res.Applied)
+	answer := settlementAnswer{Action: d.Action, Code: d.Reason.Code, Applied: res.Applied}
+	if res.Applied && res.Order.Status == commerce.OrderPaid {
+		s.sendReceipt(ctx, sh, res.Order)
+	}
+	switch d.Action {
+	case commerce.ActionRetryLater:
+		return http.StatusServiceUnavailable, answer // the provider retries
+	case commerce.ActionRejectMismatch:
+		return http.StatusUnprocessableEntity, answer
+	default:
+		return http.StatusOK, answer
+	}
+}
+
+// sendReceipt mails the buyer once the order is paid, with the download links
+// of digital products. A mail failure never undoes a payment; use a queue
+// (cloud/worker) when receipts must be retried.
+func (s *Server) sendReceipt(ctx context.Context, sh *shop.Shop, o commerce.Order) {
+	if o.Buyer.Email == "" {
+		return
+	}
+	var body strings.Builder
+	fmt.Fprintf(&body, "Hello %s,\n\nWe received your payment of %s for order %s.\n\n", o.Buyer.Name, o.Totals.CustomerTotal, o.ID)
+	for _, l := range o.Lines {
+		fmt.Fprintf(&body, "- %d x %s\n", l.Quantity, l.Name)
+		if p, ok, err := sh.Product(ctx, l.ProductID); err == nil && ok && p.DeliveryURL != "" {
+			fmt.Fprintf(&body, "  Download: %s\n", p.DeliveryURL)
+		}
+	}
+	fmt.Fprintf(&body, "\n%s/orders/%s\n%s\n", s.cfg.StoreURL(sh.ID), o.ID, sh.Name)
+	msg := mail.NewMessage().SetFrom(s.cfg.Mail.From)
+	msg.To, msg.Subject, msg.TextBody = []string{o.Buyer.Email}, "Payment received for order "+o.ID, body.String()
+	if err := s.mailer.Send(ctx, msg); err != nil {
+		s.log.Error("receipt not sent", "store", sh.ID, "order", o.ID, "error", err)
+	}
+}

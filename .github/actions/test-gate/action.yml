@@ -1,0 +1,81 @@
+name: Krewire test gate
+description: >
+  Runs the blocking and non-blocking quarantine test lanes, optionally under
+  virtual time and schedule perturbation, and enforces mutation score
+  thresholds (krewire/krewire#182). Pure Go standard library; no secrets.
+author: krewire
+
+inputs:
+  working-directory:
+    description: Directory go test runs in (module or workspace root).
+    default: .
+  packages:
+    description: Space-separated go test package patterns for the lanes.
+    default: ./...
+  quarantine-file:
+    description: Quarantine list; a missing file means no quarantined tests.
+    default: .krew/quarantine.json
+  virtual-time:
+    description: Set KREW_VIRTUAL_TIME=1 for the test processes.
+    default: "false"
+  perturb:
+    description: Re-run the blocking lane under this many perturbation seeds.
+    default: "0"
+  mutate:
+    description: Comma-separated package directories for the mutation gate (empty disables it).
+    default: ""
+  mutation-baseline:
+    description: Previous mutation JSON report for score-drop alerts (optional).
+    default: ""
+  mutation-diff-base:
+    description: Only mutate lines changed since this git revision (optional).
+    default: ""
+  mutation-min:
+    description: Override the policy minimum score, 0..1 (-1 keeps mutate.DefaultPolicy).
+    default: "-1"
+  mutation-workers:
+    description: Parallel go test processes for mutation (0 = CPU count).
+    default: "0"
+  report:
+    description: Path of the JSON report written by the gate.
+    default: testgate-report.json
+
+outputs:
+  report:
+    description: Path of the JSON report.
+    value: ${{ inputs.report }}
+
+runs:
+  using: composite
+  steps:
+    - name: Build testgate
+      shell: bash
+      env:
+        GOWORK: "off"
+        CGO_ENABLED: "0"
+        TESTING_MODULE: ${{ github.action_path }}/../../../testing
+      run: |
+        cd "${TESTING_MODULE}"
+        go build -trimpath -o "${RUNNER_TEMP}/testgate" ./cmd/testgate
+    - name: Run test gate
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        QFILE: ${{ inputs.quarantine-file }}
+        VIRTUAL: ${{ inputs.virtual-time }}
+        PERTURB: ${{ inputs.perturb }}
+        MUTATE: ${{ inputs.mutate }}
+        BASELINE: ${{ inputs.mutation-baseline }}
+        DIFFBASE: ${{ inputs.mutation-diff-base }}
+        WORKERS: ${{ inputs.mutation-workers }}
+        MIN: ${{ inputs.mutation-min }}
+        REPORT: ${{ inputs.report }}
+        PACKAGES: ${{ inputs.packages }}
+      run: |
+        args=(test -quarantine "${QFILE}" -perturb "${PERTURB}" -workers "${WORKERS}" -min "${MIN}" -json "${REPORT}")
+        if [ "${VIRTUAL}" = "true" ]; then args+=(-virtual-time); fi
+        if [ -n "${MUTATE}" ]; then args+=(-mutate "${MUTATE}"); fi
+        if [ -n "${BASELINE}" ]; then args+=(-baseline "${BASELINE}"); fi
+        if [ -n "${DIFFBASE}" ]; then args+=(-diff "${DIFFBASE}"); fi
+        # shellcheck disable=SC2086 # package patterns are intentionally split
+        "${RUNNER_TEMP}/testgate" "${args[@]}" ${PACKAGES}

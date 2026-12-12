@@ -20,6 +20,7 @@ Static asset management, bundling, minification, fingerprinting (content hashing
 
 ## Example
 
+<!-- docs:compile id=assets-example -->
 ```go
 package main
 

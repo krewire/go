@@ -9,7 +9,26 @@ This specification documents the canonical release procedure, semantic compatibi
 The definitive, single source of truth for the core ecosystem version is declared in:
 - [`version/version.go`](../../version/version.go) via `version.CurrentVersion = MustParseVersion("0.2.0")`.
 
-As established in ADR-E8P9D and the pure-module monorepo reorganization, `krewire` is a pure domain library monorepo (35 modular packages). Standalone executables are distributed from `krewire/krew` (canonical developer CLI) and `krewire/agent` (autonomous AI agent runtime). Core releases publish reproducible multi-module source bundles (`krewire-${VERSION}-source.tar.gz`), machine-readable release manifests (`release-manifest.json`), checksums (`SHA256SUMS`), and signed SLSA build provenance attestations (`provenance.sigstore.json`).
+As established in ADR-E8P9D and the pure-module monorepo reorganization, `krewire` is a pure domain library monorepo (36 modular packages). Standalone executables are distributed from `krewire/krew` (canonical developer CLI) and `krewire/agent` (autonomous AI agent runtime). Core releases publish reproducible multi-module source bundles (`krewire-${VERSION}-source.tar.gz`), machine-readable release manifests (`release-manifest.json`), checksums (`SHA256SUMS`), and signed SLSA build provenance attestations (`provenance.sigstore.json`).
+
+### 1.1 Source distribution contract (workspace-complete)
+
+The Core `go.work` workspace is the unit of build: its 36 Core modules resolve each other, and the sibling modules `hub/mysql`, `hub/postgres`, `hub/redis`, `hub/sqlite`, `ui/core`, `ui/kiw`, and `ui/node`, through `go.work`, not through standalone `go.mod`/`go.sum` pins (a Core module built with `GOWORK=off` does not resolve). The source bundle therefore ships the **whole workspace**, not Core alone:
+
+```text
+krewire-${VERSION}/
+  SOURCE-WORKSPACE.json   schema krewire.source-workspace/v1: repositories, commits, go.work members
+  krewire/                github.com/krewire/krewire at the release commit
+  hub/                    github.com/krewire/hub at the commit recorded in the manifest
+  ui/                     github.com/krewire/ui at the commit recorded in the manifest
+```
+
+- Only committed content is bundled (`git archive`); entries are normalized (mtime = `SOURCE_DATE_EPOCH`, uid/gid 0), so the same three commits always produce a byte-identical archive. The bundler is [`.github/scripts/go/srcbundle`](../../.github/scripts/go/srcbundle/main.go) (stdlib only, outside the workspace, run with `GOWORK=off`); it refuses to write a bundle when any `go.work` member is missing.
+- `release-manifest.json` records `"source_contract": "workspace-complete"` and the three commits under `source_workspace`; they match `SOURCE-WORKSPACE.json` inside the bundle. `SHA256SUMS` covers the bundle.
+- The sibling commits are the `hub`/`ui` checkouts the release build provisioned (default branch `HEAD`, overridable with `HUB_REF`/`UI_REF`), which is the same layout the CI quality gates test.
+- Verification ([`verify-source-bundle.sh`](../../.github/scripts/sh/verify-source-bundle.sh), run by the release smoke test and runnable locally) extracts the bundle into a clean directory and, for every `go.work` member, runs `go mod verify` and `CGO_ENABLED=0 go build ./...`. Third-party modules are fetched from the Go module proxy and checked against `go.sum`; no sibling repository checkout is required.
+
+To build from the bundle: extract it, `cd krewire-${VERSION}/krewire`, and use the Go toolchain declared in `go.work`. Standalone per-module consumption (`go get github.com/krewire/krewire/<module>`) is a separate contract and is not what the source bundle provides.
 
 ---
 
@@ -30,7 +49,7 @@ Krewire adheres strictly to [Semantic Versioning 2.0.0](https://semver.org/):
 
 ## 3. The Seven Version Release Tracks & Cadence Model (SemVer 2.0.0)
 
-Every module in the ecosystem releases across seven designated tracks strictly adhering to **Semantic Versioning 2.0.0** (`vMAJOR.MINOR.PATCH[-PRERELEASE]`) ([ADR-007](../../../internal/docs/adr/ADR-007-versioning-release-and-deployment-pipelines.md), [Release Cadence Roadmap](../../../internal/docs/roadmap/release-and-deployment-cadence.md)):
+Every module in the ecosystem releases across seven designated tracks strictly adhering to **Semantic Versioning 2.0.0** (`vMAJOR.MINOR.PATCH[-PRERELEASE]`) ([ADR-007](https://github.com/krewire/internal/blob/main/docs/adr/ADR-007-versioning-release-and-deployment-pipelines.md), [Release Cadence Roadmap](https://github.com/krewire/internal/blob/main/docs/roadmap/release-and-deployment-cadence.md)):
 
 1. **`lts` (Long-Term Support)**: Extended enterprise lifecycle published once every two years on **even-numbered calendar years** (e.g., `v2.0.0-lts` in 2028, `v4.0.0-lts` in 2030) with a 5-year active support window (`vX.0.0-lts` or `lts/vX.0` branch). Strict bug fixes and security patches only; zero breaking API changes.
 2. **`stable` (General Availability)**: Production baseline published on two synchronized cadences:

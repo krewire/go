@@ -1,0 +1,103 @@
+{
+  "schema": "krewire.process-benchmark/v1",
+  "commit": "9afa95b0551b53e8be7b3c3bff429f3927f7b267",
+  "date": "2026-12-11T13:01:12Z",
+  "environment": {
+    "cpu": "Apple M1",
+    "cpus": "8",
+    "go": "go1.27.4",
+    "goarch": "arm64",
+    "goos": "darwin",
+    "os": "Darwin 27.2.0 arm64"
+  },
+  "build_flags": "CGO_ENABLED=0 go build -trimpath",
+  "samples": 30,
+  "requests_before_load_rss": 1000,
+  "method": "Each sample launches a fresh process on a free loopback port. cold_start: time from exec to the first HTTP 200 from GET /health (includes process spawn, Go runtime init, listen; client polls every 200µs over loopback). idle_rss: ps -o rss 200ms after the first response. load_rss: ps -o rss after N sequential keep-alive GET /health requests. Statistics are over all samples.",
+  "targets": [
+    {
+      "name": "stdlib",
+      "package": "github.com/krewire/krewire/conformance/procbench/targets/stdlib",
+      "binary_bytes": 8217954,
+      "metrics": {
+        "cold_start": {
+          "unit": "ms",
+          "Min": 18.396,
+          "Median": 23.193,
+          "P90": 36.947,
+          "Max": 483.923
+        },
+        "idle_rss": {
+          "unit": "MiB",
+          "Min": 10,
+          "Median": 10.25,
+          "P90": 10.40625,
+          "Max": 10.5625
+        },
+        "load_rss": {
+          "unit": "MiB",
+          "Min": 10.46875,
+          "Median": 12.140625,
+          "P90": 12.25,
+          "Max": 12.375
+        }
+      }
+    },
+    {
+      "name": "router",
+      "package": "github.com/krewire/krewire/conformance/procbench/targets/router",
+      "binary_bytes": 8361602,
+      "metrics": {
+        "cold_start": {
+          "unit": "ms",
+          "Min": 19.601,
+          "Median": 37.331,
+          "P90": 195.852,
+          "Max": 459.706
+        },
+        "idle_rss": {
+          "unit": "MiB",
+          "Min": 9,
+          "Median": 10.21875,
+          "P90": 10.375,
+          "Max": 10.453125
+        },
+        "load_rss": {
+          "unit": "MiB",
+          "Min": 9.1875,
+          "Median": 11.109375,
+          "P90": 12.25,
+          "Max": 12.484375
+        }
+      }
+    },
+    {
+      "name": "web",
+      "package": "github.com/krewire/krewire/conformance/procbench/targets/web",
+      "binary_bytes": 15165650,
+      "metrics": {
+        "cold_start": {
+          "unit": "ms",
+          "Min": 20.748,
+          "Median": 27.498,
+          "P90": 53.24,
+          "Max": 783.805
+        },
+        "idle_rss": {
+          "unit": "MiB",
+          "Min": 13.484375,
+          "Median": 13.671875,
+          "P90": 13.84375,
+          "Max": 14.140625
+        },
+        "load_rss": {
+          "unit": "MiB",
+          "Min": 15.921875,
+          "Median": 17.375,
+          "P90": 17.59375,
+          "Max": 17.8125
+        }
+      }
+    }
+  ]
+}

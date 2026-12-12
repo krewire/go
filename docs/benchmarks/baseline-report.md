@@ -8,6 +8,8 @@ date: "2026-11-21"
 
 This document records the official, reproducible performance baseline for Krewire Core primitives, developer CLI commands (`krew`), and the `.kiw` component runtime.
 
+> Scope: these are operation-level microbenchmarks (latency and allocations inside a process) plus CLI process latency. They do not measure server resident memory (RSS) or server cold start; those are in the [process baseline](./process-baseline.md).
+
 ---
 
 ## 1. Benchmark Inventory & Rationale

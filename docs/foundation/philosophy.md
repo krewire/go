@@ -12,7 +12,7 @@ For the comprehensive strategic hierarchy, see **[Vision, Mission, and The Three
 - **Mission**: Make software engineering accessible, sovereign, and sustainable by eliminating toolchain fragmentation and engineering near-zero cost software ownership from initial specification to production.
 - **The Three Pillars**:
   - **Secure**: Safety by default, stdlib-first, SafePath traversal guards, zero committed secrets.
-  - **Sustain**: Near-zero cost engineering, 10–30 MB lean RAM footprint, single static binary embed, pure Go runtime, permanent MIT open core.
+  - **Sustain**: Near-zero cost engineering, small RAM footprint (minimal services measured at 10–18 MiB RSS; [process baseline](../benchmarks/process-baseline.md)), single static binary embed, pure Go runtime, permanent MIT open core.
   - **Scalable**: Additive growth across 7 progressive pipeline stages without rewrites, reversible provider swaps, decoupled lateral gateways.
 
 ---
@@ -41,7 +41,7 @@ Even an individual `Unit` (Go package, function, or CLI command) has one clearly
 ### 2. Why Go as the Unified Language
 The choice of Go as the primary language across the entire Krewire ecosystem is an architectural decision, not a matter of syntax preference:
 - **Single-Binary Ownership:** `go:embed` combined with `go build` produces self-contained, dependency-free executables.
-- **Zero Hosting Friction:** Near-zero runtime overhead, minimal memory footprints, and instant cold starts compared to interpreted VM stacks.
+- **Zero Hosting Friction:** Near-zero runtime overhead, minimal memory footprints, and fast process start compared to interpreted VM stacks.
 - **Unified Toolchain Quality Gates:** Standard tooling (`gofmt`, `go vet`, `go test`) provides deterministic verification with zero third-party setup.
 - **Full-Stack Type Sharing:** The same Go types and components (`ui`) drive server-side rendering (SSR), static generation (SSG), and interactive client-side WebAssembly islands (`GOOS=js`) without context switching between TypeScript and Go.
 

@@ -9,11 +9,17 @@ import (
 	"net/textproto"
 	"strings"
 	"time"
+
+	"github.com/krewire/krewire/errs"
 )
 
 // BuildMIME creates an RFC 5322 multipart MIME email message byte stream.
 func BuildMIME(msg *Message) ([]byte, error) {
 	var buf bytes.Buffer
+
+	if err := checkHeaders(msg); err != nil {
+		return nil, err
+	}
 
 	// Headers
 	buf.WriteString(fmt.Sprintf("From: %s\r\n", msg.From))
@@ -130,4 +136,24 @@ func randomID() string {
 	b := make([]byte, 16)
 	_, _ = rand.Read(b)
 	return fmt.Sprintf("%x", b)
+}
+
+// checkHeaders rejects CR or LF in any header line, so a value such as a
+// subject or a List-Unsubscribe URL can never inject extra headers.
+func checkHeaders(msg *Message) error {
+	fields := []string{msg.From, msg.ReplyTo, msg.Subject}
+	fields = append(fields, msg.To...)
+	fields = append(fields, msg.Cc...)
+	for k, v := range msg.Headers {
+		fields = append(fields, k, v)
+		if k == "" || strings.ContainsAny(k, ": ") {
+			return errs.UsageError("mail: invalid header name")
+		}
+	}
+	for _, f := range fields {
+		if strings.ContainsAny(f, "\r\n") {
+			return errs.UsageError("mail: header contains CR or LF")
+		}
+	}
+	return nil
 }

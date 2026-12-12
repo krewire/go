@@ -12,7 +12,7 @@ A lightweight, pure-Go Object-Relational Mapping (ORM) and SQL Query Builder lib
   - `Adapter` interface (`Name() string`, `Type() AdapterType`, `Ping(ctx context.Context) error`, `Close() error`)
   - `AdapterType`: `AdapterTypeSQL`, `AdapterTypeDocument`, `AdapterTypeSearch`
 - **Supported Drivers & Adapters**:
-  - **SQLite**: `NewSQLite(cfg SQLiteConfig) (*DB, error)`, `cfg.FormatDSN()` (`SQLiteConfig.TxLock` sets the `BEGIN` mode: `deferred`, `immediate`, `exclusive`); bundled driver in [`orm/sqlite`](#sqlite-driver-pkgormsqlite)
+  - **SQLite**: `NewSQLite(cfg SQLiteConfig) (*DB, error)`, `cfg.FormatDSN()` (`SQLiteConfig.TxLock` sets the `BEGIN` mode: `deferred`, `immediate`, `exclusive`); bundled driver in [`orm/sqlite`](#sqlite-driver-ormsqlite)
   - **PostgreSQL**: `NewPostgres(cfg PostgresConfig) (*DB, error)`, `cfg.FormatDSN()`
   - **MySQL**: `NewMySQL(cfg MySQLConfig) (*DB, error)`, `cfg.FormatDSN()`
   - **MongoDB**: `NewMongoDB(cfg MongoConfig) (*MongoAdapter, error)`, collections, document CRUD (`InsertOne`, `FindOne`, `Find`, `UpdateOne`, `DeleteOne`, `CountDocuments`)
@@ -77,15 +77,15 @@ A lightweight, pure-Go Object-Relational Mapping (ORM) and SQL Query Builder lib
   - `GenerateCreateTableSQL(model interface{}, dialect Dialect) (string, error)`
   - `schema.Blueprint`: Programmatic schema builder (`Increments`, `String`, `Text`, `Integer`, `Float`, `Boolean`, `Timestamps`, `SoftDeletes`, `Morphs`)
   - `DB.AutoMigrate(ctx context.Context, models ...interface{}) error`
-  - Versioned SQL & Go migrations: [`orm/migrate`](#migrations-pkgormmigrate)
+  - Versioned SQL & Go migrations: [`orm/migrate`](#migrations-ormmigrate)
 - **Model Lifecycle & Traits**:
   - `orm.BaseModel`, `orm.Timestamps`, `orm.SoftDeletes`
   - Hook interfaces: `BeforeCreate`, `AfterCreate`, `BeforeUpdate`, `AfterUpdate`, `BeforeDelete`, `AfterDelete`, `BeforeSave`, `AfterSave`
 - **Faker & Seeder / Factory Engine**:
-  - Pure-Go Faker: [`orm/faker`](#faker-engine-pkgormfaker)
-  - Seeders & Model Factories: [`orm/seeder`](#seeder--model-factory-engine-pkgormseeder)
+  - Pure-Go Faker: [`orm/faker`](#faker-engine-ormfaker)
+  - Seeders & Model Factories: [`orm/seeder`](#seeder--model-factory-engine-ormseeder)
 - **Generic Repository Pattern**:
-  - Type-safe generic DAO: [`orm/repository`](#generic-repository-pattern-pkgormrepository)
+  - Type-safe generic DAO: [`orm/repository`](#generic-repository-pattern-ormrepository)
 
 ## Struct Tags
 

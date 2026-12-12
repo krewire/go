@@ -2,7 +2,7 @@
 
 This guide establishes the canonical operational baseline, telemetry standards, deployment topologies, and disaster recovery procedures across the Krewire digital SDLC ecosystem per the **Three Pillars (3S)**:
 - **Secure (S1)**: Zero exposed administrative ports, least-privilege containers, and unprivileged loopback bindings.
-- **Sustain (S2)**: 10–30 MB lean RAM footprint, sub-millisecond cold starts, and predictable operations on a $5/month VPS.
+- **Sustain (S2)**: small, measured RAM footprint (minimal services: 10–18 MiB RSS; [process baseline](../benchmarks/process-baseline.md)), fast process start, and predictable operations on a $5/month VPS.
 - **Scalable (S3)**: Progressive operational evolution from single-binary local services to distributed container meshes without rewrite.
 
 ---
@@ -205,7 +205,7 @@ kiw migrate status
 Krewire is engineered for sustainable self-hosting on minimal commodity infrastructure:
 
 ### Hardware & OS Prerequisites
-- **Compute**: 1 vCPU, 512 MB – 1 GB RAM (Krewire idle consumption is 10–30 MB).
+- **Compute**: 1 vCPU, 512 MB – 1 GB RAM (minimal Krewire services idle at about 10–14 MiB RSS per the [process baseline](../benchmarks/process-baseline.md); measure your own workload).
 - **Disk**: 10 GB SSD/NVMe storage.
 - **Operating System**: Linux (Ubuntu 22.04+, Debian 12+, Alpine Linux 3.19+), pure-Go with `CGO_ENABLED=0`.
 - **Target Cost**: Predictably deployable on a $5/month VPS (Hetzner, DigitalOcean, Linode).
@@ -244,3 +244,103 @@ Each runbook starts from the same evidence: the diagnostics bundle (`krew doctor
 1. **Expected sequence:** `Health.MarkDraining()`, readiness fails with `"reason":"draining"`, the load balancer drains, the `lifecycle.Supervisor` LIFO drain runs within the profile's `DrainTimeout`, and the process exits.
 2. A `health.readiness.draining` finding that persists, or a process killed at the timeout, means in-flight work outlived the drain. Check `krewire_http_server_in_flight_requests` and `krewire_worker_job_duration_seconds` against the timeout.
 3. CLI and infra workloads report through their exit code. A non-zero exit together with the bundle's `findings` is the evidence that AI workflow reports cite, not a narrative summary.
+
+---
+
+## 10. CAS Build Cache Management (`workgraph/cas`, `krew cache`)
+
+The build cache lives in `.krew/cache/` (`cas/` immutable blobs, `ac/` action
+entries, `tmp/` in-flight writes). Default quota: 2 GiB (`cas.DefaultQuota`).
+
+`krew cache` is planned and not registered in krew yet
+([integration note](../tools/krew/phase1-integration.md)); until it ships, use
+the library call in the right-hand column.
+
+| Task | Command (krew) | Library call |
+| :--- | :--- | :--- |
+| Inspect size, counts, age | `krew cache status` | `store.Status()` |
+| Enforce quota (LRU) | `krew cache prune --max-size 2GiB` | `store.Prune(2 << 30)` |
+| Wipe | `krew cache clean` | `store.Clean()` |
+| Check one artifact | — | `store.Verify(digest)` |
+
+**Quota enforcement.** Run `prune` after every `krew build` in CI and daily on
+developer machines. Pruning removes least-recently-used blobs first (every
+hit refreshes mtime), then drops action entries whose outputs are gone, then
+leftover `tmp/` files. A pruned artifact is simply rebuilt.
+
+**Symptoms and actions.**
+
+1. *Hit rate dropped* (`krew build` reports `built` for unchanged code):
+   compare the action key inputs. Common causes: toolchain changed
+   (`go env GOVERSION`), a new file under the hashed `Dir` (generated files,
+   editor swap files — move them under an excluded dir or narrow
+   `Spec.Inputs`), executable bit flipped. Keys are path-independent, so a new
+   checkout location is not a cause.
+2. *`cas: corrupt entry`* in logs: the entry was tampered with, truncated, or
+   lost a blob; it has already been deleted and the build re-ran. If it
+   repeats, check the disk (`store.Verify` each digest) and run `clean`.
+3. *Disk full*: `krew cache prune --max-size <lower>`; if `tmp/` is large, a
+   build was killed mid-write — `prune` removes it.
+4. *Restored binary misbehaves*: never edit files under `.krew/cache` or write
+   in place to a restored output (outputs are hard links to read-only
+   objects). Run `krew cache clean` and rebuild; report the action key.
+
+## 11. Worker Pool Tuning & Starvation Diagnosis (`runtime/pool`)
+
+**Sizing.** CPU-bound: `Workers = GOMAXPROCS`. I/O-bound: `Workers ≥ arrival
+rate × p99 latency` (Little's law). Measured: 100k requests with 5 ms waits
+take 2.2 s with 256 workers and 0.15 s with 4096. Queue ≈ 1–4 × Workers;
+larger queues only add latency.
+
+**Policy.** `Block` for internal batch work, `Reject` for request serving
+(map `ErrFull` to 503 + `Retry-After`), `Shed` for latest-value work
+(refreshes, previews) where old tasks are worthless.
+
+**Alert.** Sample `pool.Stats()` every 10 s and alert when
+`Stats.Saturated()` (all workers busy, queue ≥ 90%) holds for 3 consecutive
+samples, or when `Rejected`/`Shed` grow by more than 1% of `Submitted`
+between samples.
+
+**Diagnostic tree.**
+
+1. `Busy == Workers` and `Queued` near `QueueCap`?
+   - No → not starvation; look at the caller (latency is upstream).
+   - Yes → continue.
+2. Is per-task latency higher than baseline (trace spans / `observe`)?
+   - Yes → a dependency is slow: fix or bound it (`resilience.Breaker`,
+     timeouts via the task context). Do not just add workers.
+   - No → arrival rate exceeds capacity: raise `Workers` per Little's law or
+     scale out.
+3. `Panicked` rising? Tasks are failing fast inside the boundary; read the
+   `*supervisor.PanicError` stack in logs. Workers survive, so this does not
+   starve the pool by itself.
+4. `Skipped` rising? Callers' contexts expire while queued: the queue is too
+   long for the callers' deadlines — shorten it or switch to `Reject`.
+5. Goroutines growing (`governor` sample `Goroutines`) with a steady pool?
+   Something outside the pool spawns per request; route it through a pool or
+   a `supervisor.Group`.
+
+## 12. Hot-Reload Health & Handoff Crash Recovery (`lifecycle/handoff`)
+
+**Health hook.** `Runner.OnEvent` is called after every reload with
+`ReadyIn`, `Total`, `Err`; `Runner.Stats().SuccessRate()` and
+`Runner.HealthHandler()` (JSON: `generation`, `pid`, `reloads`, `failures`,
+`success_rate`, `last_ready_ms`, `last_reload_ms`) expose it. Alert when
+`success_rate < 0.99` over a day or `last_ready_ms > 200`.
+
+**Recovery.**
+
+1. *Reload failed (`ErrNotReady`)*: the predecessor is still serving; nothing
+   is down. Read the successor's stderr (bad config, port name mismatch —
+   the names passed to `handoff.Listen` must match the master's).
+2. *Successor crashed after ready*: requests fail until the next reload;
+   `krew dev` rebuilds on the next change, production supervisors
+   (systemd `Restart=on-failure`) restart the service, which then binds
+   normally.
+3. *Predecessor did not exit*: it is killed after `Grace`; long-lived
+   connections (WebSocket, streaming) are cut at that point — raise `Grace`
+   or close them on SIGTERM.
+4. *Port still in use after a crash*: an orphaned predecessor holds the
+   socket. Find it with `lsof -iTCP:<port> -sTCP:LISTEN` and send SIGTERM.
+5. *Windows*: handoff is unsupported; `Event.Fallback` is true and reloads
+   stop the old process first (brief refusal window).

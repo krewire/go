@@ -105,7 +105,7 @@ A workload's top-level maturity does not imply that every pluggable provider sha
 Every maturity designation is bound by Krewire's immutable Three Pillars:
 
 1. **Secure**: Safety by default, stdlib-first, SafePath sanitization, zero hardcoded secrets.
-2. **Sustain**: Near-zero operational cost, 10–30 MB lean RAM footprint, single static binary embed, permanent MIT open core.
+2. **Sustain**: Near-zero operational cost, small RAM footprint (minimal services measured at 10–18 MiB RSS; [process baseline](../benchmarks/process-baseline.md)), single static binary embed, permanent MIT open core.
 3. **Scalable**: Additive progressive pipeline, reversible provider swapping, decoupled lateral gateways.
 
 > [!IMPORTANT]

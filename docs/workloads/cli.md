@@ -2,7 +2,7 @@
 
 The `cli` workload targets standalone developer utilities, administrative tools, system automation scripts, and interactive terminal applications powered by `tui` (`github.com/krewire/tui`) and `errs`.
 
-It produces static, single-binary executables with zero external shared library dependencies (`CGO_ENABLED=0`), sub-millisecond startup times, and deterministic POSIX exit codes.
+It produces static, single-binary executables with zero external shared library dependencies (`CGO_ENABLED=0`), process startup in tens of milliseconds, dominated by OS process spawn ([process baseline](../benchmarks/process-baseline.md)), and deterministic POSIX exit codes.
 
 ---
 
@@ -101,7 +101,7 @@ func main() {
 
 ```bash
 # 1. Run command during development
-krew run status --host 192.168.1.10
+krew run -- status --host 192.168.1.10
 
 # 2. Compile static binary for current platform into .krewire/build/bin/my-tool
 krew build

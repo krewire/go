@@ -1,0 +1,21 @@
+{
+  "features": [
+    {"key": "custom_domain", "kind": "flag", "description": "Use your own domain"},
+    {"key": "cs_console", "kind": "flag", "description": "Customer-service console"},
+    {"key": "email_quota", "kind": "quota", "reset": "monthly", "description": "Campaign emails per month"},
+    {"key": "stores", "kind": "quota", "reset": "never", "description": "Number of stores"}
+  ],
+  "add_ons": [
+    {"code": "cs_console", "name": "CS console", "billing": "per_period", "flags": ["cs_console"]},
+    {"code": "extra_domain", "name": "Custom domain", "billing": "once", "flags": ["custom_domain"]}
+  ],
+  "plans": [
+    {"code": "basic", "name": "Basic", "rank": 1, "periods": ["monthly", "annual"],
+     "quotas": {"email_quota": 400, "stores": 1}},
+    {"code": "pro", "name": "Pro", "rank": 2, "periods": ["monthly", "annual"],
+     "flags": ["custom_domain"], "quotas": {"email_quota": "unlimited", "stores": 5},
+     "includes": [{"add_on": "cs_console", "periods": ["annual"]}]}
+  ],
+  "trial_days": 7,
+  "trial_plan": "pro"
+}

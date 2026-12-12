@@ -21,7 +21,7 @@ While slogans like *"The Go-First Software Engineering Ecosystem"* and *"One Eco
 
 ## 2. Positioning Statement
 
-For independent developers and small engineering teams who face severe toolchain fragmentation and escalating cloud hosting costs, **Krewire** is an end-to-end, Go-first digital SDLC ecosystem that unifies eight software workload kinds under a single developer CLI (`krew`) and declarative configuration (zero-configuration conventions). Unlike disconnected multi-language stacks and bloated framework ecosystems, Krewire engineers near-zero cost software ownership with 10–30 MB RAM footprints, single static binaries, and a permanent MIT-licensed open-core foundation governed by three immutable pillars: **Secure**, **Sustain**, and **Scalable**.
+For independent developers and small engineering teams who face severe toolchain fragmentation and escalating cloud hosting costs, **Krewire** is an end-to-end, Go-first digital SDLC ecosystem that unifies eight software workload kinds under a single developer CLI (`krew`) and declarative configuration (zero-configuration conventions). Unlike disconnected multi-language stacks and bloated framework ecosystems, Krewire engineers near-zero cost software ownership with small, measured RAM footprints ([process baseline](../benchmarks/process-baseline.md)), single static binaries, and a permanent MIT-licensed open-core foundation governed by three immutable pillars: **Secure**, **Sustain**, and **Scalable**.
 
 ---
 
@@ -48,7 +48,7 @@ For independent developers and small engineering teams who face severe toolchain
   - Brittle build tools, broken npm dependencies, and security vulnerabilities in deep dependency trees.
 - **Krewire Value**:
   - Build everything in Go—from static documentation to reactive UI and cloud microservices.
-  - Near-zero cost: Run entire production workloads on a single $5/month VPS with 10–30 MB RAM.
+  - Near-zero cost: Minimal services measured at 10–18 MiB RSS ([process baseline](../benchmarks/process-baseline.md)); real workload footprints must be measured.
   - Pure Go toolchain; compile clean static binaries with embedded assets.
 
 ### 4.2 Secondary Adoption Segment: Small Engineering Teams (2–10 Engineers)
@@ -86,7 +86,7 @@ Traditional Fragmented Stack                  Krewire Unified Go Battery
 └──────────────────────────────┘              └──────────────────────────────┘
   • 4+ Language runtimes                        • 1 Unified Go runtime
   • 10,000+ npm/pip dependencies                • Pure-Go (stdlib-first)
-  • 1–2 GB RAM baseline footprint               • 10–30 MB RAM footprint
+  • 1–2 GB RAM baseline (estimate, unmeasured)  • 10–18 MiB RSS (minimal svc, measured)
   • High VPS/Cloud operational costs            • $5/month VPS hostable
 ```
 
@@ -103,12 +103,12 @@ The friction manifests in four dimensions:
 | Differentiator | The Promise | Verifiable Proof Points (Implementation Evidence) |
 |---|---|---|
 | **Go-First & Pure Go** | Single compiled runtime across all software concerns. Zero CGO dependencies. | Compiles cleanly with `CGO_ENABLED=0`. Enforced by `layering_test.go` and release qualification pipeline (`krew release --qualify`). |
-| **8 Unified Workloads** | One declarative configuration file (zero-configuration conventions) drives sites, books, apps, workers, services, gateways, and infrastructure. | Canonical matrix in `model/workload.go`. Single CLI `krew dev` and `krew build` automatically dispatches appropriate workload pipeline via `lifecycle`. |
-| **Near-Zero Cost (Sustain)** | Production software engineered to run on a minimal $5/month VPS indefinitely. | Memory benchmarks demonstrate 10–30 MB resident set size (RSS). Sub-millisecond cold starts verified by `krew bench` baselines (`baseline-report.md`). |
-| **Pure-Go Web Runtime** | Web components, server-side rendering, and client WebAssembly islands compile purely in Go without `node_modules` or webpack. | The `.kiw` component compiler in `ui/kiw` desugars clean, modern components into standard Go `html/template` and WASM VDOM. 18 conformance tests pass in `runtime/conformance/`. |
+| **8 Unified Workloads** | One declarative configuration file (zero-configuration conventions) drives sites, books, apps, workers, services, gateways, and infrastructure. | Canonical workload kinds in `observe/profile.go` (`observe.Workload`). Single CLI `krew dev` and `krew build` automatically dispatches appropriate workload pipeline via `lifecycle`. |
+| **Near-Zero Cost (Sustain)** | Production software engineered to run on a minimal $5/month VPS indefinitely. | Process benchmarks of minimal services measured 10–18 MiB RSS on Apple M1 ([process baseline](../benchmarks/process-baseline.md)); larger workloads are not yet measured. Process cold start is tens of milliseconds, not sub-millisecond; the [microbenchmark baseline](../benchmarks/baseline-report.md) measures operations inside a process, not process start. |
+| **Pure-Go Web Runtime** | Web components, server-side rendering, and client WebAssembly islands compile purely in Go without `node_modules` or webpack. | The `.kiw` component compiler in `ui/kiw` desugars clean, modern components into standard Go `html/template` and WASM VDOM. The `runtime/conformance/` suite (19 test functions in `conformance_test.go`) covers this path. |
 | **Safety by Default (Secure)** | Security is an architectural invariant, never an expensive commercial tier. | Built-in `SafePath` path traversal guards in `sec`, contextual auto-escaping, automated OWASP security headers (CSP, HSTS), and static secret leak prevention. |
 | **Progressive Scaling (Scalable)** | Start as a simple modular monolith and grow to distributed services without rewrites. | 7-stage progressive pipeline. Database and cache layers abstract clean Go interfaces (`orm.DB`, `cache.Driver`) allowing reversible driver swaps. |
-| **AI-Native Context SSOT** | Developers and AI agents consume the identical machine-readable context. | Declarative context schema in `model/context.go`, exposed via `kiw context --json` and validated by `kiw context --lint`. |
+| **AI-Native Context SSOT** | Developers and AI agents consume the identical machine-readable context. | Declarative context schema in `model/context.go`, exposed via `krew context --json` and validated by `krew context --lint`. |
 
 ---
 
@@ -139,7 +139,7 @@ To maintain absolute credibility, Krewire communication must never overclaim mat
 All market-facing positioning, website copy, and developer documentation must remain strictly anchored to the Three Pillars:
 
 1. **Secure**: Safety by default, stdlib-first, zero secrets in source trees.
-2. **Sustain**: Near-zero operational cost, 10–30 MB lean RAM footprint, single static binary embed, permanent MIT open core.
+2. **Sustain**: Near-zero operational cost, small RAM footprint (minimal services measured at 10–18 MiB RSS; [process baseline](../benchmarks/process-baseline.md)), single static binary embed, permanent MIT open core.
 3. **Scalable**: Additive growth across 7 progressive pipeline stages without rewrites, reversible provider swaps.
 
 > [!IMPORTANT]

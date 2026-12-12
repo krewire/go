@@ -106,7 +106,10 @@ func TestSecurityAssurance_AuthorizationDefaultDeny(t *testing.T) {
 // TestSecurityAssurance_PathTraversalSafePath verifies that SafePath enforces
 // boundary containment against directory traversal attacks (CWE-22).
 func TestSecurityAssurance_PathTraversalSafePath(t *testing.T) {
-	baseDir := t.TempDir()
+	baseDir, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
 	legitFile := filepath.Join(baseDir, "data", "report.json")
 	if err := os.MkdirAll(filepath.Dir(legitFile), 0755); err != nil {
 		t.Fatal(err)

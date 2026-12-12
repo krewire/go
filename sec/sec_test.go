@@ -124,7 +124,7 @@ func TestDependencyHygiene(t *testing.T) {
 				path := strings.Trim(imp.Path.Value, `"`)
 				firstPart := strings.Split(path, "/")[0]
 				if strings.Contains(firstPart, ".") {
-					if path != "github.com/krewire/krewire/auth" && !strings.HasPrefix(path, "golang.org/x/net/html") {
+					if path != "github.com/krewire/krewire/auth" && path != "github.com/krewire/krewire/auth/authz" && !strings.HasPrefix(path, "golang.org/x/net/html") {
 						t.Errorf("pkg/sec imports unauthorized third-party package %q in %v", path, file.Name)
 					}
 				}

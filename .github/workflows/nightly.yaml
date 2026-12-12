@@ -52,9 +52,12 @@ jobs:
 
   quality-gate:
     name: Quality Gate
+    needs: classify
     uses: ./.github/workflows/ci.yaml
     permissions:
       contents: read
+    with:
+      version: ${{ needs.classify.outputs.version }}
 
   artifacts:
     name: Artifacts

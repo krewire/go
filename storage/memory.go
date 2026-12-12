@@ -84,9 +84,10 @@ func (m *MemoryStore) Stat(key string) (ObjectInfo, error) {
 	}
 
 	return ObjectInfo{
-		Key:  filepath.ToSlash(clean),
-		Size: int64(len(obj.data)),
-		Mode: fs.FileMode(0o644),
+		Key:     filepath.ToSlash(clean),
+		Size:    int64(len(obj.data)),
+		Mode:    fs.FileMode(0o644),
+		ModTime: obj.modTime,
 	}, nil
 }
 

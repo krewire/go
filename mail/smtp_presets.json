@@ -1,0 +1,35 @@
+[
+  {
+    "name": "gmail",
+    "label": "Gmail / Google Workspace",
+    "host": "smtp.gmail.com",
+    "port": 587,
+    "encryption": "starttls",
+    "alternatives": [{"port": 465, "encryption": "tls"}],
+    "verified": true,
+    "docs": "https://knowledge.workspace.google.com/admin/gmail/send-email-from-a-printer-scanner-or-app",
+    "notes": "Username is the full Google address. With 2-Step Verification, use an app password. Verified against provider docs on 2026-12-11; verify against provider docs again before relying on it."
+  },
+  {
+    "name": "brevo",
+    "label": "Brevo SMTP relay",
+    "host": "smtp-relay.brevo.com",
+    "port": 587,
+    "encryption": "starttls",
+    "alternatives": [{"port": 2525, "encryption": "starttls"}, {"port": 465, "encryption": "tls"}],
+    "verified": true,
+    "docs": "https://developers.brevo.com/docs/smtp-integration",
+    "notes": "Log in with the SMTP login and an SMTP key, not an API key. Brevo lists 587 and 2525 without mandatory encryption; the driver upgrades with STARTTLS when the server offers it. Brevo documents the relay for transactional mail and says it does not support batch sending, so keep campaign throttling conservative. Verified against provider docs on 2026-12-11; verify against provider docs again before relying on it."
+  },
+  {
+    "name": "mailketing",
+    "label": "Mailketing SMTP",
+    "host": "",
+    "port": 587,
+    "encryption": "starttls",
+    "alternatives": [{"port": 465, "encryption": "tls"}],
+    "verified": false,
+    "docs": "https://mailketing.co.id/smtp-laravel/",
+    "notes": "Configurable example: the public docs list ports 587 or 465 but not the host, which is shown in the Mailketing dashboard with the SMTP credentials. Verify against provider docs and set Host before use."
+  }
+]

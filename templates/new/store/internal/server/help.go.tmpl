@@ -1,0 +1,50 @@
+package server
+
+import (
+	"bytes"
+	"context"
+	"embed"
+	"io/fs"
+	"net/http"
+	"path"
+	"strings"
+	"time"
+
+	"github.com/krewire/krewire/book/help"
+)
+
+//go:embed help
+var helpFS embed.FS
+
+// helpCenter compiles the Markdown under help/ into static pages served at
+// /help/ on every store. It is off unless HELP_CENTER=on.
+func helpCenter(ctx context.Context) (http.Handler, error) {
+	content, err := fs.Sub(helpFS, "help")
+	if err != nil {
+		return nil, err
+	}
+	center, err := help.Compile(ctx, help.FSSource{FS: content}, help.Options{Base: "/help/"})
+	if err != nil {
+		return nil, err
+	}
+	pages, err := help.Pages(center, help.SiteOptions{Title: "Help center", Base: "/help/"})
+	if err != nil {
+		return nil, err
+	}
+	files := make(map[string][]byte, len(pages))
+	for _, p := range pages {
+		files[strings.Trim(p.Path, "/")] = p.Body
+	}
+	csp := pageCSP + "; frame-src " + strings.Join(help.EmbedOrigins(), " ")
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		name := strings.Trim(strings.TrimPrefix(r.URL.Path, "/help/"), "/")
+		for _, candidate := range []string{name, path.Join(name, "index.html")} {
+			if body, ok := files[candidate]; ok {
+				w.Header().Set("Content-Security-Policy", csp)
+				http.ServeContent(w, r, candidate, time.Time{}, bytes.NewReader(body))
+				return
+			}
+		}
+		http.NotFound(w, r)
+	}), nil
+}

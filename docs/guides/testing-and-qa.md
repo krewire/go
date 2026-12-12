@@ -129,15 +129,18 @@ failed. No secrets or model-provider credentials are needed.
 | CI check (job name) | Command | Notes |
 |---|---|---|
 | `gofmt` | `gofmt -l .` | Must print nothing. |
-| `mod-tidy` | `go mod tidy -diff` and `go mod verify` | Module files are tidy; downloaded dependencies match `go.sum`. |
-| `vet` | `go vet ./...` | |
-| `architecture` | `go test -count=1 -v . ./modules/errs ./modules/model` | Layering, peer-decoupling, pure-Go and wasm platform guards (`layering_test.go`, `platform_test.go`) plus the stdlib-boundary tests. |
-| `ai-native` | `go test -count=1 -v -run 'TestReferenceEngineConforms\|TestSpawnedEngineProcess\|TestEndToEndFlow' ./modules/toolchain/{fakeengine,adapter,workflow}` | AI-native criterion: the toolchain contract conformance suite against the deterministic reference engine in-process, over stdio and as a spawned process, plus the end-to-end workflow, with `KREW_ENGINE` and model API keys empty. |
-| `test (min)`, `test (stable)` | `CGO_ENABLED=0 go test -count=1 ./...` | `min` = the `go` directive in `go.mod` (canonical minimum, currently 1.27.1); `stable` = latest Go release. |
-| `race` | `CGO_ENABLED=1 go test -race -count=1 ./...` | The race detector needs cgo; this is the only gate that enables it. No package is excluded. |
-| `build-purego` | `CGO_ENABLED=0 go build ./...` | Clean-checkout build: `GOFLAGS=-mod=readonly`, `GOWORK=off`, `GOTOOLCHAIN=local`. |
-| `build-wasm` | `GOOS=js GOARCH=wasm CGO_ENABLED=0 go build -trimpath ./modules/runtime/...` | Dedicated WebAssembly target check. |
-| `release-snapshot` | `.github/scripts/build-release.sh v0.0.0-ci dev <dir>` twice | Every release target builds, two builds are bit-for-bit identical, and `ai --version` / `--help` work. |
+| `mod-tidy` | `go mod verify` in every module | Downloaded dependencies match `go.sum`; `go.work` is unchanged. |
+| `vet` | `go vet ./<module>/...` | Every Core module. |
+| `architecture` | `go test -count=1 -v ./conformance ./errs ./model` | Architecture contract (`archcheck`), pure-Go and wasm platform guards, plus the stdlib-boundary tests. |
+| `ai-native` | `go test -count=1 -v -run 'TestReferenceEngineConforms\|TestSpawnedEngineProcess\|TestEndToEndFlow' ./toolchain/{fakeengine,adapter,workflow}` | AI-native criterion: the toolchain contract conformance suite against the deterministic reference engine in-process, over stdio and as a spawned process, plus the end-to-end workflow, with `KREW_ENGINE` and model API keys empty. |
+| `phase0` | `go run ./conformance/cmd/phase0 -out phase0-report.json` | Contract, AST, manifest, SafeRoot, process, and secret gates; see [Phase 0](../foundation/phase0/handoff.md). |
+| `docs` | `go run ./cmd/krewregistry -krew ../../krew -check` and `go test ./docscheck/...` in `conformance` | Links, inventories, CLI reference, and executable snippets; see [executable docs](../verification/executable-docs.md). |
+| `test-gate` | `testgate test -virtual-time` | Reusable workflow `test-gate.yml`; also cross-compiles `testgate`. The same workflow reports `mutation-diff` (80% on changed lines of `sec` and `model`) on pull requests as a separate check outside `ci-ok`. |
+| `test (min)`, `test (stable)` | `CGO_ENABLED=0 go test -count=1 ./<module>/...` | `min` = the `go` directive in `go.work` (canonical minimum, currently 1.27.3); `stable` = latest Go release. |
+| `race` | `CGO_ENABLED=1 go test -race -count=1 ./<module>/...` | The race detector needs cgo; this is the only gate that enables it. No package is excluded. |
+| `build-purego` | `CGO_ENABLED=0 go build ./<module>/...` | Clean-checkout workspace build with `GOTOOLCHAIN=local`. |
+| `build-wasm` | `GOOS=js GOARCH=wasm CGO_ENABLED=0 go build -trimpath ./runtime/...` | Dedicated WebAssembly target check. |
+| `release-snapshot` | `.github/scripts/sh/build-release.sh v0.0.0-ci dev <dir>` twice | The workspace-complete source bundle builds, and two builds are bit-for-bit identical. |
 | `ci-ok` | — | Aggregate: succeeds only if every gate above succeeded. |
 
 **Branch protection.** Require the `ci-ok` check on `main` (it stays stable
@@ -148,13 +151,13 @@ Run the same gates locally before pushing:
 
 ```bash
 gofmt -l .                                   # must print nothing
-go mod tidy -diff && go mod verify
-go vet ./...
-go test -count=1 -v . ./modules/errs ./modules/model # architecture guards
-CGO_ENABLED=0 go test ./...
-go test -race ./...                          # needs cgo
-CGO_ENABLED=0 go build ./...
-GOOS=js GOARCH=wasm CGO_ENABLED=0 go build ./modules/runtime/...
+MODS=$(go list -m -f '{{.Path}}/...' | grep '^github.com/krewire/krewire/')
+go vet $MODS
+go run ./conformance/cmd/phase0              # includes the architecture guards
+CGO_ENABLED=0 go test $MODS
+go test -race $MODS                          # needs cgo
+CGO_ENABLED=0 go build $MODS
+GOOS=js GOARCH=wasm CGO_ENABLED=0 go build ./runtime/...
 ```
 
 Only deterministic command results satisfy these checks; an agent reporting

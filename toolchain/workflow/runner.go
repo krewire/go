@@ -5,15 +5,16 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
-	"os"
-	"os/exec"
-	"path/filepath"
+	"fmt"
+	"io/fs"
 	"strings"
 	"time"
 
 	"github.com/krewire/krewire/model"
+	"github.com/krewire/krewire/sec"
 	"github.com/krewire/krewire/toolchain/contract"
 	"github.com/krewire/krewire/toolchain/policy"
+	"github.com/krewire/krewire/toolchain/sandbox"
 )
 
 // GateRunner executes one deterministic quality gate. It never needs an LLM.
@@ -21,7 +22,9 @@ type GateRunner interface {
 	RunGate(ctx context.Context, root string, g contract.Gate) model.VerificationEvidence
 }
 
-// ExecRunner runs gates as argv processes (no shell) in the repository.
+// ExecRunner runs gates as argv processes (no shell) in the repository
+// through sandbox.Run: allowlisted environment, confined working directory,
+// deadline, bounded output, process-group termination (#164).
 type ExecRunner struct {
 	// Timeout bounds each gate; 0 means ten minutes.
 	Timeout time.Duration
@@ -32,6 +35,30 @@ type ExecRunner struct {
 	Secrets []string
 	// Commit is the source revision the evidence hash binds to.
 	Commit string
+	// Inherit lists host variables gates may see; nil means
+	// sandbox defaults (sec.DefaultAllowlistEnvKeys + sandbox.ToolchainEnvKeys).
+	Inherit []string
+	// Lookup resolves `${env:NAME}` references in gate env (nil: os.LookupEnv).
+	Lookup func(string) (string, bool)
+}
+
+// gateEnv splits KEY=VALUE declarations into explicit values and secret
+// references (`KEY=${env:NAME}`). References are resolved by sandbox.Run at
+// execution time; the declaration, never the value, is what evidence records.
+func gateEnv(decl []string) (env, secrets map[string]string, err error) {
+	env, secrets = map[string]string{}, map[string]string{}
+	for _, kv := range decl {
+		k, v, ok := strings.Cut(kv, "=")
+		if !ok || k == "" {
+			return nil, nil, fmt.Errorf("gate env %q is not KEY=VALUE", kv)
+		}
+		if strings.HasPrefix(v, "${") {
+			secrets[k] = v
+		} else {
+			env[k] = v
+		}
+	}
+	return env, secrets, nil
 }
 
 // RunGate implements GateRunner.
@@ -45,26 +72,28 @@ func (r ExecRunner) RunGate(ctx context.Context, root string, g contract.Gate) m
 	}
 	ev := model.VerificationEvidence{GateID: g.ID, Type: g.Type, Command: strings.Join(append(append([]string(nil), g.Env...), g.Argv...), " "),
 		Description: "deterministic gate " + g.ID, Required: g.Required}
-	ctx, cancel := context.WithTimeout(ctx, timeout)
-	defer cancel()
-	start := time.Now()
-	cmd := exec.CommandContext(ctx, g.Argv[0], g.Argv[1:]...)
-	cmd.Dir, cmd.Env = root, append(os.Environ(), g.Env...)
-	out, err := cmd.CombinedOutput()
-	ev.DurationMs = time.Since(start).Milliseconds()
-	ev.Output = policy.Redact(string(out), max, r.Secrets...)
-	var exit *exec.ExitError
+	env, secrets, err := gateEnv(g.Env)
+	res := sandbox.Result{Reason: sandbox.ReasonStartError, ExitCode: -1, Err: err}
+	if err == nil {
+		res = sandbox.Run(ctx, sandbox.Spec{Argv: g.Argv, Root: root, Env: env, Secrets: secrets, Lookup: r.Lookup,
+			Mask: r.Secrets, Inherit: r.Inherit, Timeout: timeout, MaxOutput: max})
+	}
+	ev.DurationMs = res.Duration.Milliseconds()
+	ev.Output = policy.Redact(res.Output, max, r.Secrets...)
 	switch {
-	case err == nil:
+	case res.Reason == sandbox.ReasonExited && res.ExitCode == 0:
 		ev.Status = model.GatePassed
-		if g.FailOnOutput && strings.TrimSpace(string(out)) != "" {
+		if g.FailOnOutput && strings.TrimSpace(res.Output) != "" {
 			ev.Status, ev.ExitCode = model.GateFailed, 1
 		}
-	case errors.As(err, &exit):
-		ev.Status, ev.ExitCode = model.GateFailed, exit.ExitCode()
-	default:
+	case res.Reason == sandbox.ReasonExited:
+		ev.Status, ev.ExitCode = model.GateFailed, res.ExitCode
+	case res.Reason == sandbox.ReasonStartError:
 		ev.Status, ev.ExitCode = model.GateBlocked, -1
-		ev.Output = policy.Redact(err.Error(), max, r.Secrets...)
+		ev.Output = policy.Redact(res.Err.Error(), max, r.Secrets...)
+	default:
+		ev.Status, ev.ExitCode = model.GateFailed, -1
+		ev.Output += "\n[terminated: " + string(res.Reason) + "]"
 	}
 	ev.EvidenceHash = ev.ComputeHash(r.Commit)
 	return ev
@@ -105,14 +134,25 @@ func countLines(s string) int {
 	return strings.Count(strings.TrimSuffix(s, "\n"), "\n") + 1
 }
 
-// applyFile performs an authorized write_file or delete_file.
+// applyFile performs an authorized write_file or delete_file through a
+// descriptor-rooted workspace (sec.SafeWorkspace, os.Root): the authorizer's
+// sec.SafePath check is advisory, and every read, write, and delete here is
+// confined again at the moment it happens, so a symlink swapped in after
+// authorization cannot redirect it (#163). Writes are atomic.
 func applyFile(root string, call contract.ToolCall) (*model.FileMutation, error) {
-	target := filepath.Join(root, filepath.FromSlash(call.Path))
-	old, readErr := os.ReadFile(target)
+	ws, err := sec.OpenSafeWorkspace(root)
+	if err != nil {
+		return nil, err
+	}
+	defer ws.Close()
+	old, readErr := ws.ReadFile(call.Path)
+	if readErr != nil && !errors.Is(readErr, fs.ErrNotExist) {
+		return nil, readErr
+	}
 	m := &model.FileMutation{Path: call.Path, LinesRemoved: countLines(string(old))}
 	if call.Tool == contract.ToolDeleteFile {
 		m.Action = "deleted"
-		return m, os.Remove(target)
+		return m, ws.Remove(call.Path)
 	}
 	m.Action, m.LinesAdded = "modified", countLines(call.Content)
 	if readErr != nil {
@@ -120,8 +160,5 @@ func applyFile(root string, call contract.ToolCall) (*model.FileMutation, error)
 	}
 	sum := sha256.Sum256([]byte(call.Content))
 	m.ContentHash = hex.EncodeToString(sum[:])
-	if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
-		return nil, err
-	}
-	return m, os.WriteFile(target, []byte(call.Content), 0o644)
+	return m, ws.WriteFileAtomic(call.Path, []byte(call.Content), 0o644)
 }

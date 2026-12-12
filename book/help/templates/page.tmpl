@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="{{.Lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="frame-src {{.FrameSrc}}">
+<title>{{if .Article}}{{.Article.Title}} — {{end}}{{if .Category}}{{if not .Article}}{{.Category.Title}} — {{end}}{{end}}{{.Title}}</title>
+<link rel="stylesheet" href="{{.Base}}help.css">
+</head>
+<body class="help-center">
+<header class="topbar"><nav><a class="brand" href="{{.Base}}"><span class="brand-text">{{.Title}}</span></a></nav></header>
+<div class="layout">
+<aside class="sidebar" aria-label="{{.T.Categories}}">
+  <p class="sidebar-title">{{.T.Categories}}</p>
+  <ul class="help-categories">
+  {{range .Categories}}<li><a href="{{$.Base}}{{.Slug}}/">{{.Title}}</a>
+    <ul>{{range .Articles}}<li><a href="{{$.Base}}{{.Category}}/{{.Slug}}">{{.Title}}</a></li>{{end}}</ul></li>
+  {{end}}</ul>
+</aside>
+<main class="chapter">
+{{if .Article}}{{with .Article}}
+<article class="help-article" data-article="{{.Slug}}" data-version="{{.Version}}">
+  <h1>{{.Title}}</h1>
+  {{with .Summary}}<p class="help-summary">{{.}}</p>{{end}}
+  {{if $.EmbedURL}}<div class="help-video"><iframe src="{{$.EmbedURL}}" title="{{.Title}}" width="560" height="315" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-presentation" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>{{end}}
+  <div class="help-body">{{.Body}}</div>
+</article>
+{{if .RelatedArticles}}<nav class="help-related" aria-label="{{$.T.Related}}"><h2>{{$.T.Related}}</h2><ul>
+  {{range .RelatedArticles}}<li><a href="{{$.Base}}{{.Category}}/{{.Slug}}">{{.Title}}</a></li>{{end}}
+</ul></nav>{{end}}
+{{if $.API}}
+<div data-help-api="{{$.API}}" data-article="{{.Slug}}" data-version="{{.Version}}" data-category="{{.Category}}">
+  <section class="help-feedback" data-help-dynamic hidden>
+    <p>{{$.T.Helpful}}</p>
+    <button type="button" data-helpful="yes">{{$.T.Yes}}</button> <button type="button" data-helpful="no">{{$.T.No}}</button>
+    <textarea data-feedback-comment maxlength="1000" placeholder="{{$.T.FeedbackComment}}" hidden></textarea>
+    <p data-status aria-live="polite"></p>
+  </section>
+  <section class="help-comments" data-help-dynamic hidden>
+    <h2>{{$.T.Comments}}</h2>
+    <ul data-comment-list></ul>
+    <form data-comment-form><input name="name" maxlength="80" placeholder="{{$.T.Name}}" required>
+      <textarea name="body" maxlength="2000" required></textarea><button type="submit">{{$.T.PostComment}}</button></form>
+    <p data-status aria-live="polite"></p>
+  </section>
+  <section class="help-subscribe" data-help-dynamic hidden>
+    <form data-subscribe-form><input type="email" name="email" required placeholder="email@example.com">
+      <button type="submit">{{$.T.Subscribe}}</button></form>
+    <p data-status aria-live="polite"></p>
+  </section>
+  <p class="help-unavailable" data-help-unavailable hidden>{{$.T.Unavailable}}</p>
+</div>
+<script id="help-i18n" type="application/json">{{$.Messages}}</script>
+<script src="{{$.Base}}help.js" defer></script>
+{{end}}
+{{end}}{{else if .Category}}{{with .Category}}
+<h1>{{.Title}}</h1>
+{{with .Description}}<p>{{.}}</p>{{end}}
+<ul class="help-article-list">{{range .Articles}}<li><a href="{{$.Base}}{{.Category}}/{{.Slug}}">{{.Title}}</a>{{with .Summary}} — {{.}}{{end}}</li>{{end}}</ul>
+{{end}}{{else}}
+<h1>{{.Title}}</h1>
+<div class="overview-grid">{{range .Categories}}<a class="help-card" href="{{$.Base}}{{.Slug}}/"><h2>{{.Title}}</h2>{{with .Description}}<p>{{.}}</p>{{end}}</a>{{end}}</div>
+{{end}}
+</main>
+</div>
+</body>
+</html>

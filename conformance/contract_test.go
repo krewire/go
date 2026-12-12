@@ -1,0 +1,69 @@
+package krewire_test
+
+import (
+	"flag"
+	"os"
+	"path/filepath"
+	"testing"
+
+	"github.com/krewire/krewire/conformance/archcheck"
+)
+
+var updateDocs = flag.Bool("update", false, "rewrite contract-derived documentation blocks")
+
+func loadContract(t *testing.T) (*archcheck.Contract, string) {
+	t.Helper()
+	root := repoRoot(t)
+	c, err := archcheck.LoadContract(filepath.Join(root, archcheck.DefaultContractPath))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return c, root
+}
+
+// TestArchitectureContractInventory keeps conformance/architecture.json and
+// go.work in agreement (ARCH-C001, ref #161).
+func TestArchitectureContractInventory(t *testing.T) {
+	c, root := loadContract(t)
+	fs, err := c.CheckInventory(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range fs {
+		t.Errorf("%s %s: %s", f.Rule, f.Pos, f.Message)
+	}
+}
+
+// TestArchitectureDocsDeriveFromContract asserts that the layer and exception
+// tables in the docs are the contract's own rendering. Run with -update to
+// regenerate them after editing the contract.
+func TestArchitectureDocsDeriveFromContract(t *testing.T) {
+	c, root := loadContract(t)
+	blocks := []struct{ file, name, body string }{
+		{"docs/foundation/architecture.md", "layers", c.LayerTable()},
+		{"docs/foundation/phase0/architecture-contract.md", "layers", c.LayerTable()},
+		{"docs/foundation/phase0/architecture-contract.md", "exceptions", c.ExceptionTable()},
+	}
+	for _, b := range blocks {
+		path := filepath.Join(root, filepath.FromSlash(b.file))
+		data, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, ok := archcheck.SyncBlock(string(data), b.name, b.body)
+		if !ok {
+			t.Errorf("%s: missing archcontract:%s markers", b.file, b.name)
+			continue
+		}
+		if got == string(data) {
+			continue
+		}
+		if *updateDocs {
+			if err := os.WriteFile(path, []byte(got), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			continue
+		}
+		t.Errorf("%s: archcontract:%s block is out of date; run `go test ./conformance -run TestArchitectureDocs -update`", b.file, b.name)
+	}
+}

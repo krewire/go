@@ -1,0 +1,102 @@
+package server
+
+import (
+	"encoding/json"
+	"net/http"
+
+	"github.com/krewire/krewire/auth"
+	"github.com/krewire/krewire/auth/authz"
+	"github.com/krewire/krewire/commerce"
+	"github.com/krewire/krewire/commerce/storeaccess"
+	"github.com/krewire/krewire/web"
+)
+
+// adminRoutes is the staff API of a store. Every route names the resource and
+// action it needs from the role matrix of commerce/storeaccess.
+func (s *Server) adminRoutes(mux *http.ServeMux) {
+	authenticated := auth.JWTAuth(s.cfg.JWTSecret)
+	route := func(pattern, resource, action string, h http.Handler) {
+		mux.Handle(pattern, authenticated(s.require(resource, action, web.MaxBodySize(8<<20)(h))))
+	}
+	route("PUT /admin/products/{id}", storeaccess.ResProducts, storeaccess.ActUpdate, http.HandlerFunc(s.putProduct))
+	route("GET /admin/orders", storeaccess.ResOrders, storeaccess.ActList, http.HandlerFunc(s.listOrders))
+	route("GET /admin/orders/{id}", storeaccess.ResOrders, storeaccess.ActRead, http.HandlerFunc(s.getOrder))
+	route("POST /admin/orders/{id}/status", storeaccess.ResOrders, storeaccess.ActUpdate, http.HandlerFunc(s.setOrderStatus))
+	route("POST /admin/media", storeaccess.ResProducts, storeaccess.ActCreate, s.uploads)
+}
+
+// principal maps the verified token to an authz principal. Store roles come
+// from the membership record, never from the token.
+func principal(r *http.Request) authz.Principal {
+	return authz.Mapper{}.FromIdentity(auth.IdentityFrom(r.Context()))
+}
+
+// require lets the request through when the caller's live role in this store
+// allows action. A caller without any role in the store gets 404.
+func (s *Server) require(resource, action string, next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		sh := s.shop(r)
+		d := s.staff.Guard.Decide(r.Context(), principal(r), action,
+			storeaccess.Target{Store: sh.Store, Type: resource, ID: r.PathValue("id")}, storeaccess.InStore(sh.ID))
+		if d.Err() != nil {
+			web.WriteProblem(w, d.HTTPStatus(), "you may not do this in this store")
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+func (s *Server) putProduct(w http.ResponseWriter, r *http.Request) {
+	var p commerce.Product
+	if err := json.NewDecoder(r.Body).Decode(&p); err != nil {
+		web.WriteProblem(w, http.StatusBadRequest, "invalid JSON")
+		return
+	}
+	p.ID = r.PathValue("id")
+	if err := s.shop(r).Catalog.PutProduct(r.Context(), p); err != nil {
+		s.fail(w, err)
+		return
+	}
+	web.JSON(w, http.StatusOK, p)
+}
+
+func (s *Server) listOrders(w http.ResponseWriter, r *http.Request) {
+	f := commerce.OrderFilter{Limit: 100}
+	if st := r.URL.Query().Get("status"); st != "" {
+		f.Statuses = []commerce.OrderStatus{commerce.OrderStatus(st)}
+	}
+	list, err := s.shop(r).Orders.Orders.List(r.Context(), f)
+	if err != nil {
+		s.fail(w, err)
+		return
+	}
+	web.JSON(w, http.StatusOK, map[string]any{"orders": list})
+}
+
+func (s *Server) getOrder(w http.ResponseWriter, r *http.Request) {
+	o, err := s.shop(r).Orders.Orders.Get(r.Context(), r.PathValue("id"))
+	if err != nil {
+		s.fail(w, err)
+		return
+	}
+	web.JSON(w, http.StatusOK, o)
+}
+
+// setOrderStatus moves an order along the merchant transitions. Asking for
+// "paid" is refused with 409: only a confirmed settlement does that.
+func (s *Server) setOrderStatus(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		Status commerce.OrderStatus `json:"status"`
+		Reason string               `json:"reason"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
+		web.WriteProblem(w, http.StatusBadRequest, "invalid JSON")
+		return
+	}
+	o, err := s.shop(r).Orders.Transition(r.Context(), r.PathValue("id"), in.Status, principal(r).Subject, in.Reason)
+	if err != nil {
+		s.fail(w, err)
+		return
+	}
+	web.JSON(w, http.StatusOK, o)
+}

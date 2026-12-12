@@ -1,0 +1,52 @@
+package config
+
+import (
+	"strings"
+	"testing"
+)
+
+func load(vars map[string]string) (Config, error) {
+	return Load(func(k string) string { return vars[k] })
+}
+
+func TestDefaultsRunWithoutServices(t *testing.T) {
+	c, err := load(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !c.Dev() || c.Payment.Provider != ProviderFake || c.Payment.Live || c.StoreURL("demo") != "http://demo.localhost:8080" {
+		t.Fatalf("defaults = %+v", c)
+	}
+}
+
+func TestUnsafeConfigurationIsRefused(t *testing.T) {
+	production := map[string]string{"APP_ENV": "production", "ADDR": ":8080", "PUBLIC_URL": "https://shop.example",
+		"AUTH_JWT_SECRET": strings.Repeat("x", 32), "PAYMENT_PROVIDER": "doku"}
+	if _, err := load(production); err != nil {
+		t.Fatalf("production baseline: %v", err)
+	}
+	for name, tc := range map[string]struct {
+		base map[string]string
+		key  string
+		val  string
+		want string
+	}{
+		"fake payments in production": {production, "PAYMENT_PROVIDER", "fake", "PAYMENT_PROVIDER"},
+		"short secret":                {production, "AUTH_JWT_SECRET", "short", "AUTH_JWT_SECRET"},
+		"plain http in production":    {production, "PUBLIC_URL", "http://shop.example", "PUBLIC_URL"},
+		"dev helpers on the network":  {nil, "ADDR", ":8080", "ADDR"},
+		"dev helpers on a domain":     {nil, "PUBLIC_URL", "https://shop.example", "PUBLIC_URL"},
+		"uploads in the source tree":  {nil, "UPLOAD_DIR", "uploads", "UPLOAD_DIR"},
+		"unknown payment mode":        {nil, "PAYMENT_MODE", "prod", "PAYMENT_MODE"},
+	} {
+		vars := map[string]string{tc.key: tc.val}
+		for k, v := range tc.base {
+			if k != tc.key {
+				vars[k] = v
+			}
+		}
+		if _, err := load(vars); err == nil || !strings.Contains(err.Error(), tc.want) {
+			t.Errorf("%s: err = %v, want it to name %s", name, err, tc.want)
+		}
+	}
+}

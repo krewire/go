@@ -50,7 +50,7 @@ Every repository, documentation portal, CLI command, presentation, and marketing
 
   The ecosystem spans the entire software development lifecycle—from early specification and autonomous AI agents, to typed domain libraries, pure-Go UI rendering, enterprise identity (SSO/RBAC), hybrid PaaS, and self-hosted server orchestration.
 
-  Everything in Krewire is governed by three non-negotiable architectural pillars: **Secure** (safety by default, stdlib-first, zero hardcoded secrets), **Sustain** (near-zero cost engineering, 10–30 MB lean RAM footprints, single static binary embed, permanent MIT open core), and **Scalable** (additive growth across seven pipeline stages without rewrites). Through this cohesive architecture, Krewire ensures that a single developer or small engineering team can build and afford sovereign, world-class digital products a decade into the future."
+  Everything in Krewire is governed by three non-negotiable architectural pillars: **Secure** (safety by default, stdlib-first, zero hardcoded secrets), **Sustain** (near-zero cost engineering, small RAM footprint (minimal services measured at 10–18 MiB RSS; [process baseline](../benchmarks/process-baseline.md))s, single static binary embed, permanent MIT open core), and **Scalable** (additive growth across seven pipeline stages without rewrites). Through this cohesive architecture, Krewire ensures that a single developer or small engineering team can build and afford sovereign, world-class digital products a decade into the future."
 
 ---
 
@@ -68,7 +68,7 @@ To prevent organizational confusion, maintainers and AI agents must strictly obs
 - **Licensing**: 100% MIT Open Source forever.
 
 ### 3.3 Framework & Modular Libraries
-- **Definition**: The 32 independent Go packages housed under `krewire/*` (`web`, `orm`, `cache`, `sec`, `storage`, `ai`, `resilience`, etc.).
+- **Definition**: The 36 independent Go modules housed under `krewire/*` (`web`, `orm`, `cache`, `sec`, `storage`, `resilience`, etc.; see the [Core Module Inventory](../modules/inventory.md)).
 - **Rule**: Krewire is distributed as modular, composable libraries, not an inflexible mega-framework. Projects import only what they need; unreferenced packages add zero bytes and zero runtime cost.
 
 ### 3.4 Toolchain
@@ -77,7 +77,8 @@ To prevent organizational confusion, maintainers and AI agents must strictly obs
 
 ### 3.5 Platform Products & Design Primitives
 - **Definition**: Distinct higher-tier applications, services, and design primitives built within the Krewire ecosystem:
-  - **Krewire Agent** (`krew`): Unified developer toolchain, CLI driver, and autonomous ReAct AI agent runtime.
+  - **Krew** (`krew`): Unified developer toolchain and CLI driver (Open Source, MIT).
+  - **Krewire Agent** (`agent`): Autonomous AI agent engine and multi-provider LLM runtime (Open Source, MIT).
   - **Krewire TUI** (`tui`): Lightweight, pure-Go TUI framework and terminal design primitives with zero external dependencies (Open Source).
   - **Krewire UI** (`ui`): clean, modern `.kiw` design system (66 components, Model C Go packages, pure Go & Tailwind CSS) (Open Source).
   - **Krewire Cloud** (`cloud`): Hybrid PaaS control plane, process supervisor, and edge gateway (Private Enterprise).
@@ -85,25 +86,28 @@ To prevent organizational confusion, maintainers and AI agents must strictly obs
   - **Krewire Dash** (`dash`): AI-native virtual workspace, execution sandboxes, and collaboration console (Private Enterprise).
   - **Krewire Internal** (`internal`): Private engineering governance, ADRs, and roadmaps.
   - **Krewire Portal** (`krewire.com`): Official website and documentation hub.
-  - **Community Portal** (`krewire.github.io`): Community sponsorship and public distribution portal.
+  - **Community Portal** (`krewire.github.io`): Community launchpad, contributor portal, sponsorship information, and public release distribution.
 
 ---
 
 ## 4. Licensing Posture & Maturity Matrix
 
+Licenses below summarize each repository's root `LICENSE`, verified 2026-12-11. The canonical inventory, including visibility and distribution model, is [GOV-001](./open-source-and-commercial-boundaries.md#2-repository-visibility-and-licensing-matrix); a repository's own `LICENSE` file is authoritative. Krewire as a whole is a mixed-license ecosystem.
+
 | Repository | Scope | License | Posture / Tier | Maturity Level |
 |---|---|---|---|---|
-| `krewire` | Foundational monorepo (35 domain modules) | MIT | Open Core Foundation | Production-Ready |
+| `krewire` | Foundational monorepo (36 domain modules) | MIT | Open Core Foundation | Production-Ready |
 | `hub` | Public Port & Adapter repository (3rd-party drivers & adapters) | MIT | Open Core Foundation | Production-Ready |
 | `tui` | Terminal UI framework & ANSI primitives | MIT | Open Core Foundation | Production-Ready |
 | `ui` | Component catalog & design tokens | MIT | Open Core Foundation | Production-Ready |
-| `krewire.github.io` | Community and sponsorship hub | MIT | Open Source Community | Production-Ready |
-| `krewire.com` | Official website & documentation portal | Proprietary | Official Production Workload | Production-Ready |
-| `internal` | Private governance & architecture ADRs | Private | Internal Maintainer Hub | Active Governance |
-| `cloud` | Hybrid PaaS & control plane | Commercial | Enterprise PaaS Platform | Staged / Preview |
-| `auth` | Enterprise IAM, SSO & RBAC | Commercial | Enterprise Security Platform | Staged / Preview |
-| `dash` | Virtual workspace & dev sandboxes | Commercial | Enterprise Collaboration | Staged / Preview |
-| `krew` | Autonomous ReAct AI agent & toolchain | Proprietary | Commercial AI Platform | Active Development |
+| `krewire.github.io` | Community portal & release distribution hub | MIT | Community Portal | Production-Ready |
+| `krewire.com` | Official website & documentation portal | MIT | Official Production Workload | Production-Ready |
+| `internal` | Private governance & architecture ADRs | Proprietary (private) | Internal Maintainer Hub | Active Governance |
+| `cloud` | Hybrid PaaS & control plane | Proprietary (private) | Enterprise PaaS Platform | Staged / Preview |
+| `auth` | Enterprise IAM, SSO & RBAC | Proprietary (private) | Enterprise Security Platform | Staged / Preview |
+| `dash` | Virtual workspace & dev sandboxes | Proprietary (private) | Enterprise Collaboration | Staged / Preview |
+| `krew` | Developer toolchain & CLI driver | MIT | Open Core Toolchain | Active Development |
+| `agent` | Autonomous AI agent engine & LLM provider runtime | MIT | Open Core Agent Engine | Not yet assessed |
 
 ---
 
@@ -112,7 +116,7 @@ To prevent organizational confusion, maintainers and AI agents must strictly obs
 The three architectural pillars of Krewire are non-negotiable and strictly invariant:
 
 1. **Secure**: Safety by default, standard-library-first dependencies, path traversal guards (`SafePath`), zero hardcoded secrets, contextual escaping.
-2. **Sustain**: Near-zero operational cost, 10–30 MB lean RAM footprint, single static binary embed (`CGO_ENABLED=0`), pure Go runtime, permanent MIT open core.
+2. **Sustain**: Near-zero operational cost, small RAM footprint (minimal services measured at 10–18 MiB RSS; [process baseline](../benchmarks/process-baseline.md)), single static binary embed (`CGO_ENABLED=0`), pure Go runtime, permanent MIT open core.
 3. **Scalable**: Additive growth across the 7-stage progressive pipeline without rewrites, reversible database/cache provider swapping, decoupled lateral gateways.
 
 > [!IMPORTANT]

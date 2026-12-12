@@ -1,0 +1,24 @@
+[
+  {
+    "verdict": {
+      "package": "github.com/krewire/krewire/model",
+      "score": 0.6298342541436464,
+      "min": 0.8,
+      "fail": true,
+      "warn": false,
+      "reason": "baseline measured 2026-12-11 on Apple M1 / macOS (docs/foundation/phase2/verification.md)"
+    },
+    "report": null
+  },
+  {
+    "verdict": {
+      "package": "github.com/krewire/krewire/sec",
+      "score": 0.43326039387308535,
+      "min": 0.8,
+      "fail": true,
+      "warn": false,
+      "reason": "baseline measured 2026-12-11 on Apple M1 / macOS (docs/foundation/phase2/verification.md)"
+    },
+    "report": null
+  }
+]

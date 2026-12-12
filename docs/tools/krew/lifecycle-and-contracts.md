@@ -28,8 +28,8 @@ Every Krewire project—whether a static website, fullstack application, or clou
 ```text
 ┌────────────────────────────────────────────────────────────────────────┐
 │                        STAGE 1: INITIALIZE                             │
-│  • krew new <project> [--variant]  Scaffold fresh project in new dir    │
-│  • krew init [--variant]           Equip Krewire into existing folder   │
+│  • krew new <project> [--<kind>]   Scaffold fresh project in new dir   │
+│  • krew init [--<kind>]            Equip Krewire into existing folder  │
 └───────────────────────────────────┬────────────────────────────────────┘
                                     │
                                     ▼
@@ -175,7 +175,7 @@ The `krew` devtool is a developer accelerator—not a proprietary runtime barrie
 All lifecycle commands and contracts enforce Krewire's Three Pillars:
 
 1. **Secure**: Safety by default, zero secrets in source, built-in security auditing (`krew vet --sec`).
-2. **Sustain**: 10–30 MB lean RAM footprint, single static binary embed, permanent MIT open core.
+2. **Sustain**: small RAM footprint (minimal services measured at 10–18 MiB RSS; [process baseline](../../benchmarks/process-baseline.md)), single static binary embed, permanent MIT open core.
 3. **Scalable**: Progressive pipeline scaling from static sites to distributed cloud mesh without rewrites.
 
 > [!IMPORTANT]

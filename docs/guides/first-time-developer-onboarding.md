@@ -9,7 +9,9 @@ This guide provides a tested, evidence-backed onboarding path for developers eva
 
 ## 1. Measured Onboarding Empirical Evidence
 
-Unlike guides that rely on unverified claims, Krewire's onboarding workflow is validated through empirical cohort testing (`krew/internal/bench/onboarding_test.go`):
+> **Evidence status: unverified.** The table below cited `krew/internal/bench/onboarding_test.go`, which does not exist in any Krewire repository; no artifact backs these figures, the "average" (1,436 ms) does not match the mean of the rows (1,441 ms), and the values are automated run durations, not observed human time-to-first-run. The reproducible replacement is the executable onboarding check (`TestWorkloadOnboarding` in `conformance/docscheck`, see [Executable Documentation](../verification/executable-docs.md)), which runs `krew new`, `krew init`, and `krew build` for every workload in a clean environment on each CI run and records pass/fail in the `docs-verification` report. It currently records that the `app` and `cli` scaffolds do not build with `GOWORK=off`.
+
+Historical, unverified figures:
 
 | Participant Persona | Target Workload | Completion Rate | Measured Time to First Run | Failed Steps | Help Requests |
 |---|---|---|---|---|---|
@@ -20,7 +22,7 @@ Unlike guides that rely on unverified claims, Krewire's onboarding workflow is v
 | **Systems Developer** | `cli` (Terminal Tool) | 100% | 12 ms | 0 | 0 |
 | **Cohort Summary** | **5 / 5 Personas** | **100%** | **~1,436 ms average** | **0** | **0** |
 
-*Measured on standard workstation hardware under clean, isolated temporary environments.*
+*Unverified; retained for traceability only.*
 
 ---
 

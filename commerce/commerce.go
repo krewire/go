@@ -31,11 +31,13 @@ const (
 
 // ItemDetail represents a billable line item in an order.
 type ItemDetail struct {
-	ID       string  `json:"id"`
-	Name     string  `json:"name"`
-	Price    float64 `json:"price"`
-	Quantity int     `json:"quantity"`
-	Category string  `json:"category,omitempty"`
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	// Deprecated: use UnitPrice. Price is converted with ResolveUnitPrice.
+	Price     float64 `json:"price"`
+	UnitPrice Amount  `json:"unit_price,omitzero"`
+	Quantity  int     `json:"quantity"`
+	Category  string  `json:"category,omitempty"`
 }
 
 // CustomerDetail represents the billing contact for an order.
@@ -48,8 +50,12 @@ type CustomerDetail struct {
 
 // PaymentRequest contains information necessary to initiate a payment transaction.
 type PaymentRequest struct {
-	OrderID     string            `json:"order_id"`
-	GrossAmount float64           `json:"gross_amount"`
+	OrderID string `json:"order_id"`
+	// Deprecated: use Amount. GrossAmount is converted with ResolveAmount.
+	GrossAmount float64 `json:"gross_amount"`
+	// Amount is the order total in integer minor units; it takes precedence
+	// over GrossAmount and Currency when set.
+	Amount      Amount            `json:"amount,omitzero"`
 	Currency    string            `json:"currency"` // Default: IDR
 	Tier        model.Tier        `json:"tier,omitempty"`
 	Customer    CustomerDetail    `json:"customer"`
@@ -67,19 +73,28 @@ type PaymentResponse struct {
 	Token         string        `json:"token,omitempty"`
 	Status        PaymentStatus `json:"status"`
 	ExpiryTime    time.Time     `json:"expiry_time,omitempty"`
+	// Amount is the transaction amount reported by the provider, when known.
+	Amount Amount `json:"amount,omitzero"`
 }
 
 // WebhookEvent represents an incoming payment status notification from a payment provider.
 type WebhookEvent struct {
-	OrderID           string        `json:"order_id"`
-	TransactionID     string        `json:"transaction_id"`
-	StatusCode        string        `json:"status_code"`
-	GrossAmount       float64       `json:"gross_amount"`
+	OrderID       string `json:"order_id"`
+	TransactionID string `json:"transaction_id"`
+	StatusCode    string `json:"status_code"`
+	// Deprecated: use Amount.
+	GrossAmount float64 `json:"gross_amount"`
+	// Amount is the notified amount in integer minor units, when present.
+	Amount            Amount        `json:"amount,omitzero"`
 	PaymentType       string        `json:"payment_type"`
 	TransactionStatus PaymentStatus `json:"transaction_status"`
 	FraudStatus       string        `json:"fraud_status,omitempty"`
 	SignatureKey      string        `json:"signature_key"`
-	RawPayload        []byte        `json:"-"`
+	// SignatureVerified is true only when the provider checked the payload
+	// signature against a configured secret. Settle relies on it before
+	// accepting a notification as evidence.
+	SignatureVerified bool   `json:"signature_verified"`
+	RawPayload        []byte `json:"-"`
 }
 
 // Provider defines the interface implemented by payment gateway providers (e.g., Midtrans).

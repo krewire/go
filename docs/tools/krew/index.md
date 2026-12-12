@@ -20,7 +20,7 @@ Go Stdlib ──► Krewire Modules ──► krew (Layer 3) ──► zero-conf
 
 ---
 
-AI-native engineering is part of this same toolchain, not a separate CLI. Agentic commands (`krew plan`, `krew agent`, `krew review`, `krew flow`) share the project context, task, policy, and evidence contracts with deterministic commands. Deterministic commands never need an LLM. See the [AI-Native Toolchain Contract](./ai-native-contract.md) and the [Krew engine integration note](./krew-integration.md).
+AI-native engineering is part of this same toolchain, not a separate CLI. Agentic commands (`krew chat`, `krew agent`, and the planned `krew plan`, `krew review`, `krew flow`, which are not yet registered) share the project context, task, policy, and evidence contracts with deterministic commands. Deterministic commands never need an LLM. See the [AI-Native Toolchain Contract](./ai-native-contract.md) and the [Krew engine integration note](./krew-integration.md).
 
 ---
 
@@ -29,8 +29,8 @@ AI-native engineering is part of this same toolchain, not a separate CLI. Agenti
 `krew` groups commands into cohesive operational categories:
 
 ### A. Project Scaffolding & Initialization (`project`)
-- **`krew new <name> [--kind]`**: Generates a new project directory with standard layout, starter code, and zero-configuration conventions.
-- **`krew init [--kind]`**: In-place initialization of existing directories without clobbering foreign files.
+- **`krew new <name> [--site|--book|--cli|--app|--worker|--service|--gateway|--infra]`**: Generates a new project directory with standard layout, starter code, and zero-configuration conventions.
+- **`krew init [--site|--book|--cli|--app|--worker|--service|--gateway|--infra]`**: In-place initialization of existing directories without clobbering foreign files.
 - **`krew boost install [dir]`**: Equips the repository with 21 autonomous AI agents, slash commands, and development constitution.
 
 ### B. Development & Iteration (`develop`)
@@ -83,7 +83,7 @@ krew build --minify
 
 ## 4. Documentation Sections
 
-1. **[Command Reference (`krew commands`)](./commands.md)**: Exhaustive manual for every command, argument, and flag.
+1. **[Command Reference](./commands.md)**: Exhaustive manual for every command, argument, and flag.
 2. **[Configuration Specification (zero-configuration conventions)](./configuration.md)**: Full schema reference, environment overlays, and script runner syntax.
 3. **[Development & Build Pipelines](./dev-and-build.md)**: Watch daemon, process supervision, WASM compilation, and artifact staging.
 4. **[Unified Project Lifecycle & Contracts](./lifecycle-and-contracts.md)**: The 5-stage lifecycle from init to deploy and fluid hybrid workloads.

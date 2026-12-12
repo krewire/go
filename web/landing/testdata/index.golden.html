@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dewi Bakery</title>
+<meta name="description" content="Fresh bread every morning.">
+<style>/* Landing-page sections (pack "landing").
+   Store-wide defaults are design tokens: a page sets them once on its root
+   (kiw-landing plus a kiw-pw-* and kiw-font-* class) and every section
+   inherits them unless it sets its own width. */
+:root {
+  --kiw-landing-width: 72rem;
+  --kiw-landing-width-narrow: 48rem;
+  --kiw-landing-width-wide: 90rem;
+  --kiw-landing-font: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --kiw-landing-gap: 1.5rem;
+}
+.kiw-landing { font-family: var(--kiw-landing-font); color: var(--fg, #0B1F3B); }
+.kiw-landing.kiw-pw-narrow { --kiw-landing-width: var(--kiw-landing-width-narrow); }
+.kiw-landing.kiw-pw-wide { --kiw-landing-width: var(--kiw-landing-width-wide); }
+.kiw-landing.kiw-pw-full { --kiw-landing-width: 100%; }
+.kiw-landing.kiw-font-serif { --kiw-landing-font: Georgia, 'Times New Roman', serif; }
+.kiw-landing.kiw-font-mono { --kiw-landing-font: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+.kiw-landing.kiw-font-display { --kiw-landing-font: Outfit, Inter, system-ui, sans-serif; }
+
+.kiw-sec { box-sizing: border-box; width: 100%; padding: 2.5rem 1rem; font-family: var(--kiw-landing-font); }
+.kiw-sec-inner { box-sizing: border-box; max-width: var(--kiw-landing-width); margin: 0 auto; }
+/* A nested section lives inside its container's width. */
+.kiw-sec .kiw-sec { padding-left: 0; padding-right: 0; }
+.kiw-sec .kiw-sec-inner { max-width: none; }
+
+.kiw-sec.kiw-sp-none { padding-top: 0; padding-bottom: 0; }
+.kiw-sec.kiw-sp-sm { padding-top: 1rem; padding-bottom: 1rem; }
+.kiw-sec.kiw-sp-md { padding-top: 2.5rem; padding-bottom: 2.5rem; }
+.kiw-sec.kiw-sp-lg { padding-top: 4rem; padding-bottom: 4rem; }
+.kiw-sec.kiw-sp-xl { padding-top: 6rem; padding-bottom: 6rem; }
+
+.kiw-sec.kiw-w-narrow > .kiw-sec-inner { max-width: var(--kiw-landing-width-narrow); }
+.kiw-sec.kiw-w-wide > .kiw-sec-inner { max-width: var(--kiw-landing-width-wide); }
+.kiw-sec.kiw-w-full > .kiw-sec-inner { max-width: none; }
+
+.kiw-sec.kiw-bg-subtle { background: var(--bg-2, #f2ede4); }
+.kiw-sec.kiw-bg-muted { background: var(--bg-3, #e8e2d5); }
+.kiw-sec.kiw-bg-primary { background: var(--primary, #39D353); color: var(--primary-content, #0B1F3B); }
+.kiw-sec.kiw-bg-dark { background: #0B1F3B; color: #FAF8F4; }
+
+/* Device visibility: CSS only, never a script. */
+@media (max-width: 767.98px) {
+  .kiw-vis-desktop { display: none !important; }
+}
+@media (min-width: 768px) {
+  .kiw-vis-mobile { display: none !important; }
+}
+
+.kiw-sec-heading { margin: 0 0 1rem; line-height: 1.2; letter-spacing: -0.02em; }
+h1.kiw-sec-heading { font-size: clamp(2rem, 5vw, 3rem); }
+h2.kiw-sec-heading { font-size: clamp(1.5rem, 3.5vw, 2.25rem); }
+h3.kiw-sec-heading { font-size: 1.5rem; }
+h4.kiw-sec-heading { font-size: 1.25rem; }
+.kiw-al-left { text-align: left; }
+.kiw-al-center { text-align: center; }
+.kiw-al-right { text-align: right; }
+
+.kiw-sbtn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  min-height: 2.75rem; padding: 0.6rem 1.25rem; border-radius: var(--radius, 10px);
+  font-weight: 700; text-decoration: none; border: 1px solid transparent;
+}
+.kiw-sbtn:focus-visible { outline: 2px solid var(--primary, #39D353); outline-offset: 2px; }
+.kiw-sbtn-primary { background: var(--primary, #39D353); color: var(--primary-content, #0B1F3B); }
+.kiw-sbtn-secondary { background: var(--bg-2, #f2ede4); color: var(--fg, #0B1F3B); border-color: var(--border-color, #d6cfc2); }
+.kiw-sbtn-ghost { background: transparent; color: inherit; border-color: currentColor; }
+
+.kiw-cols { display: grid; gap: var(--kiw-landing-gap); grid-template-columns: 1fr; }
+@media (min-width: 768px) {
+  .kiw-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kiw-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .kiw-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.kiw-sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+.kiw-sbtns { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.kiw-sbtns.kiw-al-center { justify-content: center; }
+.kiw-sbtns.kiw-al-right { justify-content: flex-end; }
+/* A scroll-snap strip: swipe, scroll, the pager links and the arrow keys on
+   the focused track all work without JavaScript. Nothing auto-advances, and
+   smooth scrolling is only used when the visitor allows motion. */
+.kiw-scar-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 1rem; overscroll-behavior-x: contain; }
+.kiw-scar-track:focus-visible { outline: 2px solid var(--primary, #39D353); outline-offset: 2px; }
+.kiw-scar-slide { flex: 0 0 100%; scroll-snap-align: start; min-width: 0; }
+.kiw-scar-controls { display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin-top: 0.75rem; }
+.kiw-scar-pager { display: flex; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.kiw-scar-dot { display: block; width: 0.75rem; height: 0.75rem; border-radius: 9999px; background: var(--bg-3, #e8e2d5); }
+.kiw-scar-dot[aria-current="true"] { background: var(--primary, #39D353); }
+.kiw-scar-dot:focus-visible, .kiw-scar-btn:focus-visible { outline: 2px solid var(--primary, #39D353); outline-offset: 2px; }
+.kiw-scar-btn { font: inherit; font-size: 1.25rem; width: 2.5rem; height: 2.5rem; border-radius: 9999px; border: 1px solid var(--border-color, #d6cfc2); background: var(--bg, #FAF8F4); color: inherit; cursor: pointer; }
+.kiw-scar-btn[hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .kiw-scar-track { scroll-behavior: smooth; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kiw-scar-track { scroll-behavior: auto; }
+}
+/* One column on small screens, cols columns from the breakpoint up: CSS only. */
+.kiw-scols-gap-sm { gap: 0.75rem; }
+.kiw-scols-gap-lg { gap: 2.5rem; }
+.kiw-scols-al-center { align-items: center; }
+.kiw-scols-al-start { align-items: start; }
+.kiw-scols-col { min-width: 0; }
+.kiw-sdiv { border: 0; border-top: 1px solid var(--border-color, #d6cfc2); margin: 0; }
+.kiw-sdiv-dashed { border-top-style: dashed; }
+.kiw-sdiv-dotted { border-top-style: dotted; }
+/* Without JavaScript the search box stays hidden and every question is listed;
+   each question is a native <details>, so the keyboard opens it. */
+.kiw-sfaq-search { display: grid; gap: 0.35rem; margin-bottom: 1rem; max-width: 28rem; }
+.kiw-sfaq-search[hidden] { display: none; }
+.kiw-sfaq-label { font-weight: 700; }
+.kiw-sfaq-input { font: inherit; padding: 0.6rem 0.75rem; border-radius: var(--radius, 10px); border: 1px solid var(--border-color, #d6cfc2); background: var(--bg, #FAF8F4); color: inherit; }
+.kiw-sfaq-input:focus-visible { outline: 2px solid var(--primary, #39D353); outline-offset: 2px; }
+.kiw-sfaq-list { display: grid; gap: 0.5rem; }
+.kiw-sfaq-item { border: 1px solid var(--border-subtle-color, #e5dfd3); border-radius: var(--radius, 10px); background: var(--bg, #FAF8F4); }
+.kiw-sfaq-item[hidden] { display: none; }
+.kiw-sfaq-question { cursor: pointer; padding: 0.85rem 1rem; font-weight: 700; }
+.kiw-sfaq-question:focus-visible { outline: 2px solid var(--primary, #39D353); outline-offset: 2px; }
+.kiw-sfaq-answer { padding: 0 1rem 1rem; line-height: 1.6; color: var(--fg-muted, #57677d); }
+.kiw-sfeat { list-style: none; margin: 0; padding: 0; }
+.kiw-sfeat-item { padding: 1.25rem; border-radius: var(--radius-lg, 14px); border: 1px solid var(--border-subtle-color, #e5dfd3); background: var(--bg, #FAF8F4); }
+.kiw-sfeat-icon { display: inline-block; font-size: 1.5rem; margin-bottom: 0.5rem; }
+.kiw-sfeat-title { margin: 0 0 0.35rem; font-weight: 800; }
+.kiw-sfeat-text { margin: 0; color: var(--fg-muted, #57677d); line-height: 1.6; }
+.kiw-sframe { padding: 1.5rem; border-radius: var(--radius-lg, 14px); border: 1px solid var(--border-color, #d6cfc2); background: var(--bg, #FAF8F4); }
+.kiw-sframe-shadow { box-shadow: var(--shadow-md, 0 4px 6px -1px rgba(11, 31, 59, 0.08)); }
+.kiw-sframe-plain { border-color: transparent; background: transparent; padding: 0; }
+.kiw-sframe > .kiw-sec + .kiw-sec { margin-top: 1rem; }
+.kiw-sec.kiw-sec-group { padding-top: 0; padding-bottom: 0; }
+.kiw-sgroup > .kiw-sec { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+.kiw-simg { list-style: none; margin: 0; padding: 0; }
+.kiw-simg-figure { margin: 0; }
+.kiw-simg-figure img { display: block; width: 100%; height: auto; border-radius: var(--radius, 10px); }
+.kiw-simg-link:focus-visible { outline: 2px solid var(--primary, #39D353); outline-offset: 2px; }
+.kiw-simg-caption { margin-top: 0.5rem; font-size: 0.875rem; color: var(--fg-muted, #57677d); }
+/* The list scrolls sideways on narrow screens: no menu script is needed. */
+.kiw-snav-list { display: flex; gap: 0.25rem; margin: 0; padding: 0; list-style: none; overflow-x: auto; }
+.kiw-snav.kiw-al-center .kiw-snav-list { justify-content: center; }
+.kiw-snav.kiw-al-right .kiw-snav-list { justify-content: flex-end; }
+.kiw-snav-link { display: inline-block; padding: 0.5rem 0.85rem; border-radius: var(--radius, 10px); color: inherit; text-decoration: none; font-weight: 600; white-space: nowrap; }
+.kiw-snav-link:hover { background: var(--bg-2, #f2ede4); }
+.kiw-snav-link:focus-visible { outline: 2px solid var(--primary, #39D353); outline-offset: 2px; }
+.kiw-snav-link[aria-current="page"] { text-decoration: underline; text-underline-offset: 4px; }
+.kiw-sorder-text { margin: 0 0 1.25rem; color: var(--fg-muted, #57677d); }
+.kiw-sorder-form { display: grid; gap: 1rem; max-width: 36rem; }
+.kiw-sorder-field { display: grid; gap: 0.35rem; font-weight: 600; }
+.kiw-sorder-field input, .kiw-sorder-field select, .kiw-sorder-field textarea {
+  font: inherit; padding: 0.6rem 0.75rem; border-radius: var(--radius, 10px);
+  border: 1px solid var(--border-color, #d6cfc2); background: var(--bg, #FAF8F4); color: inherit;
+}
+.kiw-sorder-field :focus-visible { outline: 2px solid var(--primary, #39D353); outline-offset: 2px; }
+.kiw-sorder-form button { justify-self: start; cursor: pointer; }
+.kiw-squote { margin: 0; padding-left: 1.25rem; border-left: 4px solid var(--primary, #39D353); }
+.kiw-squote.kiw-al-center { border-left: 0; padding-left: 0; }
+.kiw-squote-text { margin: 0 0 0.75rem; font-size: clamp(1.15rem, 2.5vw, 1.5rem); line-height: 1.5; font-style: italic; }
+.kiw-squote-cite { font-weight: 700; }
+.kiw-squote-cite cite { font-style: normal; }
+.kiw-squote-source { display: block; font-weight: 400; color: var(--fg-muted, #57677d); }
+.kiw-sec.kiw-sec-spacer { padding: 0; }
+.kiw-ssp-sm { height: 1rem; }
+.kiw-ssp-md { height: 2.5rem; }
+.kiw-ssp-lg { height: 4rem; }
+.kiw-ssp-xl { height: 6rem; }
+/* Tabs work without JavaScript: each tab is a link to its panel and :target
+   shows that panel; with scripting off every panel is shown. The script adds
+   arrow-key, Home and End navigation with a roving tabindex. */
+.kiw-stabs-list { display: flex; flex-wrap: wrap; gap: 0.25rem; border-bottom: 1px solid var(--border-color, #d6cfc2); margin-bottom: 1rem; }
+.kiw-stabs-tab { padding: 0.55rem 1rem; color: var(--fg-muted, #57677d); font-weight: 700; text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.kiw-stabs-tab:focus-visible { outline: 2px solid var(--primary, #39D353); outline-offset: 2px; }
+.kiw-stabs-tab[aria-selected="true"] { color: var(--fg, #0B1F3B); border-bottom-color: var(--primary, #39D353); }
+.kiw-stabs-panel { display: none; }
+.kiw-stabs-panel.is-active { display: block; }
+.kiw-stabs:has(> .kiw-stabs-panel:target) > .kiw-stabs-panel { display: none; }
+.kiw-stabs > .kiw-stabs-panel:target { display: block; }
+.kiw-stabs-panel[hidden] { display: none; }
+@media (scripting: none) {
+  .kiw-stabs > .kiw-stabs-panel { display: block; }
+}
+/* A saved block: the renderer resolves templateId and passes the block's
+   rendered sections as the body. */
+.kiw-sec.kiw-sec-template { padding-top: 0; padding-bottom: 0; }
+.kiw-stext-body { font-size: 1.0625rem; line-height: 1.7; color: inherit; }
+.kiw-stext-body > :first-child { margin-top: 0; }
+.kiw-stext-body > :last-child { margin-bottom: 0; }
+.kiw-stext-body a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }</style>
+</head>
+<body>
+<main class="kiw-landing kiw-pw-wide kiw-font-serif" data-kiw-page="index">
+<div class="kiw-sec kiw-sec-nav" id="s-0" data-kiw-component="SectionNav">
+  <div class="kiw-sec-inner">
+    <nav class="kiw-snav" aria-label="Page">
+      <ul class="kiw-snav-list" role="list">
+        
+          <li><a class="kiw-snav-link" href="#menu">Menu</a></li>
+        
+          <li><a class="kiw-snav-link" href="/about">About</a></li>
+        
+          <li><a class="kiw-snav-link" href="/">Gone</a></li>
+        
+      </ul>
+    </nav>
+  </div>
+</div>
+<section class="kiw-sec kiw-sec-text" id="hero" data-kiw-component="SectionText">
+  <div class="kiw-sec-inner kiw-stext kiw-al-center">
+    <h1 class="kiw-sec-heading">Fresh every day</h1>
+    <div class="kiw-stext-body"><p>Baked <strong>this morning</strong>.</p></div>
+  </div>
+</section>
+<div class="kiw-sec kiw-sec-buttons" id="s-2" data-kiw-component="SectionButtons">
+  <div class="kiw-sec-inner kiw-sbtns" role="group" aria-label="Actions">
+    
+      <a class="kiw-sbtn kiw-sbtn-primary" href="/products/sourdough">Order now</a>
+    
+      <a class="kiw-sbtn kiw-sbtn-secondary" href="https://wa.me/620000" target="_blank" rel="noopener noreferrer">Chat</a>
+    
+  </div>
+</div>
+<div class="kiw-sec kiw-sec-spacer kiw-ssp-lg kiw-vis-desktop" id="s-3" aria-hidden="true" data-kiw-component="SectionSpacer"></div>
+<section class="kiw-sec kiw-sec-frame" id="s-4" data-kiw-component="SectionFrame">
+  <div class="kiw-sec-inner">
+    <div class="kiw-sframe kiw-sframe-shadow">
+      <h2 class="kiw-sec-heading">Menu</h2>
+      <section class="kiw-sec kiw-sec-tabs" id="menu" data-kiw-component="SectionTabs">
+  <div class="kiw-sec-inner kiw-stabs">
+    <div class="kiw-stabs-list" role="tablist" aria-label="Menu">
+      
+        <a class="kiw-stabs-tab is-active" role="tab" id="menu-tab-0" href="#menu-panel-0" aria-controls="menu-panel-0" aria-selected="true">Bread</a>
+      
+        <a class="kiw-stabs-tab" role="tab" id="menu-tab-1" href="#menu-panel-1" aria-controls="menu-panel-1" aria-selected="false">Cakes</a>
+      
+    </div>
+    
+      <div class="kiw-stabs-panel is-active" role="tabpanel" id="menu-panel-0" aria-labelledby="menu-tab-0" tabindex="0"><div class="kiw-sec kiw-sec-group" id="menu-0" data-kiw-component="SectionGroup">
+  <div class="kiw-sec-inner kiw-sgroup"><section class="kiw-sec kiw-sec-columns" id="menu-0-0" data-kiw-component="SectionColumns">
+  <div class="kiw-sec-inner kiw-cols kiw-cols-2">
+    
+      <div class="kiw-scols-col"><div class="kiw-sec kiw-sec-group" id="menu-0-0-0" data-kiw-component="SectionGroup">
+  <div class="kiw-sec-inner kiw-sgroup"><section class="kiw-sec kiw-sec-features" id="menu-0-0-0-0" data-kiw-component="SectionFeatureList">
+  <div class="kiw-sec-inner">
+    <h3 class="kiw-sec-heading">Loaves</h3>
+    <ul class="kiw-sfeat kiw-cols kiw-cols-3" role="list">
+      
+        <li class="kiw-sfeat-item">
+          
+          <p class="kiw-sfeat-title">Sourdough</p>
+          <p class="kiw-sfeat-text">48h ferment</p>
+        </li>
+      
+    </ul>
+  </div>
+</section>
+</div>
+</div></div>
+    
+      <div class="kiw-scols-col"><div class="kiw-sec kiw-sec-group" id="menu-0-0-1" data-kiw-component="SectionGroup">
+  <div class="kiw-sec-inner kiw-sgroup"><section class="kiw-sec kiw-sec-images" id="menu-0-0-1-0" data-kiw-component="SectionImageList">
+  <div class="kiw-sec-inner">
+    
+    <ul class="kiw-simg kiw-cols kiw-cols-3" role="list">
+      
+        <li class="kiw-simg-item">
+          <figure class="kiw-simg-figure">
+            <img src="/img/sourdough.jpg" alt="Sourdough loaf" loading="lazy" decoding="async">
+            
+          </figure>
+        </li>
+      
+    </ul>
+  </div>
+</section>
+</div>
+</div></div>
+    
+  </div>
+</section>
+</div>
+</div></div>
+    
+      <div class="kiw-stabs-panel" role="tabpanel" id="menu-panel-1" aria-labelledby="menu-tab-1" tabindex="0"><div class="kiw-sec kiw-sec-group" id="menu-1" data-kiw-component="SectionGroup">
+  <div class="kiw-sec-inner kiw-sgroup"><section class="kiw-sec kiw-sec-quote" id="menu-1-0" data-kiw-component="SectionQuote">
+  <div class="kiw-sec-inner">
+    <figure class="kiw-squote">
+      <blockquote class="kiw-squote-text">Best cake in town.</blockquote>
+      <figcaption class="kiw-squote-cite"><cite>Rina</cite></figcaption>
+    </figure>
+  </div>
+</section>
+</div>
+</div></div>
+    
+  </div>
+</section>
+
+    </div>
+  </div>
+</section>
+<section class="kiw-sec kiw-sec-faq" id="faq" data-kiw-component="SectionFAQ">
+  <div class="kiw-sec-inner kiw-sfaq">
+    <h2 class="kiw-sec-heading">Questions</h2>
+    <div class="kiw-sfaq-search" hidden>
+      <label class="kiw-sfaq-label" for="faq-search">Search questions</label>
+      <input class="kiw-sfaq-input" type="search" id="faq-search" aria-controls="faq-list" autocomplete="off">
+    </div>
+    <p class="kiw-sfaq-status kiw-sr-only" role="status" aria-live="polite"></p>
+    <div class="kiw-sfaq-list" id="faq-list">
+      
+        <details class="kiw-sfaq-item" id="faq-item-0">
+          <summary class="kiw-sfaq-question">Do you deliver?</summary>
+          <div class="kiw-sfaq-answer">Yes, before noon.</div>
+        </details>
+      
+        <details class="kiw-sfaq-item" id="faq-item-1">
+          <summary class="kiw-sfaq-question">Pay on delivery?</summary>
+          <div class="kiw-sfaq-answer">Cash or QRIS.</div>
+        </details>
+      
+    </div>
+    <p class="kiw-sfaq-empty" hidden>No matching questions.</p>
+  </div>
+</section>
+<section class="kiw-sec kiw-sec-text" id="s-7" data-kiw-component="SectionText">
+  <div class="kiw-sec-inner kiw-stext">
+    
+    <div class="kiw-stext-body">GUEST-SIGN-UP-PROMPT</div>
+  </div>
+</section>
+<section class="kiw-sec kiw-sec-carousel kiw-vis-mobile" id="gallery" aria-roledescription="carousel" aria-label="Carousel" data-kiw-component="SectionCarousel">
+  <div class="kiw-sec-inner kiw-scar">
+    <div class="kiw-scar-track" id="gallery-track" tabindex="0">
+      
+        <div class="kiw-scar-slide" id="gallery-slide-0" role="group" aria-roledescription="slide" aria-label="1 of 2"><div class="kiw-sec kiw-sec-group" id="gallery-0" data-kiw-component="SectionGroup">
+  <div class="kiw-sec-inner kiw-sgroup"><section class="kiw-sec kiw-sec-text" id="gallery-0-0" data-kiw-component="SectionText">
+  <div class="kiw-sec-inner kiw-stext">
+    
+    <div class="kiw-stext-body">Slide A</div>
+  </div>
+</section>
+</div>
+</div></div>
+      
+        <div class="kiw-scar-slide" id="gallery-slide-1" role="group" aria-roledescription="slide" aria-label="2 of 2"><div class="kiw-sec kiw-sec-group" id="gallery-1" data-kiw-component="SectionGroup">
+  <div class="kiw-sec-inner kiw-sgroup"><section class="kiw-sec kiw-sec-text" id="gallery-1-0" data-kiw-component="SectionText">
+  <div class="kiw-sec-inner kiw-stext">
+    
+    <div class="kiw-stext-body">Slide B</div>
+  </div>
+</section>
+</div>
+</div></div>
+      
+    </div>
+    <div class="kiw-scar-controls">
+      <button type="button" class="kiw-scar-btn kiw-scar-prev" aria-controls="gallery-track" aria-label="Previous slide" hidden>&#8249;</button>
+      <ol class="kiw-scar-pager">
+        
+          <li><a class="kiw-scar-dot" href="#gallery-slide-0" aria-label="1 of 2" aria-current="true"></a></li>
+        
+          <li><a class="kiw-scar-dot" href="#gallery-slide-1" aria-label="2 of 2"></a></li>
+        
+      </ol>
+      <button type="button" class="kiw-scar-btn kiw-scar-next" aria-controls="gallery-track" aria-label="Next slide" hidden>&#8250;</button>
+    </div>
+  </div>
+</section>
+<section class="kiw-sec kiw-sec-order" id="s-9" data-kiw-component="SectionOrderForm">
+  <div class="kiw-sec-inner kiw-sorder">
+    <h2 class="kiw-sec-heading">Order</h2>
+    
+    <form class="kiw-sorder-form" method="post" action="/order">
+      
+      
+      
+      
+        
+          <label class="kiw-sorder-field"><span>Name <abbr title="required" aria-hidden="true">*</abbr></span>
+            <input type="text" name="name" autocomplete="name" required>
+          </label>
+        
+          <label class="kiw-sorder-field"><span>Phone</span>
+            <input type="tel" name="phone" autocomplete="tel">
+            
+          </label>
+        
+      
+      <button type="submit" class="kiw-sbtn kiw-sbtn-primary">Order now</button>
+    </form>
+  </div>
+</section>
+<div class="kiw-sec kiw-sec-template" id="s-10" data-kiw-template="footer" data-kiw-component="SectionTemplate">
+  <div class="kiw-sec-inner"><div class="kiw-sec kiw-sec-divider" id="s-10-0" data-kiw-component="SectionDivider">
+  <div class="kiw-sec-inner">
+    <hr class="kiw-sdiv kiw-sdiv-solid">
+  </div>
+</div>
+<section class="kiw-sec kiw-sec-text" id="s-10-1" data-kiw-component="SectionText">
+  <div class="kiw-sec-inner kiw-stext">
+    
+    <div class="kiw-stext-body">Saved footer block</div>
+  </div>
+</section>
+</div>
+</div>
+
+</main>
+<script>// Keyboard and button support for SectionCarousel. ArrowLeft, ArrowRight,
+// Home and End move between slides; the pager marks the current slide with
+// aria-current. Motion follows prefers-reduced-motion and nothing autoplays.
+(function () {
+  function init(root) {
+    if (root.hasAttribute('data-kiw-ready')) return;
+    root.setAttribute('data-kiw-ready', '');
+    var track = root.querySelector('.kiw-scar-track');
+    if (!track) return;
+    var slides = Array.prototype.filter.call(track.children, function (el) {
+      return el.classList.contains('kiw-scar-slide');
+    });
+    var dots = Array.prototype.slice.call(root.querySelectorAll('.kiw-scar-pager .kiw-scar-dot'));
+    var prev = root.querySelector('.kiw-scar-prev');
+    var next = root.querySelector('.kiw-scar-next');
+    if (slides.length === 0) return;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function current() {
+      var stride = slides.length > 1 ? slides[1].offsetLeft - slides[0].offsetLeft : track.clientWidth;
+      return Math.max(0, Math.min(slides.length - 1, Math.round(track.scrollLeft / (stride || 1))));
+    }
+    function mark(i) {
+      dots.forEach(function (d, j) {
+        if (j === i) d.setAttribute('aria-current', 'true');
+        else d.removeAttribute('aria-current');
+      });
+    }
+    function go(i) {
+      i = Math.max(0, Math.min(slides.length - 1, i));
+      track.scrollTo({ left: slides[i].offsetLeft - slides[0].offsetLeft, behavior: reduce ? 'auto' : 'smooth' });
+      mark(i);
+    }
+    if (prev) { prev.hidden = false; prev.addEventListener('click', function () { go(current() - 1); }); }
+    if (next) { next.hidden = false; next.addEventListener('click', function () { go(current() + 1); }); }
+    dots.forEach(function (d, j) {
+      d.addEventListener('click', function (e) { e.preventDefault(); go(j); });
+    });
+    track.addEventListener('keydown', function (e) {
+      if (e.target !== track) return;
+      var i = current();
+      if (e.key === 'ArrowRight') go(i + 1);
+      else if (e.key === 'ArrowLeft') go(i - 1);
+      else if (e.key === 'Home') go(0);
+      else if (e.key === 'End') go(slides.length - 1);
+      else return;
+      e.preventDefault();
+    });
+    track.addEventListener('scroll', function () { mark(current()); }, { passive: true });
+  }
+  var roots = document.querySelectorAll('[data-kiw-component="SectionCarousel"]');
+  for (var i = 0; i < roots.length; i++) init(roots[i]);
+})();</script>
+<script>// Progressive enhancement: reveal the search box and filter the questions as
+// the visitor types. Markup is never device-dependent.
+(function () {
+  function init(root) {
+    if (root.hasAttribute('data-kiw-ready')) return;
+    root.setAttribute('data-kiw-ready', '');
+    var box = root.querySelector('.kiw-sfaq-search');
+    var input = box && box.querySelector('input');
+    var list = root.querySelector('.kiw-sfaq-list');
+    if (!input || !list) return;
+    var items = Array.prototype.filter.call(list.children, function (el) {
+      return el.classList.contains('kiw-sfaq-item');
+    });
+    var empty = root.querySelector('.kiw-sfaq-empty');
+    var status = root.querySelector('.kiw-sfaq-status');
+    box.hidden = false;
+    function filter() {
+      var q = input.value.trim().toLowerCase();
+      var shown = 0;
+      items.forEach(function (item) {
+        var match = q === '' || item.textContent.toLowerCase().indexOf(q) !== -1;
+        item.hidden = !match;
+        if (match) shown++;
+      });
+      if (empty) empty.hidden = shown !== 0;
+      if (status) status.textContent = q === '' ? '' : shown + ' / ' + items.length;
+    }
+    input.addEventListener('input', filter);
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && input.value !== '') {
+        e.preventDefault();
+        input.value = '';
+        filter();
+      }
+    });
+  }
+  var roots = document.querySelectorAll('[data-kiw-component="SectionFAQ"]');
+  for (var i = 0; i < roots.length; i++) init(roots[i]);
+})();</script>
+<script>// Keyboard support for SectionTabs (WAI-ARIA tabs pattern): ArrowLeft,
+// ArrowRight, Home and End move between tabs with a roving tabindex.
+(function () {
+  function init(root) {
+    if (root.hasAttribute('data-kiw-ready')) return;
+    root.setAttribute('data-kiw-ready', '');
+    var list = root.querySelector('[role="tablist"]');
+    if (!list) return;
+    var tabs = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
+    if (tabs.length === 0) return;
+    function activate(tab, focus) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.setAttribute('tabindex', on ? '0' : '-1');
+        t.classList.toggle('is-active', on);
+        var panel = document.getElementById(t.getAttribute('aria-controls'));
+        if (panel) {
+          panel.classList.toggle('is-active', on);
+          panel.hidden = !on;
+        }
+      });
+      if (focus) tab.focus();
+    }
+    activate(list.querySelector('[aria-selected="true"]') || tabs[0], false);
+    list.addEventListener('click', function (e) {
+      var tab = e.target.closest('[role="tab"]');
+      if (!tab || tabs.indexOf(tab) < 0) return;
+      e.preventDefault();
+      activate(tab, false);
+    });
+    list.addEventListener('keydown', function (e) {
+      var i = tabs.indexOf(document.activeElement);
+      if (i < 0) return;
+      var next = null;
+      if (e.key === 'ArrowRight') next = tabs[(i + 1) % tabs.length];
+      else if (e.key === 'ArrowLeft') next = tabs[(i - 1 + tabs.length) % tabs.length];
+      else if (e.key === 'Home') next = tabs[0];
+      else if (e.key === 'End') next = tabs[tabs.length - 1];
+      if (!next) return;
+      e.preventDefault();
+      activate(next, true);
+    });
+  }
+  var roots = document.querySelectorAll('[data-kiw-component="SectionTabs"]');
+  for (var i = 0; i < roots.length; i++) init(roots[i]);
+})();</script>
+</body>
+</html>

@@ -6,25 +6,29 @@ Comprehensive command-line reference for the unified developer devtool (`krew`).
 
 ## Command Groups Overview
 
-`krew help` uses progressive disclosure: the six everyday commands are described
-in full, everything else is listed by name under its group. `krew help --all`
+`krew help` uses progressive disclosure: commands registered as core are
+described in full, everything else is listed by name under its group. `krew help --all`
 (or `krew help -a`) describes every command; `krew help <command>` shows one.
+This overview and every section below are checked against the recorded command
+registry ([`registry.json`](./registry.json), generated from `krew/core/cli/app.go`)
+by `conformance/docscheck`.
 
 ```text
 CORE WORKFLOW
-  new · dev · build · test · add · dash · make
+  chat · agent · new · dev · build · run · test · verify · add · dash · make · pkg · plugin · auth
 
 ADVANCED CAPABILITIES
   project   init · remove · update · migrate · seed · ui
-  inspect   version · info · compat · tier · config · doctor · self-update
+  inspect   version · info · compat · context · bench · tier · config · doctor · self-update
   build     bundle · serve
-  develop   run · vet · fmt · worker · gateway · mcp
+  develop   vet · fmt · worker · gateway · mcp
   ship      deploy · ws · boost · release
+  agent     daemon · sessions · export
 ```
 
-Typing a command from another tool prints the kiw equivalent, e.g.
-`kiw start` → `krew dev` or `krew run`, `kiw install` → `krew add`,
-`kiw generate` → `krew make`, `kiw preview` → `krew serve`, `kiw lint` → `krew vet`.
+Typing a command from another tool prints the krew equivalent, e.g.
+`krew start` → `krew dev` or `krew run`, `krew install` → `krew add`,
+`krew generate` → `krew make`, `krew preview` → `krew serve`, `krew lint` → `krew vet`.
 
 ### Choosing a run mode: `dev` vs `run` vs `serve`
 
@@ -86,7 +90,7 @@ krew init --site
 ```
 
 ### `krew add <package[@version] | ui/<component> | ui:<pack>>`
-Installs a Go module or activates an opt-in ecosystem plugin (such as Tailwind CSS, Svelte, or Vue), or copies Krewire UI (kui) components into `./components` (see [`krew ui`](#kiw-ui-subcommand)).
+Installs a Go module or activates an opt-in ecosystem plugin (such as Tailwind CSS, Svelte, or Vue), or copies Krewire UI (kui) components into `./components` (see [`krew ui`](#krew-ui-subcommand)).
 - **Pure Go by Default**: Krewire projects default to pure Go with native CSS design tokens and zero external toolchains.
 - **Opt-In Technology**: 
   - Adding `twcss` configures the Tailwind plugin and auto-detects runners (standalone binary in `bin/tailwindcss`, Bun, PNPM, or npm/npx).
@@ -123,7 +127,7 @@ krew update github.com/foo/bar   # Update specific external dependency
 ### `krew ui <subcommand>`
 Discovers and installs Krewire UI (kui) components, copy-and-own style. The
 catalog (props, defaults, dependencies, preview snippets, starter packs) comes
-from the `components.json` manifest of the `github.com/krewire/ui` version kiw
+from the `components.json` manifest of the `github.com/krewire/ui` version krew
 was built with.
 - `krew ui list [--json]`: catalog by category, starter packs, and the state of each installed component (`up to date`, `modified`, `update available`).
 - `krew ui info <name>`: props, class defaults, dependencies and a preview snippet.
@@ -158,44 +162,65 @@ krew make chapter introduction
 krew make doc architecture
 ```
 
-### `kiw migrate <up [n] | down [n] | redo | status | create <name>>`
-Applies the SQL files `krew make migration` writes (`migrations/<timestamp>_<name>.sql`, with `-- +up` and `-- +down` sections) using [`orm/migrate`](../../modules/orm.md#migrations-pkgormmigrate).
+### `krew migrate <up [n] | down [n] | redo | status | create <name>>`
+Applies the SQL files `krew make migration` writes (`migrations/<timestamp>_<name>.sql`, with `-- +up` and `-- +down` sections) using [`orm/migrate`](../../modules/orm.md#migrations-ormmigrate).
 ```bash
-kiw migrate create create_users   # same file as krew make migration
-kiw migrate up                    # apply every pending migration
-kiw migrate up 1                  # apply only the next one
-kiw migrate status                # STATE / MIGRATION / APPLIED AT
-kiw migrate down                  # roll back the last migration (down 3: the last three)
-kiw migrate redo                  # roll back the last migration and apply it again
+krew migrate create create_users   # same file as krew make migration
+krew migrate up                    # apply every pending migration
+krew migrate up 1                  # apply only the next one
+krew migrate status                # STATE / MIGRATION / APPLIED AT
+krew migrate down                  # roll back the last migration (down 3: the last three)
+krew migrate redo                  # roll back the last migration and apply it again
 ```
 - **Database**: `--dsn`, `--driver`, and `--dir` win over `APP_DATABASE_DSN`, `APP_DATABASE_DRIVER`, and `APP_DATABASE_MIGRATIONS` (`.env` is loaded), which win over the [`database:` section](./configuration.md#database-database) of zero-configuration conventions. The driver defaults to `sqlite` and the directory to `migrations`; a relative SQLite path is resolved from the project root.
-- **Drivers**: `krew` links only the pure-Go SQLite driver ([`orm/sqlite`](../../modules/orm.md#sqlite-driver-pkgormsqlite)). For PostgreSQL, import a driver in your app and call `migrate.Up` from it.
+- **Drivers**: `krew` links only the pure-Go SQLite driver ([`orm/sqlite`](../../modules/orm.md#sqlite-driver-ormsqlite)). For PostgreSQL, import a driver in your app and call `migrate.Up` from it.
 - **Safety**: each migration runs in a transaction with its `schema_migrations` row; concurrent runners wait for one another (`--lock-timeout`, default 30s); an applied file that was edited stops `up` and `down`, and `status` exits 1 when an applied file was edited (`modified`) or deleted (`missing`).
 
-### `kiw seed [--class <name>] [--dsn <dsn>] [--driver <driver>] [--dir <dir>]`
-Alias: `kiw db:seed`
-Seeds the database with records via Go seeders and model factories using [`orm/seeder`](../../modules/orm.md#seeder--model-factory-engine-pkgormseeder).
+### `krew seed [--class <name>] [--dsn <dsn>] [--driver <driver>] [--dir <dir>]`
+Alias: `krew db:seed` (hidden).
+Seeds the database with records via Go seeders and model factories using [`orm/seeder`](../../modules/orm.md#seeder--model-factory-engine-ormseeder).
 ```bash
-kiw seed                       # runs DatabaseSeeder (default)
-kiw seed --class UserSeeder    # runs a specific seeder class
-kiw db:seed                    # Laravel-like alias
-kiw seed --dsn test.db         # override target database DSN
+krew seed                       # runs DatabaseSeeder (default)
+krew seed --class UserSeeder    # runs a specific seeder class
+krew db:seed                    # Laravel-like alias
+krew seed --dsn test.db         # override target database DSN
 ```
 - **Database**: Inherits settings from directory conventions (`database:` section), environment variables (`APP_DATABASE_DSN`, `APP_DATABASE_DRIVER`), or explicit CLI flags.
 - **Directory**: Resolves from `seeds/` or `database/seeds/` (overridable via `database.seeds` via directory conventions or CLI flags or `--dir`).
 
-### `kiw pkg <init <name> | pack [dir] | add <src> | list | export <comp|dir>>`
-Manages standalone `.kiw` component packages and distributed UI kits ([ADR-003](../../../../internal/docs/adr/ADR-003-ui-and-terminal-presentation-engine.md)). Enables modular packaging, tar.gz (`.kpkg`) archiving with SHA-256 integrity verification, local installation into `./.krewire/`, and automated style injection with native Go packaging.
+### `krew pkg <init <name> | pack [dir] | add <src> | list | export <comp|dir>>`
+Manages standalone `.kiw` component packages and distributed UI kits ([ADR-003](https://github.com/krewire/internal/blob/main/docs/adr/ADR-003-ui-and-terminal-presentation-engine.md)). Enables modular packaging, tar.gz (`.kpkg`) archiving with SHA-256 integrity verification, local installation into `./.krewire/`, and automated style injection with native Go packaging.
 ```bash
-kiw pkg init @acme/ui             # Scaffolds standalone package with components.json
-kiw pkg pack ./my-kit              # Packs package into .kpkg distributable archive
-kiw pkg add ./dist/ui-1.0.0.kpkg   # Installs package into ./.krewire/
-kiw pkg list                       # Lists installed component packages
-kiw pkg export Card                # Validates and exports self-contained component
+krew pkg init @acme/ui             # Scaffolds standalone package with components.json
+krew pkg pack ./my-kit              # Packs package into .kpkg distributable archive
+krew pkg add ./dist/ui-1.0.0.kpkg   # Installs package into ./.krewire/
+krew pkg list                       # Lists installed component packages
+krew pkg export Card                # Validates and exports self-contained component
 ```
 - **Manifest (`components.json`)**: Declares package metadata, exported component paths, and package stylesheets (`styles`).
 - **Namespace & Aliasing**: Components from installed packages can be invoked using their package namespace (e.g. `<acme:Button />`) or imported directly via `<script> import Button from '@acme/ui'; </script>`.
-- **Integrity**: `kiw pkg pack` and `add` enforce SHA-256 checksums and `sec.SafePath` bounds to prevent ZipSlip and directory traversal vulnerabilities.
+- **Integrity**: `krew pkg pack` and `add` enforce SHA-256 checksums and `sec.SafePath` bounds to prevent ZipSlip and directory traversal vulnerabilities.
+
+### `krew plugin <subcommand> [--registry <url|path>] [--json]`
+Manages external `krew-*` plugins and searches the community ecosystem registry.
+- `--registry <url|path>`: Ecosystem registry URL or local JSON file (default `https://krewire.github.io/registry/ecosystem.json`).
+- `--json`: Machine-readable output.
+```bash
+krew plugin search postgres
+```
+
+### `krew auth <login|logout|status> [flags]`
+Manages developer authentication.
+- `--token <token>`: API token or personal access token.
+- `--user <user>` / `--email <email>`: User name or email (`--email` is an alias for `--user`).
+- `--password <password>`: Account password (non-interactive).
+- `--browser`: Launch the browser for interactive authentication.
+- `--endpoint <url>`: Custom identity/auth API endpoint.
+```bash
+krew auth login --token <token>
+krew auth status
+krew auth logout
+```
 
 ---
 
@@ -240,16 +265,36 @@ krew tier --check free  # Assert project does not exceed specified tier
 krew tier --json        # Machine-readable output for CI/CD gates
 ```
 
-### `kiw self-update [flags]`
+### `krew self-update [flags]`
 Checks for and installs the latest stable release of the `krew` devtool binary.
 - `--check`: Checks if a newer stable version is available without installing.
 - `--force`: Reinstalls or updates even if the tool is already on the latest version.
 - `--dry-run`: Simulates the update process without replacing the binary.
 - `--version <ver>`: Installs a specific target version.
 ```bash
-kiw self-update          # Update kiw to latest stable release
-kiw self-update --check  # Check for updates
-kiw self-update --force  # Force reinstall
+krew self-update          # Update krew to latest stable release
+krew self-update --check  # Check for updates
+krew self-update --force  # Force reinstall
+```
+
+### `krew context [--json] [--lint] [--scope <scope>]`
+Inspects, validates, and lints the authoritative project context for humans and AI agents.
+- `--json`: Complete project context as structured JSON.
+- `--lint`: Run context integrity checks; exit non-zero when context is missing or conflicting.
+- `--scope <scope>`: Filter context rules by architectural scope (`workspace`, `module`, `domain`, `service`, `unit`).
+```bash
+krew context --lint
+```
+
+### `krew bench [flags]`
+Runs performance benchmarks and evaluates them against a baseline.
+- `--core` / `--cli` / `--workflow`: Run only the Core primitive, CLI latency, or end-to-end workflow benchmarks.
+- `--iterations <n>`: Iterations per benchmark (default `50`).
+- `--save <path>`: Save the benchmark report (e.g. `--save baseline.json`).
+- `--compare`: Compare against the baseline report and report regressions.
+- `--json`: JSON output.
+```bash
+krew bench --json
 ```
 
 ---
@@ -342,26 +387,26 @@ Audits formatting via `gofmt`. With `--write`, automatically formats files.
 krew fmt --write
 ```
 
-### `kiw worker`
+### `krew worker`
 Runs background queue workers in local supervision mode.
 ```bash
-kiw worker
+krew worker
 ```
 
-### `kiw dash` (alias: `kiw dashboard`)
+### `krew dash` (alias: `krew dashboard`)
 Opens an interactive local developer dashboard and telemetry server visualizing microservices, background jobs, detected routes, memory metrics, and real-time SSE telemetry pulses, or manages AI-native virtual developer workspaces and isolated execution sandboxes.
 ```bash
-kiw dash
-kiw dash --port 4000 --host 127.0.0.1
-kiw dash start --sandbox=go-1.27
-kiw dash list
-kiw dash status
-kiw dash console
-kiw dash stop
+krew dash
+krew dash --port 4000 --host 127.0.0.1
+krew dash start --sandbox=go-1.27
+krew dash list
+krew dash status
+krew dash console
+krew dash stop
 ```
 
 **Options & Subcommands:**
-- `kiw dash` / `--port`, `--host`: Launch local dev dashboard & MCP telemetry server (default port `4000`).
+- `krew dash` / `--port`, `--host`: Launch local dev dashboard & MCP telemetry server (default port `4000`).
 - `start [--sandbox=<image>]`: Mount and attach to an isolated developer workspace sandbox.
 - `list`: List active developer workspaces and sandboxes.
 - `status`: Inspect Dash server connectivity, quota, and health.
@@ -377,12 +422,12 @@ kiw dash stop
 - `GET /mcp`: Unified Model Context Protocol (MCP) endpoint for AI coding agents — POST carries JSON-RPC, GET with `Accept: text/event-stream` opens the SSE stream.
 - `GET /mcp/sse`, `POST /mcp/message`: Backward-compatible MCP aliases for SSE and JSON-RPC messaging.
 
-### `kiw gateway`
+### `krew gateway`
 Runs the Krewire API Gateway reverse proxy for microservices, routing inbound HTTP requests to upstream services via local service discovery or static URLs with built-in tracing, rate limiting, and CORS.
 ```bash
-kiw gateway
-kiw gateway --port 8080 --host 0.0.0.0
-kiw gateway --routes "/api/auth=auth-service,/api/pay=https://payment.internal"
+krew gateway
+krew gateway --port 8080 --host 0.0.0.0
+krew gateway --routes "/api/auth=auth-service,/api/pay=https://payment.internal"
 ```
 
 **Options:**
@@ -395,11 +440,11 @@ kiw gateway --routes "/api/auth=auth-service,/api/pay=https://payment.internal"
 - Propagates W3C `traceparent` headers and correlation IDs across upstream services.
 - Integrates with `cloud/service/registry` for dynamic service resolution.
 
-### `kiw mcp`
+### `krew mcp`
 Starts a native Model Context Protocol (MCP) server for AI coding agents (Antigravity, Cursor, Claude Desktop, OpenCode). Exposes project metadata, routes, runtime metrics, health probes, and scaffolding tools directly to agents over stdio or HTTP/SSE.
 ```bash
-kiw mcp --stdio                      # Run over stdio (standard for AI IDEs)
-kiw mcp --port 4000 --host 127.0.0.1 # Run standalone over HTTP/SSE
+krew mcp --stdio                      # Run over stdio (standard for AI IDEs)
+krew mcp --port 4000 --host 127.0.0.1 # Run standalone over HTTP/SSE
 ```
 
 **Options:**
@@ -412,6 +457,18 @@ kiw mcp --port 4000 --host 127.0.0.1 # Run standalone over HTTP/SSE
 - **Tools**: `kiw_inspect_project`, `kiw_list_routes`, `kiw_make_scaffold`, `kiw_get_metrics`, `kiw_run_tests`.
 - **Dash Integration**: `kiw dash` (or `kiw dashboard`) also mounts the unified MCP endpoint at `http://127.0.0.1:4000/mcp` (POST JSON-RPC, GET SSE), with legacy aliases at `http://127.0.0.1:4000/mcp/sse` and `http://127.0.0.1:4000/mcp/message`.
 
+### `krew verify [flags]`
+Runs reproducible quality gates and produces an evidence-backed task verification record (see [Reproducible AI Verification](../../guides/reproducible-ai-verification.md)).
+- `--json`: Machine-readable verification record.
+- `--task <id>`: Task identifier for evidence tracking (default `active-task`).
+- `--agent <id>`: Identifier of the agent performing the verification (default `krewire-agent`).
+- `--docs`: Include the Docs-as-Code README/AGENTS and relative-link integrity gate.
+- `--ledger <path>`: Append the evidence block to a tamper-evident ledger JSON file.
+- `--verify-ledger`: Verify an existing ledger's integrity without running gates.
+```bash
+krew verify --json
+```
+
 ---
 
 ## 5. Ship Commands
@@ -423,10 +480,10 @@ krew deploy --dry-run
 krew deploy
 ```
 
-### `kiw ws <subcommand>`
+### `krew ws <subcommand>`
 Manages multi-module workspaces, monorepos, and microservice topologies.
 ```bash
-kiw ws info
+krew ws info
 ```
 
 ### `krew boost <install|status>`
@@ -442,4 +499,53 @@ Bumps semver versions and coordinates multi-module releases. Module names come f
 ```bash
 krew release krewire --bump minor --apply
 krew release --all --bump patch
+```
+
+---
+
+## 6. Agent Commands
+
+These commands drive the AI agent engine (`krewire/agent`). They need model-provider credentials; the deterministic commands above do not.
+
+### `krew chat [flags]`
+Starts an interactive AI coding session in the terminal.
+- `--workspace <dir>`: Workspace directory (default `.`).
+- `--persona <name>`: Agent persona (default `coding`).
+- `--model <name>`: Model override.
+- `--max-steps <n>`: Maximum steps per prompt (default `25`).
+- `--resume <id>`: Resume a saved session.
+- `--sessions-dir <dir>`: Custom sessions directory.
+```bash
+krew chat
+```
+
+### `krew agent [flags] "<prompt>"`
+Executes an autonomous task or prompt headless to completion.
+- `--workspace`, `--persona`, `--model`, `--max-steps`: As for `krew chat`.
+- `--brief <path|issue>`: Markdown Task Brief file or GitHub issue.
+- `--sdlc`: Run the governed SDLC workflow (Understand → Plan → Implement → Verify → Review → Report).
+```bash
+krew agent "Add unit tests for auth"
+```
+
+### `krew daemon [flags]`
+Launches an HTTP/REST and Server-Sent Events server for remote hosting.
+- `--host <addr>` (default `0.0.0.0`), `--port <n>` (default `8080`): Listen address.
+- `--token <secret>`: Shared Bearer token for authentication.
+- `--no-auth`: Disable authentication (local loopback development only).
+- `--persona <name>`, `--workspace <dir>`: Defaults for sessions.
+```bash
+krew daemon --port 8080
+```
+
+### `krew sessions [--dir <dir>]`
+Lists past conversation sessions with message and token counts.
+```bash
+krew sessions
+```
+
+### `krew export <session-id> [--format markdown] [--dir <dir>]`
+Exports a conversation transcript (default format `markdown`).
+```bash
+krew export <session-id>
 ```

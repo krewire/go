@@ -34,6 +34,12 @@ type S3Config struct {
 	SecretAccessKey string
 	UsePathStyle    bool // set true for MinIO or local emulators
 	HTTPClient      *http.Client
+	// PublicBaseURL, when set, makes URL return public URLs under it (a
+	// public bucket or CDN domain).
+	PublicBaseURL string
+	// PresignTTL, when set and PublicBaseURL is empty, makes URL return
+	// presigned GET URLs valid for that long (at most MaxPresignTTL).
+	PresignTTL time.Duration
 }
 
 // S3Store implements Store targeting S3-compatible object storage backends.
@@ -45,6 +51,8 @@ type S3Store struct {
 	secretKey    string
 	usePathStyle bool
 	client       *http.Client
+	publicBase   string
+	presignTTL   time.Duration
 }
 
 // NewS3Store initializes an S3Store.
@@ -66,6 +74,15 @@ func NewS3Store(config S3Config) (*S3Store, error) {
 		region = DefaultS3Region
 	}
 
+	if config.PublicBaseURL != "" {
+		if _, err := NewPublicURL(config.PublicBaseURL); err != nil {
+			return nil, err
+		}
+	}
+	if config.PresignTTL < 0 || config.PresignTTL > MaxPresignTTL {
+		return nil, fmt.Errorf("storage: presign ttl must be at most 7 days")
+	}
+
 	client := config.HTTPClient
 	if client == nil {
 		client = &http.Client{Timeout: DefaultS3Timeout}
@@ -79,6 +96,8 @@ func NewS3Store(config S3Config) (*S3Store, error) {
 		secretKey:    config.SecretAccessKey,
 		usePathStyle: config.UsePathStyle,
 		client:       client,
+		publicBase:   config.PublicBaseURL,
+		presignTTL:   config.PresignTTL,
 	}, nil
 }
 

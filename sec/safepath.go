@@ -212,7 +212,10 @@ func (w *SafeWorkspace) BaseDir() string {
 	return w.baseDir
 }
 
-// CleanRel validates and returns a clean, relative path safe for descriptor operations.
+// CleanRel validates and returns a clean, relative path safe for descriptor
+// operations. Lexical traversal, absolute paths outside the workspace, drive
+// letters (C:), and UNC paths (\\host\share) are rejected with
+// ErrPathTraversal; an absolute path inside the workspace is made relative.
 func (w *SafeWorkspace) CleanRel(untrustedPath string) (string, error) {
 	if w == nil || w.root == nil || w.baseDir == "" {
 		return "", ErrInvalidPath
@@ -221,32 +224,37 @@ func (w *SafeWorkspace) CleanRel(untrustedPath string) (string, error) {
 		return "", ErrInvalidPath
 	}
 	normalized := strings.ReplaceAll(untrustedPath, "\\", "/")
+	if len(normalized) >= 2 && normalized[1] == ':' && isASCIILetter(normalized[0]) {
+		return "", fmt.Errorf("%w: volume path outside workspace", ErrPathTraversal)
+	}
 	clean := filepath.Clean(filepath.FromSlash(normalized))
-	if clean == ".." || strings.HasPrefix(clean, ".."+string(filepath.Separator)) || strings.HasPrefix(clean, "../") {
+	if clean == ".." || strings.HasPrefix(clean, ".."+string(filepath.Separator)) {
 		return "", fmt.Errorf("%w: path attempts traversal outside workspace", ErrPathTraversal)
 	}
-
-	// If absolute path was given:
-	if strings.HasPrefix(clean, w.baseDir) {
-		relFromBase, err := filepath.Rel(w.baseDir, clean)
-		if err == nil && !strings.HasPrefix(relFromBase, "..") {
-			return relFromBase, nil
+	if filepath.IsAbs(clean) || strings.HasPrefix(normalized, "/") || filepath.VolumeName(clean) != "" {
+		rel, err := filepath.Rel(w.baseDir, clean)
+		if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) || filepath.IsAbs(rel) {
+			return "", fmt.Errorf("%w: absolute path outside workspace", ErrPathTraversal)
 		}
-	} else if filepath.IsAbs(clean) || strings.HasPrefix(normalized, "/") {
-		// Absolute path outside workspace
-		return "", fmt.Errorf("%w: absolute path outside workspace", ErrPathTraversal)
-	}
-
-	// Strip leading separator / volume
-	clean = strings.TrimPrefix(clean, string(filepath.Separator))
-	if vol := filepath.VolumeName(clean); vol != "" {
-		clean = strings.TrimPrefix(clean, vol)
-		clean = strings.TrimPrefix(clean, string(filepath.Separator))
-	}
-	if clean == "" {
-		clean = "."
+		return rel, nil
 	}
 	return clean, nil
+}
+
+func isASCIILetter(b byte) bool { return (b|0x20) >= 'a' && (b|0x20) <= 'z' }
+
+// confine maps an os.Root error to the sec error vocabulary. Escapes become
+// ErrPathTraversal; other errors keep their type (errors.Is(err,
+// fs.ErrNotExist) still works). os.Root errors name only the relative path,
+// so no host path is disclosed.
+func confine(err error) error {
+	if err == nil {
+		return nil
+	}
+	if strings.Contains(err.Error(), "escapes") || strings.Contains(err.Error(), "outside") {
+		return fmt.Errorf("%w: %v", ErrPathTraversal, err)
+	}
+	return err
 }
 
 // ReadFile reads the named file within the workspace.
@@ -256,40 +264,74 @@ func (w *SafeWorkspace) ReadFile(relPath string) ([]byte, error) {
 		return nil, err
 	}
 	data, err := w.root.ReadFile(clean)
-	if err != nil {
-		if errors.Is(err, os.ErrPermission) || strings.Contains(err.Error(), "escapes") {
-			return nil, fmt.Errorf("%w: %v", ErrPathTraversal, err)
-		}
-		return nil, err
-	}
-	return data, nil
+	return data, confine(err)
 }
 
-// WriteFile writes data to a file within the workspace, creating parent directories if needed.
-func (w *SafeWorkspace) WriteFile(relPath string, data []byte, perm os.FileMode) error {
+// Mkdir creates relPath and any missing parents within the workspace.
+func (w *SafeWorkspace) Mkdir(relPath string, perm os.FileMode) error {
 	clean, err := w.CleanRel(relPath)
 	if err != nil {
 		return err
 	}
-	dir := filepath.Dir(clean)
-	if dir != "." && dir != "" {
-		if err := w.root.MkdirAll(dir, 0o755); err != nil {
-			if errors.Is(err, os.ErrPermission) || strings.Contains(err.Error(), "escapes") {
-				return fmt.Errorf("%w: %v", ErrPathTraversal, err)
-			}
-			return err
-		}
-	}
-	if err := w.root.WriteFile(clean, data, perm); err != nil {
-		if errors.Is(err, os.ErrPermission) || strings.Contains(err.Error(), "escapes") {
-			return fmt.Errorf("%w: %v", ErrPathTraversal, err)
-		}
-		return err
-	}
-	return nil
+	return confine(w.root.MkdirAll(clean, perm))
 }
 
-// EditFile performs an exact substring replacement in a workspace file.
+// WriteFile atomically writes data to a file within the workspace, creating
+// parent directories if needed. See WriteFileAtomic.
+func (w *SafeWorkspace) WriteFile(relPath string, data []byte, perm os.FileMode) error {
+	return w.WriteFileAtomic(relPath, data, perm)
+}
+
+// WriteFileAtomic writes data to an exclusively created temporary file in the
+// target's directory and renames it over the target, all relative to the
+// workspace root. A reader sees either the previous content or the new one.
+// On failure the previous target is untouched and the temporary file is
+// removed. A symlink at the target is replaced, never followed.
+func (w *SafeWorkspace) WriteFileAtomic(relPath string, data []byte, perm os.FileMode) (err error) {
+	clean, err := w.CleanRel(relPath)
+	if err != nil {
+		return err
+	}
+	if clean == "." {
+		return fmt.Errorf("%w: cannot write the workspace root", ErrInvalidPath)
+	}
+	dir := filepath.Dir(clean)
+	if dir != "." {
+		if err := w.root.MkdirAll(dir, 0o755); err != nil {
+			return confine(err)
+		}
+	}
+	var f *os.File
+	var tmp string
+	for i := 0; ; i++ {
+		tmp = filepath.Join(dir, fmt.Sprintf(".%s.krewire-tmp-%d-%d", filepath.Base(clean), os.Getpid(), i))
+		f, err = w.root.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_EXCL, perm)
+		if err == nil {
+			break
+		}
+		if !errors.Is(err, os.ErrExist) || i >= 100 {
+			return confine(err)
+		}
+	}
+	defer func() {
+		if err != nil {
+			_ = w.root.Remove(tmp)
+		}
+	}()
+	if _, err = f.Write(data); err == nil {
+		err = f.Sync()
+	}
+	if cerr := f.Close(); err == nil {
+		err = cerr
+	}
+	if err != nil {
+		return confine(err)
+	}
+	return confine(w.root.Rename(tmp, clean))
+}
+
+// EditFile performs an exact substring replacement in a workspace file,
+// writing the result atomically.
 func (w *SafeWorkspace) EditFile(relPath string, target, replacement string) error {
 	data, err := w.ReadFile(relPath)
 	if err != nil {
@@ -297,53 +339,52 @@ func (w *SafeWorkspace) EditFile(relPath string, target, replacement string) err
 	}
 	content := string(data)
 	if !strings.Contains(content, target) {
-		return errors.New("target text not found in file")
+		return errors.New("sec: target text not found in file")
 	}
-	updated := strings.Replace(content, target, replacement, 1)
-	return w.WriteFile(relPath, []byte(updated), 0o644)
+	perm := os.FileMode(0o644)
+	if clean, err := w.CleanRel(relPath); err == nil {
+		if fi, err := w.root.Stat(clean); err == nil {
+			perm = fi.Mode().Perm()
+		}
+	}
+	return w.WriteFileAtomic(relPath, []byte(strings.Replace(content, target, replacement, 1)), perm)
 }
 
 // ReadDir reads directory entries within the workspace.
 func (w *SafeWorkspace) ReadDir(relPath string) ([]os.DirEntry, error) {
-	if relPath == "" || relPath == "." {
-		f, err := w.root.Open(".")
-		if err != nil {
+	if w == nil || w.root == nil {
+		return nil, ErrInvalidPath
+	}
+	clean := "."
+	if relPath != "" && relPath != "." {
+		var err error
+		if clean, err = w.CleanRel(relPath); err != nil {
 			return nil, err
 		}
-		defer f.Close()
-		return f.ReadDir(-1)
-	}
-	clean, err := w.CleanRel(relPath)
-	if err != nil {
-		return nil, err
 	}
 	f, err := w.root.Open(clean)
 	if err != nil {
-		if errors.Is(err, os.ErrPermission) || strings.Contains(err.Error(), "escapes") {
-			return nil, fmt.Errorf("%w: %v", ErrPathTraversal, err)
-		}
-		return nil, err
+		return nil, confine(err)
 	}
 	defer f.Close()
 	return f.ReadDir(-1)
 }
 
-// Remove removes the named file or empty directory in the workspace.
+// Remove removes the named file or empty directory in the workspace. A
+// symlink is removed itself; its target is never touched.
 func (w *SafeWorkspace) Remove(relPath string) error {
 	clean, err := w.CleanRel(relPath)
 	if err != nil {
 		return err
 	}
-	if err := w.root.Remove(clean); err != nil {
-		if errors.Is(err, os.ErrPermission) || strings.Contains(err.Error(), "escapes") {
-			return fmt.Errorf("%w: %v", ErrPathTraversal, err)
-		}
-		return err
+	if clean == "." {
+		return fmt.Errorf("%w: cannot remove root workspace", ErrInvalidPath)
 	}
-	return nil
+	return confine(w.root.Remove(clean))
 }
 
-// RemoveAll removes relPath and any children it contains.
+// RemoveAll removes relPath and any children it contains without following
+// symlinks out of the workspace.
 func (w *SafeWorkspace) RemoveAll(relPath string) error {
 	clean, err := w.CleanRel(relPath)
 	if err != nil {
@@ -352,16 +393,13 @@ func (w *SafeWorkspace) RemoveAll(relPath string) error {
 	if clean == "." {
 		return fmt.Errorf("%w: cannot remove root workspace", ErrInvalidPath)
 	}
-	if err := w.root.RemoveAll(clean); err != nil {
-		if errors.Is(err, os.ErrPermission) || strings.Contains(err.Error(), "escapes") {
-			return fmt.Errorf("%w: %v", ErrPathTraversal, err)
-		}
-		return err
-	}
-	return nil
+	return confine(w.root.RemoveAll(clean))
 }
 
 // SafePath returns the canonical host path for relPath, validating all bounds.
+// The result is for display or for passing to trusted tools; mutations of
+// untrusted paths must use the SafeWorkspace methods, which are not subject
+// to the check-then-use race a returned path is.
 func (w *SafeWorkspace) SafePath(relPath string) (string, error) {
 	if w == nil || w.baseDir == "" {
 		return "", ErrInvalidPath

@@ -20,7 +20,7 @@ Serves pre-built static content from `.krewire/build` and injects a lightweight 
 
 ## 2. Compilation Pipelines (`krew build`)
 
-`krew build` automatically detects the active project shape ([`shape.Detect`](../../../../krew/core/shape/shape.go)) and routes execution to the appropriate pipeline:
+`krew build` automatically detects the active project shape ([`shape.Detect`](https://github.com/krewire/krew/blob/main/core/shape/shape.go)) and routes execution to the appropriate pipeline:
 
 ```text
 krew build

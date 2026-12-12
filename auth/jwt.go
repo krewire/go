@@ -204,6 +204,11 @@ func identityFromClaims(claims Claims, required []ClaimCheck) (*Identity, bool) 
 	if sub, ok := claims["sub"]; ok {
 		id.Subject = fmt.Sprint(sub)
 	}
+	// Only a string tenant claim binds the tenant: the token is verified, but
+	// a non-string value is ambiguous and must not be coerced into a tenant.
+	if tenant, ok := claims["tenant_id"].(string); ok {
+		id.TenantID = tenant
+	}
 	switch rv := claims["roles"].(type) {
 	case []any:
 		for _, x := range rv {

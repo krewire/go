@@ -2,7 +2,7 @@
 
 Normative specification of the contract between the unified `krew` toolchain,
 its deterministic commands, and AI engines. Decision record:
-[ADR-005](../../../../internal/docs/adr/ADR-005-autonomous-agent-engine-and-toolchain-contract.md).
+[ADR-005](https://github.com/krewire/internal/blob/main/docs/adr/ADR-005-autonomous-agent-engine-and-toolchain-contract.md).
 Issues: #131, #140.
 
 | Item | Value |
@@ -14,6 +14,8 @@ Issues: #131, #140.
 | Examples | `toolchain/contract/testdata/golden/*.json` (validated by tests) |
 
 ## 1. Command model
+
+> **Implementation status:** this is the target command surface of contract v1. `krew contract`, `krew task`, `krew report`, `krew engine`, `krew completion`, `krew plan`, `krew review`, `krew flow`, and `krew agent --plan` are **not yet registered** in krew; the registered commands and flags are recorded in [`registry.json`](./registry.json) and documented in the [Command Reference](./commands.md).
 
 One executable, `krew`. Every command is classified; the classification is
 published as the `CommandCatalog` document (`contract.Catalog()`).

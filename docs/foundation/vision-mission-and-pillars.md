@@ -42,7 +42,7 @@ This document formalizes the strategic hierarchy of **Krewire**, articulating th
 │                        THE THREE PILLARS (3S)                          │
 │        [ S1: Secure ]      │    [ S2: Sustain ]    │   [ S3: Scalable ]│
 │       Safety by default    │   Near-zero cost      │  Additive growth  │
-│       Stdlib-first         │   10–30 MB lean RAM   │  7-stage pipeline │
+│       Stdlib-first         │   Small, measured RAM │  7-stage pipeline │
 │       Zero stored secrets  │   Static binary embed │  Provider swaps   │
 └───────────────────────────────────┬────────────────────────────────────┘
                                     │ implemented through
@@ -73,7 +73,7 @@ Software creation has become artificially complex and expensive. Teams are force
 
 ### Core Objectives
 1. **Eliminate Toolchain Fragmentation**: Replace incompatible multi-language stacks with one cohesive, compiled Go toolchain (`krew`) spanning sites, books, apps, workers, microservices, gateways, and infrastructure.
-2. **Engineer Near-Zero Cost Software Ownership**: Guarantee that production workloads run reliably with 10–30 MB RAM footprints on a minimal $5/month VPS, making software affordable for anyone in the world.
+2. **Engineer Near-Zero Cost Software Ownership**: Aim for production workloads with small, measured RAM footprints on a minimal $5/month VPS, making software affordable for anyone in the world.
 3. **Bridge Upstream Specification to Downstream Production**: Provide an unbroken path from the first written requirement to automated testing, deployment, and live monitoring without fragile handoffs.
 
 ---
@@ -94,7 +94,7 @@ The Three Pillars are Krewire's non-negotiable architectural invariants. They si
 ### 5.2 Sustain
 > *"Software a small team—or a single builder—can still read, run, maintain, and afford a decade from now. Near-zero cost is engineered, never discounted."*
 
-- **Near-Zero Cost Footprint**: Maintain a 10–30 MB lean RAM footprint and sub-millisecond cold starts, enabling production workloads to run indefinitely on minimal hardware.
+- **Near-Zero Cost Footprint**: Keep a small RAM footprint and fast process start (minimal services measured at 10–18 MiB RSS and tens of milliseconds to first response; [process baseline](../benchmarks/process-baseline.md)), enabling production workloads to run indefinitely on minimal hardware.
 - **Single Static Binaries**: Package applications as standalone, CGO-free binaries (`CGO_ENABLED=0`, `-ldflags="-s -w"`) with static assets and templates embedded via Go `embed.FS`.
 - **Pure-Go Runtime Discipline**: UI components and server templates compile natively via Go (`.kiw` engine), avoiding fragile `node_modules` ecosystems.
 - **Independent Modular Libraries**: Code under `krewire/*` is strictly decoupled; importing `web` does not pull in ORM or cloud dependencies. Projects pay only for what they import.

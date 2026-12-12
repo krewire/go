@@ -9,7 +9,7 @@ The `worker` workload powers autonomous background processing daemons, asynchron
 - **Supervised Lifecycle (`lifecycle`)**: Integrates with the kernel supervisor for automatic restart, health heartbeats, and graceful cancellation upon SIGTERM/SIGINT signals.
 - **Queue & Consumer Primitives (`cloud/worker`)**: Pluggable queue abstractions supporting Redis, PostgreSQL, and in-memory test queues.
 - **Concurrency & Resilience (`resilience`)**: Bounded concurrency pools (preventing thread/goroutine exhaustion), exponential backoff retries with jitter, and circuit breakers.
-- **Zero-CGO & Minimal Memory Footprint**: Runs in a lean 10–30 MB RAM profile on modest VPS nodes ($5/mo).
+- **Zero-CGO & Minimal Memory Footprint**: Targets a small RAM profile on modest VPS nodes; worker RSS is not yet measured (see the [process baseline](../benchmarks/process-baseline.md) for minimal HTTP services).
 
 ---
 

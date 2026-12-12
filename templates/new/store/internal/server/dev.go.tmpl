@@ -1,0 +1,87 @@
+package server
+
+import (
+	"net/http"
+	"time"
+
+	"<% .Module %>/internal/shop"
+
+	"github.com/krewire/krewire/auth"
+	"github.com/krewire/krewire/web"
+)
+
+// devRoutes are DEVELOPMENT-ONLY helpers on the main site. They are not
+// registered when APP_ENV=production, and config.Load keeps every other
+// environment on loopback addresses.
+func (s *Server) devRoutes(mux *http.ServeMux) {
+	// A staff token for a seeded user: owner, cs, editor or kopi-owner.
+	mux.HandleFunc("POST /dev/token/{user}", func(w http.ResponseWriter, r *http.Request) {
+		user := r.PathValue("user")
+		tenant, ok := shop.Staff[user]
+		if !ok {
+			web.WriteProblem(w, http.StatusNotFound, "unknown development user")
+			return
+		}
+		token, err := auth.SignJWT(s.cfg.JWTSecret, auth.Claims{"sub": user, "tenant_id": tenant, "exp": time.Now().Add(time.Hour).Unix()})
+		if err != nil {
+			s.fail(w, err)
+			return
+		}
+		web.JSON(w, http.StatusOK, map[string]string{"token": token})
+	})
+	if s.outbox != nil {
+		mux.HandleFunc("GET /dev/mail", func(w http.ResponseWriter, _ *http.Request) {
+			sent := []map[string]any{}
+			for _, m := range s.outbox.SentMessages() {
+				sent = append(sent, map[string]any{"to": m.To, "subject": m.Subject, "text": m.TextBody})
+			}
+			web.JSON(w, http.StatusOK, map[string]any{"messages": sent})
+		})
+	}
+	fake := s.gateway.Fake
+	if fake == nil {
+		return
+	}
+	mux.HandleFunc("GET /dev/pay/{invoice}", func(w http.ResponseWriter, r *http.Request) {
+		p, err := fake.GetStatus(r.Context(), r.PathValue("invoice"))
+		if err != nil {
+			s.page(w, http.StatusNotFound, "missing", map[string]any{"Title": "Not found", "Store": "Fake payment"})
+			return
+		}
+		s.page(w, http.StatusOK, "pay", map[string]any{"Title": "Fake payment", "Payment": p})
+	})
+	// The "Pay" button: the provider receives the money, then notifies the
+	// store exactly like a real gateway.
+	mux.HandleFunc("POST /dev/pay/{invoice}", func(w http.ResponseWriter, r *http.Request) {
+		invoice := r.PathValue("invoice")
+		sh, err := s.shops.ByInvoice(r.Context(), invoice)
+		if err == nil {
+			err = fake.Settle(invoice)
+		}
+		var payload []byte
+		if err == nil {
+			payload, err = fake.Notification(invoice)
+		}
+		if err != nil {
+			web.WriteProblem(w, http.StatusNotFound, "unknown payment")
+			return
+		}
+		s.settle(r.Context(), payload)
+		http.Redirect(w, r, s.cfg.StoreURL(sh.ID)+"/orders/return", http.StatusSeeOther)
+	})
+	// For scripts: return the signed notification without delivering it.
+	// Without settle=true the provider still reports the payment as pending.
+	mux.HandleFunc("POST /dev/notifications/{invoice}", func(w http.ResponseWriter, r *http.Request) {
+		invoice := r.PathValue("invoice")
+		if r.URL.Query().Get("settle") == "true" {
+			_ = fake.Settle(invoice)
+		}
+		payload, err := fake.Notification(invoice)
+		if err != nil {
+			web.WriteProblem(w, http.StatusNotFound, "unknown payment")
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write(payload)
+	})
+}

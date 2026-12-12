@@ -54,7 +54,7 @@ Premature microservice decomposition introduces severe distributed systems overh
 ### Keep a Modular Monolith (P2 / P3) When:
 - A single team ($\le 10$ engineers) owns the codebase.
 - Business transactions require strict ACID guarantees across domain boundaries.
-- The entire workload runs comfortably with 10–30 MB RAM on a single $5/month VPS.
+- Minimal services measured 10–18 MiB RSS ([process baseline](../benchmarks/process-baseline.md)); size the VPS from your own measurement.
 - Deployment velocity benefits from a single static binary (`CGO_ENABLED=0`).
 
 ### Transition to Specialized Workloads When:
@@ -148,7 +148,7 @@ All architectural transitions must satisfy the Three Pillars:
 1. **Secure**:
    - Zero Peer Coupling: Extracted services never share private source trees directly; boundaries are mediated by public gateways or token federation.
 2. **Sustain**:
-   - Transitions pay only for what they equip. Adding a `worker` does not transitively bloat the `app` binary. Both run smoothly within lean 10–30 MB RAM footprints.
+   - Transitions pay only for what they equip. Adding a `worker` does not transitively bloat the `app` binary. Each binary carries only what it imports.
 3. **Scalable**:
    - Every transition is additive and reversible via provider swapping (`orm.DB`, `cache.Driver`).
 

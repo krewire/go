@@ -11,11 +11,18 @@ import (
 )
 
 // Identity is the authenticated caller.
+//
+// TenantID is the tenant the identity is bound to. It is set only by a
+// verifying authenticator (an Auth session through WithUser, or the signed
+// "tenant_id" claim of a verified JWT) and never from request parameters or
+// headers; resource authorization (package authz) trusts this typed field and
+// ignores the untyped Claims map.
 type Identity struct {
-	Subject string
-	Method  string
-	Roles   []string
-	Claims  map[string]any
+	Subject  string
+	Method   string
+	TenantID string
+	Roles    []string
+	Claims   map[string]any
 }
 
 // HasRole reports whether the identity carries the role.

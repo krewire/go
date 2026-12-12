@@ -9,7 +9,6 @@ package workflow
 import (
 	"context"
 	"errors"
-	"os/exec"
 	"slices"
 	"time"
 
@@ -17,6 +16,7 @@ import (
 	"github.com/krewire/krewire/toolchain/adapter"
 	"github.com/krewire/krewire/toolchain/contract"
 	"github.com/krewire/krewire/toolchain/policy"
+	"github.com/krewire/krewire/toolchain/sandbox"
 )
 
 // Approver asks a human or control surface (e.g. Dash) to approve scope.
@@ -165,18 +165,19 @@ func outcomeFor(err error) contract.Outcome {
 	return contract.OutcomeFailed
 }
 
-// runCommand executes an authorized run_command tool call.
+// runCommand executes an authorized run_command tool call through
+// sandbox.Run: the engine-proposed argv never sees the host environment
+// beyond the default allowlist (#160 TM1, #164).
 func runCommand(ctx context.Context, root string, call contract.ToolCall, timeout time.Duration, max int, secret string) (int, string, error) {
-	ctx, cancel := context.WithTimeout(ctx, timeout)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, call.Argv[0], call.Argv[1:]...)
-	cmd.Dir = root
-	out, err := cmd.CombinedOutput()
-	var exit *exec.ExitError
-	if errors.As(err, &exit) {
-		return exit.ExitCode(), policy.Redact(string(out), max, secret), nil
+	res := sandbox.Run(ctx, sandbox.Spec{Argv: call.Argv, Root: root, Timeout: timeout, MaxOutput: max, Mask: []string{secret}})
+	out := policy.Redact(res.Output, max, secret)
+	switch res.Reason {
+	case sandbox.ReasonExited:
+		return res.ExitCode, out, nil
+	case sandbox.ReasonStartError:
+		return -1, out, res.Err
 	}
-	return 0, policy.Redact(string(out), max, secret), err
+	return -1, out + "\n[terminated: " + string(res.Reason) + "]", nil
 }
 
 // trusted clears claim citations of gates that did not pass: the host

@@ -7,6 +7,7 @@ import (
 	"io"
 	"io/fs"
 	"path/filepath"
+	"time"
 
 	"github.com/krewire/krewire/file"
 	kfs "github.com/krewire/krewire/fs"
@@ -32,15 +33,20 @@ type StreamStore interface {
 
 // ObjectInfo describes a stored object.
 type ObjectInfo struct {
-	Key  string
-	Size int64
-	Mode fs.FileMode
+	Key     string
+	Size    int64
+	Mode    fs.FileMode
+	ModTime time.Time
 }
 
 // Local stores objects below Root on a filesystem.
 type Local struct {
 	Root string
 	FS   kfs.FileSystem
+	// PublicBase is the URL prefix the objects are served under, for
+	// example "/media" or "https://cdn.example.com/media". Empty means the
+	// store has no public URLs.
+	PublicBase string
 }
 
 // NewLocal creates a local filesystem-backed Store.
@@ -127,7 +133,7 @@ func (s *Local) Stat(key string) (ObjectInfo, error) {
 	if err != nil {
 		return ObjectInfo{}, fmt.Errorf("storage: stat %q: %w", key, err)
 	}
-	return ObjectInfo{Key: filepath.ToSlash(key), Size: info.Size(), Mode: info.Mode()}, nil
+	return ObjectInfo{Key: filepath.ToSlash(key), Size: info.Size(), Mode: info.Mode(), ModTime: info.ModTime()}, nil
 }
 
 var _ Store = (*Local)(nil)

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 2,
+  "slug": "index",
+  "title": "Kopi Nusantara",
+  "lang": "en",
+  "sections": [
+    {"id": "hero", "type": "text", "props": {"level": "1", "heading": "Single-origin coffee", "text": "<p>Roasted every Monday.</p>"}},
+    {"id": "cta", "type": "buttons", "props": {"items": [
+      {"label": "Buy Gayo beans", "link": {"kind": "product", "target": "gayo-beans"}, "variant": "primary"}
+    ]}}
+  ]
+}

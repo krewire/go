@@ -8,8 +8,9 @@ System architecture, layering rules, module hierarchy, and design decisions acro
 
 Krewire is an integrated, full-stack application and developer ecosystem built in Go (1.27.1+). It unifies eight distinct software workload kinds under a single declarative control plane, standard-library-aligned domain packages, a consolidated developer CLI, and an AI-native agent constitution.
 
-The ecosystem spans eleven repositories:
-1. **`krewire`** (Core Monorepo): 35 modular domain packages without root `go.mod`, 100% Go Standard Library, CGO-free, autonomous AI engine at `ai`, `apps/`, `templates/`.
+The ecosystem spans twelve active repositories (8 public, 4 private). Visibility and licenses differ per repository; the verified inventory is in [GOV-001](./open-source-and-commercial-boundaries.md#2-repository-visibility-and-licensing-matrix).
+
+1. **`krewire`** (Core Monorepo): 36 modular domain packages without root `go.mod`, 100% Go Standard Library, CGO-free, autonomous AI engine at `ai`, `apps/`, `templates/`.
 2. **`hub`**: Public Port & Adapter repository for third-party integrations, external database drivers (`hub/sqlite`, `hub/postgres`, `hub/mysql`, `hub/redis`), and frontend compiler adapters (`hub/svelte`, `hub/tailwind`, `hub/vue`) (`github.com/krewire/hub`).
 3. **`krew`**: Unified developer toolchain, CLI driver, and autonomous AI agent runtime (`github.com/krewire/krew`).
 4. **`tui`**: Lightweight, pure-Go TUI framework and terminal primitives with zero external dependencies (`github.com/krewire/tui`).
@@ -19,7 +20,8 @@ The ecosystem spans eleven repositories:
 8. **`dash`**: Krewire Dash — AI-native virtual workspace, execution sandboxes, and collaboration presence (`github.com/krewire/dash`).
 9. **`internal`**: Documentation hub: Architecture Decision Records (ADRs), roadmaps, and contributor guides (`github.com/krewire/internal`).
 10. **`krewire.com`**: Public marketing and documentation website built with the `site` workload (`github.com/krewire/krewire.com`).
-11. **`krewire.github.io`**: Community portal and open-source sponsorship portal (`github.com/krewire/krewire.github.io`).
+11. **`krewire.github.io`**: Community launchpad, release distribution hub, contributor portal, and sponsorship information hub (`github.com/krewire/krewire.github.io`).
+12. **`agent`**: Autonomous AI agent engine, multi-provider LLM integrations, and SDLC governance runtime (`github.com/krewire/agent`).
 
 ---
 
@@ -119,47 +121,42 @@ flowchart TD
 
 ---
 
-### 3.2. Layer Definitions & Allowable Edges
+### 3.2. Layer Membership (generated)
 
-| Layer | Layer Name | Module Scope | Allowed Imports | Strictly Prohibited Imports |
-|---|---|---|---|---|
-| **Layer 5** | Scaffolding & Agentic Blueprints | `templates/boost`, `templates/init`, `templates/new` | Layers 0, 1, 2, 3, 4 | External project application code |
-| **Layer 4** | Developer Tooling | `krew` | Layers 0, 1, 2, 3 | Layer 5, Consumer application binaries |
-| **Layer 3** | Universal Developer Driver | `krew` | Layers 0, 1, 2 | Layers 4, 5 |
-| **Layer 2** | Execution & Supervision | `lifecycle`, `env`, `log` | Layers 0, 1, and `env` for `log` | Layers 3, 4, 5 (Zero domain package imports) |
-| **Layer 1** | Declarative Core & Base Primitives | `errs`, `model`, `version` | Layer 0 (stdlib only; `model` and `version` may import `errs`) | Layers 2, 3, 4, 5, Third-party packages |
-| **Layer 0** | Platform Runtime | Go Standard Library | None (Compiler runtime) | Any non-stdlib package |
+The canonical layer membership, rules, and exceptions live in the machine-readable contract
+[`conformance/architecture.json`](../../conformance/architecture.json); see
+[Architecture Contract](phase0/architecture-contract.md) for the data format and rule IDs.
+
+<!-- archcontract:layers:begin -->
+Generated from `conformance/architecture.json` (contract version 1.2.0). Do not edit by hand.
+
+| Layer | Name | Intra-layer policy | Units |
+|---|---|---|---|
+| 5 | Unified Apex Portals & Workspaces | isolated | `github.com/krewire/dash` † |
+| 4 | Application Engines & PaaS | isolated | `github.com/krewire/cloud` †, `github.com/krewire/auth` † |
+| 3 | Universal Developer Driver & CLI | acyclic | `github.com/krewire/krew` † |
+| 2 | Modular Domain Libraries & Adapters | acyclic | `apicontract`, `app`, `assets`, `auth`, `book`, `cache`, `cloud`, `collab`, `commerce`, `config`, `conformance`, `file`, `fs`, `functional`, `i18n`, `mail`, `markdown`, `observe`, `orm`, `resilience`, `router`, `runtime`, `sec`, `storage`, `templates`, `testing`, `toolchain`, `validation`, `web`, `workgraph`, `github.com/krewire/hub` †, `github.com/krewire/ui` †, `github.com/krewire/tui` †, `github.com/krewire/agent` † |
+| 1 | Core Foundation & Kernel | ranked | `errs` (rank 0), `model` (rank 1), `version` (rank 1), `env` (rank 2), `lifecycle` (rank 2), `log` (rank 3) |
+| 0 | Go Standard Library & OS Primitives | acyclic | Go standard library |
+
+† placement taken from documentation; not verified against that repository's source.
+<!-- archcontract:layers:end -->
 
 ---
 
-### 3.3. The Six Core Layering Invariants
+### 3.3. Layering Invariants
 
-The monorepo enforces six non-negotiable architectural invariants via automated test guards:
+Every invariant is a contract rule with a stable ID, enforced by
+[`conformance/archcheck`](../../conformance/archcheck) over all core modules (production and test files, all build tags):
 
-#### Invariant 1: Downward-Only Directionality
-- **Rule:** For any package import edge $A \rightarrow B$, the architectural layer of $A$ must be strictly greater than $B$ ($Layer(A) > Layer(B)$), or within Layer 3 where $A$ and $B$ form a strictly acyclic dependency.
-- **Rationale:** Prevents circular dependencies, simplifies mental models, and ensures leaf packages can be compiled, benchmarked, and audited in total isolation.
-- **Enforcement:** Verified via AST analysis in [`layering_test.go`](../../conformance/layering_test.go): `TestFoundationLayering` checks every foundation import edge against the ranked ladder, and `TestUIDoesNotImportWeb` pins the one sibling direction the architecture states explicitly.
+1. **Downward-only directionality (`ARCH-L001`)** — an edge A → B requires layer(B) < layer(A), or, in the ranked kernel layer, rank(B) < rank(A).
+2. **Peer isolation (`ARCH-L002`)** — units of an isolated layer (Layer 4 platforms, Layer 5 portals) never import each other; they collaborate through APIs, token federation, or events.
+3. **Acyclic unit graph (`ARCH-L003`)** — no module-level dependency cycles, including test imports.
+4. **Forbidden edges (`ARCH-L004`)** — explicit prohibitions such as `web` → `orm`/`cloud` (Pillar 2) and `ui` → `web`.
+5. **Foundation names no higher unit (`ARCH-L005`)** — kernel packages contain no string literal naming a unit at or above them.
+6. **Port & Adapter (`ARCH-P001`)** — core modules import only the standard library and other core modules; third-party drivers and compilers enter through `krewire/hub`. Existing violations are listed as owned, expiring exceptions in the contract.
 
-#### Invariant 2: Base Floor Invariant
-- **Rule:** `errs` is the floor of the ecosystem dependency graph: it imports the standard library only. `model` and `version` sit directly above it and may import `errs` and nothing else from the ecosystem. No base package may import a domain package.
-- **Rationale:** If base packages depended on a domain package (such as `web` or `config`), every package in the ecosystem would transitively drag those dependencies along, destroying modularity.
-- **Enforcement:** [`errs/dependency_test.go`](../../errs/dependency_test.go) (`TestImportBoundary`) and [`model/dependency_test.go`](../../model/dependency_test.go) (`TestModel_StdlibBoundary`) assert the per-package boundaries; [`layering_test.go`](../../conformance/layering_test.go) (`TestFoundationLayering`) keeps the rest of the foundation ladder ranked and acyclic.
-
-#### Invariant 3: Zero-Ecosystem Coupling in Base Foundation
-- **Rule:** Base foundation packages must contain **zero** references, string literals, or constants naming higher-layer modules or packages (`github.com/krewire/*`).
-- **Rationale:** True scalability requires that adding a new domain module never requires a corresponding code edit in a foundation package. The guard walks the foundation packages and flags any string literal that names a package ranked at or above it, so a new domain package can be added without touching them.
-- **Enforcement:** Verified via AST literal inspection in [`layering_test.go`](../../conformance/layering_test.go) (`TestFoundationNamesNoHigherPackage`).
-
-#### Invariant 4: Hermetic Core Boundary
-- **Rule:** `model` may import **only** the Go standard library and its internal `errs` sibling. It must never import external third-party dependencies or other Krewire packages.
-- **Rationale:** Ensures that business models, workload definitions, and scope hierarchies are 100% portable, pure, and immune to third-party vulnerability churn.
-- **Enforcement:** Verified in [`model/dependency_test.go`](../../model/dependency_test.go) (`TestModel_StdlibBoundary`) and [`errs/dependency_test.go`](../../errs/dependency_test.go) (`TestImportBoundary`).
-
-#### Invariant 5: Complete Tooling Isolation (No `krew` Imports)
-- **Rule:** No foundational domain module or template may ever import `krew` or `github.com/krewire/kiw`.
-- **Rationale:** Developer tooling consumes domain libraries; libraries never consume developer tooling. Logic needed by both must reside in a domain package (e.g. `hub/resolver`, `tui`), never inside CLI commands.
-- **Enforcement:** Verified via AST analysis in [`layering_test.go`](../../conformance/layering_test.go) (`TestPackagesNeverImportKiw`).
+`errs/dependency_test.go` and `model/dependency_test.go` additionally pin the kernel floor. The workspace inventory (`ARCH-C001`) keeps `go.work` and the contract in agreement.
 
 ---
 
@@ -205,7 +202,7 @@ Scope levels structure architecture and testing across the workspace.
 - **Declarative Models & Boundaries (`model`):** Scope hierarchy, licensing tiers, and project validation constraints.
 - **Versioning & Watermark (`version`):** Semantic version contracts, compatibility validation, and build signature watermarking.
 
-### B. Domain Modules (35 Modules in `krewire`)
+### B. Domain Modules (36 Modules in `krewire`)
 - **Web (`web`):** High-throughput HTTP routing, pipeline middleware, SSR templating, SSG asset pipeline, WebSocket-driven HMR, and API gateway routing.
 - **Runtime (`runtime`):** WebAssembly client engine compiled with `GOOS=js`, providing a lightweight Virtual DOM (VDOM), declarative component mounting, and reactive widget islands.
 - **Security (`sec`):** Secure defaults out-of-the-box: OWASP-compliant security headers, CSRF token generation/validation, CORS configuration, URL SSRF defense, and structured log sanitization.

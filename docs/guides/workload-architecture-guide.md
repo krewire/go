@@ -224,7 +224,7 @@ The `krew` tool acts as a developer accelerator—automating scaffolding, config
 All architectural guidance in this document enforces the Three Pillars:
 
 1. **Secure**: Safety by default, stdlib-first, SafePath directory guards, zero stored secrets.
-2. **Sustain**: Near-zero operational cost, 10–30 MB lean RAM footprint, single static binary embed, permanent MIT open core.
+2. **Sustain**: Near-zero operational cost, small RAM footprint (minimal services measured at 10–18 MiB RSS; [process baseline](../benchmarks/process-baseline.md)), single static binary embed, permanent MIT open core.
 3. **Scalable**: Additive growth across 7 progressive pipeline stages without rewrites, reversible provider swapping.
 
 > [!IMPORTANT]

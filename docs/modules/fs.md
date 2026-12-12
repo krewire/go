@@ -45,6 +45,7 @@ type FileSystem interface {
 
 ## 3. Usage Example: Unit Testing Without Disk I/O
 
+<!-- docs:compile id=fs-example -->
 ```go
 package main_test
 

@@ -29,6 +29,7 @@ markdown/
 
 ### Standard Site Rendering with Base Path
 
+<!-- docs:compile id=markdown-example -->
 ```go
 package main
 
@@ -55,11 +56,11 @@ Welcome to [Installation](./02-install.md). Check out our [architecture](archite
 
 ### Safe Rendering for Untrusted Input
 
+<!-- docs:compile id=markdown-example-2 -->
 ```go
 package main
 
 import (
-    "fmt"
     "github.com/krewire/krewire/markdown"
 )
 

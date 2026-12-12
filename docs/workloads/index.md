@@ -23,7 +23,7 @@ Every project in the Krewire ecosystem declares a primary `kind` in its [zero-co
 
 ## 2. Capability Detection (`shape`)
 
-When executing commands like `krew info` or `krew build`, the CLI uses the `shape` detector ([`shape.Detect`](../../../krew/core/shape/shape.go)):
+When executing commands like `krew info` or `krew build`, the CLI uses the `shape` detector ([`shape.Detect`](https://github.com/krewire/krew/blob/main/core/shape/shape.go)):
 1. **Declarative battery keys:** `worker:`, `service:`, `gateway:`, or `infra:` via directory conventions or CLI flags selects that capability.
 2. **Pre-init bootstrap:** `go.mod` + zero-configuration conventions + the starter `main.go` (containing `hello, krewire`) and none of `pages/`, `content/`, `cmd/`, `internal/`, `components/`. Detection reports marker `pre-init`; workload commands point at `krew init`.
 3. **Application entry point:** `main.go`, or a `cmd/*` package declaring `func main`.

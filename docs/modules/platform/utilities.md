@@ -171,3 +171,6 @@ Payment gateway integration focusing on secure checkout, tokenization, and const
 
 - **Midtrans Client**: Snap checkout tokenization, charge requests, and transaction status queries.
 - **Webhook Security**: Constant-time SHA-512 signature verification (`crypto/subtle.ConstantTimeCompare`) blocking timing attacks.
+- **Integer Money**: `Amount` (minor units + ISO 4217 currency) with explicit rounding modes; the old `float64` fields are deprecated.
+- **Status-Confirmed Settlement**: `Settler.Settle` confirms every notification with the provider's status API and returns an idempotent, audit-ready decision.
+- **Refunds, Invoice IDs and Test Kit**: optional `Refunder` behind an approval threshold, `InvoiceIDMapper` for provider-safe IDs, and `commercetest` fakes. See [`commerce.md`](../commerce.md).

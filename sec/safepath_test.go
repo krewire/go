@@ -11,7 +11,11 @@ import (
 )
 
 func TestSafePath_ValidCases(t *testing.T) {
-	baseDir := filepath.Join(t.TempDir(), "app")
+	tmp, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	baseDir := filepath.Join(tmp, "app")
 	if err := os.MkdirAll(filepath.Join(baseDir, "uploads", "avatars"), 0o755); err != nil {
 		t.Fatal(err)
 	}

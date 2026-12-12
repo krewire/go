@@ -1,6 +1,6 @@
 # Reusable Library Contracts & Capability Boundaries
 
-This specification documents the public contracts, capability boundaries, and stability expectations of all 37 foundational and domain modules in `github.com/krewire/krewire`.
+This specification documents the public contracts, capability boundaries, and stability expectations of all 36 foundational and domain modules ([inventory](./inventory.md)) in `github.com/krewire/krewire`.
 
 ---
 
@@ -50,7 +50,7 @@ The foundational modules provide reusable primitives without embedding applicati
 | `orm` | Layer 3 | Pure-Go multi-driver ORM & SQL query builder (SQLite, PostgreSQL, MySQL) with bounded connection pools. | Stable |
 | `resilience` | Layer 3 | Concurrency bulkheads, token-bucket rate limiters, exponential backoff retries, and circuit breakers. | Stable |
 | `mail` | Layer 3 | Multi-driver transactional email delivery (SMTP, Resend, SendGrid, Postmark, Memory). | Stable |
-| `commerce` | Layer 3 | Payment gateway client (Midtrans) with constant-time webhook verification. | Stable |
+| `commerce` | Layer 3 | Provider-neutral payment contract (integer `Amount`, status-confirmed `Settle`, optional `Refunder`, invoice ID mapping) with a Midtrans adapter and constant-time webhook verification. | Stable |
 | `i18n` | Layer 3 | Localization, translation message catalogs, pluralization rules, and HTTP locale middleware. | Stable |
 | `hub` | Layer 3 | Plugin registry, package resolver, and semantic version constraint solver. | Stable |
 | `cloud` | Layer 3 | Cloud execution plane: task runners, microservices, background queues, and infra blueprints. | Stable |

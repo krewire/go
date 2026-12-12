@@ -36,6 +36,8 @@ _, err = book.Build(book.Config{
 - `serve.go` — HTTP serving
 - `search.go` — client search index
 - `theme.go` — light/dark theming
+- `frontmatter.go` — frontmatter parsing, line lookup and content naming shared with companions
+- `help/` — help center companion: categories, articles, safe video embeds, feedback, comments, subscriptions
 
 ## Documentation
 

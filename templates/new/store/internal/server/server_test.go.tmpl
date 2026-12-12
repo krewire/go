@@ -1,0 +1,209 @@
+package server
+
+import (
+	"bytes"
+	"encoding/json"
+	"image"
+	"image/png"
+	"io"
+	"log/slog"
+	"mime/multipart"
+	"net/http"
+	"net/http/httptest"
+	"net/textproto"
+	"net/url"
+	"strings"
+	"sync"
+	"testing"
+
+	"<% .Module %>/internal/config"
+	"<% .Module %>/internal/shop"
+)
+
+type site struct {
+	t *testing.T
+	h http.Handler
+	s *Server
+}
+
+func newSite(t *testing.T) *site {
+	t.Helper()
+	vars := map[string]string{"UPLOAD_DIR": t.TempDir(), "HELP_CENTER": "on"}
+	cfg, err := config.Load(func(k string) string { return vars[k] })
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := shop.MemoryBackends(cfg.UploadDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s, err := New(cfg, b, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Seed(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	return &site{t: t, h: s.Handler(), s: s}
+}
+
+func (s *site) do(method, host, path, token, contentType, body string) *httptest.ResponseRecorder {
+	r := httptest.NewRequest(method, "http://"+host+":8080"+path, strings.NewReader(body))
+	if token != "" {
+		r.Header.Set("Authorization", "Bearer "+token)
+	}
+	r.Header.Set("Content-Type", contentType)
+	w := httptest.NewRecorder()
+	s.h.ServeHTTP(w, r)
+	return w
+}
+
+func (s *site) get(host, path string) *httptest.ResponseRecorder {
+	return s.do("GET", host, path, "", "", "")
+}
+
+func (s *site) token(user string) string {
+	s.t.Helper()
+	var out struct{ Token string }
+	if err := json.Unmarshal(s.do("POST", "localhost", "/dev/token/"+user, "", "", "").Body.Bytes(), &out); err != nil || out.Token == "" {
+		s.t.Fatalf("no token for %s: %v", user, err)
+	}
+	return out.Token
+}
+
+func TestHostsNeverShareAStore(t *testing.T) {
+	s := newSite(t)
+	for _, tc := range []struct {
+		host, path string
+		status     int
+		want       string
+	}{
+		{"demo.localhost", "/", 200, "Hand-drawn batik"},
+		{"demo.localhost", "/products/batik-shirt", 200, "Batik shirt"},
+		{"demo.localhost", "/products/gayo-beans", 404, ""}, // sold by another store
+		{"kopi.localhost", "/", 200, "Single-origin coffee"},
+		{"demo.localhost", "/help/", 200, "Help center"},
+		{"localhost", "/", 200, "demo store"},
+		{"admin.localhost", "/", 200, "demo store"}, // reserved: the main site
+		{"admin.localhost", "/products/batik-shirt", 404, ""},
+		{"nobody.localhost", "/", 404, "store not found"},
+		{"evil.example", "/", 404, "store not found"},
+	} {
+		w := s.get(tc.host, tc.path)
+		if w.Code != tc.status || !strings.Contains(w.Body.String(), tc.want) {
+			t.Errorf("%s%s = %d %.80q, want %d containing %q", tc.host, tc.path, w.Code, w.Body, tc.status, tc.want)
+		}
+	}
+}
+
+func ebookForm(key string) url.Values {
+	return url.Values{"product": {"pattern-ebook"}, "idempotency_key": {key}, "quantity": {"1"}, "name": {"Siti Aminah"},
+		"phone": {"081234567890"}, "email": {"siti@example.com"}, "price": {"1"}}
+}
+
+func TestCheckoutIsPaidExactlyOnce(t *testing.T) {
+	s := newSite(t)
+	form := "application/x-www-form-urlencoded"
+	if w := s.do("POST", "demo.localhost", "/checkout", "", form, url.Values{"product": {"pattern-ebook"}, "idempotency_key": {"bad"}}.Encode()); w.Code != 422 || !strings.Contains(w.Body.String(), "role=\"alert\"") {
+		t.Fatalf("invalid checkout = %d", w.Code)
+	}
+	var invoice, order string
+	for range 2 { // a double click returns the same order
+		w := s.do("POST", "demo.localhost", "/checkout", "", form, ebookForm("k1").Encode())
+		if w.Code != http.StatusSeeOther {
+			t.Fatalf("checkout = %d %s", w.Code, w.Body)
+		}
+		got := strings.TrimPrefix(w.Header().Get("Location"), "http://localhost:8080/dev/pay/")
+		if invoice != "" && got != invoice {
+			t.Fatalf("second submit created %s besides %s", got, invoice)
+		}
+		invoice, order = got, w.Result().Cookies()[0].Value
+	}
+	status := func() string { return s.get("demo.localhost", "/orders/"+order+"?status=success").Body.String() }
+	notify := func(payload []byte) int {
+		return s.do("POST", "localhost", "/webhooks/payment", "", "application/json", string(payload)).Code
+	}
+	payload := s.do("POST", "localhost", "/dev/notifications/"+invoice, "", "", "").Body.Bytes()
+
+	if code := notify(bytes.Replace(payload, []byte("79000"), []byte("1"), 1)); code != http.StatusUnauthorized {
+		t.Errorf("tampered notification = %d", code)
+	}
+	if code := notify(payload); code != http.StatusServiceUnavailable || !strings.Contains(status(), "Waiting for payment") {
+		t.Errorf("unconfirmed notification = %d; the order must stay pending", code)
+	}
+	s.do("POST", "localhost", "/dev/notifications/"+invoice+"?settle=true", "", "", "")
+	var wg sync.WaitGroup
+	for range 8 {
+		wg.Go(func() { notify(payload) })
+	}
+	wg.Wait()
+	if !strings.Contains(status(), "your payment was received") {
+		t.Fatal("order is not paid after a confirmed settlement")
+	}
+	if n := s.s.outbox.Count(); n != 1 {
+		t.Errorf("%d receipts sent, want exactly 1", n)
+	}
+}
+
+// TestUploadsAreValidatedAndServed stores a real image and refuses a script
+// that claims to be one.
+func TestUploadsAreValidatedAndServed(t *testing.T) {
+	s := newSite(t)
+	var img bytes.Buffer
+	if err := png.Encode(&img, image.NewRGBA(image.Rect(0, 0, 2, 2))); err != nil {
+		t.Fatal(err)
+	}
+	upload := func(user string, data []byte) *httptest.ResponseRecorder {
+		var body bytes.Buffer
+		m := multipart.NewWriter(&body)
+		part, _ := m.CreatePart(textproto.MIMEHeader{"Content-Type": {"image/png"},
+			"Content-Disposition": {`form-data; name="image"; filename="photo.png"`}})
+		_, _ = part.Write(data)
+		_ = m.Close()
+		return s.do("POST", "demo.localhost", "/admin/media", s.token(user), m.FormDataContentType(), body.String())
+	}
+	if w := upload("cs", img.Bytes()); w.Code != 403 {
+		t.Errorf("upload as cs = %d", w.Code)
+	}
+	if w := upload("editor", []byte("<script>alert(1)</script>")); w.Code != 415 {
+		t.Errorf("script upload = %d %s", w.Code, w.Body)
+	}
+	var out struct {
+		Files []struct{ URL, Tenant string }
+	}
+	if w := upload("editor", img.Bytes()); w.Code != 201 || json.Unmarshal(w.Body.Bytes(), &out) != nil || len(out.Files) != 1 {
+		t.Fatalf("upload = %d %s", w.Code, w.Body)
+	}
+	if f := out.Files[0]; f.Tenant != "demo" || !bytes.Equal(s.get("demo.localhost", f.URL).Body.Bytes(), img.Bytes()) {
+		t.Errorf("uploaded file is not served at %s", f.URL)
+	}
+}
+
+func TestStaffRolesGuardTheStoreAPI(t *testing.T) {
+	s := newSite(t)
+	product := `{"name":"Sticker","kind":"physical","price":{"minor":5000,"currency":"IDR"},"weight_grams":10}`
+	for _, tc := range []struct {
+		user, method, host, path, body string
+		status                         int
+	}{
+		{"", "PUT", "demo.localhost", "/admin/products/sticker", product, 401},
+		{"cs", "PUT", "demo.localhost", "/admin/products/sticker", product, 403},
+		{"kopi-owner", "PUT", "demo.localhost", "/admin/products/sticker", product, 404},
+		{"owner", "PUT", "demo.localhost", "/admin/products/sticker", `{"name":"x"}`, 422},
+		{"editor", "PUT", "demo.localhost", "/admin/products/sticker", product, 200},
+		{"editor", "GET", "demo.localhost", "/admin/orders", "", 403},
+		{"cs", "GET", "demo.localhost", "/admin/orders", "", 200},
+		{"owner", "GET", "kopi.localhost", "/admin/orders", "", 404},
+	} {
+		token := ""
+		if tc.user != "" {
+			token = s.token(tc.user)
+		}
+		if w := s.do(tc.method, tc.host, tc.path, token, "application/json", tc.body); w.Code != tc.status {
+			t.Errorf("%s %s %s%s = %d, want %d: %s", tc.user, tc.method, tc.host, tc.path, w.Code, tc.status, w.Body)
+		}
+	}
+	if w := s.get("demo.localhost", "/products/sticker"); w.Code != 200 {
+		t.Errorf("new product page = %d", w.Code)
+	}
+}

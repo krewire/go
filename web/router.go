@@ -225,12 +225,19 @@ func (r *Router) Mount(prefix string, fn func(*Router), mws ...Middleware) *Rout
 }
 
 // applyChain folds route-level middleware around h, outermost first, adapting
-// standard http.Handler middleware so handlers keep receiving Params.
+// standard http.Handler middleware so handlers keep receiving Params and
+// middleware can read them through req.PathValue.
 func applyChain(chain []Middleware, h HandlerFunc) HandlerFunc {
 	for i := len(chain) - 1; i >= 0; i-- {
 		mw := chain[i]
 		next := h
 		h = func(w http.ResponseWriter, req *http.Request, p Params) {
+			// Expose matched params through the standard PathValue API so
+			// http.Handler middleware (e.g. authorization resolvers) can
+			// address the routed resource.
+			for k, v := range p {
+				req.SetPathValue(k, v)
+			}
 			var inner HandlerFunc = next
 			stub := http.HandlerFunc(func(rw http.ResponseWriter, rr *http.Request) {
 				inner(rw, rr, p)

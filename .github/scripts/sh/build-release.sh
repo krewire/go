@@ -10,6 +10,9 @@
 #   TARGETS            space-separated GOOS/GOARCH list (default: the support matrix)
 #   SOURCE_DATE_EPOCH  build timestamp; defaults to the commit time of HEAD
 #   SBOM               1 (default) writes a CycloneDX SBOM per binary; 0 skips it
+#   HUB_DIR, UI_DIR    sibling checkouts bundled into the source archive
+#                      (default ../hub, ../ui — the layout go.work expects)
+#   HUB_REF, UI_REF    sibling revisions to bundle (default HEAD)
 #
 # The same script is used by the stable and nightly pipelines and can be run
 # locally; two runs on the same commit produce bit-for-bit identical binaries.
@@ -48,10 +51,22 @@ sha256() {
 mkdir -p "${OUT}"
 
 if [ -z "${BINARIES}" ]; then
-  echo "krewire is a pure library monorepo; creating reproducible multi-module source bundle."
+  # Workspace-complete source bundle: go.work references sibling hub/ui
+  # modules, so the bundle carries those repositories at the paths go.work
+  # expects (see docs/foundation/release-and-compatibility.md).
+  echo "krewire is a pure library monorepo; creating workspace-complete source bundle."
   BUNDLE="krewire-${VERSION}-source.tar.gz"
-  tar --sort=name --mtime="@${SOURCE_DATE_EPOCH}" --owner=0 --group=0 --numeric-owner \
-    --exclude='.git' --exclude='.github' --exclude='dist' -cf - . | gzip -n > "${OUT}/${BUNDLE}"
+  HUB_DIR="${HUB_DIR:-../hub}"
+  UI_DIR="${UI_DIR:-../ui}"
+  ROOT="$(pwd)"
+  (
+    cd .github/scripts/go/srcbundle
+    GOWORK=off CGO_ENABLED=0 go run . \
+      -version "${VERSION}" -epoch "${SOURCE_DATE_EPOCH}" -out "$(cd "${ROOT}" && cd "${OUT}" && pwd)/${BUNDLE}" \
+      -repo "krewire=${ROOT}" \
+      -repo "hub=$(cd "${ROOT}" && cd "${HUB_DIR}" && pwd)@${HUB_REF:-HEAD}" \
+      -repo "ui=$(cd "${ROOT}" && cd "${UI_DIR}" && pwd)@${UI_REF:-HEAD}"
+  )
 else
   PKG="github.com/krewire/krewire/version"
   SBOM="${SBOM:-1}"
@@ -114,6 +129,10 @@ GO_VERSION="$(go env GOVERSION)"
   printf '  "distribution_type": "%s",\n' "$([ -z "${BINARIES}" ] && echo "pure-library" || echo "executable")"
   if [ -z "${BINARIES}" ]; then
     printf '  "source_bundle": "krewire-%s-source.tar.gz",\n' "${VERSION}"
+    printf '  "source_contract": "workspace-complete",\n'
+    printf '  "source_workspace": {"krewire": "%s", "hub": "%s", "ui": "%s"},\n' "${COMMIT}" \
+      "$(git -C "${HUB_DIR}" rev-parse "${HUB_REF:-HEAD}^{commit}")" \
+      "$(git -C "${UI_DIR}" rev-parse "${UI_REF:-HEAD}^{commit}")"
   fi
   printf '  "targets": ['
   sep=""

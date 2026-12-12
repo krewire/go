@@ -1,0 +1,89 @@
+package shop
+
+import (
+	"context"
+	"embed"
+	"errors"
+
+	"github.com/krewire/krewire/auth/authz"
+	"github.com/krewire/krewire/commerce"
+	"github.com/krewire/krewire/commerce/storeaccess"
+	"github.com/krewire/krewire/web/landing"
+)
+
+//go:embed seed/*.json
+var seedPages embed.FS
+
+// Staff maps the development users to their tenant (merchant account). Their
+// store roles are the memberships created by Seed.
+var Staff = map[string]string{
+	"owner": "ten_demo", "cs": "ten_demo", "editor": "ten_demo", "kopi-owner": "ten_kopi",
+}
+
+// Seed opens two sample stores with products, a published home page and staff.
+// Replace it with your own onboarding.
+func Seed(ctx context.Context, shops *Shops, editor *landing.Editor, staff *storeaccess.Service) error {
+	demo := shops.Add(storeaccess.Store{ID: "demo", TenantID: "ten_demo"}, "Demo Store")
+	kopi := shops.Add(storeaccess.Store{ID: "kopi", TenantID: "ten_kopi"}, "Kopi Nusantara")
+	for shop, products := range map[*Shop][]commerce.Product{
+		demo: {
+			{ID: "batik-shirt", Name: "Batik shirt", Kind: commerce.ProductPhysical, Price: commerce.IDR(249_000), WeightGrams: 350,
+				Variants: []commerce.Variant{{ID: "m", Name: "Size M"}, {ID: "l", Name: "Size L", Price: commerce.IDR(259_000)}},
+				Bumps:    []commerce.OrderBump{{ID: "gift-wrap", Name: "Gift wrap", Price: commerce.IDR(15_000)}}},
+			{ID: "pattern-ebook", Name: "Batik pattern e-book", Kind: commerce.ProductDigital, Price: commerce.IDR(79_000),
+				DeliveryURL: "https://example.com/downloads/batik-patterns"},
+		},
+		kopi: {{ID: "gayo-beans", Name: "Gayo coffee beans 250 g", Kind: commerce.ProductPhysical, Price: commerce.IDR(95_000), WeightGrams: 250}},
+	} {
+		for _, p := range products {
+			if err := shop.Catalog.PutProduct(ctx, p); err != nil {
+				return err
+			}
+		}
+	}
+	if err := demo.Catalog.PutCoupon(ctx, commerce.Coupon{Code: "WELCOME10", Kind: commerce.CouponPercent, PercentBPS: 1000,
+		MaxUsesPerCustomer: 1}); err != nil {
+		return err
+	}
+	for _, sh := range []*Shop{demo, kopi} {
+		if err := seedPage(ctx, editor, sh.ID); err != nil {
+			return err
+		}
+	}
+
+	owner := authz.Principal{Subject: "owner", Kind: authz.KindUser, TenantID: demo.TenantID}
+	if _, err := staff.Found(ctx, owner, demo.Store); err != nil {
+		return err
+	}
+	for user, role := range map[string]storeaccess.Role{"cs": storeaccess.RoleCS, "editor": storeaccess.RoleContentEditor} {
+		if _, err := staff.Invite(ctx, owner, demo.Store, user, demo.TenantID, role); err != nil {
+			return err
+		}
+		p := authz.Principal{Subject: user, Kind: authz.KindUser, TenantID: demo.TenantID}
+		if _, err := staff.Accept(ctx, p, demo.Store); err != nil {
+			return err
+		}
+	}
+	_, err := staff.Found(ctx, authz.Principal{Subject: "kopi-owner", Kind: authz.KindUser, TenantID: kopi.TenantID}, kopi.Store)
+	return err
+}
+
+func seedPage(ctx context.Context, editor *landing.Editor, storeID string) error {
+	data, err := seedPages.ReadFile("seed/" + storeID + ".json")
+	if err != nil {
+		return err
+	}
+	page, err := landing.Decode(data)
+	if err != nil {
+		return err
+	}
+	seeder := landing.Actor{ID: "seed"}
+	rec, err := editor.Create(ctx, seeder, storeID, page)
+	if errors.Is(err, landing.ErrExists) {
+		return nil // durable page store: keep the merchant's edits
+	} else if err != nil {
+		return err
+	}
+	_, err = editor.Publish(ctx, seeder, storeID, page.Slug, rec.Version)
+	return err
+}

@@ -55,11 +55,26 @@ jobs:
             fi
           done
 
-      - name: Qualify Workload & Architecture Conformance
+      - name: Architecture boundary enforcement (archcheck)
+        # Contract-driven AST analyzer (krewire/krewire#166, #168); exit 1 on
+        # any blocking finding, 2 on contract or I/O errors.
+        shell: bash
         run: |
           mkdir -p conformance-evidence
-          go test -v -count=1 ./conformance ./errs ./model | tee conformance-evidence/test-output.txt
-          printf "### Workload & Architecture Conformance Summary\n\n- **Status**: PASSED\n- **Toolchain**: Go 1.27.3 (Pure-Go Workspace)\n- **Layering & Conformance Modules**: Verified github.com/krewire/krewire/conformance, errs, and model\n- **Quality Gates**: All architecture layering, peer decoupling, and toolchain contract gates passed cleanly.\n" > conformance-evidence/summary.md
+          go run ./conformance/cmd/archcheck -format json > conformance-evidence/archcheck.json || { go run ./conformance/cmd/archcheck; exit 1; }
+          go run ./conformance/cmd/archcheck -latency-budget 250ms | tail -n 1
+
+      - name: Qualify Workload & Architecture Conformance
+        # shell: bash enables pipefail, so a failing `go test | tee` fails the
+        # step and the PASSED summary below is never written after a failure
+        # (drift baseline F7).
+        shell: bash
+        run: |
+          mkdir -p conformance-evidence
+          set -o pipefail
+          KREWIRE_CONFORMANCE_OUT="${PWD}/conformance-evidence" \
+            go test -v -count=1 ./conformance/... ./errs ./model | tee conformance-evidence/test-output.txt
+          printf "### Workload & Architecture Conformance Summary\n\n- **Status**: PASSED\n- **Toolchain**: Go 1.27.3 (Pure-Go Workspace)\n- **Layering & Conformance Modules**: Verified github.com/krewire/krewire/conformance, errs, and model\n- **Quality Gates**: All architecture layering, peer decoupling, toolchain contract, and store starter (clean clone) gates passed cleanly.\n" > conformance-evidence/summary.md
 
       - name: Publish summary
         if: always()

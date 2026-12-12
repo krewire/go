@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 2,
+  "slug": "index",
+  "title": "Demo Store",
+  "description": "Hand-drawn batik, shipped from Yogyakarta.",
+  "lang": "en",
+  "sections": [
+    {"id": "hero", "type": "text", "props": {"level": "1", "heading": "Hand-drawn batik", "text": "<p>Made to order by artisans in Yogyakarta.</p>"}},
+    {"id": "cta", "type": "buttons", "props": {"items": [
+      {"label": "Buy the shirt", "link": {"kind": "product", "target": "batik-shirt"}, "variant": "primary"},
+      {"label": "Get the e-book", "link": {"kind": "product", "target": "pattern-ebook"}, "variant": "secondary"}
+    ]}},
+    {"id": "why", "type": "feature_list", "props": {"heading": "Why shop here", "items": [
+      {"title": "Made by hand", "text": "Every piece is drawn with a canting."},
+      {"title": "Ships across Indonesia", "text": "We confirm the courier with you after you order."}
+    ]}},
+    {"id": "order", "type": "order_form", "props": {"heading": "Order now", "submitLabel": "Continue to checkout",
+      "products": [{"value": "batik-shirt", "label": "Batik shirt"}, {"value": "pattern-ebook", "label": "Batik pattern e-book"}],
+      "fields": [
+        {"name": "name", "label": "Name", "required": true},
+        {"name": "phone", "label": "WhatsApp number", "required": true},
+        {"name": "quantity", "label": "Quantity"}
+      ]}}
+  ]
+}

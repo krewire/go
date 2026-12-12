@@ -47,3 +47,14 @@ func main() {
 - **Secure (S1)**: Runs in browser's sandboxed WebAssembly execution environment; auto-escapes DOM text to prevent XSS.
 - **Sustainable (S2)**: Pure Go runtime; compiled with standard Go WASM toolchain.
 - **Scalable (S3)**: Unified hydration contract supporting Go WASM, Svelte 5, and Vue 3 islands.
+
+---
+
+## 5. Server Concurrency Primitives (Phase 1)
+
+Server-side packages in the same module, standard library only
+([contracts](../foundation/phase1/contracts.md), [architecture](../foundation/phase1/architecture.md)):
+
+- **`runtime/supervisor`**: `New(ctx)`, `Group.Go`, `Group.Sub`, `Group.Wait`; first failure cancels the tree, children never outlive parents; `Protect` / `Guard` trap panics (`*PanicError`) and `runtime.Goexit` (`ErrGoexit`).
+- **`runtime/pool`**: `New(Config{Workers, Queue, Policy})` with `Block`, `Reject` or `Shed`; `Submit` returns a `*Task` handle, `Go` is fire-and-forget; `Stats` for starvation diagnosis.
+- **`runtime/governor`**: samples `runtime/metrics`, calls `debug.FreeOSMemory` above `SoftLimit`, scopes `debug.SetMemoryLimit(HardLimit)` to `Run`; `UnderPressure` feeds admission control.

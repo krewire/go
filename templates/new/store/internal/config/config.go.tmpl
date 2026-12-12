@@ -1,0 +1,184 @@
+// Package config reads the process environment into a validated Config.
+package config
+
+import (
+	"crypto/rand"
+	"errors"
+	"fmt"
+	"net"
+	"net/netip"
+	"net/url"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+
+	"github.com/krewire/krewire/env"
+)
+
+// Payment providers.
+const (
+	ProviderFake     = "fake"
+	ProviderDOKU     = "doku"
+	ProviderXendit   = "xendit"
+	ProviderMidtrans = "midtrans"
+)
+
+// Config is the validated configuration.
+type Config struct {
+	Env       env.Env
+	Addr      string
+	PublicURL *url.URL
+	// JWTSecret verifies staff tokens (HS256).
+	JWTSecret      []byte
+	UploadDir      string
+	TrustedProxies []netip.Prefix
+	// HelpCenter serves the articles of internal/server/help at /help/.
+	HelpCenter bool
+	Payment    Payment
+	Mail       Mail
+}
+
+// Payment selects and configures the payment provider.
+type Payment struct {
+	Provider string
+	// Live uses the provider's production environment. Off by default.
+	Live                                 bool
+	DOKUClientID, DOKUSecretKey          string
+	DOKUChannels                         []string
+	XenditSecretKey, XenditToken         string
+	MidtransServerKey, MidtransClientKey string
+}
+
+// Mail configures transactional email. An empty Host keeps mail in memory.
+type Mail struct {
+	From, Host, Username, Password string
+	Port                           int
+}
+
+// Dev reports whether development helpers (fake payments, staff tokens) are
+// available.
+func (c Config) Dev() bool { return c.Env != env.EnvProduction }
+
+// SiteURL is the origin of the main site.
+func (c Config) SiteURL() string { return c.PublicURL.Scheme + "://" + c.PublicURL.Host }
+
+// StoreURL is the origin of a store: a subdomain of the main site.
+func (c Config) StoreURL(storeID string) string {
+	return c.PublicURL.Scheme + "://" + storeID + "." + c.PublicURL.Host
+}
+
+// BaseDomain is the domain stores are subdomains of.
+func (c Config) BaseDomain() string { return c.PublicURL.Hostname() }
+
+// Load reads the configuration with getenv (os.Getenv in main). Error messages
+// name variables, never their values.
+func Load(getenv func(string) string) (Config, error) {
+	var problems []error
+	fail := func(format string, args ...any) { problems = append(problems, fmt.Errorf(format, args...)) }
+	get := func(key, fallback string) string {
+		if v := strings.TrimSpace(getenv(key)); v != "" {
+			return v
+		}
+		return fallback
+	}
+
+	c := Config{Addr: get("ADDR", "127.0.0.1:8080"), JWTSecret: []byte(get("AUTH_JWT_SECRET", "")),
+		Payment: Payment{Provider: get("PAYMENT_PROVIDER", ProviderFake),
+			DOKUClientID: get("DOKU_CLIENT_ID", ""), DOKUSecretKey: get("DOKU_SECRET_KEY", ""),
+			DOKUChannels:    list(get("DOKU_CHANNELS", "QRIS")),
+			XenditSecretKey: get("XENDIT_SECRET_KEY", ""), XenditToken: get("XENDIT_CALLBACK_TOKEN", ""),
+			MidtransServerKey: get("MIDTRANS_SERVER_KEY", ""), MidtransClientKey: get("MIDTRANS_CLIENT_KEY", "")},
+		Mail: Mail{From: get("MAIL_FROM", "store@localhost"), Host: get("SMTP_HOST", ""),
+			Username: get("SMTP_USERNAME", ""), Password: get("SMTP_PASSWORD", "")}}
+
+	var err error
+	if c.Env, err = env.ParseEnv(get("APP_ENV", string(env.EnvLocal))); err != nil {
+		fail("APP_ENV: %w", err)
+	}
+	c.PublicURL, err = url.Parse(get("PUBLIC_URL", "http://localhost:8080"))
+	if err != nil || c.PublicURL.Hostname() == "" || c.PublicURL.Scheme != "http" && c.PublicURL.Scheme != "https" {
+		return Config{}, errors.New("PUBLIC_URL must be an http(s) origin such as https://shop.example")
+	}
+	if c.Mail.Port, err = strconv.Atoi(get("SMTP_PORT", "587")); err != nil {
+		fail("SMTP_PORT must be a number")
+	}
+	switch mode := get("PAYMENT_MODE", "sandbox"); mode {
+	case "sandbox":
+	case "live":
+		c.Payment.Live = true
+	default:
+		fail("PAYMENT_MODE must be sandbox or live")
+	}
+	switch get("HELP_CENTER", "off") {
+	case "off":
+	case "on":
+		c.HelpCenter = true
+	default:
+		fail("HELP_CENTER must be on or off")
+	}
+	for _, p := range list(get("TRUSTED_PROXIES", "")) {
+		prefix, err := netip.ParsePrefix(p)
+		if err != nil {
+			fail("TRUSTED_PROXIES must be CIDR prefixes")
+			break
+		}
+		c.TrustedProxies = append(c.TrustedProxies, prefix)
+	}
+
+	// Uploads live outside the source tree, so no ignore rule is needed for
+	// them and a clean clone never depends on leftover files.
+	c.UploadDir = get("UPLOAD_DIR", "")
+	if c.UploadDir == "" {
+		cache, err := os.UserCacheDir()
+		if err != nil {
+			cache = os.TempDir()
+		}
+		c.UploadDir = filepath.Join(cache, "<% .Name %>", "uploads")
+	} else if !filepath.IsAbs(c.UploadDir) {
+		fail("UPLOAD_DIR must be an absolute path outside the source tree")
+	}
+
+	if c.Dev() {
+		// Development helpers hand out staff tokens and mark orders paid, so
+		// they are never reachable from another machine.
+		if host, _, err := net.SplitHostPort(c.Addr); err != nil || !loopback(host) {
+			fail("ADDR must be a loopback address unless APP_ENV=production")
+		}
+		if !loopback(c.PublicURL.Hostname()) {
+			fail("PUBLIC_URL must be a localhost URL unless APP_ENV=production")
+		}
+		if len(c.JWTSecret) == 0 {
+			c.JWTSecret = []byte(rand.Text() + rand.Text())
+		}
+	} else {
+		if c.Payment.Provider == ProviderFake {
+			fail("PAYMENT_PROVIDER=fake is for development only: choose doku, xendit or midtrans")
+		}
+		if c.PublicURL.Scheme != "https" {
+			fail("PUBLIC_URL must be https in production")
+		}
+	}
+	if len(c.JWTSecret) < 32 {
+		fail("AUTH_JWT_SECRET must be at least 32 bytes")
+	}
+	return c, errors.Join(problems...)
+}
+
+func loopback(host string) bool {
+	if host == "localhost" || strings.HasSuffix(host, ".localhost") {
+		return true
+	}
+	ip, err := netip.ParseAddr(host)
+	return err == nil && ip.IsLoopback()
+}
+
+func list(s string) []string {
+	var out []string
+	for _, v := range strings.Split(s, ",") {
+		if v = strings.TrimSpace(v); v != "" {
+			out = append(out, v)
+		}
+	}
+	return out
+}

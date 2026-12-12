@@ -1,0 +1,512 @@
+{
+  "schema": "krewire.krew-registry/v1",
+  "source": "github.com/krewire/krew/core/cli/app.go",
+  "commands": [
+    {
+      "name": "add",
+      "group": "project",
+      "core": true,
+      "flags": [
+        "dry-run",
+        "force"
+      ]
+    },
+    {
+      "name": "agent",
+      "group": "agent",
+      "core": true,
+      "flags": [
+        "brief",
+        "max-steps",
+        "model",
+        "persona",
+        "sdlc",
+        "workspace"
+      ]
+    },
+    {
+      "name": "auth",
+      "group": "project",
+      "core": true,
+      "flags": [
+        "browser",
+        "email",
+        "endpoint",
+        "password",
+        "token",
+        "user"
+      ]
+    },
+    {
+      "name": "bench",
+      "group": "inspect",
+      "flags": [
+        "cli",
+        "compare",
+        "core",
+        "iterations",
+        "json",
+        "save",
+        "workflow"
+      ]
+    },
+    {
+      "name": "boost",
+      "group": "ship",
+      "flags": [
+        "dry-run",
+        "force"
+      ]
+    },
+    {
+      "name": "build",
+      "group": "build",
+      "core": true,
+      "flags": [
+        "author",
+        "base",
+        "bundle",
+        "deps-only",
+        "env",
+        "exclude",
+        "include",
+        "input",
+        "minify",
+        "o",
+        "output",
+        "plan",
+        "skip-deps",
+        "target",
+        "theme",
+        "title"
+      ]
+    },
+    {
+      "name": "bundle",
+      "group": "build",
+      "flags": [
+        "m",
+        "minify",
+        "o",
+        "output"
+      ]
+    },
+    {
+      "name": "chat",
+      "group": "agent",
+      "core": true,
+      "flags": [
+        "max-steps",
+        "model",
+        "persona",
+        "resume",
+        "sessions-dir",
+        "workspace"
+      ]
+    },
+    {
+      "name": "compat",
+      "group": "inspect",
+      "flags": []
+    },
+    {
+      "name": "config",
+      "group": "inspect",
+      "flags": [
+        "json"
+      ]
+    },
+    {
+      "name": "context",
+      "group": "inspect",
+      "flags": [
+        "json",
+        "lint",
+        "scope"
+      ]
+    },
+    {
+      "name": "daemon",
+      "group": "agent",
+      "flags": [
+        "host",
+        "no-auth",
+        "persona",
+        "port",
+        "token",
+        "workspace"
+      ]
+    },
+    {
+      "name": "dash",
+      "group": "develop",
+      "core": true,
+      "flags": [
+        "debug",
+        "dry-run",
+        "env",
+        "host",
+        "port",
+        "pty",
+        "sandbox"
+      ]
+    },
+    {
+      "name": "dashboard",
+      "group": "develop",
+      "hidden": true,
+      "flags": [
+        "debug",
+        "dry-run",
+        "env",
+        "host",
+        "port",
+        "pty",
+        "sandbox"
+      ]
+    },
+    {
+      "name": "db:seed",
+      "group": "project",
+      "hidden": true,
+      "flags": [
+        "class",
+        "dir",
+        "driver",
+        "dsn"
+      ]
+    },
+    {
+      "name": "deploy",
+      "group": "ship",
+      "flags": [
+        "auto-approve",
+        "branch",
+        "destroy",
+        "dry-run",
+        "env",
+        "exec-start",
+        "group",
+        "message",
+        "plan",
+        "remote",
+        "restart",
+        "target",
+        "user",
+        "working-dir"
+      ]
+    },
+    {
+      "name": "dev",
+      "group": "develop",
+      "core": true,
+      "flags": [
+        "addr",
+        "base",
+        "debug",
+        "env",
+        "input",
+        "interval",
+        "o",
+        "output"
+      ]
+    },
+    {
+      "name": "doctor",
+      "group": "inspect",
+      "flags": [
+        "json"
+      ]
+    },
+    {
+      "name": "export",
+      "group": "agent",
+      "flags": [
+        "dir",
+        "format"
+      ]
+    },
+    {
+      "name": "fmt",
+      "group": "develop",
+      "flags": [
+        "w",
+        "write"
+      ]
+    },
+    {
+      "name": "gateway",
+      "group": "develop",
+      "flags": [
+        "host",
+        "port",
+        "routes"
+      ]
+    },
+    {
+      "name": "info",
+      "group": "inspect",
+      "flags": []
+    },
+    {
+      "name": "init",
+      "group": "project",
+      "flags": [
+        "app",
+        "book",
+        "cli",
+        "f",
+        "force",
+        "gateway",
+        "infra",
+        "no-input",
+        "service",
+        "site",
+        "template",
+        "title",
+        "worker"
+      ]
+    },
+    {
+      "name": "make",
+      "group": "project",
+      "core": true,
+      "flags": [
+        "kind",
+        "name"
+      ]
+    },
+    {
+      "name": "mcp",
+      "group": "develop",
+      "flags": [
+        "allowed-hosts",
+        "allowed-origins",
+        "auth-token",
+        "host",
+        "port",
+        "stdio",
+        "token"
+      ]
+    },
+    {
+      "name": "migrate",
+      "group": "project",
+      "flags": [
+        "dir",
+        "driver",
+        "dsn",
+        "lock-timeout"
+      ]
+    },
+    {
+      "name": "new",
+      "group": "project",
+      "core": true,
+      "flags": [
+        "app",
+        "book",
+        "cli",
+        "dir",
+        "gateway",
+        "infra",
+        "module",
+        "no-input",
+        "service",
+        "site",
+        "template",
+        "title",
+        "worker"
+      ]
+    },
+    {
+      "name": "pkg",
+      "group": "project",
+      "core": true,
+      "flags": [
+        "json",
+        "out"
+      ]
+    },
+    {
+      "name": "plugin",
+      "group": "project",
+      "core": true,
+      "flags": [
+        "json",
+        "registry"
+      ]
+    },
+    {
+      "name": "release",
+      "group": "ship",
+      "flags": [
+        "all",
+        "apply",
+        "bump",
+        "include-experimental",
+        "json",
+        "module",
+        "notes",
+        "out",
+        "qualify",
+        "track"
+      ]
+    },
+    {
+      "name": "remove",
+      "group": "project",
+      "flags": []
+    },
+    {
+      "name": "run",
+      "group": "develop",
+      "core": true,
+      "flags": [
+        "addr",
+        "debug",
+        "env"
+      ]
+    },
+    {
+      "name": "seed",
+      "group": "project",
+      "flags": [
+        "class",
+        "dir",
+        "driver",
+        "dsn"
+      ]
+    },
+    {
+      "name": "self-update",
+      "group": "inspect",
+      "flags": [
+        "check",
+        "dry-run",
+        "force",
+        "version"
+      ]
+    },
+    {
+      "name": "serve",
+      "group": "build",
+      "flags": [
+        "addr",
+        "debug",
+        "env",
+        "input",
+        "o",
+        "output",
+        "port"
+      ]
+    },
+    {
+      "name": "sessions",
+      "group": "agent",
+      "flags": [
+        "dir"
+      ]
+    },
+    {
+      "name": "test",
+      "group": "develop",
+      "core": true,
+      "flags": [
+        "breakdown",
+        "count",
+        "cover",
+        "cover-html",
+        "coverage",
+        "coverprofile",
+        "filter",
+        "html",
+        "json",
+        "list",
+        "min",
+        "reporter",
+        "run",
+        "summary",
+        "threshold",
+        "u",
+        "update",
+        "v",
+        "verbose",
+        "w",
+        "watch"
+      ]
+    },
+    {
+      "name": "tier",
+      "group": "inspect",
+      "flags": [
+        "check",
+        "json"
+      ]
+    },
+    {
+      "name": "ui",
+      "group": "project",
+      "flags": [
+        "dry-run",
+        "force",
+        "json"
+      ]
+    },
+    {
+      "name": "update",
+      "group": "project",
+      "flags": [
+        "dry-run",
+        "tidy"
+      ]
+    },
+    {
+      "name": "verify",
+      "group": "develop",
+      "core": true,
+      "flags": [
+        "agent",
+        "docs",
+        "json",
+        "ledger",
+        "task",
+        "verify-ledger"
+      ]
+    },
+    {
+      "name": "version",
+      "group": "inspect",
+      "flags": []
+    },
+    {
+      "name": "vet",
+      "group": "develop",
+      "flags": [
+        "sec",
+        "vuln"
+      ]
+    },
+    {
+      "name": "worker",
+      "group": "develop",
+      "flags": [
+        "concurrency",
+        "dlq",
+        "queue"
+      ]
+    },
+    {
+      "name": "ws",
+      "group": "ship",
+      "flags": [
+        "affected",
+        "all",
+        "check",
+        "docs",
+        "imports",
+        "json"
+      ]
+    }
+  ]
+}

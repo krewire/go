@@ -30,6 +30,7 @@ use (
 	./runtime
 	./sec
 	./storage
+	./templates
 	./testing
 	./toolchain
 	./validation

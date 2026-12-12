@@ -19,11 +19,18 @@ For detailed storage architecture and filesystem operations, see [Storage & File
 - **`storage.NewMemory() *Memory`**: Ephemeral in-memory mock store for unit tests.
 - **`storage.NewS3(cfg S3Config) (*S3, error)`**: Cloud object storage driver (AWS S3, Cloudflare R2, MinIO).
 - **`storage.NewRedis(client) (*Redis, error)`**: Redis/Valkey backed binary storage.
+- **`storage.URLer`** (`URL(key) (string, error)`): optional interface for stores that can derive a browser URL. Store keys in your database and build URLs at render time; changing the configured base changes every URL with no data migration.
+  - `Local.PublicBase` (for example `/media` or `https://cdn.example.com/media`) makes `*Local` a `URLer`; serve the directory with `web/media.FileServer`.
+  - `S3Config.PublicBaseURL` returns public URLs; otherwise `S3Config.PresignTTL` (at most 7 days) returns SigV4 presigned GET URLs (`S3Store.PresignGet`). Presigned URLs carry the access key ID and signature, never the secret.
+  - `storage.NewPublicURL(base)` validates a base: absolute `http(s)` or root-relative, no query, fragment or userinfo.
+- **`storage.ValidateKey(key)`**: rejects empty, absolute, `.`/`..`/empty segments, backslashes and control characters (`ErrInvalidKey`) instead of rewriting them like `CleanKey`.
+- **`storage.Lister`** (`List(prefix)`): implemented by the memory store and by `Local` on the host filesystem (walked through `os.Root`); used for orphan cleanup. `ObjectInfo.ModTime` is filled by local and memory stores.
 
 ---
 
 ## 3. Usage Example
 
+<!-- docs:compile id=storage-example -->
 ```go
 package main
 

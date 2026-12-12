@@ -1,0 +1,68 @@
+{{define "head"}}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}}</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;margin:0 auto;max-width:40rem;padding:1.5rem;color:#1c1917;background:#fff}
+label{display:block;margin:.75rem 0}
+input:not([type=checkbox]),select,textarea{display:block;width:100%;box-sizing:border-box;padding:.6rem;font:inherit;border:1px solid #78716c;border-radius:.4rem}
+button{font:inherit;padding:.75rem 1.25rem;border:0;border-radius:.4rem;background:#1c1917;color:#fff}
+[role=alert]{border:2px solid #b91c1c;border-radius:.4rem;padding:.5rem 1rem}
+.dev{border:2px dashed #b45309;border-radius:.4rem;padding:.5rem 1rem}
+</style>
+</head>
+<body>{{end}}
+
+{{define "site"}}{{template "head" .}}
+<main>
+<h1>{{.Title}}</h1>
+{{if .Dev}}<p>Open the <a href="{{.Demo}}">demo store</a>. It sells with a fake payment provider, so no money moves.</p>{{else}}<p>This site hosts online stores.</p>{{end}}
+</main></body></html>{{end}}
+
+{{define "missing"}}{{template "head" .}}
+<main><h1>Not found</h1><p>{{.Store}} has nothing at this address.</p></main></body></html>{{end}}
+
+{{define "product"}}{{template "head" .}}
+<header><a href="/">{{.Store}}</a></header>
+<main>
+<h1>{{.Product.Name}}</h1>
+<p>{{.Product.Price}}</p>
+{{if .Problems}}<div role="alert"><p>Please check your order:</p><ul>{{range .Problems}}<li>{{.Field}}: {{.Message}}</li>{{end}}</ul></div>{{end}}
+<form method="post" action="/checkout">
+<input type="hidden" name="product" value="{{.Product.ID}}">
+<input type="hidden" name="idempotency_key" value="{{.Key}}">
+{{if .Product.Variants}}<label>Option
+<select name="variant" required>{{$chosen := call .Form "variant"}}{{range .Product.Variants}}<option value="{{.ID}}"{{if eq .ID $chosen}} selected{{end}}>{{.Name}}{{if not .Price.IsZero}} ({{.Price}}){{end}}</option>{{end}}</select></label>{{end}}
+<label>Quantity <input type="number" name="quantity" min="1" value="{{or (call .Form "quantity") "1"}}"></label>
+{{range .Product.Bumps}}<label><input type="checkbox" name="bump" value="{{.ID}}"> Add {{.Name}} ({{.Price}})</label>{{end}}
+<label>Name <input name="name" autocomplete="name" required value="{{call .Form "name"}}"></label>
+<label>WhatsApp number <input type="tel" name="phone" autocomplete="tel" required value="{{call .Form "phone"}}"></label>
+<label>Email <input type="email" name="email" autocomplete="email"{{if not .Physical}} required{{end}} value="{{call .Form "email"}}"></label>
+{{if .Physical}}<label>Street address <textarea name="street" autocomplete="street-address" required>{{call .Form "street"}}</textarea></label>
+<label>City <input name="city" autocomplete="address-level2" required value="{{call .Form "city"}}"></label>
+<label>Postal code <input name="postal_code" autocomplete="postal-code" inputmode="numeric" required value="{{call .Form "postal_code"}}"></label>
+<p>We confirm the courier and shipping cost with you after you order.</p>{{end}}
+<label>Coupon <input name="coupon" value="{{call .Form "coupon"}}"></label>
+<button type="submit">Continue to payment</button>
+</form>
+</main></body></html>{{end}}
+
+{{define "order"}}{{template "head" .}}
+<header><a href="/">{{.Store}}</a></header>
+<main>
+<h1>{{if .Order.Paid}}{{or .Order.Headline "Thank you, your payment was received"}}{{else}}Waiting for payment{{end}}</h1>
+<p>Order {{.Order.OrderID}}: <strong>{{.Order.Status}}</strong></p>
+{{if not .Order.Paid}}<p>This page shows the confirmed status. Reload it after you have paid.</p>{{end}}
+{{with .Order.Note}}<p>{{.}}</p>{{end}}
+{{with .Order.WhatsAppURL}}<p><a href="{{.}}">Chat with us on WhatsApp</a></p>{{end}}
+</main></body></html>{{end}}
+
+{{define "pay"}}{{template "head" .}}
+<main>
+<h1>Fake payment</h1>
+<p class="dev"><strong>Development only.</strong> No money moves. This page does not exist when APP_ENV=production.</p>
+<p>Invoice {{.Payment.OrderID}}: {{.Payment.Amount}}, {{.Payment.Status}}</p>
+<form method="post"><button type="submit">Pay {{.Payment.Amount}}</button></form>
+</main></body></html>{{end}}

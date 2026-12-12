@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "slug": "index",
+  "title": "Dewi Bakery",
+  "description": "Fresh bread every morning.",
+  "lang": "id",
+  "sections": [
+    {"type": "nav", "props": {"label": "Page", "items": [
+      {"label": "Menu", "link": {"kind": "url", "url": "#menu"}},
+      {"label": "About", "link": {"kind": "page", "target": "about"}},
+      {"label": "Gone", "link": {"kind": "page", "target": "deleted-page"}}
+    ]}},
+    {"id": "hero", "type": "text", "props": {"heading": "Fresh every day", "level": "1", "text": "<p>Baked <strong>this morning</strong>.</p><script>alert(1)</script>", "align": "center"}},
+    {"type": "buttons", "props": {"items": [
+      {"label": "Order now", "link": {"kind": "product", "target": "sourdough"}},
+      {"label": "Chat", "link": {"kind": "url", "url": "https://wa.me/620000"}, "variant": "secondary", "newTab": true}
+    ]}},
+    {"type": "spacer", "visibility": {"device": "desktop"}, "props": {"size": "lg"}},
+    {"type": "frame", "props": {"heading": "Menu", "variant": "shadow"}, "children": [
+      {"type": "tabs", "id": "menu", "props": {"label": "Menu"}, "children": [
+        {"type": "group", "props": {"label": "Bread"}, "children": [
+          {"type": "columns", "props": {"cols": "2"}, "children": [
+            {"type": "group", "children": [{"type": "feature_list", "props": {"heading": "Loaves", "level": "3", "items": [{"title": "Sourdough", "text": "48h ferment"}]}}]},
+            {"type": "group", "children": [{"type": "image_list", "props": {"items": [{"src": "/img/sourdough.jpg", "alt": "Sourdough loaf"}]}}]}
+          ]}
+        ]},
+        {"type": "group", "props": {"label": "Cakes"}, "children": [
+          {"type": "quote", "props": {"quote": "Best cake in town.", "author": "Rina"}}
+        ]}
+      ]}
+    ]},
+    {"type": "faq", "id": "faq", "props": {"heading": "Questions", "items": [
+      {"question": "Do you deliver?", "answer": "Yes, before noon."},
+      {"question": "Pay on delivery?", "answer": "Cash or QRIS."}
+    ]}},
+    {"type": "text", "visibility": {"login": "member"}, "props": {"heading": "Member price", "text": "MEMBER-ONLY-10-PERCENT"}},
+    {"type": "text", "visibility": {"login": "guest"}, "props": {"text": "GUEST-SIGN-UP-PROMPT"}},
+    {"type": "carousel", "id": "gallery", "visibility": {"device": "mobile"}, "children": [
+      {"type": "group", "children": [{"type": "text", "props": {"text": "Slide A"}}]},
+      {"type": "group", "children": [{"type": "text", "props": {"text": "Slide B"}}]}
+    ]},
+    {"type": "order_form", "props": {"heading": "Order", "fields": [{"name": "name", "label": "Name", "required": true}, {"name": "phone", "label": "Phone"}]}},
+    {"type": "template", "props": {"templateId": "footer"}},
+    {"type": "hologram", "props": {"secret": "<script>RAW-PROPS</script>"}}
+  ]
+}

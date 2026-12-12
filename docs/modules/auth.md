@@ -14,6 +14,8 @@ auth/
 └── middleware.go   # Authentication middleware chain
 ```
 
+Resource-scoped authorization (tenant isolation, ownership, delegation, `sec`/`web` adapters) lives in the sub-package [`auth/authz`](./authz.md).
+
 For full details on defensive security, SSRF guards, and password hashing, see [Security & Authentication Guide](./system/security-and-auth.md).
 
 ---
@@ -70,3 +72,49 @@ func main() {
 - **Secure (S1)**: Timing-safe token verification; no tokens committed in source code; secrets sourced via environment variables (`${env:AUTH_SECRET}`).
 - **Sustainable (S2)**: Pure Go without heavyweight third-party JWT dependencies; lean RAM footprint.
 - **Scalable (S3)**: Fully compatible with enterprise identity federation (OIDC / public JWKS).
+
+---
+
+## 5. Handoff Tokens and Signed Service Requests
+
+Files: `handoff.go`, `signed_request.go`, `replay.go`, `keyset.go`. Standard library only.
+
+### Single-use SSO handoff
+
+One application signs a user into a companion application (for example an add-on console) with a short-lived, single-use, purpose-bound token `base64url(payload).base64url(HMAC-SHA256)`.
+
+```go
+keys := auth.KeySet{Current: secret} // >= 32 bytes, shared by both apps
+
+// Platform: mint and redirect.
+tok, err := (&auth.Handoff{Keys: keys}).Mint(auth.HandoffClaims{
+    Audience: "cs-console", Purpose: "login",
+    Subject: u.ID, Email: u.Email, Name: u.Name, Role: u.Role, Plan: u.Plan,
+})
+
+// Companion: verify exactly once.
+h := &auth.Handoff{Keys: keys, Audience: "cs-console", Replay: auth.NewMemoryReplayStore()}
+claims, err := h.Verify(tok, "login")
+```
+
+- `exp` defaults to 60 s (`DefaultHandoffTTL`), at most 5 min; `jti` is random; `Verify` checks signature, expiry, `aud` and `purpose`, then consumes `jti` in the `ReplayStore`. A second use fails with `ErrReplayed`; a failed attempt (wrong purpose, expired) does not consume the token.
+- `auth.ReplayStore` (`Seen(id, until) bool`) is atomic and fails closed (empty id or a full in-memory store count as seen). `MemoryReplayStore` suits one instance; run several instances against a shared store from `hub` (Redis, Postgres). `sec.NonceTrackerFromReplayStore` / `sec.ReplayStoreFromTracker` let approval signals share the same store.
+
+**Claim minimisation.** `HandoffClaims` is a closed struct: subject, email, display name, platform role, plan and tenant id, plus `aud`, `purpose`, `iat`, `exp`, `jti`. A handoff must never carry a password or hash, the platform session or refresh token, API keys, payment data or other personal data the companion does not need; the payload is only encoded, not encrypted, so anything in it is visible in browser history and logs.
+
+### Signed service-to-service requests
+
+```go
+cfg := auth.RequestSigning{Keys: keys, Replay: auth.NewMemoryReplayStore()}
+_ = auth.SignRequest(req, body, "products", cfg)       // caller
+err := auth.VerifyRequest(req, body, "products", cfg)  // receiver
+r.Group("/hooks", web.RequireSignedRequest("inbound", cfg)) // web middleware
+```
+
+The HMAC covers method, escaped path and query, timestamp, a random nonce, the purpose and the SHA-256 of the raw body (headers `X-Krewire-Timestamp`, `X-Krewire-Nonce`, `X-Krewire-Purpose`, `X-Krewire-Signature`). Requests outside `MaxSkew` (default 2 min) fail with `ErrStaleTimestamp`; reused nonces with `ErrReplayed`; a signature for another purpose with `ErrWrongPurpose`. The middleware buffers the body up to `MaxBody` (default 1 MiB) and verifies it before the handler reads it. Handoff tokens and request signatures use distinct HMAC domains, so one can never stand in for the other. Sign and verify the same path: a proxy that rewrites the path breaks the signature.
+
+### Keys, rotation and failures
+
+- `KeySet{Current, Previous, PreviousUntil}`: signing uses `Current`; `Previous` verifies only until `PreviousUntil` (zero means never). All MAC comparisons use `hmac.Equal`.
+- A missing or short (< 32 bytes) secret, a missing audience or replay store fails closed with `ErrNotConfigured` ("not connected"), never open; the middleware answers 503.
+- Every failure is a `*auth.VerifyError` whose `Reason` is one of `not_configured`, `malformed`, `bad_signature`, `expired`, `wrong_audience`, `wrong_purpose`, `replayed`, `stale_timestamp`, `body_too_large` (`auth.FailureReason(err)`). Reasons never contain secrets or token contents, so they are safe for agents and audit logs (`SignedRequestOptions.OnFailure`).

@@ -1,0 +1,74 @@
+// Command <% .Name %> is a multi-store online shop in a single binary.
+package main
+
+import (
+	"context"
+	"errors"
+	"log/slog"
+	"net"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+
+	"<% .Module %>/internal/config"
+	"<% .Module %>/internal/server"
+	"<% .Module %>/internal/shop"
+)
+
+func main() {
+	if err := run(); err != nil {
+		slog.Error("stopped", "error", err)
+		os.Exit(1)
+	}
+}
+
+func run() error {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	cfg, err := config.Load(os.Getenv)
+	if err != nil {
+		return err
+	}
+	// Swap MemoryBackends for durable stores here; see README.md.
+	backends, err := shop.MemoryBackends(cfg.UploadDir)
+	if err != nil {
+		return err
+	}
+	slog.Warn("orders, products, pages and members are kept in memory and are lost on restart")
+	srv, err := server.New(cfg, backends, slog.Default())
+	if err != nil {
+		return err
+	}
+	if cfg.Dev() { // sample stores and staff; open real stores from your onboarding instead
+		if err := srv.Seed(ctx); err != nil {
+			return err
+		}
+	}
+
+	ln, err := net.Listen("tcp", cfg.Addr)
+	if err != nil {
+		return err
+	}
+	hs := &http.Server{Handler: srv.Handler(), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 30 * time.Second,
+		WriteTimeout: 30 * time.Second, IdleTimeout: time.Minute}
+	failed := make(chan error, 1)
+	go func() { failed <- hs.Serve(ln) }()
+	slog.Info("listening", "addr", ln.Addr().String(), "site", cfg.SiteURL(), "demo_store", cfg.StoreURL("demo"),
+		"payment_provider", cfg.Payment.Provider)
+
+	select {
+	case err := <-failed:
+		return err
+	case <-ctx.Done():
+	}
+	shutdown, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	if err := hs.Shutdown(shutdown); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		return err
+	}
+	slog.Info("stopped cleanly")
+	return nil
+}

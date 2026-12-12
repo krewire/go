@@ -1,0 +1,7 @@
+# Every pattern starts with "/" on purpose. An unanchored pattern such as
+# "uploads" also matches internal/uploads and silently drops source from git:
+# the build passes here and fails in a clean clone.
+/bin/
+/dist/
+/.krewire/
+/.env

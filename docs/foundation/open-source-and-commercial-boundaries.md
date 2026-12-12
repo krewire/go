@@ -4,8 +4,9 @@
 |---|---|
 | ID | GOV-001 |
 | Title | Krewire Open-Source Core and Commercial Boundaries Policy |
-| Status | Approved (Canonical Governance Policy) |
-| Date | 2026-11-21 |
+| Status | Approved (Canonical Governance Policy); revision 2 (repository inventory reconciliation) pending maintainer approval — [#831](https://github.com/krewire/krewire/issues/831) |
+| Date | 2026-12-11 (revision 2); original approval 2026-11-21 |
+| Inventory verified | 2026-12-11, against GitHub organization metadata and each repository's root `LICENSE` |
 | Owners | Krewire Governance & Open-Source Maintainers |
 | Precedence | Precedence 1 (Core Governance Baseline) |
 
@@ -13,38 +14,66 @@
 
 ## 1. Executive Summary
 
-This document establishes the official governance policy for **Krewire**, defining the transparent boundary between our public open-source foundation, self-hostable developer tools, private enterprise platforms, and proprietary products.
+This document establishes the official governance policy for **Krewire**, defining the boundary between the MIT-licensed foundation repositories, self-hostable developer tools, private enterprise platforms, and proprietary products.
 
-Krewire is an open-source-first digital SDLC ecosystem. We believe that developer trust requires absolute honesty regarding what is open-source, what is self-hostable, and what constitutes commercial or enterprise software.
+Krewire is a **mixed-license ecosystem**. Some repositories are public and MIT-licensed; others are private and proprietary. Krewire as a whole is **not** an open-source project, and the MIT License of any single repository is not a license grant for the ecosystem, its hosted services, or its commercial offerings. Developer trust requires honesty about exactly which code is MIT-licensed, which is proprietary, and which offerings are commercial.
+
+> [!NOTE]
+> This policy summarizes repository metadata. It is not legal advice. For any repository, the root `LICENSE` file is the authoritative statement of the rights granted for that repository's code; if this policy and a `LICENSE` file disagree, the `LICENSE` file governs and this policy must be corrected.
 
 ---
 
 ## 2. Repository Visibility and Licensing Matrix
 
-The 11 repositories comprising the Krewire ecosystem operate under distinct licensing and visibility models:
+The Krewire GitHub organization contains **12 active, non-archived repositories**: 8 public and 4 private. Visibility and root `LICENSE` were verified on 2026-12-11 (`gh repo list krewire --json name,visibility,isArchived` and `GET /repos/krewire/<repo>/license`).
 
-| Repository | Visibility | License | Tier / Role | Self-Hosting Status |
-|---|---|---|---|---|
-| **`krewire`** | **Public** | **MIT** | Open Core Foundation (35 domain modules) | 100% Free & Self-Hostable |
-| **`hub`** | **Public** | **MIT** | Port & Adapter Repository (`hub/*`) | 100% Free & Self-Hostable |
-| **`tui`** | **Public** | **MIT** | Pure-Go Terminal UI Framework | 100% Free & Self-Hostable |
-| **`ui`** | **Public** | **MIT** | Design System & `.kiw` Components | 100% Free & Self-Hostable |
-| **`krewire.github.io`** | **Public** | **MIT** | Community Portal & Distribution Hub | Publicly Hosted & Distributable |
-| **`krewire.com`** | **Public Workload** | **Proprietary** | Official Production Portal & Documentation | Hosted Official Workload |
-| **`internal`** | **Private** | **Internal** | Architecture SSOT, ADRs, Roadmaps | Private Maintainer Hub |
-| **`cloud`** | **Private** | **Commercial** | Enterprise Hybrid PaaS Control Plane | Enterprise Self-Hosted / Managed |
-| **`auth`** | **Private** | **Commercial** | Enterprise IAM, SSO (OIDC/SAML2), RBAC | Enterprise Self-Hosted / Managed |
-| **`dash`** | **Private** | **Commercial** | AI-Native Virtual Workspace & Sandboxes | Enterprise Workspace / SaaS |
-| **`krew`** | **Private** | **Proprietary** | Autonomous ReAct AI Agent Engine | Commercial Proprietary Tool |
+| Repository | Visibility | Root `LICENSE` | Product Role | Distribution Model | License Authority |
+|---|---|---|---|---|---|
+| **`krewire`** | Public | MIT | Foundation monorepo (36 domain modules) | Public source; Go modules | [`krewire/LICENSE`](https://github.com/krewire/krewire/blob/main/LICENSE) |
+| **`krew`** | Public | MIT | Developer toolchain & CLI driver | Public source; CLI releases | [`krew/LICENSE`](https://github.com/krewire/krew/blob/main/LICENSE) |
+| **`agent`** | Public | MIT | AI agent engine & LLM provider runtime | Public source; Go modules | [`agent/LICENSE`](https://github.com/krewire/agent/blob/main/LICENSE) |
+| **`hub`** | Public | MIT | Port & Adapter repository (`hub/*`) | Public source; Go modules | [`hub/LICENSE`](https://github.com/krewire/hub/blob/main/LICENSE) |
+| **`tui`** | Public | MIT | Pure-Go Terminal UI framework | Public source; Go modules | [`tui/LICENSE`](https://github.com/krewire/tui/blob/main/LICENSE) |
+| **`ui`** | Public | MIT | Design system & `.kiw` components | Public source; Go modules | [`ui/LICENSE`](https://github.com/krewire/ui/blob/main/LICENSE) |
+| **`krewire.com`** | Public | MIT | Official website & documentation portal | Public source; hosted official site | [`krewire.com/LICENSE`](https://github.com/krewire/krewire.com/blob/main/LICENSE) |
+| **`krewire.github.io`** | Public | MIT | Community portal & release distribution hub | Public source; GitHub Pages | [`krewire.github.io/LICENSE`](https://github.com/krewire/krewire.github.io/blob/main/LICENSE) |
+| **`internal`** | Private | Proprietary | Maintainer governance hub | Not distributed | Repository `LICENSE` (private) |
+| **`cloud`** | Private | Proprietary | Enterprise platform | Commercial only | Repository `LICENSE` (private) and commercial agreement |
+| **`auth`** | Private | Proprietary | Enterprise platform | Commercial only | Repository `LICENSE` (private) and commercial agreement |
+| **`dash`** | Private | Proprietary | Enterprise platform | Commercial only | Repository `LICENSE` (private) and commercial agreement |
+
+Notes:
+
+- "MIT" means GitHub identifies the root `LICENSE` as SPDX `MIT`. "Proprietary" means the private repository's root `LICENSE` is not an SPDX-recognized open-source license (GitHub reports `NOASSERTION`); its terms are not published.
+- Visibility and license are independent. A public repository is not automatically open source, and only the repositories marked MIT above grant MIT rights.
+- The `krewire.com` source is MIT-licensed. The MIT License covers that repository's code; it does not address the Krewire name or logos, and it does not extend to other repositories.
+- This matrix covers root `LICENSE` files only. It does not independently verify the license of every vendored dependency or submodule.
+
+### 2.1 Changes from revision 1 (2026-11-21)
+
+| Repository | Revision 1 | Revision 2 (verified) | Reason |
+|---|---|---|---|
+| `krew` | Private, Proprietary | Public, MIT | Root `LICENSE` changed to MIT in [`krew@4486acf`](https://github.com/krewire/krew/commit/4486acf2f4083d6c1b03d9e0fa0551a797fdd515) (2026-12-01); repository is public |
+| `krewire.com` | Public workload, Proprietary | Public, MIT | Root `LICENSE` is MIT |
+| `agent` | Not listed | Public, MIT | Active repository omitted from revision 1 |
+| Repository count | 11 | 12 | `agent` added |
+
+### 2.2 Related tracking
+
+- [krewire/krewire#831](https://github.com/krewire/krewire/issues/831) — this inventory reconciliation.
+- [krewire/krew#27](https://github.com/krewire/krew/issues/27) — Krew README license section.
+- [krewire/krewire.com#48](https://github.com/krewire/krewire.com/issues/48) — public community guide licensing wording (EN/ID).
+- [krewire/krewire.github.io#22](https://github.com/krewire/krewire.github.io/issues/22) — community portal description.
+- [krewire/internal#14](https://github.com/krewire/internal/issues/14) — ecosystem capability and licensing decision (private repository; maintainers only).
 
 ---
 
 ## 3. The Open-Core Covenant
 
-Krewire adheres to an uncompromising, permanent Open-Core Covenant:
+Krewire adheres to a permanent Open-Core Covenant. The covenant applies **only** to the MIT-licensed repositories listed in §2; it does not apply to the proprietary repositories (`internal`, `cloud`, `auth`, `dash`) or to hosted and commercial services.
 
 1. **Permanent MIT Open Core**:
-   - Architectural Layers 0 through 3—including the core kernel (`model`, `lifecycle`, `errs`), all 35 modular domain modules, the universal developer CLI (`krew`), starter templates (`templates/`), and the UI design system (`ui`)—are **100% MIT-licensed forever**.
+   - Architectural Layers 0 through 3—the core kernel (`model`, `lifecycle`, `errs`) and all 36 modular domain modules in `krewire`, the developer CLI in `krew`, starter templates (`krewire/templates/`), and the UI design system in `ui`—are MIT-licensed, and the maintainers commit to keeping them MIT-licensed.
 2. **Zero Artificial Crippleware**:
    - No feature in the open-core free tier will ever be crippled, seat-limited, time-bombed, or telemetry-gated to force upgrades to commercial tiers.
    - An independent builder or team can build, compile, deploy, and operate any of the eight workload kinds (`app`, `cli`, `site`, `book`, `worker`, `service`, `gateway`, `infra`) indefinitely without purchasing any commercial license.
@@ -73,12 +102,12 @@ Any software built using Krewire's open-core toolchain (`krew`) is completely so
 ## 5. Contribution and Redistribution Policy
 
 - **Open Source Contributions**:
-  - Contributions to `krewire`, `hub`, `ui`, `tui`, and `krewire.github.io` are licensed under the MIT License.
+  - Contributions to the MIT-licensed repositories listed in §2 (`krewire`, `krew`, `agent`, `hub`, `tui`, `ui`, `krewire.com`, `krewire.github.io`) are licensed under the MIT License of the receiving repository.
   - Contributors retain copyright of their submissions while granting Krewire the irrevocable right to distribute the code under the MIT license.
 - **Redistribution**:
-  - Anyone may fork, modify, vendor, package, or redistribute Krewire open-source code under the terms of the MIT License.
+  - Anyone may fork, modify, vendor, package, or redistribute code from the MIT-licensed repositories under the terms of the MIT License in each repository's root `LICENSE`. These rights do not extend to code in the proprietary repositories.
 - **Commercial Platforms**:
-  - Code in private repositories (`cloud`, `auth`, `dash`, `krew`) is proprietary and subject to commercial licensing agreements. Redistribution without written consent is prohibited.
+  - Code in the private repositories (`internal`, `cloud`, `auth`, `dash`) is proprietary; `cloud`, `auth`, and `dash` are subject to commercial licensing agreements. Redistribution without written consent is prohibited.
 
 ---
 

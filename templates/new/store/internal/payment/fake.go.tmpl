@@ -1,0 +1,124 @@
+package payment
+
+import (
+	"context"
+	"crypto/hmac"
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"sync"
+
+	"github.com/krewire/krewire/commerce"
+)
+
+// Fake is a DEVELOPMENT-ONLY payment provider: no money moves and no network
+// is used. It behaves like a real gateway where it matters: notifications are
+// signed, and a notification alone proves nothing until GetStatus confirms it.
+// config.Load and New refuse it when APP_ENV=production.
+type Fake struct {
+	payURL string
+	secret []byte // random per process
+
+	mu       sync.Mutex
+	payments map[string]commerce.PaymentResponse
+}
+
+// NewFake returns a fake whose hosted payment page is payURL + invoice ID.
+func NewFake(payURL string) *Fake {
+	return &Fake{payURL: payURL, secret: []byte(rand.Text()), payments: map[string]commerce.PaymentResponse{}}
+}
+
+type fakeNotification struct {
+	OrderID       string                 `json:"order_id"`
+	TransactionID string                 `json:"transaction_id"`
+	Status        commerce.PaymentStatus `json:"status"`
+	Amount        commerce.Amount        `json:"amount"`
+	Signature     string                 `json:"signature"`
+}
+
+func (f *Fake) sign(n fakeNotification) string {
+	mac := hmac.New(sha256.New, f.secret)
+	fmt.Fprintf(mac, "%s|%s|%s|%d|%s", n.OrderID, n.TransactionID, n.Status, n.Amount.Minor, n.Amount.Currency)
+	return hex.EncodeToString(mac.Sum(nil))
+}
+
+// Name implements commerce.Provider.
+func (f *Fake) Name() string { return "fake" }
+
+// CreatePayment implements commerce.Provider. It is idempotent per order.
+func (f *Fake) CreatePayment(_ context.Context, req commerce.PaymentRequest) (*commerce.PaymentResponse, error) {
+	amount, err := req.ResolveAmount(commerce.RoundExact)
+	if err != nil {
+		return nil, err
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	p, ok := f.payments[req.OrderID]
+	if !ok {
+		p = commerce.PaymentResponse{OrderID: req.OrderID, TransactionID: "fake-" + req.OrderID,
+			PaymentURL: f.payURL + req.OrderID, Status: commerce.StatusPending, Amount: amount}
+		f.payments[req.OrderID] = p
+	}
+	return &p, nil
+}
+
+// GetStatus implements commerce.Provider.
+func (f *Fake) GetStatus(_ context.Context, orderID string) (*commerce.PaymentResponse, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	p, ok := f.payments[orderID]
+	if !ok {
+		return nil, fmt.Errorf("fake provider: unknown order %q", orderID)
+	}
+	return &p, nil
+}
+
+// VerifyWebhook implements commerce.Provider.
+func (f *Fake) VerifyWebhook(payload []byte) (*commerce.WebhookEvent, error) {
+	var n fakeNotification
+	if err := json.Unmarshal(payload, &n); err != nil {
+		return nil, errors.New("fake provider: malformed notification")
+	}
+	if !hmac.Equal([]byte(n.Signature), []byte(f.sign(n))) {
+		return nil, errors.New("fake provider: signature mismatch")
+	}
+	return &commerce.WebhookEvent{OrderID: n.OrderID, TransactionID: n.TransactionID, TransactionStatus: n.Status,
+		Amount: n.Amount, SignatureVerified: true, RawPayload: payload}, nil
+}
+
+// CancelPayment implements commerce.Provider.
+func (f *Fake) CancelPayment(_ context.Context, orderID string) error {
+	return f.setStatus(orderID, commerce.StatusCancelled)
+}
+
+// Settle records the payment as received, as if the buyer had paid.
+func (f *Fake) Settle(orderID string) error { return f.setStatus(orderID, commerce.StatusSettled) }
+
+func (f *Fake) setStatus(orderID string, st commerce.PaymentStatus) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	p, ok := f.payments[orderID]
+	if !ok {
+		return fmt.Errorf("fake provider: unknown order %q", orderID)
+	}
+	p.Status = st
+	f.payments[orderID] = p
+	return nil
+}
+
+// Notification returns a signed "settled" notification for the order. It does
+// not settle the payment: without Settle, GetStatus keeps saying pending and
+// the store must not mark the order paid.
+func (f *Fake) Notification(orderID string) ([]byte, error) {
+	p, err := f.GetStatus(context.Background(), orderID)
+	if err != nil {
+		return nil, err
+	}
+	n := fakeNotification{OrderID: p.OrderID, TransactionID: p.TransactionID, Status: commerce.StatusSettled,
+		Amount: p.Amount}
+	n.Signature = f.sign(n)
+	return json.Marshal(n)
+}

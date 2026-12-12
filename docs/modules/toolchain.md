@@ -1,7 +1,7 @@
 # Toolchain Contract (`toolchain`)
 
 Public, versioned contracts that make AI-native engineering a first-class part
-of the unified `krew` toolchain ([ADR-005](../../../internal/docs/adr/ADR-005-autonomous-agent-engine-and-toolchain-contract.md),
+of the unified `krew` toolchain ([ADR-005](https://github.com/krewire/internal/blob/main/docs/adr/ADR-005-autonomous-agent-engine-and-toolchain-contract.md),
 [spec](../tools/krew/ai-native-contract.md)).
 
 | Package | Responsibility |
@@ -23,3 +23,7 @@ report, _ := workflow.Run(ctx, workflow.Config{
 ```
 
 Regenerate the schemas after you change a type: `go test ./modules/toolchain/contract -update`.
+
+## External MCP tools
+
+[`toolchain/mcpclient`](./mcpclient.md) is the opt-in, policy-governed client for tools on explicitly configured external MCP servers.

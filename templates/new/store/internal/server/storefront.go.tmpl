@@ -1,0 +1,188 @@
+package server
+
+import (
+	"crypto/rand"
+	"encoding/json"
+	"errors"
+	"mime"
+	"net/http"
+	"strconv"
+	"strings"
+	"time"
+
+	"<% .Module %>/internal/shop"
+
+	"github.com/krewire/krewire/commerce"
+	"github.com/krewire/krewire/web"
+)
+
+const (
+	maxForm     = 64 << 10
+	orderCookie = "last_order"
+)
+
+func (s *Server) product(w http.ResponseWriter, r *http.Request) {
+	s.checkoutPage(w, r, http.StatusOK, r.PathValue("id"), nil, nil)
+}
+
+// startOrder receives the order form of a landing page and continues on the
+// checkout page with the buyer's answers filled in.
+func (s *Server) startOrder(w http.ResponseWriter, r *http.Request) {
+	r.Body = http.MaxBytesReader(w, r.Body, maxForm)
+	if err := r.ParseForm(); err != nil {
+		web.WriteProblem(w, http.StatusBadRequest, "invalid form")
+		return
+	}
+	s.checkoutPage(w, r, http.StatusOK, r.PostFormValue("product"), r.PostForm, nil)
+}
+
+func (s *Server) checkoutPage(w http.ResponseWriter, r *http.Request, status int, id string, form map[string][]string,
+	problems []commerce.FieldError) {
+	sh := s.shop(r)
+	p, ok, err := sh.Product(r.Context(), id)
+	if err != nil {
+		s.fail(w, err)
+		return
+	}
+	if !ok {
+		s.page(w, http.StatusNotFound, "missing", map[string]any{"Title": "Not found", "Store": sh.Name})
+		return
+	}
+	value := func(key string) string {
+		if v := form[key]; len(v) > 0 {
+			return v[0]
+		}
+		return ""
+	}
+	// One key per rendered form: a double click or a reload of the POST
+	// returns the same order instead of creating a second one.
+	key := value("idempotency_key")
+	if key == "" {
+		key = rand.Text()
+	}
+	s.page(w, status, "product", map[string]any{"Title": p.Name, "Store": sh.Name, "Product": p, "Key": key,
+		"Physical": p.Kind == commerce.ProductPhysical, "Form": value, "Problems": problems})
+}
+
+// quote prices a cart without creating an order.
+func (s *Server) quote(w http.ResponseWriter, r *http.Request) {
+	var cart commerce.Cart
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxForm)).Decode(&cart); err != nil {
+		web.WriteProblem(w, http.StatusBadRequest, "invalid JSON")
+		return
+	}
+	sh, ids := s.shop(r), []string{}
+	for _, l := range cart.Lines {
+		ids = append(ids, l.ProductID)
+	}
+	catalog, err := sh.Catalog.Products(r.Context(), ids)
+	if err == nil {
+		var coupons []commerce.CouponState
+		if coupons, err = sh.Catalog.Coupons(r.Context(), cart.CouponCodes); err == nil {
+			var pc commerce.PricedCart
+			if pc, err = commerce.PriceCart(cart, catalog, coupons, time.Now()); err == nil {
+				web.JSON(w, http.StatusOK, pc)
+				return
+			}
+		}
+	}
+	s.fail(w, err)
+}
+
+// checkout accepts the HTML form (answered with a redirect to the payment
+// page) and the same request as JSON (answered with the order). The server
+// prices the cart again either way.
+func (s *Server) checkout(w http.ResponseWriter, r *http.Request) {
+	r.Body = http.MaxBytesReader(w, r.Body, maxForm)
+	ct, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type"))
+	isJSON := ct == "application/json"
+	var req commerce.CheckoutRequest
+	if isJSON {
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			web.WriteProblem(w, http.StatusBadRequest, "invalid JSON")
+			return
+		}
+	} else {
+		if err := r.ParseForm(); err != nil {
+			web.WriteProblem(w, http.StatusBadRequest, "invalid form")
+			return
+		}
+		req = checkoutForm(r)
+	}
+	sh := s.shop(r)
+	req.Channel, req.FeeBearer = shop.PaymentChannel, ""
+	req.CallbackURL = s.cfg.StoreURL(sh.ID) + "/orders/return"
+	res, err := sh.Checkout.Submit(r.Context(), req)
+	var invalid *commerce.ValidationError
+	if err != nil && !isJSON && errors.As(err, &invalid) {
+		s.checkoutPage(w, r, http.StatusUnprocessableEntity, r.PostFormValue("product"), r.PostForm, invalid.Fields)
+		return
+	}
+	if err != nil {
+		s.fail(w, err)
+		return
+	}
+	if isJSON {
+		status := http.StatusCreated
+		if res.Replayed {
+			status = http.StatusOK
+		}
+		web.JSON(w, status, map[string]any{"order_id": res.Order.ID, "invoice_id": res.Order.InvoiceID, "status": res.Order.Status,
+			"total": res.Order.Totals.CustomerTotal, "payment_url": res.RedirectURL, "replayed": res.Replayed})
+		return
+	}
+	http.SetCookie(w, &http.Cookie{Name: orderCookie, Value: res.Order.ID, Path: "/orders/", MaxAge: 3600, HttpOnly: true,
+		Secure: s.cfg.PublicURL.Scheme == "https", SameSite: http.SameSiteLaxMode})
+	http.Redirect(w, r, res.RedirectURL, http.StatusSeeOther)
+}
+
+func checkoutForm(r *http.Request) commerce.CheckoutRequest {
+	f := r.PostForm
+	qty, err := strconv.ParseInt(f.Get("quantity"), 10, 64)
+	if f.Get("quantity") == "" {
+		qty = 1
+	} else if err != nil {
+		qty = 0 // rejected by pricing
+	}
+	req := commerce.CheckoutRequest{IdempotencyKey: f.Get("idempotency_key"),
+		Buyer: commerce.Buyer{Name: f.Get("name"), Email: f.Get("email"), Phone: f.Get("phone")},
+		Cart: commerce.Cart{Lines: []commerce.CartLine{{ProductID: f.Get("product"), VariantID: f.Get("variant"), Quantity: qty}},
+			Bumps: f["bump"]}}
+	if code := strings.TrimSpace(f.Get("coupon")); code != "" {
+		req.Cart.CouponCodes = []string{code}
+	}
+	if f.Has("street") {
+		req.Buyer.Address = &commerce.Address{Street: f.Get("street"), City: f.Get("city"), PostalCode: f.Get("postal_code"), Country: "ID"}
+	}
+	return req
+}
+
+// orderReturn is where the payment provider sends the browser back to.
+func (s *Server) orderReturn(w http.ResponseWriter, r *http.Request) {
+	c, err := r.Cookie(orderCookie)
+	if err != nil {
+		http.Redirect(w, r, "/", http.StatusSeeOther)
+		return
+	}
+	http.Redirect(w, r, "/orders/"+c.Value, http.StatusSeeOther)
+}
+
+// order shows the status of an order. Order IDs are random, so the URL is the
+// buyer's receipt; query parameters never change the order.
+func (s *Server) order(w http.ResponseWriter, r *http.Request) {
+	sh := s.shop(r)
+	v, err := sh.Orders.Return(r.Context(), r.PathValue("id"), r.URL.Query())
+	if errors.Is(err, commerce.ErrOrderNotFound) {
+		s.page(w, http.StatusNotFound, "missing", map[string]any{"Title": "Not found", "Store": sh.Name})
+		return
+	}
+	if err != nil {
+		s.fail(w, err)
+		return
+	}
+	if strings.Contains(r.Header.Get("Accept"), "application/json") {
+		web.JSON(w, http.StatusOK, v)
+		return
+	}
+	s.page(w, http.StatusOK, "order", map[string]any{"Title": "Order " + v.OrderID, "Store": sh.Name, "Order": v})
+}

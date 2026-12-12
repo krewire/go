@@ -1,0 +1,392 @@
+{
+  "schema": "krewire.doc-exceptions/v1",
+  "exceptions": [
+    {
+      "id": "cli-ui-git-no-index",
+      "check": "cli-flag",
+      "file": "docs/tools/krew/commands.md",
+      "match": "ui --no-index",
+      "owner": "krewire docs maintainers",
+      "rationale": "Describes the git flag krew ui diff passes to git diff, not a krew flag.",
+      "review_by": "2027-06-30"
+    },
+    {
+      "id": "planned-apicontract-contract",
+      "check": "cli-command",
+      "file": "docs/modules/apicontract.md",
+      "match": "contract",
+      "owner": "krew maintainers",
+      "rationale": "Planned krew contract subcommands; the page states they are to be implemented in krew.",
+      "review_by": "2027-03-31"
+    },
+    {
+      "id": "planned-apphost-app",
+      "check": "cli-command",
+      "file": "docs/modules/apphost.md",
+      "match": "app",
+      "owner": "krew maintainers",
+      "rationale": "Section is titled \"Exposing it from krew (not implemented here)\".",
+      "review_by": "2027-03-31"
+    },
+    {
+      "id": "planned-workgraph-graph",
+      "check": "cli-command",
+      "file": "docs/modules/workgraph.md",
+      "match": "graph",
+      "owner": "krew maintainers",
+      "rationale": "Recommended wiring for a planned command; not yet registered in krew.",
+      "review_by": "2027-03-31"
+    },
+    {
+      "id": "planned-workgraph-affected",
+      "check": "cli-command",
+      "file": "docs/modules/workgraph.md",
+      "match": "affected",
+      "owner": "krew maintainers",
+      "rationale": "Recommended wiring for a planned command; not yet registered in krew.",
+      "review_by": "2027-03-31"
+    },
+    {
+      "id": "planned-workgraph-run-affected",
+      "check": "cli-flag",
+      "file": "docs/modules/workgraph.md",
+      "match": "run --affected",
+      "owner": "krew maintainers",
+      "rationale": "Recommended workgraph wiring for krew run; flag not yet registered.",
+      "review_by": "2027-03-31"
+    },
+    {
+      "id": "planned-workgraph-run-base",
+      "check": "cli-flag",
+      "file": "docs/modules/workgraph.md",
+      "match": "run --base",
+      "owner": "krew maintainers",
+      "rationale": "Recommended workgraph wiring for krew run; flag not yet registered.",
+      "review_by": "2027-03-31"
+    },
+    {
+      "id": "planned-workgraph-run-json",
+      "check": "cli-flag",
+      "file": "docs/modules/workgraph.md",
+      "match": "run --json",
+      "owner": "krew maintainers",
+      "rationale": "Recommended workgraph wiring for krew run; flag not yet registered.",
+      "review_by": "2027-03-31"
+    },
+    {
+      "id": "planned-infra-infra",
+      "check": "cli-command",
+      "file": "docs/workloads/infra.md",
+      "match": "infra",
+      "owner": "krew maintainers",
+      "rationale": "Section is titled \"krew CLI wiring (to be implemented in the krew repository)\".",
+      "review_by": "2027-03-31"
+    },
+    {
+      "id": "planned-maturity-matrix-infra",
+      "check": "cli-command",
+      "file": "docs/workloads/maturity-matrix.md",
+      "match": "infra",
+      "owner": "krew maintainers",
+      "rationale": "Row states krew infra command wiring is pending.",
+      "review_by": "2027-03-31"
+    },
+    {
+      "id": "planned-index-plan",
+      "check": "cli-command",
+      "file": "docs/tools/krew/index.md",
+      "match": "plan",
+      "owner": "krew maintainers",
+      "rationale": "Named as planned and not yet registered.",
+      "review_by": "2027-03-31"
+    },
+    {
+      "id": "planned-index-review",
+      "check": "cli-command",
+      "file": "docs/tools/krew/index.md",
+      "match": "review",
+      "owner": "krew maintainers",
+      "rationale": "Named as planned and not yet registered.",
+      "review_by": "2027-03-31"
+    },
+    {
+      "id": "planned-index-flow",
+      "check": "cli-command",
+      "file": "docs/tools/krew/index.md",
+      "match": "flow",
+      "owner": "krew maintainers",
+      "rationale": "Named as planned and not yet registered.",
+      "review_by": "2027-03-31"
+    },
+    {
+      "id": "planned-ai-native-contract-contract",
+      "check": "cli-command",
+      "file": "docs/tools/krew/ai-native-contract.md",
+      "match": "contract",
+      "owner": "krew maintainers",
+      "rationale": "Contract v1 target command; the page carries an implementation-status note.",
+      "review_by": "2027-03-31"
+    },
+    {
+      "id": "planned-ai-native-contract-task",
+      "check": "cli-command",
+      "file": "docs/tools/krew/ai-native-contract.md",
+      "match": "task",
+      "owner": "krew maintainers",
+      "rationale": "Contract v1 target command; the page carries an implementation-status note.",
+      "review_by": "2027-03-31"
+    },
+    {
+      "id": "planned-ai-native-contract-report",
+      "check": "cli-command",
+      "file": "docs/tools/krew/ai-native-contract.md",
+      "match": "report",
+      "owner": "krew maintainers",
+      "rationale": "Contract v1 target command; the page carries an implementation-status note.",
+      "review_by": "2027-03-31"
+    },
+    {
+      "id": "planned-ai-native-contract-engine",
+      "check": "cli-command",
+      "file": "docs/tools/krew/ai-native-contract.md",
+      "match": "engine",
+      "owner": "krew maintainers",
+      "rationale": "Contract v1 target command; the page carries an implementation-status note.",
+      "review_by": "2027-03-31"
+    },
+    {
+      "id": "planned-ai-native-contract-plan",
+      "check": "cli-command",
+      "file": "docs/tools/krew/ai-native-contract.md",
+      "match": "plan",
+      "owner": "krew maintainers",
+      "rationale": "Contract v1 target command; the page carries an implementation-status note.",
+      "review_by": "2027-03-31"
+    },
+    {
+      "id": "planned-ai-native-contract-review",
+      "check": "cli-command",
+      "file": "docs/tools/krew/ai-native-contract.md",
+      "match": "review",
+      "owner": "krew maintainers",
+      "rationale": "Contract v1 target command; the page carries an implementation-status note.",
+      "review_by": "2027-03-31"
+    },
+    {
+      "id": "planned-ai-native-contract-flow",
+      "check": "cli-command",
+      "file": "docs/tools/krew/ai-native-contract.md",
+      "match": "flow",
+      "owner": "krew maintainers",
+      "rationale": "Contract v1 target command; the page carries an implementation-status note.",
+      "review_by": "2027-03-31"
+    },
+    {
+      "id": "planned-ai-native-contract-completion",
+      "check": "cli-command",
+      "file": "docs/tools/krew/ai-native-contract.md",
+      "match": "completion",
+      "owner": "krew maintainers",
+      "rationale": "Contract v1 target command; the page carries an implementation-status note.",
+      "review_by": "2027-03-31"
+    },
+    {
+      "id": "planned-ai-native-contract-agent-plan",
+      "check": "cli-flag",
+      "file": "docs/tools/krew/ai-native-contract.md",
+      "match": "agent --plan",
+      "owner": "krew maintainers",
+      "rationale": "Contract v1 target flag; the page carries an implementation-status note.",
+      "review_by": "2027-03-31"
+    },
+    {
+      "id": "planned-krew-integration-contract",
+      "check": "cli-command",
+      "file": "docs/tools/krew/krew-integration.md",
+      "match": "contract",
+      "owner": "krew maintainers",
+      "rationale": "Contract v1 target command; the page carries an implementation-status note.",
+      "review_by": "2027-03-31"
+    },
+    {
+      "id": "planned-krew-integration-task",
+      "check": "cli-command",
+      "file": "docs/tools/krew/krew-integration.md",
+      "match": "task",
+      "owner": "krew maintainers",
+      "rationale": "Contract v1 target command; the page carries an implementation-status note.",
+      "review_by": "2027-03-31"
+    },
+    {
+      "id": "planned-krew-integration-report",
+      "check": "cli-command",
+      "file": "docs/tools/krew/krew-integration.md",
+      "match": "report",
+      "owner": "krew maintainers",
+      "rationale": "Contract v1 target command; the page carries an implementation-status note.",
+      "review_by": "2027-03-31"
+    },
+    {
+      "id": "planned-krew-integration-engine",
+      "check": "cli-command",
+      "file": "docs/tools/krew/krew-integration.md",
+      "match": "engine",
+      "owner": "krew maintainers",
+      "rationale": "Contract v1 target command; the page carries an implementation-status note.",
+      "review_by": "2027-03-31"
+    },
+    {
+      "id": "planned-krew-integration-plan",
+      "check": "cli-command",
+      "file": "docs/tools/krew/krew-integration.md",
+      "match": "plan",
+      "owner": "krew maintainers",
+      "rationale": "Contract v1 target command; the page carries an implementation-status note.",
+      "review_by": "2027-03-31"
+    },
+    {
+      "id": "planned-krew-integration-review",
+      "check": "cli-command",
+      "file": "docs/tools/krew/krew-integration.md",
+      "match": "review",
+      "owner": "krew maintainers",
+      "rationale": "Contract v1 target command; the page carries an implementation-status note.",
+      "review_by": "2027-03-31"
+    },
+    {
+      "id": "planned-krew-integration-flow",
+      "check": "cli-command",
+      "file": "docs/tools/krew/krew-integration.md",
+      "match": "flow",
+      "owner": "krew maintainers",
+      "rationale": "Contract v1 target command; the page carries an implementation-status note.",
+      "review_by": "2027-03-31"
+    },
+    {
+      "id": "planned-krew-integration-agent-plan",
+      "check": "cli-flag",
+      "file": "docs/tools/krew/krew-integration.md",
+      "match": "agent --plan",
+      "owner": "krew maintainers",
+      "rationale": "Contract v1 target flag; the page carries an implementation-status note.",
+      "review_by": "2027-03-31"
+    },
+    {
+      "id": "clean-env-snippet-quickstart",
+      "check": "snippet",
+      "file": "docs/getting-started.md",
+      "match": "snippet/quickstart",
+      "owner": "krewire core and krew maintainers",
+      "rationale": "Clean-environment (GOWORK=off) build of a scaffolded project fails: krew new writes a go.mod without requirements, and go mod tidy cannot resolve github.com/krewire/krewire/web because web/go.mod requires github.com/krewire/ui/* v0.0.0 via a relative replace. Needs a published module-version contract (see #832).",
+      "review_by": "2027-01-31"
+    },
+    {
+      "id": "clean-env-onboarding-app-build",
+      "check": "onboarding",
+      "file": "docs/workloads/index.md",
+      "match": "onboarding/app/build",
+      "owner": "krewire core and krew maintainers",
+      "rationale": "Clean-environment (GOWORK=off) build of a scaffolded project fails: krew new writes a go.mod without requirements, and go mod tidy cannot resolve github.com/krewire/krewire/web because web/go.mod requires github.com/krewire/ui/* v0.0.0 via a relative replace. Needs a published module-version contract (see #832).",
+      "review_by": "2027-01-31"
+    },
+    {
+      "id": "clean-env-onboarding-cli-build",
+      "check": "onboarding",
+      "file": "docs/workloads/index.md",
+      "match": "onboarding/cli/build",
+      "owner": "krewire core and krew maintainers",
+      "rationale": "Clean-environment (GOWORK=off) build of a scaffolded project fails: krew new writes a go.mod without requirements, and go mod tidy cannot resolve github.com/krewire/krewire/web because web/go.mod requires github.com/krewire/ui/* v0.0.0 via a relative replace. Needs a published module-version contract (see #832).",
+      "review_by": "2027-01-31"
+    },
+    {
+      "id": "planned-p0-handoff-conformance",
+      "check": "cli-command",
+      "file": "docs/foundation/phase0/handoff.md",
+      "match": "conformance",
+      "owner": "krew maintainers",
+      "rationale": "Planned krew wiring; the page states it belongs to the krew repository.",
+      "review_by": "2027-03-31"
+    },
+    {
+      "id": "planned-p0-release-conformance",
+      "check": "cli-command",
+      "file": "docs/foundation/phase0/release-and-hooks.md",
+      "match": "conformance",
+      "owner": "krew maintainers",
+      "rationale": "Listed under \"Not done here\"; the commands belong to the krew repository.",
+      "review_by": "2027-03-31"
+    },
+    {
+      "id": "planned-p1-certificate-cache",
+      "check": "cli-command",
+      "file": "docs/foundation/phase1/completion-certificate.md",
+      "match": "cache",
+      "owner": "krew maintainers",
+      "rationale": "Open checklist item for the krew repository.",
+      "review_by": "2027-03-31"
+    },
+    {
+      "id": "planned-p1-integration-cache",
+      "check": "cli-command",
+      "file": "docs/tools/krew/phase1-integration.md",
+      "match": "cache",
+      "owner": "krew maintainers",
+      "rationale": "Integration note that specifies the planned krew cache commands.",
+      "review_by": "2027-03-31"
+    },
+    {
+      "id": "planned-p1-integration-build-release",
+      "check": "cli-flag",
+      "file": "docs/tools/krew/phase1-integration.md",
+      "match": "build --release",
+      "owner": "krew maintainers",
+      "rationale": "Integration note that specifies the planned krew build --release matrix.",
+      "review_by": "2027-03-31"
+    },
+    {
+      "id": "planned-p1-guide-cache",
+      "check": "cli-command",
+      "file": "docs/guides/operational-visibility-and-recovery.md",
+      "match": "cache",
+      "owner": "krew maintainers",
+      "rationale": "The section states that krew cache is planned and gives the library call to use until then.",
+      "review_by": "2027-03-31"
+    },
+    {
+      "id": "planned-p2-contracts-virtual-time",
+      "check": "cli-flag",
+      "file": "docs/foundation/phase2/contracts.md",
+      "match": "test --virtual-time",
+      "owner": "krew maintainers",
+      "rationale": "The contract states the flag applies once krew adds it.",
+      "review_by": "2027-03-31"
+    },
+    {
+      "id": "planned-p2-release-quarantine",
+      "check": "cli-flag",
+      "file": "docs/foundation/phase2/release.md",
+      "match": "test --quarantine",
+      "owner": "krew maintainers",
+      "rationale": "Test plan for the planned krew test integration.",
+      "review_by": "2027-03-31"
+    },
+    {
+      "id": "planned-p2-runbook-quarantine",
+      "check": "cli-flag",
+      "file": "docs/guides/quarantine-rehabilitation-runbook.md",
+      "match": "test --quarantine",
+      "owner": "krew maintainers",
+      "rationale": "The runbook uses testgate and names the krew flag \"once integrated\".",
+      "review_by": "2027-03-31"
+    },
+    {
+      "id": "pending-krew-new-store",
+      "check": "cli-flag",
+      "file": "docs/templates/store.md",
+      "match": "new --store",
+      "owner": "krew maintainers",
+      "rationale": "krew new --store is on the krew integration branch; delete this entry when registry.json is regenerated after that branch merges.",
+      "review_by": "2027-03-31"
+    }
+  ]
+}

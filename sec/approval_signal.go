@@ -12,6 +12,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/krewire/krewire/auth"
 )
 
 const (
@@ -306,44 +308,22 @@ type NonceTracker interface {
 	CheckAndRecord(tokenOrNonce string, expiresAt time.Time) bool
 }
 
-// MemoryNonceTracker is a thread-safe, in-memory implementation of NonceTracker.
+// MemoryNonceTracker is a thread-safe, in-memory implementation of
+// NonceTracker. It is a view over auth.MemoryReplayStore, the replay store
+// shared with auth handoff tokens and signed requests.
 type MemoryNonceTracker struct {
-	mu      sync.Mutex
-	entries map[string]time.Time
+	store *auth.MemoryReplayStore
 }
 
 // NewMemoryNonceTracker constructs an in-memory replay tracker.
 func NewMemoryNonceTracker() *MemoryNonceTracker {
-	return &MemoryNonceTracker{entries: make(map[string]time.Time)}
+	return &MemoryNonceTracker{store: auth.NewMemoryReplayStore()}
 }
 
 // CheckAndRecord returns true if the token or nonce has not been seen before,
 // storing it until expiresAt. If already seen, returns false.
 func (m *MemoryNonceTracker) CheckAndRecord(tokenOrNonce string, expiresAt time.Time) bool {
-	if tokenOrNonce == "" {
-		return false
-	}
-	m.mu.Lock()
-	defer m.mu.Unlock()
-
-	now := time.Now().UTC()
-	if len(m.entries) > 1000 {
-		for k, exp := range m.entries {
-			if now.After(exp) {
-				delete(m.entries, k)
-			}
-		}
-	}
-
-	if exp, exists := m.entries[tokenOrNonce]; exists {
-		if now.Before(exp) {
-			return false
-		}
-		delete(m.entries, tokenOrNonce)
-	}
-
-	m.entries[tokenOrNonce] = expiresAt
-	return true
+	return !m.store.Seen(tokenOrNonce, expiresAt)
 }
 
 // KeyRing manages secret keys for approval signal signing and verification,

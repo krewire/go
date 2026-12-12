@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Promo</title>
+<style nonce="dGVzdC1ub25jZS0xMjM0NTY=">/* Landing-page sections (pack "landing").
+   Store-wide defaults are design tokens: a page sets them once on its root
+   (kiw-landing plus a kiw-pw-* and kiw-font-* class) and every section
+   inherits them unless it sets its own width. */
+:root {
+  --kiw-landing-width: 72rem;
+  --kiw-landing-width-narrow: 48rem;
+  --kiw-landing-width-wide: 90rem;
+  --kiw-landing-font: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --kiw-landing-gap: 1.5rem;
+}
+.kiw-landing { font-family: var(--kiw-landing-font); color: var(--fg, #0B1F3B); }
+.kiw-landing.kiw-pw-narrow { --kiw-landing-width: var(--kiw-landing-width-narrow); }
+.kiw-landing.kiw-pw-wide { --kiw-landing-width: var(--kiw-landing-width-wide); }
+.kiw-landing.kiw-pw-full { --kiw-landing-width: 100%; }
+.kiw-landing.kiw-font-serif { --kiw-landing-font: Georgia, 'Times New Roman', serif; }
+.kiw-landing.kiw-font-mono { --kiw-landing-font: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+.kiw-landing.kiw-font-display { --kiw-landing-font: Outfit, Inter, system-ui, sans-serif; }
+
+.kiw-sec { box-sizing: border-box; width: 100%; padding: 2.5rem 1rem; font-family: var(--kiw-landing-font); }
+.kiw-sec-inner { box-sizing: border-box; max-width: var(--kiw-landing-width); margin: 0 auto; }
+/* A nested section lives inside its container's width. */
+.kiw-sec .kiw-sec { padding-left: 0; padding-right: 0; }
+.kiw-sec .kiw-sec-inner { max-width: none; }
+
+.kiw-sec.kiw-sp-none { padding-top: 0; padding-bottom: 0; }
+.kiw-sec.kiw-sp-sm { padding-top: 1rem; padding-bottom: 1rem; }
+.kiw-sec.kiw-sp-md { padding-top: 2.5rem; padding-bottom: 2.5rem; }
+.kiw-sec.kiw-sp-lg { padding-top: 4rem; padding-bottom: 4rem; }
+.kiw-sec.kiw-sp-xl { padding-top: 6rem; padding-bottom: 6rem; }
+
+.kiw-sec.kiw-w-narrow > .kiw-sec-inner { max-width: var(--kiw-landing-width-narrow); }
+.kiw-sec.kiw-w-wide > .kiw-sec-inner { max-width: var(--kiw-landing-width-wide); }
+.kiw-sec.kiw-w-full > .kiw-sec-inner { max-width: none; }
+
+.kiw-sec.kiw-bg-subtle { background: var(--bg-2, #f2ede4); }
+.kiw-sec.kiw-bg-muted { background: var(--bg-3, #e8e2d5); }
+.kiw-sec.kiw-bg-primary { background: var(--primary, #39D353); color: var(--primary-content, #0B1F3B); }
+.kiw-sec.kiw-bg-dark { background: #0B1F3B; color: #FAF8F4; }
+
+/* Device visibility: CSS only, never a script. */
+@media (max-width: 767.98px) {
+  .kiw-vis-desktop { display: none !important; }
+}
+@media (min-width: 768px) {
+  .kiw-vis-mobile { display: none !important; }
+}
+
+.kiw-sec-heading { margin: 0 0 1rem; line-height: 1.2; letter-spacing: -0.02em; }
+h1.kiw-sec-heading { font-size: clamp(2rem, 5vw, 3rem); }
+h2.kiw-sec-heading { font-size: clamp(1.5rem, 3.5vw, 2.25rem); }
+h3.kiw-sec-heading { font-size: 1.5rem; }
+h4.kiw-sec-heading { font-size: 1.25rem; }
+.kiw-al-left { text-align: left; }
+.kiw-al-center { text-align: center; }
+.kiw-al-right { text-align: right; }
+
+.kiw-sbtn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  min-height: 2.75rem; padding: 0.6rem 1.25rem; border-radius: var(--radius, 10px);
+  font-weight: 700; text-decoration: none; border: 1px solid transparent;
+}
+.kiw-sbtn:focus-visible { outline: 2px solid var(--primary, #39D353); outline-offset: 2px; }
+.kiw-sbtn-primary { background: var(--primary, #39D353); color: var(--primary-content, #0B1F3B); }
+.kiw-sbtn-secondary { background: var(--bg-2, #f2ede4); color: var(--fg, #0B1F3B); border-color: var(--border-color, #d6cfc2); }
+.kiw-sbtn-ghost { background: transparent; color: inherit; border-color: currentColor; }
+
+.kiw-cols { display: grid; gap: var(--kiw-landing-gap); grid-template-columns: 1fr; }
+@media (min-width: 768px) {
+  .kiw-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kiw-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .kiw-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.kiw-sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+.kiw-sbtns { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.kiw-sbtns.kiw-al-center { justify-content: center; }
+.kiw-sbtns.kiw-al-right { justify-content: flex-end; }
+.kiw-sorder-text { margin: 0 0 1.25rem; color: var(--fg-muted, #57677d); }
+.kiw-sorder-form { display: grid; gap: 1rem; max-width: 36rem; }
+.kiw-sorder-field { display: grid; gap: 0.35rem; font-weight: 600; }
+.kiw-sorder-field input, .kiw-sorder-field select, .kiw-sorder-field textarea {
+  font: inherit; padding: 0.6rem 0.75rem; border-radius: var(--radius, 10px);
+  border: 1px solid var(--border-color, #d6cfc2); background: var(--bg, #FAF8F4); color: inherit;
+}
+.kiw-sorder-field :focus-visible { outline: 2px solid var(--primary, #39D353); outline-offset: 2px; }
+.kiw-sorder-form button { justify-self: start; cursor: pointer; }</style>
+<script async nonce="dGVzdC1ub25jZS0xMjM0NTY=" src="https://www.googletagmanager.com/gtag/js?id=AW-123456789"></script>
+<script nonce="dGVzdC1ub25jZS0xMjM0NTY=">(function(w,d){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script',"https://connect.facebook.net/en_US/fbevents.js");w.fbq("init","111111111111111");w.fbq("init","333333333333333");!function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"],ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e},ttq.load=function(e,n){var r="https://analytics.tiktok.com/i18n/pixel/events.js";ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=r,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};n=d.createElement("script");n.type="text/javascript",n.async=!0,n.src=r+"?sdkid="+e+"&lib="+t;e=d.getElementsByTagName("script")[0];e.parentNode.insertBefore(n,e)}}(window,document,"ttq");w.ttq.load("C4ABCDEFGHIJ12345678");w.dataLayer=w.dataLayer||[];function gtag(){w.dataLayer.push(arguments);}w.gtag=gtag;gtag("consent","default",{ad_storage:"granted",ad_user_data:"granted",ad_personalization:"granted",analytics_storage:"denied"});gtag("js",new Date());gtag("config","AW-123456789");w.fbq("trackSingle","111111111111111","PageView");w.ttq.instance("C4ABCDEFGHIJ12345678").page();var M={"begin_checkout":{"meta":"InitiateCheckout","tiktok":"InitiateCheckout"},"lead":{"meta":"Lead","tiktok":"Lead"}};function fire(el){var m=M[el.getAttribute("data-kiw-event")],id;if(!m)return;if(m.meta&&w.fbq&&(id=el.getAttribute("data-kiw-px-meta")))w.fbq("trackSingle",id,m.meta);if(m.tiktok&&w.ttq&&(id=el.getAttribute("data-kiw-px-tiktok")))w.ttq.instance(id).track(m.tiktok);if(w.gtag&&(id=el.getAttribute("data-kiw-px-google-ads"))&&id.indexOf("/")>0)w.gtag("event","conversion",{send_to:id});}d.addEventListener("click",function(e){var el=e.target.closest&&e.target.closest("a[data-kiw-event],button[data-kiw-event]");if(el)fire(el)},true);d.addEventListener("submit",function(e){var f=e.target;if(f.getAttribute&&f.getAttribute("data-kiw-event"))fire(f)},true);})(window,document);</script>
+</head>
+<body>
+<main class="kiw-landing" data-kiw-page="index">
+<div class="kiw-sec kiw-sec-buttons" id="cta" data-kiw-component="SectionButtons">
+  <div class="kiw-sec-inner kiw-sbtns" role="group" aria-label="Actions">
+    
+      <a class="kiw-sbtn kiw-sbtn-primary" href="/" data-kiw-event="begin_checkout" data-kiw-px-meta="333333333333333" data-kiw-px-tiktok="C4ABCDEFGHIJ12345678" data-kiw-px-google-ads="AW-123456789/AbC-D_efG">Buy</a>
+    
+      <a class="kiw-sbtn kiw-sbtn-primary" href="/">Plain</a>
+    
+  </div>
+</div>
+<section class="kiw-sec kiw-sec-order" id="order" data-kiw-component="SectionOrderForm">
+  <div class="kiw-sec-inner kiw-sorder">
+    
+    
+    <form class="kiw-sorder-form" method="post" action="/order" data-kiw-event="lead" data-kiw-px-meta="111111111111111" data-kiw-px-tiktok="C4ABCDEFGHIJ12345678">
+      
+      
+      
+      
+        <label class="kiw-sorder-field"><span>Name</span><input type="text" name="name" autocomplete="name" required></label>
+      
+      <button type="submit" class="kiw-sbtn kiw-sbtn-primary">Order now</button>
+    </form>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

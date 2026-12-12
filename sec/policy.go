@@ -2,6 +2,8 @@ package sec
 
 import (
 	"net/http"
+
+	"github.com/krewire/krewire/auth/authz"
 )
 
 // Policy is a before-gate: return an error to reject the request.
@@ -62,4 +64,17 @@ func (ps PolicySet) Require(names ...string) Middleware {
 		policies[i] = p
 	}
 	return Require(policies...)
+}
+
+// Authorize returns a Policy enforcing resource-scoped authorization: the
+// resolver loads the target's facts server-side and a's evaluator decides
+// action for the verified principal. It composes with Authenticated,
+// WithRoles and PolicySet; a role gate alone never authorizes a resource.
+func Authorize(a *authz.Authorizer, action string, resolve authz.Resolver, opts ...authz.Option) Policy {
+	return func(r *http.Request) error {
+		if he := authz.HTTPError(a.DecideHTTP(r, action, resolve, opts...)); he != nil {
+			return he
+		}
+		return nil
+	}
 }

@@ -189,9 +189,10 @@ func WithUser(ctx context.Context, u *User) context.Context {
 	}
 	// Also propagate to standard auth.Identity for cross-compatibility
 	ctx = WithIdentity(ctx, &Identity{
-		Subject: u.ID,
-		Method:  "session",
-		Roles:   u.Roles,
+		Subject:  u.ID,
+		Method:   "session",
+		TenantID: u.TenantID,
+		Roles:    u.Roles,
 		Claims: map[string]any{
 			"email":     u.Email,
 			"name":      u.Name,

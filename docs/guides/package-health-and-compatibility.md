@@ -74,7 +74,7 @@ The 11 platform repositories in the Krewire digital SDLC ecosystem are qualified
 
 | Repository | Role | Owning Team | Compatible Krewire Core | Ecosystem Dependencies |
 |---|---|---|---|---|
-| `krewire` | Foundational Monorepo (35 Modules) | `@krewire/team-runtime` | `v0.2.0` (Self) | None (Foundational) |
+| `krewire` | Foundational Monorepo (36 Modules) | `@krewire/team-runtime` | `v0.2.0` (Self) | None (Foundational) |
 | `hub` | Port & Adapter (3rd-Party Drivers) | `@krewire/team-hub` | `^0.2.0` | `krewire` |
 | `tui` | Pure-Go Terminal UI Framework | `@krewire/team-toolchain` | `^0.2.0` | None (Foundational) |
 | `ui` | Clean, Modern Design System | `@krewire/team-runtime` | `^0.2.0` | `krewire` |

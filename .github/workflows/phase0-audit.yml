@@ -1,0 +1,60 @@
+name: Phase 0 Security Audit
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Monthly SafeRoot / sandbox / secret-hygiene audit (krewire/krewire#169).
+# Repeats the adversarial suites to shake out races, fuzzes SafePath from the
+# seeds in sec/fuzz_test.go, re-runs the Phase 0 gate, and checks that the
+# architecture docs still derive from the contract. Reviewing newly published
+# traversal patterns and adding them as seeds/tests is the human step
+# described in docs/guides/boundary-incident-runbook.md.
+# ─────────────────────────────────────────────────────────────────────────────
+
+on:
+  schedule:
+    - cron: "17 3 1 * *"   # 03:17 UTC on the 1st of every month
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  GOTOOLCHAIN: local
+  GO_VERSION: "1.27.3"
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@f111f3307d8850f501ac008e886eec1fd1932a34 # v5.3.0
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: false
+      - name: Provision Sibling Dependencies
+        run: |
+          for repo in hub ui; do
+            [ -d "../${repo}" ] || git clone --depth 1 "https://github.com/krewire/${repo}.git" "../${repo}"
+          done
+      - name: Repeat adversarial suites (race shake-out)
+        shell: bash
+        run: |
+          go test -count=20 -run 'SafeWorkspace|SafePath|MaskingWriter|ResolveSecretRefs' ./sec
+          go test -count=10 ./toolchain/sandbox
+          go test -count=10 -run 'ApplyFile|HostSecrets|GateSecret|GateTimeout' ./toolchain/workflow
+      - name: Fuzz SafePath
+        run: go test -run '^$' -fuzz FuzzSafePath -fuzztime 5m ./sec
+      - name: Phase 0 gate and contract-derived docs
+        shell: bash
+        run: |
+          go run ./conformance/cmd/phase0 -out phase0-audit.json
+          go run ./conformance/cmd/archcheck -sync-doc docs/foundation/architecture.md
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: phase0-audit-${{ github.run_id }}
+          path: phase0-audit.json
+          if-no-files-found: warn
+          retention-days: 90

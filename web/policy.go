@@ -1,6 +1,10 @@
 package web
 
-import "net/http"
+import (
+	"net/http"
+
+	"github.com/krewire/krewire/auth/authz"
+)
 
 // Policy is a before-gate: return an error (typically *HTTPError) to reject
 // the request before it reaches the handler.
@@ -80,4 +84,21 @@ func (ps PolicySet) Require(names ...string) Middleware {
 		policies[i] = p
 	}
 	return Require(policies...)
+}
+
+// Authorize returns a Policy enforcing resource-scoped authorization with
+// the same Authorizer, and therefore the same decisions, as sec.Authorize.
+// The resolver receives the wrapped request; on routes registered through
+// Router, matched params are available via r.PathValue.
+func Authorize(a *authz.Authorizer, action string, resolve func(*Request) (authz.Resource, error), opts ...authz.Option) Policy {
+	return func(r *Request) error {
+		var res authz.Resolver
+		if resolve != nil {
+			res = func(*http.Request) (authz.Resource, error) { return resolve(r) }
+		}
+		if he := authz.HTTPError(a.DecideHTTP(r.Request, action, res, opts...)); he != nil {
+			return &HTTPError{Status: he.Status, Code: he.Code, Message: he.Message}
+		}
+		return nil
+	}
 }

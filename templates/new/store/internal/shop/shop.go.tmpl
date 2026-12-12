@@ -1,0 +1,148 @@
+// Package shop holds the stores of the site: what each one sells, its orders
+// and its checkout. Every store has its own catalog and order store, so a
+// query can never return another store's data.
+package shop
+
+import (
+	"context"
+	"errors"
+	"maps"
+	"slices"
+	"sync"
+
+	"<% .Module %>/internal/payment"
+
+	"github.com/krewire/krewire/commerce"
+	"github.com/krewire/krewire/commerce/storeaccess"
+	kfs "github.com/krewire/krewire/fs"
+	"github.com/krewire/krewire/storage"
+	"github.com/krewire/krewire/web/landing"
+	"github.com/krewire/krewire/web/media"
+)
+
+// PaymentChannel is the fee-table key of the single checkout channel.
+const PaymentChannel = "online"
+
+// Backends are the persistence ports of the application. MemoryBackends is the
+// development set; replace fields one by one with durable implementations.
+type Backends struct {
+	// Catalog and Orders return the store-scoped persistence of one store.
+	Catalog func(storeID string) commerce.CatalogStore
+	Orders  func(storeID string) commerce.OrderStore
+	// Processed remembers handled payment notifications. It must be durable
+	// in production, or a replay after a restart is evaluated again.
+	Processed commerce.ProcessedStore
+	Sessions  commerce.XenditSessionStore
+	Invoices  commerce.InvoiceIDStore
+	Members   storeaccess.MembershipStore
+	Support   storeaccess.SupportStore
+	Pages     landing.EditStore
+	Settings  landing.SettingsSource
+	Media     storage.Store
+	MediaIdx  media.Index
+}
+
+// MemoryBackends keeps everything in process memory, except uploaded files,
+// which go to uploadDir. Data is lost on restart.
+func MemoryBackends(uploadDir string) (Backends, error) {
+	files, err := storage.NewLocal(uploadDir, kfs.OS{})
+	if err != nil {
+		return Backends{}, err
+	}
+	files.PublicBase = "/media"
+	members, pages := storeaccess.NewMemoryStore(), landing.NewMemStore()
+	return Backends{
+		Catalog:   func(string) commerce.CatalogStore { return commerce.NewMemoryCatalogStore() },
+		Orders:    func(string) commerce.OrderStore { return commerce.NewMemoryOrderStore() },
+		Processed: commerce.NewMemoryProcessedStore(),
+		Sessions:  &commerce.MemoryXenditSessionStore{},
+		Invoices:  &commerce.MemoryInvoiceIDStore{},
+		Members:   members, Support: members,
+		Pages: pages, Settings: pages,
+		Media: files, MediaIdx: &media.MemoryIndex{},
+	}, nil
+}
+
+// Shop is one store.
+type Shop struct {
+	storeaccess.Store
+	Name     string
+	Catalog  commerce.CatalogStore
+	Orders   commerce.OrderService
+	Checkout *commerce.Checkout
+}
+
+// Product returns one product of the store.
+func (s *Shop) Product(ctx context.Context, id string) (commerce.Product, bool, error) {
+	c, err := s.Catalog.Products(ctx, []string{id})
+	if err != nil {
+		return commerce.Product{}, false, err
+	}
+	p, ok := c[id]
+	return p, ok, nil
+}
+
+// Shops is the set of stores, keyed by store ID (the subdomain).
+type Shops struct {
+	backends Backends
+	gateway  *payment.Gateway
+
+	mu   sync.RWMutex
+	byID map[string]*Shop
+}
+
+// New returns an empty set.
+func New(b Backends, g *payment.Gateway) *Shops {
+	return &Shops{backends: b, gateway: g, byID: map[string]*Shop{}}
+}
+
+// Add opens a store. A durable application loads its stores from the database
+// and calls Add (or replaces Shops) at start-up.
+func (s *Shops) Add(store storeaccess.Store, name string) *Shop {
+	sh := &Shop{Store: store, Name: name, Catalog: s.backends.Catalog(store.ID)}
+	orders := s.backends.Orders(store.ID)
+	sh.Orders = commerce.OrderService{Orders: orders, Catalog: sh.Catalog}
+	sh.Checkout = &commerce.Checkout{Catalog: sh.Catalog, Orders: orders, Provider: s.gateway.Provider,
+		InvoiceIDs: s.gateway.InvoiceIDs, StoreName: name, StoreFeeBearer: commerce.FeeBearerMerchant,
+		// Enter the rates of your own contract with the provider here.
+		Fees: commerce.FeeTable{PaymentChannel: {Channel: PaymentChannel, Version: "no-fee",
+			Fixed: commerce.IDR(0), Rounding: commerce.RoundHalfUp}},
+		// No shipping provider is configured: physical orders are accepted
+		// and shipping is arranged with the buyer. See README.md.
+		ShippingArrangedLater: true}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.byID[store.ID] = sh
+	return sh
+}
+
+// Get returns the store with the given ID.
+func (s *Shops) Get(id string) (*Shop, bool) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	sh, ok := s.byID[id]
+	return sh, ok
+}
+
+// Known implements web.HostTenantResolver.Known.
+func (s *Shops) Known(_ context.Context, id string) (bool, error) {
+	_, ok := s.Get(id)
+	return ok, nil
+}
+
+// ByInvoice finds the store an invoice belongs to: providers send the
+// notifications of every store to one URL. A SQL application answers this with
+// one indexed query instead.
+func (s *Shops) ByInvoice(ctx context.Context, invoiceID string) (*Shop, error) {
+	s.mu.RLock()
+	shops := slices.Collect(maps.Values(s.byID))
+	s.mu.RUnlock()
+	for _, sh := range shops {
+		if _, err := sh.Orders.Orders.GetByInvoiceID(ctx, invoiceID); err == nil {
+			return sh, nil
+		} else if !errors.Is(err, commerce.ErrOrderNotFound) {
+			return nil, err
+		}
+	}
+	return nil, commerce.ErrOrderNotFound
+}

@@ -1,0 +1,198 @@
+// Package server is the HTTP surface: the main site, the stores on their
+// subdomains, the staff API and the payment webhook.
+package server
+
+import (
+	"context"
+	"embed"
+	"errors"
+	"html/template"
+	"log/slog"
+	"net/http"
+
+	"<% .Module %>/internal/config"
+	"<% .Module %>/internal/payment"
+	"<% .Module %>/internal/shop"
+
+	"github.com/krewire/krewire/commerce"
+	"github.com/krewire/krewire/commerce/storeaccess"
+	"github.com/krewire/krewire/mail"
+	"github.com/krewire/krewire/web"
+	"github.com/krewire/krewire/web/landing"
+	"github.com/krewire/krewire/web/media"
+)
+
+//go:embed pages.html
+var pagesFS embed.FS
+
+// pageCSP applies to the pages of this package; landing pages send their own
+// policy with a nonce. There is no form-action: checkout redirects to the
+// payment provider.
+const pageCSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; " +
+	"object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+
+// Server wires the building blocks. Build it with New.
+type Server struct {
+	cfg      config.Config
+	log      *slog.Logger
+	gateway  *payment.Gateway
+	shops    *shop.Shops
+	settler  commerce.Settler
+	staff    *storeaccess.Service
+	editor   *landing.Editor
+	renderer *landing.Renderer
+	uploads  *media.Uploader
+	mailer   *mail.Mailer
+	outbox   *mail.MemoryDriver // nil when SMTP is configured
+	pages    *template.Template
+	help     http.Handler // nil unless HELP_CENTER=on
+}
+
+// New validates the wiring without touching the network.
+func New(cfg config.Config, b shop.Backends, log *slog.Logger) (*Server, error) {
+	s := &Server{cfg: cfg, log: log, settler: commerce.Settler{Store: b.Processed}}
+	var err error
+	if s.gateway, err = payment.New(cfg, b.Sessions, b.Invoices); err != nil {
+		return nil, err
+	}
+	s.shops = shop.New(b, s.gateway)
+	if s.staff, err = storeaccess.NewService(b.Members, b.Support, s.audit); err != nil {
+		return nil, err
+	}
+	s.staff.Guard.Audit = s.audit
+	s.editor = landing.NewEditor(landing.EditorOptions{Store: b.Pages, Settings: b.Settings})
+	if s.renderer, err = landing.NewRenderer(landing.Options{OrderAction: "/order"}); err != nil {
+		return nil, err
+	}
+	if s.pages, err = template.ParseFS(pagesFS, "pages.html"); err != nil {
+		return nil, err
+	}
+	if cfg.HelpCenter {
+		if s.help, err = helpCenter(context.Background()); err != nil {
+			return nil, err
+		}
+	}
+	s.uploads = &media.Uploader{Store: b.Media, Index: b.MediaIdx, Tenant: tenantID, Logger: log,
+		Fields: map[string]media.Policy{"image": media.DefaultPolicy}}
+	if m := cfg.Mail; m.Host != "" {
+		s.mailer = mail.NewMailer(mail.NewSMTPDriver(mail.SMTPConfig{Host: m.Host, Port: m.Port, Username: m.Username,
+			Password: m.Password, Encryption: mail.SMTPEncryptionSTARTTLS}))
+	} else {
+		s.outbox = mail.NewMemoryDriver()
+		s.mailer = mail.NewMailer(s.outbox)
+	}
+	return s, nil
+}
+
+// Seed adds the sample stores.
+func (s *Server) Seed(ctx context.Context) error { return shop.Seed(ctx, s.shops, s.editor, s.staff) }
+
+// audit records staff and support changes; send it to durable storage in
+// production.
+func (s *Server) audit(_ context.Context, e storeaccess.Event) error {
+	s.log.Info("audit", "type", e.Type, "outcome", e.Outcome, "actor", e.ActorID, "store", e.StoreID, "target", e.TargetID)
+	return nil
+}
+
+// Handler returns the whole site. The host decides between the main site
+// (localhost, www and reserved names such as admin) and a store. An unknown
+// host is answered 404 and never served as some other store.
+func (s *Server) Handler() http.Handler {
+	site, stores := s.siteRoutes(), s.storeRoutes()
+	resolver := &web.HostTenantResolver{BaseDomains: []string{s.cfg.BaseDomain()}, Known: s.shops.Known,
+		TrustedProxies: s.cfg.TrustedProxies}
+	byHost := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if _, ok := web.TenantFrom(r.Context()); ok {
+			stores.ServeHTTP(w, r)
+			return
+		}
+		site.ServeHTTP(w, r)
+	})
+	return web.MiddlewareChain(web.RequestID(), web.AccessLog(web.WithAccessLogger(s.log)), web.Recover(s.log), headers,
+		web.ResolveTenant(resolver))(byHost)
+}
+
+func headers(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
+		next.ServeHTTP(w, r)
+	})
+}
+
+func (s *Server) siteRoutes() http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, _ *http.Request) {
+		s.page(w, http.StatusOK, "site", map[string]any{"Title": "<% .Name %>", "Dev": s.cfg.Dev(), "Demo": s.cfg.StoreURL("demo")})
+	})
+	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
+		web.JSON(w, http.StatusOK, map[string]string{"status": "ok", "payment_provider": s.gateway.Name()})
+	})
+	// Register this URL with the payment provider, for every store.
+	mux.HandleFunc("POST /webhooks/payment", s.paymentWebhook)
+	if s.cfg.Dev() {
+		s.devRoutes(mux)
+	}
+	return mux
+}
+
+func (s *Server) storeRoutes() http.Handler {
+	mux := http.NewServeMux()
+	home := s.renderer.Handler(landing.HandlerOptions{Store: s.editor, Tenant: tenantID,
+		CSP: "default-src 'self'; img-src 'self' https: data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"})
+	mux.Handle("GET /{$}", home)
+	mux.Handle("GET /{slug}", home)
+	mux.HandleFunc("GET /products/{id}", s.product)
+	mux.HandleFunc("POST /order", s.startOrder)
+	mux.HandleFunc("POST /checkout", s.checkout)
+	mux.HandleFunc("POST /api/quote", s.quote)
+	mux.HandleFunc("GET /orders/return", s.orderReturn)
+	mux.HandleFunc("GET /orders/{id}", s.order)
+	mux.Handle("GET /media/", http.StripPrefix("/media", media.FileServer{Dir: s.cfg.UploadDir}))
+	if s.help != nil {
+		mux.Handle("GET /help/", s.help)
+	}
+	s.adminRoutes(mux)
+	return mux
+}
+
+// tenantID returns the store of the request, resolved from the host only.
+func tenantID(r *http.Request) (string, error) {
+	t, ok := web.TenantFrom(r.Context())
+	if !ok {
+		return "", errors.New("no store for this host")
+	}
+	return t.ID, nil
+}
+
+func (s *Server) shop(r *http.Request) *shop.Shop {
+	id, _ := tenantID(r)
+	sh, _ := s.shops.Get(id) // ResolveTenant only lets known stores through
+	return sh
+}
+
+func (s *Server) page(w http.ResponseWriter, status int, name string, data map[string]any) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Content-Security-Policy", pageCSP)
+	w.Header().Set("Cache-Control", "private, no-store")
+	w.WriteHeader(status)
+	if err := s.pages.ExecuteTemplate(w, name, data); err != nil {
+		s.log.Error("render", "page", name, "error", err)
+	}
+}
+
+// fail answers an API error. Validation details are safe to show; anything
+// unexpected is logged and hidden.
+func (s *Server) fail(w http.ResponseWriter, err error) {
+	status := commerce.HTTPStatus(err)
+	var invalid *commerce.ValidationError
+	switch {
+	case errors.As(err, &invalid):
+		web.JSON(w, status, map[string]any{"title": "validation failed", "fields": invalid.Fields})
+	case status >= 500:
+		s.log.Error("request failed", "error", err)
+		web.WriteProblem(w, status, "please try again later")
+	default:
+		web.WriteProblem(w, status, err.Error())
+	}
+}

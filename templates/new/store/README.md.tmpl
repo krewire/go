@@ -1,0 +1,71 @@
+# <% .Name %>
+
+An online shop for many stores in one Go binary, built on Krewire. It runs without a database, a mail server or a payment account.
+
+```bash
+go mod tidy
+go run .
+```
+
+Open <http://demo.localhost:8080>, buy something and press **Pay** on the fake payment page. Browsers resolve `*.localhost` to your own machine; with other tools send the host yourself, for example `curl -H 'Host: demo.localhost' http://127.0.0.1:8080/`.
+
+## What is inside
+
+| Part | Where | Built on |
+|---|---|---|
+| Hosts and stores: subdomain → store, reserved names, 404 for unknown hosts | `internal/server/server.go` | `web.HostTenantResolver` |
+| Home page: sections stored as data | `internal/shop/seed/*.json` | `web/landing` |
+| Product page, checkout, order page | `internal/server/storefront.go`, `pages.html` | `commerce.Checkout`, `commerce.PriceCart` |
+| Payment webhook | `internal/server/webhook.go` | `commerce.Settler`, `commerce.OrderService` |
+| Payment providers | `internal/payment` | `commerce` adapters |
+| Staff API and roles | `internal/server/admin.go` | `auth`, `commerce/storeaccess` |
+| Image uploads | `POST /admin/media`, field `image` | `web/media`, `storage` |
+| Receipts by email | `internal/server/webhook.go` | `mail` |
+| Help center, off by default | `internal/server/help` | `book/help` |
+
+An order becomes paid in one place only: `POST /webhooks/payment`. The notification is verified, the status is confirmed with the provider, the amount is compared and the change is applied once. The browser return page and the staff API cannot mark an order paid.
+
+## Staff API
+
+Each route needs a bearer token (HS256, `AUTH_JWT_SECRET`) with `sub`, `tenant_id` and `exp`. The role comes from the store's membership record, not from the token. In development, ask for a token for `owner`, `cs`, `editor` or `kopi-owner`:
+
+```bash
+TOKEN=$(curl -s -X POST http://localhost:8080/dev/token/owner | sed 's/.*"token":"\([^"]*\)".*/\1/')
+curl -X PUT http://127.0.0.1:8080/admin/products/sticker \
+  -H 'Host: demo.localhost' -H "Authorization: Bearer $TOKEN" \
+  -d '{"name":"Sticker","kind":"physical","price":{"minor":5000,"currency":"IDR"},"weight_grams":10}'
+```
+
+Routes: `PUT /admin/products/{id}`, `GET /admin/orders`, `GET /admin/orders/{id}`, `POST /admin/orders/{id}/status`, `POST /admin/media`.
+
+## Payment providers
+
+`PAYMENT_PROVIDER=fake` is the default. It is for development only: the program refuses to start with it when `APP_ENV=production`, and outside production it only listens on loopback addresses.
+
+To test a real provider, set `PAYMENT_PROVIDER` to `doku`, `xendit` or `midtrans`, fill in its sandbox credentials from `.env.example` and register `https://<your host>/webhooks/payment` as the notification URL. `PAYMENT_MODE` stays `sandbox` until you set it to `live`. Enter the fees of your contract in `internal/shop/shop.go`.
+
+## Moving to durable stores
+
+All data except uploaded files is in memory and is lost on restart. Every store is an interface, created in `MemoryBackends` (`internal/shop/shop.go`). Replace the fields one by one:
+
+| Field | Interface | Notes |
+|---|---|---|
+| `Catalog` | `commerce.CatalogStore` | One per store: scope every query by store ID. |
+| `Orders` | `commerce.OrderStore` | Unique ID, invoice ID and idempotency key; `Update` in one transaction with `SELECT … FOR UPDATE`. |
+| `Processed` | `commerce.ProcessedStore` | Needs an atomic claim (`INSERT … ON CONFLICT DO NOTHING`). Replace it together with `Orders`. |
+| `Sessions`, `Invoices` | `commerce.XenditSessionStore`, `commerce.InvoiceIDStore` | Needed with Xendit and DOKU. |
+| `Members`, `Support` | `storeaccess.MembershipStore`, `storeaccess.SupportStore` | `Mutate` locks the rows of one store. |
+| `Pages`, `Settings` | `landing.EditStore`, `landing.SettingsSource` | `Commit` is a compare-and-swap on the version. |
+| `Media`, `MediaIdx` | `storage.Store`, `media.Index` | `storage.S3Store` for object storage; then drop the `/media/` route. |
+
+The database drivers are in `github.com/krewire/hub` (`postgres`, `mysql`, `sqlite`). Sample stores and staff are seeded only outside production (`internal/shop/seed.go`): open your own stores with `Shops.Add` and `storeaccess.Service.Found`.
+
+Shipping is arranged with the buyer after the order. To charge a quoted rate, set `Checkout.Shipping` to the quote store of a `commerce.ShippingQuoter`.
+
+## Before a release
+
+```bash
+gofmt -l . && go vet ./... && go test ./... && CGO_ENABLED=0 go build -trimpath -o bin/ .
+```
+
+Build the release from a fresh `git clone`, not from your working directory: files that git ignores make a local build pass and a clean build fail. Keep every `.gitignore` pattern anchored with a leading `/`, and keep uploads outside the source tree (`UPLOAD_DIR` must be absolute).
