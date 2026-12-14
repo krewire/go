@@ -48,6 +48,30 @@ Changes to `krewire/*` immediately propagate via `go.work` to `hub`, `tui`, `age
    - **Verifying completion:** Run all 4 mandatory quality gates.
    - **Updating status:** When a task is implemented and verified by tests, check off the checklist item (`- [ ]` → `- [x]`) in the GitHub Issue body. Commits must reference the issue number (`feat(scope): implement feature (ref #<IssueNumber>)`). Close the issue once all tasks are completed.
 
+## Idiomatic Go Directory Structure Standard
+
+All Go repositories and modules in Krewire must follow idiomatic Go layout conventions:
+
+- **No `src/` Directory**: Never place Go source code under a `src/` directory. Packages belong directly at the module/repository root or in domain-named directories so import paths remain clean and concise.
+
+| Directory | Function & Convention |
+|---|---|
+| `<domain>/` (at repo/module root) | Public, importable library packages (e.g., `orm/`, `router/`, `sec/`). Keep packages cohesive and independently importable. |
+| `cmd/<app>/` | Minimal `main` entrypoints for binaries and CLIs (`main.go`). Delegate domain logic to library or `internal/` packages. |
+| `internal/` | Private packages whose visibility is enforced by the Go compiler—cannot be imported by external repositories or modules. |
+| `testdata/` | Fixtures and sample data for `go test` (automatically ignored by `go build`). |
+| `examples/` | Standalone, runnable example applications demonstrating library usage. |
+| `docs/` | Technical documentation, architecture decision records, and guides. |
+| `templates/` | Scaffolding blueprints and starter templates. |
+
+In multi-module repositories (such as `krewire/`), each top-level domain directory owns its own `go.mod`, coordinated locally via `go.work` with no root `go.mod`.
+
+## Git Commit & Push Convention
+
+- **Commit per Scope**: Group changes logically and create separate commits per scope/module rather than lumping unrelated changes together.
+- **Conventional Commits**: Use `<type>(<scope>): <description>` (e.g., `feat(orm): ...`, `fix(router): ...`, `docs(agents): ...`, `chore(docker): ...`).
+- **Auto Commit & Push**: Once a task is complete and verified against quality gates, commit changes per scope and push directly to the remote branch (`git push`).
+
 ## Quality Gates
 
 Before finishing any task, run all 4 gates across every modified module (or all 35 local modules):
