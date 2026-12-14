@@ -1,6 +1,7 @@
 package router
 
 import (
+	"regexp"
 	"strings"
 )
 
@@ -50,6 +51,11 @@ func (rt *Route) match(path string) (Params, bool) {
 		if seg.hasParam {
 			if parts[i] == "" {
 				return nil, false
+			}
+			if reStr, ok := rt.constraints[seg.param]; ok && reStr != "" {
+				if re, err := regexp.Compile("^(?:" + reStr + ")$"); err == nil && !re.MatchString(parts[i]) {
+					return nil, false
+				}
 			}
 			params[seg.param] = parts[i]
 			continue

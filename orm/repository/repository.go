@@ -3,7 +3,6 @@ package repository
 import (
 	"context"
 	"fmt"
-	"math"
 	"reflect"
 
 	"github.com/krewire/krewire/errs"
@@ -173,44 +172,24 @@ func (r *BaseRepository[T]) Exists(ctx context.Context, fn ...func(q *orm.Query)
 
 // Paginate retrieves a paginated subset of records along with total count and page metadata.
 func (r *BaseRepository[T]) Paginate(ctx context.Context, page, perPage int, fn ...func(q *orm.Query) *orm.Query) (*Pagination[T], error) {
-	if page < 1 {
-		page = 1
-	}
-	if perPage < 1 {
-		perPage = 15
-	}
-
-	total, err := r.Count(ctx, fn...)
-	if err != nil {
-		return nil, err
-	}
-
-	totalPages := int(math.Ceil(float64(total) / float64(perPage)))
-	if totalPages == 0 {
-		totalPages = 1
-	}
-
-	offset := (page - 1) * perPage
-	q := r.Query(ctx).Limit(perPage).Offset(offset)
+	q := r.Query(ctx)
 	for _, f := range fn {
 		if f != nil {
 			q = f(q)
 		}
 	}
-
-	var items []*T
-	if err := q.FindAll(&items); err != nil {
+	res, err := orm.Paginate[*T](q, page, perPage)
+	if err != nil {
 		return nil, err
 	}
-
 	return &Pagination[T]{
-		Items:      items,
-		Total:      total,
-		Page:       page,
-		PerPage:    perPage,
-		TotalPages: totalPages,
-		HasNext:    page < totalPages,
-		HasPrev:    page > 1,
+		Items:      res.Items,
+		Total:      res.Total,
+		Page:       res.Page,
+		PerPage:    res.PerPage,
+		TotalPages: res.LastPage,
+		HasNext:    res.HasMore,
+		HasPrev:    res.Page > 1,
 	}, nil
 }
 

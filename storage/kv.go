@@ -65,6 +65,9 @@ func (m *MemoryKV) Put(_ context.Context, key string, val []byte) error {
 	copy(cp, val)
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	if m.items == nil {
+		m.items = make(map[string][]byte)
+	}
 	m.items[key] = cp
 	return nil
 }
@@ -78,6 +81,9 @@ func (m *MemoryKV) PutIfAbsent(_ context.Context, key string, val []byte) (bool,
 	copy(cp, val)
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	if m.items == nil {
+		m.items = make(map[string][]byte)
+	}
 	if _, exists := m.items[key]; exists {
 		return false, nil
 	}

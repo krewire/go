@@ -71,6 +71,7 @@ func isMutatingMethod(method string) bool {
 }
 
 func isAuthFlowPath(p string) bool {
+	p = strings.TrimPrefix(p, "/v1/auth")
 	switch p {
 	case "/login", "/logout", "/2fa/challenge":
 		return true

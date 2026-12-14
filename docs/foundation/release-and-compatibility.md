@@ -4,10 +4,11 @@ This specification documents the canonical release procedure, semantic compatibi
 
 ---
 
-## 1. Canonical Version Single Source of Truth (SSOT)
+## 1. Canonical Version Registry (Per-Module SSOT)
 
-The definitive, single source of truth for the core ecosystem version is declared in:
-- [`version/version.go`](../../version/version.go) via `version.CurrentVersion = MustParseVersion("0.2.0")`.
+Each independent Go module in `krewire` is versioned independently using Go's submodule tag convention (`<module>/vMAJOR.MINOR.PATCH[-PRERELEASE]`, e.g., `orm/v0.2.0`, `cmd/go-krewire/v0.2.0`):
+- **Per-module registry**: [`version/modules.go`](../../version/modules.go) (`version.ModuleVersions`, `version.ModuleVersion()`, `version.ModuleTag()`, `version.ParseModuleTag()`) declares the canonical version for every module listed in `go.work`.
+- **`version` module baseline**: [`version/version.go`](../../version/version.go) declares `version.CurrentVersion` for the `version` module itself (referenced directly by `ModuleVersions["version"]`).
 
 As established in ADR-E8P9D and the pure-module monorepo reorganization, `krewire` is a pure domain library monorepo (36 modular packages). Standalone executables are distributed from `krewire/krew` (canonical developer CLI) and `krewire/agent` (autonomous AI agent runtime). Core releases publish reproducible multi-module source bundles (`krewire-${VERSION}-source.tar.gz`), machine-readable release manifests (`release-manifest.json`), checksums (`SHA256SUMS`), and signed SLSA build provenance attestations (`provenance.sigstore.json`).
 
@@ -121,20 +122,21 @@ Before any tag or release artifact is published, the codebase must pass all 6 ve
 
 ---
 
-## 4. Release Checklist & Execution
+## 4. Release Checklist & Execution (Per-Module)
 
-1. **Bump Version**: Update `version.CurrentVersion` in `version/version.go`.
+1. **Bump Module Version**: Update the target module's entry in `version.ModuleVersions` in `version/modules.go` (or `version.CurrentVersion` in `version/version.go` when releasing the `version` module).
 2. **Run Verification**:
    ```bash
-   go test -v ./...
+   cd <module> && go vet ./... && go test -v ./...
+   cd ../version && go test -v ./...
    ```
-3. **Commit & Tag**:
+3. **Commit & Tag (Go Submodule Convention)**:
    ```bash
-   git add version/version.go CHANGELOG.md
-   git commit -m "chore(release): bump version to v0.2.0"
-   git tag -a v0.2.0 -m "release: v0.2.0"
+   git add version/modules.go CHANGELOG.md
+   git commit -m "chore(release): bump <module> to v0.2.1"
+   git tag -a <module>/v0.2.1 -m "release(<module>): v0.2.1"
    ```
-4. **Push the tag**: `git push origin v0.2.0`. `release.yaml` runs the CI gates, then builds, attests, smoke-tests, and publishes the artifacts (§6). Never build release binaries by hand.
+4. **Push the tag**: `git push origin <module>/v0.2.1`. `release.yaml` detects the `<module>/v...` tag, runs the CI gates, and publishes the GitHub release under `<module>/v0.2.1` (§6). Never build release binaries by hand.
 
 ---
 

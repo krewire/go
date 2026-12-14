@@ -132,7 +132,8 @@ type Driver interface {
 
 // Mailer manages an email delivery driver.
 type Mailer struct {
-	driver Driver
+	driver      Driver
+	defaultFrom string
 }
 
 // NewMailer creates a Mailer with the chosen Driver.
@@ -140,10 +141,19 @@ func NewMailer(driver Driver) *Mailer {
 	return &Mailer{driver: driver}
 }
 
+// WithDefaultFrom sets a fallback From address applied when msg.From is empty.
+func (m *Mailer) WithDefaultFrom(addr string) *Mailer {
+	m.defaultFrom = strings.TrimSpace(addr)
+	return m
+}
+
 // Send validates and dispatches a message using the active driver.
 func (m *Mailer) Send(ctx context.Context, msg *Message) error {
 	if msg == nil {
 		return errs.UsageError("mail: message is nil")
+	}
+	if msg.From == "" && m.defaultFrom != "" {
+		msg.From = m.defaultFrom
 	}
 	if err := msg.Validate(); err != nil {
 		return err

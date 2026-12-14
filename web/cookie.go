@@ -3,6 +3,8 @@ package web
 import (
 	"net/http"
 	"strconv"
+
+	"github.com/krewire/krewire/crypt"
 )
 
 // CookieBuilder fluently constructs and writes a cookie.
@@ -63,6 +65,42 @@ func cookieVal(r *http.Request, name string) string {
 		return ""
 	}
 	return c.Value
+}
+
+// SignedCookie creates an HTTPOnly cookie whose value is HMAC-signed with signer.
+func SignedCookie(name, value string, signer *crypt.Signer) *CookieBuilder {
+	return Cookie(name, signer.Sign([]byte(value))).HTTPOnly()
+}
+
+// ReadSignedCookie reads and verifies a signed cookie from the request.
+func (r *Request) ReadSignedCookie(name string, signer *crypt.Signer) (string, error) {
+	raw := r.CookieVal(name)
+	if raw == "" {
+		return "", http.ErrNoCookie
+	}
+	b, err := signer.Verify(raw)
+	if err != nil {
+		return "", err
+	}
+	return string(b), nil
+}
+
+// EncryptedCookie creates an HTTPOnly cookie whose value is AES-GCM encrypted with enc.
+func EncryptedCookie(name, value string, enc *crypt.Encrypter) (*CookieBuilder, error) {
+	tok, err := enc.EncryptString(value)
+	if err != nil {
+		return nil, err
+	}
+	return Cookie(name, tok).HTTPOnly(), nil
+}
+
+// ReadEncryptedCookie reads and decrypts an encrypted cookie from the request.
+func (r *Request) ReadEncryptedCookie(name string, enc *crypt.Encrypter) (string, error) {
+	raw := r.CookieVal(name)
+	if raw == "" {
+		return "", http.ErrNoCookie
+	}
+	return enc.DecryptString(raw)
 }
 
 func strconvItoa(n int) string { return strconv.Itoa(n) }

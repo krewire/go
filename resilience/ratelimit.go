@@ -58,6 +58,20 @@ func (rl *RateLimiter) AllowN(now time.Time, n int) bool {
 	return false
 }
 
+// AllowWithRemaining atomically refills at now, consumes 1 token if available,
+// and reports whether the request is allowed along with remaining whole tokens.
+func (rl *RateLimiter) AllowWithRemaining(now time.Time) (allowed bool, remaining int) {
+	rl.mu.Lock()
+	defer rl.mu.Unlock()
+
+	rl.refill(now)
+	if rl.tokens < 1.0 {
+		return false, 0
+	}
+	rl.tokens -= 1.0
+	return true, int(rl.tokens)
+}
+
 // Wait blocks until 1 token is available or ctx is canceled.
 func (rl *RateLimiter) Wait(ctx context.Context) error {
 	for {

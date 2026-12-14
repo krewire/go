@@ -38,6 +38,9 @@ func (m *MemoryStore) Put(key string, data []byte) error {
 
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	if m.items == nil {
+		m.items = make(map[string]memoryObject)
+	}
 
 	m.items[clean] = memoryObject{
 		data:    cp,

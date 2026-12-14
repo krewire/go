@@ -1,6 +1,10 @@
 package worker
 
-import "time"
+import (
+	"time"
+
+	"github.com/krewire/krewire/queue"
+)
 
 // RetryPolicy controls how a queue re-delivers failed tasks. The zero value
 // is normalized to DefaultRetryPolicy; set MaxAttempts to 1 to disable
@@ -28,15 +32,7 @@ func (p RetryPolicy) Backoff(n int) time.Duration {
 	if n < 1 {
 		return 0
 	}
-	d := p.InitialBackoff
-	for i := 1; i < n && d < p.MaxBackoff; i++ {
-		if d > p.MaxBackoff/2 {
-			d = p.MaxBackoff
-			break
-		}
-		d *= 2
-	}
-	return d
+	return queue.BackoffDelay(n, p.InitialBackoff, p.MaxBackoff)
 }
 
 func (p RetryPolicy) orDefault() RetryPolicy {

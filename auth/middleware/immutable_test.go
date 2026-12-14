@@ -39,8 +39,8 @@ func TestImmutableSuperadminGuard(t *testing.T) {
 	})
 	guarded := middleware.ImmutableSuperadminGuard(sessions, users, "admin@krewire.com")(okHandler)
 
-	// 1. Login & logout remain allowed for superadmin.
-	for _, path := range []string{"/login", "/logout", "/2fa/challenge"} {
+	// 1. Login & logout remain allowed for superadmin (both direct and /v1/auth prefixed).
+	for _, path := range []string{"/login", "/logout", "/2fa/challenge", "/v1/auth/login", "/v1/auth/logout", "/v1/auth/2fa/challenge"} {
 		req := httptest.NewRequest(http.MethodPost, path, strings.NewReader("email=admin@krewire.com"))
 		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 		rec := httptest.NewRecorder()

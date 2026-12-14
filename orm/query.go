@@ -22,11 +22,21 @@ type Query struct {
 	preloads    []preloadItem
 }
 
+func (q *Query) activeTx() *Tx {
+	if q.tx != nil {
+		return q.tx
+	}
+	if tx, ok := TxFromContext(q.ctx); ok {
+		return tx
+	}
+	return nil
+}
+
 func (q *Query) queryRow(query string, args ...interface{}) *sql.Row {
 	start := time.Now()
 	var row *sql.Row
-	if q.tx != nil {
-		row = q.tx.QueryRow(q.ctx, query, args...)
+	if tx := q.activeTx(); tx != nil {
+		row = tx.QueryRow(q.ctx, query, args...)
 	} else if q.db != nil {
 		row = q.db.QueryRow(q.ctx, query, args...)
 	}
@@ -40,8 +50,8 @@ func (q *Query) query(query string, args ...interface{}) (*sql.Rows, error) {
 	start := time.Now()
 	var rows *sql.Rows
 	var err error
-	if q.tx != nil {
-		rows, err = q.tx.Query(q.ctx, query, args...)
+	if tx := q.activeTx(); tx != nil {
+		rows, err = tx.Query(q.ctx, query, args...)
 	} else if q.db != nil {
 		rows, err = q.db.Query(q.ctx, query, args...)
 	} else {
@@ -57,8 +67,8 @@ func (q *Query) exec(query string, args ...interface{}) (sql.Result, error) {
 	start := time.Now()
 	var res sql.Result
 	var err error
-	if q.tx != nil {
-		res, err = q.tx.Exec(q.ctx, query, args...)
+	if tx := q.activeTx(); tx != nil {
+		res, err = tx.Exec(q.ctx, query, args...)
 	} else if q.db != nil {
 		res, err = q.db.Exec(q.ctx, query, args...)
 	} else {

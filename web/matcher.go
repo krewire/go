@@ -2,11 +2,44 @@ package web
 
 import (
 	"net/http"
+	"regexp"
+	"strconv"
 	"strings"
 )
 
 // Params holds the path variables extracted from a route pattern.
 type Params map[string]string
+
+// Get returns the parameter value for key, or "" if absent.
+func (p Params) Get(key string) string { return p[key] }
+
+// Or returns the parameter value for key, or fallback when absent or empty.
+func (p Params) Or(key, fallback string) string {
+	if v := p[key]; v != "" {
+		return v
+	}
+	return fallback
+}
+
+// Int parses the parameter value for key as an int.
+func (p Params) Int(key string) (int, bool) {
+	v := p[key]
+	if v == "" {
+		return 0, false
+	}
+	n, err := strconv.Atoi(v)
+	return n, err == nil
+}
+
+// Int64 parses the parameter value for key as an int64.
+func (p Params) Int64(key string) (int64, bool) {
+	v := p[key]
+	if v == "" {
+		return 0, false
+	}
+	n, err := strconv.ParseInt(v, 10, 64)
+	return n, err == nil
+}
 
 // HandlerFunc handles an HTTP request with the route's parameters.
 type HandlerFunc func(http.ResponseWriter, *http.Request, Params)
@@ -48,6 +81,11 @@ func (rt *Route) match(path string) (Params, bool) {
 		if seg.hasParam {
 			if parts[i] == "" {
 				return nil, false
+			}
+			if reStr, ok := rt.constraints[seg.param]; ok && reStr != "" {
+				if re, err := regexp.Compile("^(?:" + reStr + ")$"); err == nil && !re.MatchString(parts[i]) {
+					return nil, false
+				}
 			}
 			params[seg.param] = parts[i]
 			continue

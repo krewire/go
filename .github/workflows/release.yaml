@@ -15,6 +15,17 @@ name: Release Pipeline
 on:
   push:
     tags:
+      # Per-module tags (Go submodule convention: <module>/vX.Y.Z[-prerelease])
+      - '**/v[0-9]+.[0-9]+.[0-9]+'             # module stable (GA)
+      - '**/v[0-9]+.[0-9]+.[0-9]+-lts*'        # module lts
+      - '**/v[0-9]+.[0-9]+.[0-9]+-rc.*'        # module rc
+      - '**/v[0-9]+.[0-9]+.[0-9]+-beta.*'      # module beta
+      - '**/v[0-9]+.[0-9]+.[0-9]+-alpha.*'     # module alpha
+      - '**/v[0-9]+.[0-9]+.[0-9]+-canary.*'    # module canary
+      - '**/v[0-9]+.[0-9]+.[0-9]+-nightly.*'   # module nightly
+      - '**/v[0-9]+.[0-9]+.[0-9]+-exp.*'       # module experimental
+      - '**/v[0-9]+.[0-9]+.[0-9]+-dev.*'       # module dev
+      # Root repository tags (legacy / repo-wide bundle)
       - 'v[0-9]+.[0-9]+.[0-9]+'             # stable (GA)
       - 'v[0-9]+.[0-9]+.[0-9]+-lts*'        # lts
       - 'v[0-9]+.[0-9]+.[0-9]+-rc.*'        # rc
@@ -26,6 +37,11 @@ on:
       - 'v[0-9]+.[0-9]+.[0-9]+-dev.*'       # dev tag
   workflow_dispatch:
     inputs:
+      module:
+        description: 'Optional module path for per-module release (e.g. orm, cmd/go-krewire); empty for repo-wide'
+        required: false
+        type: string
+        default: ''
       track:
         description: 'Release track to build and publish'
         required: true
@@ -57,6 +73,8 @@ jobs:
     outputs:
       track: ${{ steps.meta.outputs.track }}
       version: ${{ steps.meta.outputs.version }}
+      release_tag: ${{ steps.meta.outputs.release_tag }}
+      module: ${{ steps.meta.outputs.module }}
       is_prerelease: ${{ steps.meta.outputs.is_prerelease }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -66,15 +84,36 @@ jobs:
         id: meta
         env:
           INPUT_TRACK: ${{ inputs.track }}
+          INPUT_MODULE: ${{ inputs.module }}
         run: |
-          # Canonical version SSOT (docs/foundation/release-and-compatibility.md §1).
-          BASE="$(sed -n 's/^var CurrentVersion = MustParseVersion("\(.*\)")$/\1/p' version/version.go)"
-          if [ -z "${BASE}" ]; then
-            echo "::error::cannot read CurrentVersion from version/version.go"
-            exit 1
-          fi
+          read_module_base() {
+            local mod="$1"
+            if [ -z "${mod}" ] || [ "${mod}" = "version" ]; then
+              sed -n 's/^var CurrentVersion = MustParseVersion("\(.*\)")$/\1/p' version/version.go
+            else
+              sed -n "s/^[[:space:]]*\"${mod}\":[[:space:]]*MustParseVersion(\"\(.*\)\"),$/\1/p" version/modules.go
+            fi
+          }
+
           if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
-            VER="${GITHUB_REF#refs/tags/}"
+            FULL_TAG="${GITHUB_REF#refs/tags/}"
+            if [[ "${FULL_TAG}" == */v* ]]; then
+              MODULE="${FULL_TAG%/v*}"
+              VER="v${FULL_TAG##*/v}"
+              if [ ! -f "${MODULE}/go.mod" ]; then
+                echo "::error::module ${MODULE} has no go.mod"
+                exit 1
+              fi
+            else
+              MODULE=""
+              VER="${FULL_TAG}"
+            fi
+            RELEASE_TAG="${FULL_TAG}"
+            BASE="$(read_module_base "${MODULE}")"
+            if [ -z "${BASE}" ]; then
+              echo "::error::cannot read registered version for module '${MODULE:-<root>}'"
+              exit 1
+            fi
             case "${VER}" in
               *-lts*)     TRACK="lts";          PRERELEASE="false" ;;
               *-rc*)      TRACK="rc";           PRERELEASE="true" ;;
@@ -88,11 +127,27 @@ jobs:
             esac
             TAG_BASE="${VER#v}"; TAG_BASE="${TAG_BASE%%-*}"
             if [ "${TAG_BASE}" != "${BASE}" ]; then
-              echo "::warning::tag ${VER} does not match pkg/version CurrentVersion ${BASE}"
+              echo "::warning::tag ${RELEASE_TAG} does not match registered version ${BASE}"
             fi
           else
+            MODULE="${INPUT_MODULE#./}"
+            MODULE="${MODULE%/}"
+            if [ -n "${MODULE}" ] && [ ! -f "${MODULE}/go.mod" ]; then
+              echo "::error::module ${MODULE} has no go.mod"
+              exit 1
+            fi
+            BASE="$(read_module_base "${MODULE}")"
+            if [ -z "${BASE}" ]; then
+              echo "::error::cannot read registered version for module '${MODULE:-<root>}'"
+              exit 1
+            fi
             TRACK="${INPUT_TRACK:-canary}"
             VER="v${BASE}-${TRACK}.$(date -u +%Y%m%d).${GITHUB_SHA::7}"
+            if [ -n "${MODULE}" ]; then
+              RELEASE_TAG="${MODULE}/${VER}"
+            else
+              RELEASE_TAG="${VER}"
+            fi
             if [ "${TRACK}" = "stable" ] || [ "${TRACK}" = "lts" ]; then
               PRERELEASE="false"
             else
@@ -102,9 +157,11 @@ jobs:
           {
             echo "track=${TRACK}"
             echo "version=${VER}"
+            echo "release_tag=${RELEASE_TAG}"
+            echo "module=${MODULE}"
             echo "is_prerelease=${PRERELEASE}"
           } >> "${GITHUB_OUTPUT}"
-          echo "Release Track: ${TRACK} | Version: ${VER} | Prerelease: ${PRERELEASE}"
+          echo "Module: ${MODULE:-<root>} | Tag: ${RELEASE_TAG} | Track: ${TRACK} | Version: ${VER} | Prerelease: ${PRERELEASE}"
 
   quality-gate:
     name: Quality Gate
@@ -125,6 +182,8 @@ jobs:
       attestations: write
     with:
       version: ${{ needs.classify.outputs.version }}
+      release_tag: ${{ needs.classify.outputs.release_tag }}
+      module: ${{ needs.classify.outputs.module }}
       channel: ${{ needs.classify.outputs.track }}
       prerelease: ${{ needs.classify.outputs.is_prerelease == 'true' }}
       publish: true

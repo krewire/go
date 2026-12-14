@@ -6,36 +6,52 @@ use (
 	./assets
 	./auth
 	./book
+	./broadcast
 	./cache
 	./cloud
+	./cmd/go-krewire
 	./collab
 	./commerce
 	./config
 	./conformance
+	./crypt
 	./env
 	./errs
+	./event
+	./feature
 	./file
 	./fs
 	./functional
+	./httpclient
 	./i18n
+	./inertia
 	./lifecycle
 	./log
 	./mail
 	./markdown
 	./model
+	./notification
 	./observe
 	./orm
+	./process
+	./queue
 	./resilience
 	./router
 	./runtime
+	./schedule
+	./search
 	./sec
+	./sms
 	./storage
+	./task
 	./templates
 	./testing
 	./toolchain
 	./validation
+	./vanity
 	./version
 	./web
+	./workflow
 	./workgraph
 	../hub/mysql
 	../hub/postgres
