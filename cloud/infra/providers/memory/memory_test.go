@@ -4,10 +4,10 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/krewire/krewire/cloud/infra/conformance"
-	"github.com/krewire/krewire/cloud/infra/contract"
-	"github.com/krewire/krewire/cloud/infra/engine"
-	"github.com/krewire/krewire/cloud/infra/providers/memory"
+	"go.krewire.com/cloud/infra/conformance"
+	"go.krewire.com/cloud/infra/contract"
+	"go.krewire.com/cloud/infra/engine"
+	"go.krewire.com/cloud/infra/providers/memory"
 )
 
 // Sample returns the desired state used by the memory provider tests.

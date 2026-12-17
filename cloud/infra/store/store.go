@@ -22,8 +22,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/krewire/krewire/cloud/infra/contract"
-	"github.com/krewire/krewire/errs"
+	"go.krewire.com/cloud/infra/contract"
+	"go.krewire.com/core/errors"
 )
 
 // LockInfo identifies the holder of a state lock.

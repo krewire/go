@@ -11,10 +11,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/krewire/krewire/cloud/infra/contract"
-	"github.com/krewire/krewire/cloud/infra/engine"
-	"github.com/krewire/krewire/cloud/infra/providers/memory"
-	"github.com/krewire/krewire/cloud/infra/store"
+	"go.krewire.com/cloud/infra/contract"
+	"go.krewire.com/cloud/infra/engine"
+	"go.krewire.com/cloud/infra/providers/memory"
+	"go.krewire.com/cloud/infra/store"
 )
 
 var update = flag.Bool("update", false, "rewrite golden plan files")

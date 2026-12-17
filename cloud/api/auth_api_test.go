@@ -11,13 +11,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/krewire/krewire/auth/identity"
-	"github.com/krewire/krewire/auth/rbac"
-	"github.com/krewire/krewire/cloud/billing"
-	"github.com/krewire/krewire/cloud/builder"
-	"github.com/krewire/krewire/cloud/controlplane"
-	"github.com/krewire/krewire/cloud/gateway"
-	"github.com/krewire/krewire/cloud/supervisor"
+	"go.krewire.com/cloud/billing"
+	"go.krewire.com/cloud/builder"
+	"go.krewire.com/cloud/controlplane"
+	"go.krewire.com/cloud/gateway"
+	"go.krewire.com/cloud/supervisor"
+	"go.krewire.com/security/auth/identity"
+	"go.krewire.com/security/auth/rbac"
 )
 
 func setupAuthServer(t *testing.T, devAuth bool) (*Server, identity.SessionStore, *identity.TokenService, controlplane.Store) {

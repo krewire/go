@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/krewire/krewire/cloud/controlplane"
+	"go.krewire.com/cloud/controlplane"
 )
 
 func TestAPI_Logs_NonStreamingJSON(t *testing.T) {

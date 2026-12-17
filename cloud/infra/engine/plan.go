@@ -9,7 +9,7 @@ import (
 	"reflect"
 	"slices"
 
-	"github.com/krewire/krewire/cloud/infra/contract"
+	"go.krewire.com/cloud/infra/contract"
 )
 
 // PlanFormatVersion is the version of the JSON plan document.

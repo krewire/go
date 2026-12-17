@@ -6,7 +6,7 @@ package schema
 import (
 	"fmt"
 
-	validation "github.com/krewire/krewire/validation"
+	validation "go.krewire.com/security/validation"
 )
 
 // Kind constants for common infrastructure primitives (FRK-INFRA-011).

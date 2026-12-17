@@ -19,7 +19,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/krewire/krewire/cloud/controlplane"
+	"go.krewire.com/cloud/controlplane"
 )
 
 var commitSHAPattern = regexp.MustCompile(`^[0-9a-fA-F]{7,64}$|^head$`)

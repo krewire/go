@@ -7,11 +7,11 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/krewire/krewire/cloud/billing"
-	"github.com/krewire/krewire/cloud/builder"
-	"github.com/krewire/krewire/cloud/controlplane"
-	"github.com/krewire/krewire/cloud/gateway"
-	"github.com/krewire/krewire/cloud/supervisor"
+	"go.krewire.com/cloud/billing"
+	"go.krewire.com/cloud/builder"
+	"go.krewire.com/cloud/controlplane"
+	"go.krewire.com/cloud/gateway"
+	"go.krewire.com/cloud/supervisor"
 )
 
 func TestAPI_Server(t *testing.T) {

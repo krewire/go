@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/krewire/krewire/cloud/worker"
+	"go.krewire.com/cloud/worker"
 )
 
 func TestCron_NextFire_TableDriven(t *testing.T) {

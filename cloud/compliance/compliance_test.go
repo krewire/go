@@ -6,7 +6,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/krewire/krewire/auth/audit"
+	"go.krewire.com/security/auth/audit"
 )
 
 func TestCompliance_AES256Encryption(t *testing.T) {

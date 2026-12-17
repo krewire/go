@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/krewire/hub/redis"
+	"go.krewire.com/data/redis"
 )
 
 var (

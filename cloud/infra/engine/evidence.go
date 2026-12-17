@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/krewire/krewire/model"
+	"go.krewire.com/core/model"
 )
 
 // EvidenceKind identifies the infra evidence document format.

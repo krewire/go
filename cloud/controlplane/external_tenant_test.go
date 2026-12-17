@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	_ "github.com/krewire/hub/sqlite"
+	_ "go.krewire.com/data/sqlite"
 )
 
 func testExternalTenantMapping(t *testing.T, store Store) {

@@ -5,10 +5,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/krewire/krewire/cloud/worker"
-	"github.com/krewire/krewire/commerce/whatsapp"
-	"github.com/krewire/krewire/commerce/whatsapp/cloudapi"
-	"github.com/krewire/krewire/commerce/whatsapp/whatsapptest"
+	"go.krewire.com/api/commerce/whatsapp"
+	"go.krewire.com/api/commerce/whatsapp/cloudapi"
+	"go.krewire.com/api/commerce/whatsapp/whatsapptest"
+	"go.krewire.com/cloud/worker"
 )
 
 // TestWhatsAppOutboxJobRunsOnWorker shows whatsapp.OutboxJob satisfying

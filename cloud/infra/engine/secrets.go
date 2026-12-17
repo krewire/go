@@ -6,7 +6,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/krewire/krewire/cloud/infra/contract"
+	"go.krewire.com/cloud/infra/contract"
 )
 
 // ErrNoSecrets reports a secret reference with no resolver configured.

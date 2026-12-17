@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/krewire/krewire/cloud/worker"
+	"go.krewire.com/cloud/worker"
 )
 
 func TestRunner_AcksSuccessAndRetriesFailure(t *testing.T) {

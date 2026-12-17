@@ -11,7 +11,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/krewire/krewire/cloud/infra/contract"
+	"go.krewire.com/cloud/infra/contract"
 )
 
 // File names used inside a File store directory.

@@ -5,9 +5,9 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/krewire/krewire/cloud/infra/contract"
-	"github.com/krewire/krewire/cloud/infra/store"
-	"github.com/krewire/krewire/errs"
+	"go.krewire.com/cloud/infra/contract"
+	"go.krewire.com/cloud/infra/store"
+	"go.krewire.com/core/errors"
 )
 
 // Apply errors.

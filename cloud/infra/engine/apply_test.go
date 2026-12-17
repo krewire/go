@@ -9,11 +9,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/krewire/krewire/cloud/infra/contract"
-	"github.com/krewire/krewire/cloud/infra/engine"
-	"github.com/krewire/krewire/cloud/infra/store"
-	"github.com/krewire/krewire/errs"
-	"github.com/krewire/krewire/model"
+	"go.krewire.com/cloud/infra/contract"
+	"go.krewire.com/cloud/infra/engine"
+	"go.krewire.com/cloud/infra/store"
+	"go.krewire.com/core/errors"
+	"go.krewire.com/core/model"
 )
 
 func TestApprovalBinding(t *testing.T) {

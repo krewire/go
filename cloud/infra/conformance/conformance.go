@@ -17,9 +17,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/krewire/krewire/cloud/infra/contract"
-	"github.com/krewire/krewire/cloud/infra/engine"
-	"github.com/krewire/krewire/cloud/infra/store"
+	"go.krewire.com/cloud/infra/contract"
+	"go.krewire.com/cloud/infra/engine"
+	"go.krewire.com/cloud/infra/store"
 )
 
 // Harness describes how to exercise one provider.

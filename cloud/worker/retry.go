@@ -3,7 +3,7 @@ package worker
 import (
 	"time"
 
-	"github.com/krewire/krewire/queue"
+	"go.krewire.com/async/queue"
 )
 
 // RetryPolicy controls how a queue re-delivers failed tasks. The zero value

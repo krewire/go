@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/krewire/krewire/cloud/storage"
-	"github.com/krewire/krewire/cloud/worker"
+	"go.krewire.com/cloud/storage"
+	"go.krewire.com/cloud/worker"
 )
 
 type mockEmailJob struct {

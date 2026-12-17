@@ -17,7 +17,7 @@ import (
 	"sort"
 	"strings"
 
-	foundation "github.com/krewire/krewire/storage"
+	foundation "go.krewire.com/data/storage"
 )
 
 // ErrNotFound is re-exported from the foundational storage package for backward compatibility.

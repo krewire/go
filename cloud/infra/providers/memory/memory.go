@@ -9,7 +9,7 @@ import (
 	"maps"
 	"sync"
 
-	"github.com/krewire/krewire/cloud/infra/contract"
+	"go.krewire.com/cloud/infra/contract"
 )
 
 // Name is the provider name.

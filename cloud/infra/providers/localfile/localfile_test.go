@@ -7,10 +7,10 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/krewire/krewire/cloud/infra/conformance"
-	"github.com/krewire/krewire/cloud/infra/contract"
-	"github.com/krewire/krewire/cloud/infra/engine"
-	"github.com/krewire/krewire/cloud/infra/providers/localfile"
+	"go.krewire.com/cloud/infra/conformance"
+	"go.krewire.com/cloud/infra/contract"
+	"go.krewire.com/cloud/infra/engine"
+	"go.krewire.com/cloud/infra/providers/localfile"
 )
 
 func sample() []contract.Resource {

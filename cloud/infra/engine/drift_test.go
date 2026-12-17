@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/krewire/krewire/cloud/infra/engine"
+	"go.krewire.com/cloud/infra/engine"
 )
 
 func statuses(r *engine.DriftReport) map[string]engine.DriftStatus {

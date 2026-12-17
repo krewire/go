@@ -4,7 +4,7 @@ package runner
 import (
 	"context"
 
-	"github.com/krewire/krewire/cloud/service"
+	"go.krewire.com/cloud/service"
 )
 
 // Runner executes one application runtime after services have been registered

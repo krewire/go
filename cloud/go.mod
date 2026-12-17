@@ -1,10 +1,10 @@
-module github.com/krewire/krewire/cloud
+module go.krewire.com/cloud
 
 go 1.27.3
 
 require (
-	github.com/krewire/hub/sqlite v0.0.0
-	github.com/krewire/krewire/auth v0.0.0
+	go.krewire.com/data/sqlite v0.0.0
+	go.krewire.com/security/auth v0.0.0
 	gopkg.in/yaml.v3 v3.0.1
 )
 
@@ -14,6 +14,6 @@ require (
 )
 
 replace (
-	github.com/krewire/hub/sqlite => ../../hub/sqlite
-	github.com/krewire/krewire/auth => ../auth
+	go.krewire.com/data/sqlite => ../data/sqlite
+	go.krewire.com/security/auth => ../security/auth
 )

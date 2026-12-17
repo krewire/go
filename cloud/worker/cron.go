@@ -1,6 +1,6 @@
 package worker
 
-import "github.com/krewire/krewire/schedule"
+import "go.krewire.com/async/schedule"
 
 // Schedule is an alias for schedule.CronExpr, preserving backwards compatibility
 // while sharing a single cron parser and matcher across the repository.
