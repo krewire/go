@@ -153,7 +153,7 @@ Repository-level licenses are recorded in [GOV-001](./open-source-and-commercial
 - **Krewire Internal** (`internal`):
   - **Category**: Governance & Architecture SSOT.
   - **Repository**: `github.com/krewire/internal` (Private, Governance).
-  - **Scope**: Architecture Decision Records (ADRs), roadmaps, contributor playbooks, and strategic research notes.
+  - **Scope**: Architecture Decision Records (ADRs), roadmaps, contributor playbooks, strategic research notes, and credential documents.
   - **Maturity**: Active Governance.
 
 ---

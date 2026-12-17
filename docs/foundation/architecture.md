@@ -18,7 +18,7 @@ The ecosystem spans twelve active repositories (8 public, 4 private). Visibility
 6. **`cloud`**: Private enterprise hybrid PaaS engine, runner supervisor, and multi-tenant control plane (`github.com/krewire/cloud`).
 7. **`auth`**: Private enterprise identity, Single Sign-On (OIDC/SAML2), MFA (TOTP), and hierarchical RBAC platform (`github.com/krewire/auth`).
 8. **`dash`**: Krewire Dash — AI-native virtual workspace, execution sandboxes, and collaboration presence (`github.com/krewire/dash`).
-9. **`internal`**: Documentation hub: Architecture Decision Records (ADRs), roadmaps, and contributor guides (`github.com/krewire/internal`).
+9. **`internal`**: Private documentation hub and credential documents store: Architecture Decision Records (ADRs), roadmaps, contributor guides, and credential documents (`github.com/krewire/internal`).
 10. **`krewire.com`**: Public marketing and documentation website built with the `site` workload (`github.com/krewire/krewire.com`).
 11. **`krewire.github.io`**: Community launchpad, release distribution hub, contributor portal, and sponsorship information hub (`github.com/krewire/krewire.github.io`).
 12. **`agent`**: Autonomous AI agent engine, multi-provider LLM integrations, and SDLC governance runtime (`github.com/krewire/agent`).
