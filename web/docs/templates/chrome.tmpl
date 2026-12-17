@@ -1,0 +1,465 @@
+{{define "navbar"}}
+<header class="topbar">
+  <nav>
+    <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">
+      <svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg>
+    </button>
+    <a class="brand" href="{{if .HomeURL}}{{.HomeURL}}{{else if .BasePath}}{{.BasePath}}{{else}}/{{end}}">
+      {{if .BrandLogo}}<img class="brand-logo" src="{{.BrandLogo}}" alt="{{if .Book.Title}}{{.Book.Title}}{{else}}Krewire{{end}} logo" width="32" height="32">{{else}}<span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 1254 1254" fill="currentColor"><g transform="translate(0,1254) scale(0.1,-0.1)"><path d="M4506 8284 c-279 -60 -518 -247 -637 -499 -60 -129 -73 -190 -74 -350 0 -122 3 -149 24 -210 77 -227 217 -389 433 -500 47 -25 162 -74 255 -110 349 -136 589 -254 788 -387 171 -115 244 -177 485 -413 270 -265 279 -270 475 -270 l130 0 80 38 c73 35 95 54 258 218 204 205 297 286 452 392 216 147 440 260 771 388 334 129 455 191 562 292 99 94 171 211 213 347 20 63 24 96 24 210 -1 156 -15 221 -75 348 -49 102 -85 155 -162 238 -119 127 -256 209 -428 256 -73 20 -107 23 -245 22 -145 0 -168 -3 -249 -28 -178 -54 -367 -176 -475 -305 -28 -34 -96 -130 -153 -214 -219 -327 -406 -447 -697 -447 -119 0 -193 15 -289 60 -151 70 -234 152 -385 380 -49 74 -113 164 -142 200 -147 179 -367 310 -589 349 -84 15 -268 12 -350 -5z m308 -494 c79 -30 164 -111 202 -192 26 -56 29 -74 29 -158 0 -82 -4 -103 -27 -152 -111 -237 -404 -299 -593 -127 -222 204 -136 562 155 644 69 19 157 13 234 -15z m3126 19 c112 -26 209 -101 263 -204 30 -56 32 -67 32 -160 0 -93 -2 -105 -33 -167 -67 -137 -187 -211 -342 -212 -75 -1 -93 3 -152 31 -84 39 -141 97 -181 181 -29 61 -32 76 -32 162 0 86 3 102 31 161 75 158 250 246 414 208z"/><path d="M3845 6533 c-143 -19 -297 -105 -378 -212 -86 -113 -121 -223 -121 -381 1 -249 120 -512 372 -826 309 -383 793 -694 1285 -824 221 -58 397 -73 535 -44 145 30 232 87 281 184 42 85 55 157 48 270 -13 205 -96 439 -242 680 -412 679 -1252 1223 -1780 1153z"/><path d="M8435 6524 c-231 -40 -533 -177 -778 -352 -486 -346 -835 -804 -964 -1262 -23 -81 -27 -115 -28 -230 0 -105 4 -146 18 -186 40 -117 118 -191 247 -236 56 -19 84 -22 205 -22 84 1 176 8 231 17 717 131 1407 636 1710 1252 174 354 157 650 -49 860 -147 148 -347 202 -592 159z"/></g></svg></span>{{end}}
+      <span class="brand-text">{{if .Book.Title}}{{.Book.Title}}{{else}}Krewire{{end}}</span>
+      {{if .Version}}<span class="badge">{{.Version}}</span>{{end}}
+    </a>
+    <div class="nav-links">
+      {{range .NavLinks}}
+      <a class="nav-link{{if eq .Text "GitHub"}} nav-link-github{{end}}" href="{{.URL}}"{{if eq .Text "GitHub"}} target="_blank" rel="noopener"{{end}}>{{.Text}}</a>
+      {{end}}
+    </div>
+    <div class="topbar-actions">
+      <button type="button" class="lang-switch" data-lang-toggle aria-label="Toggle language" title="Switch language (EN/ID)"><span class="lang-icon" aria-hidden="true">🌐</span><span class="lang-code">{{if eq .Locale "id"}}ID{{else}}EN{{end}}</span></button>
+      {{if .Theme}}{{.Theme.Button}}{{end}}
+    </div>
+  </nav>
+</header>
+{{end}}
+
+{{define "sidebar"}}
+<aside class="sidebar" id="sidebar" aria-label="Table of contents">
+  <div class="sidebar-head">
+    <div class="sidebar-head-title">
+      <p class="sidebar-title">Contents</p>
+    </div>
+    <div class="sidebar-head-actions">
+      <button class="toc-action-btn" id="toc-toggle-all" aria-label="Toggle all chapters" title="Expand / collapse all">
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/><path d="M4 10l4 4 4-4"/></svg>
+      </button>
+      <button class="sidebar-close" id="sidebar-close" aria-label="Close navigation">×</button>
+    </div>
+  </div>
+  <div class="sidebar-search">
+    <span class="search-icon-box" aria-hidden="true">
+      <svg class="search-icon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
+    </span>
+    <input type="search" id="toc-search" class="toc-search-input" placeholder="Filter chapters..." aria-label="Filter chapters" autocomplete="off" spellcheck="false">
+    <kbd class="toc-search-kbd" id="toc-search-kbd" title="Press '/' to filter" aria-hidden="true">/</kbd>
+    <button type="button" id="toc-search-clear" class="toc-search-clear" aria-label="Clear filter" title="Clear filter" style="display:none">×</button>
+  </div>
+  <div class="toc-no-results" id="toc-no-results" style="display:none" aria-live="polite">
+    <span>◈ No matching chapters</span>
+  </div>
+  {{if gt .TotalSteps 0}}
+  <div class="learning-progress" id="learning-progress" data-kui-learning-progress data-progress-key="{{.ProgressKey}}" data-total-steps="{{.TotalSteps}}">
+    <div class="learning-progress-head">
+      <span class="learning-progress-title">{{if eq .Locale "id"}}Progres Belajar{{else}}Learning Progress{{end}}</span>
+      <span class="learning-progress-stats"><span id="learning-progress-count">0/{{.TotalSteps}}</span> · <span id="learning-progress-pct">0%</span></span>
+    </div>
+    <div class="learning-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="learning-progress-bar">
+      <div class="learning-progress-fill" id="learning-progress-fill"></div>
+    </div>
+    <div class="learning-progress-resume" id="learning-progress-resume" style="display:none"></div>
+  </div>
+  {{end}}
+  {{if .NavLinks}}
+  <div class="sidebar-mobile-nav" aria-label="Main Navigation">
+    <div class="sidebar-mobile-nav-title">Navigation</div>
+    <div class="sidebar-mobile-nav-links">
+      {{range .NavLinks}}
+      <a class="sidebar-nav-link{{if eq .Text "GitHub"}} sidebar-nav-github{{end}}" href="{{.URL}}"{{if eq .Text "GitHub"}} target="_blank" rel="noopener"{{end}}>
+        <span>{{.Text}}</span>{{if eq .Text "GitHub"}}<span class="ext-icon">↗</span>{{end}}
+      </a>
+      {{end}}
+    </div>
+  </div>
+  {{end}}
+  <nav class="toc" id="sidebar-toc">
+    {{range .Toc}}
+      {{if .HasSubs}}
+      <div class="toc-group{{if .Open}} open{{end}}" data-group>
+        <div class="toc-parent-row">
+          <a href="{{.Link}}" class="toc-link{{if .Active}} active{{end}}"><span class="num">{{.Label}}</span> <span class="toc-text">{{.Title}}</span></a>
+          <button class="toc-toggle" aria-expanded="{{if .Open}}true{{else}}false{{end}}" aria-label="Toggle submenu for {{.Title}}">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>
+          </button>
+        </div>
+        <div class="toc-subs">
+          {{range .Subs}}
+            {{if .HasSubs}}
+            <div class="toc-group toc-subgroup{{if .Open}} open{{end}}" data-subgroup>
+              <div class="toc-parent-row">
+                <a href="{{.Link}}" class="toc-sub{{if .Active}} active{{end}}"><span class="num">{{.Label}}</span> <span class="toc-text">{{.Title}}</span></a>
+                <button class="toc-toggle" aria-expanded="{{if .Open}}true{{else}}false{{end}}" aria-label="Toggle submenu for {{.Title}}">
+                  <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>
+                </button>
+              </div>
+              <div class="toc-subs">
+                {{range .Subs}}<a href="{{.Link}}" class="toc-sub nested{{if .Active}} active{{end}}"><span class="num">{{.Label}}</span> <span class="toc-text">{{.Title}}</span></a>{{end}}
+              </div>
+            </div>
+            {{else}}
+            <a href="{{.Link}}" class="toc-sub{{if .Active}} active{{end}}"><span class="num">{{.Label}}</span> <span class="toc-text">{{.Title}}</span></a>
+            {{end}}
+          {{end}}
+        </div>
+      </div>
+      {{else}}
+      <a href="{{.Link}}" class="toc-link{{if .Active}} active{{end}}"><span class="num">{{.Label}}</span> <span class="toc-text">{{.Title}}</span></a>
+      {{end}}
+    {{end}}
+  </nav>
+</aside>
+<div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
+{{if not .Book.ExtraJS}}<script>
+(function(){
+  var sidebar=document.getElementById('sidebar');
+  var toggle=document.getElementById('sidebar-toggle');
+  var close=document.getElementById('sidebar-close');
+  var overlay=document.getElementById('sidebar-overlay');
+  function setOpen(open){
+    document.documentElement.classList.toggle('sidebar-open', open);
+    if(toggle) toggle.setAttribute('aria-expanded', open?'true':'false');
+    if(sidebar) sidebar.setAttribute('aria-hidden', open?'false':'true');
+  }
+  if(toggle && !toggle._bookBound){
+    toggle._bookBound = true;
+    toggle.addEventListener('click', function(e){ e.preventDefault(); setOpen(!document.documentElement.classList.contains('sidebar-open')); });
+  }
+  if(close && !close._bookBound){
+    close._bookBound = true;
+    close.addEventListener('click', function(e){ e.preventDefault(); setOpen(false); });
+  }
+  if(overlay && !overlay._bookBound){
+    overlay._bookBound = true;
+    overlay.addEventListener('click', function(e){ e.preventDefault(); setOpen(false); });
+  }
+  if(!window._bookEscBound){
+    window._bookEscBound = true;
+    document.addEventListener('keydown', function(e){ if(e.key==='Escape') setOpen(false); });
+  }
+
+  // 0. Language toggle handler
+  document.querySelectorAll('[data-lang-toggle], .lang-switch').forEach(function(btn){
+    if(btn._bookLangBound) return;
+    btn._bookLangBound = true;
+    btn.addEventListener('click', function(e){
+      e.preventDefault();
+      var path = window.location.pathname;
+      var isId = path.indexOf('/id/') !== -1 || path === '/id';
+      var target;
+      if(isId){
+        target = path.replace(/^\/id(\/|$)/, '/');
+      } else {
+        var clean = path.replace(/^\/en(\/|$)/, '/');
+        target = '/id' + (clean.startsWith('/') ? clean : '/' + clean);
+      }
+      try { localStorage.setItem('krewire-lang', isId ? 'en' : 'id'); } catch(_){}
+      window.location.href = target;
+    });
+  });
+
+  // 1. Collapsible toggle per group & subgroup
+  document.querySelectorAll('[data-group] .toc-toggle, [data-subgroup] .toc-toggle').forEach(function(btn){
+    if(btn._bookBound) return;
+    btn._bookBound = true;
+    btn.addEventListener('click', function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      var g=btn.closest('[data-subgroup], [data-group]');
+      if(!g) return;
+      var open=g.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open?'true':'false');
+      try{
+        var l=g.querySelector('.toc-link, .toc-sub');
+        if(l) localStorage.setItem('krewire-toc-'+l.getAttribute('href'), open?'1':'0');
+      }catch(_){}
+    });
+  });
+
+  // 2. Restore state from localStorage while keeping active group open
+  try{
+    document.querySelectorAll('[data-group], [data-subgroup]').forEach(function(g){
+      if(g.querySelector('.active')){
+        g.classList.add('open');
+        g.classList.add('has-active');
+        var b=g.querySelector('.toc-toggle');
+        if(b) b.setAttribute('aria-expanded', 'true');
+        return;
+      }
+      var l=g.querySelector('.toc-link, .toc-sub');
+      if(!l) return;
+      var href=l.getAttribute('href');
+      var v=localStorage.getItem('krewire-toc-'+href);
+      if(v==='0'){
+        g.classList.remove('open');
+        var b=g.querySelector('.toc-toggle');
+        if(b) b.setAttribute('aria-expanded', 'false');
+      }
+      if(v==='1'){
+        g.classList.add('open');
+        var b=g.querySelector('.toc-toggle');
+        if(b) b.setAttribute('aria-expanded', 'true');
+      }
+    });
+  }catch(_){}
+
+  // 3. Expand / Collapse All
+  var toggleAll=document.getElementById('toc-toggle-all');
+  if(toggleAll && !toggleAll._bookBound){
+    toggleAll._bookBound = true;
+    toggleAll.addEventListener('click', function(e){
+      e.preventDefault();
+      var groups=document.querySelectorAll('[data-group]');
+      var anyClosed=Array.from(groups).some(function(g){ return !g.classList.contains('open'); });
+      groups.forEach(function(g){
+        g.classList.toggle('open', anyClosed);
+        var b=g.querySelector('.toc-toggle');
+        if(b) b.setAttribute('aria-expanded', anyClosed?'true':'false');
+        try{ localStorage.setItem('krewire-toc-'+g.querySelector('.toc-link').getAttribute('href'), anyClosed?'1':'0'); }catch(_){}
+      });
+    });
+  }
+
+  // 4. Quick filter input for TOC items
+  var searchInput=document.getElementById('toc-search');
+  var searchClear=document.getElementById('toc-search-clear');
+  var searchKbd=document.getElementById('toc-search-kbd');
+  var noResults=document.getElementById('toc-no-results');
+  if(searchInput){
+    searchInput.addEventListener('input', function(){
+      var q=searchInput.value.trim().toLowerCase();
+      if(searchClear) searchClear.style.display=q?'inline-flex':'none';
+      if(searchKbd) searchKbd.style.display=q?'none':'';
+      var matchCount=0;
+      document.querySelectorAll('#sidebar-toc > *').forEach(function(el){
+        if(!q){
+          el.style.display='';
+          if(el.hasAttribute('data-group')){
+            el.querySelectorAll('.toc-sub').forEach(function(s){ s.style.display=''; });
+            var href=el.querySelector('.toc-link').getAttribute('href');
+            var v=localStorage.getItem('krewire-toc-'+href);
+            var hasActive=el.querySelector('.active');
+            var open=hasActive||v==='1'||(v!=='0'&&el.classList.contains('open'));
+            el.classList.toggle('open', !!open);
+            var b=el.querySelector('.toc-toggle');
+            if(b) b.setAttribute('aria-expanded', open?'true':'false');
+          }
+          return;
+        }
+        if(el.hasAttribute('data-group')){
+          var parentMatch=(el.querySelector('.toc-link').textContent||'').toLowerCase().indexOf(q)!==-1;
+          var subMatches=0;
+          el.querySelectorAll('.toc-sub').forEach(function(s){
+            var m=(s.textContent||'').toLowerCase().indexOf(q)!==-1;
+            s.style.display=(m||parentMatch)?'':'none';
+            if(m) subMatches++;
+          });
+          if(parentMatch||subMatches>0){
+            el.style.display='';
+            el.classList.add('open');
+            var b=el.querySelector('.toc-toggle');
+            if(b) b.setAttribute('aria-expanded', 'true');
+            matchCount += (parentMatch ? 1 : 0) + subMatches;
+          }else{
+            el.style.display='none';
+          }
+        }else{
+          var match=(el.textContent||'').toLowerCase().indexOf(q)!==-1;
+          el.style.display=match?'':'none';
+          if(match) matchCount++;
+        }
+      });
+      if(noResults){
+        noResults.style.display=(q && matchCount===0)?'block':'none';
+      }
+    });
+    if(searchClear){
+      searchClear.addEventListener('click', function(){
+        searchInput.value='';
+        searchInput.dispatchEvent(new Event('input'));
+        searchInput.focus();
+      });
+    }
+    // Global hotkey: '/' to focus filter
+    document.addEventListener('keydown', function(e){
+      var tag=(e.target&&e.target.tagName)||'';
+      if(tag==='INPUT'||tag==='TEXTAREA'||(e.target&&e.target.isContentEditable)) return;
+      if(e.key==='/' && !e.ctrlKey && !e.metaKey && !e.altKey){
+        e.preventDefault();
+        searchInput.focus();
+        searchInput.select();
+      }
+    });
+    // Escape to clear & blur
+    searchInput.addEventListener('keydown', function(e){
+      if(e.key==='Escape'){
+        if(searchInput.value){
+          searchInput.value='';
+          searchInput.dispatchEvent(new Event('input'));
+        }else{
+          searchInput.blur();
+        }
+      }
+    });
+  }
+  // Automatic code block copy button — wraps pre in non-scrolling wrapper so button is fixed in top-right corner
+  document.querySelectorAll('.chapter pre').forEach(function(pre){
+    if (pre.closest('.terminal') || pre.closest('.code-window') || pre.closest('.code-block-wrapper')) return;
+    if (pre.querySelector('.code-copy-btn')) return;
+
+    var wrapper = document.createElement('div');
+    wrapper.className = 'code-block-wrapper';
+    pre.parentNode.insertBefore(wrapper, pre);
+    wrapper.appendChild(pre);
+
+    var btn = document.createElement('button');
+    btn.className = 'code-copy-btn';
+    btn.setAttribute('type', 'button');
+    btn.setAttribute('aria-label', 'Copy code to clipboard');
+    btn.innerHTML = '<span class="copy-txt">Copy</span>';
+    btn.addEventListener('click', function(){
+      var code = pre.querySelector('code');
+      var text = (code ? code.innerText : pre.innerText).replace(/\n$/, '');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function(){
+          btn.innerHTML = '<span class="copy-txt copied">✓ Copied</span>';
+          setTimeout(function(){ btn.innerHTML = '<span class="copy-txt">Copy</span>'; }, 2000);
+        });
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        btn.innerHTML = '<span class="copy-txt copied">✓ Copied</span>';
+        setTimeout(function(){ btn.innerHTML = '<span class="copy-txt">Copy</span>'; }, 2000);
+      }
+    });
+    wrapper.appendChild(btn);
+  });
+
+  // 5. Learning Progress & Reading Scroll Bar
+  var lpRoot = document.getElementById('learning-progress');
+  if (lpRoot) {
+    var lpKey = lpRoot.getAttribute('data-progress-key') || 'krewire-book-progress:/';
+    var lpTotal = parseInt(lpRoot.getAttribute('data-total-steps') || '0', 10);
+    var lpCount = document.getElementById('learning-progress-count');
+    var lpPct = document.getElementById('learning-progress-pct');
+    var lpFill = document.getElementById('learning-progress-fill');
+    var lpBar = document.getElementById('learning-progress-bar');
+    var lpResume = document.getElementById('learning-progress-resume');
+    var isId = (document.documentElement.lang || '').toLowerCase() === 'id';
+
+    function loadProgress() {
+      try {
+        var raw = localStorage.getItem(lpKey);
+        var parsed = raw ? JSON.parse(raw) : {};
+        return {
+          completed: (parsed && parsed.completed && typeof parsed.completed === 'object') ? parsed.completed : {},
+          lastRead: (parsed && parsed.lastRead && typeof parsed.lastRead === 'object') ? parsed.lastRead : null
+        };
+      } catch (_) {
+        return { completed: {}, lastRead: null };
+      }
+    }
+
+    function saveProgress(state) {
+      try { localStorage.setItem(lpKey, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function syncProgressUI() {
+      var state = loadProgress();
+      var completedMap = state.completed || {};
+      var done = 0;
+      document.querySelectorAll('#sidebar-toc a[href]').forEach(function(a) {
+        var href = a.getAttribute('href');
+        var isDone = !!completedMap[href];
+        a.classList.toggle('is-completed', isDone);
+        if (isDone) done++;
+      });
+      var total = lpTotal > 0 ? lpTotal : document.querySelectorAll('#sidebar-toc a[href]').length;
+      if (done > total && total > 0) done = total;
+      var pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      if (lpCount) lpCount.textContent = done + '/' + total;
+      if (lpPct) lpPct.textContent = pct + '%';
+      if (lpFill) lpFill.style.width = pct + '%';
+      if (lpBar) lpBar.setAttribute('aria-valuenow', String(pct));
+
+      document.querySelectorAll('[data-progress-toggle]').forEach(function(btn) {
+        var path = btn.getAttribute('data-progress-toggle');
+        var active = !!completedMap[path];
+        btn.classList.toggle('is-completed', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        var icon = btn.querySelector('.check-icon');
+        var label = btn.querySelector('.label-text');
+        if (icon) icon.textContent = active ? '✓' : '○';
+        if (label) label.textContent = active ? (isId ? 'Selesai' : 'Completed') : (isId ? 'Tandai selesai' : 'Mark as completed');
+      });
+
+      if (lpResume && state.lastRead && state.lastRead.href && state.lastRead.href !== window.location.pathname) {
+        lpResume.style.display = 'flex';
+        lpResume.innerHTML = '';
+        var link = document.createElement('a');
+        link.className = 'lp-resume-link';
+        link.href = state.lastRead.href;
+        link.textContent = (isId ? 'Lanjutkan: ' : 'Resume: ') + (state.lastRead.title || state.lastRead.href) + ' →';
+        lpResume.appendChild(link);
+      } else if (lpResume) {
+        lpResume.style.display = 'none';
+      }
+    }
+
+    var firstToggle = document.querySelector('[data-progress-toggle]');
+    if (firstToggle) {
+      var st = loadProgress();
+      st.lastRead = {
+        href: firstToggle.getAttribute('data-progress-toggle') || window.location.pathname,
+        title: firstToggle.getAttribute('data-progress-title') || document.title
+      };
+      saveProgress(st);
+    }
+
+    document.querySelectorAll('[data-progress-toggle]').forEach(function(btn) {
+      if (btn._lpBound) return;
+      btn._lpBound = true;
+      btn.addEventListener('click', function() {
+        var path = btn.getAttribute('data-progress-toggle');
+        if (!path) return;
+        var st = loadProgress();
+        if (st.completed[path]) {
+          delete st.completed[path];
+        } else {
+          st.completed[path] = true;
+        }
+        saveProgress(st);
+        syncProgressUI();
+      });
+    });
+
+    syncProgressUI();
+  }
+
+  var readFill = document.getElementById('reading-progress-fill');
+  var articleEl = document.querySelector('article.chapter');
+  if (readFill && articleEl) {
+    function updateReadBar() {
+      var rect = articleEl.getBoundingClientRect();
+      var total = articleEl.offsetHeight - window.innerHeight;
+      var pct = total <= 0 ? 100 : Math.min(100, Math.max(0, ((-rect.top) / total) * 100));
+      readFill.style.width = pct.toFixed(1) + '%';
+    }
+    window.addEventListener('scroll', updateReadBar, { passive: true });
+    updateReadBar();
+  }
+})();
+</script>{{end}}
+{{end}}
+
+{{define "footer"}}
+<footer class="site-footer">
+  <div class="inner">
+    <p>{{if .FooterText}}{{.FooterText}}{{else}}{{if .Book.Author}}&copy; {{.Book.Author}}{{end}}{{end}}</p>
+    <p class="built-with">Built with <a href="https://github.com/krewire/go" target="_blank" rel="noopener">Krewire</a> and <a href="https://github.com/krewire/go" target="_blank" rel="noopener">Modular Go Libraries</a>{{if .Version}} · {{.Version}}{{end}}.</p>
+  </div>
+</footer>
+{{end}}
