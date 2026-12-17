@@ -2,6 +2,18 @@
 // interactive JavaScript runtime for Krewire UI and any web project.
 package js
 
+import _ "embed"
+
+//go:generate sh -c "cd ../../../ts && npm run build && cp ui/runtime/dist/index.js ../go/ui/js/embedded/runtime.js"
+
+//go:embed embedded/runtime.js
+var embeddedTSRuntime string
+
+// EmbeddedTSRuntime returns the compiled @krewire/ui-runtime TypeScript module.
+func EmbeddedTSRuntime() string {
+	return embeddedTSRuntime
+}
+
 // DefaultPrefix is the default scoped prefix used for KrewireJS data attributes
 // and storage keys (e.g. data-kui-toggle, data-kui-modal, kui-theme).
 const DefaultPrefix = "kui-"

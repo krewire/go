@@ -99,4 +99,7 @@ func TestRuntime_IncludesAllDirectivesAndBehaviors(t *testing.T) {
 			t.Errorf("expected %q in standalone Runtime()", want)
 		}
 	}
+	if tsrt := js.EmbeddedTSRuntime(); !strings.Contains(tsrt, "createSignal") {
+		t.Errorf("expected embedded @krewire/ui-runtime to export createSignal")
+	}
 }
