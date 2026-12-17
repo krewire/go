@@ -1,15 +1,15 @@
 services:
-  go-vanity:
+  krewire-go:
     build:
       context: ../..
-      dockerfile: cmd/go-krewire/Dockerfile
+      dockerfile: cmd/krewire-go/Dockerfile
     image: krewire-go:latest
     container_name: krewire-go
     restart: unless-stopped
     ports:
       - "127.0.0.1:8094:8094"
     healthcheck:
-      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://127.0.0.1:8094/orm?go-get=1"]
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://127.0.0.1:8094/healthz"]
       interval: 30s
       timeout: 5s
       retries: 3
