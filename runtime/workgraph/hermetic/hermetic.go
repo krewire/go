@@ -21,7 +21,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/krewire/krewire/workgraph/cas"
+	"go.krewire.com/runtime/workgraph/cas"
 )
 
 // KeySchema versions the build action key; bump on any key input change.

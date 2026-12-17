@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/krewire/krewire/workgraph/cas"
+	"go.krewire.com/runtime/workgraph/cas"
 )
 
 // serverMain is a realistic program (net/http, TLS, JSON, embed) used for

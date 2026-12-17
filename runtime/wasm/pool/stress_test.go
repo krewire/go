@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/krewire/krewire/runtime/supervisor"
+	"go.krewire.com/runtime/wasm/supervisor"
 )
 
 // settle waits for the goroutine count to return to base (#174 invariant).

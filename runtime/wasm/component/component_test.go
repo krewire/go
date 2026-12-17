@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/krewire/krewire/runtime/vdom"
+	"go.krewire.com/runtime/wasm/vdom"
 )
 
 type fakeRenderer struct{ calls int }

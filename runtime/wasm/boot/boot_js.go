@@ -7,10 +7,10 @@ import (
 	"syscall/js"
 	"time"
 
-	"github.com/krewire/krewire/runtime/component"
-	"github.com/krewire/krewire/runtime/mount"
-	"github.com/krewire/krewire/runtime/schedule"
-	"github.com/krewire/krewire/runtime/vdom"
+	"go.krewire.com/runtime/wasm/component"
+	"go.krewire.com/runtime/wasm/mount"
+	"go.krewire.com/runtime/wasm/schedule"
+	"go.krewire.com/runtime/wasm/vdom"
 )
 
 // queue coalesces state-driven re-renders of every mounted fiber into one

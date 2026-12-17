@@ -11,11 +11,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/krewire/krewire/runtime/mount"
-	ftest "github.com/krewire/krewire/testing"
-	"github.com/krewire/krewire/testing/browser"
-	"github.com/krewire/krewire/web/ssg"
 	"github.com/krewire/ui/kiw"
+	ftest "go.krewire.com/devtools/testing"
+	"go.krewire.com/devtools/testing/browser"
+	"go.krewire.com/runtime/wasm/mount"
+	"go.krewire.com/web/server/ssg"
 )
 
 // ── 1. Matrix Catalog Self-Verification ─────────────────────────────────────

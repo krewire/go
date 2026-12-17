@@ -8,7 +8,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/krewire/krewire/workgraph/cas"
+	"go.krewire.com/runtime/workgraph/cas"
 )
 
 // writeModule writes a minimal module into a fresh directory.

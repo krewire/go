@@ -18,8 +18,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/krewire/krewire/runtime/governor"
-	"github.com/krewire/krewire/runtime/pool"
+	"go.krewire.com/runtime/wasm/governor"
+	"go.krewire.com/runtime/wasm/pool"
 )
 
 const helperEnv = "KREWIRE_GOVERNOR_TEST_HELPER"

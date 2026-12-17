@@ -11,8 +11,8 @@ import (
 	"context"
 	"strconv"
 
-	"github.com/krewire/krewire/runtime/component"
-	"github.com/krewire/krewire/runtime/vdom"
+	"go.krewire.com/runtime/wasm/component"
+	"go.krewire.com/runtime/wasm/vdom"
 )
 
 // ClassOpt attaches an extra CSS class to any widget.

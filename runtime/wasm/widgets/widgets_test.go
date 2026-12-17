@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/krewire/krewire/runtime/component"
-	"github.com/krewire/krewire/runtime/vdom"
+	"go.krewire.com/runtime/wasm/component"
+	"go.krewire.com/runtime/wasm/vdom"
 )
 
 func render(c component.Component) string {

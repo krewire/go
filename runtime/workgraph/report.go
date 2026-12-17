@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/krewire/krewire/model"
+	"go.krewire.com/core/model"
 )
 
 // TargetResult is the decision and outcome for one target.
