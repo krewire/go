@@ -14,6 +14,15 @@ import (
 // convention: <module>/vMAJOR.MINOR.PATCH[-PRERELEASE] (for example,
 // "orm/v0.2.0" or "cmd/go-krewire/v0.2.0").
 var ModuleVersions = map[string]Version{
+	"ai/agent":                MustParseVersion("0.2.0"),
+	"ai/boost":                MustParseVersion("0.2.0"),
+	"ai/conformance":          MustParseVersion("0.2.0"),
+	"ai/core":                 MustParseVersion("0.2.0"),
+	"ai/memory":               MustParseVersion("0.2.0"),
+	"ai/persona":              MustParseVersion("0.2.0"),
+	"ai/providers":            MustParseVersion("0.2.0"),
+	"ai/sdlc":                 MustParseVersion("0.2.0"),
+	"ai/tools":                MustParseVersion("0.2.0"),
 	"api/commerce":            MustParseVersion("0.2.0"),
 	"api/contract":            MustParseVersion("0.2.0"),
 	"async/feature":           MustParseVersion("0.2.0"),
@@ -51,6 +60,7 @@ var ModuleVersions = map[string]Version{
 	"devtools/templates":      MustParseVersion("0.2.0"),
 	"devtools/testing":        MustParseVersion("0.2.0"),
 	"devtools/toolchain":      MustParseVersion("0.2.0"),
+	"mcp/transport":           MustParseVersion("0.2.0"),
 	"messaging/broadcast":     MustParseVersion("0.2.0"),
 	"messaging/collab":        MustParseVersion("0.2.0"),
 	"messaging/event":         MustParseVersion("0.2.0"),
