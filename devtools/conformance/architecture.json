@@ -591,6 +591,20 @@
       "layer": 2,
       "kind": "core",
       "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/tui/core",
+      "dir": "tui/core",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/tui/term",
+      "dir": "tui/term",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
     }
   ],
   "rules": [
