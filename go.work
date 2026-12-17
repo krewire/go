@@ -12,6 +12,8 @@ use (
 	./ai/tools
 	./api/contract
 	./core/app
+	./tui/core
+	./tui/term
 	./web/assets
 	./security/auth
 	./web/docs
