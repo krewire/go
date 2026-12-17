@@ -1,6 +1,15 @@
 go 1.27.3
 
 use (
+	./ai/agent
+	./ai/boost
+	./ai/conformance
+	./ai/core
+	./ai/memory
+	./ai/persona
+	./ai/providers
+	./ai/sdlc
+	./ai/tools
 	./api/contract
 	./core/app
 	./web/assets
@@ -28,6 +37,7 @@ use (
 	./web/inertia
 	./core/lifecycle
 	./core/log
+	./mcp/transport
 	./messaging/mail
 	./web/markdown
 	./core/model
