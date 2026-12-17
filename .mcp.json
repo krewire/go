@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "krewire": {
+      "url": "https://krewire.com/mcp"
+    },
+    "krewire-local": {
+      "command": "krew",
+      "args": ["mcp", "--stdio"]
+    }
+  }
+}

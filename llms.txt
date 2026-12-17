@@ -1,0 +1,32 @@
+# Krewire Go (go.krewire.com)
+
+> End-to-end, Go-first modular libraries for the Krewire SDLC ecosystem (85 independent Go modules, pure multi-module go.work, CGO_ENABLED=0, MIT).
+
+- Repository: https://github.com/krewire/go
+- Package Registry: https://go.krewire.com
+- Agent Guide: https://github.com/krewire/go/blob/main/AGENTS.md
+- MCP Config: https://github.com/krewire/go/blob/main/.mcp.json
+
+## Module Categories
+- `core/*`: `app`, `config`, `env`, `errors`, `functional`, `lifecycle`, `log`, `model`, `plugin`, `resolver`, `version`
+- `security/*`: `auth`, `crypto`, `http`, `validation`
+- `data/*`: `cache`, `db`, `file`, `fs`, `mysql`, `orm`, `postgres`, `redis`, `search`, `sqlite`, `storage`
+- `web/*`: `assets`, `docs`, `http`, `i18n`, `inertia`, `markdown`, `router`, `server`, `svelte`, `tailwind`, `vanity`, `vue`
+- `messaging/*`: `broadcast`, `collab`, `event`, `mail`, `notification`, `sms`
+- `async/*`: `feature`, `process`, `queue`, `resilience`, `schedule`, `task`, `workflow`
+- `observability/*`: `telemetry`
+- `runtime/*`: `wasm`, `workgraph`
+- `api/*`: `commerce`, `contract`
+- `cloud`: enterprise PaaS & infrastructure primitives
+- `ai/*`: `agent`, `boost`, `conformance`, `core`, `memory`, `persona`, `providers`, `sdlc`, `tools`
+- `mcp/*`: `transport`
+- `tui/*`: `core`, `term`
+- `ui/*`: `components`, `core`, `dsl`, `editors`, `form`, `js`, `kiw`, `node`, `panel`, `styles`, `widget`
+- `devtools/*`: `conformance`, `templates`, `testing`, `toolchain`
+- `cmd/krewire-go`: package registry & vanity server binary (`go.krewire.com`)
+
+## Verification Gates
+- `gofmt -l .`
+- `go vet <mod>`
+- `CGO_ENABLED=0 go build <mod>`
+- `go test <mod>`
