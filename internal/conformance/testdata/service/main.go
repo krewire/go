@@ -13,10 +13,10 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/krewire/krewire/app"
-	"github.com/krewire/krewire/cloud/service"
-	"github.com/krewire/krewire/config"
-	"github.com/krewire/krewire/web"
+	"go.krewire.com/cloud/service"
+	"go.krewire.com/core/app"
+	"go.krewire.com/core/config"
+	"go.krewire.com/web/server"
 )
 
 // store is a provider whose backing store is a required dependency.

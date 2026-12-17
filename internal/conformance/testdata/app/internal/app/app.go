@@ -14,10 +14,10 @@ import (
 	"os/signal"
 	"syscall"
 
-	kwapp "github.com/krewire/krewire/app"
-	"github.com/krewire/krewire/cloud/worker"
-	"github.com/krewire/krewire/config"
-	"github.com/krewire/krewire/web"
+	"go.krewire.com/cloud/worker"
+	kwapp "go.krewire.com/core/app"
+	"go.krewire.com/core/config"
+	"go.krewire.com/web/server"
 )
 
 type project struct {

@@ -11,13 +11,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/krewire/krewire/model"
-	"github.com/krewire/krewire/toolchain/adapter"
-	"github.com/krewire/krewire/toolchain/contract"
-	"github.com/krewire/krewire/toolchain/fakeengine"
-	"github.com/krewire/krewire/toolchain/policy"
-	"github.com/krewire/krewire/toolchain/projctx"
-	"github.com/krewire/krewire/toolchain/workflow"
+	"go.krewire.com/core/model"
+	"go.krewire.com/devtools/toolchain/adapter"
+	"go.krewire.com/devtools/toolchain/contract"
+	"go.krewire.com/devtools/toolchain/fakeengine"
+	"go.krewire.com/devtools/toolchain/policy"
+	"go.krewire.com/devtools/toolchain/projctx"
+	"go.krewire.com/devtools/toolchain/workflow"
 )
 
 // aiSecret is the HMAC key the harness signs plan approvals with. It is a

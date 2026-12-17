@@ -21,8 +21,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/krewire/krewire/model"
-	"github.com/krewire/krewire/toolchain/contract"
+	"go.krewire.com/core/model"
+	"go.krewire.com/devtools/toolchain/contract"
 )
 
 // APIVersion versions the report schema. It mirrors the

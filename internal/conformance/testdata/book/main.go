@@ -14,7 +14,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/krewire/krewire/book"
+	"go.krewire.com/web/docs"
 )
 
 func main() {

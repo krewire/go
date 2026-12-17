@@ -128,15 +128,15 @@ The canonical layer membership, rules, and exceptions live in the machine-readab
 [Architecture Contract](phase0/architecture-contract.md) for the data format and rule IDs.
 
 <!-- archcontract:layers:begin -->
-Generated from `conformance/architecture.json` (contract version 1.2.0). Do not edit by hand.
+Generated from `devtools/conformance/architecture.json` (contract version 1.2.0). Do not edit by hand.
 
 | Layer | Name | Intra-layer policy | Units |
 |---|---|---|---|
 | 5 | Unified Apex Portals & Workspaces | isolated | `github.com/krewire/dash` † |
 | 4 | Application Engines & PaaS | isolated | `github.com/krewire/cloud` †, `github.com/krewire/auth` † |
 | 3 | Universal Developer Driver & CLI | acyclic | `github.com/krewire/krew` † |
-| 2 | Modular Domain Libraries & Adapters | acyclic | `apicontract`, `app`, `assets`, `auth`, `book`, `cache`, `cloud`, `collab`, `commerce`, `config`, `conformance`, `file`, `fs`, `functional`, `i18n`, `mail`, `markdown`, `observe`, `orm`, `resilience`, `router`, `runtime`, `sec`, `storage`, `templates`, `testing`, `toolchain`, `validation`, `web`, `workgraph`, `github.com/krewire/hub` †, `github.com/krewire/ui` †, `github.com/krewire/tui` †, `github.com/krewire/agent` † |
-| 1 | Core Foundation & Kernel | ranked | `errs` (rank 0), `model` (rank 1), `version` (rank 1), `env` (rank 2), `lifecycle` (rank 2), `log` (rank 3) |
+| 2 | Modular Domain Libraries & Adapters | acyclic | `api/contract`, `core/app`, `web/assets`, `security/auth`, `web/docs`, `data/cache`, `cloud`, `messaging/collab`, `api/commerce`, `core/config`, `devtools/conformance`, `data/file`, `data/fs`, `core/functional`, `web/i18n`, `messaging/mail`, `web/markdown`, `observability/telemetry`, `data/orm`, `async/resilience`, `web/router`, `runtime/wasm`, `security/http`, `data/storage`, `devtools/templates`, `devtools/testing`, `devtools/toolchain`, `security/validation`, `web/server`, `runtime/workgraph`, `github.com/krewire/go` †, `github.com/krewire/ui` †, `github.com/krewire/tui` †, `github.com/krewire/agent` †, `messaging/broadcast`, `cmd/go-krewire`, `security/crypto`, `data/db`, `messaging/event`, `async/feature`, `web/http`, `web/inertia`, `data/mysql`, `messaging/notification`, `core/plugin`, `data/postgres`, `async/process`, `async/queue`, `data/redis`, `core/resolver`, `async/schedule`, `data/search`, `messaging/sms`, `data/sqlite`, `web/svelte`, `web/tailwind`, `async/task`, `web/vanity`, `web/vue`, `async/workflow` |
+| 1 | Core Foundation & Kernel | ranked | `core/errors` (rank 0), `core/model` (rank 1), `core/version` (rank 1), `core/env` (rank 2), `core/lifecycle` (rank 2), `core/log` (rank 3) |
 | 0 | Go Standard Library & OS Primitives | acyclic | Go standard library |
 
 † placement taken from documentation; not verified against that repository's source.

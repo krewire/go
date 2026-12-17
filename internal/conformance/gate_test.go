@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/krewire/krewire/model"
+	"go.krewire.com/core/model"
 )
 
 func newRun(name string) *run {

@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/krewire/krewire/model"
+	"go.krewire.com/core/model"
 )
 
 // Baseline is the committed qualification floor (baseline.json). The

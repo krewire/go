@@ -143,9 +143,9 @@ func TestWorkUses(t *testing.T) {
 
 func TestStripCredentials(t *testing.T) {
 	for in, want := range map[string]string{
-		"https://u:p@github.com/krewire/hub.git": "https://github.com/krewire/hub.git",
-		"https://github.com/a@b/c":               "https://github.com/a@b/c",
-		"git@github.com:krewire/hub.git":         "git@github.com:krewire/hub.git",
+		"https://u:p@github.com/krewire/go.git": "https://github.com/krewire/go.git",
+		"https://github.com/a@b/c":              "https://github.com/a@b/c",
+		"git@github.com:krewire/hub.git":        "git@github.com:krewire/hub.git",
 	} {
 		if got := stripCredentials(in); got != want {
 			t.Errorf("stripCredentials(%q) = %q, want %q", in, got, want)

@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/krewire/krewire"
+	"github.com/krewire/go"
 )
 
 // Env is the checkout and toolchain under qualification.

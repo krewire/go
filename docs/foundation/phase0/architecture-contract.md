@@ -63,46 +63,46 @@ exception fails the gate; an exception that no longer matches fails as stale.
 Existing violations recorded in the current contract:
 
 <!-- archcontract:exceptions:begin -->
-Generated from `conformance/architecture.json` (contract version 1.2.0). Do not edit by hand.
+Generated from `devtools/conformance/architecture.json` (contract version 1.2.0). Do not edit by hand.
 
 | ID | Rule | From | To | Scope | Owner | Review by | Tracking | Rationale |
 |---|---|---|---|---|---|---|---|---|
-| EXC-001 | ARCH-P001 | `assets` | `gopkg.in/yaml.v3` | prod | core-maintainers | 2027-03-31 | #159 F1 | YAML decoding has no standard-library equivalent; pre-dates the Port & Adapter rule. |
-| EXC-002 | ARCH-P001 | `book` | `gopkg.in/yaml.v3` | prod | core-maintainers | 2027-03-31 | #159 F1 | YAML decoding has no standard-library equivalent; pre-dates the Port & Adapter rule. |
+| EXC-001 | ARCH-P001 | `web/assets` | `gopkg.in/yaml.v3` | prod | core-maintainers | 2027-03-31 | #159 F1 | YAML decoding has no standard-library equivalent; pre-dates the Port & Adapter rule. |
+| EXC-002 | ARCH-P001 | `web/docs` | `gopkg.in/yaml.v3` | prod | core-maintainers | 2027-03-31 | #159 F1 | YAML decoding has no standard-library equivalent; pre-dates the Port & Adapter rule. |
 | EXC-003 | ARCH-P001 | `cloud` | `gopkg.in/yaml.v3` | prod | core-maintainers | 2027-03-31 | #159 F1 | YAML decoding has no standard-library equivalent; pre-dates the Port & Adapter rule. |
-| EXC-004 | ARCH-P001 | `config` | `gopkg.in/yaml.v3` | prod | core-maintainers | 2027-03-31 | #159 F1 | YAML decoding has no standard-library equivalent; pre-dates the Port & Adapter rule. |
-| EXC-005 | ARCH-P001 | `i18n` | `gopkg.in/yaml.v3` | prod | core-maintainers | 2027-03-31 | #159 F1 | YAML decoding has no standard-library equivalent; pre-dates the Port & Adapter rule. |
-| EXC-006 | ARCH-P001 | `toolchain` | `gopkg.in/yaml.v3` | prod | core-maintainers | 2027-03-31 | #159 F1 | YAML decoding has no standard-library equivalent; pre-dates the Port & Adapter rule. |
-| EXC-007 | ARCH-P001 | `web` | `gopkg.in/yaml.v3` | prod | core-maintainers | 2027-03-31 | #159 F1 | YAML decoding has no standard-library equivalent; pre-dates the Port & Adapter rule. |
-| EXC-008 | ARCH-P001 | `workgraph` | `gopkg.in/yaml.v3` | prod | core-maintainers | 2027-03-31 | #159 F1 | YAML decoding has no standard-library equivalent; pre-dates the Port & Adapter rule. |
-| EXC-009 | ARCH-P001 | `markdown` | `golang.org/x/net` | prod | core-maintainers | 2027-03-31 | #159 F1 | HTML tokenizer from the Go extended library; no standard-library equivalent. |
-| EXC-010 | ARCH-P001 | `runtime` | `golang.org/x/net` | prod | core-maintainers | 2027-03-31 | #159 F1 | HTML tokenizer from the Go extended library; no standard-library equivalent. |
-| EXC-011 | ARCH-P001 | `sec` | `golang.org/x/net` | prod | core-maintainers | 2027-03-31 | #159 F1 | HTML tokenizer from the Go extended library; no standard-library equivalent. |
-| EXC-012 | ARCH-P001 | `testing` | `golang.org/x/net` | prod | core-maintainers | 2027-03-31 | #159 F1 | HTML tokenizer from the Go extended library; no standard-library equivalent. |
-| EXC-013 | ARCH-P001 | `web` | `golang.org/x/net` | prod | core-maintainers | 2027-03-31 | #159 F1 | HTML tokenizer from the Go extended library; no standard-library equivalent. |
-| EXC-014 | ARCH-P001 | `storage` | `github.com/krewire/hub` | prod | core-maintainers | 2027-03-31 | #159 F2 | Redis storage driver is wired from core instead of implemented in hub against a core port. |
-| EXC-015 | ARCH-P001 | `orm` | `github.com/krewire/hub` | test | core-maintainers | 2027-03-31 | #159 F2 | ORM tests exercise real hub drivers; belongs in hub conformance tests. |
-| EXC-016 | ARCH-P001 | `web` | `github.com/krewire/ui` | all | core-maintainers | 2027-03-31 | #159 F2 | web renders .kiw through ui/core and ui/kiw; requires relative replace directives (#832). |
-| EXC-017 | ARCH-P001 | `runtime` | `github.com/krewire/ui` | test | core-maintainers | 2027-03-31 | #159 F2 | runtime tests render ui components. |
-| EXC-018 | ARCH-P001 | `web` | `github.com/tdewolff/minify` | prod | core-maintainers | 2027-03-31 | #159 F1 | SSG asset minification. |
-| EXC-019 | ARCH-P001 | `web` | `github.com/disintegration/imaging` | prod | core-maintainers | 2027-03-31 | #159 F1 | SSG image pipeline. |
-| EXC-020 | ARCH-P001 | `web` | `github.com/chai2010/webp` | prod | core-maintainers | 2027-03-31 | #159 F1 | WebP encoder, compiled only under the cgo build tag. |
-| EXC-021 | ARCH-L004 | `web` | `github.com/krewire/krewire/cloud` | all | core-maintainers | 2027-03-31 | #159 F3 | web/gateway (and its tests) use the cloud service registry for upstream discovery. |
-| EXC-022 | ARCH-L003 | `runtime` | `github.com/krewire/krewire/web` | test | core-maintainers | 2027-03-31 | #166 analyzer finding | runtime/conformance tests import web while web imports runtime, forming a module cycle through test code; move the test to web or a separate module. |
+| EXC-004 | ARCH-P001 | `core/config` | `gopkg.in/yaml.v3` | prod | core-maintainers | 2027-03-31 | #159 F1 | YAML decoding has no standard-library equivalent; pre-dates the Port & Adapter rule. |
+| EXC-005 | ARCH-P001 | `web/i18n` | `gopkg.in/yaml.v3` | prod | core-maintainers | 2027-03-31 | #159 F1 | YAML decoding has no standard-library equivalent; pre-dates the Port & Adapter rule. |
+| EXC-006 | ARCH-P001 | `devtools/toolchain` | `gopkg.in/yaml.v3` | prod | core-maintainers | 2027-03-31 | #159 F1 | YAML decoding has no standard-library equivalent; pre-dates the Port & Adapter rule. |
+| EXC-007 | ARCH-P001 | `web/server` | `gopkg.in/yaml.v3` | prod | core-maintainers | 2027-03-31 | #159 F1 | YAML decoding has no standard-library equivalent; pre-dates the Port & Adapter rule. |
+| EXC-008 | ARCH-P001 | `runtime/workgraph` | `gopkg.in/yaml.v3` | prod | core-maintainers | 2027-03-31 | #159 F1 | YAML decoding has no standard-library equivalent; pre-dates the Port & Adapter rule. |
+| EXC-009 | ARCH-P001 | `web/markdown` | `golang.org/x/net` | prod | core-maintainers | 2027-03-31 | #159 F1 | HTML tokenizer from the Go extended library; no standard-library equivalent. |
+| EXC-010 | ARCH-P001 | `runtime/wasm` | `golang.org/x/net` | prod | core-maintainers | 2027-03-31 | #159 F1 | HTML tokenizer from the Go extended library; no standard-library equivalent. |
+| EXC-011 | ARCH-P001 | `security/http` | `golang.org/x/net` | prod | core-maintainers | 2027-03-31 | #159 F1 | HTML tokenizer from the Go extended library; no standard-library equivalent. |
+| EXC-012 | ARCH-P001 | `devtools/testing` | `golang.org/x/net` | prod | core-maintainers | 2027-03-31 | #159 F1 | HTML tokenizer from the Go extended library; no standard-library equivalent. |
+| EXC-013 | ARCH-P001 | `web/server` | `golang.org/x/net` | prod | core-maintainers | 2027-03-31 | #159 F1 | HTML tokenizer from the Go extended library; no standard-library equivalent. |
+| EXC-014 | ARCH-P001 | `data/storage` | `github.com/krewire/go` | prod | core-maintainers | 2027-03-31 | #159 F2 | Redis storage driver is wired from core instead of implemented in hub against a core port. |
+| EXC-015 | ARCH-P001 | `data/orm` | `github.com/krewire/go` | test | core-maintainers | 2027-03-31 | #159 F2 | ORM tests exercise real hub drivers; belongs in hub conformance tests. |
+| EXC-016 | ARCH-P001 | `web/server` | `github.com/krewire/ui` | all | core-maintainers | 2027-03-31 | #159 F2 | web renders .kiw through ui/core and ui/kiw; requires relative replace directives (#832). |
+| EXC-017 | ARCH-P001 | `runtime/wasm` | `github.com/krewire/ui` | test | core-maintainers | 2027-03-31 | #159 F2 | runtime tests render ui components. |
+| EXC-018 | ARCH-P001 | `web/server` | `github.com/tdewolff/minify` | prod | core-maintainers | 2027-03-31 | #159 F1 | SSG asset minification. |
+| EXC-019 | ARCH-P001 | `web/server` | `github.com/disintegration/imaging` | prod | core-maintainers | 2027-03-31 | #159 F1 | SSG image pipeline. |
+| EXC-020 | ARCH-P001 | `web/server` | `github.com/chai2010/webp` | prod | core-maintainers | 2027-03-31 | #159 F1 | WebP encoder, compiled only under the cgo build tag. |
+| EXC-021 | ARCH-L004 | `web/server` | `github.com/krewire/go/cloud` | all | core-maintainers | 2027-03-31 | #159 F3 | web/gateway (and its tests) use the cloud service registry for upstream discovery. |
+| EXC-022 | ARCH-L003 | `runtime/wasm` | `github.com/krewire/go/web/server` | test | core-maintainers | 2027-03-31 | #166 analyzer finding | runtime/conformance tests import web while web imports runtime, forming a module cycle through test code; move the test to web or a separate module. |
 <!-- archcontract:exceptions:end -->
 
 ## 5. Layers
 
 <!-- archcontract:layers:begin -->
-Generated from `conformance/architecture.json` (contract version 1.2.0). Do not edit by hand.
+Generated from `devtools/conformance/architecture.json` (contract version 1.2.0). Do not edit by hand.
 
 | Layer | Name | Intra-layer policy | Units |
 |---|---|---|---|
 | 5 | Unified Apex Portals & Workspaces | isolated | `github.com/krewire/dash` † |
 | 4 | Application Engines & PaaS | isolated | `github.com/krewire/cloud` †, `github.com/krewire/auth` † |
 | 3 | Universal Developer Driver & CLI | acyclic | `github.com/krewire/krew` † |
-| 2 | Modular Domain Libraries & Adapters | acyclic | `apicontract`, `app`, `assets`, `auth`, `book`, `cache`, `cloud`, `collab`, `commerce`, `config`, `conformance`, `file`, `fs`, `functional`, `i18n`, `mail`, `markdown`, `observe`, `orm`, `resilience`, `router`, `runtime`, `sec`, `storage`, `templates`, `testing`, `toolchain`, `validation`, `web`, `workgraph`, `github.com/krewire/hub` †, `github.com/krewire/ui` †, `github.com/krewire/tui` †, `github.com/krewire/agent` † |
-| 1 | Core Foundation & Kernel | ranked | `errs` (rank 0), `model` (rank 1), `version` (rank 1), `env` (rank 2), `lifecycle` (rank 2), `log` (rank 3) |
+| 2 | Modular Domain Libraries & Adapters | acyclic | `api/contract`, `core/app`, `web/assets`, `security/auth`, `web/docs`, `data/cache`, `cloud`, `messaging/collab`, `api/commerce`, `core/config`, `devtools/conformance`, `data/file`, `data/fs`, `core/functional`, `web/i18n`, `messaging/mail`, `web/markdown`, `observability/telemetry`, `data/orm`, `async/resilience`, `web/router`, `runtime/wasm`, `security/http`, `data/storage`, `devtools/templates`, `devtools/testing`, `devtools/toolchain`, `security/validation`, `web/server`, `runtime/workgraph`, `github.com/krewire/go` †, `github.com/krewire/ui` †, `github.com/krewire/tui` †, `github.com/krewire/agent` †, `messaging/broadcast`, `cmd/go-krewire`, `security/crypto`, `data/db`, `messaging/event`, `async/feature`, `web/http`, `web/inertia`, `data/mysql`, `messaging/notification`, `core/plugin`, `data/postgres`, `async/process`, `async/queue`, `data/redis`, `core/resolver`, `async/schedule`, `data/search`, `messaging/sms`, `data/sqlite`, `web/svelte`, `web/tailwind`, `async/task`, `web/vanity`, `web/vue`, `async/workflow` |
+| 1 | Core Foundation & Kernel | ranked | `core/errors` (rank 0), `core/model` (rank 1), `core/version` (rank 1), `core/env` (rank 2), `core/lifecycle` (rank 2), `core/log` (rank 3) |
 | 0 | Go Standard Library & OS Primitives | acyclic | Go standard library |
 
 † placement taken from documentation; not verified against that repository's source.

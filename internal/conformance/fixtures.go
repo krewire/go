@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/krewire/krewire/observe"
+	"go.krewire.com/observability/telemetry"
 )
 
 func siteFixture(r *run) {

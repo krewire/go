@@ -8,8 +8,8 @@
 //
 //	krewire-<version>/
 //	  SOURCE-WORKSPACE.json   repositories, commits, and workspace members
-//	  krewire/                github.com/krewire/krewire at the release commit
-//	  hub/                    github.com/krewire/hub at the recorded commit
+//	  krewire/                github.com/krewire/go at the release commit
+//	  hub/                    github.com/krewire/go at the recorded commit
 //	  ui/                     github.com/krewire/ui at the recorded commit
 //
 // so krewire/go.work resolves every "use" entry without network access to

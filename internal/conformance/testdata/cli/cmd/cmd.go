@@ -9,8 +9,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/krewire/krewire"
-	"github.com/krewire/krewire/config"
+	"github.com/krewire/go"
+	"go.krewire.com/core/config"
 )
 
 // Execute runs the command line; a returned error makes main exit 1.

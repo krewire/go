@@ -16,13 +16,13 @@ import (
 	"sort"
 	"time"
 
-	"github.com/krewire/krewire/cloud/infra/contract"
-	"github.com/krewire/krewire/cloud/infra/engine"
-	"github.com/krewire/krewire/cloud/infra/providers/localfile"
-	"github.com/krewire/krewire/cloud/infra/schema"
-	"github.com/krewire/krewire/cloud/infra/state"
-	"github.com/krewire/krewire/cloud/infra/store"
-	"github.com/krewire/krewire/config"
+	"go.krewire.com/cloud/infra/contract"
+	"go.krewire.com/cloud/infra/engine"
+	"go.krewire.com/cloud/infra/providers/localfile"
+	"go.krewire.com/cloud/infra/schema"
+	"go.krewire.com/cloud/infra/state"
+	"go.krewire.com/cloud/infra/store"
+	"go.krewire.com/core/config"
 )
 
 type resource struct {
