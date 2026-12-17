@@ -14,6 +14,17 @@ use (
 	./core/app
 	./tui/core
 	./tui/term
+	./ui/components
+	./ui/core
+	./ui/dsl
+	./ui/editors
+	./ui/form
+	./ui/js
+	./ui/kiw
+	./ui/node
+	./ui/panel
+	./ui/styles
+	./ui/widget
 	./web/assets
 	./security/auth
 	./web/docs
@@ -75,8 +86,4 @@ use (
 	./web/server
 	./async/workflow
 	./runtime/workgraph
-	../ui/core
-	../ui/kiw
-	../ui/node
-	../ui/styles
 )

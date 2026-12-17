@@ -11,9 +11,9 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/krewire/ui/components"
-	kiwdsl "github.com/krewire/ui/kiw"
-	"github.com/krewire/ui/widget"
+	"go.krewire.com/ui/components"
+	kiwdsl "go.krewire.com/ui/kiw"
+	"go.krewire.com/ui/widget"
 	"go.krewire.com/web/server/pixel"
 )
 

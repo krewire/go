@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/krewire/ui/styles"
+	"go.krewire.com/ui/styles"
 	"go.krewire.com/security/auth/audit"
 	"go.krewire.com/security/auth/identity"
 	"go.krewire.com/security/auth/middleware"

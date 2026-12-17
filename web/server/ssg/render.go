@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	kiwdsl "github.com/krewire/ui/kiw"
+	kiwdsl "go.krewire.com/ui/kiw"
 	"go.krewire.com/runtime/wasm/mount"
 )
 

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"html/template"
 
-	"github.com/krewire/ui/kiw"
+	"go.krewire.com/ui/kiw"
 	"go.krewire.com/security/auth/web"
 )
 

@@ -256,9 +256,9 @@ func TestImportsStayLayered(t *testing.T) {
 		"go.krewire.com/web/server/pixel":  true,
 		"go.krewire.com/web/server/ssg":    true,
 		"go.krewire.com/web/server/qr":     true,
-		"github.com/krewire/ui/components": true,
-		"github.com/krewire/ui/kiw":        true,
-		"github.com/krewire/ui/widget":     true,
+		"go.krewire.com/ui/components": true,
+		"go.krewire.com/ui/kiw":        true,
+		"go.krewire.com/ui/widget":     true,
 	}
 	for _, f := range files {
 		if strings.HasSuffix(f, "_test.go") {

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"html/template"
 
-	"github.com/krewire/ui/core"
+	"go.krewire.com/ui/core"
 )
 
 // LayoutFromUI converts a reusable ui.Layout shell into an ssg Layout

@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/krewire/ui/core"
-	kiwdsl "github.com/krewire/ui/kiw"
+	"go.krewire.com/ui/core"
+	kiwdsl "go.krewire.com/ui/kiw"
 	"go.krewire.com/web/i18n"
 )
 

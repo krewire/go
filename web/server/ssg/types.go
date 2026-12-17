@@ -5,7 +5,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/krewire/ui/core"
+	"go.krewire.com/ui/core"
 )
 
 // Component is a reusable piece of UI. Body is the html/template source;
