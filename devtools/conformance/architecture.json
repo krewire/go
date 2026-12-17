@@ -521,6 +521,76 @@
       "layer": 2,
       "kind": "core",
       "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/ai/agent",
+      "dir": "ai/agent",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/ai/boost",
+      "dir": "ai/boost",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/ai/conformance",
+      "dir": "ai/conformance",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/ai/core",
+      "dir": "ai/core",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/ai/memory",
+      "dir": "ai/memory",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/ai/persona",
+      "dir": "ai/persona",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/ai/providers",
+      "dir": "ai/providers",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/ai/sdlc",
+      "dir": "ai/sdlc",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/ai/tools",
+      "dir": "ai/tools",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/mcp/transport",
+      "dir": "mcp/transport",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
     }
   ],
   "rules": [
