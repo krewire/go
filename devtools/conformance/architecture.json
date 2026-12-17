@@ -605,6 +605,83 @@
       "layer": 2,
       "kind": "core",
       "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/ui/components",
+      "dir": "ui/components",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/ui/core",
+      "dir": "ui/core",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/ui/dsl",
+      "dir": "ui/dsl",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/ui/editors",
+      "dir": "ui/editors",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/ui/form",
+      "dir": "ui/form",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/ui/js",
+      "dir": "ui/js",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/ui/kiw",
+      "dir": "ui/kiw",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/ui/node",
+      "dir": "ui/node",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/ui/panel",
+      "dir": "ui/panel",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/ui/styles",
+      "dir": "ui/styles",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/ui/widget",
+      "dir": "ui/widget",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
     }
   ],
   "rules": [
