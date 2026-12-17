@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	klog "github.com/krewire/krewire/log"
+	klog "go.krewire.com/core/log"
 )
 
 func TestIsSensitiveKey(t *testing.T) {

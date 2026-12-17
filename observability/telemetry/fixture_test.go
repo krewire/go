@@ -13,8 +13,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/krewire/krewire/cloud/worker"
-	"github.com/krewire/krewire/observe"
+	"go.krewire.com/cloud/worker"
+	"go.krewire.com/observability/telemetry"
 )
 
 // logSink collects JSON log lines from several workloads in one buffer.
