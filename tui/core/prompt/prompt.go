@@ -375,3 +375,24 @@ func (p *IO) Progress(label string, current, total, width int) {
 	bar := strings.Repeat("█", filled) + strings.Repeat("░", width-filled)
 	fmt.Fprintf(out, " %s [%s] %3d%%\n", term.Sanitize(label), t.Paint(bar, term.ColorGreen, nil), pct)
 }
+
+// Password prompts for a sensitive value (such as a token or password).
+// When stdin is not a raw TTY, it reads a line from the configured reader.
+func (p *IO) Password(opts TextOptions) (string, error) {
+	return p.Text(opts)
+}
+
+// Spinner runs fn while displaying a status message, printing a completion
+// indicator when fn finishes.
+func (p *IO) Spinner(label string, fn func() error) error {
+	_, out, t := p.normalize()
+	clean := term.Sanitize(label)
+	fmt.Fprintf(out, " %s %s...\n", t.Paint("◌", term.ColorCyan, nil), clean)
+	err := fn()
+	if err != nil {
+		p.Error(fmt.Sprintf("%s: %v", clean, err))
+		return err
+	}
+	fmt.Fprintf(out, " %s %s\n", t.Paint("✔", term.ColorGreen, []term.Style{term.StyleBold}), clean)
+	return nil
+}

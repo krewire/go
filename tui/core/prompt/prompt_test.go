@@ -83,3 +83,20 @@ func TestTableAndProgress(t *testing.T) {
 		}
 	}
 }
+
+func TestSpinnerAndPassword(t *testing.T) {
+	var out bytes.Buffer
+	io := &IO{In: strings.NewReader("s3cr3t\n"), Out: &out}
+
+	secret, err := io.Password(TextOptions{Label: "API Token", Required: true})
+	if err != nil || secret != "s3cr3t" {
+		t.Fatalf("Password = (%q, %v), want (s3cr3t, nil)", secret, err)
+	}
+
+	if err := io.Spinner("Deploying", func() error { return nil }); err != nil {
+		t.Fatalf("Spinner failed: %v", err)
+	}
+	if !strings.Contains(out.String(), "✔ Deploying") {
+		t.Fatalf("spinner output missing completion:\n%s", out.String())
+	}
+}
