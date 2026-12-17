@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/krewire/krewire/storage"
+	"go.krewire.com/data/storage"
 )
 
 func TestManagerDefineAndOverrides(t *testing.T) {

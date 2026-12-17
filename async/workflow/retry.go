@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/krewire/krewire/resilience"
+	"go.krewire.com/async/resilience"
 )
 
 // DoWithRetry executes a durable step up to maxAttempts times with exponential

@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/krewire/krewire/storage"
+	"go.krewire.com/data/storage"
 )
 
 // Status represents the lifecycle state of a workflow run.

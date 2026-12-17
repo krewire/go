@@ -1,0 +1,3 @@
+module go.krewire.com/async/queue
+
+go 1.27.3

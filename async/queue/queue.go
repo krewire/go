@@ -12,7 +12,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/krewire/krewire/storage"
+	"go.krewire.com/data/storage"
 )
 
 // ErrUnknownJob is returned when a worker receives a job with no registered handler.

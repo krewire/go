@@ -9,7 +9,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/krewire/krewire/storage"
+	"go.krewire.com/data/storage"
 )
 
 const globalScope = "*"

@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/krewire/krewire/resilience"
+	"go.krewire.com/async/resilience"
 )
 
 func TestRateLimiter_BurstAndThrottle(t *testing.T) {

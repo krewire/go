@@ -6,7 +6,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/krewire/krewire/storage"
+	"go.krewire.com/data/storage"
 )
 
 func TestWorkerDispatchAndProcess(t *testing.T) {
