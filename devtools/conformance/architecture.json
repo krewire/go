@@ -908,50 +908,6 @@
       "tracking": "#159 F1"
     },
     {
-      "id": "EXC-014",
-      "rule": "ARCH-P001",
-      "from": "go.krewire.com/data/storage",
-      "to": "github.com/krewire/go",
-      "scope": "prod",
-      "owner": "core-maintainers",
-      "rationale": "Redis storage driver is wired from core instead of implemented in hub against a core port.",
-      "reviewBy": "2027-03-31",
-      "tracking": "#159 F2"
-    },
-    {
-      "id": "EXC-015",
-      "rule": "ARCH-P001",
-      "from": "go.krewire.com/data/orm",
-      "to": "github.com/krewire/go",
-      "scope": "test",
-      "owner": "core-maintainers",
-      "rationale": "ORM tests exercise real hub drivers; belongs in hub conformance tests.",
-      "reviewBy": "2027-03-31",
-      "tracking": "#159 F2"
-    },
-    {
-      "id": "EXC-016",
-      "rule": "ARCH-P001",
-      "from": "go.krewire.com/web/server",
-      "to": "github.com/krewire/ui",
-      "scope": "all",
-      "owner": "core-maintainers",
-      "rationale": "web renders .kiw through ui/core and ui/kiw; requires relative replace directives (#832).",
-      "reviewBy": "2027-03-31",
-      "tracking": "#159 F2"
-    },
-    {
-      "id": "EXC-017",
-      "rule": "ARCH-P001",
-      "from": "go.krewire.com/runtime/wasm",
-      "to": "github.com/krewire/ui",
-      "scope": "test",
-      "owner": "core-maintainers",
-      "rationale": "runtime tests render ui components.",
-      "reviewBy": "2027-03-31",
-      "tracking": "#159 F2"
-    },
-    {
       "id": "EXC-018",
       "rule": "ARCH-P001",
       "from": "go.krewire.com/web/server",
@@ -996,13 +952,101 @@
       "tracking": "#159 F3"
     },
     {
-      "id": "EXC-022",
+      "id": "EXC-023",
+      "rule": "ARCH-P001",
+      "from": "go.krewire.com/cloud",
+      "to": "golang.org/x/crypto",
+      "scope": "prod",
+      "owner": "core-maintainers",
+      "rationale": "cloud/gateway uses golang.org/x/crypto/acme/autocert for automated ACME TLS certificates.",
+      "reviewBy": "2027-03-31",
+      "tracking": "#166 analyzer finding"
+    },
+    {
+      "id": "EXC-024",
+      "rule": "ARCH-P001",
+      "from": "go.krewire.com/cloud",
+      "to": "golang.org/x/sys",
+      "scope": "all",
+      "owner": "core-maintainers",
+      "rationale": "cloud/supervisor uses golang.org/x/sys/unix for Linux rlimit/seccomp sandbox isolation.",
+      "reviewBy": "2027-03-31",
+      "tracking": "#166 analyzer finding"
+    },
+    {
+      "id": "EXC-025",
+      "rule": "ARCH-P001",
+      "from": "go.krewire.com/security/auth",
+      "to": "golang.org/x/crypto",
+      "scope": "all",
+      "owner": "core-maintainers",
+      "rationale": "security/auth/identity uses golang.org/x/crypto/pbkdf2 for password key derivation.",
+      "reviewBy": "2027-03-31",
+      "tracking": "#166 analyzer finding"
+    },
+    {
+      "id": "EXC-026",
       "rule": "ARCH-L003",
-      "from": "go.krewire.com/runtime/wasm",
-      "to": "go.krewire.com/web/server",
+      "from": "go.krewire.com/ai/agent",
+      "to": "go.krewire.com/ai/sdlc",
+      "scope": "prod",
+      "owner": "core-maintainers",
+      "rationale": "ai/agent/assistant/control_plane coordinates with ai/sdlc and mcp/transport; extract shared interfaces.",
+      "reviewBy": "2027-03-31",
+      "tracking": "#166 analyzer finding"
+    },
+    {
+      "id": "EXC-027",
+      "rule": "ARCH-L003",
+      "from": "go.krewire.com/api/commerce",
+      "to": "go.krewire.com/security/auth",
       "scope": "test",
       "owner": "core-maintainers",
-      "rationale": "runtime/conformance tests import web while web imports runtime, forming a module cycle through test code; move the test to web or a separate module.",
+      "rationale": "api/commerce/storeaccess/fixture_test.go exercises cloud integration.",
+      "reviewBy": "2027-03-31",
+      "tracking": "#166 analyzer finding"
+    },
+    {
+      "id": "EXC-028",
+      "rule": "ARCH-L003",
+      "from": "go.krewire.com/data/mysql",
+      "to": "go.krewire.com/data/orm",
+      "scope": "prod",
+      "owner": "core-maintainers",
+      "rationale": "Driver adapters register dialects with data/orm while data/orm references driver adapters.",
+      "reviewBy": "2027-03-31",
+      "tracking": "#166 analyzer finding"
+    },
+    {
+      "id": "EXC-029",
+      "rule": "ARCH-P001",
+      "from": "go.krewire.com/data/mysql",
+      "to": "github.com/go-sql-driver/mysql",
+      "scope": "prod",
+      "owner": "core-maintainers",
+      "rationale": "MySQL database driver adapter merged from krewire/hub.",
+      "reviewBy": "2027-03-31",
+      "tracking": "#166 analyzer finding"
+    },
+    {
+      "id": "EXC-030",
+      "rule": "ARCH-P001",
+      "from": "go.krewire.com/data/postgres",
+      "to": "github.com/jackc/pgx",
+      "scope": "prod",
+      "owner": "core-maintainers",
+      "rationale": "PostgreSQL database driver adapter (pgx/v5) merged from krewire/hub.",
+      "reviewBy": "2027-03-31",
+      "tracking": "#166 analyzer finding"
+    },
+    {
+      "id": "EXC-031",
+      "rule": "ARCH-P001",
+      "from": "go.krewire.com/data/sqlite",
+      "to": "modernc.org/sqlite",
+      "scope": "prod",
+      "owner": "core-maintainers",
+      "rationale": "Pure-Go SQLite database driver adapter merged from krewire/hub.",
       "reviewBy": "2027-03-31",
       "tracking": "#166 analyzer finding"
     }
