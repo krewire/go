@@ -11,7 +11,7 @@ To adhere strictly to standard Golang idioms and the Krewire Scope Model (`model
 $$\text{Workspace} \supset \text{Module} \supset \text{Domain / Package} \supset \text{Service} \supset \text{Unit}$$
 
 - **Workspace (`go.work`)**:
-  - The multi-repository development workspace at the repository hub root (`/home/krewire/workspace/krewire`).
+  - The multi-repository development workspace at the repository hub root (`https://github.com/krewire`).
   - Unifies all 11 ecosystem repositories with seamless local cross-module dependency resolution.
 - **Go Module (`go.mod`)**:
   - The canonical unit of versioning (Semantic Versioning `vX.Y.Z`), external dependency tracking, and independent distribution.

@@ -85,7 +85,7 @@ krew release qualify --json --out dist/qualification-results.json
 {
   "timestamp": "2026-11-21T03:00:00Z",
   "git_commit": "8547f17",
-  "workspace_root": "/home/krewire/workspace/krewire",
+  "workspace_root": "https://github.com/krewire",
   "module_versions": {
     "krewire": "0.2.0",
     "krew": "0.2.0",
