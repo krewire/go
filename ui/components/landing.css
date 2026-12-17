@@ -1,0 +1,77 @@
+/* Landing-page sections (pack "landing").
+   Store-wide defaults are design tokens: a page sets them once on its root
+   (kiw-landing plus a kiw-pw-* and kiw-font-* class) and every section
+   inherits them unless it sets its own width. */
+:root {
+  --kiw-landing-width: 72rem;
+  --kiw-landing-width-narrow: 48rem;
+  --kiw-landing-width-wide: 90rem;
+  --kiw-landing-font: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --kiw-landing-gap: 1.5rem;
+}
+.kiw-landing { font-family: var(--kiw-landing-font); color: var(--fg, #0B1F3B); }
+.kiw-landing.kiw-pw-narrow { --kiw-landing-width: var(--kiw-landing-width-narrow); }
+.kiw-landing.kiw-pw-wide { --kiw-landing-width: var(--kiw-landing-width-wide); }
+.kiw-landing.kiw-pw-full { --kiw-landing-width: 100%; }
+.kiw-landing.kiw-font-serif { --kiw-landing-font: Georgia, 'Times New Roman', serif; }
+.kiw-landing.kiw-font-mono { --kiw-landing-font: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+.kiw-landing.kiw-font-display { --kiw-landing-font: Outfit, Inter, system-ui, sans-serif; }
+
+.kiw-sec { box-sizing: border-box; width: 100%; padding: 2.5rem 1rem; font-family: var(--kiw-landing-font); }
+.kiw-sec-inner { box-sizing: border-box; max-width: var(--kiw-landing-width); margin: 0 auto; }
+/* A nested section lives inside its container's width. */
+.kiw-sec .kiw-sec { padding-left: 0; padding-right: 0; }
+.kiw-sec .kiw-sec-inner { max-width: none; }
+
+.kiw-sec.kiw-sp-none { padding-top: 0; padding-bottom: 0; }
+.kiw-sec.kiw-sp-sm { padding-top: 1rem; padding-bottom: 1rem; }
+.kiw-sec.kiw-sp-md { padding-top: 2.5rem; padding-bottom: 2.5rem; }
+.kiw-sec.kiw-sp-lg { padding-top: 4rem; padding-bottom: 4rem; }
+.kiw-sec.kiw-sp-xl { padding-top: 6rem; padding-bottom: 6rem; }
+
+.kiw-sec.kiw-w-narrow > .kiw-sec-inner { max-width: var(--kiw-landing-width-narrow); }
+.kiw-sec.kiw-w-wide > .kiw-sec-inner { max-width: var(--kiw-landing-width-wide); }
+.kiw-sec.kiw-w-full > .kiw-sec-inner { max-width: none; }
+
+.kiw-sec.kiw-bg-subtle { background: var(--bg-2, #f2ede4); }
+.kiw-sec.kiw-bg-muted { background: var(--bg-3, #e8e2d5); }
+.kiw-sec.kiw-bg-primary { background: var(--primary, #39D353); color: var(--primary-content, #0B1F3B); }
+.kiw-sec.kiw-bg-dark { background: #0B1F3B; color: #FAF8F4; }
+
+/* Device visibility: CSS only, never a script. */
+@media (max-width: 767.98px) {
+  .kiw-vis-desktop { display: none !important; }
+}
+@media (min-width: 768px) {
+  .kiw-vis-mobile { display: none !important; }
+}
+
+.kiw-sec-heading { margin: 0 0 1rem; line-height: 1.2; letter-spacing: -0.02em; }
+h1.kiw-sec-heading { font-size: clamp(2rem, 5vw, 3rem); }
+h2.kiw-sec-heading { font-size: clamp(1.5rem, 3.5vw, 2.25rem); }
+h3.kiw-sec-heading { font-size: 1.5rem; }
+h4.kiw-sec-heading { font-size: 1.25rem; }
+.kiw-al-left { text-align: left; }
+.kiw-al-center { text-align: center; }
+.kiw-al-right { text-align: right; }
+
+.kiw-sbtn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  min-height: 2.75rem; padding: 0.6rem 1.25rem; border-radius: var(--radius, 10px);
+  font-weight: 700; text-decoration: none; border: 1px solid transparent;
+}
+.kiw-sbtn:focus-visible { outline: 2px solid var(--primary, #39D353); outline-offset: 2px; }
+.kiw-sbtn-primary { background: var(--primary, #39D353); color: var(--primary-content, #0B1F3B); }
+.kiw-sbtn-secondary { background: var(--bg-2, #f2ede4); color: var(--fg, #0B1F3B); border-color: var(--border-color, #d6cfc2); }
+.kiw-sbtn-ghost { background: transparent; color: inherit; border-color: currentColor; }
+
+.kiw-cols { display: grid; gap: var(--kiw-landing-gap); grid-template-columns: 1fr; }
+@media (min-width: 768px) {
+  .kiw-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kiw-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .kiw-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.kiw-sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}

@@ -1,0 +1,17 @@
+<section class="kiw-sec kiw-sec-quote{#if spacing} kiw-sp-{spacing}{/if}{#if background} kiw-bg-{background}{/if}{#if width} kiw-w-{width}{/if}{#if visibleOn} kiw-vis-{visibleOn}{/if}{#if class} {class}{/if}" {#if id}id="{id}"{/if} data-kiw-component="SectionQuote">
+  <div class="kiw-sec-inner">
+    <figure class="kiw-squote{#if align} kiw-al-{align}{/if}">
+      <blockquote class="kiw-squote-text">{quote}</blockquote>
+      {#if author}<figcaption class="kiw-squote-cite"><cite>{author}</cite>{#if source}<span class="kiw-squote-source">{source}</span>{/if}</figcaption>{/if}
+    </figure>
+  </div>
+</section>
+
+<style>
+.kiw-squote { margin: 0; padding-left: 1.25rem; border-left: 4px solid var(--primary, #39D353); }
+.kiw-squote.kiw-al-center { border-left: 0; padding-left: 0; }
+.kiw-squote-text { margin: 0 0 0.75rem; font-size: clamp(1.15rem, 2.5vw, 1.5rem); line-height: 1.5; font-style: italic; }
+.kiw-squote-cite { font-weight: 700; }
+.kiw-squote-cite cite { font-style: normal; }
+.kiw-squote-source { display: block; font-weight: 400; color: var(--fg-muted, #57677d); }
+</style>

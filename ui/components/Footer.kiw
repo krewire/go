@@ -1,0 +1,194 @@
+{#if body}
+<footer class="bg-bg-2 dark:bg-bg-dark-2 {class}" style="border-top:1px solid var(--border)" data-kiw-component="Footer">
+  <div class="container-site pt-8 pb-6 sm:pt-10 sm:pb-8 lg:pt-12 lg:pb-10">
+    {body}
+  </div>
+</footer>
+{:else if variant == "simple"}
+<footer class="bg-bg-2 dark:bg-bg-dark-2 py-5 sm:py-6 text-xs text-muted dark:text-muted-dark {class}" style="border-top:1px solid var(--border)" data-kiw-component="Footer">
+  <div class="container-site flex flex-wrap items-center justify-between gap-3">
+    <span>{#if copyrightText}{copyrightText}{:else}© 2026 {#if brandName}{brandName}{:else}Team{/if}{/if}</span>
+    {#if bottom}
+      {bottom}
+    {:else if gitHubURL}
+      <span><a href="{gitHubURL}" target="_blank" rel="noopener" class="hover:text-primary transition-colors">{gitHubURL}</a></span>
+    {/if}
+  </div>
+</footer>
+{:else if variant == "contributors"}
+<footer class="bg-bg-2 dark:bg-bg-dark-2 footer {class}" style="border-top:1px solid var(--border)" data-kiw-component="Footer">
+  <div class="container-site pt-8 pb-6 sm:pt-10 sm:pb-8 lg:pt-12 lg:pb-10 footer-inner">
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 lg:gap-10 pb-6 sm:pb-8 footer-grid" style="border-bottom:1px solid var(--border-subtle, var(--border))">
+      <!-- Brand col -->
+      <div class="sm:col-span-2 md:col-span-1">
+        {#if brand}
+          {brand}
+        {:else}
+          <div class="flex items-center gap-2 font-black text-lg mb-3 footer-brand">
+            <span class="icon-box bg-primary text-primary-content w-7 h-7 text-sm flex items-center justify-center brand-mark">{#if brandIcon}{brandIcon}{:else}◈{/if}</span>
+            <span data-i18n="footer.brand_title">{#if brandName}{brandName}{:else}Team{/if}</span>
+          </div>
+          <p class="text-sm text-muted dark:text-muted-dark leading-relaxed mb-4 footer-desc" data-i18n-html="footer.desc_html">
+            {#if brandTagline}{brandTagline}{:else}Crafting sustainable, high-performance, and scalable software.{/if}
+          </p>
+        {/if}
+      </div>
+
+      <!-- Repositories & Products col -->
+      <div class="flex flex-col gap-2 footer-col">
+        <strong class="text-2xs font-black tracking-widest uppercase text-fg dark:text-fg-dark mb-1" data-i18n="footer.products_title">Products</strong>
+        <a href="https://dash.krewire.com" target="_blank" rel="noopener" class="text-sm font-semibold text-muted dark:text-muted-dark hover:text-primary transition-colors">Dash</a>
+        <a href="https://cloud.krewire.com" target="_blank" rel="noopener" class="text-sm font-semibold text-muted dark:text-muted-dark hover:text-primary transition-colors">Cloud</a>
+        <a href="https://auth.krewire.com" target="_blank" rel="noopener" class="text-sm font-semibold text-muted dark:text-muted-dark hover:text-primary transition-colors">Auth</a>
+        <strong class="text-2xs font-black tracking-widest uppercase text-fg dark:text-fg-dark mt-2 mb-1" data-i18n="footer.col_repos">Open Source Repos</strong>
+        <a href="https://github.com/krewire/krewire" target="_blank" rel="noopener" class="text-sm font-semibold text-muted dark:text-muted-dark hover:text-primary transition-colors">krewire (core monorepo)</a>
+        <a href="https://github.com/krewire/krew" target="_blank" rel="noopener" class="text-sm font-semibold text-muted dark:text-muted-dark hover:text-primary transition-colors">krew (AI agent)</a>
+        <a href="https://github.com/krewire/dash" target="_blank" rel="noopener" class="text-sm font-semibold text-muted dark:text-muted-dark hover:text-primary transition-colors">dash (workspace runtime)</a>
+        <a href="https://github.com/krewire/krewire.com" target="_blank" rel="noopener" class="text-sm font-semibold text-muted dark:text-muted-dark hover:text-primary transition-colors">krewire.com (portal)</a>
+        <a href="https://github.com/krewire/krewire.github.io" target="_blank" rel="noopener" class="text-sm font-semibold text-muted dark:text-muted-dark hover:text-primary transition-colors">krewire.github.io (community)</a>
+      </div>
+
+      <!-- Contribution col -->
+      <div class="flex flex-col gap-2 footer-col">
+        <strong class="text-2xs font-black tracking-widest uppercase text-fg dark:text-fg-dark mb-1" data-i18n="footer.col_contrib">Contribution</strong>
+        <a href="#benefits" class="text-sm font-semibold text-muted dark:text-muted-dark hover:text-primary transition-colors" data-i18n="footer.perks">Contributor Perks &amp; Access</a>
+        <a href="#where-to-start" class="text-sm font-semibold text-muted dark:text-muted-dark hover:text-primary transition-colors" data-i18n="footer.where_start">Where to Start</a>
+        <a href="{#if docsBase}{docsBase}{:else}https://krewire.com{/if}/docs/getting-started" class="text-sm font-semibold text-muted dark:text-muted-dark hover:text-primary transition-colors" data-i18n="footer.getting_started">Getting Started</a>
+        <a href="#pathways" class="text-sm font-semibold text-muted dark:text-muted-dark hover:text-primary transition-colors" data-i18n="footer.pathways">Contribution Pathways</a>
+        <a href="#standards" class="text-sm font-semibold text-muted dark:text-muted-dark hover:text-primary transition-colors" data-i18n="footer.standards">The Krewire Way</a>
+      </div>
+
+      <!-- Community col -->
+      <div class="flex flex-col gap-2 footer-col">
+        <strong class="text-2xs font-black tracking-widest uppercase text-fg dark:text-fg-dark mb-1" data-i18n="footer.col_community">Community</strong>
+        <a href="https://github.com/krewire" target="_blank" rel="noopener" class="text-sm font-semibold text-muted dark:text-muted-dark hover:text-primary transition-colors" data-i18n="footer.gh_org">GitHub Organization</a>
+        <a href="https://github.com/orgs/krewire/discussions" target="_blank" rel="noopener" class="text-sm font-semibold text-muted dark:text-muted-dark hover:text-primary transition-colors" data-i18n="footer.discussions">Discussions</a>
+        <a href="https://github.com/krewire/krewire/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22" target="_blank" rel="noopener" class="text-sm font-semibold text-muted dark:text-muted-dark hover:text-primary transition-colors" data-i18n="footer.good_first">Good First Issues</a>
+        <a href="https://github.com/krewire/.github/blob/main/CODE_OF_CONDUCT.md" target="_blank" rel="noopener" class="text-sm font-semibold text-muted dark:text-muted-dark hover:text-primary transition-colors" data-i18n="footer.coc">Code of Conduct</a>
+      </div>
+    </div>
+
+    <!-- Footer bottom -->
+    <div class="pt-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-2 text-xs font-semibold text-muted dark:text-muted-dark footer-bottom">
+      {#if bottom}
+        {bottom}
+      {:else}
+        <span data-i18n-html="footer.bottom_rights_html">© 2026 {#if brandName}{brandName}{:else}Krewire Team{/if} — Built 100% with Krewire <code class="code-inline">site</code> workload.</span>
+        <a href="https://github.com/krewire" target="_blank" rel="noopener" class="hover:text-primary transition-colors">github.com/krewire</a>
+      {/if}
+    </div>
+  </div>
+</footer>
+{:else}
+<footer class="bg-bg-2 dark:bg-bg-dark-2 {class}" style="border-top:1px solid var(--border)" data-kiw-component="Footer">
+  <div class="container-site pt-8 pb-6 sm:pt-10 sm:pb-8 lg:pt-12 lg:pb-10">
+    {#if columns}
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 lg:gap-10 pb-6 sm:pb-8" style="border-bottom:1px solid var(--border-subtle, var(--border))">
+        {#if brand}
+          <div class="sm:col-span-2 md:col-span-1">
+            {brand}
+          </div>
+        {:else if brandName}
+          <div class="sm:col-span-2 md:col-span-1">
+            <div class="flex items-center gap-2 font-black text-lg mb-3">
+              <span class="icon-box bg-primary text-primary-content w-7 h-7 text-sm flex items-center justify-center">{#if brandIcon}{brandIcon}{:else}◈{/if}</span>
+              <span>{brandName}</span>
+            </div>
+            {#if brandTagline}
+              <p class="text-sm text-muted dark:text-muted-dark leading-relaxed mb-4">{brandTagline}</p>
+            {/if}
+            {#if brandBadge}
+              <span class="badge badge-secondary text-2xs">{brandBadge}</span>
+            {/if}
+          </div>
+        {/if}
+        {columns}
+      </div>
+    {:else}
+      <!-- Standard Footer grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 lg:gap-10 pb-6 sm:pb-8" style="border-bottom:1px solid var(--border-subtle, var(--border))">
+        <!-- Brand col -->
+        <div class="sm:col-span-2 md:col-span-1">
+          {#if brand}
+            {brand}
+          {:else}
+            <div class="flex items-center gap-2 font-black text-lg mb-3">
+              <span class="icon-box bg-primary text-primary-content w-7 h-7 text-sm flex items-center justify-center">{#if brandIcon}{brandIcon}{:else}◈{/if}</span>
+              <span>{#if brandName}{brandName}{:else}Krewire{/if}</span>
+            </div>
+            <p class="text-sm text-muted dark:text-muted-dark leading-relaxed mb-4" data-i18n-html="footer.tagline_html">
+              {#if brandTagline}{brandTagline}{:else}The Complete Go SDLC Platform.<br><span class="text-fg dark:text-fg-dark font-bold">One Ecosystem. Every Workload.</span>{/if}
+            </p>
+            <div class="flex items-center gap-2 mb-3">
+              <a href="mailto:hello@krewire.com" class="flex items-center justify-center w-7 h-7 rounded-lg border border-border-subtle bg-surface text-fg hover:border-primary hover:bg-primary hover:text-primary-content transition-all shadow-sm" title="Email" aria-label="Email">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              </a>
+              <a href="https://github.com/krewire" target="_blank" rel="noopener" class="flex items-center justify-center w-7 h-7 rounded-lg border border-border-subtle bg-surface text-fg hover:border-primary hover:bg-primary hover:text-primary-content transition-all shadow-sm" title="GitHub" aria-label="GitHub">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+              </a>
+              <a href="https://instagram.com/krewire" target="_blank" rel="noopener" class="flex items-center justify-center w-7 h-7 rounded-lg border border-border-subtle bg-surface text-fg hover:border-primary hover:bg-primary hover:text-primary-content transition-all shadow-sm" title="Instagram" aria-label="Instagram">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+              </a>
+            </div>
+            {#if !hideBadge}
+              <span class="badge badge-secondary text-2xs" data-i18n="footer.badge">{#if brandBadge}{brandBadge}{:else}Compiled Go · Zero Bloat{/if}</span>
+            {/if}
+          {/if}
+        </div>
+
+        {#if showEcosystemFooter || variant == "full"}
+          <!-- Workloads col -->
+          <div class="flex flex-col gap-2">
+            <strong class="text-2xs font-black tracking-widest uppercase text-fg dark:text-fg-dark mb-1" data-i18n="footer.workloads_title">8 Workloads</strong>
+            <a href="{#if docsBase}{docsBase}{:else}https://krewire.com{/if}/docs/workloads/app" class="text-sm font-semibold text-muted dark:text-muted-dark hover:text-primary transition-colors">app — Fullstack Monolith</a>
+            <a href="{#if docsBase}{docsBase}{:else}https://krewire.com{/if}/docs/workloads/cli" class="text-sm font-semibold text-muted dark:text-muted-dark hover:text-primary transition-colors">cli — Terminal TUI</a>
+            <a href="{#if docsBase}{docsBase}{:else}https://krewire.com{/if}/docs/workloads/site" class="text-sm font-semibold text-muted dark:text-muted-dark hover:text-primary transition-colors">site — Scoped SSG</a>
+            <a href="{#if docsBase}{docsBase}{:else}https://krewire.com{/if}/docs/workloads/book" class="text-sm font-semibold text-muted dark:text-muted-dark hover:text-primary transition-colors">book — Docs &amp; Books</a>
+            <a href="{#if docsBase}{docsBase}{:else}https://krewire.com{/if}/docs/workloads/worker" class="text-sm font-semibold text-muted dark:text-muted-dark hover:text-primary transition-colors">worker — Async Queues</a>
+            <a href="{#if docsBase}{docsBase}{:else}https://krewire.com{/if}/docs/workloads/service" class="text-sm font-semibold text-muted dark:text-muted-dark hover:text-primary transition-colors">service — Microservices</a>
+            <a href="{#if docsBase}{docsBase}{:else}https://krewire.com{/if}/docs/workloads/infra" class="text-sm font-semibold text-muted dark:text-muted-dark hover:text-primary transition-colors">infra — Cloud IaC</a>
+            <a href="{#if docsBase}{docsBase}{:else}https://krewire.com{/if}/docs/workloads/gateway" class="text-sm font-semibold text-muted dark:text-muted-dark hover:text-primary transition-colors">gateway — Reverse Proxy</a>
+          </div>
+
+          <!-- Docs col -->
+          <div class="flex flex-col gap-2">
+            <strong class="text-2xs font-black tracking-widest uppercase text-fg dark:text-fg-dark mb-1" data-i18n="footer.docs_title">Documentation</strong>
+            <a href="{#if docsBase}{docsBase}{:else}https://krewire.com{/if}/docs/overview" class="text-sm font-semibold text-muted dark:text-muted-dark hover:text-primary transition-colors">1. Overview</a>
+            <a href="{#if docsBase}{docsBase}{:else}https://krewire.com{/if}/docs/getting-started" class="text-sm font-semibold text-muted dark:text-muted-dark hover:text-primary transition-colors">2. Getting Started</a>
+            <a href="{#if docsBase}{docsBase}{:else}https://krewire.com{/if}/docs/workloads" class="text-sm font-semibold text-muted dark:text-muted-dark hover:text-primary transition-colors">3. Workloads in Depth</a>
+            <a href="{#if docsBase}{docsBase}{:else}https://krewire.com{/if}/docs/cli-reference" class="text-sm font-semibold text-muted dark:text-muted-dark hover:text-primary transition-colors">4. CLI Reference</a>
+            <a href="{#if docsBase}{docsBase}{:else}https://krewire.com{/if}/docs/packages" class="text-sm font-semibold text-muted dark:text-muted-dark hover:text-primary transition-colors">5. Packages &amp; Libraries</a>
+            <a href="{#if docsBase}{docsBase}{:else}https://krewire.com{/if}/docs/guides" class="text-sm font-semibold text-muted dark:text-muted-dark hover:text-primary transition-colors">6. Architecture &amp; Guides</a>
+          </div>
+
+          <!-- Products & Repos col -->
+          <div class="flex flex-col gap-2">
+            <strong class="text-2xs font-black tracking-widest uppercase text-fg dark:text-fg-dark mb-1" data-i18n="footer.products_title">Products</strong>
+            <a href="https://dash.krewire.com" target="_blank" rel="noopener" class="text-sm font-semibold text-muted dark:text-muted-dark hover:text-primary transition-colors">Dash</a>
+            <a href="https://cloud.krewire.com" target="_blank" rel="noopener" class="text-sm font-semibold text-muted dark:text-muted-dark hover:text-primary transition-colors">Cloud</a>
+            <a href="https://auth.krewire.com" target="_blank" rel="noopener" class="text-sm font-semibold text-muted dark:text-muted-dark hover:text-primary transition-colors">Auth</a>
+            <strong class="text-2xs font-black tracking-widest uppercase text-fg dark:text-fg-dark mt-2 mb-1" data-i18n="footer.ecosystem_title">Open Source Repos</strong>
+            <a href="https://github.com/krewire/krewire" target="_blank" rel="noopener" class="text-sm font-semibold text-muted dark:text-muted-dark hover:text-primary transition-colors">krewire (core monorepo)</a>
+            <a href="https://github.com/krewire/krew" target="_blank" rel="noopener" class="text-sm font-semibold text-muted dark:text-muted-dark hover:text-primary transition-colors">krew (AI agent)</a>
+            <a href="https://github.com/krewire/dash" target="_blank" rel="noopener" class="text-sm font-semibold text-muted dark:text-muted-dark hover:text-primary transition-colors">dash (workspace runtime)</a>
+            <a href="https://github.com/krewire/krewire.com" target="_blank" rel="noopener" class="text-sm font-semibold text-muted dark:text-muted-dark hover:text-primary transition-colors">krewire.com (portal)</a>
+            <a href="https://github.com/krewire/krewire.github.io" target="_blank" rel="noopener" class="text-sm font-semibold text-muted dark:text-muted-dark hover:text-primary transition-colors">krewire.github.io (community)</a>
+          </div>
+        {/if}
+      </div>
+    {/if}
+
+    <!-- Footer bottom -->
+    <div class="pt-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-2 text-xs font-semibold text-muted dark:text-muted-dark">
+      {#if bottom}
+        {bottom}
+      {:else}
+        <span data-i18n-html="footer.copyright_html">© 2026 {#if brandName}{brandName}{:else}Krewire Team{/if} — Built with Krewire <code class="code-inline">site</code> workload.</span>
+        {#if !hideGitHub}
+          <a href="{#if gitHubURL}{gitHubURL}{:else}https://github.com/krewire{/if}" target="_blank" rel="noopener" class="hover:text-primary transition-colors">github.com/krewire</a>
+        {/if}
+      {/if}
+    </div>
+  </div>
+</footer>
+{/if}

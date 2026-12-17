@@ -1,0 +1,222 @@
+<nav class="hidden md:flex items-center gap-1 ml-auto nav-menu {class}" aria-label="Main Navigation">
+  {#if body}
+    {body}
+  {:else}
+    {#if dropdown}
+      {dropdown}
+    {:else if !hideProducts}
+      <!-- Products Full-Width Mega Dropdown -->
+      <details class="dropdown-container">
+        <summary class="dropdown-trigger flex items-center gap-1.5 text-sm font-bold text-fg dark:text-fg-dark px-3 py-1.5 rounded-md hover:bg-bg-2 dark:hover:bg-bg-dark-2 hover:text-primary transition-all duration-150 cursor-pointer list-none select-none" aria-haspopup="true">
+          <svg class="dropdown-icon text-primary shrink-0" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M1.5 2.5A1 1 0 0 1 2.5 1.5h3A1 1 0 0 1 6.5 2.5v3A1 1 0 0 1 5.5 6.5h-3A1 1 0 0 1 1.5 5.5v-3zm0 8A1 1 0 0 1 2.5 9.5h3A1 1 0 0 1 6.5 10.5v3A1 1 0 0 1 5.5 14.5h-3A1 1 0 0 1 1.5 13.5v-3zm8-8A1 1 0 0 1 10.5 1.5h3a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-3zm0 8a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-3z"/>
+          </svg>
+          <span data-i18n="nav.ecosystem">Ecosystem</span>
+          <svg class="dropdown-chevron transition-transform duration-150 shrink-0" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>
+        </summary>
+        <div class="dropdown-menu-fullwidth">
+          <div class="container-site py-6 px-4 sm:px-6 lg:px-8">
+            <!-- Header Strip -->
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-border-subtle">
+              <div class="flex items-center gap-2">
+                <span class="badge badge-primary text-2xs font-extrabold uppercase tracking-wider" data-i18n="nav.products_badge">Krewire Ecosystem</span>
+                <span class="text-xs text-muted dark:text-muted-dark font-semibold hidden sm:inline" data-i18n="nav.products_tagline">One Ecosystem. Every Workload.</span>
+              </div>
+              <a href="https://krewire.com/#ecosystem" class="text-xs font-bold text-fg dark:text-fg-dark hover:text-primary transition-colors flex items-center gap-1" data-i18n="nav.view_ecosystem_map">
+                <span>Architecture Map</span>
+                <span>→</span>
+              </a>
+            </div>
+
+            <!-- 4 Products Responsive Grid (1 col on mobile, 2 col on md, 4 col on lg) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+
+              <!-- 1. Krewire Dash -->
+              <a href="https://dash.krewire.com" target="_blank" rel="noopener" class="dropdown-product-card block p-4 rounded-xl no-underline group">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="icon-box bg-primary text-primary-content text-base shrink-0 w-8 h-8 flex items-center justify-center font-black">⚡</span>
+                  <span class="text-[10px] badge badge-primary py-0.5 px-1.5 font-mono" data-i18n="nav.badge_ai">AI</span>
+                </div>
+                <div class="text-sm font-black text-fg dark:text-fg-dark group-hover:text-primary transition-colors flex items-center gap-1.5" data-i18n="products.workspace_title">
+                  Krewire Dash
+                </div>
+                <p class="text-xs text-muted dark:text-muted-dark leading-relaxed mt-1 mb-3" data-i18n="nav.workspace_desc">
+                  Virtual workspaces &amp; autonomous agents. Web terminal, sandboxed runtimes &amp; collaboration.
+                </p>
+                <span class="text-[11px] font-bold text-primary flex items-center gap-1">dash.krewire.com ↗</span>
+              </a>
+
+              <!-- 2. Krewire Cloud -->
+              <a href="https://cloud.krewire.com" target="_blank" rel="noopener" class="dropdown-product-card block p-4 rounded-xl no-underline group">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="icon-box bg-primary text-primary-content text-base shrink-0 w-8 h-8 flex items-center justify-center font-black">◈</span>
+                  <span class="text-[10px] badge badge-primary py-0.5 px-1.5 font-mono" data-i18n="nav.badge_paas">PaaS</span>
+                </div>
+                <div class="text-sm font-black text-fg dark:text-fg-dark group-hover:text-primary transition-colors flex items-center gap-1.5" data-i18n="products.cloud_title">
+                  Krewire Cloud
+                </div>
+                <p class="text-xs text-muted dark:text-muted-dark leading-relaxed mt-1 mb-3" data-i18n="nav.cloud_desc">
+                  Hybrid PaaS control plane &amp; zero-downtime blue-green deployments with process supervision.
+                </p>
+                <span class="text-[11px] font-bold text-primary flex items-center gap-1">cloud.krewire.com ↗</span>
+              </a>
+
+              <!-- 3. Krewire Auth -->
+              <a href="https://auth.krewire.com" target="_blank" rel="noopener" class="dropdown-product-card block p-4 rounded-xl no-underline group">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="icon-box bg-primary text-primary-content text-base shrink-0 w-8 h-8 flex items-center justify-center font-bold">🛡</span>
+                  <span class="text-[10px] badge badge-primary py-0.5 px-1.5 font-mono" data-i18n="nav.badge_id">ID</span>
+                </div>
+                <div class="text-sm font-black text-fg dark:text-fg-dark group-hover:text-primary transition-colors flex items-center gap-1.5" data-i18n="products.auth_title">
+                  Krewire Auth
+                </div>
+                <p class="text-xs text-muted dark:text-muted-dark leading-relaxed mt-1 mb-3" data-i18n="nav.auth_desc">
+                  Multi-tenant SSO, MFA &amp; OIDC identity platform with SAML 2.0 and fine-grained RBAC.
+                </p>
+                <span class="text-[11px] font-bold text-primary flex items-center gap-1">auth.krewire.com ↗</span>
+              </a>
+
+            </div>
+
+            <!-- Bottom Quick-Links Strip -->
+            <div class="pt-3.5 mt-2 border-t border-border-subtle flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div class="flex flex-wrap items-center gap-3 sm:gap-4 text-muted dark:text-muted-dark font-medium">
+                <span class="font-bold text-fg dark:text-fg-dark">Core Drivers:</span>
+                <a href="https://krewire.com/docs/getting-started" class="hover:text-primary transition-colors">CLI (<code class="code-inline">kiw</code>)</a>
+                <span>·</span>
+                <a href="https://krewire.com/docs/getting-started/dsl" class="hover:text-primary transition-colors">Component DSL (<code class="code-inline">.kiw</code>)</a>
+                <span>·</span>
+                <a href="https://krewire.com/#workloads" class="hover:text-primary transition-colors">8 Workloads</a>
+                <span>·</span>
+                <a href="https://github.com/krewire/krew" target="_blank" rel="noopener" class="hover:text-primary transition-colors">Krew AI Agent ↗</a>
+              </div>
+              <a href="https://krewire.com/#products" class="font-extrabold text-primary hover:underline flex items-center gap-1" data-i18n="nav.view_all_products">
+                View all Core Products →
+              </a>
+            </div>
+          </div>
+        </div>
+      </details>
+    {/if}
+
+    {#if items}
+      {#each items as item}
+        <a href="{item.url}" class="text-sm font-bold text-fg dark:text-fg-dark px-3 py-1.5 rounded-md hover:bg-bg-2 dark:hover:bg-bg-dark-2 hover:text-primary transition-all duration-150 {#if item.active}text-primary bg-bg-2 dark:bg-bg-dark-2{/if}">{item.text}</a>
+      {/each}
+    {:else if links}
+      {links}
+    {:else if !hideLinks}
+      <a href="https://krewire.com/docs/getting-started" data-i18n="nav.get_started" class="text-sm font-bold text-fg dark:text-fg-dark px-3 py-1.5 rounded-md hover:bg-bg-2 dark:hover:bg-bg-dark-2 hover:text-primary transition-all duration-150">Get Started</a>
+      <a href="https://krewire.com/docs/getting-started/dsl" data-i18n="nav.dsl" class="text-sm font-bold text-fg dark:text-fg-dark px-3 py-1.5 rounded-md hover:bg-bg-2 dark:hover:bg-bg-dark-2 hover:text-primary transition-all duration-150">DSL</a>
+      <a href="https://krewire.com/docs" data-i18n="nav.docs" class="text-sm font-bold text-fg dark:text-fg-dark px-3 py-1.5 rounded-md hover:bg-bg-2 dark:hover:bg-bg-dark-2 hover:text-primary transition-all duration-150">Docs</a>
+      <a href="https://krewire.com/#ecosystem" data-i18n="nav.ecosystem" class="text-sm font-bold text-fg dark:text-fg-dark px-3 py-1.5 rounded-md hover:bg-bg-2 dark:hover:bg-bg-dark-2 hover:text-primary transition-all duration-150">Ecosystem</a>
+    {/if}
+  {/if}
+</nav>
+
+<style>
+/* Reset details/summary markers */
+details.dropdown-container summary::-webkit-details-marker,
+details.dropdown-container summary::marker {
+  display: none !important;
+}
+details.dropdown-container summary {
+  list-style: none !important;
+}
+
+/* Dropdown fullwidth mega panel */
+.dropdown-menu-fullwidth {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  width: 100%;
+  background: var(--surface-glass, rgba(255, 255, 255, 0.92));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border-glass, var(--border));
+  box-shadow: 0 10px 30px -5px rgba(11, 31, 59, 0.12), var(--shadow-lg, 0 10px 15px -3px rgba(0, 0, 0, 0.08));
+  z-index: 100;
+}
+
+:root[data-theme="dark"] .dropdown-menu-fullwidth,
+html[data-theme="dark"] .dropdown-menu-fullwidth,
+.dark .dropdown-menu-fullwidth {
+  background: var(--surface-glass, rgba(17, 38, 70, 0.92));
+  border-bottom: 1px solid var(--border-glass, rgba(255, 255, 255, 0.1));
+  box-shadow: 0 14px 32px -4px rgba(0, 0, 0, 0.65), 0 0 16px rgba(57, 211, 83, 0.15);
+}
+
+/* Dropdown Icons */
+.dropdown-icon {
+  width: 16px;
+  height: 16px;
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.dropdown-chevron {
+  width: 12px;
+  height: 12px;
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Open states */
+details.dropdown-container:not([open]) .dropdown-menu-fullwidth {
+  display: none;
+}
+details.dropdown-container[open] .dropdown-menu-fullwidth {
+  display: block;
+}
+details.dropdown-container[open] .dropdown-chevron {
+  transform: rotate(180deg);
+}
+
+/* Desktop hover */
+@media (hover: hover) and (pointer: fine) {
+  details.dropdown-container:hover .dropdown-menu-fullwidth {
+    display: block;
+  }
+  details.dropdown-container:hover .dropdown-chevron {
+    transform: rotate(180deg);
+  }
+}
+
+/* Card inside fullwidth mega-dropdown */
+.dropdown-product-card {
+  border: 1px solid var(--border-subtle, rgba(11, 31, 59, 0.18));
+  background: var(--bg-2, #f2ede4);
+  transition: all 0.15s ease;
+}
+:root[data-theme="dark"] .dropdown-product-card,
+html[data-theme="dark"] .dropdown-product-card,
+.dark .dropdown-product-card {
+  background: var(--bg-dark-2, #112646);
+  border: 1px solid var(--border-glass, rgba(250, 248, 244, 0.15));
+}
+.dropdown-product-card:hover {
+  border-color: var(--primary, #10b981);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm, 0 1px 2px 0 rgba(0, 0, 0, 0.05));
+}
+
+/* Large screen / desktop nav menu display */
+.nav-menu {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .nav-menu,
+  div.nav-menu,
+  nav.nav-menu,
+  .navbar .nav-menu {
+    display: flex !important;
+    align-items: center;
+  }
+}
+</style>

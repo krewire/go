@@ -1,0 +1,98 @@
+<div class="button-group {class}" {#if id}id="{id}"{/if} data-kiw-component="ButtonGroup" role="group" {#if ariaLabel}aria-label="{ariaLabel}"{/if}>
+  {#if body}
+    {body}
+  {:else if items}
+    {#each items as item}
+      {#if item.href}
+        <a
+          href="{item.href}"
+          class="btn btn-group-item {#if item.active}btn-active{/if}"
+          {#if item.target}target="{item.target}" rel="noopener"{/if}
+        >
+          {#if item.icon}<span class="btn-group-icon">{item.icon}</span>{/if}
+          <span class="btn-group-text">{item.label}</span>
+        </a>
+      {:else}
+        <button
+          type="button"
+          class="btn btn-group-item {#if item.active}btn-active{/if}"
+          {#if item.onClick}onclick="{item.onClick}"{/if}
+          {#if item.disabled}disabled{/if}
+        >
+          {#if item.icon}<span class="btn-group-icon">{item.icon}</span>{/if}
+          <span class="btn-group-text">{item.label}</span>
+        </button>
+      {/if}
+    {/each}
+  {/if}
+</div>
+
+<style>
+.button-group {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius, 10px);
+  border: 1px solid var(--border-subtle, var(--border));
+  box-shadow: var(--shadow-sm, 0 1px 2px 0 rgba(0, 0, 0, 0.05));
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.button-group > .btn,
+.button-group > button,
+.button-group > a {
+  border-radius: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-right: 1px solid var(--border-subtle, var(--border)) !important;
+  padding: 0.5rem 1rem;
+  font-size: 0.82rem;
+  font-weight: 800;
+  background: var(--bg, #fafaf9);
+  color: var(--fg, #1c1917);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  transition: background-color 0.12s ease;
+}
+
+.button-group > .btn:last-child,
+.button-group > button:last-child,
+.button-group > a:last-child {
+  border-right: none !important;
+}
+
+.button-group > .btn:hover:not(:disabled),
+.button-group > button:hover:not(:disabled),
+.button-group > a:hover {
+  background: var(--bg-2, #f2ede4);
+  transform: none !important;
+}
+
+.button-group > .btn-active,
+.button-group > [aria-pressed="true"],
+.button-group > [aria-current="page"] {
+  background: var(--primary, #39D353) !important;
+  color: var(--primary-content, #0B1F3B) !important;
+}
+
+html.dark .button-group, [data-theme="dark"] .button-group, .dark .button-group {
+  border-color: var(--border-glass, rgba(255, 255, 255, 0.12));
+  box-shadow: var(--shadow-sm, 0 1px 2px 0 rgba(0, 0, 0, 0.2));
+}
+html.dark .button-group > .btn, [data-theme="dark"] .button-group > .btn, .dark .button-group > .btn,
+html.dark .button-group > button, [data-theme="dark"] .button-group > button, .dark .button-group > button {
+  background: var(--surface, #112646);
+  color: var(--fg, #fafaf9);
+  border-right-color: var(--border-glass, rgba(255, 255, 255, 0.12)) !important;
+}
+html.dark .button-group > .btn:hover:not(:disabled), [data-theme="dark"] .button-group > .btn:hover:not(:disabled), .dark .button-group > .btn:hover:not(:disabled),
+html.dark .button-group > button:hover:not(:disabled), [data-theme="dark"] .button-group > button:hover:not(:disabled), .dark .button-group > button:hover:not(:disabled) {
+  background: var(--bg-2, #1c3a63);
+}
+html.dark .button-group > .btn-active, [data-theme="dark"] .button-group > .btn-active, .dark .button-group > .btn-active {
+  background: var(--primary, #39D353) !important;
+  color: var(--primary-content, #0B1F3B) !important;
+}
+</style>

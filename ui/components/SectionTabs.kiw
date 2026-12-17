@@ -1,0 +1,80 @@
+<section class="kiw-sec kiw-sec-tabs{#if spacing} kiw-sp-{spacing}{/if}{#if background} kiw-bg-{background}{/if}{#if width} kiw-w-{width}{/if}{#if visibleOn} kiw-vis-{visibleOn}{/if}{#if class} {class}{/if}" {#if id}id="{id}"{/if} data-kiw-component="SectionTabs">
+  <div class="kiw-sec-inner kiw-stabs">
+    <div class="kiw-stabs-list" role="tablist" aria-label="{#if label}{label}{:else}Tabs{/if}">
+      {#each items as item, i}
+        <a class="kiw-stabs-tab{#if i == 0} is-active{/if}" role="tab" id="{id}-tab-{i}" href="#{id}-panel-{i}" aria-controls="{id}-panel-{i}" aria-selected="{#if i == 0}true{:else}false{/if}">{item.label}</a>
+      {/each}
+    </div>
+    {#each items as item, i}
+      <div class="kiw-stabs-panel{#if i == 0} is-active{/if}" role="tabpanel" id="{id}-panel-{i}" aria-labelledby="{id}-tab-{i}" tabindex="0">{item.content}</div>
+    {/each}
+  </div>
+</section>
+
+<style>
+/* Tabs work without JavaScript: each tab is a link to its panel and :target
+   shows that panel; with scripting off every panel is shown. The script adds
+   arrow-key, Home and End navigation with a roving tabindex. */
+.kiw-stabs-list { display: flex; flex-wrap: wrap; gap: 0.25rem; border-bottom: 1px solid var(--border-color, #d6cfc2); margin-bottom: 1rem; }
+.kiw-stabs-tab { padding: 0.55rem 1rem; color: var(--fg-muted, #57677d); font-weight: 700; text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.kiw-stabs-tab:focus-visible { outline: 2px solid var(--primary, #39D353); outline-offset: 2px; }
+.kiw-stabs-tab[aria-selected="true"] { color: var(--fg, #0B1F3B); border-bottom-color: var(--primary, #39D353); }
+.kiw-stabs-panel { display: none; }
+.kiw-stabs-panel.is-active { display: block; }
+.kiw-stabs:has(> .kiw-stabs-panel:target) > .kiw-stabs-panel { display: none; }
+.kiw-stabs > .kiw-stabs-panel:target { display: block; }
+.kiw-stabs-panel[hidden] { display: none; }
+@media (scripting: none) {
+  .kiw-stabs > .kiw-stabs-panel { display: block; }
+}
+</style>
+
+<script>
+// Keyboard support for SectionTabs (WAI-ARIA tabs pattern): ArrowLeft,
+// ArrowRight, Home and End move between tabs with a roving tabindex.
+(function () {
+  function init(root) {
+    if (root.hasAttribute('data-kiw-ready')) return;
+    root.setAttribute('data-kiw-ready', '');
+    var list = root.querySelector('[role="tablist"]');
+    if (!list) return;
+    var tabs = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
+    if (tabs.length === 0) return;
+    function activate(tab, focus) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.setAttribute('tabindex', on ? '0' : '-1');
+        t.classList.toggle('is-active', on);
+        var panel = document.getElementById(t.getAttribute('aria-controls'));
+        if (panel) {
+          panel.classList.toggle('is-active', on);
+          panel.hidden = !on;
+        }
+      });
+      if (focus) tab.focus();
+    }
+    activate(list.querySelector('[aria-selected="true"]') || tabs[0], false);
+    list.addEventListener('click', function (e) {
+      var tab = e.target.closest('[role="tab"]');
+      if (!tab || tabs.indexOf(tab) < 0) return;
+      e.preventDefault();
+      activate(tab, false);
+    });
+    list.addEventListener('keydown', function (e) {
+      var i = tabs.indexOf(document.activeElement);
+      if (i < 0) return;
+      var next = null;
+      if (e.key === 'ArrowRight') next = tabs[(i + 1) % tabs.length];
+      else if (e.key === 'ArrowLeft') next = tabs[(i - 1 + tabs.length) % tabs.length];
+      else if (e.key === 'Home') next = tabs[0];
+      else if (e.key === 'End') next = tabs[tabs.length - 1];
+      if (!next) return;
+      e.preventDefault();
+      activate(next, true);
+    });
+  }
+  var roots = document.querySelectorAll('[data-kiw-component="SectionTabs"]');
+  for (var i = 0; i < roots.length; i++) init(roots[i]);
+})();
+</script>

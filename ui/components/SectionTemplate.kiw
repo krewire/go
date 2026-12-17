@@ -1,0 +1,9 @@
+<div class="kiw-sec kiw-sec-template{#if spacing} kiw-sp-{spacing}{/if}{#if background} kiw-bg-{background}{/if}{#if width} kiw-w-{width}{/if}{#if visibleOn} kiw-vis-{visibleOn}{/if}{#if class} {class}{/if}" {#if id}id="{id}"{/if} {#if templateId}data-kiw-template="{templateId}"{/if} data-kiw-component="SectionTemplate">
+  <div class="kiw-sec-inner">{body}</div>
+</div>
+
+<style>
+/* A saved block: the renderer resolves templateId and passes the block's
+   rendered sections as the body. */
+.kiw-sec.kiw-sec-template { padding-top: 0; padding-bottom: 0; }
+</style>

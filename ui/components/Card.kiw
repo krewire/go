@@ -1,0 +1,221 @@
+{#if href}
+<a href="{href}" class="{{class "card" .Variant "default" .Class}} card-clickable" {#if id}id="{id}"{/if} {#if target}target="{target}" rel="noopener"{/if} data-kiw-component="Card">
+  {#if media}
+  <div class="card-media">{media}</div>
+  {:else if image}
+  <div class="card-media">{image}</div>
+  {/if}
+  {#if header}
+    {header}
+  {:else if head}
+    {head}
+  {:else if title || badge}
+  <div class="card-head">
+    <div class="card-titles">
+      {#if title}<h3 class="card-title">{title}</h3>{/if}
+      {#if subtitle}<p class="card-subtitle">{subtitle}</p>{/if}
+    </div>
+    {#if badge}
+    <span class="card-badge">{badge}</span>
+    {/if}
+    {#if actions}
+    <div class="card-actions">{actions}</div>
+    {/if}
+  </div>
+  {/if}
+  {#if body}
+  <div class="card-body">{body}</div>
+  {/if}
+  {#if footer}
+  <div class="card-footer">{footer}</div>
+  {/if}
+</a>
+{:else}
+<div class="{{class "card" .Variant "default" .Class}}" {#if id}id="{id}"{/if} data-kiw-component="Card">
+  {#if media}
+  <div class="card-media">{media}</div>
+  {:else if image}
+  <div class="card-media">{image}</div>
+  {/if}
+  {#if header}
+    {header}
+  {:else if head}
+    {head}
+  {:else if title || badge}
+  <div class="card-head">
+    <div class="card-titles">
+      {#if title}<h3 class="card-title">{title}</h3>{/if}
+      {#if subtitle}<p class="card-subtitle">{subtitle}</p>{/if}
+    </div>
+    {#if badge}
+    <span class="card-badge">{badge}</span>
+    {/if}
+    {#if actions}
+    <div class="card-actions">{actions}</div>
+    {/if}
+  </div>
+  {/if}
+  {#if body}
+  <div class="card-body">{body}</div>
+  {/if}
+  {#if footer}
+  <div class="card-footer">{footer}</div>
+  {/if}
+</div>
+{/if}
+
+<style>
+.card {
+  --card-px: 1.125rem;
+  --card-py: 1rem;
+  --card-gap: 0.65rem;
+  background: var(--surface-glass, rgba(255, 255, 255, 0.78));
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  border: 1px solid var(--border-glass, rgba(226, 222, 212, 0.75));
+  border-radius: var(--radius, 14px);
+  box-shadow: 0 4px 20px -2px rgba(11, 31, 59, 0.06), 0 2px 6px -1px rgba(11, 31, 59, 0.04);
+  padding: var(--card-py) var(--card-px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-gap);
+  box-sizing: border-box;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
+}
+@media (min-width: 640px) {
+  .card {
+    --card-px: 1.35rem;
+    --card-py: 1.25rem;
+    --card-gap: 0.75rem;
+  }
+}
+@media (min-width: 1024px) {
+  .card {
+    --card-px: 1.6rem;
+    --card-py: 1.35rem;
+    --card-gap: 0.85rem;
+  }
+}
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px -4px rgba(11, 31, 59, 0.1), 0 4px 10px -2px rgba(11, 31, 59, 0.05);
+  border-color: rgba(57, 211, 83, 0.4);
+}
+.card-clickable {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+.card-featured {
+  background: var(--surface-featured-glass, rgba(242, 237, 228, 0.85));
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  border-color: rgba(57, 211, 83, 0.5);
+  box-shadow: 0 8px 24px -2px rgba(57, 211, 83, 0.12), 0 2px 6px -1px rgba(11, 31, 59, 0.04);
+}
+.card-primary {
+  background: var(--primary, #39D353);
+  color: var(--primary-content, #0B1F3B);
+  border-color: rgba(57, 211, 83, 0.6);
+  box-shadow: 0 8px 24px -2px rgba(57, 211, 83, 0.25);
+}
+.card-glass {
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 8px 32px 0 rgba(11, 31, 59, 0.08);
+}
+.card-subtle {
+  background: rgba(250, 248, 244, 0.7);
+  border: 1px solid var(--border-subtle, rgba(226, 222, 212, 0.6));
+  box-shadow: 0 1px 3px 0 rgba(11, 31, 59, 0.04);
+}
+
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.card-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1;
+}
+.card-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: inherit;
+}
+.card-subtitle {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted, #57677d);
+  font-weight: 500;
+}
+.card-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+  background: var(--bg-2, #f0ede5);
+  border: 1px solid var(--border-subtle, #ede9e0);
+  border-radius: 999px;
+  align-self: flex-start;
+}
+.card-body {
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: inherit;
+}
+.card-media {
+  margin: calc(-1 * var(--card-py)) calc(-1 * var(--card-px)) 0.5rem;
+  border-top-left-radius: calc(var(--radius, 14px) - 1px);
+  border-top-right-radius: calc(var(--radius, 14px) - 1px);
+  overflow: hidden;
+  border-bottom: 1px solid var(--border-subtle, rgba(226, 222, 212, 0.6));
+}
+.card-media img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.card-footer {
+  margin-top: auto;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border-subtle, rgba(226, 222, 212, 0.6));
+  font-size: 0.85rem;
+}
+
+html[data-theme="dark"] .card,
+.dark .card {
+  background: var(--surface-glass, rgba(17, 38, 70, 0.75));
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid var(--border-glass, rgba(255, 255, 255, 0.08));
+  box-shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.35), 0 2px 6px -1px rgba(0, 0, 0, 0.2);
+  color: var(--fg-dark, #fafaf9);
+}
+html[data-theme="dark"] .card:hover,
+.dark .card:hover {
+  border-color: rgba(57, 211, 83, 0.5);
+  box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.5), 0 0 14px rgba(57, 211, 83, 0.15);
+}
+html[data-theme="dark"] .card-featured,
+.dark .card-featured {
+  background: rgba(26, 56, 101, 0.8);
+  border-color: rgba(57, 211, 83, 0.5);
+  box-shadow: 0 8px 24px -2px rgba(0, 0, 0, 0.4), 0 0 12px rgba(57, 211, 83, 0.2);
+}
+html[data-theme="dark"] .card-glass,
+.dark .card-glass {
+  background: rgba(11, 31, 59, 0.6);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45);
+}
+</style>

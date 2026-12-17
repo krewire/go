@@ -1,0 +1,23 @@
+<section class="kiw-sec kiw-sec-images{#if spacing} kiw-sp-{spacing}{/if}{#if background} kiw-bg-{background}{/if}{#if width} kiw-w-{width}{/if}{#if visibleOn} kiw-vis-{visibleOn}{/if}{#if class} {class}{/if}" {#if id}id="{id}"{/if} data-kiw-component="SectionImageList">
+  <div class="kiw-sec-inner">
+    {#if heading}{#if level == '1'}<h1 class="kiw-sec-heading">{heading}</h1>{:else if level == '3'}<h3 class="kiw-sec-heading">{heading}</h3>{:else if level == '4'}<h4 class="kiw-sec-heading">{heading}</h4>{:else}<h2 class="kiw-sec-heading">{heading}</h2>{/if}{/if}
+    <ul class="kiw-simg kiw-cols kiw-cols-{#if cols}{cols}{:else}3{/if}" role="list">
+      {#each items as item}
+        <li class="kiw-simg-item">
+          <figure class="kiw-simg-figure">
+            {#if item.href}<a class="kiw-simg-link" href="{item.href}"><img src="{item.src}" alt="{item.alt}" loading="lazy" decoding="async"></a>{:else}<img src="{item.src}" alt="{item.alt}" loading="lazy" decoding="async">{/if}
+            {#if item.caption}<figcaption class="kiw-simg-caption">{item.caption}</figcaption>{/if}
+          </figure>
+        </li>
+      {/each}
+    </ul>
+  </div>
+</section>
+
+<style>
+.kiw-simg { list-style: none; margin: 0; padding: 0; }
+.kiw-simg-figure { margin: 0; }
+.kiw-simg-figure img { display: block; width: 100%; height: auto; border-radius: var(--radius, 10px); }
+.kiw-simg-link:focus-visible { outline: 2px solid var(--primary, #39D353); outline-offset: 2px; }
+.kiw-simg-caption { margin-top: 0.5rem; font-size: 0.875rem; color: var(--fg-muted, #57677d); }
+</style>

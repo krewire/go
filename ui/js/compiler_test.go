@@ -1,0 +1,102 @@
+package js_test
+
+import (
+	"strings"
+	"testing"
+
+	"go.krewire.com/ui/js"
+)
+
+func TestScanner_ExtractTokensAndDirectives(t *testing.T) {
+	src := `
+		<div kui-data="{ open: false }" kui-cloak>
+			<button @click="open = !open" :aria-expanded="open" data-kui-toggle="#nav">Toggle</button>
+			<div kui-show="open" kui-text="count"></div>
+			<input kui-model.trim="name" />
+		</div>
+	`
+	tokens := js.ScanSource(src)
+	joined := strings.Join(tokens, " ")
+	for _, want := range []string{"kui-data", "kui-cloak", "kui-show", "kui-text", "kui-model", "kui-toggle", "@", ":"} {
+		if !strings.Contains(joined, want) {
+			t.Errorf("expected token %q in %q", want, joined)
+		}
+	}
+}
+
+func TestCompiler_TreeShaking_OnDemand(t *testing.T) {
+	c := js.NewCompiler()
+	out := c.GenerateJS([]string{"kui-data", "kui-show", "kui-toggle"})
+
+	for _, want := range []string{"initReactiveScope", "directive: show", "behaviors.toggle"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("expected %q in tree-shaken output", want)
+		}
+	}
+	for _, unwanted := range []string{"directive: model", "directive: for", "behaviors.modal", "behaviors.tabs"} {
+		if strings.Contains(out, unwanted) {
+			t.Errorf("expected unused %q to be tree-shaken out", unwanted)
+		}
+	}
+}
+
+func TestCompiler_ScopedPrefix(t *testing.T) {
+	c := js.NewCompiler(js.WithPrefix("acme-"))
+	out := c.GenerateJS([]string{"acme-data", "acme-show", "acme-modal"})
+
+	if !strings.Contains(out, `var P = "acme-";`) {
+		t.Errorf("expected custom prefix P = \"acme-\"")
+	}
+	if !strings.Contains(out, "initReactiveScope") || !strings.Contains(out, "directive: show") || !strings.Contains(out, "behaviors.modal") {
+		t.Error("expected reactive scope, show directive, and modal behavior for acme- prefix")
+	}
+	if strings.Contains(out, "root.kui =") {
+		t.Error("expected root.kui alias not to be bound when custom prefix is used")
+	}
+
+	drawerOut := js.NewCompiler().GenerateJS([]string{"kui-drawer-toggle"})
+	if !strings.Contains(drawerOut, "behaviors.drawer") || !strings.Contains(drawerOut, "drawer-open") {
+		t.Error("expected drawer behavior with drawer-open class toggle for kui-drawer-toggle")
+	}
+
+	animOut := js.NewCompiler().GenerateJS([]string{"kui-reveal", "kui-enter", "kui-leave"})
+	for _, want := range []string{"behaviors.transition", "api.enter", "api.leave", "behaviors.reveal", "IntersectionObserver"} {
+		if !strings.Contains(animOut, want) {
+			t.Errorf("expected %q in transition/reveal output", want)
+		}
+	}
+}
+
+func TestRuntime_IncludesAllDirectivesAndBehaviors(t *testing.T) {
+	out := js.Runtime()
+	for _, want := range []string{
+		"initReactiveScope",
+		"api.store",
+		"api.data",
+		"directive: show",
+		"directive: text",
+		"directive: html",
+		"directive: effect",
+		"directive: bind",
+		"directive: on",
+		"directive: model",
+		"directive: if",
+		"directive: for",
+		"behaviors.toggle",
+		"behaviors.dismiss",
+		"behaviors.copy",
+		"behaviors.tabs",
+		"behaviors.modal",
+		"behaviors.drawer",
+		"behaviors.dropdown",
+		"behaviors.collapse",
+		"behaviors.theme",
+		"MutationObserver",
+		"root.KrewireUI",
+		"root.kui = root.KrewireUI",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("expected %q in standalone Runtime()", want)
+		}
+	}
+}

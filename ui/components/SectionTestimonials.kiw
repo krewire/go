@@ -1,0 +1,29 @@
+<section class="kiw-sec kiw-sec-testimonials{#if spacing} kiw-sp-{spacing}{/if}{#if background} kiw-bg-{background}{/if}{#if width} kiw-w-{width}{/if}{#if visibleOn} kiw-vis-{visibleOn}{/if}{#if class} {class}{/if}" {#if id}id="{id}"{/if} data-kiw-component="SectionTestimonials">
+  <div class="kiw-sec-inner">
+    {#if heading}{#if level == '1'}<h1 class="kiw-sec-heading">{heading}</h1>{:else if level == '3'}<h3 class="kiw-sec-heading">{heading}</h3>{:else if level == '4'}<h4 class="kiw-sec-heading">{heading}</h4>{:else}<h2 class="kiw-sec-heading">{heading}</h2>{/if}{/if}
+    <ul class="kiw-stest kiw-cols kiw-cols-{#if cols}{cols}{:else}3{/if}" role="list">
+      {#each items as item}
+        <li class="kiw-stest-item">
+          <figure class="kiw-stest-card">
+            <blockquote class="kiw-stest-quote">{item.quote}</blockquote>
+            <figcaption class="kiw-stest-author">
+              {#if item.avatar}<img class="kiw-stest-avatar" src="{item.avatar}" alt="{item.avatarAlt}" width="40" height="40" loading="lazy">{/if}
+              <span class="kiw-stest-name">{item.name}</span>
+              {#if item.role}<span class="kiw-stest-role">{item.role}</span>{/if}
+            </figcaption>
+          </figure>
+        </li>
+      {/each}
+    </ul>
+  </div>
+</section>
+
+<style>
+.kiw-stest { list-style: none; margin: 0; padding: 0; }
+.kiw-stest-card { margin: 0; height: 100%; padding: 1.25rem; border-radius: var(--radius-lg, 14px); background: var(--bg, #FAF8F4); border: 1px solid var(--border-subtle-color, #e5dfd3); box-shadow: var(--shadow-sm, 0 1px 2px 0 rgba(11, 31, 59, 0.05)); }
+.kiw-stest-quote { margin: 0 0 1rem; line-height: 1.6; }
+.kiw-stest-author { display: grid; grid-template-columns: auto 1fr; column-gap: 0.75rem; align-items: center; }
+.kiw-stest-avatar { grid-row: span 2; border-radius: 9999px; object-fit: cover; }
+.kiw-stest-name { font-weight: 800; }
+.kiw-stest-role { font-size: 0.875rem; color: var(--fg-muted, #57677d); }
+</style>

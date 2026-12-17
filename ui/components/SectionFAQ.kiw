@@ -1,0 +1,77 @@
+<section class="kiw-sec kiw-sec-faq{#if spacing} kiw-sp-{spacing}{/if}{#if background} kiw-bg-{background}{/if}{#if width} kiw-w-{width}{/if}{#if visibleOn} kiw-vis-{visibleOn}{/if}{#if class} {class}{/if}" {#if id}id="{id}"{/if} data-kiw-component="SectionFAQ">
+  <div class="kiw-sec-inner kiw-sfaq">
+    {#if heading}{#if level == '1'}<h1 class="kiw-sec-heading">{heading}</h1>{:else if level == '3'}<h3 class="kiw-sec-heading">{heading}</h3>{:else if level == '4'}<h4 class="kiw-sec-heading">{heading}</h4>{:else}<h2 class="kiw-sec-heading">{heading}</h2>{/if}{/if}
+    <div class="kiw-sfaq-search" hidden>
+      <label class="kiw-sfaq-label" for="{id}-search">{#if searchLabel}{searchLabel}{:else}Search questions{/if}</label>
+      <input class="kiw-sfaq-input" type="search" id="{id}-search" aria-controls="{id}-list" autocomplete="off">
+    </div>
+    <p class="kiw-sfaq-status kiw-sr-only" role="status" aria-live="polite"></p>
+    <div class="kiw-sfaq-list" id="{id}-list">
+      {#each items as item, i}
+        <details class="kiw-sfaq-item" id="{id}-item-{i}"{#if item.open} open{/if}>
+          <summary class="kiw-sfaq-question">{item.question}</summary>
+          <div class="kiw-sfaq-answer">{item.answer}</div>
+        </details>
+      {/each}
+    </div>
+    <p class="kiw-sfaq-empty" hidden>{#if emptyText}{emptyText}{:else}No matching questions.{/if}</p>
+  </div>
+</section>
+
+<style>
+/* Without JavaScript the search box stays hidden and every question is listed;
+   each question is a native <details>, so the keyboard opens it. */
+.kiw-sfaq-search { display: grid; gap: 0.35rem; margin-bottom: 1rem; max-width: 28rem; }
+.kiw-sfaq-search[hidden] { display: none; }
+.kiw-sfaq-label { font-weight: 700; }
+.kiw-sfaq-input { font: inherit; padding: 0.6rem 0.75rem; border-radius: var(--radius, 10px); border: 1px solid var(--border-color, #d6cfc2); background: var(--bg, #FAF8F4); color: inherit; }
+.kiw-sfaq-input:focus-visible { outline: 2px solid var(--primary, #39D353); outline-offset: 2px; }
+.kiw-sfaq-list { display: grid; gap: 0.5rem; }
+.kiw-sfaq-item { border: 1px solid var(--border-subtle-color, #e5dfd3); border-radius: var(--radius, 10px); background: var(--bg, #FAF8F4); }
+.kiw-sfaq-item[hidden] { display: none; }
+.kiw-sfaq-question { cursor: pointer; padding: 0.85rem 1rem; font-weight: 700; }
+.kiw-sfaq-question:focus-visible { outline: 2px solid var(--primary, #39D353); outline-offset: 2px; }
+.kiw-sfaq-answer { padding: 0 1rem 1rem; line-height: 1.6; color: var(--fg-muted, #57677d); }
+</style>
+
+<script>
+// Progressive enhancement: reveal the search box and filter the questions as
+// the visitor types. Markup is never device-dependent.
+(function () {
+  function init(root) {
+    if (root.hasAttribute('data-kiw-ready')) return;
+    root.setAttribute('data-kiw-ready', '');
+    var box = root.querySelector('.kiw-sfaq-search');
+    var input = box && box.querySelector('input');
+    var list = root.querySelector('.kiw-sfaq-list');
+    if (!input || !list) return;
+    var items = Array.prototype.filter.call(list.children, function (el) {
+      return el.classList.contains('kiw-sfaq-item');
+    });
+    var empty = root.querySelector('.kiw-sfaq-empty');
+    var status = root.querySelector('.kiw-sfaq-status');
+    box.hidden = false;
+    function filter() {
+      var q = input.value.trim().toLowerCase();
+      var shown = 0;
+      items.forEach(function (item) {
+        var match = q === '' || item.textContent.toLowerCase().indexOf(q) !== -1;
+        item.hidden = !match;
+        if (match) shown++;
+      });
+      if (empty) empty.hidden = shown !== 0;
+      if (status) status.textContent = q === '' ? '' : shown + ' / ' + items.length;
+    }
+    input.addEventListener('input', filter);
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && input.value !== '') {
+        e.preventDefault();
+        input.value = '';
+        filter();
+      }
+    });
+  }
+  var roots = document.querySelectorAll('[data-kiw-component="SectionFAQ"]');
+  for (var i = 0; i < roots.length; i++) init(roots[i]);
+})();
+</script>

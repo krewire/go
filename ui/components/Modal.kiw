@@ -1,0 +1,160 @@
+<dialog class="modal-dialog {class}" id="{id}" data-kiw-component="Modal">
+  <div class="modal-box">
+    {#if header}
+      {header}
+    {:else if head}
+      {head}
+    {:else if title || !hideClose}
+    <div class="modal-head">
+      {#if title}<h3 class="modal-title">{title}</h3>{/if}
+      {#if !hideClose}
+      <button type="button" class="modal-close" aria-label="Close dialog" onclick="this.closest('dialog').close()">✕</button>
+      {/if}
+    </div>
+    {/if}
+    <div class="modal-body">
+      {#if body}{body}{/if}
+    </div>
+    {#if footer}
+    <div class="modal-footer">
+      {footer}
+    </div>
+    {:else if actions}
+    <div class="modal-footer modal-actions">
+      {actions}
+    </div>
+    {/if}
+  </div>
+</dialog>
+
+<style>
+.modal-dialog {
+  border: none;
+  background: transparent;
+  padding: 0.5rem;
+  max-width: min(calc(100vw - 1rem), 540px);
+  width: 100%;
+}
+@media (min-width: 640px) {
+  .modal-dialog {
+    padding: 1.25rem;
+  }
+}
+.modal-dialog[open] {
+  animation: kui-fade-in var(--kui-duration-normal, 200ms) var(--kui-ease-standard, cubic-bezier(0.16, 1, 0.3, 1))) forwards;
+}
+.modal-dialog[open] .modal-box {
+  animation: kui-zoom-in var(--kui-duration-normal, 200ms) var(--kui-ease-standard, cubic-bezier(0.16, 1, 0.3, 1))) forwards;
+}
+.modal-dialog[open]::backdrop {
+  animation: kui-fade-in var(--kui-duration-normal, 200ms) ease-out forwards;
+}
+.modal-dialog.closing,
+.modal-dialog[data-state="closed"] {
+  animation: kui-fade-out var(--kui-duration-fast, 150ms) ease-in forwards;
+}
+.modal-dialog.closing .modal-box,
+.modal-dialog[data-state="closed"] .modal-box {
+  animation: kui-zoom-out var(--kui-duration-fast, 150ms) ease-in forwards;
+}
+.modal-dialog::backdrop {
+  background: rgba(11, 31, 59, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.modal-box {
+  background: var(--surface-glass, rgba(255, 255, 255, 0.88));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-glass, var(--border));
+  border-radius: var(--radius, 14px);
+  box-shadow: 0 20px 40px -4px rgba(11, 31, 59, 0.15), var(--shadow-lg, 0 10px 15px -3px rgba(0, 0, 0, 0.08));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1rem;
+  background: transparent;
+  border-bottom: 1px solid var(--border-subtle, var(--border));
+}
+.modal-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--fg, #1c1917);
+}
+.modal-close {
+  background: transparent;
+  border: 1px solid var(--border-subtle, var(--border));
+  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+  color: var(--fg, #1c1917);
+  transition: all 0.15s ease;
+}
+.modal-close:hover {
+  background: var(--error, #FF3B2E);
+  color: #fff;
+  border-color: var(--error, #FF3B2E);
+}
+.modal-body {
+  padding: 1rem;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--fg, #1c1917);
+}
+.modal-footer {
+  padding: 0.75rem 1rem;
+  background: transparent;
+  border-top: 1px solid var(--border-subtle, var(--border));
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+@media (min-width: 640px) {
+  .modal-head {
+    padding: 1rem 1.35rem;
+  }
+  .modal-body {
+    padding: 1.35rem;
+  }
+  .modal-footer {
+    padding: 0.9rem 1.35rem;
+  }
+}
+
+html[data-theme="dark"] .modal-box,
+[data-theme="dark"] .modal-box,
+.dark .modal-box {
+  background: var(--surface-glass, rgba(17, 38, 70, 0.88));
+  border-color: var(--border-glass, rgba(255, 255, 255, 0.08));
+  box-shadow: 0 24px 48px -6px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--border-glass, rgba(255, 255, 255, 0.08));
+}
+html[data-theme="dark"] .modal-title,
+[data-theme="dark"] .modal-title,
+.dark .modal-title {
+  color: var(--fg, #fafaf9);
+}
+html[data-theme="dark"] .modal-close,
+[data-theme="dark"] .modal-close,
+.dark .modal-close {
+  color: var(--fg, #fafaf9);
+  border-color: var(--border-glass, rgba(255, 255, 255, 0.12));
+}
+html[data-theme="dark"] .modal-body,
+[data-theme="dark"] .modal-body,
+.dark .modal-body {
+  color: var(--fg, #fafaf9);
+}
+</style>

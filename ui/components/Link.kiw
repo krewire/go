@@ -1,0 +1,36 @@
+<a href="{#if href}{href}{:else}#{/if}"
+   class="{{class "kiw-link" .Variant "default" .Class}}"
+   {#if id}id="{id}"{/if}
+   {#if external}target="_blank" rel="noopener noreferrer"{/if}
+   data-kiw-component="Link">
+  {#if body}{body}{:else}{text}{/if}
+</a>
+
+<style>
+.kiw-link {
+  color: var(--primary, #10b981);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  transition: opacity 0.15s ease, text-decoration-color 0.15s ease;
+}
+.kiw-link:hover {
+  opacity: 0.85;
+}
+.kiw-link-subtle {
+  color: var(--fg, #1c1917);
+  text-decoration: none;
+}
+.kiw-link-subtle:hover {
+  text-decoration: underline;
+}
+.kiw-link-muted {
+  color: var(--muted, #57677d);
+  text-decoration: none;
+}
+.kiw-link-muted:hover {
+  color: var(--fg, #1c1917);
+  text-decoration: underline;
+}
+</style>

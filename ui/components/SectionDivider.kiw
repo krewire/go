@@ -1,0 +1,11 @@
+<div class="kiw-sec kiw-sec-divider{#if spacing} kiw-sp-{spacing}{/if}{#if background} kiw-bg-{background}{/if}{#if width} kiw-w-{width}{/if}{#if visibleOn} kiw-vis-{visibleOn}{/if}{#if class} {class}{/if}" {#if id}id="{id}"{/if} data-kiw-component="SectionDivider">
+  <div class="kiw-sec-inner">
+    <hr class="kiw-sdiv kiw-sdiv-{#if variant}{variant}{:else}solid{/if}">
+  </div>
+</div>
+
+<style>
+.kiw-sdiv { border: 0; border-top: 1px solid var(--border-color, #d6cfc2); margin: 0; }
+.kiw-sdiv-dashed { border-top-style: dashed; }
+.kiw-sdiv-dotted { border-top-style: dotted; }
+</style>

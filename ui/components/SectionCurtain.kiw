@@ -1,0 +1,17 @@
+<section class="kiw-sec kiw-sec-curtain{#if spacing} kiw-sp-{spacing}{/if}{#if background} kiw-bg-{background}{/if}{#if width} kiw-w-{width}{/if}{#if visibleOn} kiw-vis-{visibleOn}{/if}{#if class} {class}{/if}" {#if id}id="{id}"{/if} data-kiw-component="SectionCurtain">
+  <div class="kiw-sec-inner">
+    <details class="kiw-scur"{#if open} open{/if}>
+      <summary class="kiw-scur-summary">{#if label}{label}{:else}Show more{/if}</summary>
+      <div class="kiw-scur-body">{#if body}{body}{:else}{text}{/if}</div>
+    </details>
+  </div>
+</section>
+
+<style>
+/* A native <details> disclosure: Enter and Space toggle it and the browser
+   reports the expanded state, with or without JavaScript. */
+.kiw-scur { border-top: 1px solid var(--border-color, #d6cfc2); border-bottom: 1px solid var(--border-color, #d6cfc2); }
+.kiw-scur-summary { cursor: pointer; padding: 0.9rem 0; font-weight: 800; list-style-position: inside; }
+.kiw-scur-summary:focus-visible { outline: 2px solid var(--primary, #39D353); outline-offset: 2px; }
+.kiw-scur-body { padding: 0 0 1rem; }
+</style>

@@ -1,0 +1,41 @@
+{#if ordered}
+<ol class="kiw-list {#if style}kiw-list-{style}{:else}kiw-list-decimal{/if} {#if spacing}kiw-list-gap-{spacing}{:else}kiw-list-gap-sm{/if} {class}"
+    {#if id}id="{id}"{/if}
+    data-kiw-component="List">
+  {body}
+</ol>
+{:else}
+<ul class="kiw-list {#if style}kiw-list-{style}{:else}kiw-list-disc{/if} {#if spacing}kiw-list-gap-{spacing}{:else}kiw-list-gap-sm{/if} {class}"
+    {#if id}id="{id}"{/if}
+    data-kiw-component="List">
+  {body}
+</ul>
+{/if}
+
+<style>
+.kiw-list {
+  box-sizing: border-box;
+  color: var(--fg, #1c1917);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+/* Markers: each <li> owns its own so a nested list can restyle independently. */
+.kiw-list > li {
+  margin-bottom: 0.25rem;
+}
+.kiw-list-disc { list-style: disc; padding-left: 1.5rem; }
+.kiw-list-decimal { list-style: decimal; padding-left: 1.5rem; }
+.kiw-list-none { list-style: none; padding-left: 0; }
+.kiw-list-circle { list-style: circle; padding-left: 1.5rem; }
+.kiw-list-square { list-style: square; padding-left: 1.5rem; }
+/* A dash reads as secondary to the primary list, so nesting stays legible. */
+.kiw-list-dash > li::marker { content: "— "; }
+
+.kiw-list-gap-none > li { margin-bottom: 0; }
+.kiw-list-gap-sm > li { margin-bottom: 0.25rem; }
+.kiw-list-gap-md > li { margin-bottom: 0.5rem; }
+.kiw-list-gap-lg > li { margin-bottom: 1rem; }
+
+.kiw-list-muted { color: var(--muted, #57677d); }
+.kiw-list-primary > li::marker { color: var(--primary, #10b981); }
+</style>

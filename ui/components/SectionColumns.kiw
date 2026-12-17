@@ -1,0 +1,16 @@
+<section class="kiw-sec kiw-sec-columns{#if spacing} kiw-sp-{spacing}{/if}{#if background} kiw-bg-{background}{/if}{#if width} kiw-w-{width}{/if}{#if visibleOn} kiw-vis-{visibleOn}{/if}{#if class} {class}{/if}" {#if id}id="{id}"{/if} data-kiw-component="SectionColumns">
+  <div class="kiw-sec-inner kiw-cols kiw-cols-{#if cols}{cols}{:else}2{/if}{#if gap} kiw-scols-gap-{gap}{/if}{#if align} kiw-scols-al-{align}{/if}">
+    {#each items as item}
+      <div class="kiw-scols-col">{item.content}</div>
+    {/each}
+  </div>
+</section>
+
+<style>
+/* One column on small screens, cols columns from the breakpoint up: CSS only. */
+.kiw-scols-gap-sm { gap: 0.75rem; }
+.kiw-scols-gap-lg { gap: 2.5rem; }
+.kiw-scols-al-center { align-items: center; }
+.kiw-scols-al-start { align-items: start; }
+.kiw-scols-col { min-width: 0; }
+</style>

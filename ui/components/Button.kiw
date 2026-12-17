@@ -1,0 +1,198 @@
+{#if href}
+<a href="{href}" class="{{class "btn" .Variant "primary" .Size "md" .Class}}" {#if target}target="{target}" rel="noopener"{/if} {#if disabled}aria-disabled="true" tabindex="-1"{/if} {#if dataI18n}data-i18n="{dataI18n}"{/if} data-kiw-component="Button">
+  {#if body}
+    {body}
+  {:else}
+    {#if icon}<span class="btn-icon">{icon}</span>{/if}
+    {#if text || label}<span class="btn-text">{#if text}{text}{:else}{label}{/if}</span>{/if}
+    {#if iconRight}<span class="btn-icon-right">{iconRight}</span>{/if}
+  {/if}
+</a>
+{:else}
+<button type="{#if type}{type}{:else}button{/if}" class="{{class "btn" .Variant "primary" .Size "md" .Class}}" {#if disabled}disabled{/if} {#if onClick}onclick="{onClick}"{/if} {#if id}id="{id}"{/if} {#if ariaLabel}aria-label="{ariaLabel}"{/if} {#if ariaControls}aria-controls="{ariaControls}"{/if} {#if ariaExpanded}aria-expanded="{ariaExpanded}"{/if} {#if ariaPressed}aria-pressed="{ariaPressed}"{/if} {#if dataI18n}data-i18n="{dataI18n}"{/if} data-kiw-component="Button">
+  {#if body}
+    {body}
+  {:else}
+    {#if icon}<span class="btn-icon">{icon}</span>{/if}
+    {#if text || label}<span class="btn-text">{#if text}{text}{:else}{label}{/if}</span>{/if}
+    {#if iconRight}<span class="btn-icon-right">{iconRight}</span>{/if}
+  {/if}
+</button>
+{/if}
+
+<style>
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: inherit;
+  font-weight: 800;
+  border-radius: var(--radius, 10px);
+  border: 1px solid var(--border-subtle, var(--border));
+  box-shadow: var(--shadow-sm, 0 1px 2px 0 rgba(0, 0, 0, 0.05));
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+.btn:hover:not(:disabled):not([aria-disabled="true"]) {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow, 0 1px 3px 0 rgba(0, 0, 0, 0.08));
+}
+.btn:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: translate(0px, 0px);
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+}
+.btn:disabled, .btn[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+/* Sizes */
+.btn-sm { padding: 0.35rem 0.75rem; font-size: 0.8rem; }
+.btn-md { padding: 0.55rem 1.15rem; font-size: 0.88rem; }
+.btn-lg { padding: 0.75rem 1.6rem; font-size: 1rem; }
+
+/* Variants */
+.btn-primary, a.btn-primary {
+  background: var(--primary, #10b981);
+  color: var(--primary-content, #1c1917) !important;
+  border-color: var(--border, #1c1917);
+}
+.btn-primary:hover:not(:disabled):not([aria-disabled="true"]),
+a.btn-primary:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: #2ecc50;
+  color: var(--primary-content, #1c1917) !important;
+}
+
+.btn-secondary, a.btn-secondary {
+  background: var(--secondary, #00D1C1);
+  color: var(--secondary-content, #1c1917) !important;
+  border-color: var(--border, #1c1917);
+}
+.btn-secondary:hover:not(:disabled):not([aria-disabled="true"]),
+a.btn-secondary:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: #00b8aa;
+  color: var(--secondary-content, #1c1917) !important;
+}
+
+.btn-accent, a.btn-accent {
+  background: var(--accent, #FF3B2E);
+  color: #ffffff !important;
+}
+.btn-accent:hover:not(:disabled):not([aria-disabled="true"]),
+a.btn-accent:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: #e02f23;
+  color: #ffffff !important;
+}
+
+.btn-error, a.btn-error {
+  background: var(--error, #FF3B2E);
+  color: #ffffff !important;
+}
+
+.btn-outline, a.btn-outline {
+  background: var(--bg, #fafaf9);
+  color: var(--fg, #1c1917) !important;
+  border-color: var(--border, #1c1917);
+}
+.btn-outline:hover:not(:disabled):not([aria-disabled="true"]),
+a.btn-outline:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: var(--bg-2, #f0ede5);
+  color: var(--fg, #1c1917) !important;
+}
+
+.btn-ghost, a.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--fg, #1c1917) !important;
+}
+.btn-ghost:hover:not(:disabled):not([aria-disabled="true"]),
+a.btn-ghost:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: var(--bg-2, #f0ede5);
+  color: var(--fg, #1c1917) !important;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Dark theme button overrides — distinct primary vs secondary */
+html[data-theme="dark"] .btn-primary,
+.dark .btn-primary,
+html[data-theme="dark"] a.btn-primary,
+.dark a.btn-primary {
+  background: #39D353;
+  color: #0B1F3B !important;
+  border-color: #39D353;
+  box-shadow: var(--shadow-sm, 0 1px 2px 0 rgba(57, 211, 83, 0.25));
+}
+html[data-theme="dark"] .btn-primary:hover:not(:disabled):not([aria-disabled="true"]),
+.dark .btn-primary:hover:not(:disabled):not([aria-disabled="true"]),
+html[data-theme="dark"] a.btn-primary:hover:not(:disabled):not([aria-disabled="true"]),
+.dark a.btn-primary:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: #5eed75;
+  color: #0B1F3B !important;
+  border-color: #5eed75;
+  box-shadow: var(--shadow-md, 0 4px 12px rgba(57, 211, 83, 0.35));
+}
+
+html[data-theme="dark"] .btn-secondary,
+.dark .btn-secondary,
+html[data-theme="dark"] a.btn-secondary,
+.dark a.btn-secondary {
+  background: #112646;
+  color: #fafaf9 !important;
+  border-color: var(--border-glass, rgba(255, 255, 255, 0.15));
+  box-shadow: var(--shadow-sm, 0 1px 2px 0 rgba(0, 0, 0, 0.2));
+}
+html[data-theme="dark"] .btn-secondary:hover:not(:disabled):not([aria-disabled="true"]),
+.dark .btn-secondary:hover:not(:disabled):not([aria-disabled="true"]),
+html[data-theme="dark"] a.btn-secondary:hover:not(:disabled):not([aria-disabled="true"]),
+.dark a.btn-secondary:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: #1a3865;
+  color: #ffffff !important;
+  border-color: var(--border-glass, rgba(255, 255, 255, 0.25));
+  box-shadow: var(--shadow, 0 1px 3px 0 rgba(0, 0, 0, 0.3));
+}
+
+html[data-theme="dark"] .btn-outline,
+.dark .btn-outline,
+html[data-theme="dark"] a.btn-outline,
+.dark a.btn-outline {
+  background: transparent;
+  color: #fafaf9 !important;
+  border-color: var(--border-glass, rgba(255, 255, 255, 0.2));
+  box-shadow: var(--shadow-sm, 0 1px 2px 0 rgba(0, 0, 0, 0.05));
+}
+html[data-theme="dark"] .btn-outline:hover:not(:disabled):not([aria-disabled="true"]),
+.dark .btn-outline:hover:not(:disabled):not([aria-disabled="true"]),
+html[data-theme="dark"] a.btn-outline:hover:not(:disabled):not([aria-disabled="true"]),
+.dark a.btn-outline:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: rgba(250, 248, 244, 0.12);
+  color: #ffffff !important;
+  box-shadow: var(--shadow, 0 1px 3px 0 rgba(0, 0, 0, 0.08));
+}
+
+html[data-theme="dark"] .btn-ghost,
+.dark .btn-ghost,
+html[data-theme="dark"] a.btn-ghost,
+.dark a.btn-ghost {
+  color: #fafaf9 !important;
+}
+html[data-theme="dark"] .btn-ghost:hover:not(:disabled):not([aria-disabled="true"]),
+.dark .btn-ghost:hover:not(:disabled):not([aria-disabled="true"]),
+html[data-theme="dark"] a.btn-ghost:hover:not(:disabled):not([aria-disabled="true"]),
+.dark a.btn-ghost:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: rgba(250, 248, 244, 0.08);
+  color: #ffffff !important;
+}
+.btn-icon, .btn-icon-right {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+</style>
