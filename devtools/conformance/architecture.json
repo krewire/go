@@ -1,0 +1,849 @@
+{
+  "schema": "krewire.architecture/v1",
+  "version": "1.2.0",
+  "layers": [
+    {
+      "id": 0,
+      "name": "Go Standard Library & OS Primitives",
+      "intra": "acyclic"
+    },
+    {
+      "id": 1,
+      "name": "Core Foundation & Kernel",
+      "intra": "ranked"
+    },
+    {
+      "id": 2,
+      "name": "Modular Domain Libraries & Adapters",
+      "intra": "acyclic"
+    },
+    {
+      "id": 3,
+      "name": "Universal Developer Driver & CLI",
+      "intra": "acyclic"
+    },
+    {
+      "id": 4,
+      "name": "Application Engines & PaaS",
+      "intra": "isolated"
+    },
+    {
+      "id": 5,
+      "name": "Unified Apex Portals & Workspaces",
+      "intra": "isolated"
+    }
+  ],
+  "units": [
+    {
+      "path": "go.krewire.com/core/errors",
+      "dir": "core/errors",
+      "layer": 1,
+      "kind": "core",
+      "source": "go.work",
+      "rank": 0
+    },
+    {
+      "path": "go.krewire.com/core/model",
+      "dir": "core/model",
+      "layer": 1,
+      "kind": "core",
+      "source": "go.work",
+      "rank": 1
+    },
+    {
+      "path": "go.krewire.com/core/version",
+      "dir": "core/version",
+      "layer": 1,
+      "kind": "core",
+      "source": "go.work",
+      "rank": 1
+    },
+    {
+      "path": "go.krewire.com/core/env",
+      "dir": "core/env",
+      "layer": 1,
+      "kind": "core",
+      "source": "go.work",
+      "rank": 2
+    },
+    {
+      "path": "go.krewire.com/core/lifecycle",
+      "dir": "core/lifecycle",
+      "layer": 1,
+      "kind": "core",
+      "source": "go.work",
+      "rank": 2
+    },
+    {
+      "path": "go.krewire.com/core/log",
+      "dir": "core/log",
+      "layer": 1,
+      "kind": "core",
+      "source": "go.work",
+      "rank": 3
+    },
+    {
+      "path": "go.krewire.com/api/contract",
+      "dir": "api/contract",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/core/app",
+      "dir": "core/app",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/web/assets",
+      "dir": "web/assets",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/security/auth",
+      "dir": "security/auth",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/web/docs",
+      "dir": "web/docs",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/data/cache",
+      "dir": "data/cache",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/cloud",
+      "dir": "cloud",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/messaging/collab",
+      "dir": "messaging/collab",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/api/commerce",
+      "dir": "api/commerce",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/core/config",
+      "dir": "core/config",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/devtools/conformance",
+      "dir": "devtools/conformance",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/data/file",
+      "dir": "data/file",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/data/fs",
+      "dir": "data/fs",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/core/functional",
+      "dir": "core/functional",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/web/i18n",
+      "dir": "web/i18n",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/messaging/mail",
+      "dir": "messaging/mail",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/web/markdown",
+      "dir": "web/markdown",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/observability/telemetry",
+      "dir": "observability/telemetry",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/data/orm",
+      "dir": "data/orm",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/async/resilience",
+      "dir": "async/resilience",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/web/router",
+      "dir": "web/router",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/runtime/wasm",
+      "dir": "runtime/wasm",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/security/http",
+      "dir": "security/http",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/data/storage",
+      "dir": "data/storage",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/devtools/templates",
+      "dir": "devtools/templates",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/devtools/testing",
+      "dir": "devtools/testing",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/devtools/toolchain",
+      "dir": "devtools/toolchain",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/security/validation",
+      "dir": "security/validation",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/web/server",
+      "dir": "web/server",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/runtime/workgraph",
+      "dir": "runtime/workgraph",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "github.com/krewire/go",
+      "layer": 2,
+      "kind": "adapter",
+      "source": "documentation"
+    },
+    {
+      "path": "github.com/krewire/ui",
+      "layer": 2,
+      "kind": "adapter",
+      "source": "documentation"
+    },
+    {
+      "path": "github.com/krewire/tui",
+      "layer": 2,
+      "kind": "library",
+      "source": "documentation"
+    },
+    {
+      "path": "github.com/krewire/agent",
+      "layer": 2,
+      "kind": "library",
+      "source": "documentation"
+    },
+    {
+      "path": "github.com/krewire/krew",
+      "layer": 3,
+      "kind": "tool",
+      "source": "documentation"
+    },
+    {
+      "path": "github.com/krewire/cloud",
+      "layer": 4,
+      "kind": "platform",
+      "source": "documentation"
+    },
+    {
+      "path": "github.com/krewire/auth",
+      "layer": 4,
+      "kind": "platform",
+      "source": "documentation"
+    },
+    {
+      "path": "github.com/krewire/dash",
+      "layer": 5,
+      "kind": "portal",
+      "source": "documentation"
+    },
+    {
+      "path": "go.krewire.com/messaging/broadcast",
+      "dir": "messaging/broadcast",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/cmd/krewire-go",
+      "dir": "cmd/krewire-go",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/security/crypto",
+      "dir": "security/crypto",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/data/db",
+      "dir": "data/db",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/messaging/event",
+      "dir": "messaging/event",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/async/feature",
+      "dir": "async/feature",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/web/http",
+      "dir": "web/http",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/web/inertia",
+      "dir": "web/inertia",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/data/mysql",
+      "dir": "data/mysql",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/messaging/notification",
+      "dir": "messaging/notification",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/core/plugin",
+      "dir": "core/plugin",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/data/postgres",
+      "dir": "data/postgres",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/async/process",
+      "dir": "async/process",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/async/queue",
+      "dir": "async/queue",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/data/redis",
+      "dir": "data/redis",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/core/resolver",
+      "dir": "core/resolver",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/async/schedule",
+      "dir": "async/schedule",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/data/search",
+      "dir": "data/search",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/messaging/sms",
+      "dir": "messaging/sms",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/data/sqlite",
+      "dir": "data/sqlite",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/web/svelte",
+      "dir": "web/svelte",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/web/tailwind",
+      "dir": "web/tailwind",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/async/task",
+      "dir": "async/task",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/web/vanity",
+      "dir": "web/vanity",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/web/vue",
+      "dir": "web/vue",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    },
+    {
+      "path": "go.krewire.com/async/workflow",
+      "dir": "async/workflow",
+      "layer": 2,
+      "kind": "core",
+      "source": "go.work"
+    }
+  ],
+  "rules": [
+    {
+      "id": "ARCH-L001",
+      "title": "Downward-only dependencies",
+      "severity": "error",
+      "remediation": "Move the shared code down to the lower unit, or invert the dependency behind an interface owned by the lower layer."
+    },
+    {
+      "id": "ARCH-L002",
+      "title": "Peer isolation in isolated layers",
+      "severity": "error",
+      "remediation": "Collaborate through a published API, token federation, or events instead of importing the peer."
+    },
+    {
+      "id": "ARCH-L003",
+      "title": "Acyclic unit graph",
+      "severity": "error",
+      "remediation": "Break the cycle by extracting the shared types into a lower unit."
+    },
+    {
+      "id": "ARCH-L004",
+      "title": "Explicitly forbidden edge",
+      "severity": "error",
+      "remediation": "Remove the import; see the forbidden-edge rationale in the contract."
+    },
+    {
+      "id": "ARCH-L005",
+      "title": "Foundation units name no higher unit",
+      "severity": "error",
+      "remediation": "Pass the value in from the caller instead of naming a higher unit in a foundation package."
+    },
+    {
+      "id": "ARCH-P001",
+      "title": "Core imports only the standard library and core units",
+      "severity": "error",
+      "remediation": "Move the third-party or adapter dependency into a krewire/hub adapter and depend on a core-owned interface, or record an owned, expiring exception."
+    },
+    {
+      "id": "ARCH-C001",
+      "title": "Workspace inventory matches the contract",
+      "severity": "error",
+      "remediation": "Add the module to conformance/architecture.json with its layer, or remove the stale unit."
+    },
+    {
+      "id": "ARCH-W001",
+      "title": "No Go code outside workspace modules",
+      "severity": "warning",
+      "remediation": "Add a go.mod and a go.work entry, or move the code to the repository that owns it."
+    },
+    {
+      "id": "ARCH-X001",
+      "title": "Exception past its review date",
+      "severity": "error",
+      "remediation": "Remediate the violation or renew the exception with the owner's rationale and a new review date."
+    },
+    {
+      "id": "ARCH-X002",
+      "title": "Stale exception",
+      "severity": "error",
+      "remediation": "Delete the exception; the edge it covered no longer exists."
+    }
+  ],
+  "forbiddenEdges": [
+    {
+      "from": "go.krewire.com/web/server",
+      "to": "go.krewire.com/data/orm",
+      "rationale": "web consumers must not pay for database code (Pillar 2: Sustainable)."
+    },
+    {
+      "from": "go.krewire.com/web/server",
+      "to": "go.krewire.com/cloud",
+      "rationale": "web consumers must not pay for cloud infrastructure code (Pillar 2: Sustainable)."
+    },
+    {
+      "from": "github.com/krewire/ui",
+      "to": "go.krewire.com/web/server",
+      "rationale": "web may use ui; ui may not use web (CONTRIBUTING.md, Decoupled Peers)."
+    }
+  ],
+  "exceptions": [
+    {
+      "id": "EXC-001",
+      "rule": "ARCH-P001",
+      "from": "go.krewire.com/web/assets",
+      "to": "gopkg.in/yaml.v3",
+      "scope": "prod",
+      "owner": "core-maintainers",
+      "rationale": "YAML decoding has no standard-library equivalent; pre-dates the Port & Adapter rule.",
+      "reviewBy": "2027-03-31",
+      "tracking": "#159 F1"
+    },
+    {
+      "id": "EXC-002",
+      "rule": "ARCH-P001",
+      "from": "go.krewire.com/web/docs",
+      "to": "gopkg.in/yaml.v3",
+      "scope": "prod",
+      "owner": "core-maintainers",
+      "rationale": "YAML decoding has no standard-library equivalent; pre-dates the Port & Adapter rule.",
+      "reviewBy": "2027-03-31",
+      "tracking": "#159 F1"
+    },
+    {
+      "id": "EXC-003",
+      "rule": "ARCH-P001",
+      "from": "go.krewire.com/cloud",
+      "to": "gopkg.in/yaml.v3",
+      "scope": "prod",
+      "owner": "core-maintainers",
+      "rationale": "YAML decoding has no standard-library equivalent; pre-dates the Port & Adapter rule.",
+      "reviewBy": "2027-03-31",
+      "tracking": "#159 F1"
+    },
+    {
+      "id": "EXC-004",
+      "rule": "ARCH-P001",
+      "from": "go.krewire.com/core/config",
+      "to": "gopkg.in/yaml.v3",
+      "scope": "prod",
+      "owner": "core-maintainers",
+      "rationale": "YAML decoding has no standard-library equivalent; pre-dates the Port & Adapter rule.",
+      "reviewBy": "2027-03-31",
+      "tracking": "#159 F1"
+    },
+    {
+      "id": "EXC-005",
+      "rule": "ARCH-P001",
+      "from": "go.krewire.com/web/i18n",
+      "to": "gopkg.in/yaml.v3",
+      "scope": "prod",
+      "owner": "core-maintainers",
+      "rationale": "YAML decoding has no standard-library equivalent; pre-dates the Port & Adapter rule.",
+      "reviewBy": "2027-03-31",
+      "tracking": "#159 F1"
+    },
+    {
+      "id": "EXC-006",
+      "rule": "ARCH-P001",
+      "from": "go.krewire.com/devtools/toolchain",
+      "to": "gopkg.in/yaml.v3",
+      "scope": "prod",
+      "owner": "core-maintainers",
+      "rationale": "YAML decoding has no standard-library equivalent; pre-dates the Port & Adapter rule.",
+      "reviewBy": "2027-03-31",
+      "tracking": "#159 F1"
+    },
+    {
+      "id": "EXC-007",
+      "rule": "ARCH-P001",
+      "from": "go.krewire.com/web/server",
+      "to": "gopkg.in/yaml.v3",
+      "scope": "prod",
+      "owner": "core-maintainers",
+      "rationale": "YAML decoding has no standard-library equivalent; pre-dates the Port & Adapter rule.",
+      "reviewBy": "2027-03-31",
+      "tracking": "#159 F1"
+    },
+    {
+      "id": "EXC-008",
+      "rule": "ARCH-P001",
+      "from": "go.krewire.com/runtime/workgraph",
+      "to": "gopkg.in/yaml.v3",
+      "scope": "prod",
+      "owner": "core-maintainers",
+      "rationale": "YAML decoding has no standard-library equivalent; pre-dates the Port & Adapter rule.",
+      "reviewBy": "2027-03-31",
+      "tracking": "#159 F1"
+    },
+    {
+      "id": "EXC-009",
+      "rule": "ARCH-P001",
+      "from": "go.krewire.com/web/markdown",
+      "to": "golang.org/x/net",
+      "scope": "prod",
+      "owner": "core-maintainers",
+      "rationale": "HTML tokenizer from the Go extended library; no standard-library equivalent.",
+      "reviewBy": "2027-03-31",
+      "tracking": "#159 F1"
+    },
+    {
+      "id": "EXC-010",
+      "rule": "ARCH-P001",
+      "from": "go.krewire.com/runtime/wasm",
+      "to": "golang.org/x/net",
+      "scope": "prod",
+      "owner": "core-maintainers",
+      "rationale": "HTML tokenizer from the Go extended library; no standard-library equivalent.",
+      "reviewBy": "2027-03-31",
+      "tracking": "#159 F1"
+    },
+    {
+      "id": "EXC-011",
+      "rule": "ARCH-P001",
+      "from": "go.krewire.com/security/http",
+      "to": "golang.org/x/net",
+      "scope": "prod",
+      "owner": "core-maintainers",
+      "rationale": "HTML tokenizer from the Go extended library; no standard-library equivalent.",
+      "reviewBy": "2027-03-31",
+      "tracking": "#159 F1"
+    },
+    {
+      "id": "EXC-012",
+      "rule": "ARCH-P001",
+      "from": "go.krewire.com/devtools/testing",
+      "to": "golang.org/x/net",
+      "scope": "prod",
+      "owner": "core-maintainers",
+      "rationale": "HTML tokenizer from the Go extended library; no standard-library equivalent.",
+      "reviewBy": "2027-03-31",
+      "tracking": "#159 F1"
+    },
+    {
+      "id": "EXC-013",
+      "rule": "ARCH-P001",
+      "from": "go.krewire.com/web/server",
+      "to": "golang.org/x/net",
+      "scope": "prod",
+      "owner": "core-maintainers",
+      "rationale": "HTML tokenizer from the Go extended library; no standard-library equivalent.",
+      "reviewBy": "2027-03-31",
+      "tracking": "#159 F1"
+    },
+    {
+      "id": "EXC-014",
+      "rule": "ARCH-P001",
+      "from": "go.krewire.com/data/storage",
+      "to": "github.com/krewire/go",
+      "scope": "prod",
+      "owner": "core-maintainers",
+      "rationale": "Redis storage driver is wired from core instead of implemented in hub against a core port.",
+      "reviewBy": "2027-03-31",
+      "tracking": "#159 F2"
+    },
+    {
+      "id": "EXC-015",
+      "rule": "ARCH-P001",
+      "from": "go.krewire.com/data/orm",
+      "to": "github.com/krewire/go",
+      "scope": "test",
+      "owner": "core-maintainers",
+      "rationale": "ORM tests exercise real hub drivers; belongs in hub conformance tests.",
+      "reviewBy": "2027-03-31",
+      "tracking": "#159 F2"
+    },
+    {
+      "id": "EXC-016",
+      "rule": "ARCH-P001",
+      "from": "go.krewire.com/web/server",
+      "to": "github.com/krewire/ui",
+      "scope": "all",
+      "owner": "core-maintainers",
+      "rationale": "web renders .kiw through ui/core and ui/kiw; requires relative replace directives (#832).",
+      "reviewBy": "2027-03-31",
+      "tracking": "#159 F2"
+    },
+    {
+      "id": "EXC-017",
+      "rule": "ARCH-P001",
+      "from": "go.krewire.com/runtime/wasm",
+      "to": "github.com/krewire/ui",
+      "scope": "test",
+      "owner": "core-maintainers",
+      "rationale": "runtime tests render ui components.",
+      "reviewBy": "2027-03-31",
+      "tracking": "#159 F2"
+    },
+    {
+      "id": "EXC-018",
+      "rule": "ARCH-P001",
+      "from": "go.krewire.com/web/server",
+      "to": "github.com/tdewolff/minify",
+      "scope": "prod",
+      "owner": "core-maintainers",
+      "rationale": "SSG asset minification.",
+      "reviewBy": "2027-03-31",
+      "tracking": "#159 F1"
+    },
+    {
+      "id": "EXC-019",
+      "rule": "ARCH-P001",
+      "from": "go.krewire.com/web/server",
+      "to": "github.com/disintegration/imaging",
+      "scope": "prod",
+      "owner": "core-maintainers",
+      "rationale": "SSG image pipeline.",
+      "reviewBy": "2027-03-31",
+      "tracking": "#159 F1"
+    },
+    {
+      "id": "EXC-020",
+      "rule": "ARCH-P001",
+      "from": "go.krewire.com/web/server",
+      "to": "github.com/chai2010/webp",
+      "scope": "prod",
+      "owner": "core-maintainers",
+      "rationale": "WebP encoder, compiled only under the cgo build tag.",
+      "reviewBy": "2027-03-31",
+      "tracking": "#159 F1"
+    },
+    {
+      "id": "EXC-021",
+      "rule": "ARCH-L004",
+      "from": "go.krewire.com/web/server",
+      "to": "go.krewire.com/cloud",
+      "scope": "all",
+      "owner": "core-maintainers",
+      "rationale": "web/gateway (and its tests) use the cloud service registry for upstream discovery.",
+      "reviewBy": "2027-03-31",
+      "tracking": "#159 F3"
+    },
+    {
+      "id": "EXC-022",
+      "rule": "ARCH-L003",
+      "from": "go.krewire.com/runtime/wasm",
+      "to": "go.krewire.com/web/server",
+      "scope": "test",
+      "owner": "core-maintainers",
+      "rationale": "runtime/conformance tests import web while web imports runtime, forming a module cycle through test code; move the test to web or a separate module.",
+      "reviewBy": "2027-03-31",
+      "tracking": "#166 analyzer finding"
+    }
+  ]
+}
