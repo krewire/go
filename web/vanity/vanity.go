@@ -89,11 +89,6 @@ func DefaultKrewireHandler() *Handler {
 			DocsBase: "https://pkg.go.dev/",
 		},
 		Mapping{
-			Prefix:   "go.krewire.com/tui",
-			RepoURL:  "https://github.com/krewire/tui",
-			DocsBase: "https://pkg.go.dev/",
-		},
-		Mapping{
 			Prefix:   "go.krewire.com/krew",
 			RepoURL:  "https://github.com/krewire/krew",
 			DocsBase: "https://pkg.go.dev/",
