@@ -84,11 +84,6 @@ func (h *Handler) WithModules(modules []ModuleEntry) *Handler {
 func DefaultKrewireHandler() *Handler {
 	return NewHandler(
 		Mapping{
-			Prefix:   "go.krewire.com/ui",
-			RepoURL:  "https://github.com/krewire/ui",
-			DocsBase: "https://pkg.go.dev/",
-		},
-		Mapping{
 			Prefix:   "go.krewire.com/krew",
 			RepoURL:  "https://github.com/krewire/krew",
 			DocsBase: "https://pkg.go.dev/",
