@@ -1,10 +1,10 @@
-package js_test
+package ts_test
 
 import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/ui/js"
+	"go.krewire.com/ui/ts"
 )
 
 func TestScanner_ExtractTokensAndDirectives(t *testing.T) {
@@ -15,7 +15,7 @@ func TestScanner_ExtractTokensAndDirectives(t *testing.T) {
 			<input kui-model.trim="name" />
 		</div>
 	`
-	tokens := js.ScanSource(src)
+	tokens := ts.ScanSource(src)
 	joined := strings.Join(tokens, " ")
 	for _, want := range []string{"kui-data", "kui-cloak", "kui-show", "kui-text", "kui-model", "kui-toggle", "@", ":"} {
 		if !strings.Contains(joined, want) {
@@ -25,7 +25,7 @@ func TestScanner_ExtractTokensAndDirectives(t *testing.T) {
 }
 
 func TestCompiler_TreeShaking_OnDemand(t *testing.T) {
-	c := js.NewCompiler()
+	c := ts.NewCompiler()
 	out := c.GenerateJS([]string{"kui-data", "kui-show", "kui-toggle"})
 
 	for _, want := range []string{"initReactiveScope", "directive: show", "behaviors.toggle"} {
@@ -41,7 +41,7 @@ func TestCompiler_TreeShaking_OnDemand(t *testing.T) {
 }
 
 func TestCompiler_ScopedPrefix(t *testing.T) {
-	c := js.NewCompiler(js.WithPrefix("acme-"))
+	c := ts.NewCompiler(ts.WithPrefix("acme-"))
 	out := c.GenerateJS([]string{"acme-data", "acme-show", "acme-modal"})
 
 	if !strings.Contains(out, `var P = "acme-";`) {
@@ -54,12 +54,12 @@ func TestCompiler_ScopedPrefix(t *testing.T) {
 		t.Error("expected root.kui alias not to be bound when custom prefix is used")
 	}
 
-	drawerOut := js.NewCompiler().GenerateJS([]string{"kui-drawer-toggle"})
+	drawerOut := ts.NewCompiler().GenerateJS([]string{"kui-drawer-toggle"})
 	if !strings.Contains(drawerOut, "behaviors.drawer") || !strings.Contains(drawerOut, "drawer-open") {
 		t.Error("expected drawer behavior with drawer-open class toggle for kui-drawer-toggle")
 	}
 
-	animOut := js.NewCompiler().GenerateJS([]string{"kui-reveal", "kui-enter", "kui-leave"})
+	animOut := ts.NewCompiler().GenerateJS([]string{"kui-reveal", "kui-enter", "kui-leave"})
 	for _, want := range []string{"behaviors.transition", "api.enter", "api.leave", "behaviors.reveal", "IntersectionObserver"} {
 		if !strings.Contains(animOut, want) {
 			t.Errorf("expected %q in transition/reveal output", want)
@@ -68,7 +68,7 @@ func TestCompiler_ScopedPrefix(t *testing.T) {
 }
 
 func TestRuntime_IncludesAllDirectivesAndBehaviors(t *testing.T) {
-	out := js.Runtime()
+	out := ts.Runtime()
 	for _, want := range []string{
 		"initReactiveScope",
 		"api.store",
@@ -91,6 +91,8 @@ func TestRuntime_IncludesAllDirectivesAndBehaviors(t *testing.T) {
 		"behaviors.dropdown",
 		"behaviors.collapse",
 		"behaviors.theme",
+		"behaviors.fx",
+		"initVisualEffects",
 		"MutationObserver",
 		"root.KrewireUI",
 		"root.kui = root.KrewireUI",
@@ -99,7 +101,10 @@ func TestRuntime_IncludesAllDirectivesAndBehaviors(t *testing.T) {
 			t.Errorf("expected %q in standalone Runtime()", want)
 		}
 	}
-	if tsrt := js.EmbeddedTSRuntime(); !strings.Contains(tsrt, "createSignal") {
+	if tsrt := ts.EmbeddedTSRuntime(); !strings.Contains(tsrt, "createSignal") {
 		t.Errorf("expected embedded @krewire/ui-runtime to export createSignal")
+	}
+	if tsfx := ts.EmbeddedTSEffects(); !strings.Contains(tsfx, "initVisualEffects") {
+		t.Errorf("expected embedded @krewire/ui-runtime effects to export initVisualEffects")
 	}
 }

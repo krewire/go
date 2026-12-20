@@ -642,8 +642,8 @@
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/ui/js",
-      "dir": "ui/js",
+      "path": "go.krewire.com/ui/ts",
+      "dir": "ui/ts",
       "layer": 2,
       "kind": "core",
       "source": "go.work"

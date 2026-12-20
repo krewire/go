@@ -19,7 +19,7 @@ use (
 	./ui/dsl
 	./ui/editors
 	./ui/form
-	./ui/js
+	./ui/ts
 	./ui/kiw
 	./ui/node
 	./ui/panel

@@ -1,4 +1,4 @@
-package js
+package ts
 
 import (
 	"fmt"
@@ -6,7 +6,15 @@ import (
 	"strings"
 )
 
-// Option configures a KrewireJS Compiler.
+func tsEffectsInline() string {
+	src := strings.ReplaceAll(embeddedTSEffects, "export function ", "function ")
+	if idx := strings.Index(src, "//# sourceMappingURL="); idx >= 0 {
+		src = src[:idx]
+	}
+	return strings.TrimSpace(src)
+}
+
+// Option configures a KrewireTS Compiler.
 type Option func(*Compiler)
 
 // WithPrefix sets the scoped directive/attribute prefix (e.g. "kui-" or "acme-").
@@ -19,7 +27,7 @@ func WithPrefix(prefix string) Option {
 	}
 }
 
-// WithAllBehaviors includes every KrewireJS reactive directive and UI behavior
+// WithAllBehaviors includes every KrewireTS reactive directive and UI behavior
 // regardless of scan results.
 func WithAllBehaviors(all bool) Option {
 	return func(c *Compiler) {
@@ -27,14 +35,14 @@ func WithAllBehaviors(all bool) Option {
 	}
 }
 
-// Compiler generates scoped, tree-shaken vanilla JavaScript runtimes with
-// Alpine-style reactive directives and declarative UI behaviors.
+// Compiler generates scoped, tree-shaken browser runtime code with
+// TypeScript-backed visual effects, reactive directives, and declarative UI behaviors.
 type Compiler struct {
 	prefix     string
 	includeAll bool
 }
 
-// NewCompiler constructs a KrewireJS compiler with optional configuration.
+// NewCompiler constructs a KrewireTS compiler with optional configuration.
 func NewCompiler(opts ...Option) *Compiler {
 	c := &Compiler{prefix: DefaultPrefix}
 	for _, opt := range opts {
@@ -86,7 +94,7 @@ func (c *Compiler) GenerateJS(usedTokens []string) string {
 	}
 
 	var sb strings.Builder
-	sb.WriteString("/* KrewireJS Scoped Reactive Runtime (zero-dependency, framework-agnostic) */\n")
+	sb.WriteString("/* KrewireTS Scoped Reactive & FX Runtime (powered by @krewire/ui-runtime) */\n")
 	sb.WriteString("(function (root) {\n")
 	sb.WriteString("  'use strict';\n")
 	sb.WriteString(fmt.Sprintf("  var P = %q;\n", c.prefix))
@@ -102,7 +110,7 @@ func (c *Compiler) GenerateJS(usedTokens []string) string {
 	sb.WriteString("  }\n")
 
 	if includeReactive {
-		sb.WriteString(reactiveCoreJS)
+		sb.WriteString(reactiveCoreTS)
 		sb.WriteString("\n  function applyDirectives(el, scope) {\n")
 		sb.WriteString("    for (var i = 0; i < directives.length; i++) directives[i](el, scope);\n")
 		sb.WriteString("  }\n\n")
@@ -163,12 +171,12 @@ func (c *Compiler) GenerateJS(usedTokens []string) string {
 	return sb.String()
 }
 
-// CompileSource scans src and compiles a tree-shaken KrewireJS runtime.
+// CompileSource scans src and compiles a tree-shaken KrewireTS runtime.
 func (c *Compiler) CompileSource(src string) string {
 	return c.GenerateJS(ScanSource(src))
 }
 
-// CompileDir scans root and compiles a tree-shaken KrewireJS runtime.
+// CompileDir scans root and compiles a tree-shaken KrewireTS runtime.
 func (c *Compiler) CompileDir(root string) (string, error) {
 	tokens, err := ScanDir(root)
 	if err != nil {

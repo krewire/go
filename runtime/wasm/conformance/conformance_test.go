@@ -11,10 +11,10 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/ui/kiw"
 	ftest "go.krewire.com/devtools/testing"
 	"go.krewire.com/devtools/testing/browser"
 	"go.krewire.com/runtime/wasm/mount"
+	"go.krewire.com/ui/kiw"
 	"go.krewire.com/web/server/ssg"
 )
 

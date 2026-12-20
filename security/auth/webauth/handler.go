@@ -13,12 +13,12 @@ import (
 	"sync"
 	"time"
 
-	"go.krewire.com/ui/styles"
 	"go.krewire.com/security/auth/audit"
 	"go.krewire.com/security/auth/identity"
 	"go.krewire.com/security/auth/middleware"
 	"go.krewire.com/security/auth/state"
 	"go.krewire.com/security/auth/web"
+	"go.krewire.com/ui/styles"
 	kweb "go.krewire.com/web/server"
 )
 

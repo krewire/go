@@ -1,8 +1,8 @@
-package js
+package ts
 
-// reactiveCoreJS is the Proxy-based reactive engine (Alpine-inspired) parameterized
+// reactiveCoreTS is the Proxy-based reactive engine parameterized
 // by P (the scoped prefix, e.g. "kui-").
-const reactiveCoreJS = `
+const reactiveCoreTS = `
   var stores = {};
   var dataFactories = {};
   var activeEffect = null;
@@ -88,7 +88,7 @@ const reactiveCoreJS = `
         var stmt = new Function(keys.join(','), 'with(arguments[0] || {}){ ' + expr + '; }');
         return stmt.apply(scope, [scope].concat(vals));
       } catch (err) {
-        if (root.console && root.console.warn) root.console.warn('[KrewireJS] eval error:', expr, err);
+        if (root.console && root.console.warn) root.console.warn('[KrewireTS] eval error:', expr, err);
       }
     }
   }

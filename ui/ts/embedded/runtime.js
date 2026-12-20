@@ -1,3 +1,4 @@
+export * from "./effects.js";
 const effectStack = [];
 const queuedEffects = new Set();
 let pendingFlush = false;
@@ -77,7 +78,7 @@ export function reactive(target) {
         },
     });
 }
-export function compileRuntimeBanner(prefix = "kui-", behaviors = ["toggle", "tabs", "modal", "theme"]) {
+export function compileRuntimeBanner(prefix = "kui-", behaviors = ["toggle", "tabs", "modal", "theme", "fx"]) {
     const list = [...new Set(behaviors)].sort().join(",");
     return `/* @krewire/ui-runtime prefix=${prefix} behaviors=${list} */`;
 }

@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"html/template"
 
-	"go.krewire.com/ui/kiw"
 	"go.krewire.com/security/auth/web"
+	"go.krewire.com/ui/kiw"
 )
 
 // PageData contains the view-model passed to HTML templates.
