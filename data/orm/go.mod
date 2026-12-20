@@ -3,10 +3,10 @@ module go.krewire.com/data/orm
 go 1.27.3
 
 require (
-	go.krewire.com/data/mysql v0.0.0
-	go.krewire.com/data/postgres v0.0.0
-	go.krewire.com/data/sqlite v0.0.0
-	go.krewire.com/core/errors v0.0.0
+	go.krewire.com/data/mysql v0.1.0
+	go.krewire.com/data/postgres v0.1.0
+	go.krewire.com/data/sqlite v0.1.0
+	go.krewire.com/core/errors v0.1.0
 )
 
 replace (

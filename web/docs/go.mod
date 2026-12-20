@@ -3,8 +3,8 @@ module go.krewire.com/web/docs
 go 1.27.3
 
 require (
-	go.krewire.com/ui/styles v0.0.0
-	go.krewire.com/ui/ts v0.0.0
+	go.krewire.com/ui/styles v0.1.0
+	go.krewire.com/ui/ts v0.1.0
 	gopkg.in/yaml.v3 v3.0.1
 )
 

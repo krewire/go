@@ -3,8 +3,8 @@ module go.krewire.com/cloud
 go 1.27.3
 
 require (
-	go.krewire.com/data/sqlite v0.0.0
-	go.krewire.com/security/auth v0.0.0
+	go.krewire.com/data/sqlite v0.1.0
+	go.krewire.com/security/auth v0.1.0
 	gopkg.in/yaml.v3 v3.0.1
 )
 
