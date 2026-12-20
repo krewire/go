@@ -92,10 +92,10 @@ var LightTheme = ThemeTokens{
 
 	RadiusXS: "4px",
 	RadiusSM: "6px",
-	Radius:   "8px",
-	RadiusMD: "10px",
-	RadiusLG: "12px",
-	RadiusXL: "16px",
+	Radius:   "10px",
+	RadiusMD: "12px",
+	RadiusLG: "14px",
+	RadiusXL: "18px",
 }
 
 // DarkTheme represents the Code Garden dark palette with Krewire brand colors.
@@ -139,8 +139,8 @@ var DarkTheme = ThemeTokens{
 
 	RadiusXS: "4px",
 	RadiusSM: "6px",
-	Radius:   "8px",
-	RadiusMD: "10px",
-	RadiusLG: "12px",
-	RadiusXL: "16px",
+	Radius:   "10px",
+	RadiusMD: "12px",
+	RadiusLG: "14px",
+	RadiusXL: "18px",
 }

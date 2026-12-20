@@ -63,13 +63,23 @@ func (c *Compiler) GenerateCSS(classes []string) string {
 	sb.WriteString("\n")
 
 	// 2. Base Resets
-	sb.WriteString(c.renderResets())
+	sb.WriteString(pairKuiSelectors(c.renderResets()))
 	sb.WriteString("\n")
 
 	// 3. Semantic Components
 	usedMap := make(map[string]bool, len(classes))
 	for _, cls := range classes {
-		usedMap[strings.ToLower(cls)] = true
+		low := strings.ToLower(cls)
+		usedMap[low] = true
+		if c.prefix != "" && strings.HasPrefix(low, c.prefix) {
+			usedMap[strings.TrimPrefix(low, c.prefix)] = true
+		}
+		if strings.HasPrefix(low, "kui-") {
+			usedMap[strings.TrimPrefix(low, "kui-")] = true
+		}
+		if strings.HasPrefix(low, "kiw-") {
+			usedMap[strings.TrimPrefix(low, "kiw-")] = true
+		}
 	}
 	if c.includeAll {
 		for _, comp := range SemanticComponents {
@@ -78,12 +88,17 @@ func (c *Compiler) GenerateCSS(classes []string) string {
 	}
 	semanticCSS := RenderSemanticCSS(usedMap)
 	if semanticCSS != "" {
-		sb.WriteString("/* --- Semantic Components --- */\n")
-		sb.WriteString(semanticCSS)
+		sb.WriteString("/* --- Semantic Components (kui-* canonical + v0.x aliases) --- */\n")
+		sb.WriteString(pairKuiSelectors(semanticCSS))
 	}
-	if c.includeAll || hasAnyTrigger(usedMap, "layout", "docs-layout", "sidebar", "toc", "chapter", "crumbs", "pager", "learning-guide", "learning-progress", "overview-grid", "right-rail", "theme-toggle") {
+	if c.includeAll || hasAnyTrigger(usedMap, "layout", "docs-layout", "sidebar", "toc", "chapter", "crumbs", "pager", "learning-guide", "learning-progress", "overview-grid", "right-rail", "theme-toggle", "track-crumbs") {
 		sb.WriteString("\n/* --- Unified Reader & Docs HUD Layout --- */\n")
-		sb.WriteString(readerCSS)
+		sb.WriteString(pairKuiSelectors(readerCSS))
+		sb.WriteString("\n")
+	}
+	if c.includeAll || hasAnyTrigger(usedMap, "app-shell-v2", "app-body", "split-pane", "page-header", "auth-layout", "auth-card", "otp-group", "password-wrap", "command-backdrop", "command-dialog", "dropzone", "copy-btn", "data-table", "dl", "metric-grid", "log-viewer", "status-dot", "error-state", "toaster", "toast-item", "footer", "hero", "eyebrow") {
+		sb.WriteString("\n/* --- Universal Framework Components (kui-*) --- */\n")
+		sb.WriteString(frameworkCSS)
 		sb.WriteString("\n")
 	}
 
