@@ -5,6 +5,8 @@
 package registry
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"html"
@@ -36,9 +38,10 @@ type Config struct {
 
 // Server serves all polyglot registry protocols over a single http.Handler.
 type Server struct {
-	domain    string
-	stylesCSS string
-	packages  []Package
+	domain     string
+	stylesCSS  string
+	stylesPath string
+	packages   []Package
 }
 
 // NewServer constructs a unified registry Server.
@@ -49,7 +52,12 @@ func NewServer(cfg Config) *Server {
 	}
 	pkgs := make([]Package, len(cfg.Packages))
 	copy(pkgs, cfg.Packages)
-	return &Server{domain: domain, stylesCSS: cfg.StylesCSS, packages: pkgs}
+	stylesPath := ""
+	if cfg.StylesCSS != "" {
+		sum := sha256.Sum256([]byte(cfg.StylesCSS))
+		stylesPath = "/assets/krewire." + hex.EncodeToString(sum[:4]) + ".css"
+	}
+	return &Server{domain: domain, stylesCSS: cfg.StylesCSS, stylesPath: stylesPath, packages: pkgs}
 }
 
 // ServeHTTP routes requests across the HTML index, unified JSON index, and native language protocols.
@@ -58,9 +66,13 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case p == "/" || p == "/index.html":
 		s.handleIndex(w, r)
+	case s.stylesPath != "" && p == s.stylesPath:
+		w.Header().Set("Content-Type", "text/css; charset=utf-8")
+		w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+		_, _ = w.Write([]byte(s.stylesCSS))
 	case p == "/assets/krewire.css" && s.stylesCSS != "":
 		w.Header().Set("Content-Type", "text/css; charset=utf-8")
-		w.Header().Set("Cache-Control", "public, max-age=300")
+		w.Header().Set("Cache-Control", "no-cache")
 		_, _ = w.Write([]byte(s.stylesCSS))
 	case p == "/healthz":
 		writeJSON(w, http.StatusOK, map[string]any{"status": "ok", "domain": s.domain, "packages": len(s.packages)})
@@ -109,8 +121,8 @@ func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 	var b strings.Builder
 	b.WriteString(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">`)
 	fmt.Fprintf(&b, `<title>Krewire Package Registry — %s</title>`, html.EscapeString(s.domain))
-	if s.stylesCSS != "" {
-		b.WriteString(`<link rel="stylesheet" href="/assets/krewire.css?v=3">`)
+	if s.stylesPath != "" {
+		fmt.Fprintf(&b, `<link rel="stylesheet" href="%s">`, s.stylesPath)
 	}
 	b.WriteString(`</head><body class="min-h-screen flex flex-col">`)
 	b.WriteString(`<header class="border-b px-4 sm:px-6 lg:px-8 py-4"><div class="w-full max-w-[1920px] mx-auto flex items-center justify-between gap-4 flex-wrap">`)
