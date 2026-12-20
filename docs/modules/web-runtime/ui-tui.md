@@ -24,9 +24,9 @@ The `ui` and `tui` libraries provide user interface authoring surfaces across tw
 
 ---
 
-## 2. clean, modern Web UI Engine (`ui`)
+## 2. Universal Web UI Engine (`ui`)
 
-`ui` embodies the **Pop-Brutalism** design system: high-contrast borders (`2.5px solid`), vibrant primary accents (`#39D353`), hard geometric drop-shadows (`4px 4px 0px var(--border)`), and accessible dark-mode inversion.
+`ui` implements Krewire's **universal futuristic HUD** design system: frosted glassmorphic surfaces, 1px cyber-teal/subtle borders, canonical `#39D353` / `#00D1C1` glow accents over `#FAF8F4` (light) and `#0B1F3B` (dark), interactive TypeScript FX (`go.krewire.com/ui/ts`), and accessible dark/light mode switching.
 
 ### Strongly Typed Widgets (`ui/widget`)
 
@@ -96,22 +96,18 @@ Tokens are distributed as native CSS custom properties without requiring CSS pre
 ```css
 :root {
   --primary: #39D353;
-  --primary-hover: #2eb946;
-  --bg: #FFFFFF;
-  --surface: #F9FAFB;
-  --text: #111827;
-  --border: #111827;
-  --border-width: 2.5px;
-  --shadow-offset: 4px 4px 0px var(--border);
-  --radius: 6px;
+  --secondary: #00D1C1;
+  --accent: #FF3B2E;
+  --bg: #FAF8F4;
+  --fg: #0B1F3B;
+  --radius: 10px;
 }
 
 [data-theme="dark"] {
-  --bg: #121212;
-  --surface: #1E1E1E;
-  --text: #F3F4F6;
-  --border: #374151;
-  --shadow-offset: 4px 4px 0px #000000;
+  --bg: #0B1F3B;
+  --fg: #FAF8F4;
+  --surface-glass: rgba(11, 31, 59, 0.72);
+  --accent: #FF5C52;
 }
 ```
 
@@ -194,13 +190,13 @@ func main() {
 
 ### Levenshtein Typo Suggestions (`tui/suggest.go`)
 
-If a user enters an unrecognized command (e.g. `kiw buld`), `tui` computes the Levenshtein edit distance and suggests the closest valid command:
+If a user enters an unrecognized command (e.g. `krew buld`), `tui` computes the Levenshtein edit distance and suggests the closest valid command:
 
 ```text
 Error: unknown command "buld"
 Did you mean "build"?
 
-Run 'kiw --help' for usage.
+Run 'krew --help' for usage.
 ```
 
 ---

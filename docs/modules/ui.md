@@ -4,7 +4,7 @@ Import: `github.com/krewire/ui`
 
 ## 1. Purpose & Architecture
 
-The `ui` package (maintained in `github.com/krewire/ui`) implements Krewire's **clean, modern** UI design system: high-contrast borders (`2.5px solid`), vibrant primary accents (`#39D353`), hard geometric drop-shadows (`4px 4px 0px var(--border)`), strongly typed widgets, declarative form builders, and accessible dark-mode inversion with native Go packaging.
+The `ui` package (maintained in `github.com/krewire/ui` and `go.krewire.com/ui/*`) implements Krewire's **universal futuristic HUD** UI design system: canonical Signal Green (`#39D353`) and Cyber Teal (`#00D1C1`) luminosity over Warm Ivory (`#FAF8F4`) and Deep Navy (`#0B1F3B`), frosted glassmorphic surfaces, TypeScript-authored interactive physics (`go.krewire.com/ui/ts`), composable `.kiw` components, and strongly typed Go widgets.
 
 For full component specifications and design tokens, see [Web UI Component Toolkit Guide](./web-runtime/ui-tui.md).
 
