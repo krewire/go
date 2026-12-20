@@ -1,0 +1,16 @@
+{
+  "krewire-token-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "krew compact guard",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
