@@ -14,6 +14,6 @@ require (
 )
 
 replace (
-	pkg.krewire.com/go/ui/styles => ../../ui/styles
-	pkg.krewire.com/go/ui/ts => ../../ui/ts
+	pkg.krewire.com/go/ui/styles => ../../../ui/styles
+	pkg.krewire.com/go/ui/ts => ../../../ui/ts
 )

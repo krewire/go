@@ -1,3 +1,0 @@
-<div class="kui-split-pane {#if class}{class}{/if}" {#if id}id="{id}"{/if} data-kiw-component="SplitPane">
-  {body}
-</div>

@@ -1,8 +1,0 @@
-<div class="kui-otp-group {#if class}{class}{/if}" {#if id}id="{id}"{/if} role="group" aria-label="{#if label}{label}{:else}One-time verification code{/if}" data-kiw-component="OTPInput">
-  <input class="kui-otp-digit" type="text" inputmode="numeric" maxlength="1" name="{#if name}{name}_1{:else}otp_1{/if}" aria-label="Digit 1" autocomplete="one-time-code" required>
-  <input class="kui-otp-digit" type="text" inputmode="numeric" maxlength="1" name="{#if name}{name}_2{:else}otp_2{/if}" aria-label="Digit 2" required>
-  <input class="kui-otp-digit" type="text" inputmode="numeric" maxlength="1" name="{#if name}{name}_3{:else}otp_3{/if}" aria-label="Digit 3" required>
-  <input class="kui-otp-digit" type="text" inputmode="numeric" maxlength="1" name="{#if name}{name}_4{:else}otp_4{/if}" aria-label="Digit 4" required>
-  <input class="kui-otp-digit" type="text" inputmode="numeric" maxlength="1" name="{#if name}{name}_5{:else}otp_5{/if}" aria-label="Digit 5" required>
-  <input class="kui-otp-digit" type="text" inputmode="numeric" maxlength="1" name="{#if name}{name}_6{:else}otp_6{/if}" aria-label="Digit 6" required>
-</div>

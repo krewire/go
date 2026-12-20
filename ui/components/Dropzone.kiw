@@ -1,6 +1,0 @@
-<label class="kui-dropzone {#if class}{class}{/if}" {#if id}id="{id}"{/if} data-kiw-component="Dropzone">
-  <input type="file" class="kui-sr-only" {#if name}name="{name}"{/if} {#if accept}accept="{accept}"{/if} {#if multiple}multiple{/if}>
-  <span class="kui-font-bold kui-text-sm kui-text-fg">{#if title}{title}{:else}Drop files here or click to browse{/if}</span>
-  {#if description}<span class="kui-text-xs kui-text-muted">{description}</span>{/if}
-  {body}
-</label>

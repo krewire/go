@@ -1,3 +1,0 @@
-<dl class="kui-dl {#if class}{class}{/if}" {#if id}id="{id}"{/if} data-kiw-component="DescriptionList">
-  {body}
-</dl>

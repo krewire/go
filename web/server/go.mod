@@ -16,10 +16,10 @@ require (
 )
 
 replace (
-	pkg.krewire.com/go/ui/components => ../../ui/components
-	pkg.krewire.com/go/ui/core => ../../ui/core
-	pkg.krewire.com/go/ui/kiw => ../../ui/kiw
-	pkg.krewire.com/go/ui/node => ../../ui/node
-	pkg.krewire.com/go/ui/ts => ../../ui/ts
-	pkg.krewire.com/go/ui/widget => ../../ui/widget
+	pkg.krewire.com/go/ui/components => ../../../ui/components
+	pkg.krewire.com/go/ui/core => ../../../ui/core
+	pkg.krewire.com/go/ui/kiw => ../../../ui/kiw
+	pkg.krewire.com/go/ui/node => ../../../ui/node
+	pkg.krewire.com/go/ui/ts => ../../../ui/ts
+	pkg.krewire.com/go/ui/widget => ../../../ui/widget
 )

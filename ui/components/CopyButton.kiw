@@ -1,3 +1,0 @@
-<button type="button" class="kui-copy-btn {#if class}{class}{/if}" {#if id}id="{id}"{/if} data-kui-copy="{text}" aria-label="{#if label}{label}{:else}Copy to clipboard{/if}" data-kiw-component="CopyButton">
-  {#if label}{label}{:else if body}{body}{:else}Copy{/if}
-</button>

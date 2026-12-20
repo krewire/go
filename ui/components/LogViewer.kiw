@@ -1,1 +1,0 @@
-<pre class="kui-log-viewer {#if class}{class}{/if}" {#if id}id="{id}"{/if} role="log" aria-live="polite" tabindex="0" data-kiw-component="LogViewer"><code>{body}</code></pre>
