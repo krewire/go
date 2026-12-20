@@ -2204,3 +2204,83 @@ html[data-theme="dark"],
   animation: kui-scanline-sweep 6s linear infinite;
 }
 
+/* Opt-in Futuristic Theme Shell (apply `class="kui-futuristic"` to <body>) */
+body.kui-futuristic {
+  position: relative;
+}
+body.kui-futuristic::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--kui-hud-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--kui-hud-grid) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 8%, #000 35%, transparent 100%);
+}
+body.kui-futuristic::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(640px circle at 12% 6%, color-mix(in srgb, var(--primary, #39D353) 9%, transparent), transparent 65%),
+    radial-gradient(680px circle at 88% 10%, color-mix(in srgb, var(--secondary, #00D1C1) 8%, transparent), transparent 65%);
+}
+body.kui-futuristic header,
+body.kui-futuristic nav.navbar {
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid color-mix(in srgb, var(--secondary, #00D1C1) 22%, var(--border-subtle, var(--border)));
+}
+body.kui-futuristic .card,
+body.kui-futuristic .metric-card,
+body.kui-futuristic .stat-card {
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: transform 200ms var(--ui-ease-default),
+              border-color 200ms ease,
+              box-shadow 220ms ease;
+}
+body.kui-futuristic .card::before,
+body.kui-futuristic .metric-card::before,
+body.kui-futuristic .stat-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  background: radial-gradient(
+    280px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--secondary, #00D1C1) 14%, transparent),
+    transparent 70%
+  );
+}
+body.kui-futuristic .card:hover,
+body.kui-futuristic .metric-card:hover,
+body.kui-futuristic .stat-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--secondary, #00D1C1) 48%, transparent);
+  box-shadow: var(--kui-glow-secondary), var(--shadow-md);
+}
+body.kui-futuristic .card:hover::before,
+body.kui-futuristic .metric-card:hover::before,
+body.kui-futuristic .stat-card:hover::before {
+  opacity: 1;
+}
+body.kui-futuristic h1 span.kui-text-primary,
+body.kui-futuristic h1 span.text-primary {
+  background: linear-gradient(120deg, var(--primary, #39D353), var(--secondary, #00D1C1), var(--primary, #39D353));
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: kui-gradient-flow 7s ease infinite;
+}
+
