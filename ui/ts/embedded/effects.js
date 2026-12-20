@@ -42,8 +42,8 @@ export function initVisualEffects(doc = globalThis.document, opts = {}) {
     const reduced = respectReduced &&
         typeof win?.matchMedia === "function" &&
         win.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const cardSelector = `.card, .metric-card, .stat-card, .chapter-card, .learning-guide, .${prefix}glow-card, [data-${prefix}fx="spotlight"]`;
-    const magneticSelector = `.btn-primary, .btn-secondary, .btn-sso, .${prefix}btn-cyber, [data-${prefix}fx="magnetic"]`;
+    const cardSelector = `.kui-card, .kui-metric-card, .kui-stat, .kui-stat-card, .kui-chapter-card, .kui-learning-guide, .card, .metric-card, .stat-card, .chapter-card, .learning-guide, .${prefix}glow-card, [data-${prefix}fx="spotlight"]`;
+    const magneticSelector = `.kui-btn-primary, .kui-btn-secondary, .kui-btn-sso, .btn-primary, .btn-secondary, .btn-sso, .${prefix}btn-cyber, [data-${prefix}fx="magnetic"]`;
     let rafId = 0;
     let lastCard = null;
     const onPointerMove = (e) => {
@@ -116,7 +116,7 @@ export function initVisualEffects(doc = globalThis.document, opts = {}) {
         const target = e.target;
         if (!target || typeof target.closest !== "function")
             return;
-        const btn = target.closest(`.btn, .${prefix}btn-cyber`);
+        const btn = target.closest(`.kui-btn, .btn, .${prefix}btn-cyber`);
         if (!btn)
             return;
         btn.setAttribute(`data-${prefix}pulse`, "1");
@@ -124,7 +124,7 @@ export function initVisualEffects(doc = globalThis.document, opts = {}) {
     };
     const onScroll = () => {
         const scrolled = (win.scrollY ?? doc.documentElement?.scrollTop ?? 0) > 12;
-        doc.querySelectorAll("header.navbar, header.top-bar").forEach((el) => {
+        doc.querySelectorAll("header.kui-navbar, header.kui-topbar, header.kui-top-bar, header.navbar, header.top-bar").forEach((el) => {
             if (scrolled) {
                 el.setAttribute(`data-${prefix}scrolled`, "true");
             }
