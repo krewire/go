@@ -45,27 +45,71 @@ func (p *IO) normalize() (*bufio.Reader, io.Writer, *term.Terminal) {
 	return p.reader, out, t
 }
 
-// Intro prints a styled banner header.
+// Intro prints a futuristic framed banner header.
 func (p *IO) Intro(title string) {
 	_, out, t := p.normalize()
-	fmt.Fprintf(out, "\n %s\n", t.Paint(" "+term.Sanitize(title)+" ", term.ColorCyan, []term.Style{term.StyleBold}))
+	clean := term.Sanitize(title)
+	bar := strings.Repeat("─", len([]rune(clean))+4)
+	fmt.Fprintf(out, "\n %s\n", t.Paint("╭"+bar+"╮", term.ColorCyan, []term.Style{term.StyleDim}))
+	fmt.Fprintf(out, " %s %s %s %s\n",
+		t.Paint("│", term.ColorCyan, []term.Style{term.StyleDim}),
+		t.Paint("◈", term.ColorGreen, []term.Style{term.StyleBold}),
+		t.Paint(clean, term.ColorCyan, []term.Style{term.StyleBold}),
+		t.Paint("│", term.ColorCyan, []term.Style{term.StyleDim}),
+	)
+	fmt.Fprintf(out, " %s\n", t.Paint("╰"+bar+"╯", term.ColorCyan, []term.Style{term.StyleDim}))
 }
 
-// Outro prints a styled completion banner.
+// Outro prints a futuristic completion banner.
 func (p *IO) Outro(message string) {
 	_, out, t := p.normalize()
-	fmt.Fprintf(out, "\n %s\n\n", t.Paint(term.Sanitize(message), term.ColorGreen, []term.Style{term.StyleBold}))
+	fmt.Fprintf(out, "\n %s %s\n\n",
+		t.Paint("✦", term.ColorGreen, []term.Style{term.StyleBold}),
+		t.Paint(term.Sanitize(message), term.ColorGreen, []term.Style{term.StyleBold}),
+	)
 }
 
-// Note renders a bordered or indented note block.
+// Note renders a futuristic framed note block.
 func (p *IO) Note(message string, title ...string) {
 	_, out, t := p.normalize()
 	if len(title) > 0 && title[0] != "" {
-		fmt.Fprintf(out, " %s\n", t.Paint(term.Sanitize(title[0]), term.ColorCyan, []term.Style{term.StyleBold}))
+		fmt.Fprintf(out, " %s %s\n",
+			t.Paint("╭─", term.ColorCyan, []term.Style{term.StyleDim}),
+			t.Paint(term.Sanitize(title[0]), term.ColorCyan, []term.Style{term.StyleBold}),
+		)
 	}
 	for _, line := range strings.Split(message, "\n") {
-		fmt.Fprintf(out, " │ %s\n", term.Sanitize(line))
+		fmt.Fprintf(out, " %s %s\n",
+			t.Paint("│", term.ColorCyan, []term.Style{term.StyleDim}),
+			term.Sanitize(line),
+		)
 	}
+	fmt.Fprintf(out, " %s\n", t.Paint("╰─", term.ColorCyan, []term.Style{term.StyleDim}))
+}
+
+// Divider prints a sleek horizontal rule with an optional centered/left label.
+func (p *IO) Divider(label string) {
+	_, out, t := p.normalize()
+	clean := term.Sanitize(label)
+	if clean == "" {
+		fmt.Fprintf(out, " %s\n", t.Paint(strings.Repeat("─", 40), term.ColorCyan, []term.Style{term.StyleDim}))
+		return
+	}
+	fmt.Fprintf(out, " %s %s %s\n",
+		t.Paint("──", term.ColorCyan, []term.Style{term.StyleDim}),
+		t.Paint(clean, term.ColorGreen, []term.Style{term.StyleBold}),
+		t.Paint(strings.Repeat("─", 24), term.ColorCyan, []term.Style{term.StyleDim}),
+	)
+}
+
+// StatusBadge prints a compact futuristic key/value status line.
+func (p *IO) StatusBadge(label, status string) {
+	_, out, t := p.normalize()
+	fmt.Fprintf(out, " %s %s %s\n",
+		t.Paint("▸", term.ColorGreen, []term.Style{term.StyleBold}),
+		t.Paint(term.Sanitize(label), term.ColorWhite, []term.Style{term.StyleBold}),
+		t.Paint("["+term.Sanitize(status)+"]", term.ColorCyan, []term.Style{term.StyleBold}),
+	)
 }
 
 // Info prints an informational status line.
