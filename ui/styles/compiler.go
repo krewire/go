@@ -109,15 +109,24 @@ func (c *Compiler) GenerateCSS(classes []string) string {
 		compBuf.WriteString("/* --- Semantic Components --- */\n")
 		compBuf.WriteString(pairKuiSelectors(semanticCSS))
 	}
-	if c.includeAll || hasAnyTrigger(usedMap, "layout", "docs-layout", "sidebar", "toc", "chapter", "crumbs", "pager", "learning-guide", "learning-progress", "overview-grid", "right-rail", "theme-toggle", "track-crumbs") {
+	if c.includeAll {
 		compBuf.WriteString("\n/* --- Unified Reader & Docs HUD Layout --- */\n")
 		compBuf.WriteString(pairKuiSelectors(readerCSS))
 		compBuf.WriteString("\n")
-	}
-	if c.includeAll || hasAnyTrigger(usedMap, "app-shell-v2", "app-body", "split-pane", "page-header", "auth-layout", "auth-card", "otp-group", "password-wrap", "command-backdrop", "command-dialog", "dropzone", "copy-btn", "data-table", "dl", "metric-grid", "log-viewer", "status-dot", "error-state", "toaster", "toast-item", "footer", "hero", "eyebrow") {
 		compBuf.WriteString("\n/* --- Universal Framework Components --- */\n")
 		compBuf.WriteString(frameworkCSS)
 		compBuf.WriteString("\n")
+	} else {
+		if purgedReader := strings.TrimSpace(PurgeCSS(pairKuiSelectors(readerCSS), usedMap)); purgedReader != "" {
+			compBuf.WriteString("\n/* --- Unified Reader & Docs HUD Layout (Purged) --- */\n")
+			compBuf.WriteString(purgedReader)
+			compBuf.WriteString("\n")
+		}
+		if purgedFramework := strings.TrimSpace(PurgeCSS(frameworkCSS, usedMap)); purgedFramework != "" {
+			compBuf.WriteString("\n/* --- Universal Framework Components (Purged) --- */\n")
+			compBuf.WriteString(purgedFramework)
+			compBuf.WriteString("\n")
+		}
 	}
 	if compBuf.Len() > 0 {
 		sb.WriteString("@layer components {\n")
@@ -135,6 +144,9 @@ func (c *Compiler) GenerateCSS(classes []string) string {
 
 	for _, cls := range classes {
 		rule, ok := ResolveUtilityWithPrefix(cls, c.prefix)
+		if !ok {
+			rule, ok = ResolveJITUtility(cls, c.prefix)
+		}
 		if !ok {
 			continue
 		}
