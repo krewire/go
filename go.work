@@ -28,6 +28,7 @@ use (
 	./web/assets
 	./security/auth
 	./web/docs
+	./web/registry
 	./messaging/broadcast
 	./data/cache
 	./cloud
