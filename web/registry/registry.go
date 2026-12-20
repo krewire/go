@@ -113,7 +113,7 @@ func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 		b.WriteString(`<link rel="stylesheet" href="/assets/krewire.css">`)
 	}
 	b.WriteString(`</head><body class="min-h-screen flex flex-col">`)
-	b.WriteString(`<header class="border-b px-6 py-4"><div class="max-w-6xl mx-auto flex items-center justify-between gap-4 flex-wrap">`)
+	b.WriteString(`<header class="border-b px-4 sm:px-6 lg:px-8 py-4"><div class="w-full max-w-[1920px] mx-auto flex items-center justify-between gap-4 flex-wrap">`)
 	b.WriteString(`<a href="/" class="flex items-center gap-2 font-bold text-lg"><span>Krewire</span><span class="badge badge-primary">Registry</span></a>`)
 	b.WriteString(`<nav class="flex items-center gap-2 flex-wrap text-sm">`)
 	allCls := "btn btn-outline btn-sm"
@@ -134,7 +134,7 @@ func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 	}
 	b.WriteString(`</nav></div></header>`)
 
-	b.WriteString(`<main class="flex-1 max-w-6xl w-full mx-auto px-6 py-10 grid gap-10">`)
+	b.WriteString(`<main class="flex-1 w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 py-10 grid gap-10">`)
 	fmt.Fprintf(&b, `<section class="grid gap-3"><h1 class="text-4xl font-bold tracking-tight">Krewire Package Registry</h1><p class="text-muted">Official packages for every language in the Krewire ecosystem — install directly with your native package manager.</p></section>`)
 
 	for _, lm := range order {
@@ -148,7 +148,7 @@ func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 		b.WriteString(`<section class="grid gap-4">`)
 		fmt.Fprintf(&b, `<div class="flex items-center justify-between gap-4 flex-wrap border-b pb-3"><div class="flex items-center gap-3"><h2 class="text-2xl font-bold">%s</h2><span class="badge badge-primary">%d</span></div><code class="text-xs text-muted">%s</code></div>`,
 			html.EscapeString(lm.label), len(pkgs), html.EscapeString(lm.hint))
-		b.WriteString(`<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">`)
+		b.WriteString(`<div class="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">`)
 		for _, pkg := range pkgs {
 			install := installCommand(pkg)
 			sourceLink := ""
