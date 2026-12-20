@@ -6,7 +6,6 @@ package registry
 
 import (
 	"crypto/sha256"
-	_ "embed"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
@@ -15,14 +14,6 @@ import (
 	"net/http"
 	"strings"
 )
-
-//go:embed favicon.svg
-var faviconSVG []byte
-
-//go:embed index.kiw
-var indexKiw string
-
-var indexTmpl = template.Must(template.New("index.kiw").Parse(indexKiw))
 
 // DefaultDomain is the canonical host for the unified polyglot registry.
 const DefaultDomain = "pkg.krewire.com"
@@ -41,9 +32,11 @@ type Package struct {
 
 // Config configures the registry HTTP server.
 type Config struct {
-	Domain    string
-	StylesCSS string
-	Packages  []Package
+	Domain        string
+	StylesCSS     string
+	IndexTemplate string
+	FaviconSVG    []byte
+	Packages      []Package
 }
 
 // Server serves all polyglot registry protocols over a single http.Handler.
@@ -51,6 +44,8 @@ type Server struct {
 	domain     string
 	stylesCSS  string
 	stylesPath string
+	indexTmpl  *template.Template
+	faviconSVG []byte
 	packages   []Package
 }
 
@@ -67,7 +62,18 @@ func NewServer(cfg Config) *Server {
 		sum := sha256.Sum256([]byte(cfg.StylesCSS))
 		stylesPath = "/assets/krewire." + hex.EncodeToString(sum[:4]) + ".css"
 	}
-	return &Server{domain: domain, stylesCSS: cfg.StylesCSS, stylesPath: stylesPath, packages: pkgs}
+	var tmpl *template.Template
+	if cfg.IndexTemplate != "" {
+		tmpl = template.Must(template.New("index.kiw").Parse(cfg.IndexTemplate))
+	}
+	return &Server{
+		domain:     domain,
+		stylesCSS:  cfg.StylesCSS,
+		stylesPath: stylesPath,
+		indexTmpl:  tmpl,
+		faviconSVG: cfg.FaviconSVG,
+		packages:   pkgs,
+	}
 }
 
 // ServeHTTP routes requests across the HTML index, unified JSON index, and native language protocols.
@@ -76,10 +82,10 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case p == "/" || p == "/index.html":
 		s.handleIndex(w, r)
-	case p == "/favicon.svg":
+	case p == "/favicon.svg" && len(s.faviconSVG) > 0:
 		w.Header().Set("Content-Type", "image/svg+xml")
 		w.Header().Set("Cache-Control", "public, max-age=86400")
-		_, _ = w.Write(faviconSVG)
+		_, _ = w.Write(s.faviconSVG)
 	case s.stylesPath != "" && p == s.stylesPath:
 		w.Header().Set("Content-Type", "text/css; charset=utf-8")
 		w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
@@ -184,8 +190,12 @@ func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 		})
 	}
 
+	if s.indexTmpl == nil {
+		writeJSON(w, http.StatusOK, map[string]any{"domain": s.domain, "packages": s.packages})
+		return
+	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	_ = indexTmpl.Execute(w, map[string]any{
+	_ = s.indexTmpl.Execute(w, map[string]any{
 		"Domain":     s.domain,
 		"StylesPath": s.stylesPath,
 		"ActiveLang": langFilter,

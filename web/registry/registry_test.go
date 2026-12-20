@@ -9,7 +9,9 @@ import (
 
 func testServer() *Server {
 	return NewServer(Config{
-		Domain: "pkg.krewire.com",
+		Domain:        "pkg.krewire.com",
+		IndexTemplate: "<h1>Krewire Package Registry</h1>{{range .Sections}}{{range .Packages}}{{.Name}}{{end}}{{end}}",
+		FaviconSVG:    []byte("<svg></svg>"),
 		Packages: []Package{
 			{Lang: "go", Name: "core/errors", Version: "v0.1.0", ImportPath: "pkg.krewire.com/go/core/errors", RepoURL: "https://github.com/krewire/go"},
 			{Lang: "npm", Name: "@krewire/core", Version: "0.1.0", TarballURL: "https://pkg.krewire.com/npm/@krewire/core/-/core-0.1.0.tgz"},
