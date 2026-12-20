@@ -11,13 +11,13 @@
 </head>
 <body>
 {{template "navbar" .}}
-<div class="layout">
+<div class="kui-layout">
   {{template "sidebar" .}}
   <main>
     <h1>{{.Book.Title}}</h1>
-    {{if .Book.Author}}<p class="author">by {{.Book.Author}}</p>{{end}}
-    <p class="lede">A {{if .Pages}}{{.Pages}}{{else}}0{{end}}-page book assembled from Markdown.</p>
-    {{with .First}}<p><a class="start" href="{{.Link}}">Start reading &rarr;</a></p>{{end}}
+    {{if .Book.Author}}<p class="kui-text-muted">by {{.Book.Author}}</p>{{end}}
+    <p class="kui-text-lg">A {{if .Pages}}{{.Pages}}{{else}}0{{end}}-page book assembled from Markdown.</p>
+    {{with .First}}<p><a class="kui-btn kui-btn-primary" href="{{.Link}}">Start reading &rarr;</a></p>{{end}}
   </main>
 </div>
 {{template "footer" .}}

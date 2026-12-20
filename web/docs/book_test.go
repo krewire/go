@@ -89,7 +89,7 @@ func TestSubchapterAutoListAndSidebar(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, want := range []string{
-		`class="crumbs"`,
+		`class="kui-crumbs"`,
 		`>Home</a>`,
 		`href="/guide/guide"`,
 		`toc-sub active`, // viewing a subchapter marks it active...
@@ -513,7 +513,7 @@ func TestChrome(t *testing.T) {
 		`href="/docs/one"`,   // sidebar entry
 		`href="/docs/two"`,   // sidebar entry
 		`Krewire Book — MIT`, // footer text
-		`class="start"`,      // start reading CTA
+		`class="kui-btn kui-btn-primary"`,      // start reading CTA
 	} {
 		if !strings.Contains(string(index), want) {
 			t.Errorf("index.html missing %q", want)
@@ -1021,7 +1021,7 @@ objectives:
 	}
 
 	wants := []string{
-		`class="learning-guide"`,
+		`class="kui-learning-guide"`,
 		`Lesson 1 of 2`,
 		`~2 min read`,
 		`Beginner Track`,
@@ -1032,7 +1032,7 @@ objectives:
 		`data-progress-key="krewire-book-progress:/docs/"`,
 		`data-total-steps="2"`,
 		`data-progress-toggle="/docs/quickstart"`,
-		`class="reading-progress-bar"`,
+		`class="kui-reading-progress-bar"`,
 	}
 	for _, want := range wants {
 		if !strings.Contains(rendered, want) {

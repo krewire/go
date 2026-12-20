@@ -9,18 +9,18 @@
 {{end}}{{else}}<link rel="stylesheet" href="{{.Stylesheet}}">
 {{end}}{{if .Theme}}{{.Theme.Script}}{{end}}</head>
 <body>
-<div class="reading-progress-bar" aria-hidden="true"><div class="reading-progress-fill" id="reading-progress-fill" data-kui-reading-progress></div></div>
+<div class="kui-reading-progress-bar" aria-hidden="true"><div class="kui-reading-progress-fill" id="reading-progress-fill" data-kui-reading-progress></div></div>
 {{template "navbar" .}}
-<div class="layout">
+<div class="kui-layout">
   {{template "sidebar" .}}
   <main>
     {{with .Crumbs}}
-    <nav class="crumbs" aria-label="Breadcrumb">
-      {{range $i, $c := .}}{{if $i}}<span class="sep">/</span>{{end}}{{if $c.Current}}<span class="current">{{$c.Title}}</span>{{else}}<a href="{{$c.Link}}">{{$c.Title}}</a>{{end}}{{end}}
+    <nav class="kui-crumbs" aria-label="Breadcrumb">
+      {{range $i, $c := .}}{{if $i}}<span class="kui-sep">/</span>{{end}}{{if $c.Current}}<span class="current">{{$c.Title}}</span>{{else}}<a href="{{$c.Link}}">{{$c.Title}}</a>{{end}}{{end}}
     </nav>
     {{end}}
     {{if or (gt .StepIndex 0) (gt .Chapter.ReadingMinutes 0) .Chapter.Track .Chapter.Level .Chapter.Objectives .Chapter.Prerequisites .Chapter.Sections}}
-    <section class="learning-guide" aria-label="{{if eq .Locale "id"}}Panduan Belajar{{else}}Learning Guide{{end}}">
+    <section class="kui-learning-guide" aria-label="{{if eq .Locale "id"}}Panduan Belajar{{else}}Learning Guide{{end}}">
       <div class="learning-guide-head">
         <div class="learning-guide-meta">
           <span class="lg-pill lg-brand">◈ {{if eq .Locale "id"}}Panduan Belajar{{else}}Learning Guide{{end}}</span>
@@ -67,7 +67,7 @@
       {{end}}
     </section>
     {{end}}
-    <article class="chapter">{{.Chapter.Body}}</article>
+    <article class="kui-chapter">{{.Chapter.Body}}</article>
     {{if gt .StepIndex 0}}
     <div class="learning-chapter-footer">
       <span class="lcf-hint">{{if eq .Locale "id"}}Selesai membaca bab ini?{{else}}Finished this lesson?{{end}}</span>
