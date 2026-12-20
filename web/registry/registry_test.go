@@ -25,6 +25,8 @@ func TestRegistryEndpoints(t *testing.T) {
 		path string
 		want string
 	}{
+		{"/", "Krewire Package Registry"},
+		{"/?lang=go", "core/errors"},
 		{"/healthz", `"status":"ok"`},
 		{"/v1/index.json", `"pkg.krewire.com"`},
 		{"/go/core/errors?go-get=1", `<meta name="go-import" content="pkg.krewire.com/go/core/errors git https://github.com/krewire/go.git">`},

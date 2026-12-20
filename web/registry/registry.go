@@ -1,7 +1,7 @@
 // Package registry implements a unified, pure-Go polyglot package registry
 // server for pkg.krewire.com/<lang>/ supporting Go vanity imports, npm metadata,
-// Cargo sparse index, Composer packages.json, PEP 503 Python simple index, and
-// a unified /v1/index.json consumed by krew add and krew publish.
+// Cargo sparse index, Composer packages.json, PEP 503 Python simple index, a
+// unified /v1/index.json consumed by krew add/publish, and an HTML index at /.
 package registry
 
 import (
@@ -29,14 +29,16 @@ type Package struct {
 
 // Config configures the registry HTTP server.
 type Config struct {
-	Domain   string
-	Packages []Package
+	Domain    string
+	StylesCSS string
+	Packages  []Package
 }
 
 // Server serves all polyglot registry protocols over a single http.Handler.
 type Server struct {
-	domain   string
-	packages []Package
+	domain    string
+	stylesCSS string
+	packages  []Package
 }
 
 // NewServer constructs a unified registry Server.
@@ -47,13 +49,19 @@ func NewServer(cfg Config) *Server {
 	}
 	pkgs := make([]Package, len(cfg.Packages))
 	copy(pkgs, cfg.Packages)
-	return &Server{domain: domain, packages: pkgs}
+	return &Server{domain: domain, stylesCSS: cfg.StylesCSS, packages: pkgs}
 }
 
-// ServeHTTP routes requests across unified JSON index and native language protocols.
+// ServeHTTP routes requests across the HTML index, unified JSON index, and native language protocols.
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	p := r.URL.Path
 	switch {
+	case p == "/" || p == "/index.html":
+		s.handleIndex(w, r)
+	case p == "/assets/krewire.css" && s.stylesCSS != "":
+		w.Header().Set("Content-Type", "text/css; charset=utf-8")
+		w.Header().Set("Cache-Control", "public, max-age=3600")
+		_, _ = w.Write([]byte(s.stylesCSS))
 	case p == "/healthz":
 		writeJSON(w, http.StatusOK, map[string]any{"status": "ok", "domain": s.domain, "packages": len(s.packages)})
 	case p == "/v1/index.json":
@@ -72,6 +80,67 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		s.handlePyPISimplePackage(w, r)
 	default:
 		http.NotFound(w, r)
+	}
+}
+
+func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
+	langFilter := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("lang")))
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	var b strings.Builder
+	b.WriteString(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">`)
+	fmt.Fprintf(&b, `<title>Krewire Package Registry — %s</title>`, html.EscapeString(s.domain))
+	if s.stylesCSS != "" {
+		b.WriteString(`<link rel="stylesheet" href="/assets/krewire.css">`)
+	}
+	b.WriteString(`</head><body class="min-h-screen flex flex-col">`)
+	b.WriteString(`<header class="border-b px-6 py-4"><div class="max-w-6xl mx-auto flex items-center justify-between gap-4 flex-wrap">`)
+	b.WriteString(`<a href="/" class="flex items-center gap-2 font-bold text-lg"><span>Krewire</span><span class="badge badge-primary">Registry</span></a>`)
+	b.WriteString(`<nav class="flex items-center gap-3 text-sm">`)
+	for _, item := range [][2]string{{"All", "/"}, {"Go", "/?lang=go"}, {"npm", "/?lang=npm"}, {"Rust", "/?lang=rs"}, {"PHP", "/?lang=php"}, {"Python", "/?lang=py"}, {"JSON Index", "/v1/index.json"}} {
+		fmt.Fprintf(&b, `<a href="%s" class="btn btn-ghost btn-sm">%s</a>`, item[1], item[0])
+	}
+	b.WriteString(`</nav></div></header>`)
+	b.WriteString(`<main class="flex-1 max-w-6xl w-full mx-auto px-6 py-10 grid gap-8">`)
+	fmt.Fprintf(&b, `<section class="grid gap-3"><h1 class="text-4xl font-bold tracking-tight">Krewire Package Registry</h1><p class="text-muted">Unified polyglot registry at <code>https://%s/&lt;lang&gt;/</code> for Go, TypeScript/npm, Rust Cargo, PHP Composer, and Python PEP 503. (%d packages indexed)</p></section>`, html.EscapeString(s.domain), len(s.packages))
+	b.WriteString(`<section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">`)
+	for _, pkg := range s.packages {
+		if langFilter != "" && strings.ToLower(pkg.Lang) != langFilter {
+			continue
+		}
+		install := installCommand(pkg)
+		fmt.Fprintf(&b, `<article class="card p-5 grid gap-3"><div class="flex items-center justify-between gap-2"><span class="badge badge-primary">%s</span><span class="badge badge-neutral">%s</span></div><h2 class="font-bold text-base break-all">%s</h2><p class="text-sm text-muted">%s</p><pre class="text-xs font-mono p-2 rounded border overflow-x-auto"><code>%s</code></pre></article>`,
+			html.EscapeString(pkg.Lang),
+			html.EscapeString(pkg.Version),
+			html.EscapeString(pkg.Name),
+			html.EscapeString(pkg.Description),
+			html.EscapeString(install),
+		)
+	}
+	b.WriteString(`</section></main>`)
+	b.WriteString(`<footer class="footer border-t py-6 px-6 text-center text-xs text-muted">`)
+	b.WriteString(`<a href="/v1/index.json">/v1/index.json</a> · <a href="/rs/index/config.json">/rs/index/config.json</a> · <a href="/php/packages.json">/php/packages.json</a> · <a href="/py/simple/">/py/simple/</a> · <a href="/healthz">/healthz</a>`)
+	b.WriteString(`</footer></body></html>`)
+	_, _ = w.Write([]byte(b.String()))
+}
+
+func installCommand(pkg Package) string {
+	switch pkg.Lang {
+	case "go":
+		target := pkg.ImportPath
+		if target == "" {
+			target = pkg.Name
+		}
+		return "go get " + target + "@" + pkg.Version
+	case "npm":
+		return "npm install " + pkg.Name
+	case "rs":
+		return "cargo add " + pkg.Name
+	case "php":
+		return "composer require " + pkg.Name
+	case "py":
+		return "pip install " + pkg.Name
+	default:
+		return "krew add " + pkg.Name
 	}
 }
 
