@@ -85,6 +85,26 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 	langFilter := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("lang")))
+	type langMeta struct {
+		key      string
+		label    string
+		hint     string
+		endpoint string
+	}
+	order := []langMeta{
+		{"go", "Go Modules", "go get pkg.krewire.com/go/<package>", "/go/"},
+		{"npm", "TypeScript / npm", "@krewire:registry=https://pkg.krewire.com/npm/", "/npm/"},
+		{"rs", "Rust Crates", "sparse+https://pkg.krewire.com/rs/index/", "/rs/index/config.json"},
+		{"php", "PHP Composer", "https://pkg.krewire.com/php/packages.json", "/php/packages.json"},
+		{"py", "Python Packages", "https://pkg.krewire.com/py/simple/", "/py/simple/"},
+	}
+
+	grouped := make(map[string][]Package)
+	for _, pkg := range s.packages {
+		k := strings.ToLower(pkg.Lang)
+		grouped[k] = append(grouped[k], pkg)
+	}
+
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	var b strings.Builder
 	b.WriteString(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">`)
@@ -95,30 +115,60 @@ func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 	b.WriteString(`</head><body class="min-h-screen flex flex-col">`)
 	b.WriteString(`<header class="border-b px-6 py-4"><div class="max-w-6xl mx-auto flex items-center justify-between gap-4 flex-wrap">`)
 	b.WriteString(`<a href="/" class="flex items-center gap-2 font-bold text-lg"><span>Krewire</span><span class="badge badge-primary">Registry</span></a>`)
-	b.WriteString(`<nav class="flex items-center gap-3 text-sm">`)
-	for _, item := range [][2]string{{"All", "/"}, {"Go", "/?lang=go"}, {"npm", "/?lang=npm"}, {"Rust", "/?lang=rs"}, {"PHP", "/?lang=php"}, {"Python", "/?lang=py"}, {"JSON Index", "/v1/index.json"}} {
-		fmt.Fprintf(&b, `<a href="%s" class="btn btn-ghost btn-sm">%s</a>`, item[1], item[0])
+	b.WriteString(`<nav class="flex items-center gap-2 flex-wrap text-sm">`)
+	allCls := "btn btn-outline btn-sm"
+	if langFilter == "" {
+		allCls = "btn btn-primary btn-sm"
 	}
-	b.WriteString(`</nav></div></header>`)
-	b.WriteString(`<main class="flex-1 max-w-6xl w-full mx-auto px-6 py-10 grid gap-8">`)
-	fmt.Fprintf(&b, `<section class="grid gap-3"><h1 class="text-4xl font-bold tracking-tight">Krewire Package Registry</h1><p class="text-muted">Unified polyglot registry at <code>https://%s/&lt;lang&gt;/</code> for Go, TypeScript/npm, Rust Cargo, PHP Composer, and Python PEP 503. (%d packages indexed)</p></section>`, html.EscapeString(s.domain), len(s.packages))
-	b.WriteString(`<section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">`)
-	for _, pkg := range s.packages {
-		if langFilter != "" && strings.ToLower(pkg.Lang) != langFilter {
+	fmt.Fprintf(&b, `<a href="/" class="%s">All (%d)</a>`, allCls, len(s.packages))
+	for _, lm := range order {
+		cnt := len(grouped[lm.key])
+		if cnt == 0 {
 			continue
 		}
-		install := installCommand(pkg)
-		fmt.Fprintf(&b, `<article class="card p-5 grid gap-3"><div class="flex items-center justify-between gap-2"><span class="badge badge-primary">%s</span><span class="badge badge-neutral">%s</span></div><h2 class="font-bold text-base break-all">%s</h2><p class="text-sm text-muted">%s</p><pre class="text-xs font-mono p-2 rounded border overflow-x-auto"><code>%s</code></pre></article>`,
-			html.EscapeString(pkg.Lang),
-			html.EscapeString(pkg.Version),
-			html.EscapeString(pkg.Name),
-			html.EscapeString(pkg.Description),
-			html.EscapeString(install),
-		)
+		cls := "btn btn-outline btn-sm"
+		if langFilter == lm.key {
+			cls = "btn btn-primary btn-sm"
+		}
+		fmt.Fprintf(&b, `<a href="/?lang=%s" class="%s">%s (%d)</a>`, lm.key, cls, html.EscapeString(lm.label), cnt)
 	}
-	b.WriteString(`</section></main>`)
+	b.WriteString(`</nav></div></header>`)
+
+	b.WriteString(`<main class="flex-1 max-w-6xl w-full mx-auto px-6 py-10 grid gap-10">`)
+	fmt.Fprintf(&b, `<section class="grid gap-3"><h1 class="text-4xl font-bold tracking-tight">Krewire Package Registry</h1><p class="text-muted">Official packages for every language in the Krewire ecosystem — install directly with your native package manager.</p></section>`)
+
+	for _, lm := range order {
+		pkgs := grouped[lm.key]
+		if len(pkgs) == 0 {
+			continue
+		}
+		if langFilter != "" && langFilter != lm.key {
+			continue
+		}
+		b.WriteString(`<section class="grid gap-4">`)
+		fmt.Fprintf(&b, `<div class="flex items-center justify-between gap-4 flex-wrap border-b pb-3"><div class="flex items-center gap-3"><h2 class="text-2xl font-bold">%s</h2><span class="badge badge-primary">%d</span></div><code class="text-xs text-muted">%s</code></div>`,
+			html.EscapeString(lm.label), len(pkgs), html.EscapeString(lm.hint))
+		b.WriteString(`<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">`)
+		for _, pkg := range pkgs {
+			install := installCommand(pkg)
+			sourceLink := ""
+			if pkg.RepoURL != "" {
+				sourceLink = fmt.Sprintf(`<a href="%s" target="_blank" rel="noopener" class="text-xs font-semibold hover:underline">Source ↗</a>`, html.EscapeString(pkg.RepoURL))
+			}
+			fmt.Fprintf(&b, `<article class="card p-5 grid gap-3"><div class="flex items-center justify-between gap-2"><span class="badge badge-neutral">%s</span>%s</div><h3 class="font-bold text-base break-all">%s</h3><p class="text-sm text-muted">%s</p><pre class="text-xs font-mono p-2 rounded border overflow-x-auto"><code>%s</code></pre></article>`,
+				html.EscapeString(pkg.Version),
+				sourceLink,
+				html.EscapeString(pkg.Name),
+				html.EscapeString(pkg.Description),
+				html.EscapeString(install),
+			)
+		}
+		b.WriteString(`</div></section>`)
+	}
+
+	b.WriteString(`</main>`)
 	b.WriteString(`<footer class="footer border-t py-6 px-6 text-center text-xs text-muted">`)
-	b.WriteString(`<a href="/v1/index.json">/v1/index.json</a> · <a href="/rs/index/config.json">/rs/index/config.json</a> · <a href="/php/packages.json">/php/packages.json</a> · <a href="/py/simple/">/py/simple/</a> · <a href="/healthz">/healthz</a>`)
+	b.WriteString(`<a href="https://krewire.com/">Krewire</a> · <a href="https://krewire.com/docs">Docs</a> · <a href="/v1/index.json">JSON Index</a>`)
 	b.WriteString(`</footer></body></html>`)
 	_, _ = w.Write([]byte(b.String()))
 }
