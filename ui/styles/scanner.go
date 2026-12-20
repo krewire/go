@@ -70,13 +70,13 @@ func ScanSource(src string) []string {
 
 func cleanCandidate(cls string) string {
 	cls = strings.TrimSpace(cls)
-	cls = strings.Trim(cls, `{}()[]"';:,`)
+	cls = strings.Trim(cls, `{}()"';:,`)
 	if strings.HasPrefix(cls, ".") {
 		cls = strings.TrimPrefix(cls, ".")
 	}
 	// Validate characters: must be valid CSS class character sequence
 	for _, r := range cls {
-		if !unicode.IsLetter(r) && !unicode.IsDigit(r) && r != '-' && r != '_' && r != ':' && r != '/' && r != '.' {
+		if !unicode.IsLetter(r) && !unicode.IsDigit(r) && r != '-' && r != '_' && r != ':' && r != '/' && r != '.' && r != '[' && r != ']' && r != '%' && r != '#' {
 			return ""
 		}
 	}
