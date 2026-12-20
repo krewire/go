@@ -368,7 +368,7 @@ func defaultMeta(name string) assetMeta {
 	case ".css":
 		m.kind = AssetCSS
 		m.layer = LayerComponent
-	case ".js", ".mjs":
+	case ".js", ".mjs", ".ts", ".mts":
 		m.kind = AssetJS
 		m.layer = LayerVendor
 	}

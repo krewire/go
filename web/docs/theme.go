@@ -5,20 +5,16 @@ import (
 	"reflect"
 	"strconv"
 	"strings"
+
+	"go.krewire.com/ui/styles"
 )
 
 const defaultThemeKey = "krewire-theme"
 
-const ThemeModeVarsCSS = `:root { --show-sun: block; --show-moon: none; }
-:root[data-theme="dark"] { --show-sun: none; --show-moon: block; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --show-sun: none; --show-moon: block; } }`
-
-const ThemeToggleCSS = `.theme-toggle { border: 1px solid var(--border-subtle, rgba(226, 222, 212, 0.7)); box-shadow: 0 1px 2px 0 rgba(11, 31, 59, 0.05); border-radius: 8px; background: var(--base-2, #f0ede5); color: var(--ink, #0B1F3B); width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s ease; }
-.theme-toggle:hover { background: var(--base-3, #e3dfd5); transform: translateY(-1px); box-shadow: 0 4px 6px -1px rgba(11, 31, 59, 0.08); border-color: rgba(57, 211, 83, 0.4); }
-.theme-toggle:active { transform: translateY(0); box-shadow: 0 1px 2px 0 rgba(11, 31, 59, 0.05); }
-.theme-toggle svg { width: 17px; height: 17px; display: block; }
-.theme-toggle .icon-sun { display: var(--show-sun); }
-.theme-toggle .icon-moon { display: var(--show-moon); }`
+// ThemeModeVarsCSS and ThemeToggleCSS are now unified in go.krewire.com/ui/styles
+// so Books/Docs share one canonical stylesheet without duplication.
+const ThemeModeVarsCSS = ""
+const ThemeToggleCSS = ""
 
 type Color string
 
@@ -49,58 +45,37 @@ type Palette struct {
 	ErrorContent     Color `css:"error-content"`
 }
 
-var DefaultLightPalette = Palette{
-	Base1:            "#FAF8F4",
-	Base1Content:     "#0B1F3B",
-	Base2:            "#f0ede5",
-	Base2Content:     "#475569",
-	Base3:            "#e3dfd5",
-	Base3Content:     "#334155",
-	Primary:          "#39D353",
-	PrimaryContent:   "#0B1F3B",
-	Secondary:        "#00D1C1",
-	SecondaryContent: "#0B1F3B",
-	Accent:           "#FF3B2E",
-	AccentContent:    "#ffffff",
-	Ghost:            "#e9e6dc",
-	GhostContent:     "#475569",
-	Neutral:          "#e3dfd5",
-	NeutralContent:   "#475569",
-	Success:          "#39D353",
-	SuccessContent:   "#0B1F3B",
-	Info:             "#00D1C1",
-	InfoContent:      "#0B1F3B",
-	Warning:          "#f59e0b",
-	WarningContent:   "#0B1F3B",
-	Error:            "#FF3B2E",
-	ErrorContent:     "#ffffff",
-}
+var DefaultLightPalette = paletteFromThemeTokens(styles.LightTheme, "#ffffff", "#0B1F3B", "#475569", "#334155")
 
-var DefaultDarkPalette = Palette{
-	Base1:            "#0B1F3B",
-	Base1Content:     "#FAF8F4",
-	Base2:            "#112646",
-	Base2Content:     "#8fa2bc",
-	Base3:            "#1a355d",
-	Base3Content:     "#c4d1e2",
-	Primary:          "#39D353",
-	PrimaryContent:   "#0B1F3B",
-	Secondary:        "#00D1C1",
-	SecondaryContent: "#0B1F3B",
-	Accent:           "#FF3B2E",
-	AccentContent:    "#ffffff",
-	Ghost:            "#162e52",
-	GhostContent:     "#8fa2bc",
-	Neutral:          "#1a355d",
-	NeutralContent:   "#8fa2bc",
-	Success:          "#39D353",
-	SuccessContent:   "#0B1F3B",
-	Info:             "#00D1C1",
-	InfoContent:      "#0B1F3B",
-	Warning:          "#fbbf24",
-	WarningContent:   "#0B1F3B",
-	Error:            "#f87171",
-	ErrorContent:     "#260a0a",
+var DefaultDarkPalette = paletteFromThemeTokens(styles.DarkTheme, "#ffffff", "#0B1F3B", "#8fa2bc", "#c4d1e2")
+
+func paletteFromThemeTokens(t styles.ThemeTokens, onAccent, darkInk, mutedContent, strongMuted string) Palette {
+	return Palette{
+		Base1:            Color(t.BG),
+		Base1Content:     Color(t.FG),
+		Base2:            Color(t.BG2),
+		Base2Content:     Color(mutedContent),
+		Base3:            Color(t.BG3),
+		Base3Content:     Color(strongMuted),
+		Primary:          Color(t.Primary),
+		PrimaryContent:   Color(t.PrimaryContent),
+		Secondary:        Color(t.Secondary),
+		SecondaryContent: Color(t.SecondaryContent),
+		Accent:           Color(t.Accent),
+		AccentContent:    Color(onAccent),
+		Ghost:            Color(t.BG2),
+		GhostContent:     Color(mutedContent),
+		Neutral:          Color(t.BG3),
+		NeutralContent:   Color(mutedContent),
+		Success:          Color(t.Success),
+		SuccessContent:   Color(darkInk),
+		Info:             Color(t.Info),
+		InfoContent:      Color(darkInk),
+		Warning:          Color(t.Warning),
+		WarningContent:   Color(darkInk),
+		Error:            Color(t.Error),
+		ErrorContent:     Color(onAccent),
+	}
 }
 
 func (p Palette) cssVars(defaults Palette) string {

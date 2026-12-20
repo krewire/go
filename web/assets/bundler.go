@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+
+	"go.krewire.com/ui/ts"
 )
 
 // Default bundle artifact paths.
@@ -110,7 +112,12 @@ func (b *Bundler) BundleCSS(items []BundleItem) string {
 	var bodies []string
 
 	for _, item := range items {
-		content := strings.TrimSpace(item.Content)
+		raw := item.Content
+		lowerPath := strings.ToLower(item.Path)
+		if strings.HasSuffix(lowerPath, ".ts") || strings.HasSuffix(lowerPath, ".mts") {
+			raw = ts.Transpile(raw)
+		}
+		content := strings.TrimSpace(raw)
 		if content == "" {
 			continue
 		}
@@ -189,7 +196,12 @@ func (b *Bundler) BundleJS(items []BundleItem) string {
 	var bodies []string
 
 	for _, item := range items {
-		content := strings.TrimSpace(item.Content)
+		raw := item.Content
+		lowerPath := strings.ToLower(item.Path)
+		if strings.HasSuffix(lowerPath, ".ts") || strings.HasSuffix(lowerPath, ".mts") {
+			raw = ts.Transpile(raw)
+		}
+		content := strings.TrimSpace(raw)
 		if content == "" {
 			continue
 		}

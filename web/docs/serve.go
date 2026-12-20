@@ -57,10 +57,16 @@ func (b *Book) Handler() (http.Handler, error) {
 			_ = pp.Render(w)
 		})
 	}
-	css := Assets()["assets/krewire.css"]
-	mux.HandleFunc(b.mount+"/assets/krewire.css", func(w http.ResponseWriter, r *http.Request) {
+	assetsMap := Assets()
+	css := assetsMap[StylesheetName]
+	mux.HandleFunc(b.mount+"/"+StylesheetName, func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/css; charset=utf-8")
 		_, _ = w.Write([]byte(css))
+	})
+	js := assetsMap[ScriptName]
+	mux.HandleFunc(b.mount+"/"+ScriptName, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/javascript; charset=utf-8")
+		_, _ = w.Write([]byte(js))
 	})
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h, pattern := mux.Handler(r)
@@ -116,18 +122,27 @@ func serveWithGracefulShutdown(srv *http.Server) error {
 // LiveHandler returns an http.Handler that re-reads Markdown files on every
 // request during local development, providing instant updates without server restarts.
 func LiveHandler(config Config) http.Handler {
-	css := Assets()["assets/krewire.css"]
+	assetsMap := Assets()
+	css := assetsMap[StylesheetName]
+	js := assetsMap[ScriptName]
 	mount := normalizeBase(config.MountPath)
 	mountPrefix := strings.TrimSuffix(mount, "/")
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		cssPath := "/assets/krewire.css"
+		cssPath := "/" + StylesheetName
+		jsPath := "/" + ScriptName
 		if mountPrefix != "" {
-			cssPath = "/" + mountPrefix + "/assets/krewire.css"
+			cssPath = "/" + mountPrefix + "/" + StylesheetName
+			jsPath = "/" + mountPrefix + "/" + ScriptName
 		}
 		if r.URL.Path == cssPath {
 			w.Header().Set("Content-Type", "text/css; charset=utf-8")
 			_, _ = w.Write([]byte(css))
+			return
+		}
+		if r.URL.Path == jsPath {
+			w.Header().Set("Content-Type", "application/javascript; charset=utf-8")
+			_, _ = w.Write([]byte(js))
 			return
 		}
 

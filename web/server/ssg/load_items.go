@@ -8,6 +8,7 @@ import (
 
 	"go.krewire.com/ui/core"
 	kiwdsl "go.krewire.com/ui/kiw"
+	"go.krewire.com/ui/ts"
 	"go.krewire.com/web/i18n"
 )
 
@@ -334,11 +335,40 @@ func loadPages(site *Site, root string, meta *meta, collections map[string]*Coll
 	}
 }
 
+func registerStaticAsset(site *Site, rel string, raw []byte, override bool) {
+	rel = filepath.ToSlash(rel)
+	lower := strings.ToLower(rel)
+	if strings.HasSuffix(lower, ".d.ts") || strings.HasSuffix(lower, ".test.ts") || strings.HasSuffix(lower, ".spec.ts") {
+		return
+	}
+	targetRel := rel
+	content := string(raw)
+	if strings.HasSuffix(lower, ".ts") {
+		targetRel = rel[:len(rel)-3] + ".js"
+		content = ts.Transpile(content)
+	} else if strings.HasSuffix(lower, ".mts") {
+		targetRel = rel[:len(rel)-4] + ".mjs"
+		content = ts.Transpile(content)
+	}
+	if !override {
+		if _, exists := site.AssetBody(targetRel); exists {
+			return
+		}
+	}
+	site.Asset(targetRel, content)
+}
+
 func loadStaticAssets(site *Site, root string, meta *meta) {
 	publicDir := filepath.Join(root, "public")
 	if st, err := os.Stat(publicDir); err == nil && st.IsDir() {
 		_ = filepath.WalkDir(publicDir, func(path string, d os.DirEntry, err error) error {
-			if err != nil || d.IsDir() {
+			if err != nil {
+				return nil
+			}
+			if d.IsDir() {
+				if d.Name() == "node_modules" {
+					return filepath.SkipDir
+				}
 				return nil
 			}
 			rel, _ := filepath.Rel(publicDir, path)
@@ -346,7 +376,7 @@ func loadStaticAssets(site *Site, root string, meta *meta) {
 			if err != nil {
 				return nil
 			}
-			site.Asset(rel, string(b))
+			registerStaticAsset(site, rel, b, true)
 			return nil
 		})
 	}
@@ -354,18 +384,21 @@ func loadStaticAssets(site *Site, root string, meta *meta) {
 	assetsDir := filepath.Join(root, "assets")
 	if st, err := os.Stat(assetsDir); err == nil && st.IsDir() {
 		_ = filepath.WalkDir(assetsDir, func(path string, d os.DirEntry, err error) error {
-			if err != nil || d.IsDir() {
+			if err != nil {
+				return nil
+			}
+			if d.IsDir() {
+				if d.Name() == "node_modules" {
+					return filepath.SkipDir
+				}
 				return nil
 			}
 			rel, _ := filepath.Rel(root, path)
-			rel = filepath.ToSlash(rel)
-			if _, exists := site.AssetBody(rel); !exists {
-				b, err := os.ReadFile(path)
-				if err != nil {
-					return nil
-				}
-				site.Asset(rel, string(b))
+			b, err := os.ReadFile(path)
+			if err != nil {
+				return nil
 			}
+			registerStaticAsset(site, rel, b, false)
 			return nil
 		})
 	}

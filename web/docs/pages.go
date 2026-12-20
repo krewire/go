@@ -116,7 +116,8 @@ func (b *Book) pageData(ch *Chapter, toc []tocEntry) pageData {
 		FooterText:  b.footerText,
 		Version:     version,
 		Theme:       b.theme,
-		Stylesheet:  b.stylesheetURL(version),
+		Stylesheet:  b.assetURL(StylesheetName, version),
+		Script:      b.assetURL(ScriptName, version),
 		BrandLogo:   b.brandLogo,
 		TotalSteps:  len(b.flattened()),
 		ProgressKey: "krewire-book-progress:" + b.base,
@@ -124,12 +125,8 @@ func (b *Book) pageData(ch *Chapter, toc []tocEntry) pageData {
 	}
 }
 
-// stylesheetURL is the URL of the book's own stylesheet, carrying the same
-// cache-busting query the host site uses. Without it this one asset would be
-// the only unversioned stylesheet on the page, so a reader could keep a stale
-// book stylesheet after a release while every other asset refreshes.
-func (b *Book) stylesheetURL(version string) string {
-	u := b.base + StylesheetName
+func (b *Book) assetURL(name, version string) string {
+	u := b.base + name
 	if version == "" {
 		return u
 	}
@@ -166,10 +163,10 @@ type pageData struct {
 	FooterText string
 	Version    string
 	Theme      *Theme
-	// Stylesheet is the full URL of the book's own stylesheet, including the
-	// cache-busting query. Templates link this instead of assembling the path
-	// from BasePath and the file name, so the name has a single owner.
+	// Stylesheet and Script are the resolved URLs of the unified Krewire UI
+	// stylesheet and TypeScript runtime, including any cache-busting query.
 	Stylesheet  string
+	Script      string
 	BrandLogo   string
 	StepIndex   int
 	TotalSteps  int

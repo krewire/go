@@ -122,3 +122,21 @@ func TestBundler_Minification(t *testing.T) {
 		t.Errorf("expected minified js, got %q", minJS)
 	}
 }
+
+func TestBundler_TranspilesTypeScriptAssets(t *testing.T) {
+	store := NewStore().Mount(fstest.MapFS{
+		"assets/app.ts": &fstest.MapFile{Data: []byte(`interface Cfg { ok: boolean; }
+const cfg: Cfg = { ok: true };
+export function boot(name: string): boolean { return cfg.ok && name.length > 0; }`)},
+	})
+	res, err := NewBundler().Bundle(store, nil, []string{"assets/app.ts"})
+	if err != nil {
+		t.Fatalf("bundle ts failed: %v", err)
+	}
+	if strings.Contains(res.JSContent, "interface Cfg") || strings.Contains(res.JSContent, ": Cfg") || strings.Contains(res.JSContent, ": string") {
+		t.Fatalf("expected TS types to be stripped, got:\n%s", res.JSContent)
+	}
+	if !strings.Contains(res.JSContent, "export function boot(name)") {
+		t.Fatalf("expected transpiled boot function, got:\n%s", res.JSContent)
+	}
+}

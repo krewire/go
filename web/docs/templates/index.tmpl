@@ -21,6 +21,7 @@
   </main>
 </div>
 {{template "footer" .}}
-{{range .Book.ExtraJS}}<script src="{{.}}"></script>
+{{if .Book.ExtraJS}}{{range .Book.ExtraJS}}<script src="{{.}}" defer></script>
+{{end}}{{else}}<script src="{{.Script}}" defer></script>
 {{end}}</body>
 </html>

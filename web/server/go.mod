@@ -11,6 +11,7 @@ require (
 	go.krewire.com/ui/core v0.0.0
 	go.krewire.com/ui/kiw v0.0.0
 	go.krewire.com/ui/node v0.0.0
+	go.krewire.com/ui/ts v0.0.0
 	go.krewire.com/ui/widget v0.0.0
 )
 
@@ -19,5 +20,6 @@ replace (
 	go.krewire.com/ui/core => ../../ui/core
 	go.krewire.com/ui/kiw => ../../ui/kiw
 	go.krewire.com/ui/node => ../../ui/node
+	go.krewire.com/ui/ts => ../../ui/ts
 	go.krewire.com/ui/widget => ../../ui/widget
 )

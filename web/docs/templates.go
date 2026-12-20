@@ -3,11 +3,16 @@ package book
 import (
 	"embed"
 	"html/template"
+
+	"go.krewire.com/ui/styles"
+	"go.krewire.com/ui/ts"
 )
 
-// content embeds the site templates and shipped assets.
+// content embeds the book HTML page templates. Stylesheets and runtime
+// scripts come directly from the unified Krewire UI Design System
+// (go.krewire.com/ui/styles and go.krewire.com/ui/ts) with zero fragmentation.
 //
-//go:embed templates assets
+//go:embed templates
 var content embed.FS
 
 // parseTemplates loads the page templates from the embedded filesystem.
@@ -15,24 +20,16 @@ func parseTemplates() (*template.Template, error) {
 	return template.ParseFS(content, "templates/*.tmpl")
 }
 
-// BookCSS returns the documentation reader layout and component stylesheet
-// (.topbar, .layout, .sidebar, .chapter, .overview-grid, theme toggle).
+// BookCSS returns the unified Krewire UI stylesheet (tokens, components,
+// and futuristic HUD reader layout).
 func BookCSS() string {
-	b, err := content.ReadFile("assets/book.css")
-	if err != nil {
-		return ThemeModeVarsCSS + "\n" + ThemeToggleCSS
-	}
-	return string(b) + "\n" + ThemeModeVarsCSS + "\n" + ThemeToggleCSS
+	return styles.CSS
 }
 
-// Assets returns the site's shipped assets: name to file body. The theme-mode
-// variables and toggle button styles are appended to the reader stylesheet so
-// consumers never hardcode them.
+// Assets returns the unified Krewire UI design system assets (CSS and TS runtime).
 func Assets() map[string]string {
-	body, err := content.ReadFile("assets/krewire.css")
-	if err != nil {
-		return map[string]string{"assets/krewire.css": "/* krewire default stylesheet */\n" + BookCSS()}
+	return map[string]string{
+		StylesheetName: styles.CSS,
+		ScriptName:     ts.Runtime(),
 	}
-	css := string(body) + "\n" + BookCSS()
-	return map[string]string{"assets/krewire.css": css}
 }

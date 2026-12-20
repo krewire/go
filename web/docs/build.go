@@ -14,12 +14,12 @@ const (
 	defaultLang = "en"
 )
 
-// Config configures a build.
-// StylesheetName is the output path of the stylesheet this package emits for
-// every book page. A host that renders a book into a directory it shares with a
-// site (see Config.ExtraCSS) must not also link this file from the site's own
-// asset plan, or the page would load it twice.
-const StylesheetName = "assets/krewire.css"
+// StylesheetName and ScriptName are the unified Krewire UI asset paths
+// emitted for standalone books so books and apps share one design system.
+const (
+	StylesheetName = "assets/krewire.css"
+	ScriptName     = "assets/krewire.js"
+)
 
 type Config struct {
 	// Title is the book title.
