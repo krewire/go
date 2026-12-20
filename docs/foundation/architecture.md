@@ -87,36 +87,41 @@ The Krewire architecture strictly enforces a **topological Directed Acyclic Grap
 
 ```mermaid
 flowchart TD
-    subgraph L5 ["Layer 5: Unified Apex Portals & Workspaces"]
-        Portals["dash · internal · krewire.com · krewire.github.io · templates"]
+    subgraph L6 ["Layer 6: Governance & AI Templates"]
+        Governance["internal · AGENTS.md · llms.txt · .mcp.json"]
     end
 
-    subgraph L4 ["Layer 4: Application Engines & PaaS"]
-        Engines["cloud (PaaS) · auth (Identity & SSO)"]
+    subgraph L5 ["Layer 5: Products & Portals"]
+        Products["auth · cloud · dash · agent · course · krewire.com · krewire.github.io"]
     end
 
-    subgraph L3 ["Layer 3: Universal Developer Driver & CLI"]
-        Driver["krew (driven by zero-configuration conventions)"]
+    subgraph L4 ["Layer 4: Single Developer Toolchain"]
+        Driver["krew"]
     end
 
-    subgraph L2 ["Layer 2: Modular Domain Libraries"]
-        DomainLibs["krewire modules (web, orm, cache, sec, ai) · hub adapters · ui · tui"]
+    subgraph L3 ["Layer 3: Krewire Framework"]
+        Framework["krewire · @krewire/framework"]
     end
 
-    subgraph L1 ["Layer 1: Core Foundation & Kernel"]
-        KernModel["model · lifecycle · errs · version"]
+    subgraph L2 ["Layer 2: Domain & Interface Engines"]
+        DomainLibs["go/* · ts/* · rs · php · py · test · ui · tui"]
     end
 
-    subgraph L0 ["Layer 0: Platform Foundation"]
-        StdLib["Go Standard Library (1.27.1+)"]
+    subgraph L1 ["Layer 1: Kernel & Contracts"]
+        Kernel["go/core/* · ts/core/*"]
     end
 
-    Portals --> Engines
-    Portals --> Driver
-    Engines --> Driver
-    Driver --> DomainLibs
-    DomainLibs --> KernModel
-    KernModel --> StdLib
+    subgraph L0 ["Layer 0: Language Runtimes & Stdlib"]
+        StdLib["Go stdlib (CGO_ENABLED=0) · Web/Node stdlib · Rust · PHP · Python"]
+    end
+
+    Governance --> Products
+    Products --> Framework
+    Products --> Driver
+    Driver --> Framework
+    Framework --> DomainLibs
+    DomainLibs --> Kernel
+    Kernel --> StdLib
 ```
 
 ---

@@ -1,6 +1,15 @@
 package styles
 
+import (
+	"regexp"
+	"strings"
+)
+
 // ThemeTokens holds the design token values for the design system.
+//
+// Values are never declared here. They are derived from the canonical
+// stylesheet embedded in this package so the Go API, the rendered CSS, and
+// every consumer share a single source of truth.
 type ThemeTokens struct {
 	// Colors
 	Primary          string
@@ -51,96 +60,111 @@ type ThemeTokens struct {
 	RadiusXL string
 }
 
-// LightTheme represents the Code Garden light palette with Krewire brand colors.
-var LightTheme = ThemeTokens{
-	Primary:          "#39D353",
-	PrimaryHover:     "#2ecc50",
-	PrimaryContent:   "#0B1F3B",
-	PrimarySubtle:    "rgba(57, 211, 83, 0.14)",
-	Secondary:        "#00D1C1",
-	SecondaryHover:   "#00b8aa",
-	SecondaryContent: "#0B1F3B",
-	SecondarySubtle:  "rgba(0, 209, 193, 0.14)",
-	Accent:           "#FF3B2E",
-	AccentHover:      "#e0281b",
-	AccentContent:    "#ffffff",
-	AccentSubtle:     "rgba(255, 59, 46, 0.14)",
-	Success:          "#39D353",
-	Info:             "#0284c7",
-	Warning:          "#f59e0b",
-	Error:            "#FF3B2E",
+var (
+	lightVars = cssVars(cssThemeBlock(baseCSS, ":root"))
+	// LightTheme is the light palette derived from the canonical stylesheet.
+	LightTheme = themeFromCSS(lightVars, nil)
+	// DarkTheme is the dark palette derived from the canonical stylesheet.
+	// Properties not overridden by the dark rule are inherited from :root.
+	DarkTheme = themeFromCSS(cssVars(cssThemeBlock(baseCSS, `[data-theme="dark"]`)), lightVars)
+)
 
-	BG:           "#FAF8F4",
-	BG2:          "#F2EDE4",
-	BG3:          "#E8E2D5",
-	FG:           "#0B1F3B",
-	FGMuted:      "#57677d",
-	FGSubtle:     "#8fa2bc",
-	Border:       "#e2ded4",
-	BorderSubtle: "#ede9e0",
-	BorderFocus:  "#39D353",
-	Surface:      "#ffffff",
-	SurfaceMuted: "#F2EDE4",
-	SurfaceGlass: "rgba(255, 255, 255, 0.78)",
-	BorderGlass:  "rgba(226, 222, 212, 0.75)",
+// themeFromCSS maps canonical custom property names onto ThemeTokens.
+// Only names are declared here; every value comes from the stylesheet.
+func themeFromCSS(v, inherited map[string]string) ThemeTokens {
+	merged := make(map[string]string, len(v)+len(inherited))
+	for name, value := range inherited {
+		merged[name] = value
+	}
+	for name, value := range v {
+		merged[name] = value
+	}
+	v = merged
+	return ThemeTokens{
+		Primary:          v["primary"],
+		PrimaryHover:     v["primary-hover"],
+		PrimaryContent:   v["primary-content"],
+		PrimarySubtle:    v["primary-subtle"],
+		Secondary:        v["secondary"],
+		SecondaryHover:   v["secondary-hover"],
+		SecondaryContent: v["secondary-content"],
+		SecondarySubtle:  v["secondary-subtle"],
+		Accent:           v["accent"],
+		AccentHover:      v["accent-hover"],
+		AccentContent:    v["accent-content"],
+		AccentSubtle:     v["accent-subtle"],
+		Success:          v["success"],
+		Info:             v["info"],
+		Warning:          v["warning"],
+		Error:            v["error"],
 
-	ShadowSM: "0 1px 2px 0 rgba(11, 31, 59, 0.05)",
-	Shadow:   "0 1px 3px 0 rgba(11, 31, 59, 0.08), 0 1px 2px -1px rgba(11, 31, 59, 0.05)",
-	ShadowMD: "0 4px 6px -1px rgba(11, 31, 59, 0.08), 0 2px 4px -2px rgba(11, 31, 59, 0.04)",
-	ShadowLG: "0 10px 15px -3px rgba(11, 31, 59, 0.08), 0 4px 6px -4px rgba(11, 31, 59, 0.03)",
-	ShadowXL: "0 20px 25px -5px rgba(11, 31, 59, 0.08), 0 8px 10px -6px rgba(11, 31, 59, 0.03)",
+		BG:           v["bg"],
+		BG2:          v["bg-2"],
+		BG3:          v["bg-3"],
+		FG:           v["fg"],
+		FGMuted:      v["fg-muted"],
+		FGSubtle:     v["fg-subtle"],
+		Border:       v["border"],
+		BorderSubtle: v["border-subtle"],
+		BorderFocus:  v["border-focus"],
+		Surface:      v["surface"],
+		SurfaceMuted: v["surface-muted"],
+		SurfaceGlass: v["surface-glass"],
+		BorderGlass:  v["border-glass"],
 
-	RadiusXS: "4px",
-	RadiusSM: "6px",
-	Radius:   "10px",
-	RadiusMD: "12px",
-	RadiusLG: "14px",
-	RadiusXL: "18px",
+		ShadowSM: v["shadow-sm"],
+		Shadow:   v["shadow"],
+		ShadowMD: v["shadow-md"],
+		ShadowLG: v["shadow-lg"],
+		ShadowXL: v["shadow-xl"],
+
+		RadiusXS: v["ui-radius-xs"],
+		RadiusSM: v["ui-radius-sm"],
+		Radius:   v["ui-radius"],
+		RadiusMD: v["ui-radius-md"],
+		RadiusLG: v["ui-radius-lg"],
+		RadiusXL: v["ui-radius-xl"],
+	}
 }
 
-// DarkTheme represents the Code Garden dark palette with Krewire brand colors.
-var DarkTheme = ThemeTokens{
-	Primary:          "#39D353",
-	PrimaryHover:     "#5eed75",
-	PrimaryContent:   "#0B1F3B",
-	PrimarySubtle:    "rgba(57, 211, 83, 0.18)",
-	Secondary:        "#00D1C1",
-	SecondaryHover:   "#33ddd0",
-	SecondaryContent: "#0B1F3B",
-	SecondarySubtle:  "rgba(0, 209, 193, 0.18)",
-	Accent:           "#FF5C52",
-	AccentHover:      "#ff7870",
-	AccentContent:    "#ffffff",
-	AccentSubtle:     "rgba(255, 92, 82, 0.18)",
-	Success:          "#39D353",
-	Info:             "#38bdf8",
-	Warning:          "#fbbf24",
-	Error:            "#f87171",
+// cssThemeBlock returns the balanced body of the first rule whose selector
+// list contains marker. This avoids duplicating theme declarations in Go.
+func cssThemeBlock(css, marker string) string {
+	idx := strings.Index(css, marker)
+	if idx < 0 {
+		return ""
+	}
+	open := strings.IndexByte(css[idx:], '{')
+	if open < 0 {
+		return ""
+	}
+	start := idx + open + 1
+	depth := 1
+	for i := start; i < len(css); i++ {
+		switch css[i] {
+		case '{':
+			depth++
+		case '}':
+			depth--
+			if depth == 0 {
+				return css[start:i]
+			}
+		}
+	}
+	return css[start:]
+}
 
-	BG:           "#0B1F3B",
-	BG2:          "#071527",
-	BG3:          "#0f284a",
-	FG:           "#FAF8F4",
-	FGMuted:      "#9cb0cb",
-	FGSubtle:     "#657e9f",
-	Border:       "#1c3a63",
-	BorderSubtle: "#132c4d",
-	BorderFocus:  "#39D353",
-	Surface:      "#0f284a",
-	SurfaceMuted: "#071527",
-	SurfaceGlass: "rgba(17, 38, 70, 0.75)",
-	BorderGlass:  "rgba(255, 255, 255, 0.08)",
+var (
+	cssCommentPattern = regexp.MustCompile(`(?s)/\*.*?\*/`)
+	cssVarPattern     = regexp.MustCompile(`--([a-zA-Z0-9-]+)\s*:\s*([^;{}]+);`)
+)
 
-	ShadowSM: "0 1px 2px 0 rgba(0, 0, 0, 0.4)",
-	Shadow:   "0 4px 6px -1px rgba(0, 0, 0, 0.5)",
-	ShadowMD: "0 6px 10px -2px rgba(0, 0, 0, 0.55)",
-	ShadowLG: "0 10px 15px -3px rgba(0, 0, 0, 0.6)",
-	ShadowXL: "0 20px 25px -5px rgba(0, 0, 0, 0.7)",
-
-	RadiusXS: "4px",
-	RadiusSM: "6px",
-	Radius:   "10px",
-	RadiusMD: "12px",
-	RadiusLG: "14px",
-	RadiusXL: "18px",
+// cssVars parses custom property declarations from a CSS rule body.
+func cssVars(block string) map[string]string {
+	vars := make(map[string]string)
+	block = cssCommentPattern.ReplaceAllString(block, "")
+	for _, match := range cssVarPattern.FindAllStringSubmatch(block, -1) {
+		vars[match[1]] = strings.TrimSpace(match[2])
+	}
+	return vars
 }

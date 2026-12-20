@@ -122,6 +122,6 @@ To execute the Mission while honoring the Three Pillars, Krewire enforces four c
 2. **Specification-Driven Context (SSOT)**:
    - Projects expose their authoritative context through `kiw context`, providing humans and AI agents with the same machine-readable truth (`model.ProjectContext`).
 3. **Strict Downward-Only Layering (ADR-E8P9D)**:
-   - Architecture follows the 6-layer pyramid: `Layer N` may import only `Layer < N`. Circular dependencies are physically prohibited.
+   - Architecture follows the 7-layer pyramid: `Layer N` may import only `Layer < N`. Circular dependencies are physically prohibited.
 4. **Autonomous AI-Native Ergonomics**:
    - Native integration with AI coding agents (`krew`, `boost`, IDE agents) via Model Context Protocol (MCP) and deterministic quality gates (`gofmt`, `go vet`, `go test`, `krew release --qualify`).

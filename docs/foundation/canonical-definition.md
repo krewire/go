@@ -50,7 +50,7 @@ Every repository, documentation portal, CLI command, presentation, and marketing
 
   The ecosystem spans the entire software development lifecycle—from early specification and autonomous AI agents, to typed domain libraries, pure-Go UI rendering, enterprise identity (SSO/RBAC), hybrid PaaS, and self-hosted server orchestration.
 
-  Everything in Krewire is governed by three non-negotiable architectural pillars: **Secure** (safety by default, stdlib-first, zero hardcoded secrets), **Sustain** (near-zero cost engineering, small RAM footprint (minimal services measured at 10–18 MiB RSS; [process baseline](../benchmarks/process-baseline.md))s, single static binary embed, permanent MIT open core), and **Scalable** (additive growth across seven pipeline stages without rewrites). Through this cohesive architecture, Krewire ensures that a single developer or small engineering team can build and afford sovereign, world-class digital products a decade into the future."
+  Everything in Krewire is governed by three non-negotiable architectural pillars: **Secure** (safety by default, stdlib-first, zero hardcoded secrets), **Sustain** (near-zero cost engineering, small RAM footprint (minimal services measured at 10–18 MiB RSS; [process baseline](../benchmarks/process-baseline.md)), single static binary embed, permanent MIT open core), and **Scalable** (additive growth across seven pipeline stages without rewrites). Through this cohesive architecture, Krewire ensures that a single developer or small engineering team can build and afford sovereign, world-class digital products a decade into the future."
 
 ---
 
@@ -68,7 +68,7 @@ To prevent organizational confusion, maintainers and AI agents must strictly obs
 - **Licensing**: 100% MIT Open Source forever.
 
 ### 3.3 Framework & Modular Libraries
-- **Definition**: The 36 independent Go modules housed under `krewire/*` (`web`, `orm`, `cache`, `sec`, `storage`, `resilience`, etc.; see the [Core Module Inventory](../modules/inventory.md)).
+- **Definition**: The 85 independent Go modules housed under `go/*` (`web`, `orm`, `cache`, `sec`, `storage`, `resilience`, etc.; see the [Core Module Inventory](../modules/inventory.md)).
 - **Rule**: Krewire is distributed as modular, composable libraries, not an inflexible mega-framework. Projects import only what they need; unreferenced packages add zero bytes and zero runtime cost.
 
 ### 3.4 Toolchain
@@ -80,7 +80,7 @@ To prevent organizational confusion, maintainers and AI agents must strictly obs
   - **Krew** (`krew`): Unified developer toolchain and CLI driver (Open Source, MIT).
   - **Krewire Agent** (`agent`): Autonomous AI agent engine and multi-provider LLM runtime (Open Source, MIT).
   - **Krewire TUI** (`tui`): Lightweight, pure-Go TUI framework and terminal design primitives with zero external dependencies (Open Source).
-  - **Krewire UI** (`ui`): clean, modern `.kiw` design system (66 components, Model C Go packages, pure Go & Tailwind CSS) (Open Source).
+  - **Krewire UI** (`ui`): clean, modern `.kiw` design system (101 components, Model C Go packages, pure Go & Tailwind CSS) (Open Source).
   - **Krewire Cloud** (`cloud`): Hybrid PaaS control plane, process supervisor, and edge gateway (Private Enterprise).
   - **Krewire Auth** (`auth`): Multi-tenant SSO (OIDC/SAML2), MFA (TOTP), and RBAC platform (Private Enterprise).
   - **Krewire Dash** (`dash`): AI-native virtual workspace, execution sandboxes, and collaboration console (Private Enterprise).

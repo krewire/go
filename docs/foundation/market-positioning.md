@@ -65,7 +65,7 @@ For independent developers and small engineering teams who face severe toolchain
 ### 4.3 Long-Term Expansion Segment: Go-Centric Enterprises
 - **Profile**: Mid-size to large organizations standardizing on Go for performance and reliability.
 - **Key Pain Points**: Supply chain vulnerabilities, divergent internal frameworks, and lack of standardized developer tooling.
-- **Krewire Value**: Defense-in-depth security defaults (stdlib-first, SafePath, zero committed secrets) and rigid 6-layer pyramid architecture enforcing downward-only dependencies.
+- **Krewire Value**: Defense-in-depth security defaults (stdlib-first, SafePath, zero committed secrets) and rigid 7-layer pyramid architecture enforcing downward-only dependencies.
 
 ---
 

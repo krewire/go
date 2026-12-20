@@ -182,7 +182,7 @@ The AI engineering model enforces Krewire's Three Pillars:
 2. **Sustain**:
    - Agent workflows enforce lean footprints and prevent dependency bloat from creeping into repositories.
 3. **Scalable**:
-   - Code produced by agents adheres strictly to the 7-stage progressive pipeline and 6-layer pyramid architecture, preventing monolithic rot.
+   - Code produced by agents adheres strictly to the 7-stage progressive pipeline and 7-layer pyramid architecture, preventing monolithic rot.
 
 > [!IMPORTANT]
 > The three pillars must always remain explicitly named **Secure**, **Sustain**, and **Scalable**. They serve as the foundational constraints for all autonomous agent behavior.

@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/krewire/go"
+	"go.krewire.com/core/version"
 )
 
 // Env is the checkout and toolchain under qualification.
@@ -147,7 +147,7 @@ func Run(ctx context.Context, env *Env, opts Options) (*Report, error) {
 	rep := &Report{
 		APIVersion: APIVersion, Kind: KindReport,
 		Commit: env.Commit, Dirty: env.Dirty, Module: env.Module,
-		Version:   krewire.VersionString(),
+		Version:   version.Build().String(),
 		Toolchain: Toolchain{Go: env.GoVersion, GOOS: runtime.GOOS, GOARCH: runtime.GOARCH, CGO: "0"},
 		StartedAt: start.UTC().Format(time.RFC3339),
 	}
