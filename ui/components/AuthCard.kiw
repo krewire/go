@@ -1,0 +1,6 @@
+<section class="kui-auth-card {#if class}{class}{/if}" {#if id}id="{id}"{/if} data-kiw-component="AuthCard">
+  {#if title}<h1 class="kui-text-2xl kui-font-black kui-tracking-tight kui-m-0">{title}</h1>{/if}
+  {#if subtitle}<p class="kui-text-sm kui-text-muted kui-mt-1.5 kui-mb-5">{subtitle}</p>{/if}
+  <div class="kui-auth-card-body">{body}</div>
+  {#if footer}<div class="kui-mt-5 kui-pt-4 kui-text-sm kui-text-muted">{footer}</div>{/if}
+</section>

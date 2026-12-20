@@ -1,0 +1,12 @@
+<header class="kui-page-header {#if class}{class}{/if}" {#if id}id="{id}"{/if} data-kiw-component="PageHeader">
+  <div>
+    {#if breadcrumb}<div class="kui-mb-2">{breadcrumb}</div>{/if}
+    {#if title}<h1 class="kui-page-header-title">{title}</h1>{/if}
+    {#if subtitle}<p class="kui-page-header-subtitle">{subtitle}</p>{/if}
+  </div>
+  {#if actions}
+  <div class="kui-page-header-actions">{actions}</div>
+  {:else if body}
+  <div class="kui-page-header-actions">{body}</div>
+  {/if}
+</header>
