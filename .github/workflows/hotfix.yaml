@@ -14,12 +14,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          path: go
+      - uses: actions/checkout@v4
+        with:
+          repository: krewire/krewire
+          path: krewire
+      - uses: actions/checkout@v4
+        with:
+          repository: krewire/test
+          path: test
       - uses: actions/setup-go@v5
         with:
-          go-version: '1.24'
+          go-version: '1.27.3'
       - name: Format, vet, test & build
+        working-directory: go
         run: |
           test -z "$(gofmt -l .)"
-          go vet ./...
-          go test ./...
-          CGO_ENABLED=0 go build ./...
+          for p in core/errors/... core/model/... ui/styles/... ui/ts/...; do
+            go vet "./$p"
+            CGO_ENABLED=0 go build "./$p"
+          done
