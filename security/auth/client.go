@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"os"
 	"strings"
 	"sync"
 	"time"
@@ -57,11 +58,18 @@ type Client struct {
 	cache      map[string]cachedSession
 }
 
-// NewClient returns a new Client pointing to canonical authURL.
+// DefaultAuthURL is the fallback URL for the Krewire Auth daemon when
+// neither authURL nor KREWIRE_AUTH_URL is provided.
+const DefaultAuthURL = "https://auth.krewire.com"
+
+// NewClient returns a new Client pointing to authURL (or KREWIRE_AUTH_URL / DefaultAuthURL).
 func NewClient(authURL string, opts ...ClientOption) *Client {
 	cleanURL := strings.TrimRight(authURL, "/")
 	if cleanURL == "" {
-		cleanURL = "https://auth.krewire.com"
+		cleanURL = strings.TrimRight(strings.TrimSpace(os.Getenv("KREWIRE_AUTH_URL")), "/")
+	}
+	if cleanURL == "" {
+		cleanURL = DefaultAuthURL
 	}
 	c := &Client{
 		authURL: cleanURL,
