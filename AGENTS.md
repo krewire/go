@@ -18,6 +18,7 @@ This repository is a **Pure Multi-Module Monorepo** comprising **85 independent 
   - `core/errors` depends only on the Go standard library.
   - `core/model` depends only on the Go standard library and `core/errors`.
   - No library module under `go/` may import `krew` CLI tooling.
+- **No Hardcoding (Strict SSOT Rule)**: Never hardcode secrets, URLs, ports, magic literals, duplicated palette/token tables, copied `krewire.css` stylesheets, or inline `<style>`/`<script>` blocks inside `web/docs`, `web/server`, or templates. Always consume the canonical single design system (`go.krewire.com/ui/styles`, `go.krewire.com/ui/components`, `go.krewire.com/ui/ts`) and `core/env` / `core/config`.
 - **No `src/` Directory**: Place Go packages directly under domain/category directories (`core/`, `security/`, `data/`, `web/`, `messaging/`, `async/`, `observability/`, `runtime/`, `api/`, `cloud/`, `ai/`, `mcp/`, `tui/`, `ui/`, `devtools/`, `cmd/`).
 
 ## Quality Gates
