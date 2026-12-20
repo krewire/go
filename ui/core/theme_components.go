@@ -30,15 +30,18 @@ const componentCSS = `
   color: var(--ui-fg);
   cursor: pointer;
   text-decoration: none;
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s ease, border-color 0.16s ease;
 }
 .ui-btn:hover {
   transform: translateY(-1px);
-  box-shadow: var(--ui-shadow);
+  border-color: color-mix(in srgb, var(--ui-secondary) 48%, transparent);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--ui-secondary) 18%, transparent), var(--ui-shadow);
 }
 .ui-btn-primary {
-  background: var(--ui-primary);
+  background: linear-gradient(135deg, var(--ui-primary), color-mix(in srgb, var(--ui-primary) 65%, var(--ui-secondary)));
   color: var(--ui-primary-content);
+  border-color: color-mix(in srgb, var(--ui-primary) 75%, var(--ui-secondary));
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--ui-primary) 26%, transparent);
 }
 .ui-btn-secondary {
   background: var(--ui-secondary);
@@ -71,11 +74,21 @@ const componentCSS = `
 .ui-badge-error { background: var(--ui-error); color: #fff; }
 
 .ui-card {
-  background: var(--ui-bg);
-  border: 1px solid var(--ui-border);
+  position: relative;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--ui-bg) 82%, transparent);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid color-mix(in srgb, var(--ui-secondary) 22%, var(--ui-border));
   border-radius: var(--ui-radius);
   box-shadow: var(--ui-shadow);
   padding: 1.25rem;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.ui-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--ui-secondary) 48%, transparent);
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--ui-secondary) 14%, transparent), var(--ui-shadow);
 }
 .ui-card-header {
   border-bottom: 1px solid var(--ui-border);

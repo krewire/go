@@ -4,11 +4,16 @@ import (
 	_ "embed"
 )
 
-// CSS contains the canonical Krewire unified stylesheet bundle with design tokens,
-// CSS variables, base resets, atomic controls, and responsive layout primitives.
-//
 //go:embed krewire.css
-var CSS string
+var baseCSS string
+
+//go:embed reader.css
+var readerCSS string
+
+// CSS contains the canonical Krewire unified stylesheet bundle with design tokens,
+// CSS variables, base resets, atomic controls, reader/docs layout, and futuristic
+// HUD primitives.
+var CSS = baseCSS + "\n" + readerCSS
 
 // Compile processes a directory and generates a tree-shaken, purged KrewireCSS stylesheet.
 func Compile(root string, opts ...Option) (string, error) {

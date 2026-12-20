@@ -42,22 +42,24 @@
   border-collapse: collapse;
   text-align: left;
   font-size: 0.85rem;
-  color: var(--fg, #1c1917);
-  background: var(--bg, #fafaf9);
+  color: var(--fg, #0B1F3B);
+  background: var(--surface-glass, var(--surface, #ffffff));
+  backdrop-filter: blur(12px);
 }
 .kiw-table th {
-  padding: 0.55rem 0.75rem;
+  padding: 0.6rem 0.85rem;
   font-weight: 800;
   text-transform: uppercase;
   font-size: 0.72rem;
-  letter-spacing: 0.05em;
-  background: var(--bg-2, #f2ede4);
-  border-bottom: 1px solid var(--border-subtle, var(--border));
+  letter-spacing: 0.06em;
+  color: var(--fg-muted, #57677d);
+  background: color-mix(in srgb, var(--bg-2, #f2ede4) 70%, transparent);
+  border-bottom: 1px solid var(--border-glass, var(--border));
   white-space: nowrap;
 }
 .kiw-table td {
-  padding: 0.6rem 0.75rem;
-  border-bottom: 1px solid var(--border, #1c1917);
+  padding: 0.65rem 0.85rem;
+  border-bottom: 1px solid var(--border-subtle, var(--border));
 }
 @media (min-width: 640px) {
   .kiw-table {

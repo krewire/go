@@ -76,14 +76,15 @@
     padding: 0.55rem 1.15rem;
   }
 }
-.kiw-tab:hover { color: var(--fg, #1c1917); background: var(--bg-2, #f2ede4); }
-.kiw-tab:focus-visible { outline: 2px solid var(--primary, #10b981); outline-offset: 2px; }
+.kiw-tab:hover { color: var(--fg, #0B1F3B); background: color-mix(in srgb, var(--secondary, #00D1C1) 10%, transparent); }
+.kiw-tab:focus-visible { outline: 2px solid var(--primary, #39D353); outline-offset: 2px; }
 /* The active tab is marked by the host (aria-selected) so styling never
    contradicts what assistive technology reports. */
 .kiw-tab[aria-selected="true"],
 .kiw-tab.is-active {
-  color: var(--fg, #1c1917);
-  background: var(--bg, #fafaf9);
-  border-bottom-color: var(--border, #1c1917);
+  color: var(--primary, #39D353);
+  background: color-mix(in srgb, var(--primary, #39D353) 12%, transparent);
+  border-bottom-color: var(--primary, #39D353);
+  box-shadow: 0 2px 12px color-mix(in srgb, var(--primary, #39D353) 20%, transparent);
 }
 </style>

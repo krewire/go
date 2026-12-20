@@ -46,21 +46,22 @@
 }
 .field-input {
   width: 100%;
-  padding: 0.6rem 0.85rem;
+  padding: 0.62rem 0.88rem;
   font-size: 0.9rem;
   font-family: inherit;
-  border-radius: calc(var(--radius, 10px) - 2px);
-  border: 1px solid var(--border-subtle, var(--border));
-  background: var(--bg-2, #f0ede5);
-  color: var(--fg, #1c1917);
+  border-radius: var(--radius, 10px);
+  border: 1px solid var(--border-glass, var(--border));
+  background: var(--surface-glass, var(--surface, #ffffff));
+  backdrop-filter: blur(8px);
+  color: var(--fg, #0B1F3B);
   box-shadow: var(--shadow-sm, 0 1px 2px 0 rgba(0, 0, 0, 0.04));
   outline: none;
   box-sizing: border-box;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
 }
 .field-input:focus {
-  border-color: var(--primary, #39D353);
-  box-shadow: 0 0 0 2px rgba(57, 211, 83, 0.25);
+  border-color: var(--secondary, #00D1C1);
+  box-shadow: 0 0 0 3px rgba(0, 209, 193, 0.18), 0 0 14px rgba(57, 211, 83, 0.12);
 }
 .field-input.has-error {
   border-color: var(--error, #FF3B2E);

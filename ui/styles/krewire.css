@@ -2232,18 +2232,25 @@ body::after {
 }
 header,
 nav.navbar {
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid color-mix(in srgb, var(--secondary, #00D1C1) 22%, var(--border-subtle, var(--border)));
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border-bottom: 1px solid color-mix(in srgb, var(--secondary, #00D1C1) 24%, var(--border-subtle, var(--border)));
+  transition: box-shadow 220ms ease, border-color 220ms ease;
+}
+header[data-kui-scrolled="true"],
+nav.navbar[data-kui-scrolled="true"] {
+  border-bottom-color: color-mix(in srgb, var(--secondary, #00D1C1) 46%, transparent);
+  box-shadow: 0 10px 30px rgba(2, 9, 20, 0.16);
 }
 .card,
 .metric-card,
 .stat-card {
   position: relative;
   overflow: hidden;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  transition: transform 200ms var(--ui-ease-default),
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 220ms var(--ui-ease-default),
               border-color 200ms ease,
               box-shadow 220ms ease;
 }

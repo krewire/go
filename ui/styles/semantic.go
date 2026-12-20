@@ -83,6 +83,8 @@ var SemanticComponents = []SemanticComponent{
   height: 6px;
   border-radius: 50%;
   background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+  animation: kui-pulse-ring 2.4s infinite;
   display: inline-block;
 }`,
 	},
@@ -198,15 +200,17 @@ var SemanticComponents = []SemanticComponent{
 .btn-lg { padding: 0.625rem 1.25rem; font-size: 1rem; border-radius: var(--radius-lg, 12px); }
 
 .btn-primary, button.btn-primary, a.btn-primary {
-  background: var(--primary, #39D353);
+  background: linear-gradient(135deg, var(--primary, #39D353), color-mix(in srgb, var(--primary, #39D353) 65%, var(--secondary, #00D1C1)));
   color: var(--primary-content, #0B1F3B) !important;
-  border-color: var(--primary, #39D353);
+  border-color: color-mix(in srgb, var(--primary, #39D353) 75%, var(--secondary, #00D1C1));
+  box-shadow: 0 6px 20px rgba(57, 211, 83, 0.24);
 }
 .btn-primary:hover:not(:disabled):not([aria-disabled="true"]),
 button.btn-primary:hover:not(:disabled):not([aria-disabled="true"]),
 a.btn-primary:hover:not(:disabled):not([aria-disabled="true"]) {
-  background: var(--primary-hover, #2ecc50);
-  border-color: var(--primary-hover, #2ecc50);
+  background: linear-gradient(135deg, var(--primary-hover, #2ecc50), var(--secondary, #00D1C1));
+  border-color: var(--secondary, #00D1C1);
+  box-shadow: 0 10px 28px rgba(0, 209, 193, 0.3);
   color: var(--primary-content, #0B1F3B) !important;
 }
 
@@ -322,9 +326,12 @@ a.btn-ghost:hover:not(:disabled):not([aria-disabled="true"]) {
   display: flex;
   align-items: flex-start;
   gap: 0.75rem;
-  padding: 0.85rem 1.15rem;
-  border-radius: var(--radius, 8px);
-  border: 1px solid var(--border, #e7e5e4);
+  padding: 0.9rem 1.2rem;
+  border-radius: var(--radius-md, 10px);
+  border: 1px solid var(--border-glass, var(--border));
+  border-left: 3px solid var(--secondary, #00D1C1);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   box-shadow: var(--ui-shadow-sm);
   margin: 1rem 0;
   font-size: 0.875rem;
@@ -363,24 +370,28 @@ a.btn-ghost:hover:not(:disabled):not([aria-disabled="true"]) {
   color: var(--fg, #1c1917);
 }
 .alert-info {
-  background: rgba(13, 148, 136, 0.08);
-  border-color: rgba(13, 148, 136, 0.2);
-  color: var(--fg, #1c1917);
+  background: rgba(0, 209, 193, 0.08);
+  border-color: rgba(0, 209, 193, 0.25);
+  border-left-color: var(--secondary, #00D1C1);
+  color: var(--fg, #0B1F3B);
 }
 .alert-success {
-  background: rgba(16, 185, 129, 0.08);
-  border-color: rgba(16, 185, 129, 0.2);
-  color: var(--fg, #1c1917);
+  background: rgba(57, 211, 83, 0.09);
+  border-color: rgba(57, 211, 83, 0.26);
+  border-left-color: var(--primary, #39D353);
+  color: var(--fg, #0B1F3B);
 }
 .alert-warning {
-  background: rgba(245, 158, 11, 0.08);
-  border-color: rgba(245, 158, 11, 0.2);
-  color: var(--fg, #1c1917);
+  background: rgba(245, 158, 11, 0.09);
+  border-color: rgba(245, 158, 11, 0.26);
+  border-left-color: var(--warning, #f59e0b);
+  color: var(--fg, #0B1F3B);
 }
 .alert-error, .alert-danger {
-  background-color: rgba(239, 68, 68, 0.08);
-  border-color: rgba(239, 68, 68, 0.25);
-  color: #991b1b;
+  background-color: rgba(255, 59, 46, 0.09);
+  border-color: rgba(255, 59, 46, 0.28);
+  border-left-color: var(--accent, #FF3B2E);
+  color: var(--accent, #FF3B2E);
   box-shadow: var(--ui-shadow-sm);
 }
 .alert-error .alert-icon, .alert-danger .alert-icon {
@@ -476,8 +487,8 @@ textarea.form-textarea, .field-textarea {
 }
 input.form-input:focus, .field-input:focus,
 select.form-select:focus, textarea.form-textarea:focus {
-  border-color: var(--primary, #39D353);
-  box-shadow: 0 0 0 2px rgba(57, 211, 83, 0.2);
+  border-color: var(--secondary, #00D1C1);
+  box-shadow: 0 0 0 3px rgba(0, 209, 193, 0.18), 0 0 14px rgba(57, 211, 83, 0.12);
 }
 .field-input.has-error, input.form-input.has-error {
   border-color: var(--error, #FF3B2E);
@@ -873,7 +884,8 @@ html.sidebar-collapsed .app-sidebar-wrap {
   text-decoration: none;
 }
 .sidebar-link.is-active {
-  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--primary) 16%, transparent), color-mix(in srgb, var(--secondary) 8%, transparent));
+  border-left: 2px solid var(--primary);
   color: var(--primary);
   font-weight: 700;
 }

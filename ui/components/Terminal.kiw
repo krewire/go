@@ -35,21 +35,31 @@
 <style>
 .terminal {
   position: relative;
-  background: #0B1F3B;
-  color: #fafaf9;
-  border-radius: var(--radius-md, 12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: var(--ui-shadow-md, 0 6px 16px -4px rgba(11, 31, 59, 0.08));
+  background: linear-gradient(180deg, #0d2546 0%, #071527 100%);
+  color: #FAF8F4;
+  border-radius: var(--radius-lg, 14px);
+  border: 1px solid rgba(0, 209, 193, 0.28);
+  box-shadow: 0 12px 32px -6px rgba(2, 9, 20, 0.42), 0 0 24px rgba(0, 209, 193, 0.12);
   box-sizing: border-box;
   max-width: 100%;
   overflow: hidden;
 }
+.terminal::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(57, 211, 83, 0.7), rgba(0, 209, 193, 0.8), transparent);
+  pointer-events: none;
+}
 html[data-theme="dark"] .terminal,
 [data-theme="dark"] .terminal,
 .dark .terminal {
-  background: #071426;
-  border-color: rgba(255, 255, 255, 0.08);
-  box-shadow: 0 6px 20px -4px rgba(0, 0, 0, 0.3);
+  background: linear-gradient(180deg, #08182e 0%, #040d1a 100%);
+  border-color: rgba(0, 209, 193, 0.34);
+  box-shadow: 0 14px 36px -6px rgba(0, 0, 0, 0.55), 0 0 28px rgba(0, 209, 193, 0.16);
 }
 .terminal-bar {
   display: flex;

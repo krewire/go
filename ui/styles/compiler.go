@@ -81,6 +81,11 @@ func (c *Compiler) GenerateCSS(classes []string) string {
 		sb.WriteString("/* --- Semantic Components --- */\n")
 		sb.WriteString(semanticCSS)
 	}
+	if c.includeAll || hasAnyTrigger(usedMap, "layout", "docs-layout", "sidebar", "toc", "chapter", "crumbs", "pager", "learning-guide", "learning-progress", "overview-grid", "right-rail", "theme-toggle") {
+		sb.WriteString("\n/* --- Unified Reader & Docs HUD Layout --- */\n")
+		sb.WriteString(readerCSS)
+		sb.WriteString("\n")
+	}
 
 	// 4. Utility Classes (Purged / JIT On-Demand)
 	baseRules := make([]*Rule, 0)
@@ -343,9 +348,16 @@ body::after {
 
 header,
 nav.navbar {
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid color-mix(in srgb, var(--secondary, #00D1C1) 22%, var(--border-subtle, var(--border)));
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border-bottom: 1px solid color-mix(in srgb, var(--secondary, #00D1C1) 24%, var(--border-subtle, var(--border)));
+  transition: box-shadow 220ms ease, border-color 220ms ease, background-color 220ms ease;
+}
+
+header[data-kui-scrolled="true"],
+nav.navbar[data-kui-scrolled="true"] {
+  border-bottom-color: color-mix(in srgb, var(--secondary, #00D1C1) 46%, transparent);
+  box-shadow: 0 10px 30px rgba(2, 9, 20, 0.16);
 }
 
 .card,
@@ -353,9 +365,10 @@ nav.navbar {
 .stat-card {
   position: relative;
   overflow: hidden;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
               border-color 200ms ease,
               box-shadow 220ms ease;
 }
@@ -371,7 +384,7 @@ nav.navbar {
   transition: opacity 220ms ease;
   background: radial-gradient(
     280px circle at var(--mx, 50%) var(--my, 50%),
-    color-mix(in srgb, var(--secondary, #00D1C1) 14%, transparent),
+    color-mix(in srgb, var(--secondary, #00D1C1) 16%, transparent),
     transparent 70%
   );
 }
@@ -379,8 +392,8 @@ nav.navbar {
 .card:hover,
 .metric-card:hover,
 .stat-card:hover {
-  transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--secondary, #00D1C1) 48%, transparent);
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-2px);
+  border-color: color-mix(in srgb, var(--secondary, #00D1C1) 52%, transparent);
   box-shadow: var(--kui-glow-secondary), var(--shadow-md);
 }
 
@@ -388,6 +401,39 @@ nav.navbar {
 .metric-card:hover::before,
 .stat-card:hover::before {
   opacity: 1;
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-sso {
+  position: relative;
+  overflow: hidden;
+  transform: translate(var(--mag-x, 0px), var(--mag-y, 0px));
+}
+
+.btn-primary::after,
+.btn-secondary::after,
+.btn-sso::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+  transform: skewX(-20deg);
+  transition: left 480ms ease;
+  pointer-events: none;
+}
+
+.btn-primary:hover::after,
+.btn-secondary:hover::after,
+.btn-sso:hover::after {
+  left: 160%;
+}
+
+.btn[data-kui-pulse="1"] {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary, #39D353) 35%, transparent);
 }
 
 h1 span.kui-text-primary,
@@ -398,6 +444,15 @@ h1 span.text-primary {
   background-clip: text;
   color: transparent;
   animation: kui-gradient-flow 7s ease infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 a {
@@ -540,4 +595,13 @@ func (c *Compiler) renderAnimations() string {
     transition: none !important;
   }
 }`
+}
+
+func hasAnyTrigger(used map[string]bool, keys ...string) bool {
+	for _, k := range keys {
+		if used[k] {
+			return true
+		}
+	}
+	return false
 }
