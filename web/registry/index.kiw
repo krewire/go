@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Krewire Package Registry — {{.Domain}}</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  {{if .StylesPath}}<link rel="stylesheet" href="{{.StylesPath}}">{{end}}
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="border-b px-4 sm:px-6 lg:px-8 py-4">
+    <div class="w-full max-w-[1920px] mx-auto flex items-center justify-between gap-4 flex-wrap">
+      <a href="/" class="flex items-center gap-2 font-bold text-lg">
+        <img src="/favicon.svg" alt="Krewire" width="28" height="28">
+        <strong>Krewire</strong>
+        <span class="badge badge-primary">Registry</span>
+      </a>
+      <nav class="flex items-center gap-2 flex-wrap text-sm">
+        <a href="/" class="btn {{if eq .ActiveLang ""}}btn-primary{{else}}btn-outline{{end}} btn-sm">All ({{.TotalCount}})</a>
+        {{range .Filters}}
+        <a href="/?lang={{.Key}}" class="btn {{if .Active}}btn-primary{{else}}btn-outline{{end}} btn-sm">{{.Label}} ({{.Count}})</a>
+        {{end}}
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 py-10 grid gap-10">
+    <section class="grid gap-3">
+      <h1 class="text-4xl font-bold tracking-tight">Krewire Package Registry</h1>
+      <p class="text-muted">Official packages for every language in the Krewire ecosystem — install directly with your native package manager.</p>
+    </section>
+
+    {{range .Sections}}
+    <section class="grid gap-4">
+      <div class="flex items-center justify-between gap-4 flex-wrap border-b pb-3">
+        <div class="flex items-center gap-3">
+          <h2 class="text-2xl font-bold">{{.Label}}</h2>
+          <span class="badge badge-primary">{{.Count}}</span>
+        </div>
+        <code class="text-xs text-muted">{{.Hint}}</code>
+      </div>
+      <div class="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+        {{range .Packages}}
+        <article class="card p-5 grid gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="badge badge-neutral">{{.Version}}</span>
+            {{if .RepoURL}}<a href="{{.RepoURL}}" target="_blank" rel="noopener" class="text-xs font-semibold hover:underline">Source ↗</a>{{end}}
+          </div>
+          <h3 class="font-bold text-base break-all">{{.Name}}</h3>
+          <p class="text-sm text-muted">{{.Description}}</p>
+          <pre class="text-xs font-mono p-2 rounded border overflow-x-auto"><code>{{.Install}}</code></pre>
+        </article>
+        {{end}}
+      </div>
+    </section>
+    {{end}}
+  </main>
+
+  <footer class="footer border-t py-6 px-6 text-center text-xs text-muted">
+    <a href="https://krewire.com/">Krewire</a> · <a href="https://krewire.com/docs">Docs</a> · <a href="/v1/index.json">JSON Index</a>
+  </footer>
+</body>
+</html>
