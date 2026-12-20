@@ -280,13 +280,124 @@ func (c *Compiler) renderResets() string {
   box-sizing: border-box;
 }
 
+:root {
+  --kui-glow-primary: 0 0 24px rgba(57, 211, 83, 0.28);
+  --kui-glow-secondary: 0 0 24px rgba(0, 209, 193, 0.24);
+  --kui-glow-accent: 0 0 20px rgba(255, 59, 46, 0.22);
+  --kui-hud-grid: rgba(11, 31, 59, 0.045);
+}
+
+html[data-theme="dark"],
+.dark {
+  --kui-glow-primary: 0 0 28px rgba(57, 211, 83, 0.36);
+  --kui-glow-secondary: 0 0 28px rgba(0, 209, 193, 0.32);
+  --kui-glow-accent: 0 0 24px rgba(255, 92, 82, 0.28);
+  --kui-hud-grid: rgba(156, 176, 203, 0.055);
+}
+
+@keyframes kui-gradient-flow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes kui-pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgba(57, 211, 83, 0.55); }
+  70% { box-shadow: 0 0 0 8px rgba(57, 211, 83, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(57, 211, 83, 0); }
+}
+
 body {
   margin: 0;
+  position: relative;
   background-color: var(--bg);
   color: var(--fg);
   font-family: var(--ui-font-sans);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--kui-hud-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--kui-hud-grid) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 8%, #000 35%, transparent 100%);
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(640px circle at 12% 6%, color-mix(in srgb, var(--primary, #39D353) 9%, transparent), transparent 65%),
+    radial-gradient(680px circle at 88% 10%, color-mix(in srgb, var(--secondary, #00D1C1) 8%, transparent), transparent 65%);
+}
+
+header,
+nav.navbar {
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid color-mix(in srgb, var(--secondary, #00D1C1) 22%, var(--border-subtle, var(--border)));
+}
+
+.card,
+.metric-card,
+.stat-card {
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 200ms ease,
+              box-shadow 220ms ease;
+}
+
+.card::before,
+.metric-card::before,
+.stat-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  background: radial-gradient(
+    280px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--secondary, #00D1C1) 14%, transparent),
+    transparent 70%
+  );
+}
+
+.card:hover,
+.metric-card:hover,
+.stat-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--secondary, #00D1C1) 48%, transparent);
+  box-shadow: var(--kui-glow-secondary), var(--shadow-md);
+}
+
+.card:hover::before,
+.metric-card:hover::before,
+.stat-card:hover::before {
+  opacity: 1;
+}
+
+h1 span.kui-text-primary,
+h1 span.text-primary {
+  background: linear-gradient(120deg, var(--primary, #39D353), var(--secondary, #00D1C1), var(--primary, #39D353));
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: kui-gradient-flow 7s ease infinite;
 }
 
 a {
