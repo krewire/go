@@ -6,6 +6,7 @@ package registry
 
 import (
 	"crypto/sha256"
+	_ "embed"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
@@ -13,6 +14,9 @@ import (
 	"net/http"
 	"strings"
 )
+
+//go:embed favicon.svg
+var faviconSVG []byte
 
 // DefaultDomain is the canonical host for the unified polyglot registry.
 const DefaultDomain = "pkg.krewire.com"
@@ -66,6 +70,10 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case p == "/" || p == "/index.html":
 		s.handleIndex(w, r)
+	case p == "/favicon.svg":
+		w.Header().Set("Content-Type", "image/svg+xml")
+		w.Header().Set("Cache-Control", "public, max-age=86400")
+		_, _ = w.Write(faviconSVG)
 	case s.stylesPath != "" && p == s.stylesPath:
 		w.Header().Set("Content-Type", "text/css; charset=utf-8")
 		w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
@@ -120,13 +128,13 @@ func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	var b strings.Builder
 	b.WriteString(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">`)
-	fmt.Fprintf(&b, `<title>Krewire Package Registry — %s</title>`, html.EscapeString(s.domain))
+	fmt.Fprintf(&b, `<title>Krewire Package Registry — %s</title><link rel="icon" type="image/svg+xml" href="/favicon.svg">`, html.EscapeString(s.domain))
 	if s.stylesPath != "" {
 		fmt.Fprintf(&b, `<link rel="stylesheet" href="%s">`, s.stylesPath)
 	}
 	b.WriteString(`</head><body class="min-h-screen flex flex-col">`)
 	b.WriteString(`<header class="border-b px-4 sm:px-6 lg:px-8 py-4"><div class="w-full max-w-[1920px] mx-auto flex items-center justify-between gap-4 flex-wrap">`)
-	b.WriteString(`<a href="/" class="flex items-center gap-2 font-bold text-lg"><span>Krewire</span><span class="badge badge-primary">Registry</span></a>`)
+	b.WriteString(`<a href="/" class="flex items-center gap-2 font-bold text-lg"><img src="/favicon.svg" alt="Krewire" width="28" height="28"><strong>Krewire</strong><span class="badge badge-primary">Registry</span></a>`)
 	b.WriteString(`<nav class="flex items-center gap-2 flex-wrap text-sm">`)
 	allCls := "btn btn-outline btn-sm"
 	if langFilter == "" {

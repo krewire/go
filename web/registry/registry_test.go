@@ -26,6 +26,7 @@ func TestRegistryEndpoints(t *testing.T) {
 		want string
 	}{
 		{"/", "Krewire Package Registry"},
+		{"/favicon.svg", "<svg"},
 		{"/?lang=go", "core/errors"},
 		{"/healthz", `"status":"ok"`},
 		{"/v1/index.json", `"pkg.krewire.com"`},
