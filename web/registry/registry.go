@@ -60,7 +60,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		s.handleIndex(w, r)
 	case p == "/assets/krewire.css" && s.stylesCSS != "":
 		w.Header().Set("Content-Type", "text/css; charset=utf-8")
-		w.Header().Set("Cache-Control", "public, max-age=3600")
+		w.Header().Set("Cache-Control", "public, max-age=300")
 		_, _ = w.Write([]byte(s.stylesCSS))
 	case p == "/healthz":
 		writeJSON(w, http.StatusOK, map[string]any{"status": "ok", "domain": s.domain, "packages": len(s.packages)})
@@ -110,7 +110,7 @@ func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 	b.WriteString(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">`)
 	fmt.Fprintf(&b, `<title>Krewire Package Registry — %s</title>`, html.EscapeString(s.domain))
 	if s.stylesCSS != "" {
-		b.WriteString(`<link rel="stylesheet" href="/assets/krewire.css">`)
+		b.WriteString(`<link rel="stylesheet" href="/assets/krewire.css?v=3">`)
 	}
 	b.WriteString(`</head><body class="min-h-screen flex flex-col">`)
 	b.WriteString(`<header class="border-b px-4 sm:px-6 lg:px-8 py-4"><div class="w-full max-w-[1920px] mx-auto flex items-center justify-between gap-4 flex-wrap">`)
