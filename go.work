@@ -12,8 +12,8 @@ use (
 	./ai/tools
 	./api/contract
 	./core/app
-	./tui/core
-	./tui/term
+	../tui/core
+	../tui/term
 	../ui/components
 	../ui/core
 	../ui/dsl
