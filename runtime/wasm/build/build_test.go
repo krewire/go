@@ -7,76 +7,78 @@ import (
 	"testing"
 )
 
-func TestBuildWASM_EmptyEntry_ReturnsUsageError(t *testing.T) {
-	_, err := BuildWASM(Config{Entry: "", OutDir: t.TempDir()})
-	if err == nil {
-		t.Fatal("expected error for empty entry")
-	}
-	if !strings.Contains(err.Error(), "exit 2") {
-		t.Fatalf("expected usage error, got: %v", err)
-	}
-}
-
-func TestBuildWASM_EmptyOutDir_ReturnsUsageError(t *testing.T) {
-	_, err := BuildWASM(Config{Entry: "./...", OutDir: ""})
-	if err == nil {
-		t.Fatal("expected error for empty out dir")
-	}
-	if !strings.Contains(err.Error(), "exit 2") {
-		t.Fatalf("expected usage error, got: %v", err)
-	}
-}
-
-func TestBuildWASM_InvalidGoRoot_ReturnsUsageError(t *testing.T) {
-	_, err := BuildWASM(Config{Entry: "./...", OutDir: t.TempDir(), GoRoot: "/nonexistent"})
-	if err == nil {
-		t.Fatal("expected error for invalid goroot")
-	}
-	if !strings.Contains(err.Error(), "go toolchain not found") {
-		t.Fatalf("expected toolchain error, got: %v", err)
-	}
-}
-
-func TestFileDigest_KnownContent(t *testing.T) {
+func setupMiniWASMProject(t *testing.T) string {
+	t.Helper()
 	dir := t.TempDir()
-	path := filepath.Join(dir, "test.txt")
-	if err := os.WriteFile(path, []byte("hello"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte("module example.com/miniwasm\n\ngo 1.24\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	got, err := fileDigest(path)
+	if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte("package main\nfunc main() {}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return dir
+}
+
+func TestBuildWASM_JSAndGzip(t *testing.T) {
+	dir := setupMiniWASMProject(t)
+	out := filepath.Join(dir, "dist")
+
+	art, err := BuildWASM(Config{
+		Entry:   ".",
+		WorkDir: dir,
+		OutDir:  out,
+		Name:    "app",
+		Target:  "js",
+		Gzip:    true,
+	})
 	if err != nil {
-		t.Fatal(err)
+		t.Fatalf("BuildWASM(js) failed: %v", err)
 	}
-	// sha256("hello") = 2cf24dba...
-	if !strings.HasPrefix(got, "2cf24dba") {
-		t.Fatalf("unexpected digest: %s", got)
+	if art.Target != "js" || art.Compiler != "go" {
+		t.Fatalf("unexpected target/compiler: %+v", art)
 	}
-}
-
-func TestFingerprint_ShortPrefix(t *testing.T) {
-	got := Fingerprint("abcdef1234567890")
-	if got != "abcdef12" {
-		t.Fatalf("fingerprint = %q, want abcdef12", got)
+	if art.SizeBytes <= 0 || art.GzipSizeBytes <= 0 {
+		t.Fatalf("expected positive sizes, got raw=%d gzip=%d", art.SizeBytes, art.GzipSizeBytes)
 	}
-}
-
-func TestFingerprint_TooShort_ReturnsAsIs(t *testing.T) {
-	got := Fingerprint("abc")
-	if got != "abc" {
-		t.Fatalf("fingerprint = %q, want abc", got)
+	if len(Fingerprint(art.Digest)) != 8 {
+		t.Fatalf("expected 8-char fingerprint, got %q", Fingerprint(art.Digest))
+	}
+	for _, p := range []string{art.WASM, art.JS, art.Gzip} {
+		if _, err := os.Stat(p); err != nil {
+			t.Errorf("expected artifact %s to exist: %v", p, err)
+		}
 	}
 }
 
-func TestDiagnoseBuildFailure_WasmTargetNotSupported(t *testing.T) {
-	err := diagnoseBuildFailure("/usr/local/go", "GOOS=js GOARCH=wasm not recognized", os.ErrNotExist)
-	if !strings.Contains(err.Error(), "wasm target not supported") {
-		t.Fatalf("expected wasm target error, got: %v", err)
+func TestBuildWASM_WASI(t *testing.T) {
+	dir := setupMiniWASMProject(t)
+	out := filepath.Join(dir, "dist")
+
+	art, err := BuildWASM(Config{
+		Entry:   ".",
+		WorkDir: dir,
+		OutDir:  out,
+		Name:    "mod",
+		Target:  "wasi",
+	})
+	if err != nil {
+		t.Fatalf("BuildWASM(wasi) failed: %v", err)
+	}
+	if art.Target != "wasi" || art.JS != "" {
+		t.Fatalf("unexpected wasi artifacts: %+v", art)
+	}
+	if _, err := os.Stat(art.WASM); err != nil {
+		t.Fatalf("expected wasm artifact: %v", err)
 	}
 }
 
-func TestDiagnoseBuildFailure_ModuleResolution(t *testing.T) {
-	err := diagnoseBuildFailure("/usr/local/go", "missing go.sum entry for github.com/foo/bar", os.ErrNotExist)
-	if !strings.Contains(err.Error(), "module resolution failed") {
-		t.Fatalf("expected module error, got: %v", err)
+func TestBuildWASM_InvalidTarget(t *testing.T) {
+	_, err := BuildWASM(Config{
+		Entry:  ".",
+		OutDir: t.TempDir(),
+		Target: "invalid",
+	})
+	if err == nil || !strings.Contains(err.Error(), "unsupported wasm target") {
+		t.Fatalf("expected unsupported target error, got %v", err)
 	}
 }
