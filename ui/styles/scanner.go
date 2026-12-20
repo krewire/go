@@ -84,7 +84,7 @@ func cleanCandidate(cls string) string {
 }
 
 // ScanDir walks root directory and extracts all distinct CSS class candidates from
-// .kiw, .html, .go, and .md files.
+// .kiw, .html, .go, .md, and .ts files.
 func ScanDir(root string) ([]string, error) {
 	seen := make(map[string]bool)
 
@@ -101,7 +101,7 @@ func ScanDir(root string) ([]string, error) {
 		}
 
 		ext := strings.ToLower(filepath.Ext(path))
-		if ext == ".kiw" || ext == ".html" || ext == ".go" || ext == ".md" {
+		if ext == ".kiw" || ext == ".html" || ext == ".go" || ext == ".md" || ext == ".ts" {
 			data, err := os.ReadFile(path)
 			if err != nil {
 				return nil // skip unreadable
