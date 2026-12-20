@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "krewire": {
-      "command": "kiw",
+      "command": "krew",
       "args": ["mcp", "--stdio"]
     }
   }

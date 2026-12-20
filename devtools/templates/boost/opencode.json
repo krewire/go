@@ -6,7 +6,7 @@
   "default_agent": "builder",
   "mcp": {
     "krewire": {
-      "command": "kiw",
+      "command": "krew",
       "args": ["mcp", "--stdio"]
     }
   },
