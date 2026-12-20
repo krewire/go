@@ -96,7 +96,7 @@ func pairKuiSelectors(css string) string {
 		selText := strings.TrimSpace(prelude[leadEnd:])
 
 		out.WriteString(lead)
-		out.WriteString(expandSelectorListWithKui(selText))
+		out.WriteString(selText)
 		out.WriteString(" {")
 		i = openIdx + 1
 	}

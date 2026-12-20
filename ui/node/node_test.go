@@ -186,7 +186,7 @@ func TestLayoutComponents(t *testing.T) {
 	if err != nil {
 		t.Fatalf("container error: %v", err)
 	}
-	if !strings.Contains(cOut, "kui-container") || !strings.Contains(cOut, "mx-auto") || !strings.Contains(cOut, "max-w-4xl") {
+	if !strings.Contains(cOut, "container") || !strings.Contains(cOut, "mx-auto") || !strings.Contains(cOut, "max-w-4xl") {
 		t.Errorf("unexpected container output: %s", cOut)
 	}
 
