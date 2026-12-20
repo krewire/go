@@ -1,0 +1,25 @@
+name: Hotfix
+
+on:
+  push:
+    branches:
+      - 'hotfix/**'
+  pull_request:
+    branches:
+      - 'hotfix/**'
+  workflow_dispatch:
+
+jobs:
+  hotfix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+      - name: Format, vet, test & build
+        run: |
+          test -z "$(gofmt -l .)"
+          go vet ./...
+          go test ./...
+          CGO_ENABLED=0 go build ./...
