@@ -1,11 +1,11 @@
-// Target: a service on go.krewire.com/router.
+// Target: a service on pkg.krewire.com/go/router.
 package main
 
 import (
 	"net/http"
 	"os"
 
-	"go.krewire.com/web/router"
+	"pkg.krewire.com/go/web/router"
 )
 
 func main() {

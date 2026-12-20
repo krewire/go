@@ -10,7 +10,7 @@ import (
 	"testing/fstest"
 	"time"
 
-	"go.krewire.com/web/i18n"
+	"pkg.krewire.com/go/web/i18n"
 )
 
 func sampleFileSystem() fstest.MapFS {

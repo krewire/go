@@ -8,8 +8,8 @@ import (
 	"runtime"
 	"sync"
 
-	"go.krewire.com/cloud/runner"
-	"go.krewire.com/cloud/service"
+	"pkg.krewire.com/go/cloud/runner"
+	"pkg.krewire.com/go/cloud/service"
 )
 
 // Runner drains a Queue: it dequeues tasks with bounded concurrency, invokes

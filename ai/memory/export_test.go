@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/ai/core"
+	"pkg.krewire.com/go/ai/core"
 )
 
 func TestSessionName(t *testing.T) {

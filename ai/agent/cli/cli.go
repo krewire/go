@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"go.krewire.com/core/version"
+	"pkg.krewire.com/go/core/version"
 )
 
 // Run executes the AI CLI command with the given arguments.

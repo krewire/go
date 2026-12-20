@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/ai/agent"
-	"go.krewire.com/ai/agent/assistant"
-	"go.krewire.com/ai/sdlc"
+	"pkg.krewire.com/go/ai/agent"
+	"pkg.krewire.com/go/ai/agent/assistant"
+	"pkg.krewire.com/go/ai/sdlc"
 )
 
 func TestControlPlane_LifecycleAndAudit(t *testing.T) {

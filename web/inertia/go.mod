@@ -1,3 +1,3 @@
-module go.krewire.com/web/inertia
+module pkg.krewire.com/go/web/inertia
 
 go 1.27.3

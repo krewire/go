@@ -4,7 +4,7 @@ import (
 	"context"
 	"net/http"
 
-	"go.krewire.com/security/auth/identity"
+	"pkg.krewire.com/go/security/auth/identity"
 )
 
 const patContextKey contextKey = "krewire_auth_pat"

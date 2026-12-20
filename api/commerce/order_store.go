@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // OrderFilter selects orders. Empty fields match everything.

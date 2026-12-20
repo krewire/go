@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"html/template"
 
-	"go.krewire.com/runtime/wasm/mount"
+	"pkg.krewire.com/go/runtime/wasm/mount"
 )
 
 // renderMount renders a component server-side and wraps it with hydration

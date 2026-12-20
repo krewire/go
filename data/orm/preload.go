@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"strings"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 type preloadItem struct {

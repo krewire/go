@@ -1,4 +1,4 @@
-module go.krewire.com/runtime/wasm
+module pkg.krewire.com/go/runtime/wasm
 
 go 1.27.3
 

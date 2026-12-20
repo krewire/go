@@ -7,7 +7,7 @@ import (
 	"net/url"
 	"strings"
 
-	"go.krewire.com/security/auth/middleware"
+	"pkg.krewire.com/go/security/auth/middleware"
 )
 
 // maxFormBytes bounds the size of a form body accepted by the sign-in routes.

@@ -5,7 +5,7 @@ import (
 	"sort"
 	"sync"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // Module is a kernel module. Modules are registered by name and initialized

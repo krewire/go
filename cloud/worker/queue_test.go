@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/cloud/worker"
+	"pkg.krewire.com/go/cloud/worker"
 )
 
 type jobFn func(context.Context) error

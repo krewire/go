@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/security/auth/identity"
-	"go.krewire.com/security/auth/middleware"
-	"go.krewire.com/security/auth/rbac"
+	"pkg.krewire.com/go/security/auth/identity"
+	"pkg.krewire.com/go/security/auth/middleware"
+	"pkg.krewire.com/go/security/auth/rbac"
 )
 
 func TestMiddleware_Pipeline(t *testing.T) {

@@ -12,8 +12,8 @@ import (
 	"syscall"
 	"time"
 
-	"go.krewire.com/cloud/worker"
-	"go.krewire.com/core/config"
+	"pkg.krewire.com/go/cloud/worker"
+	"pkg.krewire.com/go/core/config"
 )
 
 type settings struct {

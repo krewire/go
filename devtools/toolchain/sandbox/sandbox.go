@@ -19,7 +19,7 @@ import (
 	"sync"
 	"time"
 
-	"go.krewire.com/security/http"
+	"pkg.krewire.com/go/security/http"
 )
 
 // Reason is the structured termination reason of a run.

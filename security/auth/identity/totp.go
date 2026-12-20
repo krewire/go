@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 const (

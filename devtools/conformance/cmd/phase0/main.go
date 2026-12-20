@@ -18,7 +18,7 @@ import (
 	"os/signal"
 	"path/filepath"
 
-	"go.krewire.com/devtools/conformance/phase0"
+	"pkg.krewire.com/go/devtools/conformance/phase0"
 )
 
 func main() {

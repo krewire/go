@@ -8,7 +8,7 @@ import (
 	"encoding/hex"
 	"testing"
 
-	"go.krewire.com/api/commerce"
+	"pkg.krewire.com/go/api/commerce"
 )
 
 // TestDOKUSignatureVectors rebuilds the documented strings to sign by hand.

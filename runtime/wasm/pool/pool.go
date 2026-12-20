@@ -14,7 +14,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"go.krewire.com/runtime/wasm/supervisor"
+	"pkg.krewire.com/go/runtime/wasm/supervisor"
 )
 
 // Policy selects the behaviour of Submit when the queue is full.

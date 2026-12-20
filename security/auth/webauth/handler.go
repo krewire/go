@@ -12,13 +12,13 @@ import (
 	"sync"
 	"time"
 
-	"go.krewire.com/security/auth/audit"
-	"go.krewire.com/security/auth/identity"
-	"go.krewire.com/security/auth/middleware"
-	"go.krewire.com/security/auth/state"
-	"go.krewire.com/security/auth/web"
-	"go.krewire.com/ui/styles"
-	kweb "go.krewire.com/web/server"
+	"pkg.krewire.com/go/security/auth/audit"
+	"pkg.krewire.com/go/security/auth/identity"
+	"pkg.krewire.com/go/security/auth/middleware"
+	"pkg.krewire.com/go/security/auth/state"
+	"pkg.krewire.com/go/security/auth/web"
+	"pkg.krewire.com/go/ui/styles"
+	kweb "pkg.krewire.com/go/web/server"
 )
 
 // MaxTwoFactorAttempts is the number of wrong TOTP codes accepted for one

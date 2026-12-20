@@ -5,7 +5,7 @@ import (
 	"slices"
 	"sync"
 
-	"go.krewire.com/api/commerce"
+	"pkg.krewire.com/go/api/commerce"
 )
 
 // ShippingProvider is a programmable, in-memory commerce.RateProvider: no

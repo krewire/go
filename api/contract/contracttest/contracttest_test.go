@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/api/contract"
-	"go.krewire.com/api/contract/contracttest"
-	"go.krewire.com/api/contract/examples/todo/todoapi"
+	"pkg.krewire.com/go/api/contract"
+	"pkg.krewire.com/go/api/contract/contracttest"
+	"pkg.krewire.com/go/api/contract/examples/todo/todoapi"
 )
 
 // recorder captures failures instead of stopping the test.

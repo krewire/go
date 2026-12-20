@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // Checkout turns a cart into an order and a payment. Prices, fees and the

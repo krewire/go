@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"time"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // Update updates a record in the database using its primary key.

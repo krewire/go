@@ -4,10 +4,10 @@ import (
 	"context"
 	"testing"
 
-	"go.krewire.com/ai/agent"
-	"go.krewire.com/ai/agent/embed"
-	"go.krewire.com/ai/persona"
-	"go.krewire.com/ai/providers"
+	"pkg.krewire.com/go/ai/agent"
+	"pkg.krewire.com/go/ai/agent/embed"
+	"pkg.krewire.com/go/ai/persona"
+	"pkg.krewire.com/go/ai/providers"
 )
 
 func TestEmbed_NewAndRun(t *testing.T) {

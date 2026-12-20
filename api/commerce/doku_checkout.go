@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // DOKUChannelsKey is the PaymentRequest.Metadata key holding a comma-separated

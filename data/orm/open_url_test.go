@@ -3,7 +3,7 @@ package orm_test
 import (
 	"testing"
 
-	"go.krewire.com/data/orm"
+	"pkg.krewire.com/go/data/orm"
 )
 
 func TestParseDatabaseURL(t *testing.T) {

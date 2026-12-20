@@ -1,6 +1,6 @@
 package web
 
-import "go.krewire.com/security/auth"
+import "pkg.krewire.com/go/security/auth"
 
 // RequireSignedRequest verifies a service-to-service request signature for
 // purpose before the handler runs: the body is buffered (bounded), verified

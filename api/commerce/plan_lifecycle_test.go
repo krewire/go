@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/api/commerce"
+	"pkg.krewire.com/go/api/commerce"
 )
 
 type policyFunc func(context.Context, commerce.SubscriptionEvent) error

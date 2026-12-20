@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/ai/agent/assistant"
-	"go.krewire.com/ai/sdlc"
-	"go.krewire.com/security/http"
+	"pkg.krewire.com/go/ai/agent/assistant"
+	"pkg.krewire.com/go/ai/sdlc"
+	"pkg.krewire.com/go/security/http"
 )
 
 // TestControlPlane_ConcurrentReadersRace is a regression test for the data

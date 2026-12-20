@@ -4,10 +4,10 @@ import (
 	"context"
 	"testing"
 
-	"go.krewire.com/data/orm"
-	"go.krewire.com/data/orm/faker"
-	"go.krewire.com/data/orm/seeder"
-	"go.krewire.com/data/sqlite"
+	"pkg.krewire.com/go/data/orm"
+	"pkg.krewire.com/go/data/orm/faker"
+	"pkg.krewire.com/go/data/orm/seeder"
+	"pkg.krewire.com/go/data/sqlite"
 )
 
 type TestUser struct {

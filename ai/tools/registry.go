@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"sync"
 
-	"go.krewire.com/ai/core"
+	"pkg.krewire.com/go/ai/core"
 )
 
 // Registry manages a thread-safe collection of invokable tools.

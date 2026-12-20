@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/api/commerce"
+	"pkg.krewire.com/go/api/commerce"
 )
 
 func submitted(t *testing.T, f *fixture, key string) commerce.Order {

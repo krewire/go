@@ -1,7 +1,7 @@
 package vue
 
 import (
-	"go.krewire.com/core/plugin"
+	"pkg.krewire.com/go/core/plugin"
 )
 
 import (
@@ -12,7 +12,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"go.krewire.com/core/version"
+	"pkg.krewire.com/go/core/version"
 )
 
 func init() {

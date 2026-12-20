@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/api/commerce"
+	"pkg.krewire.com/go/api/commerce"
 )
 
 func TestPlanGrantedAddOnStopsPurchasedStays(t *testing.T) {

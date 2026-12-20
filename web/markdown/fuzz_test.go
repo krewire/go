@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/web/markdown"
+	"pkg.krewire.com/go/web/markdown"
 )
 
 func FuzzMarkdownRender(f *testing.F) {

@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"go.krewire.com/security/auth/identity"
+	"pkg.krewire.com/go/security/auth/identity"
 )
 
 func TestImmutableSuperadminPolicy(t *testing.T) {

@@ -12,10 +12,10 @@ import (
 	"net/http"
 	"reflect"
 
-	"go.krewire.com/api/contract"
-	"go.krewire.com/api/contract/internal/bind"
-	"go.krewire.com/security/validation"
-	"go.krewire.com/web/server"
+	"pkg.krewire.com/go/api/contract"
+	"pkg.krewire.com/go/api/contract/internal/bind"
+	"pkg.krewire.com/go/security/validation"
+	"pkg.krewire.com/go/web/server"
 )
 
 // HandlerFunc implements one contract endpoint.

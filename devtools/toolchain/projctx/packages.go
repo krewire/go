@@ -15,7 +15,7 @@ import (
 	"strconv"
 	"strings"
 
-	"go.krewire.com/devtools/toolchain/contract"
+	"pkg.krewire.com/go/devtools/toolchain/contract"
 )
 
 // skipDir reports directories that never hold first-party packages.

@@ -1,4 +1,4 @@
-// Target: a service on go.krewire.com/web/server (full web stack:
+// Target: a service on pkg.krewire.com/go/web/server (full web stack:
 // router, middleware, SSG/SSR machinery linked in).
 package main
 
@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"os"
 
-	"go.krewire.com/web/server"
+	"pkg.krewire.com/go/web/server"
 )
 
 func main() {

@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/ui/components"
-	"go.krewire.com/ui/components/internal/analyze"
+	"pkg.krewire.com/go/ui/components"
+	"pkg.krewire.com/go/ui/components/internal/analyze"
 )
 
 // TestManifestInSync fails when a component's derived manifest fields no

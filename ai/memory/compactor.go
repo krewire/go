@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"strings"
 
-	"go.krewire.com/ai/core"
+	"pkg.krewire.com/go/ai/core"
 )
 
 // compactorSystemPrompt directs the LLM to write one dense checkpoint out of

@@ -7,8 +7,8 @@ package lifecycle
 import (
 	"context"
 
-	"go.krewire.com/core/errors"
-	"go.krewire.com/core/model"
+	"pkg.krewire.com/go/core/errors"
+	"pkg.krewire.com/go/core/model"
 )
 
 // Kernel is the central executor for the Krewire ecosystem.

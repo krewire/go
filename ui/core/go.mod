@@ -1,27 +1,27 @@
-module go.krewire.com/ui/core
+module pkg.krewire.com/go/ui/core
 
 go 1.27.3
 
 require (
-	go.krewire.com/ui/components v0.1.0
-	go.krewire.com/ui/form v0.1.0
-	go.krewire.com/ui/panel v0.1.0
-	go.krewire.com/ui/widget v0.1.0
-	go.krewire.com/ui/kiw v0.1.0
-	go.krewire.com/ui/node v0.1.0
-	go.krewire.com/ui/dsl v0.1.0
-	go.krewire.com/ui/editors v0.1.0
-	go.krewire.com/ui/styles v0.1.0
+	pkg.krewire.com/go/ui/components v0.1.0
+	pkg.krewire.com/go/ui/form v0.1.0
+	pkg.krewire.com/go/ui/panel v0.1.0
+	pkg.krewire.com/go/ui/widget v0.1.0
+	pkg.krewire.com/go/ui/kiw v0.1.0
+	pkg.krewire.com/go/ui/node v0.1.0
+	pkg.krewire.com/go/ui/dsl v0.1.0
+	pkg.krewire.com/go/ui/editors v0.1.0
+	pkg.krewire.com/go/ui/styles v0.1.0
 )
 
 replace (
-	go.krewire.com/ui/components => ../components
-	go.krewire.com/ui/form => ../form
-	go.krewire.com/ui/panel => ../panel
-	go.krewire.com/ui/widget => ../widget
-	go.krewire.com/ui/kiw => ../kiw
-	go.krewire.com/ui/node => ../node
-	go.krewire.com/ui/dsl => ../dsl
-	go.krewire.com/ui/editors => ../editors
-	go.krewire.com/ui/styles => ../styles
+	pkg.krewire.com/go/ui/components => ../components
+	pkg.krewire.com/go/ui/form => ../form
+	pkg.krewire.com/go/ui/panel => ../panel
+	pkg.krewire.com/go/ui/widget => ../widget
+	pkg.krewire.com/go/ui/kiw => ../kiw
+	pkg.krewire.com/go/ui/node => ../node
+	pkg.krewire.com/go/ui/dsl => ../dsl
+	pkg.krewire.com/go/ui/editors => ../editors
+	pkg.krewire.com/go/ui/styles => ../styles
 )

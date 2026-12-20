@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/data/cache"
+	"pkg.krewire.com/go/data/cache"
 )
 
 func TestMemoryCache_Operations(t *testing.T) {

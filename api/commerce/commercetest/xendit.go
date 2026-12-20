@@ -10,7 +10,7 @@ import (
 	"sync"
 	"testing"
 
-	"go.krewire.com/api/commerce"
+	"pkg.krewire.com/go/api/commerce"
 )
 
 // XenditSession is a Payment Session held by XenditServer.

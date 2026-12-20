@@ -23,7 +23,7 @@ func TestMarketingDependencies(t *testing.T) {
 			for _, imp := range f.Imports {
 				p, _ := strconv.Unquote(imp.Path.Value)
 				first, _, _ := strings.Cut(p, "/")
-				if strings.Contains(first, ".") && p != "go.krewire.com/messaging/mail" {
+				if strings.Contains(first, ".") && p != "pkg.krewire.com/go/messaging/mail" {
 					t.Errorf("%s imports %s: marketing may import only the standard library and mail", name, p)
 				}
 			}

@@ -21,8 +21,8 @@ const Target = 0.85
 // DefaultPolicy gates the security and data-model packages at 80%.
 var DefaultPolicy = Policy{
 	Min: map[string]float64{
-		"go.krewire.com/security/http": 0.80,
-		"go.krewire.com/core/model":    0.80,
+		"pkg.krewire.com/go/security/http": 0.80,
+		"pkg.krewire.com/go/core/model":    0.80,
 	},
 	WarnDrop: 0.02,
 	FailDrop: 0.05,

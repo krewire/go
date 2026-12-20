@@ -1,4 +1,4 @@
-module go.krewire.com/security/http
+module pkg.krewire.com/go/security/http
 
 go 1.27.3
 

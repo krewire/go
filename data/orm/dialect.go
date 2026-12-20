@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // Dialect abstracts database engine differences (SQL syntax, placeholders, escaping, types).

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // Tier represents an ecosystem tier ladder rung: free -> pro -> team -> enterprise.

@@ -11,7 +11,7 @@ import (
 	"fmt"
 	"strconv"
 
-	"go.krewire.com/runtime/wasm/component"
+	"pkg.krewire.com/go/runtime/wasm/component"
 )
 
 // FlattenProps decodes a data-kiw-props JSON payload into component.Props.

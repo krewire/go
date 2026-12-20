@@ -1,9 +1,9 @@
 // Package sec provides Krewire Security — browser hardening, CSRF, and
-// policy. Authentication primitives have moved to go.krewire.com/security/auth
+// policy. Authentication primitives have moved to pkg.krewire.com/go/security/auth
 // (Krewire Auth); this file re-exports auth for backward compatibility.
 package sec
 
-import "go.krewire.com/security/auth"
+import "pkg.krewire.com/go/security/auth"
 
 // Identity is the authenticated caller.
 //

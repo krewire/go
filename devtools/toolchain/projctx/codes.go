@@ -1,8 +1,8 @@
 package projctx
 
 import (
-	"go.krewire.com/core/model"
-	"go.krewire.com/devtools/toolchain/contract"
+	"pkg.krewire.com/go/core/model"
+	"pkg.krewire.com/go/devtools/toolchain/contract"
 )
 
 // CodeSpec describes one stable diagnostic code.

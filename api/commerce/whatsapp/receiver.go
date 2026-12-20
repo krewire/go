@@ -7,7 +7,7 @@ import (
 	"log/slog"
 	"net/http"
 
-	"go.krewire.com/api/commerce"
+	"pkg.krewire.com/go/api/commerce"
 )
 
 // DefaultMaxWebhookBytes bounds an inbound webhook body. Meta documents

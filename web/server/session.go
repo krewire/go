@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"go.krewire.com/data/storage"
+	"pkg.krewire.com/go/data/storage"
 )
 
 // Session is a server-side session: an opaque ID plus JSON-serializable data.

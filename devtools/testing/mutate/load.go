@@ -25,7 +25,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"go.krewire.com/devtools/testing/gotest"
+	"pkg.krewire.com/go/devtools/testing/gotest"
 )
 
 // Package is a parsed and type-checked package ready for mutation.

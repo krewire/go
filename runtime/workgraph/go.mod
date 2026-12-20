@@ -1,4 +1,4 @@
-module go.krewire.com/runtime/workgraph
+module pkg.krewire.com/go/runtime/workgraph
 
 go 1.27.3
 

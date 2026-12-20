@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"go.krewire.com/core/model"
+	"pkg.krewire.com/go/core/model"
 )
 
 func golden[T any](t *testing.T, name string) *T {

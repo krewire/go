@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"go.krewire.com/web/assets"
+	"pkg.krewire.com/go/web/assets"
 )
 
 // Build renders every page and writes the site into outDir. It returns the

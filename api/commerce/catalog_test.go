@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/api/commerce"
+	"pkg.krewire.com/go/api/commerce"
 )
 
 func physical() commerce.Product {

@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"time"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // Delete removes records matching where conditions or by primary key.

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/messaging/mail"
+	"pkg.krewire.com/go/messaging/mail"
 )
 
 func TestSMTPPresets_AreDataAndVerifiedOrFlagged(t *testing.T) {

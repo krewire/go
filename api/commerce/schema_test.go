@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/api/commerce"
+	"pkg.krewire.com/go/api/commerce"
 )
 
 // TestCatalogSchemaMatchesTypes keeps the published JSON Schema in step with

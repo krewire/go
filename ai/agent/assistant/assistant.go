@@ -7,10 +7,10 @@ import (
 	"sync"
 	"time"
 
-	"go.krewire.com/ai/agent"
-	"go.krewire.com/ai/agent/embed"
-	"go.krewire.com/ai/persona"
-	"go.krewire.com/ai/tools"
+	"pkg.krewire.com/go/ai/agent"
+	"pkg.krewire.com/go/ai/agent/embed"
+	"pkg.krewire.com/go/ai/persona"
+	"pkg.krewire.com/go/ai/tools"
 )
 
 // PoolOptions configures an AssistantPool. Zero values select safe defaults.

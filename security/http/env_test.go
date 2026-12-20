@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/security/http"
+	"pkg.krewire.com/go/security/http"
 )
 
 func TestSanitizeChildEnv_ExcludesParentSecrets(t *testing.T) {

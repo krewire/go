@@ -5,7 +5,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"go.krewire.com/security/http"
+	"pkg.krewire.com/go/security/http"
 )
 
 func TestCORS_WildcardDefault(t *testing.T) {

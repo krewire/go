@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"go.krewire.com/security/auth/identity"
+	"pkg.krewire.com/go/security/auth/identity"
 )
 
 type ssoStateTracker struct {

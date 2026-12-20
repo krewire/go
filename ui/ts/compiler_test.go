@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/ui/ts"
+	"pkg.krewire.com/go/ui/ts"
 )
 
 func TestScanner_ExtractTokensAndDirectives(t *testing.T) {

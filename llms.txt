@@ -1,9 +1,9 @@
-# Krewire Go (go.krewire.com)
+# Krewire Go (pkg.krewire.com/go)
 
 > End-to-end, Go-first modular libraries for the Krewire SDLC ecosystem (85 independent Go modules, pure multi-module go.work, CGO_ENABLED=0, MIT).
 
 - Repository: https://github.com/krewire/go
-- Package Registry: https://go.krewire.com
+- Package Registry: https://pkg.krewire.com
 - Agent Guide: https://github.com/krewire/go/blob/main/AGENTS.md
 - MCP Config: https://github.com/krewire/go/blob/main/.mcp.json
 
@@ -23,7 +23,7 @@
 - `tui/*`: `core`, `term`
 - `ui/*`: `components`, `core`, `dsl`, `editors`, `form`, `js`, `kiw`, `node`, `panel`, `styles`, `widget`
 - `devtools/*`: `conformance`, `templates`, `testing`, `toolchain`
-- `cmd/krewire-go`: package registry & vanity server binary (`go.krewire.com`)
+- `cmd/krewire-go`: package registry & vanity server binary (`pkg.krewire.com/go`)
 
 ## Verification Gates
 - `gofmt -l .`

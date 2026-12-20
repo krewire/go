@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/core/plugin"
-	"go.krewire.com/web/tailwind"
+	"pkg.krewire.com/go/core/plugin"
+	"pkg.krewire.com/go/web/tailwind"
 )
 
 func TestTailwindMetadata(t *testing.T) {

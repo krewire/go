@@ -1,4 +1,4 @@
-module go.krewire.com/web/markdown
+module pkg.krewire.com/go/web/markdown
 
 go 1.27.3
 

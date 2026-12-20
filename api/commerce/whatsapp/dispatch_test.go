@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/api/commerce"
-	"go.krewire.com/api/commerce/whatsapp"
-	"go.krewire.com/api/commerce/whatsapp/whatsapptest"
+	"pkg.krewire.com/go/api/commerce"
+	"pkg.krewire.com/go/api/commerce/whatsapp"
+	"pkg.krewire.com/go/api/commerce/whatsapp/whatsapptest"
 )
 
 func (w *world) enqueue(id, sender, to string) {

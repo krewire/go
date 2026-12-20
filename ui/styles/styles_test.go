@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/ui/styles"
+	"pkg.krewire.com/go/ui/styles"
 )
 
 func TestStylesheetContainsCoreTokens(t *testing.T) {

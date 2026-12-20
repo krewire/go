@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"go.krewire.com/api/commerce"
+	"pkg.krewire.com/go/api/commerce"
 )
 
 // ContractSubject adapts one provider adapter, wired to a fake API, to the

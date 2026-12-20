@@ -33,7 +33,7 @@ func TestModel_StdlibBoundary(t *testing.T) {
 			if err != nil {
 				t.Fatalf("unquote import in %s: %v", name, err)
 			}
-			if path == "go.krewire.com/core/errors" {
+			if path == "pkg.krewire.com/go/core/errors" {
 				continue
 			}
 			if !isStdlibImport(path) {

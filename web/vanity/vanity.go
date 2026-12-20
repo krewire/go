@@ -1,6 +1,6 @@
 // Package vanity provides a pure-Go stdlib HTTP handler for Go vanity import
 // paths (go-import and go-source meta tags) and a lightweight package registry
-// index for go.krewire.com.
+// index for pkg.krewire.com/go.
 package vanity
 
 import (
@@ -13,7 +13,7 @@ import (
 
 // Mapping defines a vanity import prefix mapped to a source repository.
 type Mapping struct {
-	// Prefix is the vanity import root, e.g. "go.krewire.com" or "go.krewire.com/ui".
+	// Prefix is the vanity import root, e.g. "pkg.krewire.com/go" or "pkg.krewire.com/go/ui".
 	Prefix string
 	// VCS is the version control system, defaulting to "git".
 	VCS string
@@ -80,16 +80,16 @@ func (h *Handler) WithModules(modules []ModuleEntry) *Handler {
 	}
 }
 
-// DefaultKrewireHandler returns a Handler preconfigured for go.krewire.com.
+// DefaultKrewireHandler returns a Handler preconfigured for pkg.krewire.com/go.
 func DefaultKrewireHandler() *Handler {
 	return NewHandler(
 		Mapping{
-			Prefix:   "go.krewire.com/krew",
+			Prefix:   "pkg.krewire.com/go/krew",
 			RepoURL:  "https://github.com/krewire/krew",
 			DocsBase: "https://pkg.go.dev/",
 		},
 		Mapping{
-			Prefix:   "go.krewire.com",
+			Prefix:   "pkg.krewire.com/go",
 			RepoURL:  "https://github.com/krewire/go",
 			DocsBase: "https://pkg.go.dev/",
 		},
@@ -107,7 +107,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(http.StatusOK)
 		if r.Method != http.MethodHead {
-			_, _ = w.Write([]byte(`{"status":"ok","registry":"go.krewire.com"}`))
+			_, _ = w.Write([]byte(`{"status":"ok","registry":"pkg.krewire.com/go"}`))
 		}
 		return
 	}
@@ -117,7 +117,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
 		if r.Method != http.MethodHead {
 			_ = json.NewEncoder(w).Encode(map[string]any{
-				"registry": "go.krewire.com",
+				"registry": "pkg.krewire.com/go",
 				"count":    len(h.modules),
 				"modules":  h.modules,
 			})
@@ -169,9 +169,9 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) serveRegistryIndex(w http.ResponseWriter, r *http.Request) {
 	var b strings.Builder
 	b.WriteString(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">`)
-	b.WriteString(`<title>go.krewire.com — Krewire Go Package Registry</title>`)
+	b.WriteString(`<title>pkg.krewire.com/go — Krewire Go Package Registry</title>`)
 	b.WriteString(`<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:960px;margin:2rem auto;padding:0 1rem;color:#111;line-height:1.5}h1{margin-bottom:.25rem}code{background:#f3f4f6;padding:.15rem .35rem;border-radius:4px;font-size:.9em}table{width:100%;border-collapse:collapse;margin-top:1rem}th,td{text-align:left;padding:.5rem .75rem;border-bottom:1px solid #e5e7eb}th{font-size:.85rem;text-transform:uppercase;color:#6b7280}</style>`)
-	b.WriteString(`</head><body><h1>go.krewire.com</h1><p>Canonical Go Package Registry for the Krewire Ecosystem. Install any module with <code>go get go.krewire.com/&lt;category&gt;/&lt;module&gt;</code>.</p>`)
+	b.WriteString(`</head><body><h1>pkg.krewire.com/go</h1><p>Canonical Go Package Registry for the Krewire Ecosystem. Install any module with <code>go get pkg.krewire.com/go/&lt;category&gt;/&lt;module&gt;</code>.</p>`)
 	b.WriteString(`<table><thead><tr><th>Module</th><th>Category</th><th>Version</th><th>Import</th></tr></thead><tbody>`)
 	for _, mod := range h.modules {
 		p := html.EscapeString(mod.Path)

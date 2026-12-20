@@ -83,13 +83,13 @@ Generated from `devtools/conformance/architecture.json` (contract version 1.2.0)
 | EXC-018 | ARCH-P001 | `web/server` | `github.com/tdewolff/minify` | prod | core-maintainers | 2027-03-31 | #159 F1 | SSG asset minification. |
 | EXC-019 | ARCH-P001 | `web/server` | `github.com/disintegration/imaging` | prod | core-maintainers | 2027-03-31 | #159 F1 | SSG image pipeline. |
 | EXC-020 | ARCH-P001 | `web/server` | `github.com/chai2010/webp` | prod | core-maintainers | 2027-03-31 | #159 F1 | WebP encoder, compiled only under the cgo build tag. |
-| EXC-021 | ARCH-L004 | `web/server` | `go.krewire.com/cloud` | all | core-maintainers | 2027-03-31 | #159 F3 | web/gateway (and its tests) use the cloud service registry for upstream discovery. |
+| EXC-021 | ARCH-L004 | `web/server` | `pkg.krewire.com/go/cloud` | all | core-maintainers | 2027-03-31 | #159 F3 | web/gateway (and its tests) use the cloud service registry for upstream discovery. |
 | EXC-023 | ARCH-P001 | `cloud` | `golang.org/x/crypto` | prod | core-maintainers | 2027-03-31 | #166 analyzer finding | cloud/gateway uses golang.org/x/crypto/acme/autocert for automated ACME TLS certificates. |
 | EXC-024 | ARCH-P001 | `cloud` | `golang.org/x/sys` | all | core-maintainers | 2027-03-31 | #166 analyzer finding | cloud/supervisor uses golang.org/x/sys/unix for Linux rlimit/seccomp sandbox isolation. |
 | EXC-025 | ARCH-P001 | `security/auth` | `golang.org/x/crypto` | all | core-maintainers | 2027-03-31 | #166 analyzer finding | security/auth/identity uses golang.org/x/crypto/pbkdf2 for password key derivation. |
-| EXC-026 | ARCH-L003 | `ai/agent` | `go.krewire.com/ai/sdlc` | prod | core-maintainers | 2027-03-31 | #166 analyzer finding | ai/agent/assistant/control_plane coordinates with ai/sdlc and mcp/transport; extract shared interfaces. |
-| EXC-027 | ARCH-L003 | `api/commerce` | `go.krewire.com/security/auth` | test | core-maintainers | 2027-03-31 | #166 analyzer finding | api/commerce/storeaccess/fixture_test.go exercises cloud integration. |
-| EXC-028 | ARCH-L003 | `data/mysql` | `go.krewire.com/data/orm` | prod | core-maintainers | 2027-03-31 | #166 analyzer finding | Driver adapters register dialects with data/orm while data/orm references driver adapters. |
+| EXC-026 | ARCH-L003 | `ai/agent` | `pkg.krewire.com/go/ai/sdlc` | prod | core-maintainers | 2027-03-31 | #166 analyzer finding | ai/agent/assistant/control_plane coordinates with ai/sdlc and mcp/transport; extract shared interfaces. |
+| EXC-027 | ARCH-L003 | `api/commerce` | `pkg.krewire.com/go/security/auth` | test | core-maintainers | 2027-03-31 | #166 analyzer finding | api/commerce/storeaccess/fixture_test.go exercises cloud integration. |
+| EXC-028 | ARCH-L003 | `data/mysql` | `pkg.krewire.com/go/data/orm` | prod | core-maintainers | 2027-03-31 | #166 analyzer finding | Driver adapters register dialects with data/orm while data/orm references driver adapters. |
 | EXC-029 | ARCH-P001 | `data/mysql` | `github.com/go-sql-driver/mysql` | prod | core-maintainers | 2027-03-31 | #166 analyzer finding | MySQL database driver adapter merged from krewire/hub. |
 | EXC-030 | ARCH-P001 | `data/postgres` | `github.com/jackc/pgx` | prod | core-maintainers | 2027-03-31 | #166 analyzer finding | PostgreSQL database driver adapter (pgx/v5) merged from krewire/hub. |
 | EXC-031 | ARCH-P001 | `data/sqlite` | `modernc.org/sqlite` | prod | core-maintainers | 2027-03-31 | #166 analyzer finding | Pure-Go SQLite database driver adapter merged from krewire/hub. |

@@ -14,7 +14,7 @@ import (
 	"sync"
 	"time"
 
-	"go.krewire.com/ai/agent"
+	"pkg.krewire.com/go/ai/agent"
 )
 
 // ApprovalPolicy decides whether agent tool calls need a human decision.

@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"go.krewire.com/core/model"
-	"go.krewire.com/observability/telemetry"
+	"pkg.krewire.com/go/core/model"
+	"pkg.krewire.com/go/observability/telemetry"
 )
 
 // Workloads lists the canonical workloads. It is derived from

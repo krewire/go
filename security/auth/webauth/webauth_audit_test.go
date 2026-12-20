@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/security/auth/audit"
-	"go.krewire.com/security/auth/identity"
+	"pkg.krewire.com/go/security/auth/audit"
+	"pkg.krewire.com/go/security/auth/identity"
 )
 
 // setupAuditAuth builds a handler wired to an in-memory audit ledger with

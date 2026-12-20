@@ -6,7 +6,7 @@ import (
 	"sort"
 	"strings"
 
-	"go.krewire.com/web/server/pixel"
+	"pkg.krewire.com/go/web/server/pixel"
 )
 
 var (

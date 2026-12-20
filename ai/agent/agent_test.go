@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/ai/core"
-	"go.krewire.com/ai/memory"
-	"go.krewire.com/ai/tools"
+	"pkg.krewire.com/go/ai/core"
+	"pkg.krewire.com/go/ai/memory"
+	"pkg.krewire.com/go/ai/tools"
 )
 
 // multiStepMock is a sequential response mock provider.

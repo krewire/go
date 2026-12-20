@@ -6,7 +6,7 @@ import (
 	"strings"
 	"sync"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // Column represents a single mapped field of a model struct.

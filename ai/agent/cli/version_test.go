@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/core/version"
+	"pkg.krewire.com/go/core/version"
 )
 
 // captureStdout runs fn and returns what it printed to os.Stdout.

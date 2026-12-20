@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/api/commerce"
+	"pkg.krewire.com/go/api/commerce"
 )
 
 // Adapter tests use local httptest servers shaped like the documented

@@ -15,8 +15,8 @@ import (
 	"strings"
 	"time"
 
-	"go.krewire.com/core/model"
-	"go.krewire.com/devtools/templates"
+	"pkg.krewire.com/go/core/model"
+	"pkg.krewire.com/go/devtools/templates"
 )
 
 // Project is the name and module path of the generated project.
@@ -202,7 +202,7 @@ func (r *run) generate() {
 // published under a version yet, and tidies it.
 func (r *run) resolve() (string, error) {
 	args := []string{"mod", "edit"}
-	for name, prefix := range map[string]string{"krewire": "go.krewire.com/", "ui": "go.krewire.com/ui/", "hub": "go.krewire.com/"} {
+	for name, prefix := range map[string]string{"krewire": "pkg.krewire.com/go/", "ui": "pkg.krewire.com/go/ui/", "hub": "pkg.krewire.com/go/"} {
 		mods, _ := filepath.Glob(filepath.Join(r.exports, name, "*", "go.mod"))
 		for _, m := range mods {
 			dir := filepath.Dir(m)

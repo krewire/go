@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // SettlementAction is the machine-readable outcome of Settle.

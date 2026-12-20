@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/security/auth/identity"
+	"pkg.krewire.com/go/security/auth/identity"
 )
 
 func setupTestAuth(t *testing.T) (*Handler, *http.ServeMux, identity.UserStore, identity.SessionStore, identity.ResetTokenStore, *[]string) {

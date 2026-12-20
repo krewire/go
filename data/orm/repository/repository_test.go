@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"testing"
 
-	"go.krewire.com/data/orm"
-	"go.krewire.com/data/orm/repository"
-	"go.krewire.com/data/sqlite"
+	"pkg.krewire.com/go/data/orm"
+	"pkg.krewire.com/go/data/orm/repository"
+	"pkg.krewire.com/go/data/sqlite"
 )
 
 type Product struct {

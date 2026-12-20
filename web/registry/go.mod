@@ -1,3 +1,3 @@
-module go.krewire.com/web/registry
+module pkg.krewire.com/go/web/registry
 
 go 1.27.3

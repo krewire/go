@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"go.krewire.com/web/markdown"
+	"pkg.krewire.com/go/web/markdown"
 	"gopkg.in/yaml.v3"
 )
 

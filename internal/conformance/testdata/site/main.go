@@ -15,7 +15,7 @@ import (
 	"syscall"
 	"time"
 
-	"go.krewire.com/web/server/ssg"
+	"pkg.krewire.com/go/web/server/ssg"
 )
 
 func main() {

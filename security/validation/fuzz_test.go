@@ -3,7 +3,7 @@ package validation_test
 import (
 	"testing"
 
-	"go.krewire.com/security/validation"
+	"pkg.krewire.com/go/security/validation"
 )
 
 func FuzzValidation(f *testing.F) {

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // BuildMIME creates an RFC 5322 multipart MIME email message byte stream.

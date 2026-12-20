@@ -4,7 +4,7 @@ import (
 	_ "embed"
 	"encoding/json"
 
-	"go.krewire.com/web/server/pixel"
+	"pkg.krewire.com/go/web/server/pixel"
 )
 
 // PageSchema is the published JSON Schema (draft 2020-12) of the page data

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"go.krewire.com/core/model"
+	"pkg.krewire.com/go/core/model"
 )
 
 // Phase is the lifecycle phase of one resource.

@@ -6,8 +6,8 @@ import (
 	"sort"
 	"strings"
 
-	"go.krewire.com/api/contract/internal/bind"
-	"go.krewire.com/core/version"
+	"pkg.krewire.com/go/api/contract/internal/bind"
+	"pkg.krewire.com/go/core/version"
 )
 
 // Issue is one problem found while validating a contract document.

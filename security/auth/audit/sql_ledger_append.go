@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // maxAppendAttempts bounds retries when concurrent appenders race for the

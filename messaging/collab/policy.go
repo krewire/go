@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"go.krewire.com/core/model"
+	"pkg.krewire.com/go/core/model"
 )
 
 // Tier identifies the minimum required tier for the collab package.

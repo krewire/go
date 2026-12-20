@@ -6,7 +6,7 @@ import (
 	"net/http/httptest"
 	"strings"
 
-	"go.krewire.com/ui/styles"
+	"pkg.krewire.com/go/ui/styles"
 )
 
 // Serve the canonical stylesheet from a product's HTTP server so pages can

@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/security/auth/audit"
-	"go.krewire.com/security/auth/identity"
+	"pkg.krewire.com/go/security/auth/audit"
+	"pkg.krewire.com/go/security/auth/identity"
 )
 
 type recordingLogger struct {

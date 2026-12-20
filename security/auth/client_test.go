@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/security/auth"
+	"pkg.krewire.com/go/security/auth"
 )
 
 func TestClient_URLs(t *testing.T) {

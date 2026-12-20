@@ -8,7 +8,7 @@ import (
 	"reflect"
 	"strings"
 
-	"go.krewire.com/security/validation/rules"
+	"pkg.krewire.com/go/security/validation/rules"
 )
 
 // Struct validates v (a struct or pointer to a struct) against its `validate`

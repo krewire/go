@@ -13,8 +13,8 @@ import (
 	"sync"
 	"time"
 
-	"go.krewire.com/ai/agent"
-	"go.krewire.com/ai/tools"
+	"pkg.krewire.com/go/ai/agent"
+	"pkg.krewire.com/go/ai/tools"
 )
 
 type contextKey string

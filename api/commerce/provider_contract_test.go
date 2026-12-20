@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/api/commerce"
-	"go.krewire.com/api/commerce/commercetest"
+	"pkg.krewire.com/go/api/commerce"
+	"pkg.krewire.com/go/api/commerce/commercetest"
 )
 
 // Every adapter runs the same provider-neutral contract suite.

@@ -6,8 +6,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"go.krewire.com/security/auth"
-	"go.krewire.com/security/auth/authz"
+	"pkg.krewire.com/go/security/auth"
+	"pkg.krewire.com/go/security/auth/authz"
 )
 
 // TestAuthorizeComposesWithExistingGates verifies the resource gate slots

@@ -5,9 +5,9 @@ import (
 	"strconv"
 	"strings"
 
-	"go.krewire.com/core/model"
-	"go.krewire.com/devtools/toolchain/contract"
-	"go.krewire.com/security/http"
+	"pkg.krewire.com/go/core/model"
+	"pkg.krewire.com/go/devtools/toolchain/contract"
+	"pkg.krewire.com/go/security/http"
 )
 
 // looksSecret reports values that must not be emitted whatever their key:

@@ -16,7 +16,7 @@ import (
 	"sync"
 	"time"
 
-	"go.krewire.com/core/model"
+	"pkg.krewire.com/go/core/model"
 )
 
 const smokeTimeout = 30 * time.Second

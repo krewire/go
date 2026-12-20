@@ -8,7 +8,7 @@ import (
 	"io"
 	"net/http"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // ----------------------------------------------------------------------------

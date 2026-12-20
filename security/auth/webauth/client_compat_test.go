@@ -10,12 +10,12 @@ import (
 	"strings"
 	"testing"
 
-	kauth "go.krewire.com/security/auth"
-	"go.krewire.com/security/auth/identity"
+	kauth "pkg.krewire.com/go/security/auth"
+	"pkg.krewire.com/go/security/auth/identity"
 )
 
 // TestCoreClientCompatibility drives the daemon routes the way products do
-// through go.krewire.com/auth: browser redirects to
+// through pkg.krewire.com/go/auth: browser redirects to
 // LoginURL/LogoutURL and server-side VerifySession against /api/userinfo.
 func TestCoreClientCompatibility(t *testing.T) {
 	users := identity.NewMemoryUserStore()

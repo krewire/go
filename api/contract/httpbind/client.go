@@ -11,9 +11,9 @@ import (
 	"reflect"
 	"strings"
 
-	"go.krewire.com/api/contract"
-	"go.krewire.com/api/contract/internal/bind"
-	"go.krewire.com/security/validation"
+	"pkg.krewire.com/go/api/contract"
+	"pkg.krewire.com/go/api/contract/internal/bind"
+	"pkg.krewire.com/go/security/validation"
 )
 
 // maxResponseBytes bounds decoded response bodies.

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/runtime/wasm/vdom"
+	"pkg.krewire.com/go/runtime/wasm/vdom"
 )
 
 func TestUseEvent_RegisterLookupAndRefresh(t *testing.T) {

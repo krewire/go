@@ -15,7 +15,7 @@ import (
 	"sync"
 	"time"
 
-	"go.krewire.com/data/storage"
+	"pkg.krewire.com/go/data/storage"
 )
 
 // Media is the structured result of one upload. Persist Key (and the hash);

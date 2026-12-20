@@ -1,5 +1,5 @@
 // Package commercetest provides fakes for testing code built on
-// go.krewire.com/commerce: an in-memory Provider and an httptest
+// pkg.krewire.com/go/commerce: an in-memory Provider and an httptest
 // server that adapters point their API base URL at.
 package commercetest
 
@@ -13,7 +13,7 @@ import (
 	"fmt"
 	"sync"
 
-	"go.krewire.com/api/commerce"
+	"pkg.krewire.com/go/api/commerce"
 )
 
 // Provider is a programmable, in-memory commerce.Provider. Notifications are

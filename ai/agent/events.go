@@ -3,7 +3,7 @@ package agent
 import (
 	"time"
 
-	"go.krewire.com/ai/core"
+	"pkg.krewire.com/go/ai/core"
 )
 
 // EventType identifies the lifecycle phase of an agent step.

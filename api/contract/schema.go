@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"go.krewire.com/api/contract/internal/bind"
+	"pkg.krewire.com/go/api/contract/internal/bind"
 )
 
 // RefPrefix prefixes every schema reference. It is valid in both the

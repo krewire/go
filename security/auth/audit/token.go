@@ -3,7 +3,7 @@ package audit
 import (
 	"context"
 
-	"go.krewire.com/security/auth/identity"
+	"pkg.krewire.com/go/security/auth/identity"
 )
 
 // TokenResource is the audit resource name used for personal access token events.

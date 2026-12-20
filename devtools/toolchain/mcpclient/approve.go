@@ -5,8 +5,8 @@ import (
 	"errors"
 	"slices"
 
-	"go.krewire.com/devtools/toolchain/contract"
-	"go.krewire.com/security/http"
+	"pkg.krewire.com/go/devtools/toolchain/contract"
+	"pkg.krewire.com/go/security/http"
 )
 
 // SignedApprover returns an Approver backed by the toolchain approval

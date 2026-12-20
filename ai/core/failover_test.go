@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"go.krewire.com/ai/core"
+	"pkg.krewire.com/go/ai/core"
 )
 
 type mockFailingProvider struct {

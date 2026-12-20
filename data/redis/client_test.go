@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/data/redis"
+	"pkg.krewire.com/go/data/redis"
 )
 
 func startMockRedisServer(t *testing.T) (string, func()) {

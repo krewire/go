@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // Version is a semantic version per https://semver.org/.

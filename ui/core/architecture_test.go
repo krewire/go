@@ -44,10 +44,10 @@ func TestArchitecture_SubsystemLayering(t *testing.T) {
 			mustBeLeaf: true,
 		},
 		"panel": {
-			banned: []string{"github.com/krewire/ui", "go.krewire.com/ui/form", "go.krewire.com/ui/kiw"},
+			banned: []string{"github.com/krewire/ui", "pkg.krewire.com/go/ui/form", "pkg.krewire.com/go/ui/kiw"},
 		},
 		"dsl": {
-			banned: []string{"github.com/krewire/ui", "go.krewire.com/ui/form", "go.krewire.com/ui/panel"},
+			banned: []string{"github.com/krewire/ui", "pkg.krewire.com/go/ui/form", "pkg.krewire.com/go/ui/panel"},
 		},
 	}
 

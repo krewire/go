@@ -21,8 +21,8 @@ import (
 	"sort"
 	"strings"
 
-	"go.krewire.com/core/model"
-	"go.krewire.com/devtools/toolchain/contract"
+	"pkg.krewire.com/go/core/model"
+	"pkg.krewire.com/go/devtools/toolchain/contract"
 )
 
 // APIVersion versions the report schema. It mirrors the

@@ -1,3 +1,3 @@
-module go.krewire.com/core/plugin
+module pkg.krewire.com/go/core/plugin
 
 go 1.27.3

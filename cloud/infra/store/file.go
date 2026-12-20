@@ -11,7 +11,7 @@ import (
 	"sort"
 	"strings"
 
-	"go.krewire.com/cloud/infra/contract"
+	"pkg.krewire.com/go/cloud/infra/contract"
 )
 
 // File names used inside a File store directory.

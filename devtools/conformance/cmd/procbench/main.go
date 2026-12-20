@@ -20,7 +20,7 @@ import (
 	"strings"
 	"time"
 
-	"go.krewire.com/devtools/conformance/procbench"
+	"pkg.krewire.com/go/devtools/conformance/procbench"
 )
 
 type metric struct {
@@ -127,7 +127,7 @@ func run(n, reqs int, out string) error {
 			idle = append(idle, float64(s.IdleRSS)/(1<<20))
 			load = append(load, float64(s.LoadRSS)/(1<<20))
 		}
-		t := target{Name: name, Package: "go.krewire.com/devtools/conformance/procbench/targets/" + name, BinaryBytes: size,
+		t := target{Name: name, Package: "pkg.krewire.com/go/devtools/conformance/procbench/targets/" + name, BinaryBytes: size,
 			Metrics: map[string]metric{
 				"cold_start": {"ms", procbench.Summarize(cold)},
 				"idle_rss":   {"MiB", procbench.Summarize(idle)},

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"go.krewire.com/core/model"
+	"pkg.krewire.com/go/core/model"
 )
 
 // SchemaDialect is the JSON Schema dialect of the published schemas.

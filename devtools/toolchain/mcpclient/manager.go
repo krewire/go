@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"go.krewire.com/devtools/toolchain/policy"
+	"pkg.krewire.com/go/devtools/toolchain/policy"
 )
 
 // NamespacePrefix starts every exposed tool name: mcp__<server>__<tool>.

@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"time"
 
-	"go.krewire.com/security/auth/state"
+	"pkg.krewire.com/go/security/auth/state"
 )
 
 // StateResetTokenStore keeps password reset tokens in a state.KV, so a

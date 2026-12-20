@@ -3,7 +3,7 @@ package term_test
 import (
 	"testing"
 
-	"go.krewire.com/tui/term"
+	"pkg.krewire.com/go/tui/term"
 )
 
 func TestRuneWidth(t *testing.T) {

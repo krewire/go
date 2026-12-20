@@ -4,7 +4,7 @@ import (
 	"context"
 	"sync"
 
-	"go.krewire.com/cloud/infra/contract"
+	"pkg.krewire.com/go/cloud/infra/contract"
 )
 
 // Memory is an in-process Store for tests and ephemeral environments.

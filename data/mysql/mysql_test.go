@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/data/mysql"
-	"go.krewire.com/data/orm"
+	"pkg.krewire.com/go/data/mysql"
+	"pkg.krewire.com/go/data/orm"
 )
 
 func TestDriverRegistration(t *testing.T) {

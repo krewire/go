@@ -2,7 +2,7 @@ package model
 
 import (
 	"fmt"
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 	"strings"
 )
 

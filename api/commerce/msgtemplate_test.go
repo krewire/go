@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/api/commerce"
+	"pkg.krewire.com/go/api/commerce"
 )
 
 var followUpContexts = []commerce.TemplateContext{commerce.ContextOrder, commerce.ContextCustomer,

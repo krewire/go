@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/security/auth/identity"
-	"go.krewire.com/security/auth/middleware"
+	"pkg.krewire.com/go/security/auth/identity"
+	"pkg.krewire.com/go/security/auth/middleware"
 )
 
 // formRequest builds a POST form request without any CSRF material.

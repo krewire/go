@@ -14,7 +14,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/devtools/conformance/archcheck"
+	"pkg.krewire.com/go/devtools/conformance/archcheck"
 )
 
 // repoRoot walks up from the current package to the directory holding go.work.
@@ -69,7 +69,7 @@ func TestPlantedWebImportsAreCaught(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(root, "go.work"), []byte("go 1.27.3\n\nuse ./web\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	src := "package web\n\nimport (\n\t_ \"go.krewire.com/cloud\"\n\t_ \"go.krewire.com/data/orm/query\"\n)\n"
+	src := "package web\n\nimport (\n\t_ \"pkg.krewire.com/go/cloud\"\n\t_ \"pkg.krewire.com/go/data/orm/query\"\n)\n"
 	if err := os.WriteFile(filepath.Join(root, "web", "planted.go"), []byte(src), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -84,7 +84,7 @@ func TestPlantedWebImportsAreCaught(t *testing.T) {
 			got[f.Target] = true
 		}
 	}
-	for _, want := range []string{"go.krewire.com/cloud", "go.krewire.com/data/orm/query"} {
+	for _, want := range []string{"pkg.krewire.com/go/cloud", "pkg.krewire.com/go/data/orm/query"} {
 		if !got[want] {
 			t.Errorf("import of %s from web was not reported; findings: %v", want, got)
 		}

@@ -20,7 +20,7 @@ import (
 	"fmt"
 	"strings"
 
-	"go.krewire.com/web/server/pixel"
+	"pkg.krewire.com/go/web/server/pixel"
 )
 
 // SchemaVersion is the current version of the page data format. Decode

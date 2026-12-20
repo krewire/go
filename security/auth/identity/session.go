@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // User represents an authenticated identity in Krewire Auth.

@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 	"golang.org/x/crypto/pbkdf2"
 )
 

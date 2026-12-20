@@ -19,7 +19,7 @@
 //   - github.com/krewire/tui (Root):
 //     The primary public entrypoint and unified application model.
 //
-//   - go.krewire.com/tui/term:
+//   - pkg.krewire.com/go/tui/term:
 //     Terminal capability detection, ANSI styling, and raw terminal primitives.
 //     Strictly independent; never imports the root tui package.
 //

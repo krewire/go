@@ -7,11 +7,11 @@ import (
 	"net/http"
 	"strings"
 
-	"go.krewire.com/cloud/controlplane"
-	"go.krewire.com/cloud/supervisor"
-	"go.krewire.com/security/auth/audit"
-	"go.krewire.com/security/auth/identity"
-	"go.krewire.com/security/auth/middleware"
+	"pkg.krewire.com/go/cloud/controlplane"
+	"pkg.krewire.com/go/cloud/supervisor"
+	"pkg.krewire.com/go/security/auth/audit"
+	"pkg.krewire.com/go/security/auth/identity"
+	"pkg.krewire.com/go/security/auth/middleware"
 )
 
 // Errors of the launch admission path.

@@ -4,9 +4,9 @@ import (
 	"context"
 	"time"
 
-	"go.krewire.com/core/model"
-	"go.krewire.com/devtools/toolchain/adapter"
-	"go.krewire.com/devtools/toolchain/contract"
+	"pkg.krewire.com/go/core/model"
+	"pkg.krewire.com/go/devtools/toolchain/adapter"
+	"pkg.krewire.com/go/devtools/toolchain/contract"
 )
 
 // plan runs the agentic plan stage and the deterministic decompose stage.

@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/security/auth/identity"
+	"pkg.krewire.com/go/security/auth/identity"
 	"golang.org/x/crypto/pbkdf2"
 )
 

@@ -9,7 +9,7 @@ import (
 	"regexp"
 	"strings"
 
-	"go.krewire.com/ui/ts"
+	"pkg.krewire.com/go/ui/ts"
 )
 
 // Default bundle artifact paths.

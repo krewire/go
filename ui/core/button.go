@@ -3,7 +3,7 @@ package ui
 import (
 	"html/template"
 
-	"go.krewire.com/ui/widget"
+	"pkg.krewire.com/go/ui/widget"
 )
 
 // Button is a styled link or button element.

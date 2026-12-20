@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"strings"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // RajaOngkir (by Komerce) reference adapter, written from the official docs:

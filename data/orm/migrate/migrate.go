@@ -29,8 +29,8 @@ import (
 	"sort"
 	"time"
 
-	"go.krewire.com/core/errors"
-	"go.krewire.com/data/orm"
+	"pkg.krewire.com/go/core/errors"
+	"pkg.krewire.com/go/data/orm"
 )
 
 // DefaultTable is the bookkeeping table used when Options.Table is empty.

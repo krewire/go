@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"go.krewire.com/api/commerce/whatsapp"
+	"pkg.krewire.com/go/api/commerce/whatsapp"
 )
 
 // SignatureHeader carries the payload signature.

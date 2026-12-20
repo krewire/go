@@ -4,7 +4,7 @@ import (
 	"context"
 	"strings"
 
-	"go.krewire.com/security/auth"
+	"pkg.krewire.com/go/security/auth"
 )
 
 // Identity is the authenticated caller.

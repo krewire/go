@@ -1,6 +1,6 @@
 // Package prompt provides interactive and non-interactive terminal prompt
 // components (Note, Intro, Outro, Text, Password, Confirm, Select, MultiSelect,
-// Table, Progress) built on top of go.krewire.com/tui/term.
+// Table, Progress) built on top of pkg.krewire.com/go/tui/term.
 package prompt
 
 import (
@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"strings"
 
-	"go.krewire.com/tui/term"
+	"pkg.krewire.com/go/tui/term"
 )
 
 // IO configures input/output streams and terminal styling for prompts.

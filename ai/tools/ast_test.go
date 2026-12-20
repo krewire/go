@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"go.krewire.com/ai/tools"
+	"pkg.krewire.com/go/ai/tools"
 )
 
 func TestASTSearchTool(t *testing.T) {

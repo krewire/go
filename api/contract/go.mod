@@ -1,3 +1,3 @@
-module go.krewire.com/api/contract
+module pkg.krewire.com/go/api/contract
 
 go 1.27.3

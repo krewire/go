@@ -1,9 +1,9 @@
 // Package sec — JWT re-export.
 //
-// Deprecated: use go.krewire.com/security/auth for JWT.
+// Deprecated: use pkg.krewire.com/go/security/auth for JWT.
 package sec
 
-import "go.krewire.com/security/auth"
+import "pkg.krewire.com/go/security/auth"
 
 // Claims is a JWT claim set.
 //

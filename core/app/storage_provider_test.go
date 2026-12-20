@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"go.krewire.com/cloud/storage"
+	"pkg.krewire.com/go/cloud/storage"
 )
 
 // The container binding lives here rather than in the storage package because

@@ -1,3 +1,3 @@
-module go.krewire.com/ai/boost
+module pkg.krewire.com/go/ai/boost
 
 go 1.27.3

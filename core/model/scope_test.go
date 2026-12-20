@@ -3,7 +3,7 @@ package model
 import (
 	"testing"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 func TestParseScope_Valid(t *testing.T) {

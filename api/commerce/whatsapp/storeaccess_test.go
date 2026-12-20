@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/api/commerce/storeaccess"
-	"go.krewire.com/api/commerce/whatsapp"
-	"go.krewire.com/security/auth/authz"
+	"pkg.krewire.com/go/api/commerce/storeaccess"
+	"pkg.krewire.com/go/api/commerce/whatsapp"
+	"pkg.krewire.com/go/security/auth/authz"
 )
 
 // storeRoleAccess is the documented hookup of the inbox to the store-role

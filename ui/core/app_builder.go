@@ -6,10 +6,10 @@ import (
 	"net/http"
 	"strings"
 
-	"go.krewire.com/ui/components"
-	"go.krewire.com/ui/form"
-	"go.krewire.com/ui/panel"
-	"go.krewire.com/ui/widget"
+	"pkg.krewire.com/go/ui/components"
+	"pkg.krewire.com/go/ui/form"
+	"pkg.krewire.com/go/ui/panel"
+	"pkg.krewire.com/go/ui/widget"
 )
 
 // ComponentsFS embeds all built-in UI components provided by Krewire UI.

@@ -7,8 +7,8 @@ import (
 	"sort"
 	"strings"
 
-	"go.krewire.com/runtime/wasm/mount"
-	kiwdsl "go.krewire.com/ui/kiw"
+	"pkg.krewire.com/go/runtime/wasm/mount"
+	kiwdsl "pkg.krewire.com/go/ui/kiw"
 )
 
 func (s *Site) resolveComponentName(name string) (string, *Component, bool) {

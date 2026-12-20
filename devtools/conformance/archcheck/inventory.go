@@ -117,7 +117,7 @@ func (c *Contract) LayerTable() string {
 			if u.Layer != l.ID {
 				continue
 			}
-			name := "`" + strings.TrimPrefix(u.Path, "go.krewire.com/") + "`"
+			name := "`" + strings.TrimPrefix(u.Path, "pkg.krewire.com/go/") + "`"
 			if l.Intra == IntraRanked {
 				name += fmt.Sprintf(" (rank %d)", u.Rank)
 			}
@@ -141,7 +141,7 @@ func (c *Contract) ExceptionTable() string {
 	b.WriteString("| ID | Rule | From | To | Scope | Owner | Review by | Tracking | Rationale |\n|---|---|---|---|---|---|---|---|---|\n")
 	for _, e := range c.Exceptions {
 		fmt.Fprintf(&b, "| %s | %s | `%s` | `%s` | %s | %s | %s | %s | %s |\n", e.ID, e.Rule,
-			strings.TrimPrefix(e.From, "go.krewire.com/"), e.To, e.Scope, e.Owner, e.ReviewBy, e.Tracking, e.Rationale)
+			strings.TrimPrefix(e.From, "pkg.krewire.com/go/"), e.To, e.Scope, e.Owner, e.ReviewBy, e.Tracking, e.Rationale)
 	}
 	return b.String()
 }

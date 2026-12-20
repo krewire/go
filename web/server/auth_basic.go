@@ -1,6 +1,6 @@
 package web
 
-import "go.krewire.com/security/auth"
+import "pkg.krewire.com/go/security/auth"
 
 // BasicVerifier validates an identifier/password pair.
 //

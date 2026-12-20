@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // Currency is an upper-case ISO 4217 alphabetic currency code such as "IDR".

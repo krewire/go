@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"go.krewire.com/security/auth/identity"
+	"pkg.krewire.com/go/security/auth/identity"
 )
 
 func (h *Handler) handleForgotPasswordView(w http.ResponseWriter, r *http.Request) {

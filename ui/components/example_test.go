@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing/fstest"
 
-	"go.krewire.com/ui/components"
+	"pkg.krewire.com/go/ui/components"
 )
 
 // Read one component's .kiw source. The name may be given with or without the

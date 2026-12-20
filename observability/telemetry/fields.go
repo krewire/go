@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	klog "go.krewire.com/core/log"
+	klog "pkg.krewire.com/go/core/log"
 )
 
 // Standard log/telemetry field keys. Every Krewire workload emits these names

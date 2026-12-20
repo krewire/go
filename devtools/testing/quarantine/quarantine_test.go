@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/devtools/testing/gotest"
+	"pkg.krewire.com/go/devtools/testing/gotest"
 )
 
 // fakeExec answers go test commands from a script keyed by the -run/-skip

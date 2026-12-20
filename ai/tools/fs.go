@@ -6,7 +6,7 @@ import (
 	"errors"
 	"fmt"
 
-	"go.krewire.com/security/http"
+	"pkg.krewire.com/go/security/http"
 )
 
 // ErrPathEscape is returned when a path traversal escape attempt is detected.

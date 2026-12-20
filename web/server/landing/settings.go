@@ -4,7 +4,7 @@ import (
 	"context"
 	"strconv"
 
-	"go.krewire.com/web/server/pixel"
+	"pkg.krewire.com/go/web/server/pixel"
 )
 
 // SettingsTab groups the page fields an editor shows together. The tabs

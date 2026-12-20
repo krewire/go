@@ -6,7 +6,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"go.krewire.com/web/router"
+	"pkg.krewire.com/go/web/router"
 )
 
 func TestRouterBasic(t *testing.T) {

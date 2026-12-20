@@ -15,7 +15,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/ui/components"
+	"pkg.krewire.com/go/ui/components"
 )
 
 // rendererHelpers are the non-builtin template functions kui components may
@@ -129,12 +129,12 @@ func TestModuleHasNoExternalDependencies(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.HasPrefix(string(gomod), "module go.krewire.com/ui/components\n") {
+	if !strings.HasPrefix(string(gomod), "module pkg.krewire.com/go/ui/components\n") {
 		t.Fatalf("unexpected go.mod at %s", root)
 	}
 	for _, line := range strings.Split(string(gomod), "\n") {
 		lineTrim := strings.TrimSpace(line)
-		if strings.HasPrefix(lineTrim, "go.krewire.com/ui/") || strings.HasPrefix(lineTrim, "replace go.krewire.com/ui/") {
+		if strings.HasPrefix(lineTrim, "pkg.krewire.com/go/ui/") || strings.HasPrefix(lineTrim, "replace pkg.krewire.com/go/ui/") {
 			continue
 		}
 		if lineTrim == "require (" || lineTrim == ")" {
@@ -168,7 +168,7 @@ func TestModuleHasNoExternalDependencies(t *testing.T) {
 			p, _ := strconv.Unquote(imp.Path.Value)
 			first := strings.SplitN(p, "/", 2)[0]
 			stdlib := !strings.Contains(first, ".")
-			own := p == "github.com/krewire/ui" || strings.HasPrefix(p, "go.krewire.com/ui/")
+			own := p == "github.com/krewire/ui" || strings.HasPrefix(p, "pkg.krewire.com/go/ui/")
 			if !stdlib && !own {
 				t.Errorf("%s imports %q; kui may import only the standard library and its own packages", rel, p)
 			}

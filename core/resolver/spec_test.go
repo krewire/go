@@ -173,7 +173,7 @@ func TestParseSpec_AcceptsLegitimateNames(t *testing.T) {
 		"twcss@1.2.3",
 		"@scope/pkg",
 		"@scope/pkg@1.0.0",
-		"go.krewire.com/pkg",
+		"pkg.krewire.com/go/pkg",
 		"github.com/krewire/go@v0.1.0",
 	}
 	for _, raw := range valid {

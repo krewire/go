@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // ParseDatabaseURL parses a Laravel-style database URL (e.g. "sqlite:app.db",

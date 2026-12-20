@@ -15,7 +15,7 @@ import (
 	"sync"
 	"time"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // OIDCConfig contains endpoints and credentials for an OpenID Connect provider.

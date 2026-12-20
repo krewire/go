@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/devtools/toolchain/adapter"
-	"go.krewire.com/devtools/toolchain/contract"
-	"go.krewire.com/devtools/toolchain/projctx"
+	"pkg.krewire.com/go/devtools/toolchain/adapter"
+	"pkg.krewire.com/go/devtools/toolchain/contract"
+	"pkg.krewire.com/go/devtools/toolchain/projctx"
 )
 
 // TestProjectContextLint derives this repository's project context from its

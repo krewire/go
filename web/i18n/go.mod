@@ -1,4 +1,4 @@
-module go.krewire.com/web/i18n
+module pkg.krewire.com/go/web/i18n
 
 go 1.27.3
 

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"go.krewire.com/security/auth/state"
+	"pkg.krewire.com/go/security/auth/state"
 )
 
 // Rate-limit defaults applied when RateLimitConfig fields are zero.

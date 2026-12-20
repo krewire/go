@@ -4,7 +4,7 @@ import (
 	"context"
 	"encoding/json"
 
-	"go.krewire.com/ai/core"
+	"pkg.krewire.com/go/ai/core"
 )
 
 // Tool defines an executable agent tool.

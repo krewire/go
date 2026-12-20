@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"go.krewire.com/core/model"
-	"go.krewire.com/devtools/toolchain/contract"
-	"go.krewire.com/security/http"
+	"pkg.krewire.com/go/core/model"
+	"pkg.krewire.com/go/devtools/toolchain/contract"
+	"pkg.krewire.com/go/security/http"
 )
 
 // PlanScope is the approval scope bound to an exact plan digest.

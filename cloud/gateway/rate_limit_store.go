@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"go.krewire.com/data/redis"
+	"pkg.krewire.com/go/data/redis"
 )
 
 var (

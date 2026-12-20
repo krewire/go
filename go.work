@@ -32,7 +32,6 @@ use (
 	./messaging/broadcast
 	./data/cache
 	./cloud
-	./cmd/krewire-go
 	./messaging/collab
 	./api/commerce
 	./core/config

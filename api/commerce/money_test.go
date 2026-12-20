@@ -7,7 +7,7 @@ import (
 	"go/token"
 	"testing"
 
-	"go.krewire.com/api/commerce"
+	"pkg.krewire.com/go/api/commerce"
 )
 
 func TestParseAmountIDR(t *testing.T) {

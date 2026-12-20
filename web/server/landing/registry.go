@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"sort"
 
-	"go.krewire.com/web/server/pixel"
+	"pkg.krewire.com/go/web/server/pixel"
 )
 
 // Kind is the value kind of a prop.

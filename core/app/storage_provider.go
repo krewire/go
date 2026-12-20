@@ -1,7 +1,7 @@
 package app
 
 import (
-	"go.krewire.com/cloud/storage"
+	"pkg.krewire.com/go/cloud/storage"
 )
 
 // StorageProvider returns an app.Provider registering kv as the container-wide

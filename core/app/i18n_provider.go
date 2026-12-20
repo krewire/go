@@ -1,7 +1,7 @@
 package app
 
 import (
-	"go.krewire.com/web/i18n"
+	"pkg.krewire.com/go/web/i18n"
 )
 
 // I18nProvider returns an app.Provider that registers *i18n.Bundle and *i18n.Translator

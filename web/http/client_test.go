@@ -8,7 +8,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"go.krewire.com/async/resilience"
+	"pkg.krewire.com/go/async/resilience"
 )
 
 func TestFakeClientAndJSON(t *testing.T) {

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"go.krewire.com/core/version"
+	"pkg.krewire.com/go/core/version"
 )
 
 // Spec is a parsed package@version reference.

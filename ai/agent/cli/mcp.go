@@ -8,8 +8,8 @@ import (
 	"os/signal"
 	"syscall"
 
-	"go.krewire.com/ai/agent/embed"
-	"go.krewire.com/mcp/transport"
+	"pkg.krewire.com/go/ai/agent/embed"
+	"pkg.krewire.com/go/mcp/transport"
 )
 
 // RunMCP starts the MCP server over stdin/stdout.

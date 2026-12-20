@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // InsertMany inserts multiple records into the database table in a single batch statement.

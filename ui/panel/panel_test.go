@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/ui/widget"
+	"pkg.krewire.com/go/ui/widget"
 )
 
 func TestPanelRender(t *testing.T) {

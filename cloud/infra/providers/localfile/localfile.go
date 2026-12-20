@@ -16,7 +16,7 @@ import (
 	"path/filepath"
 	"strconv"
 
-	"go.krewire.com/cloud/infra/contract"
+	"pkg.krewire.com/go/cloud/infra/contract"
 )
 
 // Name is the provider name.

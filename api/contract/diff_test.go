@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"go.krewire.com/api/contract"
+	"pkg.krewire.com/go/api/contract"
 )
 
 // mutate compiles the test service and applies edit to a JSON round-trip of

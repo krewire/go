@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // SMTPEncryption specifies TLS mode for SMTP connections.

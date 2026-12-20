@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // RefundStatus is the provider-reported state of a refund.

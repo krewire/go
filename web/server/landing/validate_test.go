@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/web/server/pixel"
+	"pkg.krewire.com/go/web/server/pixel"
 )
 
 // sampleValue returns a valid value for a prop spec.
@@ -253,12 +253,12 @@ func TestPublishedSchema(t *testing.T) {
 func TestImportsStayLayered(t *testing.T) {
 	files, _ := filepath.Glob("*.go")
 	allowed := map[string]bool{
-		"go.krewire.com/web/server/pixel": true,
-		"go.krewire.com/web/server/ssg":   true,
-		"go.krewire.com/web/server/qr":    true,
-		"go.krewire.com/ui/components":    true,
-		"go.krewire.com/ui/kiw":           true,
-		"go.krewire.com/ui/widget":        true,
+		"pkg.krewire.com/go/web/server/pixel": true,
+		"pkg.krewire.com/go/web/server/ssg":   true,
+		"pkg.krewire.com/go/web/server/qr":    true,
+		"pkg.krewire.com/go/ui/components":    true,
+		"pkg.krewire.com/go/ui/kiw":           true,
+		"pkg.krewire.com/go/ui/widget":        true,
 	}
 	for _, f := range files {
 		if strings.HasSuffix(f, "_test.go") {

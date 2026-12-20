@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/ui/kiw"
+	"pkg.krewire.com/go/ui/kiw"
 )
 
 // walk visits every regex-bearing key of a TextMate grammar node.

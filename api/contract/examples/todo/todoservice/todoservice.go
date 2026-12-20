@@ -8,11 +8,11 @@ import (
 	"sync"
 	"time"
 
-	"go.krewire.com/api/contract"
-	"go.krewire.com/api/contract/examples/todo/todoapi"
-	"go.krewire.com/api/contract/httpbind"
-	"go.krewire.com/security/auth"
-	"go.krewire.com/web/server"
+	"pkg.krewire.com/go/api/contract"
+	"pkg.krewire.com/go/api/contract/examples/todo/todoapi"
+	"pkg.krewire.com/go/api/contract/httpbind"
+	"pkg.krewire.com/go/security/auth"
+	"pkg.krewire.com/go/web/server"
 )
 
 // Store is an in-memory todo store.

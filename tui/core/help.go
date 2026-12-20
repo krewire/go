@@ -6,7 +6,7 @@ import (
 	"sort"
 	"strings"
 
-	"go.krewire.com/tui/term"
+	"pkg.krewire.com/go/tui/term"
 )
 
 func (a *App) printHelp() { a.printHelpMode(false) }

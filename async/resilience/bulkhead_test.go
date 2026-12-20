@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/async/resilience"
+	"pkg.krewire.com/go/async/resilience"
 )
 
 func TestBulkhead_ConcurrencyLimit(t *testing.T) {

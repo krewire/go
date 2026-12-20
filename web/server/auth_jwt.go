@@ -1,6 +1,6 @@
 package web
 
-import "go.krewire.com/security/auth"
+import "pkg.krewire.com/go/security/auth"
 
 // Claims is a JWT claim set.
 //

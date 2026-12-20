@@ -7,8 +7,8 @@ import (
 	"log/slog"
 	"os"
 
-	"go.krewire.com/core/env"
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/env"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // Setup returns the process logger for env/debug, writing to stderr:

@@ -14,7 +14,7 @@ import (
 	"sync"
 	"time"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // DOKU endpoints. Sandbox and production hosts, and the Checkout paths, are

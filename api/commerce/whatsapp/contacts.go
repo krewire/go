@@ -10,7 +10,7 @@ import (
 	"time"
 	"unicode"
 
-	"go.krewire.com/api/commerce"
+	"pkg.krewire.com/go/api/commerce"
 )
 
 // Consent is a contact's permission to receive broadcasts.

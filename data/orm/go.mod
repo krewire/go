@@ -1,19 +1,19 @@
-module go.krewire.com/data/orm
+module pkg.krewire.com/go/data/orm
 
 go 1.27.3
 
 require (
-	go.krewire.com/data/mysql v0.1.0
-	go.krewire.com/data/postgres v0.1.0
-	go.krewire.com/data/sqlite v0.1.0
-	go.krewire.com/core/errors v0.1.0
+	pkg.krewire.com/go/data/mysql v0.1.0
+	pkg.krewire.com/go/data/postgres v0.1.0
+	pkg.krewire.com/go/data/sqlite v0.1.0
+	pkg.krewire.com/go/core/errors v0.1.0
 )
 
 replace (
-	go.krewire.com/core/errors => ../../core/errors
-	go.krewire.com/data/mysql => ../mysql
-	go.krewire.com/data/postgres => ../postgres
-	go.krewire.com/data/sqlite => ../sqlite
+	pkg.krewire.com/go/core/errors => ../../core/errors
+	pkg.krewire.com/go/data/mysql => ../mysql
+	pkg.krewire.com/go/data/postgres => ../postgres
+	pkg.krewire.com/go/data/sqlite => ../sqlite
 )
 
 require (

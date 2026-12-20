@@ -11,7 +11,7 @@ import (
 	"strings"
 	"unicode"
 
-	"go.krewire.com/ui/components"
+	"pkg.krewire.com/go/ui/components"
 )
 
 // Facts are the metadata derived from one component's source.

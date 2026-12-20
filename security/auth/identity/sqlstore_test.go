@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	_ "go.krewire.com/data/sqlite"
-	"go.krewire.com/security/auth/identity"
+	_ "pkg.krewire.com/go/data/sqlite"
+	"pkg.krewire.com/go/security/auth/identity"
 )
 
 const sqlTestDriver = "sqlite"

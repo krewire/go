@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	ftest "go.krewire.com/devtools/testing"
-	"go.krewire.com/security/auth"
+	ftest "pkg.krewire.com/go/devtools/testing"
+	"pkg.krewire.com/go/security/auth"
 )
 
 var testSecret = []byte("kiw-test-secret-0123456789abcdef")

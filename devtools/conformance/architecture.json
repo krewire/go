@@ -35,7 +35,7 @@
   ],
   "units": [
     {
-      "path": "go.krewire.com/core/errors",
+      "path": "pkg.krewire.com/go/core/errors",
       "dir": "core/errors",
       "layer": 1,
       "kind": "core",
@@ -43,7 +43,7 @@
       "rank": 0
     },
     {
-      "path": "go.krewire.com/core/model",
+      "path": "pkg.krewire.com/go/core/model",
       "dir": "core/model",
       "layer": 1,
       "kind": "core",
@@ -51,7 +51,7 @@
       "rank": 1
     },
     {
-      "path": "go.krewire.com/core/version",
+      "path": "pkg.krewire.com/go/core/version",
       "dir": "core/version",
       "layer": 1,
       "kind": "core",
@@ -59,7 +59,7 @@
       "rank": 1
     },
     {
-      "path": "go.krewire.com/core/env",
+      "path": "pkg.krewire.com/go/core/env",
       "dir": "core/env",
       "layer": 1,
       "kind": "core",
@@ -67,7 +67,7 @@
       "rank": 2
     },
     {
-      "path": "go.krewire.com/core/lifecycle",
+      "path": "pkg.krewire.com/go/core/lifecycle",
       "dir": "core/lifecycle",
       "layer": 1,
       "kind": "core",
@@ -75,7 +75,7 @@
       "rank": 2
     },
     {
-      "path": "go.krewire.com/core/log",
+      "path": "pkg.krewire.com/go/core/log",
       "dir": "core/log",
       "layer": 1,
       "kind": "core",
@@ -83,210 +83,210 @@
       "rank": 3
     },
     {
-      "path": "go.krewire.com/api/contract",
+      "path": "pkg.krewire.com/go/api/contract",
       "dir": "api/contract",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/core/app",
+      "path": "pkg.krewire.com/go/core/app",
       "dir": "core/app",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/web/assets",
+      "path": "pkg.krewire.com/go/web/assets",
       "dir": "web/assets",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/security/auth",
+      "path": "pkg.krewire.com/go/security/auth",
       "dir": "security/auth",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/web/docs",
+      "path": "pkg.krewire.com/go/web/docs",
       "dir": "web/docs",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/data/cache",
+      "path": "pkg.krewire.com/go/data/cache",
       "dir": "data/cache",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/cloud",
+      "path": "pkg.krewire.com/go/cloud",
       "dir": "cloud",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/messaging/collab",
+      "path": "pkg.krewire.com/go/messaging/collab",
       "dir": "messaging/collab",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/api/commerce",
+      "path": "pkg.krewire.com/go/api/commerce",
       "dir": "api/commerce",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/core/config",
+      "path": "pkg.krewire.com/go/core/config",
       "dir": "core/config",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/devtools/conformance",
+      "path": "pkg.krewire.com/go/devtools/conformance",
       "dir": "devtools/conformance",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/data/file",
+      "path": "pkg.krewire.com/go/data/file",
       "dir": "data/file",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/data/fs",
+      "path": "pkg.krewire.com/go/data/fs",
       "dir": "data/fs",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/core/functional",
+      "path": "pkg.krewire.com/go/core/functional",
       "dir": "core/functional",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/web/i18n",
+      "path": "pkg.krewire.com/go/web/i18n",
       "dir": "web/i18n",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/messaging/mail",
+      "path": "pkg.krewire.com/go/messaging/mail",
       "dir": "messaging/mail",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/web/markdown",
+      "path": "pkg.krewire.com/go/web/markdown",
       "dir": "web/markdown",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/observability/telemetry",
+      "path": "pkg.krewire.com/go/observability/telemetry",
       "dir": "observability/telemetry",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/data/orm",
+      "path": "pkg.krewire.com/go/data/orm",
       "dir": "data/orm",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/async/resilience",
+      "path": "pkg.krewire.com/go/async/resilience",
       "dir": "async/resilience",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/web/router",
+      "path": "pkg.krewire.com/go/web/router",
       "dir": "web/router",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/runtime/wasm",
+      "path": "pkg.krewire.com/go/runtime/wasm",
       "dir": "runtime/wasm",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/security/http",
+      "path": "pkg.krewire.com/go/security/http",
       "dir": "security/http",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/data/storage",
+      "path": "pkg.krewire.com/go/data/storage",
       "dir": "data/storage",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/devtools/templates",
+      "path": "pkg.krewire.com/go/devtools/templates",
       "dir": "devtools/templates",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/devtools/testing",
+      "path": "pkg.krewire.com/go/devtools/testing",
       "dir": "devtools/testing",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/devtools/toolchain",
+      "path": "pkg.krewire.com/go/devtools/toolchain",
       "dir": "devtools/toolchain",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/security/validation",
+      "path": "pkg.krewire.com/go/security/validation",
       "dir": "security/validation",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/web/server",
+      "path": "pkg.krewire.com/go/web/server",
       "dir": "web/server",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/runtime/workgraph",
+      "path": "pkg.krewire.com/go/runtime/workgraph",
       "dir": "runtime/workgraph",
       "layer": 2,
       "kind": "core",
@@ -341,343 +341,343 @@
       "source": "documentation"
     },
     {
-      "path": "go.krewire.com/messaging/broadcast",
+      "path": "pkg.krewire.com/go/messaging/broadcast",
       "dir": "messaging/broadcast",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/cmd/krewire-go",
+      "path": "pkg.krewire.com/go/cmd/krewire-go",
       "dir": "cmd/krewire-go",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/security/crypto",
+      "path": "pkg.krewire.com/go/security/crypto",
       "dir": "security/crypto",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/data/db",
+      "path": "pkg.krewire.com/go/data/db",
       "dir": "data/db",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/messaging/event",
+      "path": "pkg.krewire.com/go/messaging/event",
       "dir": "messaging/event",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/async/feature",
+      "path": "pkg.krewire.com/go/async/feature",
       "dir": "async/feature",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/web/http",
+      "path": "pkg.krewire.com/go/web/http",
       "dir": "web/http",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/web/inertia",
+      "path": "pkg.krewire.com/go/web/inertia",
       "dir": "web/inertia",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/data/mysql",
+      "path": "pkg.krewire.com/go/data/mysql",
       "dir": "data/mysql",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/messaging/notification",
+      "path": "pkg.krewire.com/go/messaging/notification",
       "dir": "messaging/notification",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/core/plugin",
+      "path": "pkg.krewire.com/go/core/plugin",
       "dir": "core/plugin",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/data/postgres",
+      "path": "pkg.krewire.com/go/data/postgres",
       "dir": "data/postgres",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/async/process",
+      "path": "pkg.krewire.com/go/async/process",
       "dir": "async/process",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/async/queue",
+      "path": "pkg.krewire.com/go/async/queue",
       "dir": "async/queue",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/data/redis",
+      "path": "pkg.krewire.com/go/data/redis",
       "dir": "data/redis",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/core/resolver",
+      "path": "pkg.krewire.com/go/core/resolver",
       "dir": "core/resolver",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/async/schedule",
+      "path": "pkg.krewire.com/go/async/schedule",
       "dir": "async/schedule",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/data/search",
+      "path": "pkg.krewire.com/go/data/search",
       "dir": "data/search",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/messaging/sms",
+      "path": "pkg.krewire.com/go/messaging/sms",
       "dir": "messaging/sms",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/data/sqlite",
+      "path": "pkg.krewire.com/go/data/sqlite",
       "dir": "data/sqlite",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/web/svelte",
+      "path": "pkg.krewire.com/go/web/svelte",
       "dir": "web/svelte",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/web/tailwind",
+      "path": "pkg.krewire.com/go/web/tailwind",
       "dir": "web/tailwind",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/async/task",
+      "path": "pkg.krewire.com/go/async/task",
       "dir": "async/task",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/web/vanity",
+      "path": "pkg.krewire.com/go/web/vanity",
       "dir": "web/vanity",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/web/vue",
+      "path": "pkg.krewire.com/go/web/vue",
       "dir": "web/vue",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/async/workflow",
+      "path": "pkg.krewire.com/go/async/workflow",
       "dir": "async/workflow",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/ai/agent",
+      "path": "pkg.krewire.com/go/ai/agent",
       "dir": "ai/agent",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/ai/boost",
+      "path": "pkg.krewire.com/go/ai/boost",
       "dir": "ai/boost",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/ai/conformance",
+      "path": "pkg.krewire.com/go/ai/conformance",
       "dir": "ai/conformance",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/ai/core",
+      "path": "pkg.krewire.com/go/ai/core",
       "dir": "ai/core",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/ai/memory",
+      "path": "pkg.krewire.com/go/ai/memory",
       "dir": "ai/memory",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/ai/persona",
+      "path": "pkg.krewire.com/go/ai/persona",
       "dir": "ai/persona",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/ai/providers",
+      "path": "pkg.krewire.com/go/ai/providers",
       "dir": "ai/providers",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/ai/sdlc",
+      "path": "pkg.krewire.com/go/ai/sdlc",
       "dir": "ai/sdlc",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/ai/tools",
+      "path": "pkg.krewire.com/go/ai/tools",
       "dir": "ai/tools",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/mcp/transport",
+      "path": "pkg.krewire.com/go/mcp/transport",
       "dir": "mcp/transport",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/tui/core",
+      "path": "pkg.krewire.com/go/tui/core",
       "dir": "tui/core",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/tui/term",
+      "path": "pkg.krewire.com/go/tui/term",
       "dir": "tui/term",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/ui/components",
+      "path": "pkg.krewire.com/go/ui/components",
       "dir": "ui/components",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/ui/core",
+      "path": "pkg.krewire.com/go/ui/core",
       "dir": "ui/core",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/ui/dsl",
+      "path": "pkg.krewire.com/go/ui/dsl",
       "dir": "ui/dsl",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/ui/editors",
+      "path": "pkg.krewire.com/go/ui/editors",
       "dir": "ui/editors",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/ui/form",
+      "path": "pkg.krewire.com/go/ui/form",
       "dir": "ui/form",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/ui/ts",
+      "path": "pkg.krewire.com/go/ui/ts",
       "dir": "ui/ts",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/ui/kiw",
+      "path": "pkg.krewire.com/go/ui/kiw",
       "dir": "ui/kiw",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/ui/node",
+      "path": "pkg.krewire.com/go/ui/node",
       "dir": "ui/node",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/ui/panel",
+      "path": "pkg.krewire.com/go/ui/panel",
       "dir": "ui/panel",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/ui/styles",
+      "path": "pkg.krewire.com/go/ui/styles",
       "dir": "ui/styles",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
     },
     {
-      "path": "go.krewire.com/ui/widget",
+      "path": "pkg.krewire.com/go/ui/widget",
       "dir": "ui/widget",
       "layer": 2,
       "kind": "core",
@@ -748,18 +748,18 @@
   ],
   "forbiddenEdges": [
     {
-      "from": "go.krewire.com/web/server",
-      "to": "go.krewire.com/data/orm",
+      "from": "pkg.krewire.com/go/web/server",
+      "to": "pkg.krewire.com/go/data/orm",
       "rationale": "web consumers must not pay for database code (Pillar 2: Sustainable)."
     },
     {
-      "from": "go.krewire.com/web/server",
-      "to": "go.krewire.com/cloud",
+      "from": "pkg.krewire.com/go/web/server",
+      "to": "pkg.krewire.com/go/cloud",
       "rationale": "web consumers must not pay for cloud infrastructure code (Pillar 2: Sustainable)."
     },
     {
       "from": "github.com/krewire/ui",
-      "to": "go.krewire.com/web/server",
+      "to": "pkg.krewire.com/go/web/server",
       "rationale": "web may use ui; ui may not use web (CONTRIBUTING.md, Decoupled Peers)."
     }
   ],
@@ -767,7 +767,7 @@
     {
       "id": "EXC-001",
       "rule": "ARCH-P001",
-      "from": "go.krewire.com/web/assets",
+      "from": "pkg.krewire.com/go/web/assets",
       "to": "gopkg.in/yaml.v3",
       "scope": "prod",
       "owner": "core-maintainers",
@@ -778,7 +778,7 @@
     {
       "id": "EXC-002",
       "rule": "ARCH-P001",
-      "from": "go.krewire.com/web/docs",
+      "from": "pkg.krewire.com/go/web/docs",
       "to": "gopkg.in/yaml.v3",
       "scope": "prod",
       "owner": "core-maintainers",
@@ -789,7 +789,7 @@
     {
       "id": "EXC-003",
       "rule": "ARCH-P001",
-      "from": "go.krewire.com/cloud",
+      "from": "pkg.krewire.com/go/cloud",
       "to": "gopkg.in/yaml.v3",
       "scope": "prod",
       "owner": "core-maintainers",
@@ -800,7 +800,7 @@
     {
       "id": "EXC-004",
       "rule": "ARCH-P001",
-      "from": "go.krewire.com/core/config",
+      "from": "pkg.krewire.com/go/core/config",
       "to": "gopkg.in/yaml.v3",
       "scope": "prod",
       "owner": "core-maintainers",
@@ -811,7 +811,7 @@
     {
       "id": "EXC-005",
       "rule": "ARCH-P001",
-      "from": "go.krewire.com/web/i18n",
+      "from": "pkg.krewire.com/go/web/i18n",
       "to": "gopkg.in/yaml.v3",
       "scope": "prod",
       "owner": "core-maintainers",
@@ -822,7 +822,7 @@
     {
       "id": "EXC-006",
       "rule": "ARCH-P001",
-      "from": "go.krewire.com/devtools/toolchain",
+      "from": "pkg.krewire.com/go/devtools/toolchain",
       "to": "gopkg.in/yaml.v3",
       "scope": "prod",
       "owner": "core-maintainers",
@@ -833,7 +833,7 @@
     {
       "id": "EXC-007",
       "rule": "ARCH-P001",
-      "from": "go.krewire.com/web/server",
+      "from": "pkg.krewire.com/go/web/server",
       "to": "gopkg.in/yaml.v3",
       "scope": "prod",
       "owner": "core-maintainers",
@@ -844,7 +844,7 @@
     {
       "id": "EXC-008",
       "rule": "ARCH-P001",
-      "from": "go.krewire.com/runtime/workgraph",
+      "from": "pkg.krewire.com/go/runtime/workgraph",
       "to": "gopkg.in/yaml.v3",
       "scope": "prod",
       "owner": "core-maintainers",
@@ -855,7 +855,7 @@
     {
       "id": "EXC-009",
       "rule": "ARCH-P001",
-      "from": "go.krewire.com/web/markdown",
+      "from": "pkg.krewire.com/go/web/markdown",
       "to": "golang.org/x/net",
       "scope": "prod",
       "owner": "core-maintainers",
@@ -866,7 +866,7 @@
     {
       "id": "EXC-010",
       "rule": "ARCH-P001",
-      "from": "go.krewire.com/runtime/wasm",
+      "from": "pkg.krewire.com/go/runtime/wasm",
       "to": "golang.org/x/net",
       "scope": "prod",
       "owner": "core-maintainers",
@@ -877,7 +877,7 @@
     {
       "id": "EXC-011",
       "rule": "ARCH-P001",
-      "from": "go.krewire.com/security/http",
+      "from": "pkg.krewire.com/go/security/http",
       "to": "golang.org/x/net",
       "scope": "prod",
       "owner": "core-maintainers",
@@ -888,7 +888,7 @@
     {
       "id": "EXC-012",
       "rule": "ARCH-P001",
-      "from": "go.krewire.com/devtools/testing",
+      "from": "pkg.krewire.com/go/devtools/testing",
       "to": "golang.org/x/net",
       "scope": "prod",
       "owner": "core-maintainers",
@@ -899,7 +899,7 @@
     {
       "id": "EXC-013",
       "rule": "ARCH-P001",
-      "from": "go.krewire.com/web/server",
+      "from": "pkg.krewire.com/go/web/server",
       "to": "golang.org/x/net",
       "scope": "prod",
       "owner": "core-maintainers",
@@ -910,7 +910,7 @@
     {
       "id": "EXC-018",
       "rule": "ARCH-P001",
-      "from": "go.krewire.com/web/server",
+      "from": "pkg.krewire.com/go/web/server",
       "to": "github.com/tdewolff/minify",
       "scope": "prod",
       "owner": "core-maintainers",
@@ -921,7 +921,7 @@
     {
       "id": "EXC-019",
       "rule": "ARCH-P001",
-      "from": "go.krewire.com/web/server",
+      "from": "pkg.krewire.com/go/web/server",
       "to": "github.com/disintegration/imaging",
       "scope": "prod",
       "owner": "core-maintainers",
@@ -932,7 +932,7 @@
     {
       "id": "EXC-020",
       "rule": "ARCH-P001",
-      "from": "go.krewire.com/web/server",
+      "from": "pkg.krewire.com/go/web/server",
       "to": "github.com/chai2010/webp",
       "scope": "prod",
       "owner": "core-maintainers",
@@ -943,8 +943,8 @@
     {
       "id": "EXC-021",
       "rule": "ARCH-L004",
-      "from": "go.krewire.com/web/server",
-      "to": "go.krewire.com/cloud",
+      "from": "pkg.krewire.com/go/web/server",
+      "to": "pkg.krewire.com/go/cloud",
       "scope": "all",
       "owner": "core-maintainers",
       "rationale": "web/gateway (and its tests) use the cloud service registry for upstream discovery.",
@@ -954,7 +954,7 @@
     {
       "id": "EXC-023",
       "rule": "ARCH-P001",
-      "from": "go.krewire.com/cloud",
+      "from": "pkg.krewire.com/go/cloud",
       "to": "golang.org/x/crypto",
       "scope": "prod",
       "owner": "core-maintainers",
@@ -965,7 +965,7 @@
     {
       "id": "EXC-024",
       "rule": "ARCH-P001",
-      "from": "go.krewire.com/cloud",
+      "from": "pkg.krewire.com/go/cloud",
       "to": "golang.org/x/sys",
       "scope": "all",
       "owner": "core-maintainers",
@@ -976,7 +976,7 @@
     {
       "id": "EXC-025",
       "rule": "ARCH-P001",
-      "from": "go.krewire.com/security/auth",
+      "from": "pkg.krewire.com/go/security/auth",
       "to": "golang.org/x/crypto",
       "scope": "all",
       "owner": "core-maintainers",
@@ -987,8 +987,8 @@
     {
       "id": "EXC-026",
       "rule": "ARCH-L003",
-      "from": "go.krewire.com/ai/agent",
-      "to": "go.krewire.com/ai/sdlc",
+      "from": "pkg.krewire.com/go/ai/agent",
+      "to": "pkg.krewire.com/go/ai/sdlc",
       "scope": "prod",
       "owner": "core-maintainers",
       "rationale": "ai/agent/assistant/control_plane coordinates with ai/sdlc and mcp/transport; extract shared interfaces.",
@@ -998,8 +998,8 @@
     {
       "id": "EXC-027",
       "rule": "ARCH-L003",
-      "from": "go.krewire.com/api/commerce",
-      "to": "go.krewire.com/security/auth",
+      "from": "pkg.krewire.com/go/api/commerce",
+      "to": "pkg.krewire.com/go/security/auth",
       "scope": "test",
       "owner": "core-maintainers",
       "rationale": "api/commerce/storeaccess/fixture_test.go exercises cloud integration.",
@@ -1009,8 +1009,8 @@
     {
       "id": "EXC-028",
       "rule": "ARCH-L003",
-      "from": "go.krewire.com/data/mysql",
-      "to": "go.krewire.com/data/orm",
+      "from": "pkg.krewire.com/go/data/mysql",
+      "to": "pkg.krewire.com/go/data/orm",
       "scope": "prod",
       "owner": "core-maintainers",
       "rationale": "Driver adapters register dialects with data/orm while data/orm references driver adapters.",
@@ -1020,7 +1020,7 @@
     {
       "id": "EXC-029",
       "rule": "ARCH-P001",
-      "from": "go.krewire.com/data/mysql",
+      "from": "pkg.krewire.com/go/data/mysql",
       "to": "github.com/go-sql-driver/mysql",
       "scope": "prod",
       "owner": "core-maintainers",
@@ -1031,7 +1031,7 @@
     {
       "id": "EXC-030",
       "rule": "ARCH-P001",
-      "from": "go.krewire.com/data/postgres",
+      "from": "pkg.krewire.com/go/data/postgres",
       "to": "github.com/jackc/pgx",
       "scope": "prod",
       "owner": "core-maintainers",
@@ -1042,7 +1042,7 @@
     {
       "id": "EXC-031",
       "rule": "ARCH-P001",
-      "from": "go.krewire.com/data/sqlite",
+      "from": "pkg.krewire.com/go/data/sqlite",
       "to": "modernc.org/sqlite",
       "scope": "prod",
       "owner": "core-maintainers",

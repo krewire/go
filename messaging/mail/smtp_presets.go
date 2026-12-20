@@ -6,7 +6,7 @@ import (
 	"sort"
 	"strings"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 //go:embed smtp_presets.json

@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/api/commerce"
+	"pkg.krewire.com/go/api/commerce"
 )
 
 // TestLedgerProperties runs random postings and checks after each step that

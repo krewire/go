@@ -277,7 +277,7 @@
       "file": "docs/getting-started.md",
       "match": "snippet/quickstart",
       "owner": "krewire core and krew maintainers",
-      "rationale": "Clean-environment (GOWORK=off) build of a scaffolded project fails: krew new writes a go.mod without requirements, and go mod tidy cannot resolve go.krewire.com/web/server because web/go.mod requires go.krewire.com/ui/* v0.0.0 via a relative replace. Needs a published module-version contract (see #832).",
+      "rationale": "Clean-environment (GOWORK=off) build of a scaffolded project fails: krew new writes a go.mod without requirements, and go mod tidy cannot resolve pkg.krewire.com/go/web/server because web/go.mod requires pkg.krewire.com/go/ui/* v0.0.0 via a relative replace. Needs a published module-version contract (see #832).",
       "review_by": "2027-01-31"
     },
     {
@@ -286,7 +286,7 @@
       "file": "docs/workloads/index.md",
       "match": "onboarding/app/build",
       "owner": "krewire core and krew maintainers",
-      "rationale": "Clean-environment (GOWORK=off) build of a scaffolded project fails: krew new writes a go.mod without requirements, and go mod tidy cannot resolve go.krewire.com/web/server because web/go.mod requires go.krewire.com/ui/* v0.0.0 via a relative replace. Needs a published module-version contract (see #832).",
+      "rationale": "Clean-environment (GOWORK=off) build of a scaffolded project fails: krew new writes a go.mod without requirements, and go mod tidy cannot resolve pkg.krewire.com/go/web/server because web/go.mod requires pkg.krewire.com/go/ui/* v0.0.0 via a relative replace. Needs a published module-version contract (see #832).",
       "review_by": "2027-01-31"
     },
     {
@@ -295,7 +295,7 @@
       "file": "docs/workloads/index.md",
       "match": "onboarding/cli/build",
       "owner": "krewire core and krew maintainers",
-      "rationale": "Clean-environment (GOWORK=off) build of a scaffolded project fails: krew new writes a go.mod without requirements, and go mod tidy cannot resolve go.krewire.com/web/server because web/go.mod requires go.krewire.com/ui/* v0.0.0 via a relative replace. Needs a published module-version contract (see #832).",
+      "rationale": "Clean-environment (GOWORK=off) build of a scaffolded project fails: krew new writes a go.mod without requirements, and go mod tidy cannot resolve pkg.krewire.com/go/web/server because web/go.mod requires pkg.krewire.com/go/ui/* v0.0.0 via a relative replace. Needs a published module-version contract (see #832).",
       "review_by": "2027-01-31"
     },
     {

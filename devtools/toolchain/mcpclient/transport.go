@@ -14,7 +14,7 @@ import (
 	"sync"
 	"time"
 
-	"go.krewire.com/devtools/toolchain/sandbox"
+	"pkg.krewire.com/go/devtools/toolchain/sandbox"
 )
 
 // message is a JSON-RPC 2.0 request, notification, or response.

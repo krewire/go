@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"go.krewire.com/data/orm"
+	"pkg.krewire.com/go/data/orm"
 )
 
 // Store persists grants. Revoke must be visible to every replica sharing

@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"go.krewire.com/core/version"
+	"pkg.krewire.com/go/core/version"
 )
 
 // Env is the checkout and toolchain under qualification.

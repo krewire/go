@@ -8,8 +8,8 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"go.krewire.com/ui/core"
-	"go.krewire.com/web/server/ssg"
+	"pkg.krewire.com/go/ui/core"
+	"pkg.krewire.com/go/web/server/ssg"
 )
 
 const shellLayout = `<!DOCTYPE html><html><head><title>{{.Title}}</title></head><body>{{.Content}}</body></html>`

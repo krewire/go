@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	ftest "go.krewire.com/devtools/testing"
+	ftest "pkg.krewire.com/go/devtools/testing"
 )
 
 func TestModuleMounting(t *testing.T) {

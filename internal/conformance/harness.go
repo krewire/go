@@ -20,7 +20,7 @@ import (
 	"text/template"
 	"time"
 
-	"go.krewire.com/core/model"
+	"pkg.krewire.com/go/core/model"
 )
 
 // maxOutput bounds the command output kept per gate.

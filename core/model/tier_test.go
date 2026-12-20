@@ -3,7 +3,7 @@ package model_test
 import (
 	"testing"
 
-	"go.krewire.com/core/model"
+	"pkg.krewire.com/go/core/model"
 )
 
 func TestTier_Ladder(t *testing.T) {

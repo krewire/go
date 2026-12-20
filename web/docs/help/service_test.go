@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/web/docs/help"
+	"pkg.krewire.com/go/web/docs/help"
 )
 
 var (

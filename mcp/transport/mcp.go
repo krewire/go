@@ -8,7 +8,7 @@ import (
 	"io"
 	"os"
 
-	"go.krewire.com/ai/agent"
+	"pkg.krewire.com/go/ai/agent"
 )
 
 // MCPRequest represents a JSON-RPC 2.0 message for the Model Context Protocol.

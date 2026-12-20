@@ -8,8 +8,8 @@ import (
 	"regexp"
 	"strings"
 
-	"go.krewire.com/web/server/pixel"
-	"go.krewire.com/web/server/ssg"
+	"pkg.krewire.com/go/web/server/pixel"
+	"pkg.krewire.com/go/web/server/ssg"
 )
 
 // PageStore is the read path of page storage: published pages only. The

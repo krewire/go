@@ -3,8 +3,8 @@ package collab_test
 import (
 	"testing"
 
-	"go.krewire.com/core/model"
-	"go.krewire.com/messaging/collab"
+	"pkg.krewire.com/go/core/model"
+	"pkg.krewire.com/go/messaging/collab"
 )
 
 func TestCollab_RolesAndPermissions(t *testing.T) {

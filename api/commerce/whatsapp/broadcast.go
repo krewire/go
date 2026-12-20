@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"go.krewire.com/api/commerce"
+	"pkg.krewire.com/go/api/commerce"
 )
 
 // Broadcast sends one approved template to the opted-in contacts of a

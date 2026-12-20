@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/security/auth"
-	"go.krewire.com/security/http"
+	"pkg.krewire.com/go/security/auth"
+	"pkg.krewire.com/go/security/http"
 )
 
 // TestSecurityAssurance_AuthenticationAndTiming verifies cryptographic hygiene,

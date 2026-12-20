@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	ftest "go.krewire.com/devtools/testing"
+	ftest "pkg.krewire.com/go/devtools/testing"
 )
 
 // kvBackends returns every backend so behavior tests run against the contract.

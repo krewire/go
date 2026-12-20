@@ -5,7 +5,7 @@ import (
 	"strings"
 	"sync"
 
-	"go.krewire.com/ai/boost"
+	"pkg.krewire.com/go/ai/boost"
 )
 
 // Persona represents an agent role with specialized instructions and behavior.

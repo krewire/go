@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"strings"
 
-	"go.krewire.com/security/auth/audit"
-	"go.krewire.com/security/auth/identity"
-	"go.krewire.com/security/auth/rbac"
+	"pkg.krewire.com/go/security/auth/audit"
+	"pkg.krewire.com/go/security/auth/identity"
+	"pkg.krewire.com/go/security/auth/rbac"
 )
 
 // Request is one tool execution an agent asks to perform.

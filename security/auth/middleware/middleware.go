@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"strings"
 
-	"go.krewire.com/security/auth/identity"
-	"go.krewire.com/security/auth/rbac"
+	"pkg.krewire.com/go/security/auth/identity"
+	"pkg.krewire.com/go/security/auth/rbac"
 )
 
 type contextKey string

@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"time"
 
-	"go.krewire.com/api/commerce"
+	"pkg.krewire.com/go/api/commerce"
 )
 
 // Message is a free-form (session) text message. Providers accept it only

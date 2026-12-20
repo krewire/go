@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"go.krewire.com/ai/agent"
+	"pkg.krewire.com/go/ai/agent"
 )
 
 // Benchmark 1: Plan separation from execution.

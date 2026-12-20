@@ -9,7 +9,7 @@ import (
 	"net/http"
 	"net/url"
 
-	"go.krewire.com/security/http"
+	"pkg.krewire.com/go/security/http"
 )
 
 // ErrSSRFBlocked is returned when a requested URL is rejected due to SSRF protection.

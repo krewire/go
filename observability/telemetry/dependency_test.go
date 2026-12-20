@@ -29,7 +29,7 @@ func TestImportBoundary(t *testing.T) {
 		for _, imp := range f.Imports {
 			p, _ := strconv.Unquote(imp.Path.Value)
 			first, _, _ := strings.Cut(p, "/")
-			if !strings.Contains(first, ".") || p == "go.krewire.com/core/log" {
+			if !strings.Contains(first, ".") || p == "pkg.krewire.com/go/core/log" {
 				continue
 			}
 			t.Errorf("%s imports %q: observe may import only the standard library and pkg/log", name, p)

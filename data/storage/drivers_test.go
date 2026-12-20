@@ -9,7 +9,7 @@ import (
 	"sync"
 	"testing"
 
-	"go.krewire.com/data/storage"
+	"pkg.krewire.com/go/data/storage"
 )
 
 func TestMemoryStore_Operations(t *testing.T) {

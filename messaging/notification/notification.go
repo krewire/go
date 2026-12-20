@@ -9,8 +9,8 @@ import (
 	"sync"
 	"time"
 
-	"go.krewire.com/messaging/mail"
-	"go.krewire.com/web/http"
+	"pkg.krewire.com/go/messaging/mail"
+	"pkg.krewire.com/go/web/http"
 )
 
 const (

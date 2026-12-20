@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/devtools/toolchain/contract"
-	"go.krewire.com/security/http"
+	"pkg.krewire.com/go/devtools/toolchain/contract"
+	"pkg.krewire.com/go/security/http"
 )
 
 // TestApplyFileIsConfined plants a symlink after authorization would have

@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/security/auth/identity"
+	"pkg.krewire.com/go/security/auth/identity"
 )
 
 func postTo(mux *http.ServeMux, target string, form url.Values) *httptest.ResponseRecorder {

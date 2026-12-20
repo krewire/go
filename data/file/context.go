@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"os"
 
-	"go.krewire.com/data/fs"
+	"pkg.krewire.com/go/data/fs"
 )
 
 // ReadContext reads a complete file unless ctx is canceled before the

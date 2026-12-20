@@ -10,7 +10,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"go.krewire.com/cloud/storage"
+	"pkg.krewire.com/go/cloud/storage"
 )
 
 var globalWorkerCounter atomic.Uint64

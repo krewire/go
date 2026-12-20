@@ -26,7 +26,7 @@ The `ui` and `tui` libraries provide user interface authoring surfaces across tw
 
 ## 2. Universal Web UI Engine (`ui`)
 
-`ui` implements Krewire's **universal futuristic HUD** design system: frosted glassmorphic surfaces, 1px cyber-teal/subtle borders, canonical `#39D353` / `#00D1C1` glow accents over `#FAF8F4` (light) and `#0B1F3B` (dark), interactive TypeScript FX (`go.krewire.com/ui/ts`), and accessible dark/light mode switching.
+`ui` implements Krewire's **universal futuristic HUD** design system: frosted glassmorphic surfaces, 1px cyber-teal/subtle borders, canonical `#39D353` / `#00D1C1` glow accents over `#FAF8F4` (light) and `#0B1F3B` (dark), interactive TypeScript FX (`pkg.krewire.com/go/ui/ts`), and accessible dark/light mode switching.
 
 ### Strongly Typed Widgets (`ui/widget`)
 

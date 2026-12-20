@@ -6,8 +6,8 @@ import (
 	"log/slog"
 	"testing"
 
-	"go.krewire.com/core/env"
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/env"
+	"pkg.krewire.com/go/core/errors"
 )
 
 func TestSetup(t *testing.T) {

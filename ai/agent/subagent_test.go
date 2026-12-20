@@ -7,7 +7,7 @@ import (
 	"sync"
 	"testing"
 
-	"go.krewire.com/ai/core"
+	"pkg.krewire.com/go/ai/core"
 )
 
 // scriptedProvider yields queued responses across every agent in the

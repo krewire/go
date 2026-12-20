@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/security/auth/audit"
-	"go.krewire.com/security/auth/state/statetest"
+	"pkg.krewire.com/go/security/auth/audit"
+	"pkg.krewire.com/go/security/auth/state/statetest"
 )
 
 func provEvent(i int) *audit.Event {

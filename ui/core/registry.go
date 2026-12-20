@@ -10,7 +10,7 @@ import (
 	"sort"
 	"strings"
 
-	"go.krewire.com/ui/node"
+	"pkg.krewire.com/go/ui/node"
 )
 
 // Component renders markup from arbitrary props. Implementations decode a

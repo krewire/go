@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/api/contract"
+	"pkg.krewire.com/go/api/contract"
 )
 
 func TestValidateJSON(t *testing.T) {

@@ -1,3 +1,3 @@
-module go.krewire.com/data/search
+module pkg.krewire.com/go/data/search
 
 go 1.27.3

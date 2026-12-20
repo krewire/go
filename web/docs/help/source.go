@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"go.krewire.com/web/docs"
+	"pkg.krewire.com/go/web/docs"
 )
 
 // Document is one raw article: Markdown with optional YAML frontmatter.

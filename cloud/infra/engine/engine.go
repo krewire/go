@@ -16,8 +16,8 @@ import (
 	"strings"
 	"time"
 
-	"go.krewire.com/cloud/infra/contract"
-	"go.krewire.com/cloud/infra/store"
+	"pkg.krewire.com/go/cloud/infra/contract"
+	"pkg.krewire.com/go/cloud/infra/store"
 )
 
 // Engine binds one provider and one state store to one environment.

@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/cloud/controlplane"
+	"pkg.krewire.com/go/cloud/controlplane"
 )
 
 // The log stream must outlive the server's WriteTimeout while other

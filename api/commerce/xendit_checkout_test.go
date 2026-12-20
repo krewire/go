@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/api/commerce"
+	"pkg.krewire.com/go/api/commerce"
 )
 
 // TestXenditBehindUnchangedCheckout proves the provider can be switched

@@ -22,11 +22,11 @@ import (
 	"strings"
 	"time"
 
-	"go.krewire.com/core/model"
-	"go.krewire.com/devtools/conformance/archcheck"
-	"go.krewire.com/devtools/toolchain/contract"
-	"go.krewire.com/devtools/toolchain/sandbox"
-	"go.krewire.com/devtools/toolchain/workflow"
+	"pkg.krewire.com/go/core/model"
+	"pkg.krewire.com/go/devtools/conformance/archcheck"
+	"pkg.krewire.com/go/devtools/toolchain/contract"
+	"pkg.krewire.com/go/devtools/toolchain/sandbox"
+	"pkg.krewire.com/go/devtools/toolchain/workflow"
 )
 
 // Schema identifies the report format.

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/devtools/conformance/archcheck"
+	"pkg.krewire.com/go/devtools/conformance/archcheck"
 )
 
 func root(t *testing.T) string {

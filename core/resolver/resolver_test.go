@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"go.krewire.com/core/version"
+	"pkg.krewire.com/go/core/version"
 )
 
 // mustVersion parses v, failing the test if it is not valid semver.
@@ -123,7 +123,7 @@ func TestPluginResolverWins(t *testing.T) {
 // TestGoResolverHandlesModulePaths verifies a module path is claimed
 // by the Go resolver rather than npm.
 func TestGoResolverHandlesModulePaths(t *testing.T) {
-	for _, name := range []string{"go.krewire.com/pkg", "golang.org/x/net"} {
+	for _, name := range []string{"pkg.krewire.com/go/pkg", "golang.org/x/net"} {
 		resolved, err := DefaultChain().Resolve(Spec{Name: name, Raw: name})
 		if err != nil {
 			t.Fatalf("Resolve(%q): %v", name, err)

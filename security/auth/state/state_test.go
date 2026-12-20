@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/security/auth/state"
-	"go.krewire.com/security/auth/state/statetest"
+	"pkg.krewire.com/go/security/auth/state"
+	"pkg.krewire.com/go/security/auth/state/statetest"
 )
 
 func TestMain(m *testing.M) {

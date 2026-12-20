@@ -21,9 +21,9 @@ import (
 	"testing"
 	"time"
 
-	kfs "go.krewire.com/data/fs"
-	"go.krewire.com/data/storage"
-	"go.krewire.com/web/server/media"
+	kfs "pkg.krewire.com/go/data/fs"
+	"pkg.krewire.com/go/data/storage"
+	"pkg.krewire.com/go/web/server/media"
 )
 
 func pngBytes(t *testing.T, w, h int) []byte {

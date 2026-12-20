@@ -10,11 +10,11 @@ import (
 	"strings"
 	"time"
 
-	"go.krewire.com/core/model"
-	"go.krewire.com/devtools/toolchain/contract"
-	"go.krewire.com/devtools/toolchain/policy"
-	"go.krewire.com/devtools/toolchain/sandbox"
-	"go.krewire.com/security/http"
+	"pkg.krewire.com/go/core/model"
+	"pkg.krewire.com/go/devtools/toolchain/contract"
+	"pkg.krewire.com/go/devtools/toolchain/policy"
+	"pkg.krewire.com/go/devtools/toolchain/sandbox"
+	"pkg.krewire.com/go/security/http"
 )
 
 // GateRunner executes one deterministic quality gate. It never needs an LLM.

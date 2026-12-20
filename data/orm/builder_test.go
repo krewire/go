@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/data/orm"
+	"pkg.krewire.com/go/data/orm"
 )
 
 func TestQueryBuilder_SelectSQLite(t *testing.T) {

@@ -5,8 +5,8 @@ import (
 	"strings"
 	"time"
 
-	"go.krewire.com/ai/agent"
-	"go.krewire.com/ai/persona"
+	"pkg.krewire.com/go/ai/agent"
+	"pkg.krewire.com/go/ai/persona"
 )
 
 const (

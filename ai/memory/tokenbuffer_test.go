@@ -7,7 +7,7 @@ import (
 	"sync"
 	"testing"
 
-	"go.krewire.com/ai/core"
+	"pkg.krewire.com/go/ai/core"
 )
 
 func longMessage(n int) ai.Message {

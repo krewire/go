@@ -2,13 +2,13 @@
 
 > **Krewire is an end-to-end, Go-first polyglot digital SDLC ecosystem engineered to build, run, and scale secure, sustainable, and scalable software products from specification to production.**
 
-Official open-source foundational Go monorepo for **Krewire Libraries** ([https://github.com/krewire/go](https://github.com/krewire/go)), served via the canonical package registry **[https://go.krewire.com](https://go.krewire.com)**.
+Official open-source foundational Go monorepo for **Krewire Libraries** ([https://github.com/krewire/go](https://github.com/krewire/go)), served via the canonical package registry **[https://pkg.krewire.com](https://pkg.krewire.com)**.
 
 The repository operates as a **Pure Multi-Module Monorepo** comprising **85 independent Go modules** coordinated via `go.work`, with no root `go.mod` and `CGO_ENABLED=0` pure-Go compilation.
 
 ## Domain Categories
 
-| Category | Modules (`go.krewire.com/<category>/<module>`) |
+| Category | Modules (`pkg.krewire.com/go/<category>/<module>`) |
 |---|---|
 | `core/` | `app`, `config`, `env`, `errors`, `functional`, `lifecycle`, `log`, `model`, `plugin`, `resolver`, `version` |
 | `security/` | `auth`, `crypto`, `http`, `validation` |
@@ -25,7 +25,7 @@ The repository operates as a **Pure Multi-Module Monorepo** comprising **85 inde
 | `tui/` | `core`, `term` |
 | `ui/` | `components`, `core`, `dsl`, `editors`, `form`, `js`, `kiw`, `node`, `panel`, `styles`, `widget` |
 | `devtools/` | `conformance`, `templates`, `testing`, `toolchain` |
-| `cmd/krewire-go` | Package registry & vanity import server (`go.krewire.com`) |
+| `cmd/krewire-go` | Package registry & vanity import server (`pkg.krewire.com/go`) |
 
 ## AI-Native Engineering & Quality Gates
 

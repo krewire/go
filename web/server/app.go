@@ -6,8 +6,8 @@ import (
 	"io/fs"
 	"net/http"
 
-	"go.krewire.com/ui/core"
-	"go.krewire.com/web/server/ssg"
+	"pkg.krewire.com/go/ui/core"
+	"pkg.krewire.com/go/web/server/ssg"
 )
 
 // App assembles a monolith: it composes routes, middleware, pages, static

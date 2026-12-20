@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/api/commerce"
+	"pkg.krewire.com/go/api/commerce"
 )
 
 var orderAt = time.Date(2026, 12, 10, 9, 0, 0, 0, time.UTC)

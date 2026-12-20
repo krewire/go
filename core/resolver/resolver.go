@@ -4,11 +4,11 @@ import (
 	"fmt"
 	"strings"
 
-	"go.krewire.com/core/plugin"
-	"go.krewire.com/core/version"
-	_ "go.krewire.com/web/svelte"
-	_ "go.krewire.com/web/tailwind"
-	_ "go.krewire.com/web/vue"
+	"pkg.krewire.com/go/core/plugin"
+	"pkg.krewire.com/go/core/version"
+	_ "pkg.krewire.com/go/web/svelte"
+	_ "pkg.krewire.com/go/web/tailwind"
+	_ "pkg.krewire.com/go/web/vue"
 )
 
 // Installer is the install/uninstall contract for a resolved package.

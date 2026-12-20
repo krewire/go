@@ -16,7 +16,7 @@ import (
 	"sort"
 	"time"
 
-	"go.krewire.com/devtools/conformance/archcheck"
+	"pkg.krewire.com/go/devtools/conformance/archcheck"
 )
 
 func main() { os.Exit(run(os.Args[1:], os.Stdout, os.Stderr)) }

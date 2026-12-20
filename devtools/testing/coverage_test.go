@@ -8,10 +8,10 @@ import (
 )
 
 const sampleCoverProfile = `mode: set
-go.krewire.com/security/auth/auth.go:10.15,12.2 2 1
-go.krewire.com/security/auth/auth.go:14.2,16.2 3 0
-go.krewire.com/security/auth/client.go:20.10,25.2 5 1
-go.krewire.com/web/server/router.go:30.12,35.2 10 2
+pkg.krewire.com/go/security/auth/auth.go:10.15,12.2 2 1
+pkg.krewire.com/go/security/auth/auth.go:14.2,16.2 3 0
+pkg.krewire.com/go/security/auth/client.go:20.10,25.2 5 1
+pkg.krewire.com/go/web/server/router.go:30.12,35.2 10 2
 `
 
 func TestParseCoverageProfile(t *testing.T) {
@@ -51,7 +51,7 @@ func TestParseCoverageProfile(t *testing.T) {
 
 	// Verify package auth
 	authPkg := report.Packages[0]
-	if authPkg.PackagePath != "go.krewire.com/security/auth" {
+	if authPkg.PackagePath != "pkg.krewire.com/go/security/auth" {
 		t.Errorf("got package path %q", authPkg.PackagePath)
 	}
 	if authPkg.TotalStatements != 10 {
@@ -105,7 +105,7 @@ func TestFormatCoverageTable(t *testing.T) {
 	if !strings.Contains(table, "Package / File") {
 		t.Errorf("table missing header: %s", table)
 	}
-	if !strings.Contains(table, "go.krewire.com/security/auth") {
+	if !strings.Contains(table, "pkg.krewire.com/go/security/auth") {
 		t.Errorf("table missing auth package: %s", table)
 	}
 	if !strings.Contains(table, "router.go") {

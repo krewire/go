@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"go.krewire.com/cloud/runner"
-	"go.krewire.com/cloud/service"
+	"pkg.krewire.com/go/cloud/runner"
+	"pkg.krewire.com/go/cloud/service"
 )
 
 type dummyRegistry struct{}

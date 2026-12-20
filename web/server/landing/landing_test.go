@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/web/server/ssg"
+	"pkg.krewire.com/go/web/server/ssg"
 )
 
 var update = flag.Bool("update", false, "rewrite golden files and the published schema")

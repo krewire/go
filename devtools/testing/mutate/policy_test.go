@@ -4,7 +4,7 @@ import "testing"
 
 func TestPolicyJudge(t *testing.T) {
 	p := DefaultPolicy
-	sec := "go.krewire.com/security/http"
+	sec := "pkg.krewire.com/go/security/http"
 	rep := func(pkg string, k, s int) *Report {
 		r := &Report{Package: pkg, Killed: k, Survived: s}
 		if k+s > 0 {
@@ -30,7 +30,7 @@ func TestPolicyJudge(t *testing.T) {
 			t.Errorf("%s: %+v", tc.name, v)
 		}
 	}
-	if p.MinFor("go.krewire.com/core/model") != 0.80 || Target != 0.85 {
+	if p.MinFor("pkg.krewire.com/go/core/model") != 0.80 || Target != 0.85 {
 		t.Fatal("policy constants drifted from contracts.md")
 	}
 }

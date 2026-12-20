@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/ui/core"
-	"go.krewire.com/ui/node"
-	"go.krewire.com/web/server/ssg"
+	"pkg.krewire.com/go/ui/core"
+	"pkg.krewire.com/go/ui/node"
+	"pkg.krewire.com/go/web/server/ssg"
 )
 
 // UserMetricsProps defines typed props for a Go component.

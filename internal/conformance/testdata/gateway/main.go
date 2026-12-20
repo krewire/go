@@ -15,10 +15,10 @@ import (
 	"syscall"
 	"time"
 
-	"go.krewire.com/cloud/service/registry"
-	"go.krewire.com/core/config"
-	"go.krewire.com/web/server"
-	"go.krewire.com/web/server/gateway"
+	"pkg.krewire.com/go/cloud/service/registry"
+	"pkg.krewire.com/go/core/config"
+	"pkg.krewire.com/go/web/server"
+	"pkg.krewire.com/go/web/server/gateway"
 )
 
 func main() {

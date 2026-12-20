@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"go.krewire.com/security/http"
+	"pkg.krewire.com/go/security/http"
 )
 
 // TaskRequest defines the input parameters for executing an isolated agent task.

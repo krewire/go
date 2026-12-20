@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"time"
 
-	"go.krewire.com/api/contract"
+	"pkg.krewire.com/go/api/contract"
 )
 
 // Todo is one task.

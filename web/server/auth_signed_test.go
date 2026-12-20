@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/security/auth"
+	"pkg.krewire.com/go/security/auth"
 )
 
 func TestRequireSignedRequestOnRouter(t *testing.T) {

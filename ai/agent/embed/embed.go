@@ -6,12 +6,12 @@ import (
 	"fmt"
 	"os"
 
-	"go.krewire.com/ai/agent"
-	"go.krewire.com/ai/core"
-	"go.krewire.com/ai/memory"
-	"go.krewire.com/ai/persona"
-	"go.krewire.com/ai/providers"
-	"go.krewire.com/ai/tools"
+	"pkg.krewire.com/go/ai/agent"
+	"pkg.krewire.com/go/ai/core"
+	"pkg.krewire.com/go/ai/memory"
+	"pkg.krewire.com/go/ai/persona"
+	"pkg.krewire.com/go/ai/providers"
+	"pkg.krewire.com/go/ai/tools"
 )
 
 // Options holds configuration for embedding a Krew agent.

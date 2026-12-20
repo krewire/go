@@ -3,10 +3,10 @@ package agent
 import (
 	"encoding/json"
 
-	"go.krewire.com/ai/core"
-	"go.krewire.com/ai/memory"
-	"go.krewire.com/ai/persona"
-	"go.krewire.com/ai/tools"
+	"pkg.krewire.com/go/ai/core"
+	"pkg.krewire.com/go/ai/memory"
+	"pkg.krewire.com/go/ai/persona"
+	"pkg.krewire.com/go/ai/tools"
 )
 
 // Approver is a function called before invoking a tool to confirm permission.

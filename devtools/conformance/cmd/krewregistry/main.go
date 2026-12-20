@@ -15,7 +15,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"go.krewire.com/devtools/conformance/docscheck"
+	"pkg.krewire.com/go/devtools/conformance/docscheck"
 )
 
 func main() {

@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"go.krewire.com/messaging/mail"
+	"pkg.krewire.com/go/messaging/mail"
 )
 
 // Rate is a sending rate: at most Messages per Per.

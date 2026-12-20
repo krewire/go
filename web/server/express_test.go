@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	ftest "go.krewire.com/devtools/testing"
+	ftest "pkg.krewire.com/go/devtools/testing"
 )
 
 func mw(tag string, marks *[]string) Middleware {

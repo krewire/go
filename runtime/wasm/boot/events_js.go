@@ -8,7 +8,7 @@ import (
 	"strings"
 	"syscall/js"
 
-	"go.krewire.com/runtime/wasm/component"
+	"pkg.krewire.com/go/runtime/wasm/component"
 )
 
 const (

@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"go.krewire.com/core/model"
+	"pkg.krewire.com/go/core/model"
 )
 
 // PaymentMethod specifies the payment channel requested by or used by the customer.

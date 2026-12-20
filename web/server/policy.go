@@ -3,7 +3,7 @@ package web
 import (
 	"net/http"
 
-	"go.krewire.com/security/auth/authz"
+	"pkg.krewire.com/go/security/auth/authz"
 )
 
 // Policy is a before-gate: return an error (typically *HTTPError) to reject

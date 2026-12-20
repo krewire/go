@@ -8,7 +8,7 @@ import (
 	"sort"
 	"strings"
 
-	kfs "go.krewire.com/data/fs"
+	kfs "pkg.krewire.com/go/data/fs"
 )
 
 // Lister is implemented by stores that can enumerate keys under a prefix,

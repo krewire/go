@@ -1,4 +1,4 @@
-module go.krewire.com/data/postgres
+module pkg.krewire.com/go/data/postgres
 
 go 1.27.3
 

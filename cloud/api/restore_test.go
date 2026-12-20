@@ -15,13 +15,13 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/cloud/billing"
-	"go.krewire.com/cloud/builder"
-	"go.krewire.com/cloud/controlplane"
-	"go.krewire.com/cloud/gateway"
-	"go.krewire.com/cloud/supervisor"
+	"pkg.krewire.com/go/cloud/billing"
+	"pkg.krewire.com/go/cloud/builder"
+	"pkg.krewire.com/go/cloud/controlplane"
+	"pkg.krewire.com/go/cloud/gateway"
+	"pkg.krewire.com/go/cloud/supervisor"
 
-	_ "go.krewire.com/data/sqlite"
+	_ "pkg.krewire.com/go/data/sqlite"
 )
 
 // cloudNode is one server process: the store, supervisor, router, and API

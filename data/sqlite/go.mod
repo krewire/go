@@ -1,4 +1,4 @@
-module go.krewire.com/data/sqlite
+module pkg.krewire.com/go/data/sqlite
 
 go 1.27.3
 

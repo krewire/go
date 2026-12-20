@@ -1,6 +1,6 @@
 package web
 
-import "go.krewire.com/security/http"
+import "pkg.krewire.com/go/security/http"
 
 // Check is a health check function. Return nil if healthy, or an error if unhealthy.
 type Check = sec.Check

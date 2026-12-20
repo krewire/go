@@ -1,6 +1,6 @@
 package contract
 
-import "go.krewire.com/core/model"
+import "pkg.krewire.com/go/core/model"
 
 // Stage is a step of the shared AI-native workflow lifecycle (#140 §3).
 type Stage string

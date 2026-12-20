@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"go.krewire.com/web/server/qr"
+	"pkg.krewire.com/go/web/server/qr"
 )
 
 // DraftStore returns the draft of a page for signed previews.

@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // Shipping quote defaults. Providers publish no quote validity, so the TTL is

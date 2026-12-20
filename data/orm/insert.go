@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"time"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // Insert inserts a record into the table and assigns the auto-generated ID if available.

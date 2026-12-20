@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/devtools/toolchain/contract"
-	"go.krewire.com/devtools/toolchain/policy"
+	"pkg.krewire.com/go/devtools/toolchain/contract"
+	"pkg.krewire.com/go/devtools/toolchain/policy"
 )
 
 const secretToken = "s3cr3t-token-value"

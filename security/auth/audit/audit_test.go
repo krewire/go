@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/security/auth/audit"
+	"pkg.krewire.com/go/security/auth/audit"
 )
 
 func TestAuditLedger_RecordAndQuery(t *testing.T) {

@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/api/commerce/whatsapp"
-	"go.krewire.com/api/commerce/whatsapp/whatsapptest"
+	"pkg.krewire.com/go/api/commerce/whatsapp"
+	"pkg.krewire.com/go/api/commerce/whatsapp/whatsapptest"
 )
 
 func TestBroadcastReachesOptedInContactsOnly(t *testing.T) {

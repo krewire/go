@@ -10,8 +10,8 @@ import (
 	"sort"
 	"strings"
 
-	"go.krewire.com/api/contract"
-	"go.krewire.com/web/server/gateway"
+	"pkg.krewire.com/go/api/contract"
+	"pkg.krewire.com/go/web/server/gateway"
 )
 
 // Options shapes the generated routes.

@@ -9,9 +9,9 @@ import (
 	"sync"
 	"time"
 
-	"go.krewire.com/core/errors"
-	"go.krewire.com/data/orm"
-	"go.krewire.com/data/orm/schema"
+	"pkg.krewire.com/go/core/errors"
+	"pkg.krewire.com/go/data/orm"
+	"pkg.krewire.com/go/data/orm/schema"
 )
 
 // GoMigration represents a programmatic migration written in Go (mirroring Laravel migrations).

@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/security/auth/sso"
+	"pkg.krewire.com/go/security/auth/sso"
 )
 
 // Fixtures in testdata/saml were signed by xmlsec1 (libxmlsec1/libxml2), an

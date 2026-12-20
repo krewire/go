@@ -5,7 +5,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"go.krewire.com/security/auth"
+	"pkg.krewire.com/go/security/auth"
 )
 
 func TestPolicyRequire(t *testing.T) {

@@ -16,7 +16,7 @@ func TestImportBoundary(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	allowed := map[string]bool{"go.krewire.com/security/auth": true, "go.krewire.com/core/model": true}
+	allowed := map[string]bool{"pkg.krewire.com/go/security/auth": true, "pkg.krewire.com/go/core/model": true}
 	for _, pkg := range pkgs {
 		for name, f := range pkg.Files {
 			for _, imp := range f.Imports {

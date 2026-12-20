@@ -11,10 +11,10 @@ import (
 	"strings"
 	"unicode"
 
-	"go.krewire.com/ui/components"
-	kiwdsl "go.krewire.com/ui/kiw"
-	"go.krewire.com/ui/widget"
-	"go.krewire.com/web/server/pixel"
+	"pkg.krewire.com/go/ui/components"
+	kiwdsl "pkg.krewire.com/go/ui/kiw"
+	"pkg.krewire.com/go/ui/widget"
+	"pkg.krewire.com/go/web/server/pixel"
 )
 
 // LinkResolver turns a typed link into a URL for a tenant. It returns false

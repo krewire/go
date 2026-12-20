@@ -12,7 +12,7 @@ import (
 // invisible on GitHub and the site:
 //
 //	<!-- docs:run id=quickstart session=quickstart requires=krew,go timeout=5m -->
-//	<!-- docs:compile id=router-example imports=fmt,net/http,go.krewire.com/web/router -->
+//	<!-- docs:compile id=router-example imports=fmt,net/http,pkg.krewire.com/go/web/router -->
 //	<!-- docs:pseudocode -->
 //
 // run       execute the block with bash -euo pipefail in a fresh temp dir;

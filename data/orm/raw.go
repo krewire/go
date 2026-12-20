@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"time"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // RawQuery provides raw SQL execution with structured scanning.

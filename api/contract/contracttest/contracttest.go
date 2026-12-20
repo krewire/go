@@ -19,7 +19,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/api/contract"
+	"pkg.krewire.com/go/api/contract"
 )
 
 // UpdateEnv, set to "1", makes CheckBaseline and Golden rewrite their files

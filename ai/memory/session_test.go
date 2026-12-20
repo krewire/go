@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/ai/core"
+	"pkg.krewire.com/go/ai/core"
 )
 
 func TestSessionLog_AppendLoadRoundTrip(t *testing.T) {

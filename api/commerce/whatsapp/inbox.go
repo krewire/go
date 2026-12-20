@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"go.krewire.com/api/commerce"
+	"pkg.krewire.com/go/api/commerce"
 )
 
 // ConversationStatus is the inbox state of a conversation.

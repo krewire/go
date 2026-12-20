@@ -12,10 +12,10 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/ai/agent"
-	"go.krewire.com/ai/agent/assistant"
-	"go.krewire.com/ai/agent/embed"
-	kai "go.krewire.com/ai/core"
+	"pkg.krewire.com/go/ai/agent"
+	"pkg.krewire.com/go/ai/agent/assistant"
+	"pkg.krewire.com/go/ai/agent/embed"
+	kai "pkg.krewire.com/go/ai/core"
 )
 
 type scriptedProvider struct {

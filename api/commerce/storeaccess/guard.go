@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"time"
 
-	"go.krewire.com/security/auth/authz"
+	"pkg.krewire.com/go/security/auth/authz"
 )
 
 // Access names the path through which a principal reached a store.

@@ -36,8 +36,8 @@ func TestCommerceDependencies(t *testing.T) {
 					t.Fatalf("unquote %s: %v", imp.Path.Value, err)
 				}
 
-				if strings.HasPrefix(path, "go.krewire.com/") {
-					sub := strings.TrimPrefix(path, "go.krewire.com/")
+				if strings.HasPrefix(path, "pkg.krewire.com/go/") {
+					sub := strings.TrimPrefix(path, "pkg.krewire.com/go/")
 					// Allowed: pkg/errs, pkg/model
 					if sub != "core/errors" && sub != "core/model" {
 						t.Errorf("%s (%s): illegal upward dependency on %s (commerce may only depend on errs and model)",

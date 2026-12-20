@@ -14,9 +14,9 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/core/model"
-	"go.krewire.com/devtools/toolchain/adapter"
-	"go.krewire.com/devtools/toolchain/contract"
+	"pkg.krewire.com/go/core/model"
+	"pkg.krewire.com/go/devtools/toolchain/adapter"
+	"pkg.krewire.com/go/devtools/toolchain/contract"
 )
 
 // Fixture returns the context and task every conforming engine must plan

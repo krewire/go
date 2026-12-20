@@ -1,4 +1,4 @@
-module go.krewire.com/devtools/testing
+module pkg.krewire.com/go/devtools/testing
 
 go 1.27.3
 

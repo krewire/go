@@ -4,9 +4,9 @@ import (
 	"context"
 	"fmt"
 
-	"go.krewire.com/core/errors"
-	"go.krewire.com/data/orm"
-	"go.krewire.com/data/orm/faker"
+	"pkg.krewire.com/go/core/errors"
+	"pkg.krewire.com/go/data/orm"
+	"pkg.krewire.com/go/data/orm/faker"
 )
 
 // GeneratorFunc defines how to generate a new model instance using fake data.

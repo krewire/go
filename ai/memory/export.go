@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"go.krewire.com/ai/core"
+	"pkg.krewire.com/go/ai/core"
 )
 
 // RenderTranscriptMarkdown loads a stored transcript and renders it as a

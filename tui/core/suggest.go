@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"go.krewire.com/tui/term"
+	"pkg.krewire.com/go/tui/term"
 )
 
 func (a *App) printUnknownCommand(name string) {

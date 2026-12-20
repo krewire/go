@@ -6,10 +6,10 @@ import (
 	"path/filepath"
 	"strings"
 
-	"go.krewire.com/ui/core"
-	kiwdsl "go.krewire.com/ui/kiw"
-	"go.krewire.com/ui/ts"
-	"go.krewire.com/web/i18n"
+	"pkg.krewire.com/go/ui/core"
+	kiwdsl "pkg.krewire.com/go/ui/kiw"
+	"pkg.krewire.com/go/ui/ts"
+	"pkg.krewire.com/go/web/i18n"
 )
 
 func setupI18n(site *Site, root string, meta *meta) {

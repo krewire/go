@@ -3,7 +3,7 @@ package memory
 import (
 	"testing"
 
-	"go.krewire.com/ai/core"
+	"pkg.krewire.com/go/ai/core"
 )
 
 func TestBuffer(t *testing.T) {

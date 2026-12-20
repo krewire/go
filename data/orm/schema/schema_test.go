@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/data/orm"
-	"go.krewire.com/data/orm/schema"
-	"go.krewire.com/data/sqlite"
+	"pkg.krewire.com/go/data/orm"
+	"pkg.krewire.com/go/data/orm/schema"
+	"pkg.krewire.com/go/data/sqlite"
 )
 
 func TestSchemaBuilder_CompileCreate(t *testing.T) {

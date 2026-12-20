@@ -7,9 +7,9 @@ import (
 	"sync"
 	"time"
 
-	"go.krewire.com/ai/agent"
-	"go.krewire.com/ai/core"
-	"go.krewire.com/core/model"
+	"pkg.krewire.com/go/ai/agent"
+	"pkg.krewire.com/go/ai/core"
+	"pkg.krewire.com/go/core/model"
 )
 
 // WorkflowOptions configures an SDLC workflow execution.

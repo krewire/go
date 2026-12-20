@@ -4,7 +4,7 @@ import (
 	"context"
 	"sync"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // Handler is an executable project function.

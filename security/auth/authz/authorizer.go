@@ -7,7 +7,7 @@ import (
 	"slices"
 	"time"
 
-	"go.krewire.com/security/auth"
+	"pkg.krewire.com/go/security/auth"
 )
 
 // Mapper turns a verified auth.Identity into a Principal. It is the single

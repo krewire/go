@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"go.krewire.com/core/plugin"
-	"go.krewire.com/web/vue"
+	"pkg.krewire.com/go/core/plugin"
+	"pkg.krewire.com/go/web/vue"
 )
 
 func TestVuePlugin_FindAndAliases(t *testing.T) {

@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"strconv"
 
-	"go.krewire.com/security/crypto"
+	"pkg.krewire.com/go/security/crypto"
 )
 
 // CookieBuilder fluently constructs and writes a cookie.

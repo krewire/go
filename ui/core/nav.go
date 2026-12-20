@@ -4,7 +4,7 @@ import (
 	"html/template"
 	"strings"
 
-	"go.krewire.com/ui/widget"
+	"pkg.krewire.com/go/ui/widget"
 )
 
 // NavLink is a single navigation entry.

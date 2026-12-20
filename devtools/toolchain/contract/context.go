@@ -1,6 +1,6 @@
 package contract
 
-import "go.krewire.com/core/model"
+import "pkg.krewire.com/go/core/model"
 
 // Provenance records where a resolved fact came from. Every fact in a
 // ProjectContext carries one, so an agent can cite and a human can audit it.

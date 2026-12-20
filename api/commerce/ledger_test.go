@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/api/commerce"
+	"pkg.krewire.com/go/api/commerce"
 )
 
 var lt0 = time.Date(2026, 12, 1, 3, 0, 0, 0, time.UTC)

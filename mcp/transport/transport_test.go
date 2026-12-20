@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/ai/agent"
-	"go.krewire.com/ai/providers"
-	"go.krewire.com/mcp/transport"
+	"pkg.krewire.com/go/ai/agent"
+	"pkg.krewire.com/go/ai/providers"
+	"pkg.krewire.com/go/mcp/transport"
 )
 
 func setupTestAgent() *agent.Agent {

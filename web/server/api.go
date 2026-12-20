@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	validation "go.krewire.com/security/validation"
+	validation "pkg.krewire.com/go/security/validation"
 )
 
 // maxBodyBytes bounds request bodies decoded by ReadJSON.

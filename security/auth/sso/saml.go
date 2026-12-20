@@ -16,7 +16,7 @@ import (
 	"sync"
 	"time"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // SAMLConfig defines Service Provider and Identity Provider metadata for SAML 2.0.
@@ -46,7 +46,7 @@ type SAMLConfig struct {
 	ReplayCache *SAMLReplayCache
 	// ReplayStore, when set, takes precedence over ReplayCache. Use a store
 	// shared by every replica (for example state.Redis or state.SQL from
-	// go.krewire.com/security/auth/state) so an assertion is accepted at most
+	// pkg.krewire.com/go/security/auth/state) so an assertion is accepted at most
 	// once across the deployment. Store errors reject the response.
 	ReplayStore ReplayStore
 	// RequireSharedReplayStore, when true, requires ReplayStore to be configured

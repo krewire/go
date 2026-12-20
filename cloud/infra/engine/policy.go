@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"time"
 
-	"go.krewire.com/cloud/infra/contract"
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/cloud/infra/contract"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // Risk classifies the impact of an action.

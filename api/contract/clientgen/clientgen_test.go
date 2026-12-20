@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/api/contract"
-	"go.krewire.com/api/contract/clientgen"
+	"pkg.krewire.com/go/api/contract"
+	"pkg.krewire.com/go/api/contract/clientgen"
 )
 
 type Page[T any] struct {

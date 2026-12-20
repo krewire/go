@@ -9,9 +9,9 @@ import (
 	"testing/fstest"
 	"time"
 
-	"go.krewire.com/data/orm"
-	"go.krewire.com/data/orm/migrate"
-	"go.krewire.com/data/sqlite"
+	"pkg.krewire.com/go/data/orm"
+	"pkg.krewire.com/go/data/orm/migrate"
+	"pkg.krewire.com/go/data/sqlite"
 )
 
 func file(up, down string) *fstest.MapFile {

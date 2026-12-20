@@ -5,7 +5,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"go.krewire.com/security/crypto"
+	"pkg.krewire.com/go/security/crypto"
 )
 
 func TestSignedAndEncryptedCookies(t *testing.T) {

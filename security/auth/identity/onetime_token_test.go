@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/security/auth/identity"
-	"go.krewire.com/security/auth/state/statetest"
+	"pkg.krewire.com/go/security/auth/identity"
+	"pkg.krewire.com/go/security/auth/state/statetest"
 )
 
 // oneTimeStore is the contract shared by reset and e-mail verification

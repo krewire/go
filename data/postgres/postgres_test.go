@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/data/orm"
-	"go.krewire.com/data/postgres"
+	"pkg.krewire.com/go/data/orm"
+	"pkg.krewire.com/go/data/postgres"
 )
 
 func TestDriverRegistration(t *testing.T) {

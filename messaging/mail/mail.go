@@ -4,7 +4,7 @@ import (
 	"context"
 	"strings"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // Attachment represents a file or inline media included with an email.

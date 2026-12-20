@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/data/orm"
+	"pkg.krewire.com/go/data/orm"
 )
 
 type ESDoc struct {

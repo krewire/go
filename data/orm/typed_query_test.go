@@ -7,7 +7,7 @@ import (
 	"sync"
 	"testing"
 
-	"go.krewire.com/data/orm"
+	"pkg.krewire.com/go/data/orm"
 )
 
 var regTypedOnce sync.Once

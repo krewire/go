@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/data/orm"
-	"go.krewire.com/data/orm/mongodb"
+	"pkg.krewire.com/go/data/orm"
+	"pkg.krewire.com/go/data/orm/mongodb"
 )
 
 type Product struct {

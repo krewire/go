@@ -50,8 +50,8 @@ import (
 	"strings"
 	"time"
 
-	"go.krewire.com/api/commerce"
-	"go.krewire.com/api/commerce/whatsapp"
+	"pkg.krewire.com/go/api/commerce"
+	"pkg.krewire.com/go/api/commerce/whatsapp"
 )
 
 // Provider is the Channel and Event provider name.

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/security/http"
+	"pkg.krewire.com/go/security/http"
 )
 
 // RFC 6070 PBKDF2 HMAC-SHA256 test vectors:

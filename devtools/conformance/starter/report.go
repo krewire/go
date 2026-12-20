@@ -18,7 +18,7 @@ import (
 	"path/filepath"
 	"sort"
 
-	"go.krewire.com/core/model"
+	"pkg.krewire.com/go/core/model"
 )
 
 const (

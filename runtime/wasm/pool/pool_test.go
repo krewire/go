@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/runtime/wasm/supervisor"
+	"pkg.krewire.com/go/runtime/wasm/supervisor"
 )
 
 func TestRunsAndRecoversPanics(t *testing.T) {

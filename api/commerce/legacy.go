@@ -5,7 +5,7 @@ import (
 	"math"
 	"strconv"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // This file holds the only float64 entry points of the money API. They bridge

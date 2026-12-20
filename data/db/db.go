@@ -1,16 +1,16 @@
 // Package db is a one-stop convenience entrypoint that registers all Krewire
 // SQL database drivers (SQLite, PostgreSQL, MySQL) and exposes unified Open
-// helpers for go.krewire.com/orm.
+// helpers for pkg.krewire.com/go/orm.
 //
 // For minimal binary size with only a single driver, import hub/sqlite,
 // hub/postgres, or hub/mysql directly together with orm.OpenURL.
 package db
 
 import (
-	"go.krewire.com/data/mysql"
-	"go.krewire.com/data/orm"
-	"go.krewire.com/data/postgres"
-	"go.krewire.com/data/sqlite"
+	"pkg.krewire.com/go/data/mysql"
+	"pkg.krewire.com/go/data/orm"
+	"pkg.krewire.com/go/data/postgres"
+	"pkg.krewire.com/go/data/sqlite"
 )
 
 // Open parses a database URL (e.g. "sqlite::memory:", "sqlite:app.db",

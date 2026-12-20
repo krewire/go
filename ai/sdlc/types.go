@@ -4,7 +4,7 @@ import (
 	"errors"
 	"time"
 
-	"go.krewire.com/core/model"
+	"pkg.krewire.com/go/core/model"
 )
 
 // Standard SDLC error definitions.

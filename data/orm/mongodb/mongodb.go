@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"go.krewire.com/data/orm"
+	"pkg.krewire.com/go/data/orm"
 )
 
 // DefaultDatabase is the fallback database name.

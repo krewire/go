@@ -4,7 +4,7 @@ import (
 	"path"
 	"strings"
 
-	"go.krewire.com/core/model"
+	"pkg.krewire.com/go/core/model"
 )
 
 // Risk classifies the blast radius of a task or plan step.

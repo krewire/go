@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/ai/boost"
-	"go.krewire.com/core/model"
+	"pkg.krewire.com/go/ai/boost"
+	"pkg.krewire.com/go/core/model"
 )
 
 func TestPersonaRegistry_CanonicalPersonas(t *testing.T) {

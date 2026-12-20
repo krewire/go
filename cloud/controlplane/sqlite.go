@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	_ "go.krewire.com/data/sqlite"
+	_ "pkg.krewire.com/go/data/sqlite"
 )
 
 // SQLiteStore implements the persistent Store interface using embedded SQLite.

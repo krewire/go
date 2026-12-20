@@ -7,7 +7,7 @@ import (
 	"reflect"
 	"strconv"
 
-	validation "go.krewire.com/security/validation"
+	validation "pkg.krewire.com/go/security/validation"
 )
 
 // Request is the framework's HTTP request wrapper. It is the foundation for

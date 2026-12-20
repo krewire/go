@@ -1,8 +1,8 @@
 package web
 
 import (
-	"go.krewire.com/ui/core"
-	"go.krewire.com/web/server/ssg"
+	"pkg.krewire.com/go/ui/core"
+	"pkg.krewire.com/go/web/server/ssg"
 )
 
 // Export writes the App's static pages as a complete website into outDir,

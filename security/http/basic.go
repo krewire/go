@@ -1,9 +1,9 @@
 // Package sec — BasicAuth re-export.
 //
-// Deprecated: use go.krewire.com/auth.BasicAuth.
+// Deprecated: use pkg.krewire.com/go/auth.BasicAuth.
 package sec
 
-import "go.krewire.com/security/auth"
+import "pkg.krewire.com/go/security/auth"
 
 // BasicVerifier validates an identifier/password pair.
 //

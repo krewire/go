@@ -9,7 +9,7 @@ import (
 	"time"
 	"unicode"
 
-	"go.krewire.com/security/auth/authz"
+	"pkg.krewire.com/go/security/auth/authz"
 )
 
 // Event types. Every membership change and every support grant is audited.

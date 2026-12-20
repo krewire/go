@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/web/server"
+	"pkg.krewire.com/go/web/server"
 )
 
 func TestRequestID(t *testing.T) {

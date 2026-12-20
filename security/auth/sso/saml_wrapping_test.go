@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/security/auth/sso"
+	"pkg.krewire.com/go/security/auth/sso"
 )
 
 // signedAssertionFor returns a legitimately signed response for nameID, as an

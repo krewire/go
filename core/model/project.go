@@ -5,7 +5,7 @@ import (
 	"regexp"
 	"strings"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // Project describes a Krewire project for validation.

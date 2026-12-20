@@ -1,3 +1,3 @@
-module go.krewire.com/ai/memory
+module pkg.krewire.com/go/ai/memory
 
 go 1.27.3

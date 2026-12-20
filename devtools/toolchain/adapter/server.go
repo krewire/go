@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"go.krewire.com/devtools/toolchain/contract"
+	"pkg.krewire.com/go/devtools/toolchain/contract"
 )
 
 // MaxMessageBytes bounds one protocol line (contexts can be large).

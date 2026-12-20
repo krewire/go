@@ -1,7 +1,7 @@
 package book
 
 import (
-	"go.krewire.com/web/markdown"
+	"pkg.krewire.com/go/web/markdown"
 )
 
 // renderMarkdown converts a Markdown body to an HTML fragment, prefixing

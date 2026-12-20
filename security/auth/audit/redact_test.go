@@ -6,7 +6,7 @@ import (
 	"sync"
 	"testing"
 
-	"go.krewire.com/security/auth/audit"
+	"pkg.krewire.com/go/security/auth/audit"
 )
 
 type memoryLogger struct {

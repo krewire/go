@@ -1,4 +1,4 @@
-module go.krewire.com/web/server
+module pkg.krewire.com/go/web/server
 
 go 1.27.3
 
@@ -7,19 +7,19 @@ require (
 	github.com/disintegration/imaging v1.6.2
 	github.com/tdewolff/minify/v2 v2.24.19
 	golang.org/x/net v0.62.0
-	go.krewire.com/ui/components v0.1.0
-	go.krewire.com/ui/core v0.1.0
-	go.krewire.com/ui/kiw v0.1.0
-	go.krewire.com/ui/node v0.1.0
-	go.krewire.com/ui/ts v0.1.0
-	go.krewire.com/ui/widget v0.1.0
+	pkg.krewire.com/go/ui/components v0.1.0
+	pkg.krewire.com/go/ui/core v0.1.0
+	pkg.krewire.com/go/ui/kiw v0.1.0
+	pkg.krewire.com/go/ui/node v0.1.0
+	pkg.krewire.com/go/ui/ts v0.1.0
+	pkg.krewire.com/go/ui/widget v0.1.0
 )
 
 replace (
-	go.krewire.com/ui/components => ../../ui/components
-	go.krewire.com/ui/core => ../../ui/core
-	go.krewire.com/ui/kiw => ../../ui/kiw
-	go.krewire.com/ui/node => ../../ui/node
-	go.krewire.com/ui/ts => ../../ui/ts
-	go.krewire.com/ui/widget => ../../ui/widget
+	pkg.krewire.com/go/ui/components => ../../ui/components
+	pkg.krewire.com/go/ui/core => ../../ui/core
+	pkg.krewire.com/go/ui/kiw => ../../ui/kiw
+	pkg.krewire.com/go/ui/node => ../../ui/node
+	pkg.krewire.com/go/ui/ts => ../../ui/ts
+	pkg.krewire.com/go/ui/widget => ../../ui/widget
 )

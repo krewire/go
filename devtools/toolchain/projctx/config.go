@@ -10,8 +10,8 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"go.krewire.com/core/version"
-	"go.krewire.com/devtools/toolchain/contract"
+	"pkg.krewire.com/go/core/version"
+	"pkg.krewire.com/go/devtools/toolchain/contract"
 )
 
 var goVersionRe = regexp.MustCompile(`^\d+\.\d+(\.\d+)?$`)

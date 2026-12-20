@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"go.krewire.com/ai/core"
+	"pkg.krewire.com/go/ai/core"
 )
 
 // sessionIDPattern constrains session identifiers to filesystem-safe names so

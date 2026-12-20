@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/data/orm"
+	"pkg.krewire.com/go/data/orm"
 )
 
 func TestSQLiteConfig_FormatDSN(t *testing.T) {

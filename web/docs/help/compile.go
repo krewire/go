@@ -9,8 +9,8 @@ import (
 	"sort"
 	"strings"
 
-	"go.krewire.com/web/docs"
-	"go.krewire.com/web/markdown"
+	"pkg.krewire.com/go/web/docs"
+	"pkg.krewire.com/go/web/markdown"
 )
 
 // DefaultMaxRelated bounds the related list of an article.

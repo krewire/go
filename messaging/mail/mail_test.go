@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/messaging/mail"
+	"pkg.krewire.com/go/messaging/mail"
 )
 
 func TestMessage_ValidationAndFluentBuilder(t *testing.T) {

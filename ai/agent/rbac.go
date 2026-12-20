@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"go.krewire.com/security/http"
+	"pkg.krewire.com/go/security/http"
 )
 
 // ErrPermissionDenied is returned when a caller or agent lacks necessary RBAC permissions.

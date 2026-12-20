@@ -9,7 +9,7 @@ import (
 	"regexp"
 	"sort"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // ----------------------------------------------------------------------------

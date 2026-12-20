@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/security/http"
+	"pkg.krewire.com/go/security/http"
 )
 
 // saferootFixture creates <tmp>/ws (the workspace) and <tmp>/outside holding a

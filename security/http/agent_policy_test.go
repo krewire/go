@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/security/http"
+	"pkg.krewire.com/go/security/http"
 )
 
 func TestAuthorizeAgentAction_WorkspaceBoundary(t *testing.T) {

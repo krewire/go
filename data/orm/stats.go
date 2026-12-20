@@ -5,7 +5,7 @@ import (
 	"database/sql"
 	"time"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // Stats returns the connection pool statistics of the underlying database.

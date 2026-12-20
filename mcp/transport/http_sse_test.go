@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/ai/agent"
-	"go.krewire.com/ai/core"
-	"go.krewire.com/mcp/transport"
+	"pkg.krewire.com/go/ai/agent"
+	"pkg.krewire.com/go/ai/core"
+	"pkg.krewire.com/go/mcp/transport"
 )
 
 type sseFrame struct {

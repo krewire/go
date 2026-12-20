@@ -6,8 +6,8 @@ import (
 	"path"
 	"strings"
 
-	"go.krewire.com/data/storage"
-	"go.krewire.com/security/http"
+	"pkg.krewire.com/go/data/storage"
+	"pkg.krewire.com/go/security/http"
 )
 
 // ContentSecurityPolicy is sent with every served file: media never runs

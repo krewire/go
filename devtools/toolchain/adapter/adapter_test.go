@@ -11,10 +11,10 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/devtools/toolchain/adapter"
-	"go.krewire.com/devtools/toolchain/conformance"
-	"go.krewire.com/devtools/toolchain/contract"
-	"go.krewire.com/devtools/toolchain/fakeengine"
+	"pkg.krewire.com/go/devtools/toolchain/adapter"
+	"pkg.krewire.com/go/devtools/toolchain/conformance"
+	"pkg.krewire.com/go/devtools/toolchain/contract"
+	"pkg.krewire.com/go/devtools/toolchain/fakeengine"
 )
 
 // TestMain doubles as a reference engine executable: when spawned with

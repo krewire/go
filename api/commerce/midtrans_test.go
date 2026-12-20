@@ -9,8 +9,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"go.krewire.com/api/commerce"
-	"go.krewire.com/core/model"
+	"pkg.krewire.com/go/api/commerce"
+	"pkg.krewire.com/go/core/model"
 )
 
 func TestCalculateMidtransSignature(t *testing.T) {

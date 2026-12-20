@@ -6,7 +6,7 @@ import (
 	"strings"
 	"sync"
 
-	"go.krewire.com/ai/core"
+	"pkg.krewire.com/go/ai/core"
 )
 
 // DefaultTokenBudget is the heuristic context budget applied when no explicit

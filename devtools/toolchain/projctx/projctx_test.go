@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/devtools/toolchain/contract"
+	"pkg.krewire.com/go/devtools/toolchain/contract"
 )
 
 // fixture is a small but complete repository.

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"sync"
 
-	"go.krewire.com/core/model"
+	"pkg.krewire.com/go/core/model"
 )
 
 var (

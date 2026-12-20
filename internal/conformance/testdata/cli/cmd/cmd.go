@@ -10,7 +10,7 @@ import (
 	"os"
 
 	"github.com/krewire/go"
-	"go.krewire.com/core/config"
+	"pkg.krewire.com/go/core/config"
 )
 
 // Execute runs the command line; a returned error makes main exit 1.

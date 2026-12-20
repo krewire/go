@@ -3,9 +3,9 @@ package todoclient_test
 import (
 	"testing"
 
-	"go.krewire.com/api/contract/clientgen"
-	"go.krewire.com/api/contract/contracttest"
-	"go.krewire.com/api/contract/examples/todo/todoapi"
+	"pkg.krewire.com/go/api/contract/clientgen"
+	"pkg.krewire.com/go/api/contract/contracttest"
+	"pkg.krewire.com/go/api/contract/examples/todo/todoapi"
 )
 
 // TestGeneratedClientIsCurrent regenerates the client and compares it with
@@ -13,7 +13,7 @@ import (
 func TestGeneratedClientIsCurrent(t *testing.T) {
 	src, err := clientgen.Generate(todoapi.Service(), clientgen.Options{
 		Package:    "todoclient",
-		DefsImport: "go.krewire.com/api/contract/examples/todo/todoapi",
+		DefsImport: "pkg.krewire.com/go/api/contract/examples/todo/todoapi",
 	})
 	if err != nil {
 		t.Fatal(err)

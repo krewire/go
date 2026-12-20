@@ -19,10 +19,10 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/security/auth/identity"
-	"go.krewire.com/security/auth/sso"
-	"go.krewire.com/security/auth/state"
-	"go.krewire.com/security/auth/state/statetest"
+	"pkg.krewire.com/go/security/auth/identity"
+	"pkg.krewire.com/go/security/auth/sso"
+	"pkg.krewire.com/go/security/auth/state"
+	"pkg.krewire.com/go/security/auth/state/statetest"
 )
 
 func TestMain(m *testing.M) {

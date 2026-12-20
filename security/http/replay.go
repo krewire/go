@@ -3,7 +3,7 @@ package sec
 import (
 	"time"
 
-	"go.krewire.com/security/auth"
+	"pkg.krewire.com/go/security/auth"
 )
 
 // NonceTrackerFromReplayStore adapts an auth.ReplayStore (for example a

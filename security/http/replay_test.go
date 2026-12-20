@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/security/auth"
+	"pkg.krewire.com/go/security/auth"
 )
 
 func TestReplayAdaptersShareOneStore(t *testing.T) {

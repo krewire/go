@@ -5,7 +5,7 @@ import (
 	"database/sql"
 	"time"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // Query provides fluent database querying and struct mapping with Eloquent-like ergonomics.

@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/ui/core"
-	kiwdsl "go.krewire.com/ui/kiw"
+	"pkg.krewire.com/go/ui/core"
+	kiwdsl "pkg.krewire.com/go/ui/kiw"
 )
 
 func writeSite(t *testing.T, files map[string]string) string {

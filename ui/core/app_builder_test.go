@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/ui/form"
-	"go.krewire.com/ui/panel"
-	"go.krewire.com/ui/widget"
+	"pkg.krewire.com/go/ui/form"
+	"pkg.krewire.com/go/ui/panel"
+	"pkg.krewire.com/go/ui/widget"
 )
 
 func TestAppPageRouting(t *testing.T) {

@@ -11,7 +11,7 @@ package elasticsearch
 import (
 	"time"
 
-	"go.krewire.com/data/orm"
+	"pkg.krewire.com/go/data/orm"
 )
 
 // DefaultAddress is the default cluster URL.

@@ -3,7 +3,7 @@ package sec
 import (
 	"net/http"
 
-	"go.krewire.com/security/auth"
+	"pkg.krewire.com/go/security/auth"
 )
 
 // Error writes the HTTPError as JSON or plain text via http.Error.

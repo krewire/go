@@ -8,7 +8,7 @@ import (
 	"io"
 	"os"
 
-	"go.krewire.com/ai/agent"
+	"pkg.krewire.com/go/ai/agent"
 )
 
 // StdioServer handles line-delimited JSON-RPC or text prompt I/O over stdin and stdout.

@@ -9,7 +9,7 @@ import (
 	"reflect"
 	"sort"
 
-	"go.krewire.com/api/contract/internal/bind"
+	"pkg.krewire.com/go/api/contract/internal/bind"
 )
 
 // Document is the canonical compiled contract. It is plain data: it can be

@@ -7,9 +7,9 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"go.krewire.com/ai/memory"
-	"go.krewire.com/ai/persona"
-	"go.krewire.com/ai/tools"
+	"pkg.krewire.com/go/ai/memory"
+	"pkg.krewire.com/go/ai/persona"
+	"pkg.krewire.com/go/ai/tools"
 )
 
 // MaxSubagentDepth bounds recursive delegation: a root agent may delegate to

@@ -1,4 +1,4 @@
-module go.krewire.com/devtools/toolchain
+module pkg.krewire.com/go/devtools/toolchain
 
 go 1.27.3
 

@@ -4,7 +4,7 @@ import (
 	"context"
 	"strings"
 
-	"go.krewire.com/data/redis"
+	"pkg.krewire.com/go/data/redis"
 )
 
 // RedisKV implements the KV storage interface over a Redis client.

@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"strings"
 
-	"go.krewire.com/core/errors"
-	"go.krewire.com/data/orm"
+	"pkg.krewire.com/go/core/errors"
+	"pkg.krewire.com/go/data/orm"
 )
 
 // SQLExecutor executes queries during schema operations.

@@ -18,7 +18,7 @@ import (
 	"strings"
 	"time"
 
-	"go.krewire.com/internal/conformance"
+	"pkg.krewire.com/go/internal/conformance"
 )
 
 func main() { os.Exit(run()) }

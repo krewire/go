@@ -20,7 +20,7 @@ import (
 	"context"
 	"fmt"
 
-	"go.krewire.com/runtime/wasm/vdom"
+	"pkg.krewire.com/go/runtime/wasm/vdom"
 )
 
 // Props seed a component instance. The same string map travels through SSR

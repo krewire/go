@@ -16,7 +16,7 @@ import (
 	"context"
 	"time"
 
-	"go.krewire.com/devtools/toolchain/contract"
+	"pkg.krewire.com/go/devtools/toolchain/contract"
 )
 
 // Protocol method names.

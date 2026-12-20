@@ -14,9 +14,9 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/cloud/controlplane"
-	"go.krewire.com/cloud/supervisor"
-	"go.krewire.com/security/auth/rbac"
+	"pkg.krewire.com/go/cloud/controlplane"
+	"pkg.krewire.com/go/cloud/supervisor"
+	"pkg.krewire.com/go/security/auth/rbac"
 )
 
 // TestStrictEnforced_UntrustedTenantRunsSandboxed deploys an untrusted

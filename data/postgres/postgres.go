@@ -14,8 +14,8 @@ import (
 	"strings"
 	"time"
 
-	"go.krewire.com/core/errors"
-	"go.krewire.com/data/orm"
+	"pkg.krewire.com/go/core/errors"
+	"pkg.krewire.com/go/data/orm"
 
 	_ "github.com/jackc/pgx/v5/stdlib" // registers the "pgx" database/sql driver
 )

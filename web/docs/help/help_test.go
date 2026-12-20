@@ -9,7 +9,7 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"go.krewire.com/web/docs/help"
+	"pkg.krewire.com/go/web/docs/help"
 )
 
 const connectDOKU = `---

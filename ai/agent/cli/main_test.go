@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/ai/core"
-	"go.krewire.com/ai/memory"
+	"pkg.krewire.com/go/ai/core"
+	"pkg.krewire.com/go/ai/memory"
 )
 
 func TestReplaySession(t *testing.T) {

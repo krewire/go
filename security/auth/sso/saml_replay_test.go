@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/security/auth/sso"
+	"pkg.krewire.com/go/security/auth/sso"
 )
 
 type brokenReplayStore struct{}

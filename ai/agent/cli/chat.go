@@ -9,9 +9,9 @@ import (
 	"os"
 	"strings"
 
-	"go.krewire.com/ai/agent/embed"
-	"go.krewire.com/ai/core"
-	"go.krewire.com/ai/memory"
+	"pkg.krewire.com/go/ai/agent/embed"
+	"pkg.krewire.com/go/ai/core"
+	"pkg.krewire.com/go/ai/memory"
 )
 
 // ReplaySession formats and writes the session history to w.

@@ -3,7 +3,7 @@ package orm
 import (
 	"fmt"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // PageResult holds offset-paginated query results and metadata.

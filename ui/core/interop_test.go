@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	ui "go.krewire.com/ui/core"
-	"go.krewire.com/ui/node"
+	ui "pkg.krewire.com/go/ui/core"
+	"pkg.krewire.com/go/ui/node"
 )
 
 // MetricCardProps defines the typed props for a Go metric card component.

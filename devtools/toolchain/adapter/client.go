@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"go.krewire.com/devtools/toolchain/contract"
+	"pkg.krewire.com/go/devtools/toolchain/contract"
 )
 
 // Client is the host end of the stdio protocol. It implements Engine, so the

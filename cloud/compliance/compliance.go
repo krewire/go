@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"go.krewire.com/security/auth/audit"
+	"pkg.krewire.com/go/security/auth/audit"
 )
 
 var (

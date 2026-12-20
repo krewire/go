@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/core/model"
-	"go.krewire.com/security/auth"
+	"pkg.krewire.com/go/core/model"
+	"pkg.krewire.com/go/security/auth"
 )
 
 func newAuthorizer(t *testing.T, log *[]Decision) *Authorizer {

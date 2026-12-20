@@ -20,8 +20,8 @@ import (
 	"sort"
 	"strings"
 
-	"go.krewire.com/ui/components"
-	"go.krewire.com/ui/components/internal/analyze"
+	"pkg.krewire.com/go/ui/components"
+	"pkg.krewire.com/go/ui/components/internal/analyze"
 )
 
 func main() {

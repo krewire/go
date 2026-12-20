@@ -14,7 +14,7 @@ import (
 	"sync"
 	"time"
 
-	"go.krewire.com/async/resilience"
+	"pkg.krewire.com/go/async/resilience"
 )
 
 // Middleware wraps an http.RoundTripper.

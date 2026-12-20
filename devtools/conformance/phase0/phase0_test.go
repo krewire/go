@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/core/model"
-	"go.krewire.com/devtools/conformance/archcheck"
-	"go.krewire.com/devtools/toolchain/contract"
+	"pkg.krewire.com/go/core/model"
+	"pkg.krewire.com/go/devtools/conformance/archcheck"
+	"pkg.krewire.com/go/devtools/toolchain/contract"
 )
 
 // fakeRunner answers `go test -v -run ^(A|B)$ pkg` with a verdict per test,

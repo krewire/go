@@ -4,7 +4,7 @@ import (
 	"context"
 	"strings"
 
-	"go.krewire.com/ai/core"
+	"pkg.krewire.com/go/ai/core"
 )
 
 // MockProvider provides deterministic, offline responses for unit testing.

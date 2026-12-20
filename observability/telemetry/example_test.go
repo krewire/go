@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 
-	"go.krewire.com/observability/telemetry"
+	"pkg.krewire.com/go/observability/telemetry"
 )
 
 // Example wires a service workload: identity-stamped redacting logs, trace

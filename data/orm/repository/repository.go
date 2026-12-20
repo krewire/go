@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"reflect"
 
-	"go.krewire.com/core/errors"
-	"go.krewire.com/data/orm"
+	"pkg.krewire.com/go/core/errors"
+	"pkg.krewire.com/go/data/orm"
 )
 
 // Pagination holds paginated results and navigation metadata.

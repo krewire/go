@@ -1,6 +1,6 @@
 package web
 
-import "go.krewire.com/security/http"
+import "pkg.krewire.com/go/security/http"
 
 // CORSOptions configures Cross-Origin Resource Sharing.
 type CORSOptions = sec.CORSOptions

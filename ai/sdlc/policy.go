@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"go.krewire.com/ai/agent"
+	"pkg.krewire.com/go/ai/agent"
 )
 
 // MutatingTools are tools that change workspace state.

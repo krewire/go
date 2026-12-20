@@ -2,7 +2,7 @@ package dsl
 
 import "testing"
 
-// The parser moved to go.krewire.com/ui/kiw so that packages can parse a
+// The parser moved to pkg.krewire.com/go/ui/kiw so that packages can parse a
 // .kiw file without importing the devtool (the layering is strictly downward:
 // boost → kiw → pkg/* → kern). This package survives as a
 // compatibility alias, so its forwarding is the contract: a type alias, not a

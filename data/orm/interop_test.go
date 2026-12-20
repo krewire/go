@@ -5,12 +5,12 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/data/mysql"
-	"go.krewire.com/data/orm"
-	"go.krewire.com/data/orm/elasticsearch"
-	"go.krewire.com/data/orm/mongodb"
-	"go.krewire.com/data/postgres"
-	"go.krewire.com/data/sqlite"
+	"pkg.krewire.com/go/data/mysql"
+	"pkg.krewire.com/go/data/orm"
+	"pkg.krewire.com/go/data/orm/elasticsearch"
+	"pkg.krewire.com/go/data/orm/mongodb"
+	"pkg.krewire.com/go/data/postgres"
+	"pkg.krewire.com/go/data/sqlite"
 )
 
 type InteropAuditItem struct {

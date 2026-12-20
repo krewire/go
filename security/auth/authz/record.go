@@ -1,6 +1,6 @@
 package authz
 
-import "go.krewire.com/core/model"
+import "pkg.krewire.com/go/core/model"
 
 // Record returns d without its rule trace: the compact form to attach to
 // audit events. Like Decision it holds identifiers only.

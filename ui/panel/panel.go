@@ -5,7 +5,7 @@ import (
 	"html/template"
 	"strings"
 
-	"go.krewire.com/ui/widget"
+	"pkg.krewire.com/go/ui/widget"
 )
 
 // Panel represents an administrative panel or dashboard card.

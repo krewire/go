@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/core/plugin"
-	"go.krewire.com/web/svelte"
+	"pkg.krewire.com/go/core/plugin"
+	"pkg.krewire.com/go/web/svelte"
 )
 
 func TestSveltePlugin_FindAndAliases(t *testing.T) {

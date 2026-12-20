@@ -1,3 +1,3 @@
-module go.krewire.com/api/commerce
+module pkg.krewire.com/go/api/commerce
 
 go 1.27.3

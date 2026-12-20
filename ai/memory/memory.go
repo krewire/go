@@ -3,7 +3,7 @@ package memory
 import (
 	"sync"
 
-	"go.krewire.com/ai/core"
+	"pkg.krewire.com/go/ai/core"
 )
 
 // Memory manages conversation messages and context compaction.

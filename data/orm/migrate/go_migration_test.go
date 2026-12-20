@@ -4,9 +4,9 @@ import (
 	"context"
 	"testing"
 
-	"go.krewire.com/data/orm/migrate"
-	"go.krewire.com/data/orm/schema"
-	"go.krewire.com/data/sqlite"
+	"pkg.krewire.com/go/data/orm/migrate"
+	"pkg.krewire.com/go/data/orm/schema"
+	"pkg.krewire.com/go/data/sqlite"
 )
 
 func TestGoMigrations_UpAndDown(t *testing.T) {

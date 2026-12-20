@@ -9,7 +9,7 @@ import (
 	"strings"
 	"sync"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // DefaultInvoiceAlphabet is Crockford base32: upper-case, no I/L/O/U.

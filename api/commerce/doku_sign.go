@@ -16,7 +16,7 @@ import (
 	"net/http"
 	"strings"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // DOKU signature rules. Sources (fetched 2026-12-11):

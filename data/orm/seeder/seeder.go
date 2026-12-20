@@ -6,8 +6,8 @@ import (
 	"sort"
 	"sync"
 
-	"go.krewire.com/core/errors"
-	"go.krewire.com/data/orm"
+	"pkg.krewire.com/go/core/errors"
+	"pkg.krewire.com/go/data/orm"
 )
 
 // Seeder defines the interface for database seeders (mirroring Laravel Seeders).

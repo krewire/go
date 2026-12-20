@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/data/orm"
-	"go.krewire.com/data/sqlite"
+	"pkg.krewire.com/go/data/orm"
+	"pkg.krewire.com/go/data/sqlite"
 )
 
 func TestDSNDefaults(t *testing.T) {

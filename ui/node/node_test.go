@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/ui/node"
-	"go.krewire.com/ui/widget"
+	"pkg.krewire.com/go/ui/node"
+	"pkg.krewire.com/go/ui/widget"
 )
 
 func TestTextEscaping(t *testing.T) {

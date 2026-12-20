@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"go.krewire.com/ai/agent/embed"
-	"go.krewire.com/ai/sdlc"
+	"pkg.krewire.com/go/ai/agent/embed"
+	"pkg.krewire.com/go/ai/sdlc"
 )
 
 // RunSingleShot executes a single prompt or brief task to completion.

@@ -14,7 +14,7 @@ import (
 	"sync"
 	"time"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // Xendit documentation (docs.xendit.co, read 2026-12-12):

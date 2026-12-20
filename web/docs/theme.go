@@ -6,12 +6,12 @@ import (
 	"strconv"
 	"strings"
 
-	"go.krewire.com/ui/styles"
+	"pkg.krewire.com/go/ui/styles"
 )
 
 const defaultThemeKey = "krewire-theme"
 
-// ThemeModeVarsCSS and ThemeToggleCSS are now unified in go.krewire.com/ui/styles
+// ThemeModeVarsCSS and ThemeToggleCSS are now unified in pkg.krewire.com/go/ui/styles
 // so Books/Docs share one canonical stylesheet without duplication.
 const ThemeModeVarsCSS = ""
 const ThemeToggleCSS = ""

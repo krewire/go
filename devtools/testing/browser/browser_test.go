@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"testing"
 
-	ftest "go.krewire.com/devtools/testing"
+	ftest "pkg.krewire.com/go/devtools/testing"
 )
 
 func TestBrowser_New_Valid(t *testing.T) {

@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"strings"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // encryptedSecretPrefix marks an mfa_secret value sealed with AES-256-GCM.

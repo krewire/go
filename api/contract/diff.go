@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"sort"
 
-	"go.krewire.com/core/version"
+	"pkg.krewire.com/go/core/version"
 )
 
 // Severity classifies a contract change.

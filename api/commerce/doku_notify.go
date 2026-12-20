@@ -8,7 +8,7 @@ import (
 	"net/http"
 	"strings"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // dokuNotificationHeaders are the headers DOKU sends with Checkout

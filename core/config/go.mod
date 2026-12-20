@@ -1,4 +1,4 @@
-module go.krewire.com/core/config
+module pkg.krewire.com/go/core/config
 
 go 1.27.3
 

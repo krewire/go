@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/api/commerce"
-	"go.krewire.com/api/commerce/commercetest"
+	"pkg.krewire.com/go/api/commerce"
+	"pkg.krewire.com/go/api/commerce/commercetest"
 )
 
 // shipFixture is a checkout with a quoter whose quotes it looks up.

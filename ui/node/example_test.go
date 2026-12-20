@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"go.krewire.com/ui/node"
+	"pkg.krewire.com/go/ui/node"
 )
 
 // Example_loginPage demonstrates how a developer composes a full page

@@ -1,3 +1,3 @@
-module go.krewire.com/ui/node
+module pkg.krewire.com/go/ui/node
 
 go 1.27.3

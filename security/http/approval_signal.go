@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"go.krewire.com/security/auth"
+	"pkg.krewire.com/go/security/auth"
 )
 
 const (

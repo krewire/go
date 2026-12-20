@@ -21,7 +21,7 @@ import (
 	"strings"
 	"text/template"
 
-	"go.krewire.com/api/contract"
+	"pkg.krewire.com/go/api/contract"
 )
 
 // Options configures generation.
@@ -32,7 +32,7 @@ type Options struct {
 	DefsImport string
 }
 
-const httpbindImport = "go.krewire.com/api/contract/httpbind"
+const httpbindImport = "pkg.krewire.com/go/api/contract/httpbind"
 
 type method struct {
 	Name, Verb, Path, Summary, Req, Resp string
@@ -139,7 +139,7 @@ func (im *imports) alias(p string) string {
 	if p == httpbindImport {
 		a = "httpbind" // referenced by name in the template
 	}
-	if p == "go.krewire.com/api/contract" {
+	if p == "pkg.krewire.com/go/api/contract" {
 		a = "apicontract" // package name differs from module path basename
 	}
 	im.byPath[p], im.used[a] = a, true

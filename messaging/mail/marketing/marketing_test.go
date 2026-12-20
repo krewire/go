@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/messaging/mail"
-	"go.krewire.com/messaging/mail/marketing"
+	"pkg.krewire.com/go/messaging/mail"
+	"pkg.krewire.com/go/messaging/mail/marketing"
 )
 
 func TestDoubleOptInRecordsConsent(t *testing.T) {

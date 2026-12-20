@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/cloud/worker"
-	"go.krewire.com/core/app"
-	"go.krewire.com/web/server"
+	"pkg.krewire.com/go/cloud/worker"
+	"pkg.krewire.com/go/core/app"
+	"pkg.krewire.com/go/web/server"
 )
 
 type dummyJob struct {

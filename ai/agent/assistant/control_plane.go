@@ -9,8 +9,8 @@ import (
 	"sync"
 	"time"
 
-	"go.krewire.com/ai/sdlc"
-	"go.krewire.com/security/http"
+	"pkg.krewire.com/go/ai/sdlc"
+	"pkg.krewire.com/go/security/http"
 )
 
 var (

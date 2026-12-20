@@ -6,7 +6,7 @@ import (
 	"strings"
 	"sync"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // mongoMemoryStore provides a thread-safe in-memory document store with index support.

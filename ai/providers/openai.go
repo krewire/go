@@ -11,7 +11,7 @@ import (
 	"net/http"
 	"strings"
 
-	"go.krewire.com/ai/core"
+	"pkg.krewire.com/go/ai/core"
 )
 
 const (

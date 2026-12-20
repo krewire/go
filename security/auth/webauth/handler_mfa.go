@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"go.krewire.com/security/auth/identity"
-	"go.krewire.com/security/auth/state"
+	"pkg.krewire.com/go/security/auth/identity"
+	"pkg.krewire.com/go/security/auth/state"
 )
 
 func (h *Handler) handle2FAChallengeView(w http.ResponseWriter, r *http.Request) {

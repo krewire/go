@@ -28,8 +28,8 @@ func TestDependencies(t *testing.T) {
 					first := strings.Split(p, "/")[0]
 					switch {
 					case !strings.Contains(first, "."):
-					case p == "go.krewire.com/api/commerce",
-						p == "go.krewire.com/api/commerce/whatsapp":
+					case p == "pkg.krewire.com/go/api/commerce",
+						p == "pkg.krewire.com/go/api/commerce/whatsapp":
 					default:
 						t.Errorf("%s imports %s: only the standard library and commerce are allowed",
 							filepath.Join(dir, filepath.Base(name)), p)

@@ -17,7 +17,7 @@ import (
 	"sort"
 	"strings"
 
-	"go.krewire.com/devtools/toolchain/contract"
+	"pkg.krewire.com/go/devtools/toolchain/contract"
 )
 
 // Options configures context generation.

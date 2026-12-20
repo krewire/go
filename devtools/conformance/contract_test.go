@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"go.krewire.com/devtools/conformance/archcheck"
+	"pkg.krewire.com/go/devtools/conformance/archcheck"
 )
 
 var updateDocs = flag.Bool("update", false, "rewrite contract-derived documentation blocks")

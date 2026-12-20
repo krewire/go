@@ -3,7 +3,7 @@ package component
 import (
 	"context"
 
-	"go.krewire.com/runtime/wasm/vdom"
+	"pkg.krewire.com/go/runtime/wasm/vdom"
 )
 
 type hookKind uint8

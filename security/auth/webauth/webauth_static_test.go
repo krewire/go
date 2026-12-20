@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/security/auth/identity"
-	kweb "go.krewire.com/web/server"
+	"pkg.krewire.com/go/security/auth/identity"
+	kweb "pkg.krewire.com/go/web/server"
 )
 
 func TestWebAuth_StaticAssetsAndDesignSystemCompliance(t *testing.T) {

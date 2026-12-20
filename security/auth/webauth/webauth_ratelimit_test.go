@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/security/auth/identity"
-	"go.krewire.com/security/auth/state"
+	"pkg.krewire.com/go/security/auth/identity"
+	"pkg.krewire.com/go/security/auth/state"
 )
 
 func rateLimitedMux(t *testing.T, rl RateLimitConfig) (*http.ServeMux, identity.UserStore) {

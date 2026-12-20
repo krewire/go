@@ -247,7 +247,7 @@ func TestImportBoundary(t *testing.T) {
 			for _, imp := range f.Imports {
 				path, _ := strconv.Unquote(imp.Path.Value)
 				first, _, _ := strings.Cut(path, "/")
-				if strings.Contains(first, ".") && path != "go.krewire.com/security/auth/authz" {
+				if strings.Contains(first, ".") && path != "pkg.krewire.com/go/security/auth/authz" {
 					t.Errorf("%s imports %q", name, path)
 				}
 			}

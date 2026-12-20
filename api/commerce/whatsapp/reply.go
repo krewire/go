@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"go.krewire.com/api/commerce"
+	"pkg.krewire.com/go/api/commerce"
 )
 
 // Draft adds an unsent reply to a conversation. Humans and agents may draft;

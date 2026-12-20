@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // GenerateCreateTableSQL generates the CREATE TABLE DDL statement for a model.

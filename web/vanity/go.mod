@@ -1,3 +1,3 @@
-module go.krewire.com/web/vanity
+module pkg.krewire.com/go/web/vanity
 
 go 1.27.3

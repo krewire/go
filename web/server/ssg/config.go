@@ -5,7 +5,7 @@ import (
 	"html/template"
 	"reflect"
 
-	"go.krewire.com/ui/core"
+	"pkg.krewire.com/go/ui/core"
 )
 
 // Config describes a static site declaratively for BuildFromConfig.

@@ -11,7 +11,7 @@ import (
 	"sort"
 	"strings"
 
-	"go.krewire.com/web/docs"
+	"pkg.krewire.com/go/web/docs"
 )
 
 //go:embed templates

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/ui/node"
+	"pkg.krewire.com/go/ui/node"
 )
 
 func TestDefaultRegistryHasStandardComponents(t *testing.T) {

@@ -7,11 +7,11 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/api/contract/contracttest"
-	"go.krewire.com/api/contract/examples/todo/todoapi"
-	"go.krewire.com/api/contract/examples/todo/todoservice"
-	"go.krewire.com/api/contract/httpbind"
-	"go.krewire.com/security/auth"
+	"pkg.krewire.com/go/api/contract/contracttest"
+	"pkg.krewire.com/go/api/contract/examples/todo/todoapi"
+	"pkg.krewire.com/go/api/contract/examples/todo/todoservice"
+	"pkg.krewire.com/go/api/contract/httpbind"
+	"pkg.krewire.com/go/security/auth"
 )
 
 var secret = []byte("0123456789abcdef0123456789abcdef")

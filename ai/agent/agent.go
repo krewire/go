@@ -8,10 +8,10 @@ import (
 	"sync"
 	"time"
 
-	"go.krewire.com/ai/core"
-	"go.krewire.com/ai/memory"
-	"go.krewire.com/ai/persona"
-	"go.krewire.com/ai/tools"
+	"pkg.krewire.com/go/ai/core"
+	"pkg.krewire.com/go/ai/memory"
+	"pkg.krewire.com/go/ai/persona"
+	"pkg.krewire.com/go/ai/tools"
 )
 
 var (

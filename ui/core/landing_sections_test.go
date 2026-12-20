@@ -14,9 +14,9 @@ import (
 	"testing"
 	"unicode"
 
-	"go.krewire.com/ui/components"
-	"go.krewire.com/ui/kiw"
-	"go.krewire.com/ui/widget"
+	"pkg.krewire.com/go/ui/components"
+	"pkg.krewire.com/go/ui/kiw"
+	"pkg.krewire.com/go/ui/widget"
 )
 
 func landingComponents(t *testing.T) []string {

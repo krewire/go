@@ -3,7 +3,7 @@ package plugin
 import (
 	"testing"
 
-	"go.krewire.com/core/version"
+	"pkg.krewire.com/go/core/version"
 )
 
 // isolateRegistry swaps the global registry for the duration of a test so

@@ -3,9 +3,9 @@ package fakeengine_test
 import (
 	"testing"
 
-	"go.krewire.com/devtools/toolchain/adapter"
-	"go.krewire.com/devtools/toolchain/conformance"
-	"go.krewire.com/devtools/toolchain/fakeengine"
+	"pkg.krewire.com/go/devtools/toolchain/adapter"
+	"pkg.krewire.com/go/devtools/toolchain/conformance"
+	"pkg.krewire.com/go/devtools/toolchain/fakeengine"
 )
 
 func newEngine(*testing.T) adapter.Engine { return &fakeengine.Engine{} }

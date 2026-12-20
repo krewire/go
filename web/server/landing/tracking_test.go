@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/web/server/pixel"
-	"go.krewire.com/web/server/ssg"
+	"pkg.krewire.com/go/web/server/pixel"
+	"pkg.krewire.com/go/web/server/ssg"
 )
 
 const (

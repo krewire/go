@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/ai/agent"
-	"go.krewire.com/ai/core"
-	"go.krewire.com/ai/tools"
-	"go.krewire.com/security/http"
+	"pkg.krewire.com/go/ai/agent"
+	"pkg.krewire.com/go/ai/core"
+	"pkg.krewire.com/go/ai/tools"
+	"pkg.krewire.com/go/security/http"
 )
 
 type rbacMockProvider struct {

@@ -7,7 +7,7 @@ import (
 	"encoding/hex"
 	"net/http"
 
-	"go.krewire.com/security/http"
+	"pkg.krewire.com/go/security/http"
 )
 
 // SecurityOptions tunes the security-headers middleware.

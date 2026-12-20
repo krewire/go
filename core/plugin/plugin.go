@@ -3,7 +3,7 @@ package plugin
 import (
 	"strings"
 
-	"go.krewire.com/core/version"
+	"pkg.krewire.com/go/core/version"
 )
 
 // Plugin is a site build extension. It is detected by presence of its

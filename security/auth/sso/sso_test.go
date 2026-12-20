@@ -17,7 +17,7 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/security/auth/sso"
+	"pkg.krewire.com/go/security/auth/sso"
 )
 
 func generateTestIdPKeyPair(t *testing.T) (*rsa.PrivateKey, string) {

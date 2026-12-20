@@ -1,4 +1,4 @@
-module go.krewire.com/data/mysql
+module pkg.krewire.com/go/data/mysql
 
 go 1.27.3
 

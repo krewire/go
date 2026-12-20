@@ -9,8 +9,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"go.krewire.com/data/orm"
-	"go.krewire.com/data/orm/elasticsearch"
+	"pkg.krewire.com/go/data/orm"
+	"pkg.krewire.com/go/data/orm/elasticsearch"
 )
 
 type LogEntry struct {

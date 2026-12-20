@@ -7,7 +7,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	ftest "go.krewire.com/devtools/testing"
+	ftest "pkg.krewire.com/go/devtools/testing"
 )
 
 func TestWebHealth_Integration(t *testing.T) {

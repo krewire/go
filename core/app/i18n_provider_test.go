@@ -4,8 +4,8 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"go.krewire.com/core/app"
-	"go.krewire.com/web/i18n"
+	"pkg.krewire.com/go/core/app"
+	"pkg.krewire.com/go/web/i18n"
 )
 
 func TestI18nProvider(t *testing.T) {

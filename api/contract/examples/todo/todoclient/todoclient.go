@@ -6,9 +6,9 @@ package todoclient
 import (
 	"context"
 
-	apicontract "go.krewire.com/api/contract"
-	"go.krewire.com/api/contract/examples/todo/todoapi"
-	"go.krewire.com/api/contract/httpbind"
+	apicontract "pkg.krewire.com/go/api/contract"
+	"pkg.krewire.com/go/api/contract/examples/todo/todoapi"
+	"pkg.krewire.com/go/api/contract/httpbind"
 )
 
 // ContractVersion is the contract version this client was generated from.

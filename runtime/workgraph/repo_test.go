@@ -16,7 +16,7 @@ func TestRepositoryGraph(t *testing.T) {
 	if err := g.Validate(); err != nil {
 		t.Fatal(err)
 	}
-	const mod = "go.krewire.com"
+	const mod = "pkg.krewire.com/go"
 	errs := NodeID(KindPackage, mod+"/core/errors")
 	for _, dep := range g.Dependencies(NodeID(KindPackage, mod+"/core/model"), true) {
 		if n, _ := g.Node(dep); n.Kind == KindPackage && dep != errs {

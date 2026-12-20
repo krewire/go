@@ -3,7 +3,7 @@ package contract
 import (
 	"time"
 
-	"go.krewire.com/core/model"
+	"pkg.krewire.com/go/core/model"
 )
 
 // Policy is the host-side execution policy. Engines never evaluate it; the

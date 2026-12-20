@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.krewire.com/api/commerce"
+	"pkg.krewire.com/go/api/commerce"
 )
 
 // registerHandler is the example handler: typed errors map to HTTP statuses

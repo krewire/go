@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/cloud/worker"
-	"go.krewire.com/messaging/mail"
-	"go.krewire.com/messaging/mail/marketing"
+	"pkg.krewire.com/go/cloud/worker"
+	"pkg.krewire.com/go/messaging/mail"
+	"pkg.krewire.com/go/messaging/mail/marketing"
 )
 
 // TestMarketingBatchJobRunsOnWorker shows the campaign batch job living above

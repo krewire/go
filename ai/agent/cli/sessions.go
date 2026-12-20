@@ -6,7 +6,7 @@ import (
 	"io"
 	"os"
 
-	"go.krewire.com/ai/memory"
+	"pkg.krewire.com/go/ai/memory"
 )
 
 // PrintSessionList formats and prints the list of sessions to w.

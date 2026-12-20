@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"reflect"
 
-	"go.krewire.com/core/errors"
+	"pkg.krewire.com/go/core/errors"
 )
 
 // WithTrashed includes soft-deleted records in query results.

@@ -1,3 +1,3 @@
-module go.krewire.com/devtools/conformance
+module pkg.krewire.com/go/devtools/conformance
 
 go 1.27.3

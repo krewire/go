@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/api/commerce"
-	"go.krewire.com/core/model"
+	"pkg.krewire.com/go/api/commerce"
+	"pkg.krewire.com/go/core/model"
 )
 
 type fakeClock struct{ t time.Time }
@@ -83,7 +83,7 @@ func TestPlansCarryNoPricesOrTier(t *testing.T) {
 		if rt == reflect.TypeOf(commerce.Amount{}) || rt == reflect.TypeOf(model.Tier("")) {
 			t.Errorf("%s has type %s", path, rt)
 		}
-		if rt.Kind() != reflect.Struct || seen[rt] || rt.PkgPath() != "go.krewire.com/api/commerce" {
+		if rt.Kind() != reflect.Struct || seen[rt] || rt.PkgPath() != "pkg.krewire.com/go/api/commerce" {
 			return
 		}
 		seen[rt] = true

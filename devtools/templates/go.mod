@@ -1,3 +1,3 @@
-module go.krewire.com/devtools/templates
+module pkg.krewire.com/go/devtools/templates
 
 go 1.27.3

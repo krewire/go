@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"go.krewire.com/core/lifecycle"
+	"pkg.krewire.com/go/core/lifecycle"
 )
 
 type orderTrackingModule struct {
