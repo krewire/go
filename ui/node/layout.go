@@ -16,7 +16,7 @@ type ContainerProps struct {
 
 // Container renders a responsive centered layout wrapper.
 func Container(props ContainerProps, children ...Node) Node {
-	classes := []string{"kui-container"}
+	classes := []string{"container"}
 	if props.Centered || props.MaxWidth != "" {
 		classes = append(classes, "mx-auto")
 	}
@@ -195,7 +195,7 @@ func Section(props SectionProps, children ...Node) Node {
 	for k, v := range props.Attrs {
 		attrs[k] = v
 	}
-	classes := []string{"kui-section"}
+	classes := []string{"section"}
 	if props.Class != "" {
 		classes = append(classes, props.Class)
 	}
@@ -217,7 +217,7 @@ type BoxProps struct {
 
 // Box renders a styled container block.
 func Box(props BoxProps, children ...Node) Node {
-	classes := []string{"kui-box"}
+	classes := []string{"box"}
 	if props.Border {
 		classes = append(classes, "border-2 border-black dark:border-white")
 	}

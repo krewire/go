@@ -2097,7 +2097,7 @@ html[data-theme="dark"],
   100% { transform: translateY(400%); }
 }
 
-.kui-cyber-grid {
+cyber-grid {
   background-image:
     linear-gradient(to right, var(--kui-hud-grid) 1px, transparent 1px),
     linear-gradient(to bottom, var(--kui-hud-grid) 1px, transparent 1px);
@@ -2105,7 +2105,7 @@ html[data-theme="dark"],
   mask-image: radial-gradient(ellipse 85% 75% at 50% 10%, #000 35%, transparent 100%);
 }
 
-.kui-pulse-beacon {
+pulse-beacon {
   display: inline-block;
   width: 8px;
   height: 8px;
@@ -2114,7 +2114,7 @@ html[data-theme="dark"],
   animation: kui-pulse-ring 2.2s infinite;
 }
 
-.kui-shimmer-text {
+shimmer-text {
   background: linear-gradient(120deg, var(--primary, #39D353), var(--secondary, #00D1C1), var(--primary, #39D353));
   background-size: 200% auto;
   -webkit-background-clip: text;
@@ -2123,7 +2123,7 @@ html[data-theme="dark"],
   animation: kui-gradient-flow 6s ease infinite;
 }
 
-.kui-glow-card {
+glow-card {
   position: relative;
   overflow: hidden;
   backdrop-filter: blur(14px);
@@ -2133,7 +2133,7 @@ html[data-theme="dark"],
               box-shadow var(--ui-duration-normal) var(--ui-ease-default);
 }
 
-.kui-glow-card::before {
+glow-card::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -2147,17 +2147,17 @@ html[data-theme="dark"],
   );
 }
 
-.kui-glow-card:hover {
+glow-card:hover {
   transform: translateY(-2px);
   border-color: rgba(0, 209, 193, 0.45);
   box-shadow: var(--kui-glow-secondary), var(--shadow-lg);
 }
 
-.kui-glow-card:hover::before {
+glow-card:hover::before {
   opacity: 1;
 }
 
-.kui-btn-cyber {
+btn-cyber {
   position: relative;
   overflow: hidden;
   background: linear-gradient(135deg, var(--primary, #39D353), var(--secondary, #00D1C1));
@@ -2168,7 +2168,7 @@ html[data-theme="dark"],
   transition: transform 150ms ease, box-shadow 180ms ease;
 }
 
-.kui-btn-cyber::after {
+btn-cyber::after {
   content: "";
   position: absolute;
   top: 0;
@@ -2180,21 +2180,21 @@ html[data-theme="dark"],
   transition: left 480ms ease;
 }
 
-.kui-btn-cyber:hover {
+btn-cyber:hover {
   transform: translateY(-1px);
   box-shadow: var(--kui-glow-secondary);
 }
 
-.kui-btn-cyber:hover::after {
+btn-cyber:hover::after {
   left: 160%;
 }
 
-.kui-scanline {
+scanline {
   position: relative;
   overflow: hidden;
 }
 
-.kui-scanline::after {
+scanline::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -2281,7 +2281,7 @@ nav.navbar[data-kui-scrolled="true"] {
 .stat-card:hover::before {
   opacity: 1;
 }
-h1 span.kui-text-primary,
+h1 spantext-primary,
 h1 span.text-primary {
   background: linear-gradient(120deg, var(--primary, #39D353), var(--secondary, #00D1C1), var(--primary, #39D353));
   background-size: 200% auto;
