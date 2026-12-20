@@ -16,15 +16,25 @@ func (a *App) printHelp() { a.printHelpMode(false) }
 // under its group. With all set, every command is listed in full.
 func (a *App) printHelpMode(all bool) {
 	t := a.terminal
-	dim := func(s string) string { return t.Paint(s, term.ColorDefault, []term.Style{term.StyleDim}) }
+	dim := func(s string) string { return t.Paint(s, term.ColorGray, []term.Style{term.StyleDim}) }
 	title := func(s string) string {
-		return t.Paint(s, term.ColorDefault, []term.Style{term.StyleBold, term.StyleDim})
+		return t.Paint("▸ ", term.ColorBrightGreen, []term.Style{term.StyleBold}) + t.Paint(s, term.ColorBrightCyan, []term.Style{term.StyleBold})
 	}
-	// Banner
-	name := t.Paint(a.name, term.ColorCyan, []term.Style{term.StyleBold})
-	a.stderr.Write([]byte(name + " " + dim("v"+a.version) + "\n"))
+	cleanName := term.Sanitize(a.name)
+	cleanVer := term.Sanitize(a.version)
+	headerLine := cleanName + " v" + cleanVer
+	bar := strings.Repeat("─", len([]rune(headerLine))+4)
+	a.stderr.Write([]byte(t.Paint("╭"+bar+"╮", term.ColorCyan, []term.Style{term.StyleDim}) + "\n"))
+	a.stderr.Write([]byte(
+		t.Paint("│ ", term.ColorCyan, []term.Style{term.StyleDim}) +
+			t.Paint("◈ ", term.ColorBrightGreen, []term.Style{term.StyleBold}) +
+			t.Paint(cleanName, term.ColorBrightCyan, []term.Style{term.StyleBold}) + " " +
+			dim("v"+cleanVer) +
+			t.Paint(" │", term.ColorCyan, []term.Style{term.StyleDim}) + "\n",
+	))
+	a.stderr.Write([]byte(t.Paint("╰"+bar+"╯", term.ColorCyan, []term.Style{term.StyleDim}) + "\n"))
 	if a.description != "" {
-		a.stderr.Write([]byte(dim(a.description) + "\n"))
+		a.stderr.Write([]byte("  " + dim(term.Sanitize(a.description)) + "\n"))
 	}
 	a.stderr.Write([]byte("\n"))
 
@@ -177,17 +187,25 @@ func (a *App) groupedCommands(skipCore bool) []cmdGroup {
 
 func (a *App) printCommandHelp(cmd *Command) {
 	t := a.terminal
-	title := t.Paint(a.name+" "+cmd.Name, term.ColorCyan, []term.Style{term.StyleBold})
-	a.stderr.Write([]byte(title + "\n"))
+	cleanTitle := term.Sanitize(a.name + " " + cmd.Name)
+	bar := strings.Repeat("─", len([]rune(cleanTitle))+4)
+	a.stderr.Write([]byte(t.Paint("╭"+bar+"╮", term.ColorCyan, []term.Style{term.StyleDim}) + "\n"))
+	a.stderr.Write([]byte(
+		t.Paint("│ ", term.ColorCyan, []term.Style{term.StyleDim}) +
+			t.Paint("◈ ", term.ColorBrightGreen, []term.Style{term.StyleBold}) +
+			t.Paint(cleanTitle, term.ColorBrightCyan, []term.Style{term.StyleBold}) +
+			t.Paint(" │", term.ColorCyan, []term.Style{term.StyleDim}) + "\n",
+	))
+	a.stderr.Write([]byte(t.Paint("╰"+bar+"╯", term.ColorCyan, []term.Style{term.StyleDim}) + "\n"))
 	if cmd.About != "" {
-		a.stderr.Write([]byte(term.Sanitize(cmd.About) + "\n"))
+		a.stderr.Write([]byte("  " + term.Sanitize(cmd.About) + "\n"))
 	}
 	if cmd.Example != "" {
-		a.stderr.Write([]byte("\n" + t.Paint("Example:", term.ColorDefault, []term.Style{term.StyleBold, term.StyleDim}) + "\n"))
-		a.stderr.Write([]byte("  " + t.Paint(cmd.Example, term.ColorGreen, nil) + "\n"))
+		a.stderr.Write([]byte("\n" + t.Paint("▸ Example:", term.ColorBrightCyan, []term.Style{term.StyleBold}) + "\n"))
+		a.stderr.Write([]byte("  " + t.Paint(cmd.Example, term.ColorBrightGreen, nil) + "\n"))
 	}
 	a.stderr.Write([]byte("\n"))
-	usageTitle := t.Paint("USAGE", term.ColorDefault, []term.Style{term.StyleBold, term.StyleDim})
+	usageTitle := t.Paint("▸ ", term.ColorBrightGreen, []term.Style{term.StyleBold}) + t.Paint("USAGE", term.ColorBrightCyan, []term.Style{term.StyleBold})
 	a.stderr.Write([]byte(usageTitle + "\n"))
 	a.stderr.Write([]byte("  " + t.Paint(a.name+" "+cmd.Name, term.ColorCyan, nil) + " " + t.Paint("[options]", term.ColorDefault, []term.Style{term.StyleDim}) + "\n"))
 	a.stderr.Write([]byte("  " + t.Paint(a.name+" help "+cmd.Name, term.ColorDefault, []term.Style{term.StyleDim}) + t.Paint("          canonical", term.ColorDefault, []term.Style{term.StyleDim}) + "\n"))

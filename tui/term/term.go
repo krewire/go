@@ -32,6 +32,22 @@ const (
 	ColorWhite Color = 37
 	// ColorDefault is the terminal default foreground.
 	ColorDefault Color = 39
+	// ColorGray is bright black / subtle HUD gray.
+	ColorGray Color = 90
+	// ColorBrightRed is ANSI bright red.
+	ColorBrightRed Color = 91
+	// ColorBrightGreen is ANSI bright green.
+	ColorBrightGreen Color = 92
+	// ColorBrightYellow is ANSI bright yellow.
+	ColorBrightYellow Color = 93
+	// ColorBrightBlue is ANSI bright blue.
+	ColorBrightBlue Color = 94
+	// ColorBrightMagenta is ANSI bright magenta.
+	ColorBrightMagenta Color = 95
+	// ColorBrightCyan is ANSI bright cyan.
+	ColorBrightCyan Color = 96
+	// ColorBrightWhite is ANSI bright white.
+	ColorBrightWhite Color = 97
 )
 
 // Style is a text rendering style.
@@ -343,4 +359,34 @@ func (t *Terminal) RawPaint(text string, color Color, styles []Style) string {
 		return text
 	}
 	return RawPaint(text, color, styles)
+}
+
+// PaintRGB colors sanitized text with 24-bit TrueColor foreground escapes,
+// degrading gracefully to plain sanitized text when ColorSupported is false.
+func (t *Terminal) PaintRGB(text string, r, g, b uint8, styles []Style) string {
+	clean := Sanitize(text)
+	if t == nil || !t.ColorSupported {
+		return clean
+	}
+	codes := make([]string, 0, len(styles)+5)
+	for _, s := range styles {
+		codes = append(codes, strconv.Itoa(int(s)))
+	}
+	codes = append(codes, "38", "2", strconv.Itoa(int(r)), strconv.Itoa(int(g)), strconv.Itoa(int(b)))
+	return "\x1b[" + strings.Join(codes, ";") + "m" + clean + "\x1b[0m"
+}
+
+// BrandGreen renders text using Krewire's canonical Signal Green (#39D353) in TrueColor.
+func (t *Terminal) BrandGreen(text string, styles ...Style) string {
+	return t.PaintRGB(text, 0x39, 0xD3, 0x53, styles)
+}
+
+// BrandCyan renders text using Krewire's canonical Cyber Teal (#00D1C1) in TrueColor.
+func (t *Terminal) BrandCyan(text string, styles ...Style) string {
+	return t.PaintRGB(text, 0x00, 0xD1, 0xC1, styles)
+}
+
+// BrandAccent renders text using Krewire's canonical Red (#FF3B2E) in TrueColor.
+func (t *Terminal) BrandAccent(text string, styles ...Style) string {
+	return t.PaintRGB(text, 0xFF, 0x3B, 0x2E, styles)
 }

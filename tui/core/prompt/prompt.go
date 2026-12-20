@@ -112,19 +112,19 @@ func (p *IO) StatusBadge(label, status string) {
 	)
 }
 
-// Info prints an informational status line.
+// Info prints a futuristic informational status line.
 func (p *IO) Info(message string) {
 	_, out, t := p.normalize()
-	fmt.Fprintf(out, " %s %s\n", t.Paint("ℹ", term.ColorBlue, []term.Style{term.StyleBold}), term.Sanitize(message))
+	fmt.Fprintf(out, " %s %s\n", t.Paint("◈", term.ColorBrightCyan, []term.Style{term.StyleBold}), term.Sanitize(message))
 }
 
-// Warning prints a warning status line.
+// Warning prints a futuristic warning status line.
 func (p *IO) Warning(message string) {
 	_, out, t := p.normalize()
-	fmt.Fprintf(out, " %s %s\n", t.Paint("⚠", term.ColorYellow, []term.Style{term.StyleBold}), term.Sanitize(message))
+	fmt.Fprintf(out, " %s %s\n", t.Paint("▲", term.ColorYellow, []term.Style{term.StyleBold}), term.Sanitize(message))
 }
 
-// Error prints an error status line.
+// Error prints a futuristic error status line.
 func (p *IO) Error(message string) {
 	_, out, t := p.normalize()
 	fmt.Fprintf(out, " %s %s\n", t.Paint("✖", term.ColorRed, []term.Style{term.StyleBold}), term.Sanitize(message))
@@ -149,9 +149,16 @@ func (p *IO) Text(opts TextOptions) (string, error) {
 			hint = fmt.Sprintf("default: %s", opts.Default)
 		}
 		if hint != "" {
-			fmt.Fprintf(out, " %s %s: ", t.Paint("?", term.ColorCyan, []term.Style{term.StyleBold}), fmt.Sprintf("%s (%s)", term.Sanitize(opts.Label), term.Sanitize(hint)))
+			fmt.Fprintf(out, " %s %s (%s): ",
+				t.Paint("▸", term.ColorBrightCyan, []term.Style{term.StyleBold}),
+				t.Paint(term.Sanitize(opts.Label), term.ColorWhite, []term.Style{term.StyleBold}),
+				t.Paint(term.Sanitize(hint), term.ColorGray, nil),
+			)
 		} else {
-			fmt.Fprintf(out, " %s %s: ", t.Paint("?", term.ColorCyan, []term.Style{term.StyleBold}), term.Sanitize(opts.Label))
+			fmt.Fprintf(out, " %s %s: ",
+				t.Paint("▸", term.ColorBrightCyan, []term.Style{term.StyleBold}),
+				t.Paint(term.Sanitize(opts.Label), term.ColorWhite, []term.Style{term.StyleBold}),
+			)
 		}
 
 		line, err := reader.ReadString('\n')
@@ -191,7 +198,11 @@ func (p *IO) Confirm(label string, defaultVal bool) (bool, error) {
 	}
 
 	for {
-		fmt.Fprintf(out, " %s %s (%s): ", t.Paint("?", term.ColorCyan, []term.Style{term.StyleBold}), term.Sanitize(label), hint)
+		fmt.Fprintf(out, " %s %s (%s): ",
+			t.Paint("▸", term.ColorBrightCyan, []term.Style{term.StyleBold}),
+			t.Paint(term.Sanitize(label), term.ColorWhite, []term.Style{term.StyleBold}),
+			t.Paint(hint, term.ColorGray, nil),
+		)
 		line, err := reader.ReadString('\n')
 		if err != nil && err != io.EOF {
 			return false, err
@@ -226,13 +237,13 @@ func (p *IO) Select(label string, options []Option, defaultValue string) (string
 	}
 	reader, out, t := p.normalize()
 
-	fmt.Fprintf(out, " %s %s\n", t.Paint("?", term.ColorCyan, []term.Style{term.StyleBold}), term.Sanitize(label))
+	fmt.Fprintf(out, " %s %s\n", t.Paint("◈", term.ColorBrightCyan, []term.Style{term.StyleBold}), t.Paint(term.Sanitize(label), term.ColorWhite, []term.Style{term.StyleBold}))
 	for i, opt := range options {
-		marker := " "
+		marker := t.Paint("○", term.ColorGray, []term.Style{term.StyleDim})
 		if opt.Value == defaultValue {
-			marker = "*"
+			marker = t.Paint("●", term.ColorBrightGreen, []term.Style{term.StyleBold})
 		}
-		fmt.Fprintf(out, "  %s %d) %s\n", marker, i+1, term.Sanitize(opt.Label))
+		fmt.Fprintf(out, "  %s %s %s\n", marker, t.Paint(fmt.Sprintf("%d)", i+1), term.ColorBrightCyan, nil), term.Sanitize(opt.Label))
 	}
 
 	for {
@@ -272,13 +283,13 @@ func (p *IO) MultiSelect(label string, options []Option, defaults []string) ([]s
 		defSet[d] = true
 	}
 
-	fmt.Fprintf(out, " %s %s\n", t.Paint("?", term.ColorCyan, []term.Style{term.StyleBold}), term.Sanitize(label))
+	fmt.Fprintf(out, " %s %s\n", t.Paint("◈", term.ColorBrightCyan, []term.Style{term.StyleBold}), t.Paint(term.Sanitize(label), term.ColorWhite, []term.Style{term.StyleBold}))
 	for i, opt := range options {
-		box := "[ ]"
+		box := t.Paint("[ ]", term.ColorGray, []term.Style{term.StyleDim})
 		if defSet[opt.Value] {
-			box = "[x]"
+			box = t.Paint("[■]", term.ColorBrightGreen, []term.Style{term.StyleBold})
 		}
-		fmt.Fprintf(out, "  %s %d) %s\n", box, i+1, term.Sanitize(opt.Label))
+		fmt.Fprintf(out, "  %s %s %s\n", box, t.Paint(fmt.Sprintf("%d)", i+1), term.ColorBrightCyan, nil), term.Sanitize(opt.Label))
 	}
 
 	for {
@@ -363,7 +374,8 @@ func (p *IO) Table(headers []string, rows [][]string) {
 
 	printRow := func(cells []string, bold bool) {
 		var b strings.Builder
-		b.WriteString(" │")
+		b.WriteString(" ")
+		b.WriteString(t.Paint("│", term.ColorCyan, []term.Style{term.StyleDim}))
 		for i := 0; i < cols; i++ {
 			val := ""
 			if i < len(cells) {
@@ -371,35 +383,43 @@ func (p *IO) Table(headers []string, rows [][]string) {
 			}
 			padded := val + strings.Repeat(" ", widths[i]-len(val))
 			if bold {
-				padded = t.Paint(padded, term.ColorCyan, []term.Style{term.StyleBold})
+				padded = t.Paint(padded, term.ColorBrightCyan, []term.Style{term.StyleBold})
 			}
 			b.WriteString(" ")
 			b.WriteString(padded)
-			b.WriteString(" │")
+			b.WriteString(" ")
+			b.WriteString(t.Paint("│", term.ColorCyan, []term.Style{term.StyleDim}))
 		}
 		fmt.Fprintln(out, b.String())
 	}
 
-	if len(headers) > 0 {
-		printRow(headers, true)
-		var sep strings.Builder
-		sep.WriteString(" ├")
+	writeBorder := func(left, mid, right string) {
+		var b strings.Builder
+		b.WriteString(" ")
+		b.WriteString(left)
 		for i, w := range widths {
-			sep.WriteString(strings.Repeat("─", w+2))
+			b.WriteString(strings.Repeat("─", w+2))
 			if i < cols-1 {
-				sep.WriteString("┼")
+				b.WriteString(mid)
 			} else {
-				sep.WriteString("┤")
+				b.WriteString(right)
 			}
 		}
-		fmt.Fprintln(out, sep.String())
+		fmt.Fprintln(out, t.Paint(b.String(), term.ColorCyan, []term.Style{term.StyleDim}))
+	}
+
+	writeBorder("╭", "┬", "╮")
+	if len(headers) > 0 {
+		printRow(headers, true)
+		writeBorder("├", "┼", "┤")
 	}
 	for _, r := range rows {
 		printRow(r, false)
 	}
+	writeBorder("╰", "┴", "╯")
 }
 
-// Progress renders a deterministic progress bar line for current/total.
+// Progress renders a deterministic futuristic segmented progress bar line.
 func (p *IO) Progress(label string, current, total, width int) {
 	_, out, t := p.normalize()
 	if total <= 0 {
@@ -416,8 +436,14 @@ func (p *IO) Progress(label string, current, total, width int) {
 	}
 	filled := (current * width) / total
 	pct := (current * 100) / total
-	bar := strings.Repeat("█", filled) + strings.Repeat("░", width-filled)
-	fmt.Fprintf(out, " %s [%s] %3d%%\n", term.Sanitize(label), t.Paint(bar, term.ColorGreen, nil), pct)
+	bar := t.Paint(strings.Repeat("━", filled), term.ColorBrightGreen, []term.Style{term.StyleBold}) +
+		t.Paint(strings.Repeat("─", width-filled), term.ColorGray, []term.Style{term.StyleDim})
+	fmt.Fprintf(out, " %s %s [%s] %s\n",
+		t.Paint("◈", term.ColorBrightCyan, []term.Style{term.StyleBold}),
+		term.Sanitize(label),
+		bar,
+		t.Paint(fmt.Sprintf("%3d%%", pct), term.ColorBrightCyan, []term.Style{term.StyleBold}),
+	)
 }
 
 // Password prompts for a sensitive value (such as a token or password).
@@ -431,12 +457,12 @@ func (p *IO) Password(opts TextOptions) (string, error) {
 func (p *IO) Spinner(label string, fn func() error) error {
 	_, out, t := p.normalize()
 	clean := term.Sanitize(label)
-	fmt.Fprintf(out, " %s %s...\n", t.Paint("◌", term.ColorCyan, nil), clean)
+	fmt.Fprintf(out, " %s %s...\n", t.Paint("◌", term.ColorBrightCyan, []term.Style{term.StyleBold}), clean)
 	err := fn()
 	if err != nil {
 		p.Error(fmt.Sprintf("%s: %v", clean, err))
 		return err
 	}
-	fmt.Fprintf(out, " %s %s\n", t.Paint("✔", term.ColorGreen, []term.Style{term.StyleBold}), clean)
+	fmt.Fprintf(out, " %s %s\n", t.Paint("✔", term.ColorBrightGreen, []term.Style{term.StyleBold}), clean)
 	return nil
 }
