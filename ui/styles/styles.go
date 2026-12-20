@@ -13,11 +13,14 @@ var readerCSS string
 //go:embed framework.css
 var frameworkCSS string
 
-// CSS contains the canonical Krewire unified stylesheet bundle with design tokens,
-// CSS variables, base resets, atomic controls, reader/docs layout, universal
-// framework components, and futuristic HUD primitives. Every semantic and reader
-// class resolves under its canonical `kui-*` prefix (with deprecated aliases).
-var CSS = pairKuiSelectors(baseCSS) + "\n" + pairKuiSelectors(readerCSS) + "\n" + frameworkCSS
+// CSS contains the canonical Krewire unified stylesheet bundle wrapped in CSS
+// Cascade Layers (@layer base, components, utilities;) so Tailwind CSS v3/v4
+// utilities override Krewire components automatically without !important.
+var CSS = "@layer base, components, utilities;\n@layer components {\n" +
+	pairKuiSelectors(baseCSS) + "\n" +
+	pairKuiSelectors(readerCSS) + "\n" +
+	frameworkCSS +
+	"\n}\n"
 
 // Compile processes a directory and generates a tree-shaken, purged KrewireCSS stylesheet.
 func Compile(root string, opts ...Option) (string, error) {

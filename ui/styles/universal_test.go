@@ -76,3 +76,27 @@ func TestExtendedAndArbitraryUtilities(t *testing.T) {
 		t.Error("expected unsafe arbitrary value with url() to be rejected")
 	}
 }
+
+func TestCascadeLayersAndTailwindCompat(t *testing.T) {
+	if !strings.HasPrefix(styles.CSS, "@layer base, components, utilities;") {
+		t.Error("styles.CSS must declare @layer base, components, utilities; header")
+	}
+
+	standalone := styles.CompileClasses([]string{"btn", "btn-primary", "flex", "p-4"})
+	if !strings.Contains(standalone, "@layer base {") ||
+		!strings.Contains(standalone, "@layer components {") ||
+		!strings.Contains(standalone, "@layer utilities {") {
+		t.Error("standalone CSS must wrap resets, components, and utilities in @layer blocks")
+	}
+
+	twCompat := styles.CompileClasses([]string{"btn", "btn-primary", "flex", "p-4"}, styles.WithTailwindCompat(true))
+	if !strings.Contains(twCompat, "@layer base, components, utilities;") {
+		t.Error("TailwindCompat CSS must declare @layer order header")
+	}
+	if !strings.Contains(twCompat, "@layer components {") {
+		t.Error("TailwindCompat CSS must include @layer components")
+	}
+	if strings.Contains(twCompat, "@layer base {") || strings.Contains(twCompat, "@layer utilities {") {
+		t.Error("TailwindCompat CSS must omit @layer base resets and @layer utilities")
+	}
+}

@@ -2,15 +2,18 @@ package styles
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 	"sort"
 	"strings"
 )
 
 // Compiler orchestrates scanning and on-demand CSS generation for KrewireCSS.
 type Compiler struct {
-	tokens     ThemeTokens
-	includeAll bool
-	prefix     string
+	tokens         ThemeTokens
+	includeAll     bool
+	prefix         string
+	tailwindCompat bool
 }
 
 // Option configures the Compiler.
@@ -23,12 +26,38 @@ func WithAllSemantic(all bool) Option {
 	}
 }
 
-// WithPrefix sets the scoped CSS class prefix (default: "kui-").
-// Pass an empty string to disable scoped prefix resolution.
+// WithPrefix sets the scoped CSS class prefix (default: "" — prefix-free).
+// Pass "kui-" to opt into scoped prefix emission.
 func WithPrefix(prefix string) Option {
 	return func(c *Compiler) {
 		c.prefix = prefix
 	}
+}
+
+// WithTailwindCompat enables Tailwind CSS v3/v4 compatibility mode.
+// When true, GenerateCSS emits design tokens and @layer components only,
+// omitting preflight resets and utility generation so Tailwind owns
+// @layer base and @layer utilities with zero duplicate CSS.
+func WithTailwindCompat(enabled bool) Option {
+	return func(c *Compiler) {
+		c.tailwindCompat = enabled
+	}
+}
+
+// DetectTailwind reports whether dir appears to use Tailwind CSS v3 or v4.
+func DetectTailwind(dir string) bool {
+	for _, name := range []string{"tailwind.config.js", "tailwind.config.cjs", "tailwind.config.mjs", "tailwind.config.ts"} {
+		if _, err := os.Stat(filepath.Join(dir, name)); err == nil {
+			return true
+		}
+	}
+	for _, cssPath := range []string{"public/app.css", "public/styles.css", "styles/app.css", "assets/app.css", "app.css"} {
+		data, err := os.ReadFile(filepath.Join(dir, cssPath))
+		if err == nil && strings.Contains(string(data), `@import "tailwindcss"`) {
+			return true
+		}
+	}
+	return false
 }
 
 // NewCompiler creates a new KrewireCSS compiler instance.
@@ -58,13 +87,19 @@ func CompileDir(dir string, opts ...Option) (string, error) {
 func (c *Compiler) GenerateCSS(classes []string) string {
 	var sb strings.Builder
 
+	// Cascade layer order so Tailwind CSS utilities override Krewire components cleanly.
+	sb.WriteString("@layer base, components, utilities;\n")
+
 	// 1. Base tokens & CSS custom properties
 	sb.WriteString(c.renderTokens())
 	sb.WriteString("\n")
 
-	// 2. Base Resets
-	sb.WriteString(pairKuiSelectors(c.renderResets()))
-	sb.WriteString("\n")
+	// 2. Base Resets (skipped in Tailwind compatibility mode)
+	if !c.tailwindCompat {
+		sb.WriteString("@layer base {\n")
+		sb.WriteString(pairKuiSelectors(c.renderResets()))
+		sb.WriteString("\n}\n")
+	}
 
 	// 3. Semantic Components
 	usedMap := make(map[string]bool, len(classes))
@@ -86,23 +121,32 @@ func (c *Compiler) GenerateCSS(classes []string) string {
 			usedMap[comp.Trigger] = true
 		}
 	}
+	var compBuf strings.Builder
 	semanticCSS := RenderSemanticCSS(usedMap)
 	if semanticCSS != "" {
-		sb.WriteString("/* --- Semantic Components (kui-* canonical + v0.x aliases) --- */\n")
-		sb.WriteString(pairKuiSelectors(semanticCSS))
+		compBuf.WriteString("/* --- Semantic Components --- */\n")
+		compBuf.WriteString(pairKuiSelectors(semanticCSS))
 	}
 	if c.includeAll || hasAnyTrigger(usedMap, "layout", "docs-layout", "sidebar", "toc", "chapter", "crumbs", "pager", "learning-guide", "learning-progress", "overview-grid", "right-rail", "theme-toggle", "track-crumbs") {
-		sb.WriteString("\n/* --- Unified Reader & Docs HUD Layout --- */\n")
-		sb.WriteString(pairKuiSelectors(readerCSS))
-		sb.WriteString("\n")
+		compBuf.WriteString("\n/* --- Unified Reader & Docs HUD Layout --- */\n")
+		compBuf.WriteString(pairKuiSelectors(readerCSS))
+		compBuf.WriteString("\n")
 	}
 	if c.includeAll || hasAnyTrigger(usedMap, "app-shell-v2", "app-body", "split-pane", "page-header", "auth-layout", "auth-card", "otp-group", "password-wrap", "command-backdrop", "command-dialog", "dropzone", "copy-btn", "data-table", "dl", "metric-grid", "log-viewer", "status-dot", "error-state", "toaster", "toast-item", "footer", "hero", "eyebrow") {
-		sb.WriteString("\n/* --- Universal Framework Components (kui-*) --- */\n")
-		sb.WriteString(frameworkCSS)
-		sb.WriteString("\n")
+		compBuf.WriteString("\n/* --- Universal Framework Components --- */\n")
+		compBuf.WriteString(frameworkCSS)
+		compBuf.WriteString("\n")
+	}
+	if compBuf.Len() > 0 {
+		sb.WriteString("@layer components {\n")
+		sb.WriteString(compBuf.String())
+		sb.WriteString("\n}\n")
 	}
 
-	// 4. Utility Classes (Purged / JIT On-Demand)
+	// 4. Utility Classes (Purged / JIT On-Demand; skipped in Tailwind compatibility mode)
+	if c.tailwindCompat {
+		return sb.String()
+	}
 	baseRules := make([]*Rule, 0)
 	mediaRules := make(map[string][]*Rule)
 	seenSelectors := make(map[string]bool)
@@ -130,11 +174,12 @@ func (c *Compiler) GenerateCSS(classes []string) string {
 	})
 
 	if len(baseRules) > 0 {
+		sb.WriteString("@layer utilities {\n")
 		sb.WriteString("/* --- Utility Classes (On-Demand) --- */\n")
 		for _, r := range baseRules {
 			sb.WriteString(fmt.Sprintf("%s { %s }\n", r.Selector, r.Declaration))
 		}
-		sb.WriteString("\n")
+		sb.WriteString("}\n\n")
 	}
 
 	// Render media queries in standard order
