@@ -37,7 +37,7 @@ func TestCompileClassesPurgesUnusedComponents(t *testing.T) {
 	if !strings.Contains(out, ".footer") {
 		t.Errorf("expected .footer in compiled output")
 	}
-	for _, forbid := range []string{".auth-card", ".docs-layout", ".otp-group"} {
+	for _, forbid := range []string{".auth-card", ".layout", ".otp-group"} {
 		if strings.Contains(out, forbid) {
 			t.Errorf("expected unused component %s to be purged", forbid)
 		}
