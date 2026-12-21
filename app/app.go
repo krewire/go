@@ -1,9 +1,8 @@
-// Package krewire provides the production-ready composite application framework
-// built on top of Krewire Libraries, UI, TUI, and Testing.
+// Package krewire provides the application runtime built on Krewire Libraries.
 //
-// Unlike standalone libraries, Krewire Framework owns the application lifecycle,
-// DI container, hardened HTTP kernel, observability probes, UI/TUI integration,
-// and graceful shutdown — while remaining modular and free of vendor lock-in.
+// It manages configuration, the DI container, two-phase service providers,
+// modular lifecycle hooks, routing, views, observability probes, and graceful
+// shutdown.
 package krewire
 
 import (
@@ -22,6 +21,7 @@ import (
 	fwhttp "pkg.krewire.com/go/app/http"
 	"pkg.krewire.com/go/app/infra"
 	fwmail "pkg.krewire.com/go/app/mail"
+	fwui "pkg.krewire.com/go/app/ui"
 	"pkg.krewire.com/go/app/worker"
 	"pkg.krewire.com/go/core/log"
 	"pkg.krewire.com/go/data/orm"
@@ -29,11 +29,10 @@ import (
 	"pkg.krewire.com/go/web/router"
 )
 
-// Config configures a Krewire Framework application.
+// Config configures a Krewire application.
 type Config = fwcfg.Config
 
-// Module defines a NestJS/Laravel-style modular unit with registration, boot,
-// and graceful shutdown hooks.
+// Module defines a modular unit with registration, boot, and graceful shutdown hooks.
 type Module interface {
 	Name() string
 	Register(app *Application) error
@@ -41,10 +40,17 @@ type Module interface {
 	Shutdown(ctx context.Context) error
 }
 
-// Provider registers services, routes, or lifecycle hooks into the Application.
+// Provider registers services, routes, or bindings into the Application container.
 type Provider interface {
 	Name() string
 	Register(app *Application) error
+}
+
+// BootableProvider is an optional extension of Provider that runs a second phase
+// after all modules and providers have completed Register.
+type BootableProvider interface {
+	Provider
+	Boot(ctx context.Context, app *Application) error
 }
 
 // ProviderFunc adapts a function to a Provider.
@@ -56,30 +62,32 @@ type ProviderFunc struct {
 func (p ProviderFunc) Name() string                    { return p.ProviderName }
 func (p ProviderFunc) Register(app *Application) error { return p.Fn(app) }
 
-// Application is the modular composite runtime container for a Krewire Framework app.
+// Application is the runtime container for a Krewire app.
 type Application struct {
-	cfg        fwcfg.Config
-	logger     *slog.Logger
-	container  *container.Container
-	kernel     *fwhttp.Kernel
-	cache      data.Cache
-	db         *orm.DB
-	migrations fs.FS
-	views      fs.FS
-	storage    data.Storage
-	mailer     fwmail.Mailer
-	workers    *worker.Manager
-	infraReg   *infra.Registry
-	modules    []Module
-	providers  []Provider
-	onStart    []func(context.Context) error
-	onStop     []func(context.Context) error
-	mu         sync.RWMutex
-	booted     bool
+	cfg          fwcfg.Config
+	logger       *slog.Logger
+	container    *container.Container
+	kernel       *fwhttp.Kernel
+	cache        data.Cache
+	db           *orm.DB
+	migrations   fs.FS
+	views        fs.FS
+	viewEngine   *fwui.ViewEngine
+	viewRenderer func(name string, data any) (string, error)
+	storage      data.Storage
+	mailer       fwmail.Mailer
+	workers      *worker.Manager
+	infraReg     *infra.Registry
+	modules      []Module
+	providers    []Provider
+	onStart      []func(context.Context) error
+	onStop       []func(context.Context) error
+	mu           sync.RWMutex
+	booted       bool
 }
 
-// New creates a production-ready Krewire Framework Application composing
-// Krewire Libraries, Observability, Security, UI, TUI, and Testing.
+// New creates a Krewire Application with normalized configuration, structured
+// logging, a DI container, and an HTTP kernel.
 func New(cfg Config) *Application {
 	cfg = cfg.Normalize()
 	logger := log.Setup(cfg.ParsedEnv(), cfg.Debug)
@@ -118,7 +126,7 @@ func (a *Application) Config() Config { return a.cfg }
 // Logger returns the structured slog.Logger.
 func (a *Application) Logger() *slog.Logger { return a.logger }
 
-// Container returns the Framework DI container backed by pkg.krewire.com/go/core/app.
+// Container returns the application DI container.
 func (a *Application) Container() *container.Container { return a.container }
 
 // Router returns the HTTP router backed by pkg.krewire.com/go/web/router.
@@ -130,23 +138,52 @@ func (a *Application) Health() *observe.Health { return a.kernel.Health }
 // Metrics returns the observability metrics registry.
 func (a *Application) Metrics() *observe.Registry { return a.kernel.Metrics }
 
-// WithMigrations registers embedded SQL migrations to run automatically on Boot.
+// WithMigrations configures embedded SQL migrations to run automatically on Boot.
 func (a *Application) WithMigrations(fsys fs.FS) *Application {
 	a.migrations = fsys
 	return a
 }
 
-// WithViews registers embedded .kiw views on the application container.
+// WithViews configures the root filesystem used to resolve .kiw views by name
+// (for example, "tasks/index" resolves to "tasks/index.kiw").
 func (a *Application) WithViews(fsys fs.FS) *Application {
 	a.views = fsys
 	if fsys != nil {
+		a.viewEngine = fwui.NewViewEngine(fsys)
+		a.viewRenderer = a.viewEngine.Render
 		a.container.Bind("views", fsys)
+		a.container.Bind("view_renderer", a.viewRenderer)
 	}
 	return a
 }
 
-// Views returns the embedded .kiw views filesystem configured on the application.
+// WithViewsDir configures the root directory used to resolve .kiw views by name.
+func (a *Application) WithViewsDir(dir string) *Application {
+	return a.WithViews(os.DirFS(dir))
+}
+
+// SetViewRenderer overrides the function used by View and wired controllers.
+func (a *Application) SetViewRenderer(fn func(name string, data any) (string, error)) *Application {
+	a.viewRenderer = fn
+	if fn != nil {
+		a.container.Bind("view_renderer", fn)
+	}
+	return a
+}
+
+// Views returns the root views filesystem configured on the application.
 func (a *Application) Views() fs.FS { return a.views }
+
+// View renders a named view from the configured views root using data.
+func (a *Application) View(name string, data any) (string, error) {
+	if a.viewRenderer != nil {
+		return a.viewRenderer(name, data)
+	}
+	if a.viewEngine != nil {
+		return a.viewEngine.Render(name, data)
+	}
+	return fwui.NewViewEngine(a.views).Render(name, data)
+}
 
 // Cache returns the configured swappable cache port (pkg.krewire.com/go/data/cache).
 func (a *Application) Cache() data.Cache { return a.cache }
@@ -172,12 +209,12 @@ func (a *Application) Use(providers ...Provider) *Application {
 	return a
 }
 
-// Bind stores a named service instance in the framework DI container.
+// Bind stores a named service instance in the DI container.
 func (a *Application) Bind(key string, instance any) {
 	a.container.Bind(key, instance)
 }
 
-// Resolve retrieves a named service instance from the framework DI container.
+// Resolve retrieves a named service instance from the DI container.
 func (a *Application) Resolve(key string) (any, bool) {
 	return a.container.Resolve(key)
 }
@@ -187,6 +224,25 @@ func (a *Application) Route(fn func(r *router.Router)) *Application {
 	if fn != nil {
 		fn(a.kernel.Router)
 	}
+	return a
+}
+
+// RegisterController mounts a controller's routes under prefix and wires the
+// application view renderer when the controller supports SetViewRenderer.
+func (a *Application) RegisterController(prefix string, ctrl interface{ Register(*router.Router) }) *Application {
+	if ctrl == nil {
+		return a
+	}
+	if vc, ok := ctrl.(interface {
+		SetViewRenderer(func(name string, data any) (string, error))
+	}); ok {
+		vc.SetViewRenderer(a.View)
+	}
+	if prefix == "" || prefix == "/" {
+		ctrl.Register(a.kernel.Router)
+		return a
+	}
+	ctrl.Register(a.kernel.Router.Group(prefix))
 	return a
 }
 
@@ -235,6 +291,13 @@ func (a *Application) Boot(ctx context.Context) error {
 	for _, m := range a.modules {
 		if err := m.Boot(ctx, a); err != nil {
 			return err
+		}
+	}
+	for _, p := range a.providers {
+		if bp, ok := p.(BootableProvider); ok {
+			if err := bp.Boot(ctx, a); err != nil {
+				return err
+			}
 		}
 	}
 	for _, fn := range a.onStart {

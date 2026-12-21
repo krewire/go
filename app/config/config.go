@@ -1,5 +1,5 @@
 // Package config composes pkg.krewire.com/go/core/env into typed runtime
-// configuration for Krewire Framework applications.
+// configuration for Krewire applications.
 package config
 
 import (
@@ -10,7 +10,7 @@ import (
 	"pkg.krewire.com/go/core/env"
 )
 
-// Config configures a production Krewire Framework application.
+// Config configures a Krewire application.
 type Config struct {
 	Name            string
 	Environment     string
