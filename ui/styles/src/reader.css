@@ -6,13 +6,13 @@
    ============================================================================ */
 
 :root {
-  --code-bg: #071527;
-  --code-fg: #FAF8F4;
-  --code-bar: #040d1a;
+  --code-bg: var(--bg-code, #071527);
+  --code-fg: var(--fg-code, #FAF8F4);
+  --code-bar: var(--bg-code-bar, #040d1a);
 }
 
 .theme-toggle {
-  border: 1px solid color-mix(in srgb, var(--secondary, #15803D) 24%, var(--border));
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--border));
   box-shadow: var(--shadow-sm);
   border-radius: 10px;
   background: var(--surface-glass, var(--bg-2));
@@ -39,7 +39,7 @@
 /* ── Topbar (Reader Header Chrome) ─────────────────────────────────────────── */
 .topbar {
   background: var(--surface-glass, var(--bg));
-  border-bottom: 1px solid color-mix(in srgb, var(--secondary, #15803D) 24%, var(--border));
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 24%, var(--border));
   position: sticky;
   top: 0;
   z-index: 40;
@@ -197,7 +197,7 @@
 }
 .toc-action-btn:hover { background: var(--primary); color: var(--primary-content); border-color: var(--primary); }
 .sidebar-close { display: none; font-size: 16px; font-weight: 800; color: var(--fg); }
-.sidebar-close:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+.sidebar-close:hover { background: var(--accent); color: var(--accent-content); border-color: var(--accent); }
 .sidebar-overlay { display: none; }
 
 /* Sidebar Search Filter */
@@ -299,7 +299,7 @@
   background: var(--surface-glass, var(--bg-2)); color: var(--fg-muted); cursor: pointer;
   transition: all 0.16s ease;
 }
-.toc-toggle:hover { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+.toc-toggle:hover { background: var(--accent); color: var(--accent-content); border-color: var(--accent); }
 .toc-toggle svg { transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
 .toc-group.open > .toc-parent-row .toc-toggle svg,
 .toc-subgroup.open > .toc-parent-row .toc-toggle svg { transform: rotate(90deg); }
@@ -373,8 +373,8 @@
   position: absolute; top: 10px; right: 10px;
   font-family: var(--font-mono); font-size: 11px; font-weight: 700;
   padding: 4px 10px; border-radius: 7px; cursor: pointer;
-  background: rgba(16, 21, 18, 0.82); color: #F2F5F3;
-  border: 1px solid rgba(57, 211, 83, 0.36);
+  background: color-mix(in srgb, var(--code-bg) 82%, transparent); color: var(--code-fg);
+  border: 1px solid color-mix(in srgb, var(--primary) 36%, transparent);
   backdrop-filter: blur(8px);
   opacity: 0; pointer-events: none;
   transition: opacity 0.16s ease, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
