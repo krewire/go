@@ -47,9 +47,9 @@
   -webkit-backdrop-filter: blur(16px) saturate(160%);
 }
 .topbar nav {
-  max-width: 88rem;
+  max-width: var(--ui-max-width, 75rem);
   margin: 0 auto;
-  padding: 0.75rem 1.25rem;
+  padding: 0.75rem 1rem;
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -146,9 +146,9 @@
 .docs-layout {
   flex: 1;
   width: 100%;
-  max-width: 88rem;
+  max-width: var(--ui-max-width, 75rem);
   margin: 0 auto;
-  padding: 1.5rem 1.25rem 3rem;
+  padding: 1.5rem 1rem 3rem;
   display: grid;
   grid-template-columns: 1fr;
   gap: 2rem;
@@ -469,11 +469,21 @@ nav.pager a.next::before { content: "Next Chapter"; font-size: 11px; text-transf
 .site-footer {
   border-top: 1px solid color-mix(in srgb, var(--secondary) 20%, var(--border));
   background: var(--surface-glass, var(--bg));
-  padding: 1.5rem 1.25rem;
+  padding: 1.5rem 1rem;
   color: var(--fg-muted);
   font-size: 0.85rem;
 }
-.site-footer .inner { max-width: 88rem; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem; }
+.site-footer .inner { max-width: var(--ui-max-width, 75rem); margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem; }
+@media (min-width: 640px) {
+  .topbar nav { padding-left: 1.5rem; padding-right: 1.5rem; }
+  .layout, .docs-layout { padding-left: 1.5rem; padding-right: 1.5rem; }
+  .site-footer { padding-left: 1.5rem; padding-right: 1.5rem; }
+}
+@media (min-width: 1024px) {
+  .topbar nav { padding-left: 2rem; padding-right: 2rem; }
+  .layout, .docs-layout { padding-left: 2rem; padding-right: 2rem; }
+  .site-footer { padding-left: 2rem; padding-right: 2rem; }
+}
 .site-footer a { color: var(--primary); font-weight: 600; text-decoration: none; }
 
 /* ── Learning Guide & Progress Telemetry ───────────────────────────────────── */
