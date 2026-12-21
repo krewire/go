@@ -215,16 +215,16 @@ a.btn-primary:hover:not(:disabled):not([aria-disabled="true"]) {
 }
 
 .btn-secondary, button.btn-secondary, a.btn-secondary {
-  background: var(--secondary, #00D1C1);
-  color: var(--secondary-content, #0B1F3B) !important;
-  border-color: var(--secondary, #00D1C1);
+  background: var(--secondary, #F8FAFC);
+  color: var(--secondary-content, #0A0F1A) !important;
+  border: 1.5px solid var(--primary, #39D353);
 }
 .btn-secondary:hover:not(:disabled):not([aria-disabled="true"]),
 button.btn-secondary:hover:not(:disabled):not([aria-disabled="true"]),
 a.btn-secondary:hover:not(:disabled):not([aria-disabled="true"]) {
-  background: var(--secondary-hover, #00b8aa);
-  border-color: var(--secondary-hover, #00b8aa);
-  color: var(--secondary-content, #0B1F3B) !important;
+  background: var(--secondary-hover, #ECFDF0);
+  border-color: var(--primary-hover, #2FC449);
+  color: var(--secondary-content, #0A0F1A) !important;
 }
 
 .btn-accent, .btn-danger, .btn-error,

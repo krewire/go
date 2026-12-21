@@ -185,15 +185,15 @@
   --primary-active: #26A93E;
   --primary-subtle: rgba(57, 211, 83, 0.12);
 
-  --secondary: #2563EB;
-  --secondary-content: #FFFFFF;
-  --secondary-hover: #1D4ED8;
-  --secondary-subtle: rgba(37, 99, 235, 0.12);
+  --secondary: #F8FAFC;
+  --secondary-content: #0A0F1A;
+  --secondary-hover: #ECFDF0;
+  --secondary-subtle: rgba(15, 23, 42, 0.06);
 
-  --accent: #6D28D9;
-  --accent-content: #FFFFFF;
-  --accent-hover: #5B21B6;
-  --accent-subtle: rgba(109, 40, 217, 0.12);
+  --accent: #115E59;
+  --accent-content: #F8FAFC;
+  --accent-hover: #0F4C48;
+  --accent-subtle: rgba(17, 94, 89, 0.10);
 
   --success: #39D353;
   --success-content: #06130B;
@@ -282,15 +282,15 @@ html.dark,
   --primary-active: #39D353;
   --primary-subtle: rgba(57, 211, 83, 0.16);
 
-  --secondary: #3B82F6;
-  --secondary-content: #FFFFFF;
-  --secondary-hover: #2563EB;
-  --secondary-subtle: rgba(59, 130, 246, 0.20);
+  --secondary: #121A24;
+  --secondary-content: #F1F5F9;
+  --secondary-hover: #17261E;
+  --secondary-subtle: rgba(148, 163, 184, 0.12);
 
-  --accent: #7C3AED;
-  --accent-content: #FFFFFF;
-  --accent-hover: #6D28D9;
-  --accent-subtle: rgba(124, 58, 237, 0.22);
+  --accent: #0F766E;
+  --accent-content: #F0FDFA;
+  --accent-hover: #115E59;
+  --accent-subtle: rgba(15, 118, 110, 0.20);
 
   --success: #39D353;
   --success-content: #06130B;

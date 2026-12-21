@@ -262,7 +262,7 @@ func (c *Compiler) renderTokens() string {
   --primary-hover: #2ecc50;
   --primary-subtle: rgba(57, 211, 83, 0.14);
 
-  --secondary: #2563EB;
+  --secondary: #0F766E;
   --secondary-content: #0B1F3B;
   --secondary-hover: #00b8aa;
   --secondary-subtle: rgba(0, 209, 193, 0.14);
@@ -282,7 +282,7 @@ func (c *Compiler) renderTokens() string {
   --surface-glass: rgba(255, 255, 255, 0.78);
   --border-glass: rgba(226, 222, 212, 0.75);
   --glass-blur: blur(12px);
-  --accent-cyan: #2563EB;
+  --accent-cyan: #0F766E;
 }
 
 [data-theme="dark"],
@@ -303,7 +303,7 @@ html.dark,
   --primary-hover: #5eed75;
   --primary-subtle: rgba(57, 211, 83, 0.18);
 
-  --secondary: #2563EB;
+  --secondary: #0F766E;
   --secondary-content: #0B1F3B;
   --secondary-hover: #33ddd0;
   --secondary-subtle: rgba(0, 209, 193, 0.18);
@@ -380,20 +380,20 @@ body::after {
   pointer-events: none;
   background:
     radial-gradient(640px circle at 12% 6%, color-mix(in srgb, var(--primary, #39D353) 9%, transparent), transparent 65%),
-    radial-gradient(680px circle at 88% 10%, color-mix(in srgb, var(--secondary, #2563EB) 8%, transparent), transparent 65%);
+    radial-gradient(680px circle at 88% 10%, color-mix(in srgb, var(--secondary, #0F766E) 8%, transparent), transparent 65%);
 }
 
 header,
 nav.navbar {
   backdrop-filter: blur(16px) saturate(160%);
   -webkit-backdrop-filter: blur(16px) saturate(160%);
-  border-bottom: 1px solid color-mix(in srgb, var(--secondary, #2563EB) 24%, var(--border-subtle, var(--border)));
+  border-bottom: 1px solid color-mix(in srgb, var(--secondary, #0F766E) 24%, var(--border-subtle, var(--border)));
   transition: box-shadow 220ms ease, border-color 220ms ease, background-color 220ms ease;
 }
 
 header[data-kui-scrolled="true"],
 nav.navbar[data-kui-scrolled="true"] {
-  border-bottom-color: color-mix(in srgb, var(--secondary, #2563EB) 46%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--secondary, #0F766E) 46%, transparent);
   box-shadow: 0 10px 30px rgba(2, 9, 20, 0.16);
 }
 
@@ -421,7 +421,7 @@ nav.navbar[data-kui-scrolled="true"] {
   transition: opacity 220ms ease;
   background: radial-gradient(
     280px circle at var(--mx, 50%) var(--my, 50%),
-    color-mix(in srgb, var(--secondary, #2563EB) 16%, transparent),
+    color-mix(in srgb, var(--secondary, #0F766E) 16%, transparent),
     transparent 70%
   );
 }
@@ -430,7 +430,7 @@ nav.navbar[data-kui-scrolled="true"] {
 .metric-card:hover,
 .stat-card:hover {
   transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-2px);
-  border-color: color-mix(in srgb, var(--secondary, #2563EB) 52%, transparent);
+  border-color: color-mix(in srgb, var(--secondary, #0F766E) 52%, transparent);
   box-shadow: var(--kui-glow-secondary), var(--shadow-md);
 }
 
@@ -475,7 +475,7 @@ nav.navbar[data-kui-scrolled="true"] {
 
 h1 span.kui-text-primary,
 h1 span.text-primary {
-  background: linear-gradient(120deg, var(--primary, #39D353), var(--secondary, #2563EB), var(--primary, #39D353));
+  background: linear-gradient(120deg, var(--primary, #39D353), var(--secondary, #0F766E), var(--primary, #39D353));
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
