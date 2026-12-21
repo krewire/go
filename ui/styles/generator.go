@@ -550,7 +550,7 @@ func resolveBaseUtility(cls string) string {
 	case "max-h-fit":
 		return "max-height: fit-content;"
 	case "container":
-		return "width: 100%; min-width: 0; max-width: var(--ui-max-width-site, 108rem); margin-left: auto; margin-right: auto; padding-left: 1rem; padding-right: 1rem;"
+		return "width: 100%; min-width: 0; max-width: var(--ui-max-width, 75rem); margin-left: auto; margin-right: auto;"
 	case "container-fluid":
 		return "width: 100%; padding-left: 1rem; padding-right: 1rem; margin-left: auto; margin-right: auto;"
 	case "section-py":
