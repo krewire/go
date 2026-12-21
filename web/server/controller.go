@@ -1,6 +1,8 @@
 package web
 
-// BaseController is an optional embed for API controllers that need shared middleware and helpers.
+import "net/http"
+
+// BaseController is an optional embed for controllers that need shared middleware and helpers.
 //
 // Inspired ergonomics (no framework magic): a controller owns its route-scoped middleware and helpers,
 // while the router owns registration:
@@ -51,6 +53,16 @@ func (b *BaseController) View(name string, data any) (*Response, error) {
 		return nil, err
 	}
 	return Respond().HTML(html), nil
+}
+
+// Render renders a named view with data directly to w, writing an HTTP error response on failure.
+func (b *BaseController) Render(w http.ResponseWriter, name string, data any) {
+	res, err := b.View(name, data)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	res.Write(w)
 }
 
 // HTML returns a 200 HTML response helper.
