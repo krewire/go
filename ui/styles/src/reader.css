@@ -675,9 +675,13 @@ details.dropdown-container[open] .dropdown-chevron { transform: rotate(180deg); 
     padding: 2.25rem 1.5rem 4rem;
   }
   .docs-layout {
+    grid-template-columns: 18.5rem minmax(0, 1fr);
+    gap: 3rem;
+    padding: 2.25rem 1.5rem 4rem;
+  }
+  .docs-layout:has(> .right-rail) {
     grid-template-columns: 17.5rem minmax(0, 1fr) 15rem;
     gap: 2.5rem;
-    padding: 2.25rem 1.5rem 4rem;
   }
   .sidebar {
     align-self: start; position: sticky; top: 4.85rem;
