@@ -329,7 +329,7 @@
 .crumbs a:hover { color: var(--primary); }
 .crumbs .current { color: var(--fg); font-weight: 700; }
 
-.chapter { font-size: 1rem; line-height: 1.72; color: var(--fg); max-width: 48rem; }
+.chapter { font-size: 1rem; line-height: 1.72; color: var(--fg); max-width: 100%; }
 .chapter h1 {
   font-family: var(--font-display);
   font-size: clamp(1.9rem, 3.2vw, 2.55rem);
