@@ -1,6 +1,18 @@
-MIT License
+MIT License (Open-Core Default)
 
 Copyright (c) 2026 Krewire Contributors
+
+Open-Core Notice:
+This repository uses an open-core licensing model. Unless a module or
+subdirectory contains its own LICENSE file specifying separate commercial or
+proprietary terms, files in this repository are licensed under the MIT License
+below. Future paid, pro, team, or enterprise modules will include a dedicated
+LICENSE file inside their module directory, which supersedes this root license
+for that module.
+
+---
+
+MIT License
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
