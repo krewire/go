@@ -1,0 +1,274 @@
+// Package krewire provides the production-ready composite application framework
+// built on top of Krewire Libraries, UI, TUI, and Testing.
+//
+// Unlike standalone libraries, Krewire Framework owns the application lifecycle,
+// DI container, hardened HTTP kernel, observability probes, UI/TUI integration,
+// and graceful shutdown — while remaining modular and free of vendor lock-in.
+package krewire
+
+import (
+	"context"
+	"log/slog"
+	"net/http"
+	"os"
+	"os/signal"
+	"sync"
+	"syscall"
+
+	fwcfg "pkg.krewire.com/go/app/config"
+	"pkg.krewire.com/go/app/container"
+	"pkg.krewire.com/go/app/data"
+	fwhttp "pkg.krewire.com/go/app/http"
+	"pkg.krewire.com/go/app/infra"
+	fwmail "pkg.krewire.com/go/app/mail"
+	"pkg.krewire.com/go/app/worker"
+	"pkg.krewire.com/go/core/log"
+	"pkg.krewire.com/go/data/orm"
+	observe "pkg.krewire.com/go/observability/telemetry"
+	"pkg.krewire.com/go/web/router"
+)
+
+// Config configures a Krewire Framework application.
+type Config = fwcfg.Config
+
+// Module defines a NestJS/Laravel-style modular unit with registration, boot,
+// and graceful shutdown hooks.
+type Module interface {
+	Name() string
+	Register(app *Application) error
+	Boot(ctx context.Context, app *Application) error
+	Shutdown(ctx context.Context) error
+}
+
+// Provider registers services, routes, or lifecycle hooks into the Application.
+type Provider interface {
+	Name() string
+	Register(app *Application) error
+}
+
+// ProviderFunc adapts a function to a Provider.
+type ProviderFunc struct {
+	ProviderName string
+	Fn           func(app *Application) error
+}
+
+func (p ProviderFunc) Name() string                    { return p.ProviderName }
+func (p ProviderFunc) Register(app *Application) error { return p.Fn(app) }
+
+// Application is the modular composite runtime container for a Krewire Framework app.
+type Application struct {
+	cfg       fwcfg.Config
+	logger    *slog.Logger
+	container *container.Container
+	kernel    *fwhttp.Kernel
+	cache     data.Cache
+	db        *orm.DB
+	storage   data.Storage
+	mailer    fwmail.Mailer
+	workers   *worker.Manager
+	infraReg  *infra.Registry
+	modules   []Module
+	providers []Provider
+	onStart   []func(context.Context) error
+	onStop    []func(context.Context) error
+	mu        sync.RWMutex
+	booted    bool
+}
+
+// New creates a production-ready Krewire Framework Application composing
+// Krewire Libraries, Observability, Security, UI, TUI, and Testing.
+func New(cfg Config) *Application {
+	cfg = cfg.Normalize()
+	logger := log.Setup(cfg.ParsedEnv(), cfg.Debug)
+	cont := container.New(logger)
+	memCache := data.NewMemoryCache()
+	kernel := fwhttp.NewKernel(fwhttp.Options{
+		AppName:     cfg.Name,
+		Environment: cfg.Environment,
+		HealthPath:  cfg.HealthPath,
+		ReadyPath:   cfg.ReadyPath,
+		MetricsPath: cfg.MetricsPath,
+		CORSOrigins: cfg.CORSOrigins,
+		Logger:      logger,
+	})
+
+	a := &Application{
+		cfg:       cfg,
+		logger:    logger,
+		container: cont,
+		kernel:    kernel,
+		cache:     memCache,
+		mailer:    fwmail.NewMemory(),
+		workers:   worker.NewManager(logger),
+		infraReg:  infra.NewRegistry(),
+	}
+	cont.Bind("config", cfg)
+	cont.Bind("logger", logger)
+	cont.Bind("cache", memCache)
+	cont.Bind("mailer", a.mailer)
+	return a
+}
+
+// Config returns the normalized application configuration.
+func (a *Application) Config() Config { return a.cfg }
+
+// Logger returns the structured slog.Logger.
+func (a *Application) Logger() *slog.Logger { return a.logger }
+
+// Container returns the Framework DI container backed by pkg.krewire.com/go/core/app.
+func (a *Application) Container() *container.Container { return a.container }
+
+// Router returns the HTTP router backed by pkg.krewire.com/go/web/router.
+func (a *Application) Router() *router.Router { return a.kernel.Router }
+
+// Health returns the observability health registry.
+func (a *Application) Health() *observe.Health { return a.kernel.Health }
+
+// Metrics returns the observability metrics registry.
+func (a *Application) Metrics() *observe.Registry { return a.kernel.Metrics }
+
+// Cache returns the configured swappable cache port (pkg.krewire.com/go/data/cache).
+func (a *Application) Cache() data.Cache { return a.cache }
+
+// UseCache swaps the active cache driver at runtime without vendor lock-in.
+func (a *Application) UseCache(c data.Cache) *Application {
+	if c != nil {
+		a.cache = c
+		a.container.Bind("cache", c)
+	}
+	return a
+}
+
+// RegisterModule attaches a full lifecycle Module to the application.
+func (a *Application) RegisterModule(modules ...Module) *Application {
+	a.modules = append(a.modules, modules...)
+	return a
+}
+
+// Use registers one or more service Providers into the application container.
+func (a *Application) Use(providers ...Provider) *Application {
+	a.providers = append(a.providers, providers...)
+	return a
+}
+
+// Bind stores a named service instance in the framework DI container.
+func (a *Application) Bind(key string, instance any) {
+	a.container.Bind(key, instance)
+}
+
+// Resolve retrieves a named service instance from the framework DI container.
+func (a *Application) Resolve(key string) (any, bool) {
+	return a.container.Resolve(key)
+}
+
+// Route registers HTTP routes using the underlying Krewire router.
+func (a *Application) Route(fn func(r *router.Router)) *Application {
+	if fn != nil {
+		fn(a.kernel.Router)
+	}
+	return a
+}
+
+// OnStart registers a lifecycle hook executed during Boot/Run.
+func (a *Application) OnStart(fn func(context.Context) error) *Application {
+	a.onStart = append(a.onStart, fn)
+	return a
+}
+
+// OnStop registers a graceful shutdown hook.
+func (a *Application) OnStop(fn func(context.Context) error) *Application {
+	a.onStop = append(a.onStop, fn)
+	return a
+}
+
+// Boot initializes all registered modules, providers, and start hooks once.
+func (a *Application) Boot(ctx context.Context) error {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.booted {
+		return nil
+	}
+	for _, m := range a.modules {
+		if err := m.Register(a); err != nil {
+			return err
+		}
+	}
+	for _, p := range a.providers {
+		if err := p.Register(a); err != nil {
+			return err
+		}
+	}
+	for _, m := range a.modules {
+		if err := m.Boot(ctx, a); err != nil {
+			return err
+		}
+	}
+	for _, fn := range a.onStart {
+		if err := fn(ctx); err != nil {
+			return err
+		}
+	}
+	a.workers.Start(ctx)
+	a.kernel.Health.MarkStarted()
+	a.booted = true
+	return nil
+}
+
+// Shutdown runs all registered stop hooks, drains workers, and shuts down modules in reverse order.
+func (a *Application) Shutdown(ctx context.Context) error {
+	a.kernel.Health.MarkDraining()
+	a.workers.Stop()
+	for i := len(a.onStop) - 1; i >= 0; i-- {
+		if err := a.onStop[i](ctx); err != nil {
+			return err
+		}
+	}
+	for i := len(a.modules) - 1; i >= 0; i-- {
+		if err := a.modules[i].Shutdown(ctx); err != nil {
+			return err
+		}
+	}
+	if a.cache != nil {
+		_ = a.cache.Close()
+	}
+	if a.db != nil {
+		_ = a.db.Close()
+	}
+	return nil
+}
+
+// ServeHTTP implements http.Handler.
+func (a *Application) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	a.kernel.Router.ServeHTTP(w, r)
+}
+
+// Run boots the application, listens for OS signals if ctx has none, and serves
+// hardened HTTP until canceled.
+func (a *Application) Run(ctx context.Context) error {
+	if ctx == nil {
+		var stop context.CancelFunc
+		ctx, stop = signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+		defer stop()
+	}
+	if err := a.Boot(ctx); err != nil {
+		return err
+	}
+	srv := a.kernel.NewServer(a.cfg.Addr)
+	errCh := make(chan error, 1)
+	go func() {
+		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+			errCh <- err
+		}
+		close(errCh)
+	}()
+
+	select {
+	case <-ctx.Done():
+		shutCtx, cancel := context.WithTimeout(context.Background(), a.cfg.ShutdownTimeout)
+		defer cancel()
+		_ = srv.Shutdown(shutCtx)
+		return a.Shutdown(shutCtx)
+	case err := <-errCh:
+		return err
+	}
+}
