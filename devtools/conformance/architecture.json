@@ -348,13 +348,6 @@
       "source": "go.work"
     },
     {
-      "path": "pkg.krewire.com/go/cmd/krewire-go",
-      "dir": "cmd/krewire-go",
-      "layer": 2,
-      "kind": "core",
-      "source": "go.work"
-    },
-    {
       "path": "pkg.krewire.com/go/security/crypto",
       "dir": "security/crypto",
       "layer": 2,
