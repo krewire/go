@@ -1,83 +1,108 @@
 package ui
 
 import (
-	"bytes"
 	"fmt"
-	"html/template"
 	"io/fs"
+	"path/filepath"
 	"strings"
 	"sync"
 
+	"pkg.krewire.com/go/ui/components"
 	"pkg.krewire.com/go/ui/kiw"
+	"pkg.krewire.com/go/web/server/ssg"
 )
 
-// ViewEngine resolves and renders .kiw views by relative name from a root filesystem.
+// ViewEngine resolves and renders .kiw views by relative name from a root
+// filesystem with the built-in Krewire UI component catalog pre-registered.
 type ViewEngine struct {
 	fsys fs.FS
 
-	mu    sync.RWMutex
-	cache map[string]*template.Template
+	mu   sync.Mutex
+	site *ssg.Site
 }
 
 // NewViewEngine returns a ViewEngine backed by the given root filesystem.
 func NewViewEngine(fsys fs.FS) *ViewEngine {
-	return &ViewEngine{
-		fsys:  fsys,
-		cache: make(map[string]*template.Template),
-	}
+	return &ViewEngine{fsys: fsys}
 }
 
 // FS returns the underlying root filesystem.
 func (e *ViewEngine) FS() fs.FS { return e.fsys }
 
 // Render resolves name (appending .kiw when omitted) relative to the root
-// filesystem, parses it, and executes it with data.
+// filesystem and renders it with data using the Krewire UI component catalog.
 func (e *ViewEngine) Render(name string, data any) (string, error) {
 	if e == nil || e.fsys == nil {
 		return "", fmt.Errorf("view engine is not configured")
 	}
-	path := strings.TrimPrefix(strings.TrimSpace(name), "/")
-	if path == "" {
+	rel := strings.TrimPrefix(strings.TrimSpace(name), "/")
+	if rel == "" {
 		return "", fmt.Errorf("view name is required")
 	}
-	if !strings.HasSuffix(path, ".kiw") {
-		path += ".kiw"
-	}
+	rel = strings.TrimSuffix(rel, ".kiw")
 
-	tmpl, err := e.load(path)
+	site, err := e.getSite()
 	if err != nil {
 		return "", err
 	}
-	var buf bytes.Buffer
-	if err := tmpl.Execute(&buf, data); err != nil {
-		return "", fmt.Errorf("render view %q: %w", path, err)
+	page := &ssg.Page{
+		Path:   "/" + rel,
+		Layout: "__raw",
+		Root:   viewComponentName(rel),
+		Data:   data,
 	}
-	return buf.String(), nil
+	html, err := site.RenderPage(page)
+	if err != nil {
+		return "", fmt.Errorf("render view %q: %w", rel+".kiw", err)
+	}
+	return html, nil
 }
 
-func (e *ViewEngine) load(path string) (*template.Template, error) {
-	e.mu.RLock()
-	if tmpl, ok := e.cache[path]; ok {
-		e.mu.RUnlock()
-		return tmpl, nil
-	}
-	e.mu.RUnlock()
-
-	raw, err := fs.ReadFile(e.fsys, path)
-	if err != nil {
-		return nil, fmt.Errorf("read view %q: %w", path, err)
-	}
-	mod, err := kiw.ParseKiw(string(raw))
-	if err != nil {
-		return nil, fmt.Errorf("parse view %q: %w", path, err)
-	}
-	tmpl, err := template.New(path).Parse(mod.Body)
-	if err != nil {
-		return nil, fmt.Errorf("compile view %q: %w", path, err)
-	}
-
+func (e *ViewEngine) getSite() (*ssg.Site, error) {
 	e.mu.Lock()
-	e.cache[path] = tmpl
-	e.mu.Unlock()
-	return tmpl, nil
+	defer e.mu.Unlock()
+	if e.site != nil {
+		return e.site, nil
+	}
+	s := ssg.New()
+	s.Layout(ssg.Layout{Name: "__raw", Body: "{{.Content}}"})
+	if err := loadComponentFS(s, components.FS, ""); err != nil {
+		return nil, err
+	}
+	if err := loadComponentFS(s, e.fsys, "__view_"); err != nil {
+		return nil, err
+	}
+	e.site = s
+	return s, nil
+}
+
+func viewComponentName(rel string) string {
+	return "__view_" + strings.ReplaceAll(filepath.ToSlash(rel), "/", "_")
+}
+
+func loadComponentFS(s *ssg.Site, fsys fs.FS, prefix string) error {
+	return fs.WalkDir(fsys, ".", func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() || !strings.HasSuffix(p, ".kiw") {
+			return err
+		}
+		raw, err := fs.ReadFile(fsys, p)
+		if err != nil {
+			return err
+		}
+		mod, err := kiw.ParseKiw(string(raw))
+		if err != nil {
+			return fmt.Errorf("parse view %q: %w", p, err)
+		}
+		rel := strings.TrimSuffix(filepath.ToSlash(p), ".kiw")
+		name := rel
+		if prefix != "" {
+			name = viewComponentName(rel)
+		}
+		s.Component(ssg.Component{
+			Name:  name,
+			Body:  mod.Body,
+			Style: strings.Join(mod.Styles, "\n"),
+		})
+		return nil
+	})
 }

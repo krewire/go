@@ -14,6 +14,7 @@ import (
 	"time"
 
 	validation "pkg.krewire.com/go/security/validation"
+	"pkg.krewire.com/go/web/router"
 )
 
 // maxBodyBytes bounds request bodies decoded by ReadJSON.
@@ -21,7 +22,7 @@ const maxBodyBytes = 1 << 20 // 1 MiB
 
 // Middleware wraps an http.Handler, remaining fully compatible with the
 // standard library's middleware conventions.
-type Middleware func(next http.Handler) http.Handler
+type Middleware = router.Middleware
 
 // MiddlewareChain composes middleware left-to-right: the first middleware is
 // the outermost wrapper around final.
