@@ -94,7 +94,7 @@ func (c *Compiler) GenerateJS(usedTokens []string) string {
 	}
 
 	var sb strings.Builder
-	sb.WriteString("/* KrewireTS Scoped Reactive & FX Runtime (powered by @krewire/ui-runtime) */\n")
+	sb.WriteString("/* KrewireTS Scoped Reactive & FX Runtime (powered by @krewire/ui/runtime) */\n")
 	sb.WriteString("(function (root) {\n")
 	sb.WriteString("  'use strict';\n")
 	sb.WriteString(fmt.Sprintf("  var P = %q;\n", c.prefix))

@@ -102,9 +102,9 @@ func TestRuntime_IncludesAllDirectivesAndBehaviors(t *testing.T) {
 		}
 	}
 	if tsrt := ts.EmbeddedTSRuntime(); !strings.Contains(tsrt, "createSignal") {
-		t.Errorf("expected embedded @krewire/ui-runtime to export createSignal")
+		t.Errorf("expected embedded @krewire/ui/runtime to export createSignal")
 	}
 	if tsfx := ts.EmbeddedTSEffects(); !strings.Contains(tsfx, "initVisualEffects") {
-		t.Errorf("expected embedded @krewire/ui-runtime effects to export initVisualEffects")
+		t.Errorf("expected embedded @krewire/ui/runtime effects to export initVisualEffects")
 	}
 }

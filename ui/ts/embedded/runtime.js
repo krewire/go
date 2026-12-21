@@ -80,6 +80,6 @@ export function reactive(target) {
 }
 export function compileRuntimeBanner(prefix = "kui-", behaviors = ["toggle", "tabs", "modal", "theme", "fx"]) {
     const list = [...new Set(behaviors)].sort().join(",");
-    return `/* @krewire/ui-runtime prefix=${prefix} behaviors=${list} */`;
+    return `/* @krewire/ui/runtime prefix=${prefix} behaviors=${list} */`;
 }
 //# sourceMappingURL=index.js.map

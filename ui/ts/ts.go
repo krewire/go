@@ -12,12 +12,12 @@ var embeddedTSRuntime string
 //go:embed embedded/effects.js
 var embeddedTSEffects string
 
-// EmbeddedTSRuntime returns the compiled @krewire/ui-runtime TypeScript module.
+// EmbeddedTSRuntime returns the compiled @krewire/ui/runtime TypeScript module.
 func EmbeddedTSRuntime() string {
 	return embeddedTSRuntime
 }
 
-// EmbeddedTSEffects returns the compiled @krewire/ui-runtime interactive visual effects module.
+// EmbeddedTSEffects returns the compiled @krewire/ui/runtime interactive visual effects module.
 func EmbeddedTSEffects() string {
 	return embeddedTSEffects
 }
