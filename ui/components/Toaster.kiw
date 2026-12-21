@@ -1,0 +1,3 @@
+<div class="kui-toaster {#if class}{class}{/if}" {#if id}id="{id}"{/if} role="status" aria-live="polite" data-kui-toaster data-kiw-component="Toaster">
+  {body}
+</div>

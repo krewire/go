@@ -1,0 +1,8 @@
+<div class="kiw-sec kiw-sec-group{#if spacing} kiw-sp-{spacing}{/if}{#if background} kiw-bg-{background}{/if}{#if width} kiw-w-{width}{/if}{#if visibleOn} kiw-vis-{visibleOn}{/if}{#if class} {class}{/if}" {#if id}id="{id}"{/if} data-kiw-component="SectionGroup">
+  <div class="kiw-sec-inner kiw-sgroup">{body}</div>
+</div>
+
+<style>
+.kiw-sec.kiw-sec-group { padding-top: 0; padding-bottom: 0; }
+.kiw-sgroup > .kiw-sec { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+</style>

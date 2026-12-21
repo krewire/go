@@ -1,0 +1,22 @@
+<div class="kiw-sec kiw-sec-nav{#if spacing} kiw-sp-{spacing}{/if}{#if background} kiw-bg-{background}{/if}{#if width} kiw-w-{width}{/if}{#if visibleOn} kiw-vis-{visibleOn}{/if}{#if class} {class}{/if}" {#if id}id="{id}"{/if} data-kiw-component="SectionNav">
+  <div class="kiw-sec-inner">
+    <nav class="kiw-snav{#if align} kiw-al-{align}{/if}" aria-label="{#if label}{label}{:else}Page{/if}">
+      <ul class="kiw-snav-list" role="list">
+        {#each items as item}
+          <li><a class="kiw-snav-link" href="{item.href}"{#if item.current} aria-current="page"{/if}>{item.label}</a></li>
+        {/each}
+      </ul>
+    </nav>
+  </div>
+</div>
+
+<style>
+/* The list scrolls sideways on narrow screens: no menu script is needed. */
+.kiw-snav-list { display: flex; gap: 0.25rem; margin: 0; padding: 0; list-style: none; overflow-x: auto; }
+.kiw-snav.kiw-al-center .kiw-snav-list { justify-content: center; }
+.kiw-snav.kiw-al-right .kiw-snav-list { justify-content: flex-end; }
+.kiw-snav-link { display: inline-block; padding: 0.5rem 0.85rem; border-radius: var(--radius, 10px); color: inherit; text-decoration: none; font-weight: 600; white-space: nowrap; }
+.kiw-snav-link:hover { background: var(--bg-2, #f2ede4); }
+.kiw-snav-link:focus-visible { outline: 2px solid var(--primary, #39D353); outline-offset: 2px; }
+.kiw-snav-link[aria-current="page"] { text-decoration: underline; text-underline-offset: 4px; }
+</style>

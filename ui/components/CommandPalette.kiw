@@ -1,0 +1,6 @@
+<div class="kui-command-backdrop kui-hidden {#if class}{class}{/if}" {#if id}id="{id}"{/if} hidden role="dialog" aria-modal="true" aria-label="{#if label}{label}{:else}Command palette{/if}" data-kui-command-palette data-kiw-component="CommandPalette">
+  <div class="kui-command-dialog">
+    <input type="search" class="kui-command-input" placeholder="{#if placeholder}{placeholder}{:else}Type a command or search... (Esc to close){/if}" aria-label="Search commands" autocomplete="off">
+    <div class="kui-command-list" role="listbox">{body}</div>
+  </div>
+</div>

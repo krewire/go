@@ -1,0 +1,46 @@
+<div class="kiw-container {#if size}kiw-container-{size}{:else}kiw-container-default{/if} {class}"
+     {#if id}id="{id}"{/if}
+     data-kiw-component="Container">
+  {body}
+</div>
+
+<style>
+.kiw-container {
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  box-sizing: border-box;
+}
+@media (min-width: 640px) {
+  .kiw-container {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+@media (min-width: 768px) {
+  .kiw-container {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+}
+@media (min-width: 1024px) {
+  .kiw-container {
+    padding-left: 2.5rem;
+    padding-right: 2.5rem;
+  }
+}
+@media (min-width: 1280px) {
+  .kiw-container {
+    padding-left: 3rem;
+    padding-right: 3rem;
+  }
+}
+.kiw-container-sm { max-width: 640px; }
+.kiw-container-md { max-width: 768px; }
+.kiw-container-lg { max-width: 1024px; }
+.kiw-container-xl { max-width: 1280px; }
+.kiw-container-full { max-width: 100%; }
+.kiw-container-default { max-width: 80rem; }
+</style>

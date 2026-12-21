@@ -1,0 +1,214 @@
+<nav class="side-menu {class}" id="{#if id}{id}{:else}site-toc{/if}" aria-label="{#if label}{label}{:else}Documentation Table of Contents{/if}">
+  {#if body}
+    {body}
+  {:else if groups}
+    {#each groups as g}
+      <div class="toc-group open" data-group>
+        <div class="toc-parent-row">
+          <a href="{g.href}" class="toc-link">{g.title}</a>
+          {#if g.subs}
+            <button class="toc-toggle" type="button" aria-expanded="true" aria-label="Toggle submenu">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>
+            </button>
+          {/if}
+        </div>
+        {#if g.subs}
+          <div class="toc-subs">
+            {#each g.subs as s}
+              <a href="{s.href}" class="toc-sub">{s.title}</a>
+            {/each}
+          </div>
+        {/if}
+      </div>
+    {/each}
+  {:else if items}
+    {#each items as g}
+      <div class="toc-group open" data-group>
+        <div class="toc-parent-row">
+          <a href="{g.href}" class="toc-link">{g.title}</a>
+          {#if g.subs}
+            <button class="toc-toggle" type="button" aria-expanded="true" aria-label="Toggle submenu">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>
+            </button>
+          {/if}
+        </div>
+        {#if g.subs}
+          <div class="toc-subs">
+            {#each g.subs as s}
+              <a href="{s.href}" class="toc-sub">{s.title}</a>
+            {/each}
+          </div>
+        {/if}
+      </div>
+    {/each}
+  {:else if showDocMenu}
+  <div class="toc-group open" data-group>
+    <div class="toc-parent-row">
+      <a href="/docs/overview" class="toc-link">1. Overview</a>
+      <button class="toc-toggle" type="button" aria-expanded="true" aria-label="Toggle submenu">
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>
+      </button>
+    </div>
+    <div class="toc-subs">
+      <a href="/docs/overview/why-krewire" class="toc-sub">1.1 Why Krewire?</a>
+      <a href="/docs/overview/krewire-workloads" class="toc-sub">1.2 Krewire Workloads</a>
+      <a href="/docs/overview/upgrade-guide" class="toc-sub">1.3 Upgrade Guide</a>
+    </div>
+  </div>
+  <div class="toc-group open" data-group>
+    <div class="toc-parent-row">
+      <a href="/docs/getting-started" class="toc-link">2. Getting Started</a>
+      <button class="toc-toggle" type="button" aria-expanded="true" aria-label="Toggle submenu">
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>
+      </button>
+    </div>
+    <div class="toc-subs">
+      <a href="/docs/getting-started/installation" class="toc-sub">2.1 Installation</a>
+      <a href="/docs/getting-started/configuration" class="toc-sub">2.2 Configuration</a>
+      <a href="/docs/getting-started/directory-structure" class="toc-sub">2.3 Directory Structure</a>
+      <a href="/docs/getting-started/agentic-development" class="toc-sub">2.4 Agentic Development</a>
+      <a href="/docs/getting-started/dsl" class="toc-sub">2.5 DSL (.kiw)</a>
+    </div>
+  </div>
+  <div class="toc-group open" data-group>
+    <div class="toc-parent-row">
+      <a href="/docs/workloads" class="toc-link">3. Workloads in Depth</a>
+      <button class="toc-toggle" type="button" aria-expanded="true" aria-label="Toggle submenu">
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>
+      </button>
+    </div>
+    <div class="toc-subs">
+      <a href="/docs/workloads/app" class="toc-sub">3.1 Fullstack Monolith (app)</a>
+      <a href="/docs/workloads/cli" class="toc-sub">3.2 Terminal CLI & TUI (cli)</a>
+      <a href="/docs/workloads/site" class="toc-sub">3.3 Static Site (site)</a>
+      <a href="/docs/workloads/book" class="toc-sub">3.4 Documentation Book (book)</a>
+      <a href="/docs/workloads/worker" class="toc-sub">3.5 Background Worker (worker)</a>
+      <a href="/docs/workloads/service" class="toc-sub">3.6 Microservice (service)</a>
+      <a href="/docs/workloads/infra" class="toc-sub">3.7 Cloud Infrastructure (infra)</a>
+      <a href="/docs/workloads/gateway" class="toc-sub">3.8 API Gateway (gateway)</a>
+    </div>
+  </div>
+  <div class="toc-group open" data-group>
+    <div class="toc-parent-row">
+      <a href="/docs/cli-reference" class="toc-link">4. CLI Reference</a>
+      <button class="toc-toggle" type="button" aria-expanded="true" aria-label="Toggle submenu">
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>
+      </button>
+    </div>
+    <div class="toc-subs">
+      <a href="/docs/cli-reference/commands" class="toc-sub">4.1 Command Catalog</a>
+      <a href="/docs/cli-reference/configuration" class="toc-sub">4.2 Configuration Schema</a>
+      <a href="/docs/cli-reference/scripting" class="toc-sub">4.3 Task Automation & Scripting</a>
+    </div>
+  </div>
+  <div class="toc-group open" data-group>
+    <div class="toc-parent-row">
+      <a href="/docs/packages" class="toc-link">5. Packages & Libraries</a>
+      <button class="toc-toggle" type="button" aria-expanded="true" aria-label="Toggle submenu">
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>
+      </button>
+    </div>
+    <div class="toc-subs">
+      <a href="/docs/pkg/model" class="toc-sub">5.1 Core Model & Lifecycle (model, lifecycle)</a>
+      <a href="/docs/pkg/web-and-app" class="toc-sub">5.2 Web & Application (web, app)</a>
+      <a href="/docs/pkg/security-and-auth" class="toc-sub">5.3 Security & Auth (sec, auth)</a>
+      <a href="/docs/pkg/ui-and-tui" class="toc-sub">5.4 User Interfaces (ui, tui)</a>
+      <a href="/docs/pkg/storage-and-fs" class="toc-sub">5.5 Storage & Filesystem</a>
+      <a href="/docs/pkg/resilience-and-testing" class="toc-sub">5.6 Resilience & Testing</a>
+    </div>
+  </div>
+  <div class="toc-group open" data-group>
+    <div class="toc-parent-row">
+      <a href="/docs/guides" class="toc-link">6. Architecture & Guides</a>
+      <button class="toc-toggle" type="button" aria-expanded="true" aria-label="Toggle submenu">
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>
+      </button>
+    </div>
+    <div class="toc-subs">
+      <a href="/docs/guides/open-core-and-licensing" class="toc-sub">6.1 Open Core & Licensing</a>
+      <a href="/docs/guides/deployment-and-operations" class="toc-sub">6.2 Deployment & Operations</a>
+    </div>
+  </div>
+  {/if}
+</nav>
+
+<style>
+.side-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.toc-group {
+  border-radius: 8px;
+}
+.toc-parent-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.toc-parent-row .toc-link {
+  flex: 1;
+}
+.toc-link, .toc-sub {
+  display: block;
+  padding: 0.45rem 0.65rem;
+  border-radius: 6px;
+  color: var(--fg);
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+.toc-link:hover, .toc-sub:hover {
+  background: color-mix(in srgb, var(--secondary, #00D1C1) 10%, transparent);
+  color: var(--primary);
+  text-decoration: none;
+}
+.toc-link.active, .toc-sub.active {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--primary, #39D353) 16%, transparent), color-mix(in srgb, var(--secondary, #00D1C1) 8%, transparent));
+  border-left: 2px solid var(--primary);
+  color: var(--primary);
+  font-weight: 800;
+}
+.toc-sub {
+  padding-left: 1.4rem;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+.toc-toggle {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+.toc-toggle:hover {
+  background: var(--bg-2);
+  color: var(--fg);
+}
+.toc-toggle svg {
+  transition: transform 0.18s ease;
+}
+.toc-group.open > .toc-parent-row .toc-toggle svg {
+  transform: rotate(90deg);
+}
+.toc-subs {
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  margin: 2px 0 6px;
+  border-left: 1px solid var(--border-subtle, var(--border));
+  margin-left: 0.85rem;
+  padding-left: 0.5rem;
+}
+.toc-group.open > .toc-subs {
+  display: flex;
+}
+</style>

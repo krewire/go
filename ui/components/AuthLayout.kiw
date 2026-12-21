@@ -1,0 +1,5 @@
+<main class="kui-auth-layout {#if class}{class}{/if}" {#if id}id="{id}"{/if} data-kiw-component="AuthLayout">
+  {#if brand}<div class="kui-mb-6">{brand}</div>{/if}
+  {body}
+  {#if footer}<div class="kui-mt-6 kui-text-sm kui-text-muted">{footer}</div>{/if}
+</main>

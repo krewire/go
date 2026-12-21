@@ -1,0 +1,95 @@
+{#if href}
+<a href="{href}" class="{{class "tag" .Variant "default" .Size "md" .Class}} {#if selected}tag-selected{/if}" data-kiw-component="Tag" {#if id}id="{id}"{/if} {#if target}target="{target}" rel="noopener"{/if}>
+  {#if icon}<span class="tag-icon">{icon}</span>{/if}
+  <span class="tag-text">{#if text}{text}{:else if label}{label}{:else if body}{body}{/if}</span>
+  {#if removable}
+  <button type="button" class="tag-remove" aria-label="Remove tag" onclick="event.preventDefault(); this.closest('.tag').remove()">×</button>
+  {/if}
+</a>
+{:else}
+<span class="{{class "tag" .Variant "default" .Size "md" .Class}} {#if selected}tag-selected{/if}" data-kiw-component="Tag" {#if id}id="{id}"{/if}>
+  {#if icon}<span class="tag-icon">{icon}</span>{/if}
+  <span class="tag-text">{#if text}{text}{:else if label}{label}{:else if body}{body}{/if}</span>
+  {#if removable}
+  <button type="button" class="tag-remove" aria-label="Remove tag" onclick="this.closest('.tag').remove()">×</button>
+  {/if}
+</span>
+{/if}
+
+<style>
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: var(--radius-sm, 6px);
+  border: 1px solid var(--border-subtle, var(--border));
+  box-shadow: var(--shadow-sm, 0 1px 2px 0 rgba(0, 0, 0, 0.04));
+  font-family: inherit;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  box-sizing: border-box;
+  user-select: none;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, border-color 0.1s ease;
+}
+.tag:hover {
+  transform: translateY(-1px);
+  border-color: var(--border-strong, var(--border));
+  box-shadow: var(--shadow, 0 1px 3px 0 rgba(0, 0, 0, 0.08));
+}
+
+.tag-sm { padding: 0.2rem 0.5rem; font-size: 0.72rem; }
+.tag-md { padding: 0.35rem 0.65rem; font-size: 0.8rem; }
+.tag-lg { padding: 0.45rem 0.85rem; font-size: 0.88rem; }
+
+.tag-default {
+  background: var(--bg-2, #f2ede4);
+  color: var(--fg, #1c1917);
+}
+.tag-primary {
+  background: var(--primary, #10b981);
+  color: var(--primary-content, #1c1917);
+}
+.tag-secondary {
+  background: var(--secondary, #00D1C1);
+  color: var(--secondary-content, #1c1917);
+}
+.tag-accent {
+  background: var(--accent, #FF3B2E);
+  color: #ffffff;
+}
+
+.tag-selected {
+  background: var(--primary, #10b981);
+  color: var(--primary-content, #1c1917);
+  box-shadow: var(--shadow-sm, 0 1px 2px 0 rgba(0, 0, 0, 0.04));
+}
+
+.tag-remove {
+  background: transparent;
+  border: none;
+  padding: 0 0.15rem;
+  font-size: 0.85rem;
+  font-weight: 900;
+  cursor: pointer;
+  color: inherit;
+  opacity: 0.7;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.tag-remove:hover {
+  opacity: 1;
+  color: var(--error, #FF3B2E);
+}
+
+html.dark .tag, [data-theme="dark"] .tag, .dark .tag {
+  border-color: var(--border-glass, rgba(255, 255, 255, 0.12));
+  box-shadow: 0 0 8px rgba(57, 211, 83, 0.15);
+}
+html.dark .tag-default, [data-theme="dark"] .tag-default, .dark .tag-default {
+  background: var(--bg-2, #112646);
+  color: var(--fg, #fafaf9);
+}
+</style>

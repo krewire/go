@@ -1,0 +1,13 @@
+<section class="kiw-sec kiw-sec-text{#if spacing} kiw-sp-{spacing}{/if}{#if background} kiw-bg-{background}{/if}{#if width} kiw-w-{width}{/if}{#if visibleOn} kiw-vis-{visibleOn}{/if}{#if class} {class}{/if}" {#if id}id="{id}"{/if} data-kiw-component="SectionText">
+  <div class="kiw-sec-inner kiw-stext{#if align} kiw-al-{align}{/if}">
+    {#if heading}{#if level == '1'}<h1 class="kiw-sec-heading">{heading}</h1>{:else if level == '3'}<h3 class="kiw-sec-heading">{heading}</h3>{:else if level == '4'}<h4 class="kiw-sec-heading">{heading}</h4>{:else}<h2 class="kiw-sec-heading">{heading}</h2>{/if}{/if}
+    {#if text}<div class="kiw-stext-body">{text}</div>{/if}
+  </div>
+</section>
+
+<style>
+.kiw-stext-body { font-size: 1.0625rem; line-height: 1.7; color: inherit; }
+.kiw-stext-body > :first-child { margin-top: 0; }
+.kiw-stext-body > :last-child { margin-bottom: 0; }
+.kiw-stext-body a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+</style>

@@ -1,0 +1,107 @@
+<div class="{{class "alert" .Variant "info" .Class}}" role="alert" {#if id}id="{id}"{/if} data-kiw-component="Alert">
+  <div class="alert-icon">
+    {#if icon}
+      {icon}
+    {:else}
+      {#if variant == "success"}✓
+      {:else if variant == "warning"}⚠
+      {:else if variant == "error"}✕
+      {:else}ℹ{/if}
+    {/if}
+  </div>
+  <div class="alert-content">
+    {#if title}<strong class="alert-title">{title}</strong>{/if}
+    <div class="alert-message">{#if message}{message}{:else if body}{body}{/if}</div>
+    {#if actions}
+    <div class="alert-actions mt-2">{actions}</div>
+    {:else if action}
+    <div class="alert-actions mt-2">{action}</div>
+    {/if}
+  </div>
+  {#if dismissible}
+  <button type="button" class="alert-close" aria-label="Dismiss alert" onclick="const a=this.closest('.alert'); a.classList.add('animate-out', 'fade-out'); setTimeout(()=>a.remove(), 150);">×</button>
+  {/if}
+</div>
+
+<style>
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.8rem 1rem;
+  border-radius: var(--radius-md, 12px);
+  border: 1px solid var(--border-glass, var(--border));
+  border-left: 3px solid var(--secondary, #00D1C1);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-sm, 0 1px 2px 0 rgba(0, 0, 0, 0.05));
+  margin: 0.875rem 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  box-sizing: border-box;
+}
+@media (min-width: 640px) {
+  .alert {
+    gap: 0.85rem;
+    padding: 0.95rem 1.25rem;
+    margin: 1.15rem 0;
+    font-size: 0.92rem;
+  }
+}
+@media (min-width: 1024px) {
+  .alert {
+    gap: 1rem;
+    padding: 1.1rem 1.45rem;
+    margin: 1.35rem 0;
+  }
+}
+.alert-icon {
+  font-size: 1.1rem;
+  font-weight: 900;
+  line-height: 1.2;
+  flex-shrink: 0;
+}
+.alert-content {
+  flex: 1;
+  min-width: 0;
+}
+.alert-title {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 800;
+  margin-bottom: 0.2rem;
+}
+.alert-message {
+  font-size: 0.88rem;
+}
+.alert-close {
+  background: transparent;
+  border: 1px solid var(--border-subtle, var(--border));
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 1.1rem;
+  line-height: 1;
+  padding: 0.15rem 0.4rem;
+  color: var(--fg, #1c1917);
+}
+.alert-close:hover {
+  background: var(--bg-2, #f0ede5);
+}
+
+.alert-info {
+  background: color-mix(in srgb, var(--secondary, #00D1C1) 12%, var(--bg, #fafaf9));
+  border-color: color-mix(in srgb, var(--secondary, #00D1C1) 40%, var(--border));
+}
+.alert-success {
+  background: color-mix(in srgb, var(--success, #10b981) 14%, var(--bg, #fafaf9));
+  border-color: color-mix(in srgb, var(--success, #10b981) 40%, var(--border));
+}
+.alert-warning {
+  background: color-mix(in srgb, var(--warning, #ffb703) 16%, var(--bg, #fafaf9));
+  border-color: color-mix(in srgb, var(--warning, #ffb703) 40%, var(--border));
+}
+.alert-error {
+  background: color-mix(in srgb, var(--error, #FF3B2E) 12%, var(--bg, #fafaf9));
+  border-color: color-mix(in srgb, var(--error, #FF3B2E) 40%, var(--border));
+}
+</style>

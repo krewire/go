@@ -1,0 +1,9 @@
+<div class="kiw-sec kiw-sec-spacer kiw-ssp-{#if size}{size}{:else}md{/if}{#if spacing} kiw-sp-{spacing}{/if}{#if background} kiw-bg-{background}{/if}{#if width} kiw-w-{width}{/if}{#if visibleOn} kiw-vis-{visibleOn}{/if}{#if class} {class}{/if}" {#if id}id="{id}"{/if} aria-hidden="true" data-kiw-component="SectionSpacer"></div>
+
+<style>
+.kiw-sec.kiw-sec-spacer { padding: 0; }
+.kiw-ssp-sm { height: 1rem; }
+.kiw-ssp-md { height: 2.5rem; }
+.kiw-ssp-lg { height: 4rem; }
+.kiw-ssp-xl { height: 6rem; }
+</style>

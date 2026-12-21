@@ -1,0 +1,20 @@
+<section class="kiw-sec kiw-sec-textimage{#if spacing} kiw-sp-{spacing}{/if}{#if background} kiw-bg-{background}{/if}{#if width} kiw-w-{width}{/if}{#if visibleOn} kiw-vis-{visibleOn}{/if}{#if class} {class}{/if}" {#if id}id="{id}"{/if} data-kiw-component="SectionTextImage">
+  <div class="kiw-sec-inner kiw-sti{#if imagePosition} kiw-sti-img-{imagePosition}{/if}">
+    <div class="kiw-sti-text">
+      {#if heading}{#if level == '1'}<h1 class="kiw-sec-heading">{heading}</h1>{:else if level == '3'}<h3 class="kiw-sec-heading">{heading}</h3>{:else if level == '4'}<h4 class="kiw-sec-heading">{heading}</h4>{:else}<h2 class="kiw-sec-heading">{heading}</h2>{/if}{/if}
+      {#if text}<div class="kiw-stext-body">{text}</div>{/if}
+      {#if buttonHref}<p class="kiw-sti-action"><a class="kiw-sbtn kiw-sbtn-primary" href="{buttonHref}">{buttonLabel}</a></p>{/if}
+    </div>
+    {#if image}<div class="kiw-sti-media"><img src="{image}" alt="{alt}" loading="lazy" decoding="async"></div>{/if}
+  </div>
+</section>
+
+<style>
+.kiw-sti { display: grid; gap: 2rem; align-items: center; grid-template-columns: 1fr; }
+.kiw-sti-media img { display: block; width: 100%; height: auto; border-radius: var(--radius-lg, 14px); }
+.kiw-sti-action { margin: 1.25rem 0 0; }
+@media (min-width: 768px) {
+  .kiw-sti { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kiw-sti-img-left .kiw-sti-media { order: -1; }
+}
+</style>

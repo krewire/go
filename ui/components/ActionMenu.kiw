@@ -1,0 +1,167 @@
+<details class="action-menu {class}" {#if id}id="{id}"{/if} data-kiw-component="ActionMenu">
+  <summary class="action-menu-trigger" aria-label="{#if ariaLabel}{ariaLabel}{:else}Action options{/if}">
+    {#if trigger}
+      {trigger}
+    {:else}
+      <button type="button" class="action-menu-btn" aria-label="Options">
+        <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
+          <circle cx="8" cy="3" r="1.5" />
+          <circle cx="8" cy="8" r="1.5" />
+          <circle cx="8" cy="13" r="1.5" />
+        </svg>
+      </button>
+    {/if}
+  </summary>
+  <div class="action-menu-content {#if align == 'left'}align-left{:else}align-right{/if}">
+    <div class="action-menu-box">
+      {#if body}
+        {body}
+      {:else if items}
+        {#each items as item}
+          {#if item.divider}
+            <div class="action-menu-divider"></div>
+          {:else if item.onClick || item.onclick}
+            <button type="button" class="action-menu-item action-menu-action {#if item.error}item-error{/if}" onclick="{#if item.onClick}{item.onClick}{:else}{item.onclick}{/if}">
+              {#if item.icon}<span class="item-icon">{item.icon}</span>{/if}
+              <span class="item-label">{item.label}</span>
+            </button>
+          {:else}
+            <a href="{item.href}" class="action-menu-item {#if item.error}item-error{/if}" {#if item.target}target="{item.target}" rel="noopener"{/if}>
+              {#if item.icon}<span class="item-icon">{item.icon}</span>{/if}
+              <span class="item-label">{item.label}</span>
+            </a>
+          {/if}
+        {/each}
+      {/if}
+    </div>
+  </div>
+</details>
+
+<style>
+.action-menu {
+  position: relative;
+  display: inline-block;
+  box-sizing: border-box;
+}
+
+.action-menu-trigger {
+  display: inline-flex;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.action-menu-trigger::-webkit-details-marker,
+.action-menu-trigger::marker {
+  display: none !important;
+}
+
+.action-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-sm, 6px);
+  border: 1px solid var(--border-subtle, var(--border));
+  background: var(--bg, #fafaf9);
+  color: var(--fg, #1c1917);
+  box-shadow: var(--shadow-sm, 0 1px 2px 0 rgba(0, 0, 0, 0.05));
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, border-color 0.1s ease;
+}
+.action-menu-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--border-strong, var(--border));
+  box-shadow: var(--shadow, 0 2px 4px 0 rgba(0, 0, 0, 0.08));
+  background: var(--bg-2, #f2ede4);
+}
+
+.action-menu-content {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  z-index: var(--ui-z-dropdown, 1000);
+  min-width: 11rem;
+}
+.align-left { left: 0; }
+.align-right { right: 0; }
+
+.action-menu-box {
+  background: var(--surface-glass, rgba(255, 255, 255, 0.9));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--fg, #1c1917);
+  border-radius: var(--radius, 10px);
+  border: 1px solid var(--border-glass, var(--border));
+  box-shadow: 0 10px 25px -5px rgba(11, 31, 59, 0.12), var(--shadow-lg, 0 10px 15px -3px rgba(0, 0, 0, 0.08));
+  padding: 0.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.action-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.65rem;
+  border-radius: var(--radius-sm, 6px);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--fg, #1c1917);
+  text-decoration: none;
+  transition: background-color 0.1s ease, color 0.1s ease;
+}
+.action-menu-item:hover {
+  background: var(--bg-2, #f2ede4);
+  color: var(--primary, #10b981);
+}
+
+.item-error:hover {
+  background: rgba(255, 59, 46, 0.12);
+  color: var(--error, #FF3B2E);
+}
+
+.item-icon {
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.item-label {
+  flex: 1 1 auto;
+}
+
+.action-menu-divider {
+  height: 1px;
+  background: var(--border-subtle, rgba(11, 31, 59, 0.15));
+  margin: 0.25rem 0;
+}
+
+button.action-menu-item {
+  width: 100%;
+  background: transparent;
+  border: none;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+html.dark .action-menu-btn, [data-theme="dark"] .action-menu-btn, .dark .action-menu-btn {
+  background: var(--surface, #112646);
+  border-color: var(--border-glass, rgba(255, 255, 255, 0.12));
+  box-shadow: var(--shadow-sm, 0 1px 2px 0 rgba(0, 0, 0, 0.2));
+  color: var(--fg, #fafaf9);
+}
+html.dark .action-menu-box, [data-theme="dark"] .action-menu-box, .dark .action-menu-box {
+  background: var(--surface-glass, rgba(17, 38, 70, 0.9));
+  border-color: var(--border-glass, rgba(255, 255, 255, 0.1));
+  box-shadow: 0 16px 36px -6px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--border-glass, rgba(255, 255, 255, 0.08));
+  color: var(--fg, #fafaf9);
+}
+html.dark .action-menu-item, [data-theme="dark"] .action-menu-item, .dark .action-menu-item {
+  color: var(--fg, #fafaf9);
+}
+html.dark .action-menu-item:hover, [data-theme="dark"] .action-menu-item:hover, .dark .action-menu-item:hover {
+  background: var(--bg-2, #112646);
+  color: #10b981;
+}
+</style>

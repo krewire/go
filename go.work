@@ -12,19 +12,19 @@ use (
 	./ai/tools
 	./api/contract
 	./core/app
-	../tui/core
-	../tui/term
-	../ui/components
-	../ui/core
-	../ui/dsl
-	../ui/editors
-	../ui/form
-	../ui/ts
-	../ui/kiw
-	../ui/node
-	../ui/panel
-	../ui/styles
-	../ui/widget
+	./tui/core
+	./tui/term
+	./ui/components
+	./ui/core
+	./ui/dsl
+	./ui/editors
+	./ui/form
+	./ui/ts
+	./ui/kiw
+	./ui/node
+	./ui/panel
+	./ui/styles
+	./ui/widget
 	./web/assets
 	./security/auth
 	./web/docs

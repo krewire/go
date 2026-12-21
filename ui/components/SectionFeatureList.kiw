@@ -1,0 +1,22 @@
+<section class="kiw-sec kiw-sec-features{#if spacing} kiw-sp-{spacing}{/if}{#if background} kiw-bg-{background}{/if}{#if width} kiw-w-{width}{/if}{#if visibleOn} kiw-vis-{visibleOn}{/if}{#if class} {class}{/if}" {#if id}id="{id}"{/if} data-kiw-component="SectionFeatureList">
+  <div class="kiw-sec-inner">
+    {#if heading}{#if level == '1'}<h1 class="kiw-sec-heading">{heading}</h1>{:else if level == '3'}<h3 class="kiw-sec-heading">{heading}</h3>{:else if level == '4'}<h4 class="kiw-sec-heading">{heading}</h4>{:else}<h2 class="kiw-sec-heading">{heading}</h2>{/if}{/if}
+    <ul class="kiw-sfeat kiw-cols kiw-cols-{#if cols}{cols}{:else}3{/if}" role="list">
+      {#each items as item}
+        <li class="kiw-sfeat-item">
+          {#if item.icon}<span class="kiw-sfeat-icon" aria-hidden="true">{item.icon}</span>{/if}
+          <p class="kiw-sfeat-title">{item.title}</p>
+          {#if item.text}<p class="kiw-sfeat-text">{item.text}</p>{/if}
+        </li>
+      {/each}
+    </ul>
+  </div>
+</section>
+
+<style>
+.kiw-sfeat { list-style: none; margin: 0; padding: 0; }
+.kiw-sfeat-item { padding: 1.25rem; border-radius: var(--radius-lg, 14px); border: 1px solid var(--border-subtle-color, #e5dfd3); background: var(--bg, #FAF8F4); }
+.kiw-sfeat-icon { display: inline-block; font-size: 1.5rem; margin-bottom: 0.5rem; }
+.kiw-sfeat-title { margin: 0 0 0.35rem; font-weight: 800; }
+.kiw-sfeat-text { margin: 0; color: var(--fg-muted, #57677d); line-height: 1.6; }
+</style>
