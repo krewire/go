@@ -1021,7 +1021,7 @@ objectives:
 	}
 
 	wants := []string{
-		`class="kui-learning-guide"`,
+		`class="learning-guide"`,
 		`Lesson 1 of 2`,
 		`~2 min read`,
 		`Beginner Track`,
@@ -1032,7 +1032,7 @@ objectives:
 		`data-progress-key="krewire-book-progress:/docs/"`,
 		`data-total-steps="2"`,
 		`data-progress-toggle="/docs/quickstart"`,
-		`class="kui-reading-progress-bar"`,
+		`class="reading-progress-bar"`,
 	}
 	for _, want := range wants {
 		if !strings.Contains(rendered, want) {
