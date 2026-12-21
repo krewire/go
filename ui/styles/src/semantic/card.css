@@ -1,0 +1,68 @@
+.card {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  border-radius: var(--ui-radius-lg, 14px);
+  background-color: var(--surface);
+  padding: 1.5rem;
+  border: 1px solid var(--border-subtle, var(--border));
+  box-shadow: var(--ui-shadow-sm);
+  transition: transform var(--ui-duration-fast) var(--ui-ease-standard), box-shadow var(--ui-duration-fast) var(--ui-ease-standard), border-color var(--ui-duration-fast) var(--ui-ease-standard);
+  box-sizing: border-box;
+}
+.card:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--ui-shadow-md);
+  border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+}
+.card-clickable {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+.card-featured {
+  background: var(--bg-2);
+  border-color: var(--primary);
+  box-shadow: var(--ui-shadow);
+}
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.card-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1;
+}
+.card-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: inherit;
+}
+.card-subtitle {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--fg-muted);
+  font-weight: 400;
+}
+.card-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+}
+.card-header {
+  font-weight: 700;
+  font-size: 1.15rem;
+  margin-bottom: 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.5rem;
+}

@@ -1,0 +1,10 @@
+.theme-switch .sun-icon { display: var(--show-sun, inline); }
+.theme-switch .moon-icon { display: var(--show-moon, none); }
+html[data-theme="dark"] .theme-switch .sun-icon,
+.dark .theme-switch .sun-icon {
+  display: none !important;
+}
+html[data-theme="dark"] .theme-switch .moon-icon,
+.dark .theme-switch .moon-icon {
+  display: inline !important;
+}

@@ -31,6 +31,9 @@
           <NavMenu show-ecosystem-menu=true show-products-dropdown=true />
         {/if}
       {/if}
+      {#if !hideGitHub && gitHubURL}
+        <a href="{gitHubURL}" target="_blank" rel="noopener" class="text-sm font-semibold text-fg px-3 py-1.5 rounded-md hover:bg-subtle hover:text-primary">GitHub</a>
+      {/if}
     </div>
 
     <div class="navbar-actions flex items-center gap-2 shrink-0">
@@ -41,12 +44,6 @@
       {/if}
       {#if showLangToggle}
       <LangSwitch />
-      {/if}
-      {#if !hideGitHub && gitHubURL}
-      <a href="{gitHubURL}" target="_blank" rel="noopener"
-         class="navbar-github hidden lg:inline-flex items-center gap-1.5 btn btn-ghost text-xs px-2.5 py-1.5 min-h-0 font-semibold">
-        <span>★</span><span>GitHub</span>
-      </a>
       {/if}
       <ThemeSwitch />
       <Hamburger id="nav-toggler" label="Toggle menu" controls="nav-mobile-menu" data-drawer-toggle="nav-mobile-menu" class="navbar-hamburger lg:hidden shrink-0" />
@@ -151,7 +148,7 @@
                 <span class="text-primary w-4 font-black">⬢</span> <span data-i18n="nav.ecosystem">Ecosystem</span>
               </a>
               <a href="https://github.com/krewire/krewire" target="_blank" rel="noopener" class="mobile-link flex items-center gap-3 px-3 py-2.5 rounded-lg font-extrabold text-sm text-fg dark:text-fg-dark min-h-[44px] hover:bg-bg-2 dark:hover:bg-bg-dark-2 transition-all">
-                <span class="text-primary w-4 font-black">★</span> <span>GitHub Repository ↗</span>
+                <span>GitHub</span>
               </a>
             {/if}
           {/if}

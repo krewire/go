@@ -1,0 +1,55 @@
+header.top-bar, .top-bar {
+  background-color: var(--surface, #ffffff);
+  border: none;
+  border-bottom: 1px solid var(--border, #e7e5e4);
+  box-shadow: var(--ui-shadow-sm);
+  padding: 0.875rem 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: var(--ui-z-sticky, 100);
+  box-sizing: border-box;
+}
+.brand-icon-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--primary, #39D353);
+  flex-shrink: 0;
+}
+.brand-badge {
+  background: rgba(57, 211, 83, 0.1);
+  border: 1px solid rgba(57, 211, 83, 0.3);
+  border-radius: 9999px;
+  padding: 0.15rem 0.55rem;
+  font-size: 0.72rem;
+  font-family: var(--ui-font-mono);
+  font-weight: 600;
+  box-shadow: none;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--secondary, #0d9488);
+}
+.metric-card {
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border, #e7e5e4);
+  border-radius: var(--radius-lg, 12px);
+  box-shadow: var(--ui-shadow-sm);
+  padding: 1.25rem;
+  position: relative;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  box-sizing: border-box;
+}
+.metric-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--ui-shadow-md);
+  border-color: var(--border-focus);
+}

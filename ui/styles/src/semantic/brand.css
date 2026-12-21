@@ -1,0 +1,36 @@
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--fg);
+  text-decoration: none;
+  flex-shrink: 0;
+}
+.brand:hover {
+  text-decoration: none;
+  color: var(--fg);
+}
+.brand-icon {
+  width: auto;
+  height: 1.125rem;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.brand-icon svg {
+  height: 100%;
+  width: auto;
+  display: block;
+}
+.brand-name {
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}

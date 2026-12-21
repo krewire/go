@@ -1,0 +1,55 @@
+.form-group, .field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 1.25rem;
+  box-sizing: border-box;
+}
+label.form-label, .field-label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.875rem;
+  margin-bottom: 0.25rem;
+  letter-spacing: normal;
+  color: var(--fg, #1c1917);
+}
+.field-required {
+  color: var(--error, #ef4444);
+  font-weight: 700;
+  margin-left: 0.2rem;
+}
+input.form-input, .field-input,
+select.form-select, .field-select,
+textarea.form-textarea, .field-textarea {
+  width: 100%;
+  padding: 0.55rem 0.875rem;
+  font-size: 0.875rem;
+  font-family: inherit;
+  border-radius: var(--radius, 8px);
+  border: 1px solid var(--border, #e2ded4);
+  background: var(--surface, #ffffff);
+  color: var(--fg, #090C0A);
+  box-shadow: var(--ui-shadow-sm);
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+input.form-input:focus, .field-input:focus,
+select.form-select:focus, textarea.form-textarea:focus {
+  border-color: var(--secondary, #15803D);
+  box-shadow: 0 0 0 3px rgba(57, 211, 83, 0.18), 0 0 14px rgba(57, 211, 83, 0.12);
+}
+.field-input.has-error, input.form-input.has-error {
+  border-color: var(--error, #FF3B2E);
+}
+.form-hint, .field-help {
+  font-size: 0.78rem;
+  color: var(--fg-muted, #57677d);
+  margin-top: 0.25rem;
+}
+.form-error, .field-error {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--error, #FF3B2E);
+  margin-top: 0.25rem;
+}

@@ -32,6 +32,12 @@ var shellCSS string
 //go:embed src/reader.css
 var readerCSS string
 
+//go:embed src/resets.css
+var resetsCSS string
+
+//go:embed src/keyframes.css
+var keyframesCSS string
+
 // baseCSS concatenates all modular CSS source files in deterministic cascade order.
 var baseCSS = strings.Join([]string{
 	tokensCSS,

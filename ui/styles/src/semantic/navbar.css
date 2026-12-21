@@ -1,0 +1,80 @@
+.navbar,
+header.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  width: 100%;
+  border: none !important;
+  border-top: none !important;
+  border-left: none !important;
+  border-right: none !important;
+  border-bottom: 1px solid var(--border-subtle, var(--border)) !important;
+  background-color: color-mix(in srgb, var(--bg) 82%, transparent) !important;
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: none !important;
+  box-sizing: border-box;
+}
+:root[data-theme="dark"] .navbar,
+html[data-theme="dark"] .navbar,
+.dark .navbar {
+  border-bottom: 1px solid var(--border-subtle, var(--border)) !important;
+  background-color: color-mix(in srgb, var(--bg) 82%, transparent) !important;
+}
+.navbar .container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 0.75rem;
+  padding-top: 0.875rem !important;
+  padding-bottom: 0.875rem !important;
+}
+.navbar-brand-slot {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  flex-shrink: 0;
+}
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+.navbar-github {
+  display: none !important;
+}
+.navbar-hamburger {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.nav-menu {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .nav-menu,
+  div.nav-menu,
+  nav.nav-menu,
+  .navbar .nav-menu {
+    display: flex !important;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+    margin-left: auto;
+    margin-right: 0.5rem;
+    white-space: nowrap;
+  }
+  .navbar .nav-menu a {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .navbar-hamburger {
+    display: none !important;
+  }
+  .navbar-github {
+    display: inline-flex !important;
+  }
+}
