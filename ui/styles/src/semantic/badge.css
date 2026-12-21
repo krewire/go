@@ -20,7 +20,7 @@
 }
 .badge-secondary {
   background-color: var(--secondary-subtle);
-  color: var(--secondary);
+  color: var(--accent);
   border-color: rgba(57, 211, 83, 0.3);
 }
 .badge-accent {
@@ -40,7 +40,7 @@
 .badge-cyan {
   background-color: rgba(57, 211, 83, 0.14);
   border-color: rgba(57, 211, 83, 0.3);
-  color: var(--secondary, #15803D);
+  color: var(--accent, #15803D);
 }
 .badge-yellow {
   background-color: rgba(245, 158, 11, 0.12);

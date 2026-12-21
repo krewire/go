@@ -415,7 +415,7 @@
 .text-primary { color: var(--primary); }
 .text-primary-content { color: var(--primary-content, #ffffff); }
 .text-right { text-align: right; }
-.text-secondary { color: var(--secondary); }
+.text-secondary { color: var(--accent); }
 .text-sm { font-size: 0.875rem; }
 .text-subtle { color: var(--fg-subtle, var(--fg-muted)); }
 .text-success { color: var(--success, #10b981); }
