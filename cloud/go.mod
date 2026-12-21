@@ -3,8 +3,8 @@ module pkg.krewire.com/go/cloud
 go 1.27.3
 
 require (
-	pkg.krewire.com/go/data/sqlite v0.1.0
-	pkg.krewire.com/go/security/auth v0.1.0
+	pkg.krewire.com/go/data v0.1.0
+	pkg.krewire.com/go/security v0.1.0
 	gopkg.in/yaml.v3 v3.0.1
 )
 
@@ -14,6 +14,6 @@ require (
 )
 
 replace (
-	pkg.krewire.com/go/data/sqlite => ../data/sqlite
-	pkg.krewire.com/go/security/auth => ../security/auth
+	pkg.krewire.com/go/data => ../data
+	pkg.krewire.com/go/security => ../security
 )
