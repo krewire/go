@@ -1,41 +1,61 @@
-# Krewire Go (`github.com/krewire/go`)
+# Krewire Go Libraries (`pkg.krewire.com/go/*`)
 
-> **Krewire is an end-to-end, Go-first polyglot digital SDLC ecosystem engineered to build, run, and scale secure, sustainable, and scalable software products from specification to production.**
+> Layer 5 **Krewire Libraries** — 15 consolidated Go domain modules structured as `<lang>/<module>/<submodule>/`, `CGO_ENABLED=0`, MIT licensed.
 
-Official open-source foundational Go monorepo for **Krewire Libraries** ([https://github.com/krewire/go](https://github.com/krewire/go)), served via the canonical package registry **[https://pkg.krewire.com](https://pkg.krewire.com)**.
+## Architecture Position
 
-The repository operates as a **Pure Multi-Module Monorepo** comprising **85 independent Go modules** coordinated via `go.work`, with no root `go.mod` and `CGO_ENABLED=0` pure-Go compilation.
+In the **6-Layer Krewire Architecture**:
+1. User Applications
+2. Krewire Products / Platforms (`auth`, `cloud`, `dash`, `course`, `agent`, `krewire.com`, `krewire.github.io`)
+3. Krew (DevTools) (`krew/`)
+4. Krewire Framework (`krewire/`)
+5. **Krewire Libraries (`go/`, `ts/`, `rs/`, `php/`, `py/`)** ← this repository
+6. Standard Libraries & Runtimes
 
-## Domain Categories
+Modules under `go/` must **never** import `krew/`, `krewire/`, or product repositories.
 
-| Category | Modules (`pkg.krewire.com/go/<category>/<module>`) |
-|---|---|
-| `core/` | `app`, `config`, `env`, `errors`, `functional`, `lifecycle`, `log`, `model`, `plugin`, `resolver`, `version` |
-| `security/` | `auth`, `crypto`, `http`, `validation` |
-| `data/` | `cache`, `db`, `file`, `fs`, `mysql`, `orm`, `postgres`, `redis`, `search`, `sqlite`, `storage` |
-| `web/` | `assets`, `docs`, `http`, `i18n`, `inertia`, `markdown`, `router`, `server`, `svelte`, `tailwind`, `vanity`, `vue` |
-| `messaging/` | `broadcast`, `collab`, `event`, `mail`, `notification`, `sms` |
-| `async/` | `feature`, `process`, `queue`, `resilience`, `schedule`, `task`, `workflow` |
-| `observability/` | `telemetry` |
-| `runtime/` | `wasm`, `workgraph` |
-| `api/` | `commerce`, `contract` |
-| `cloud` | Enterprise PaaS & infrastructure primitives |
-| `ai/` | `agent`, `boost`, `conformance`, `core`, `memory`, `persona`, `providers`, `sdlc`, `tools` |
-| `mcp/` | `transport` |
-| `tui/` | `core`, `term` |
-| `ui/` | `components`, `core`, `dsl`, `editors`, `form`, `js`, `kiw`, `node`, `panel`, `styles`, `widget` |
-| `devtools/` | `conformance`, `templates`, `testing`, `toolchain` |
-| `cmd/krewire-go` | Package registry & vanity import server (`pkg.krewire.com/go`) |
+## Domain Modules (15 `go.mod` files via `go.work`)
 
-## AI-Native Engineering & Quality Gates
+| Module | Import Root | Key Submodules |
+|---|---|---|
+| `core/` | `pkg.krewire.com/go/core` | `errors`, `model`, `lifecycle`, `env`, `config`, `log`, `app`, `functional`, `plugin`, `resolver`, `version` |
+| `security/` | `pkg.krewire.com/go/security` | `auth`, `crypto`, `http`, `validation` |
+| `data/` | `pkg.krewire.com/go/data` | `cache`, `db`, `file`, `fs`, `mysql`, `orm`, `postgres`, `redis`, `search`, `sqlite`, `storage` |
+| `web/` | `pkg.krewire.com/go/web` | `assets`, `docs`, `http`, `i18n`, `inertia`, `markdown`, `registry`, `router`, `server`, `svelte`, `tailwind`, `vanity`, `vue` |
+| `ui/` | `pkg.krewire.com/go/ui` | `components` (`.kiw`), `core`, `dsl`, `editors`, `form`, `kiw`, `node`, `panel`, `styles` (JIT CSS engine + `PurgeCSS`), `ts`, `widget` |
+| `tui/` | `pkg.krewire.com/go/tui` | `core` (incl. `prompt`), `term` |
+| `devtools/` | `pkg.krewire.com/go/devtools` | `conformance`, `krewtest` (BDD/assertions), `templates`, `testing`, `toolchain` |
+| `ai/` | `pkg.krewire.com/go/ai` | `agent`, `boost`, `conformance`, `core`, `memory`, `persona`, `providers`, `sdlc`, `tools` |
+| `mcp/` | `pkg.krewire.com/go/mcp` | `transport` |
+| `api/` | `pkg.krewire.com/go/api` | `commerce`, `contract` |
+| `async/` | `pkg.krewire.com/go/async` | `feature`, `process`, `queue`, `resilience`, `schedule`, `task`, `workflow` |
+| `messaging/` | `pkg.krewire.com/go/messaging` | `broadcast`, `collab`, `event`, `mail`, `notification`, `sms` |
+| `observability/` | `pkg.krewire.com/go/observability` | `telemetry` |
+| `runtime/` | `pkg.krewire.com/go/runtime` | `wasm` (incl. `wasi` / `tinygo` / gzip), `workgraph` |
+| `cloud/` | `pkg.krewire.com/go/cloud` | `api`, `controlplane`, `runtime` |
 
-- Agent Guide: [`AGENTS.md`](https://github.com/krewire/go/blob/main/AGENTS.md)
-- Machine-readable Index: [`llms.txt`](https://github.com/krewire/go/blob/main/llms.txt)
-- MCP Configuration: [`.mcp.json`](https://github.com/krewire/go/blob/main/.mcp.json)
+## Installation
+
+Packages are distributed through the unified polyglot registry at `https://pkg.krewire.com/`:
+
+```bash
+go get pkg.krewire.com/go/core@v0.1.0
+go get pkg.krewire.com/go/ui@v0.1.0
+```
+
+## Quality Gates
 
 ```bash
 gofmt -l .
-for mod in $(awk '/^\t\.\//{print $1"/..."}' go.work); do
-  go vet "$mod" && CGO_ENABLED=0 go build -o /dev/null "$mod" 2>/dev/null || CGO_ENABLED=0 go build "$mod" && go test "$mod" || exit 1
-done
+go vet ./...
+CGO_ENABLED=0 go build ./...
+go test ./...
 ```
+
+## Documentation
+
+- [docs/index.md](docs/index.md) — Documentation hub
+- [docs/getting-started.md](docs/getting-started.md) — Quick start
+- [docs/modules/index.md](docs/modules/index.md) — Module reference
+- [AGENTS.md](AGENTS.md) — AI agent guide
+- [llms.txt](llms.txt) — Compact LLM context index

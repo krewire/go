@@ -1,32 +1,26 @@
-# Krewire Go (pkg.krewire.com/go)
+# Krewire Go Libraries (llms.txt)
 
-> End-to-end, Go-first modular libraries for the Krewire SDLC ecosystem (85 independent Go modules, pure multi-module go.work, CGO_ENABLED=0, MIT).
+> Layer 5 Krewire Libraries: 15 consolidated Go domain modules (`go.work`, `pkg.krewire.com/go/*`, `CGO_ENABLED=0`, MIT).
+> Structure: `go/<module>/<submodule>/` with one `go.mod` per domain module.
 
-- Repository: https://github.com/krewire/go
-- Package Registry: https://pkg.krewire.com
-- Agent Guide: https://github.com/krewire/go/blob/main/AGENTS.md
-- MCP Config: https://github.com/krewire/go/blob/main/.mcp.json
+## Domain Modules
+- `core`: errors, model, lifecycle, env, config, log, app, functional, plugin, resolver, version
+- `security`: auth, crypto, http, validation
+- `data`: cache, db, file, fs, mysql, orm, postgres, redis, search, sqlite, storage
+- `web`: assets, docs, http, i18n, inertia, markdown, registry, router, server, svelte, tailwind, vanity, vue
+- `ui`: components (`.kiw`), core, dsl, editors, form, kiw, node, panel, styles (JIT CSS + `PurgeCSS` + `DetectMissingClasses`), ts, widget
+- `tui`: core (`prompt`), term
+- `devtools`: conformance, krewtest, templates, testing, toolchain
+- `ai`: agent, boost, conformance, core, memory, persona, providers, sdlc, tools
+- `mcp`: transport
+- `api`: commerce, contract
+- `async`: feature, process, queue, resilience, schedule, task, workflow
+- `messaging`: broadcast, collab, event, mail, notification, sms
+- `observability`: telemetry
+- `runtime`: wasm (`wasi`, `tinygo`, gzip), workgraph
+- `cloud`: api, controlplane, runtime
 
-## Module Categories
-- `core/*`: `app`, `config`, `env`, `errors`, `functional`, `lifecycle`, `log`, `model`, `plugin`, `resolver`, `version`
-- `security/*`: `auth`, `crypto`, `http`, `validation`
-- `data/*`: `cache`, `db`, `file`, `fs`, `mysql`, `orm`, `postgres`, `redis`, `search`, `sqlite`, `storage`
-- `web/*`: `assets`, `docs`, `http`, `i18n`, `inertia`, `markdown`, `router`, `server`, `svelte`, `tailwind`, `vanity`, `vue`
-- `messaging/*`: `broadcast`, `collab`, `event`, `mail`, `notification`, `sms`
-- `async/*`: `feature`, `process`, `queue`, `resilience`, `schedule`, `task`, `workflow`
-- `observability/*`: `telemetry`
-- `runtime/*`: `wasm`, `workgraph`
-- `api/*`: `commerce`, `contract`
-- `cloud`: enterprise PaaS & infrastructure primitives
-- `ai/*`: `agent`, `boost`, `conformance`, `core`, `memory`, `persona`, `providers`, `sdlc`, `tools`
-- `mcp/*`: `transport`
-- `tui/*`: `core`, `term`
-- `ui/*`: `components`, `core`, `dsl`, `editors`, `form`, `js`, `kiw`, `node`, `panel`, `styles`, `widget`
-- `devtools/*`: `conformance`, `templates`, `testing`, `toolchain`
-- `cmd/krewire-go`: package registry & vanity server binary (`pkg.krewire.com/go`)
-
-## Verification Gates
-- `gofmt -l .`
-- `go vet <mod>`
-- `CGO_ENABLED=0 go build <mod>`
-- `go test <mod>`
+## Invariants
+- Never import `krew/`, `krewire/`, or product repositories.
+- `core/model` imports stdlib + `core/errors` only.
+- Gates: `gofmt -l .`, `go vet ./...`, `CGO_ENABLED=0 go build ./...`, `go test ./...`.
