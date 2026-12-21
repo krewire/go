@@ -79,8 +79,8 @@
   --ui-space-24: 6rem;     /* 96px */
 
   /* Layout dimensions */
-  --ui-max-width: 1240px;
-  --ui-max-width-site: 108rem;
+  --ui-max-width: 75rem;
+  --ui-max-width-site: 75rem;
   --ui-gap: var(--ui-space-6);
 
   /* Responsive / Fluid Spacing & Layout Gutters */
@@ -165,18 +165,18 @@
   --ui-z-toast: 1600;
 
   /* =========================================================================
-     6. CODE GARDEN LIGHT THEME PALETTE (Default - Cool Titanium & Deep Slate)
+     6. CODE GARDEN LIGHT THEME PALETTE (Pure Emerald-Carbon, Zero Blue)
      ========================================================================= */
-  --bg: #F4F6F8;
-  --bg-2: #E9EEF3;
-  --bg-3: #DCE3EB;
-  --bg-subtle: rgba(10, 15, 26, 0.04);
-  --fg: #0A0F1A;
-  --fg-muted: #475569;
-  --fg-subtle: #64748B;
+  --bg: #FFFFFF;
+  --bg-2: #F6F8F7;
+  --bg-3: #ECEFEE;
+  --bg-subtle: rgba(17, 22, 19, 0.035);
+  --fg: #111613;
+  --fg-muted: #525B56;
+  --fg-subtle: #78827C;
 
-  --border: #CBD5E1;
-  --border-subtle: #E2E8F0;
+  --border: #E2E7E4;
+  --border-subtle: #EDF1EE;
   --border-focus: #39D353;
 
   --primary: #39D353;
@@ -185,31 +185,31 @@
   --primary-active: #26A93E;
   --primary-subtle: rgba(57, 211, 83, 0.12);
 
-  --secondary: #F8FAFC;
-  --secondary-content: #0A0F1A;
+  --secondary: #FFFFFF;
+  --secondary-content: #111613;
   --secondary-hover: #ECFDF0;
-  --secondary-subtle: rgba(15, 23, 42, 0.06);
+  --secondary-subtle: rgba(57, 211, 83, 0.08);
 
-  --accent: #115E59;
-  --accent-content: #F8FAFC;
-  --accent-hover: #0F4C48;
-  --accent-subtle: rgba(17, 94, 89, 0.10);
+  --accent: #15803D;
+  --accent-content: #FFFFFF;
+  --accent-hover: #166534;
+  --accent-subtle: rgba(21, 128, 61, 0.12);
 
   --success: #39D353;
   --success-content: #06130B;
-  --info: #0369A1;
-  --info-content: #ffffff;
+  --info: #15803D;
+  --info-content: #FFFFFF;
   --warning: #B45309;
-  --warning-content: #ffffff;
+  --warning-content: #FFFFFF;
   --error: #B91C1C;
-  --error-content: #ffffff;
+  --error-content: #FFFFFF;
 
-  --dot-color: rgba(10, 15, 26, 0.06);
+  --dot-color: rgba(17, 22, 19, 0.05);
 
   /* Scrollbar */
-  --scrollbar-track: #E9EEF3;
-  --scrollbar-thumb: #CBD5E1;
-  --scrollbar-thumb-hover: #64748B;
+  --scrollbar-track: #F6F8F7;
+  --scrollbar-thumb: #D1D8D4;
+  --scrollbar-thumb-hover: #78827C;
 
   /* Semantic UI Aliases */
   --ui-bg: var(--bg);
@@ -242,38 +242,38 @@
   --ghost-content: var(--fg);
 
   /* Surface & Semantic Colors */
-  --surface: #ffffff;
-  --surface-muted: #EEF2F6;
+  --surface: #FFFFFF;
+  --surface-muted: #F6F8F7;
   --text: var(--fg);
   --text-muted: var(--fg-muted);
 
   /* Canonical Brand Accent Palette */
-  --accent-cyan: #0F766E;
+  --accent-cyan: #15803D;
   --accent-green: #39D353;
   --accent-red: #B91C1C;
   --accent-yellow: #B45309;
-  --accent-purple: #4338CA;
+  --accent-purple: #166534;
 
   --show-sun: inline;
   --show-moon: none;
 }
 
 /* =========================================================================
-   7. CODE GARDEN DARK THEME PALETTE (Obsidian-Carbon & Midnight Steel)
+   7. CODE GARDEN DARK THEME PALETTE (Deep Carbon-Obsidian, Zero Blue)
    ========================================================================= */
 [data-theme="dark"],
 html.dark,
 .dark {
-  --bg: #070B12;
-  --bg-2: #0C121D;
-  --bg-3: #131C2B;
-  --bg-subtle: rgba(241, 245, 249, 0.05);
-  --fg: #F1F5F9;
-  --fg-muted: #94A3B8;
-  --fg-subtle: #64748B;
+  --bg: #090C0A;
+  --bg-2: #101512;
+  --bg-3: #171E1A;
+  --bg-subtle: rgba(242, 245, 243, 0.04);
+  --fg: #F2F5F3;
+  --fg-muted: #93A098;
+  --fg-subtle: #647169;
 
-  --border: #1E293B;
-  --border-subtle: #151E2E;
+  --border: #202924;
+  --border-subtle: #161D19;
   --border-focus: #39D353;
 
   --primary: #39D353;
@@ -282,24 +282,24 @@ html.dark,
   --primary-active: #39D353;
   --primary-subtle: rgba(57, 211, 83, 0.16);
 
-  --secondary: #121A24;
-  --secondary-content: #F1F5F9;
-  --secondary-hover: #17261E;
-  --secondary-subtle: rgba(148, 163, 184, 0.12);
+  --secondary: #121915;
+  --secondary-content: #F2F5F3;
+  --secondary-hover: #18261E;
+  --secondary-subtle: rgba(57, 211, 83, 0.12);
 
-  --accent: #0F766E;
-  --accent-content: #F0FDFA;
-  --accent-hover: #115E59;
-  --accent-subtle: rgba(15, 118, 110, 0.20);
+  --accent: #22C55E;
+  --accent-content: #06130B;
+  --accent-hover: #16A34A;
+  --accent-subtle: rgba(34, 197, 94, 0.18);
 
   --success: #39D353;
   --success-content: #06130B;
-  --info: #0284C7;
-  --info-content: #ffffff;
+  --info: #22C55E;
+  --info-content: #06130B;
   --warning: #D97706;
   --warning-content: #06130B;
   --error: #DC2626;
-  --error-content: #ffffff;
+  --error-content: #FFFFFF;
 
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
   --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.4), 0 1px 2px -1px rgba(0, 0, 0, 0.3);
@@ -350,17 +350,17 @@ html.dark,
   --ghost-content: var(--fg);
 
   /* Surface & Semantic Colors */
-  --surface: #0E1522;
-  --surface-muted: #141D2E;
+  --surface: #111714;
+  --surface-muted: #171E1A;
   --text: var(--fg);
   --text-muted: var(--fg-muted);
 
   /* Canonical Brand Accent Palette */
-  --accent-cyan: #115E59;
+  --accent-cyan: #22C55E;
   --accent-green: #39D353;
   --accent-red: #DC2626;
   --accent-yellow: #D97706;
-  --accent-purple: #6366F1;
+  --accent-purple: #16A34A;
 
   --show-sun: none;
   --show-moon: inline;

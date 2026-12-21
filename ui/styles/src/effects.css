@@ -1,10 +1,10 @@
 /* =========================================================================
    FUTURISTIC INTERACTIVE VISUAL EFFECTS (Krewire Brand Palette)
-   Preserves canonical colors: #39D353, #00D1C1, #FF3B2E, #0B1F3B, #FAF8F4
+   Preserves canonical colors: #39D353, #15803D, #FF3B2E, #090C0A, #FAF8F4
    ========================================================================= */
 :root {
   --kui-glow-primary: 0 0 24px rgba(57, 211, 83, 0.28);
-  --kui-glow-secondary: 0 0 24px rgba(0, 209, 193, 0.24);
+  --kui-glow-secondary: 0 0 24px rgba(57, 211, 83, 0.24);
   --kui-glow-accent: 0 0 20px rgba(255, 59, 46, 0.22);
   --kui-hud-grid: rgba(11, 31, 59, 0.065);
 }
@@ -12,7 +12,7 @@
 html[data-theme="dark"],
 .dark {
   --kui-glow-primary: 0 0 28px rgba(57, 211, 83, 0.36);
-  --kui-glow-secondary: 0 0 28px rgba(0, 209, 193, 0.32);
+  --kui-glow-secondary: 0 0 28px rgba(57, 211, 83, 0.32);
   --kui-glow-accent: 0 0 24px rgba(255, 92, 82, 0.28);
   --kui-hud-grid: rgba(156, 176, 203, 0.08);
 }
@@ -52,7 +52,7 @@ pulse-beacon {
 }
 
 shimmer-text {
-  background: linear-gradient(120deg, var(--primary, #39D353), var(--secondary, #00D1C1), var(--primary, #39D353));
+  background: linear-gradient(120deg, var(--primary, #39D353), var(--secondary, #15803D), var(--primary, #39D353));
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -79,14 +79,14 @@ glow-card::before {
   transition: opacity 220ms ease;
   background: radial-gradient(
     280px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(0, 209, 193, 0.14),
+    rgba(57, 211, 83, 0.14),
     transparent 70%
   );
 }
 
 glow-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(0, 209, 193, 0.45);
+  border-color: rgba(57, 211, 83, 0.45);
   box-shadow: var(--kui-glow-secondary), var(--shadow-lg);
 }
 
@@ -97,8 +97,8 @@ glow-card:hover::before {
 btn-cyber {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(135deg, var(--primary, #39D353), var(--secondary, #00D1C1));
-  color: #0B1F3B;
+  background: linear-gradient(135deg, var(--primary, #39D353), var(--secondary, #15803D));
+  color: #090C0A;
   font-weight: 700;
   border: none;
   box-shadow: var(--kui-glow-primary);
@@ -137,7 +137,7 @@ scanline::after {
   inset: 0;
   height: 28%;
   pointer-events: none;
-  background: linear-gradient(180deg, transparent, rgba(0, 209, 193, 0.08), transparent);
+  background: linear-gradient(180deg, transparent, rgba(57, 211, 83, 0.08), transparent);
   animation: kui-scanline-sweep 6s linear infinite;
 }
 
@@ -158,18 +158,18 @@ body::after {
   pointer-events: none;
   background:
     radial-gradient(640px circle at 12% 6%, color-mix(in srgb, var(--primary, #39D353) 9%, transparent), transparent 65%),
-    radial-gradient(680px circle at 88% 10%, color-mix(in srgb, var(--secondary, #00D1C1) 8%, transparent), transparent 65%);
+    radial-gradient(680px circle at 88% 10%, color-mix(in srgb, var(--secondary, #15803D) 8%, transparent), transparent 65%);
 }
 header,
 nav.navbar {
   backdrop-filter: blur(16px) saturate(160%);
   -webkit-backdrop-filter: blur(16px) saturate(160%);
-  border-bottom: 1px solid color-mix(in srgb, var(--secondary, #00D1C1) 24%, var(--border-subtle, var(--border)));
+  border-bottom: 1px solid color-mix(in srgb, var(--secondary, #15803D) 24%, var(--border-subtle, var(--border)));
   transition: box-shadow 220ms ease, border-color 220ms ease;
 }
 header[data-kui-scrolled="true"],
 nav.navbar[data-kui-scrolled="true"] {
-  border-bottom-color: color-mix(in srgb, var(--secondary, #00D1C1) 46%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--secondary, #15803D) 46%, transparent);
   box-shadow: 0 10px 30px rgba(2, 9, 20, 0.16);
 }
 .card,
@@ -195,7 +195,7 @@ nav.navbar[data-kui-scrolled="true"] {
   transition: opacity 220ms ease;
   background: radial-gradient(
     280px circle at var(--mx, 50%) var(--my, 50%),
-    color-mix(in srgb, var(--secondary, #00D1C1) 14%, transparent),
+    color-mix(in srgb, var(--secondary, #15803D) 14%, transparent),
     transparent 70%
   );
 }
@@ -203,7 +203,7 @@ nav.navbar[data-kui-scrolled="true"] {
 .metric-card:hover,
 .stat-card:hover {
   transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--secondary, #00D1C1) 48%, transparent);
+  border-color: color-mix(in srgb, var(--secondary, #15803D) 48%, transparent);
   box-shadow: var(--kui-glow-secondary), var(--shadow-md);
 }
 .card:hover::before,
@@ -213,7 +213,7 @@ nav.navbar[data-kui-scrolled="true"] {
 }
 h1 spantext-primary,
 h1 span.text-primary {
-  background: linear-gradient(120deg, var(--primary, #39D353), var(--secondary, #00D1C1), var(--primary, #39D353));
+  background: linear-gradient(120deg, var(--primary, #39D353), var(--secondary, #15803D), var(--primary, #39D353));
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -236,7 +236,7 @@ h1 span.text-primary {
   overflow: hidden;
   background:
     radial-gradient(ellipse 65% 55% at 50% 42%, color-mix(in srgb, var(--primary, #39D353) 14%, transparent), transparent 68%),
-    radial-gradient(ellipse 50% 45% at 50% 60%, color-mix(in srgb, var(--secondary, #00D1C1) 12%, transparent), transparent 72%),
+    radial-gradient(ellipse 50% 45% at 50% 60%, color-mix(in srgb, var(--secondary, #15803D) 12%, transparent), transparent 72%),
     var(--bg, #070b14);
   color: var(--fg, #e2e8f0);
   opacity: 1;
@@ -261,8 +261,8 @@ h1 span.text-primary {
   inset: 0;
   pointer-events: none;
   background-image:
-    linear-gradient(color-mix(in srgb, var(--secondary, #00D1C1) 7%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--secondary, #00D1C1) 7%, transparent) 1px, transparent 1px);
+    linear-gradient(color-mix(in srgb, var(--secondary, #15803D) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--secondary, #15803D) 7%, transparent) 1px, transparent 1px);
   background-size: 44px 44px;
   mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.78) 0%, transparent 72%);
   -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.78) 0%, transparent 72%);
@@ -274,8 +274,8 @@ h1 span.text-primary {
   right: 0;
   height: 2px;
   pointer-events: none;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--secondary, #00D1C1) 75%, transparent), color-mix(in srgb, var(--primary, #39D353) 85%, transparent), transparent);
-  box-shadow: 0 0 18px color-mix(in srgb, var(--secondary, #00D1C1) 60%, transparent);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--secondary, #15803D) 75%, transparent), color-mix(in srgb, var(--primary, #39D353) 85%, transparent), transparent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--secondary, #15803D) 60%, transparent);
   animation: preloader-scan 3.2s linear infinite;
 }
 
@@ -309,14 +309,14 @@ h1 span.text-primary {
 .preloader-ring-outer {
   inset: 0;
   border-top-color: var(--primary, #39D353);
-  border-right-color: color-mix(in srgb, var(--secondary, #00D1C1) 45%, transparent);
+  border-right-color: color-mix(in srgb, var(--secondary, #15803D) 45%, transparent);
   box-shadow: 0 0 24px color-mix(in srgb, var(--primary, #39D353) 22%, transparent);
   animation: preloader-spin 2.2s linear infinite;
 }
 
 .preloader-ring-mid {
   inset: 0.75rem;
-  border-bottom-color: var(--secondary, #00D1C1);
+  border-bottom-color: var(--secondary, #15803D);
   border-left-color: color-mix(in srgb, var(--primary, #39D353) 40%, transparent);
   animation: preloader-spin-rev 1.6s linear infinite;
 }
@@ -324,7 +324,7 @@ h1 span.text-primary {
 .preloader-ring-inner {
   inset: 1.55rem;
   border-style: dashed;
-  border-color: color-mix(in srgb, var(--secondary, #00D1C1) 50%, transparent);
+  border-color: color-mix(in srgb, var(--secondary, #15803D) 50%, transparent);
   animation: preloader-spin 3.4s linear infinite;
 }
 
@@ -343,7 +343,7 @@ h1 span.text-primary {
   font-size: 1.5rem;
   font-weight: 900;
   line-height: 1;
-  box-shadow: 0 0 22px color-mix(in srgb, var(--primary, #39D353) 35%, transparent), inset 0 0 12px color-mix(in srgb, var(--secondary, #00D1C1) 20%, transparent);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--primary, #39D353) 35%, transparent), inset 0 0 12px color-mix(in srgb, var(--secondary, #15803D) 20%, transparent);
   animation: preloader-pulse 1.8s ease-in-out infinite;
 }
 
@@ -360,7 +360,7 @@ h1 span.text-primary {
   letter-spacing: 0.16em;
   text-transform: uppercase;
   margin: 0;
-  background: linear-gradient(120deg, var(--fg, #e2e8f0), var(--primary, #39D353), var(--secondary, #00D1C1));
+  background: linear-gradient(120deg, var(--fg, #e2e8f0), var(--primary, #39D353), var(--secondary, #15803D));
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -389,7 +389,7 @@ h1 span.text-primary {
   border-radius: 999px;
   background: color-mix(in srgb, var(--fg, #e2e8f0) 10%, transparent);
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--secondary, #00D1C1) 22%, transparent);
+  border: 1px solid color-mix(in srgb, var(--secondary, #15803D) 22%, transparent);
 }
 
 .preloader-bar-fill {
@@ -397,7 +397,7 @@ h1 span.text-primary {
   height: 100%;
   width: var(--preloader-progress, 18%);
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--secondary, #00D1C1), var(--primary, #39D353));
+  background: linear-gradient(90deg, var(--secondary, #15803D), var(--primary, #39D353));
   box-shadow: 0 0 12px color-mix(in srgb, var(--primary, #39D353) 70%, transparent);
   transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -414,7 +414,7 @@ h1 span.text-primary {
 }
 
 .preloader-status {
-  color: var(--secondary, #00D1C1);
+  color: var(--secondary, #15803D);
 }
 
 .preloader-pct {

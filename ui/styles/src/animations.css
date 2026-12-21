@@ -163,7 +163,7 @@
   font-size: 1.5rem;
   font-weight: 900;
   letter-spacing: -0.03em;
-  color: var(--fg, #0B1F3B);
+  color: var(--fg, #090C0A);
   margin: 0 0 0.5rem 0;
 }
 .login-subtitle, .auth-subtitle {

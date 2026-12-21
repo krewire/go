@@ -37,7 +37,7 @@ var SemanticComponents = []SemanticComponent{
 .badge-secondary {
   background-color: var(--secondary-subtle);
   color: var(--secondary);
-  border-color: rgba(0, 209, 193, 0.3);
+  border-color: rgba(57, 211, 83, 0.3);
 }
 .badge-accent {
   background-color: var(--accent-subtle);
@@ -54,9 +54,9 @@ var SemanticComponents = []SemanticComponent{
   color: var(--primary, #39D353);
 }
 .badge-cyan {
-  background-color: rgba(0, 209, 193, 0.14);
-  border-color: rgba(0, 209, 193, 0.3);
-  color: var(--secondary, #00D1C1);
+  background-color: rgba(57, 211, 83, 0.14);
+  border-color: rgba(57, 211, 83, 0.3);
+  color: var(--secondary, #15803D);
 }
 .badge-yellow {
   background-color: rgba(245, 158, 11, 0.12);
@@ -200,18 +200,18 @@ var SemanticComponents = []SemanticComponent{
 .btn-lg { padding: 0.625rem 1.25rem; font-size: 1rem; border-radius: var(--radius-lg, 12px); }
 
 .btn-primary, button.btn-primary, a.btn-primary {
-  background: linear-gradient(135deg, var(--primary, #39D353), color-mix(in srgb, var(--primary, #39D353) 65%, var(--secondary, #00D1C1)));
-  color: var(--primary-content, #0B1F3B) !important;
-  border-color: color-mix(in srgb, var(--primary, #39D353) 75%, var(--secondary, #00D1C1));
+  background: linear-gradient(135deg, var(--primary, #39D353), color-mix(in srgb, var(--primary, #39D353) 65%, var(--secondary, #15803D)));
+  color: var(--primary-content, #090C0A) !important;
+  border-color: color-mix(in srgb, var(--primary, #39D353) 75%, var(--secondary, #15803D));
   box-shadow: 0 6px 20px rgba(57, 211, 83, 0.24);
 }
 .btn-primary:hover:not(:disabled):not([aria-disabled="true"]),
 button.btn-primary:hover:not(:disabled):not([aria-disabled="true"]),
 a.btn-primary:hover:not(:disabled):not([aria-disabled="true"]) {
-  background: linear-gradient(135deg, var(--primary-hover, #2ecc50), var(--secondary, #00D1C1));
-  border-color: var(--secondary, #00D1C1);
-  box-shadow: 0 10px 28px rgba(0, 209, 193, 0.3);
-  color: var(--primary-content, #0B1F3B) !important;
+  background: linear-gradient(135deg, var(--primary-hover, #2ecc50), var(--secondary, #15803D));
+  border-color: var(--secondary, #15803D);
+  box-shadow: 0 10px 28px rgba(57, 211, 83, 0.3);
+  color: var(--primary-content, #090C0A) !important;
 }
 
 .btn-secondary, button.btn-secondary, a.btn-secondary {
@@ -244,21 +244,21 @@ a.btn-accent:hover:not(:disabled):not([aria-disabled="true"]) {
 
 .btn-outline, button.btn-outline, a.btn-outline {
   background: transparent;
-  color: var(--fg, #0B1F3B) !important;
+  color: var(--fg, #090C0A) !important;
   border-color: var(--border, #e2ded4);
 }
 .btn-outline:hover:not(:disabled):not([aria-disabled="true"]),
 button.btn-outline:hover:not(:disabled):not([aria-disabled="true"]),
 a.btn-outline:hover:not(:disabled):not([aria-disabled="true"]) {
   background: var(--bg-2, #F2EDE4);
-  color: var(--fg, #0B1F3B) !important;
+  color: var(--fg, #090C0A) !important;
 }
 
 .btn-ghost, button.btn-ghost, a.btn-ghost {
   background: transparent;
   border-color: transparent;
   box-shadow: none;
-  color: var(--fg, #0B1F3B) !important;
+  color: var(--fg, #090C0A) !important;
 }
 .btn-ghost:hover:not(:disabled):not([aria-disabled="true"]),
 button.btn-ghost:hover:not(:disabled):not([aria-disabled="true"]),
@@ -295,7 +295,7 @@ a.btn-ghost:hover:not(:disabled):not([aria-disabled="true"]) {
   width: 100%;
   padding: 0.75rem 1.25rem;
   background-color: var(--primary, #39D353);
-  color: var(--primary-content, #0B1F3B);
+  color: var(--primary-content, #090C0A);
   font-family: inherit;
   font-size: 0.95rem;
   font-weight: 600;
@@ -311,7 +311,7 @@ a.btn-ghost:hover:not(:disabled):not([aria-disabled="true"]) {
   background-color: var(--primary-hover, #2ecc50);
   transform: translateY(-1px);
   box-shadow: var(--ui-shadow);
-  color: var(--primary-content, #0B1F3B);
+  color: var(--primary-content, #090C0A);
   text-decoration: none;
 }
 .btn-sso:active {
@@ -329,7 +329,7 @@ a.btn-ghost:hover:not(:disabled):not([aria-disabled="true"]) {
   padding: 0.9rem 1.2rem;
   border-radius: var(--radius-md, 10px);
   border: 1px solid var(--border-glass, var(--border));
-  border-left: 3px solid var(--secondary, #00D1C1);
+  border-left: 3px solid var(--secondary, #15803D);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   box-shadow: var(--ui-shadow-sm);
@@ -370,22 +370,22 @@ a.btn-ghost:hover:not(:disabled):not([aria-disabled="true"]) {
   color: var(--fg, #1c1917);
 }
 .alert-info {
-  background: rgba(0, 209, 193, 0.08);
-  border-color: rgba(0, 209, 193, 0.25);
-  border-left-color: var(--secondary, #00D1C1);
-  color: var(--fg, #0B1F3B);
+  background: rgba(57, 211, 83, 0.08);
+  border-color: rgba(57, 211, 83, 0.25);
+  border-left-color: var(--secondary, #15803D);
+  color: var(--fg, #090C0A);
 }
 .alert-success {
   background: rgba(57, 211, 83, 0.09);
   border-color: rgba(57, 211, 83, 0.26);
   border-left-color: var(--primary, #39D353);
-  color: var(--fg, #0B1F3B);
+  color: var(--fg, #090C0A);
 }
 .alert-warning {
   background: rgba(245, 158, 11, 0.09);
   border-color: rgba(245, 158, 11, 0.26);
   border-left-color: var(--warning, #f59e0b);
-  color: var(--fg, #0B1F3B);
+  color: var(--fg, #090C0A);
 }
 .alert-error, .alert-danger {
   background-color: rgba(255, 59, 46, 0.09);
@@ -479,7 +479,7 @@ textarea.form-textarea, .field-textarea {
   border-radius: var(--radius, 8px);
   border: 1px solid var(--border, #e2ded4);
   background: var(--surface, #ffffff);
-  color: var(--fg, #0B1F3B);
+  color: var(--fg, #090C0A);
   box-shadow: var(--ui-shadow-sm);
   outline: none;
   box-sizing: border-box;
@@ -487,8 +487,8 @@ textarea.form-textarea, .field-textarea {
 }
 input.form-input:focus, .field-input:focus,
 select.form-select:focus, textarea.form-textarea:focus {
-  border-color: var(--secondary, #00D1C1);
-  box-shadow: 0 0 0 3px rgba(0, 209, 193, 0.18), 0 0 14px rgba(57, 211, 83, 0.12);
+  border-color: var(--secondary, #15803D);
+  box-shadow: 0 0 0 3px rgba(57, 211, 83, 0.18), 0 0 14px rgba(57, 211, 83, 0.12);
 }
 .field-input.has-error, input.form-input.has-error {
   border-color: var(--error, #FF3B2E);
@@ -536,8 +536,8 @@ select.form-select:focus, textarea.form-textarea:focus {
   flex-shrink: 0;
 }
 .brand-badge {
-  background: rgba(0, 209, 193, 0.1);
-  border: 1px solid rgba(0, 209, 193, 0.3);
+  background: rgba(57, 211, 83, 0.1);
+  border: 1px solid rgba(57, 211, 83, 0.3);
   border-radius: 9999px;
   padding: 0.15rem 0.55rem;
   font-size: 0.72rem;

@@ -65,7 +65,7 @@ func resolveExtendedUtility(cls string) string {
 	case "shadow-glow-primary":
 		return "box-shadow: var(--kui-glow-primary, 0 0 24px rgba(57, 211, 83, 0.28));"
 	case "shadow-glow-secondary":
-		return "box-shadow: var(--kui-glow-secondary, 0 0 24px rgba(0, 209, 193, 0.24));"
+		return "box-shadow: var(--kui-glow-secondary, 0 0 24px rgba(57, 211, 83, 0.24));"
 	case "bg-gradient-to-r":
 		return "background-image: linear-gradient(to right, var(--kui-grad-from, var(--primary)), var(--kui-grad-to, var(--secondary)));"
 	case "bg-gradient-to-l":
@@ -152,7 +152,7 @@ func resolveExtendedUtility(cls string) string {
 		return "border-left: 1px solid var(--border);"
 	}
 
-	// Arbitrary bracket values: e.g. text-[11px], min-h-[44px], w-[280px], bg-[#0B1F3B], grid-cols-[240px_1fr]
+	// Arbitrary bracket values: e.g. text-[11px], min-h-[44px], w-[280px], bg-[#090C0A], grid-cols-[240px_1fr]
 	if open := strings.IndexByte(cls, '['); open > 0 && strings.HasSuffix(cls, "]") {
 		pfx := cls[:open]
 		rawVal := strings.TrimSuffix(cls[open+1:], "]")

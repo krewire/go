@@ -215,115 +215,7 @@ func (c *Compiler) CompileSource(src string) string {
 }
 
 func (c *Compiler) renderTokens() string {
-	return `:root {
-  --ui-font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --ui-font-display: 'Outfit', 'Inter', system-ui, sans-serif;
-  --ui-font-mono: 'Fira Code', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-
-  --ui-radius-xs: 4px;
-  --ui-radius-sm: 6px;
-  --ui-radius: 10px;
-  --ui-radius-md: 12px;
-  --ui-radius-lg: 14px;
-  --ui-radius-xl: 18px;
-  --radius: var(--ui-radius);
-  --radius-sm: var(--ui-radius-sm);
-  --radius-lg: var(--ui-radius-lg);
-
-  --ui-duration-fast: 150ms;
-  --ui-duration-normal: 220ms;
-  --ui-ease-standard: cubic-bezier(0.16, 1, 0.3, 1);
-  --ui-ease-in: cubic-bezier(0.4, 0, 1, 1);
-
-  --shadow-sm: 0 1px 2px 0 rgba(11, 31, 59, 0.03);
-  --shadow: 0 2px 6px -1px rgba(11, 31, 59, 0.04), 0 1px 2px -1px rgba(11, 31, 59, 0.03);
-  --shadow-md: 0 6px 16px -4px rgba(11, 31, 59, 0.06), 0 2px 6px -2px rgba(11, 31, 59, 0.03);
-  --shadow-lg: 0 12px 28px -6px rgba(11, 31, 59, 0.07), 0 4px 10px -4px rgba(11, 31, 59, 0.03);
-  --shadow-xl: 0 20px 40px -8px rgba(11, 31, 59, 0.08), 0 8px 16px -6px rgba(11, 31, 59, 0.03);
-
-  --ui-shadow-sm: var(--shadow-sm);
-  --ui-shadow: var(--shadow);
-  --ui-shadow-md: var(--shadow-md);
-  --ui-shadow-lg: var(--shadow-lg);
-  --ui-shadow-xl: var(--shadow-xl);
-
-  --bg: #FAF8F4;
-  --bg-2: #F2EDE4;
-  --bg-3: #E8E2D5;
-  --fg: #0B1F3B;
-  --fg-muted: #57677d;
-  --fg-subtle: #8fa2bc;
-  --border: #e2ded4;
-  --border-subtle: #ede9e0;
-  --border-focus: #39D353;
-
-  --primary: #39D353;
-  --primary-content: #0B1F3B;
-  --primary-hover: #2ecc50;
-  --primary-subtle: rgba(57, 211, 83, 0.14);
-
-  --secondary: #0F766E;
-  --secondary-content: #0B1F3B;
-  --secondary-hover: #00b8aa;
-  --secondary-subtle: rgba(0, 209, 193, 0.14);
-
-  --accent: #FF3B2E;
-  --accent-content: #ffffff;
-  --accent-hover: #e0281b;
-  --accent-subtle: rgba(255, 59, 46, 0.14);
-
-  --success: #39D353;
-  --info: #0284c7;
-  --warning: #f59e0b;
-  --error: #FF3B2E;
-
-  --surface: #ffffff;
-  --surface-muted: #F2EDE4;
-  --surface-glass: rgba(255, 255, 255, 0.78);
-  --border-glass: rgba(226, 222, 212, 0.75);
-  --glass-blur: blur(12px);
-  --accent-cyan: #0F766E;
-}
-
-[data-theme="dark"],
-html.dark,
-.dark {
-  --bg: #0B1F3B;
-  --bg-2: #071527;
-  --bg-3: #0f284a;
-  --fg: #FAF8F4;
-  --fg-muted: #9cb0cb;
-  --fg-subtle: #657e9f;
-  --border: #1c3a63;
-  --border-subtle: #132c4d;
-  --border-focus: #39D353;
-
-  --primary: #39D353;
-  --primary-content: #0B1F3B;
-  --primary-hover: #5eed75;
-  --primary-subtle: rgba(57, 211, 83, 0.18);
-
-  --secondary: #0F766E;
-  --secondary-content: #0B1F3B;
-  --secondary-hover: #33ddd0;
-  --secondary-subtle: rgba(0, 209, 193, 0.18);
-
-  --accent: #FF5C52;
-  --accent-content: #ffffff;
-  --accent-hover: #ff7870;
-  --accent-subtle: rgba(255, 92, 82, 0.18);
-
-  --success: #39D353;
-  --info: #38bdf8;
-  --warning: #fbbf24;
-  --error: #f87171;
-
-  --surface: #0f284a;
-  --surface-muted: #071527;
-  --surface-glass: rgba(17, 38, 70, 0.72);
-  --border-glass: rgba(255, 255, 255, 0.08);
-  --glass-blur: blur(14px);
-}`
+	return tokensCSS
 }
 
 func (c *Compiler) renderResets() string {
@@ -333,7 +225,7 @@ func (c *Compiler) renderResets() string {
 
 :root {
   --kui-glow-primary: 0 0 24px rgba(57, 211, 83, 0.28);
-  --kui-glow-secondary: 0 0 24px rgba(0, 209, 193, 0.24);
+  --kui-glow-secondary: 0 0 24px rgba(57, 211, 83, 0.24);
   --kui-glow-accent: 0 0 20px rgba(255, 59, 46, 0.22);
   --kui-hud-grid: rgba(11, 31, 59, 0.065);
 }
@@ -341,7 +233,7 @@ func (c *Compiler) renderResets() string {
 html[data-theme="dark"],
 .dark {
   --kui-glow-primary: 0 0 28px rgba(57, 211, 83, 0.36);
-  --kui-glow-secondary: 0 0 28px rgba(0, 209, 193, 0.32);
+  --kui-glow-secondary: 0 0 28px rgba(57, 211, 83, 0.32);
   --kui-glow-accent: 0 0 24px rgba(255, 92, 82, 0.28);
   --kui-hud-grid: rgba(156, 176, 203, 0.08);
 }
@@ -380,20 +272,20 @@ body::after {
   pointer-events: none;
   background:
     radial-gradient(640px circle at 12% 6%, color-mix(in srgb, var(--primary, #39D353) 9%, transparent), transparent 65%),
-    radial-gradient(680px circle at 88% 10%, color-mix(in srgb, var(--secondary, #0F766E) 8%, transparent), transparent 65%);
+    radial-gradient(680px circle at 88% 10%, color-mix(in srgb, var(--secondary, #15803D) 8%, transparent), transparent 65%);
 }
 
 header,
 nav.navbar {
   backdrop-filter: blur(16px) saturate(160%);
   -webkit-backdrop-filter: blur(16px) saturate(160%);
-  border-bottom: 1px solid color-mix(in srgb, var(--secondary, #0F766E) 24%, var(--border-subtle, var(--border)));
+  border-bottom: 1px solid color-mix(in srgb, var(--secondary, #15803D) 24%, var(--border-subtle, var(--border)));
   transition: box-shadow 220ms ease, border-color 220ms ease, background-color 220ms ease;
 }
 
 header[data-kui-scrolled="true"],
 nav.navbar[data-kui-scrolled="true"] {
-  border-bottom-color: color-mix(in srgb, var(--secondary, #0F766E) 46%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--secondary, #15803D) 46%, transparent);
   box-shadow: 0 10px 30px rgba(2, 9, 20, 0.16);
 }
 
@@ -421,7 +313,7 @@ nav.navbar[data-kui-scrolled="true"] {
   transition: opacity 220ms ease;
   background: radial-gradient(
     280px circle at var(--mx, 50%) var(--my, 50%),
-    color-mix(in srgb, var(--secondary, #0F766E) 16%, transparent),
+    color-mix(in srgb, var(--secondary, #15803D) 16%, transparent),
     transparent 70%
   );
 }
@@ -430,7 +322,7 @@ nav.navbar[data-kui-scrolled="true"] {
 .metric-card:hover,
 .stat-card:hover {
   transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-2px);
-  border-color: color-mix(in srgb, var(--secondary, #0F766E) 52%, transparent);
+  border-color: color-mix(in srgb, var(--secondary, #15803D) 52%, transparent);
   box-shadow: var(--kui-glow-secondary), var(--shadow-md);
 }
 
@@ -475,7 +367,7 @@ nav.navbar[data-kui-scrolled="true"] {
 
 h1 span.kui-text-primary,
 h1 span.text-primary {
-  background: linear-gradient(120deg, var(--primary, #39D353), var(--secondary, #0F766E), var(--primary, #39D353));
+  background: linear-gradient(120deg, var(--primary, #39D353), var(--secondary, #15803D), var(--primary, #39D353));
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
