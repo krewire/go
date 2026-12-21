@@ -363,7 +363,7 @@
   overflow: hidden;
 }
 .chapter pre {
-  margin: 0; padding: 1.15rem 1.25rem; overflow-x: auto;
+  margin: 0; padding: 1.15rem 4.75rem 1.15rem 1.25rem; overflow-x: auto;
   background: var(--code-bg); color: var(--code-fg);
   font-family: var(--font-mono); font-size: 0.86rem; line-height: 1.62;
 }
@@ -373,9 +373,20 @@
   position: absolute; top: 10px; right: 10px;
   font-family: var(--font-mono); font-size: 11px; font-weight: 700;
   padding: 4px 10px; border-radius: 7px; cursor: pointer;
-  background: rgba(11, 31, 59, 0.78); color: #FAF8F4;
+  background: rgba(16, 21, 18, 0.82); color: #F2F5F3;
   border: 1px solid rgba(57, 211, 83, 0.36);
-  backdrop-filter: blur(8px); transition: all 0.15s ease;
+  backdrop-filter: blur(8px);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.16s ease, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.code-block-wrapper:hover .code-copy-btn,
+.code-block-wrapper:focus-within .code-copy-btn,
+.code-copy-btn:focus-visible,
+.code-copy-btn.is-copied {
+  opacity: 1; pointer-events: auto;
+}
+@media (hover: none) {
+  .code-copy-btn { opacity: 1; pointer-events: auto; }
 }
 .code-copy-btn:hover { background: var(--primary); color: var(--primary-content); border-color: var(--primary); }
 .code-copy-btn .copied { color: inherit; }
