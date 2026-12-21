@@ -65,6 +65,7 @@ type Application struct {
 	cache      data.Cache
 	db         *orm.DB
 	migrations fs.FS
+	views      fs.FS
 	storage    data.Storage
 	mailer     fwmail.Mailer
 	workers    *worker.Manager
@@ -134,6 +135,18 @@ func (a *Application) WithMigrations(fsys fs.FS) *Application {
 	a.migrations = fsys
 	return a
 }
+
+// WithViews registers embedded .kiw views on the application container.
+func (a *Application) WithViews(fsys fs.FS) *Application {
+	a.views = fsys
+	if fsys != nil {
+		a.container.Bind("views", fsys)
+	}
+	return a
+}
+
+// Views returns the embedded .kiw views filesystem configured on the application.
+func (a *Application) Views() fs.FS { return a.views }
 
 // Cache returns the configured swappable cache port (pkg.krewire.com/go/data/cache).
 func (a *Application) Cache() data.Cache { return a.cache }
