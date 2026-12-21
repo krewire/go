@@ -3,8 +3,7 @@ module pkg.krewire.com/go/web/docs
 go 1.27.3
 
 require (
-	pkg.krewire.com/go/ui/styles v0.1.0
-	pkg.krewire.com/go/ui/ts v0.1.0
+	pkg.krewire.com/go/ui v0.1.0
 	gopkg.in/yaml.v3 v3.0.1
 )
 
@@ -14,6 +13,5 @@ require (
 )
 
 replace (
-	pkg.krewire.com/go/ui/styles => ../../ui/styles
-	pkg.krewire.com/go/ui/ts => ../../ui/ts
+	pkg.krewire.com/go/ui => ../../ui
 )
