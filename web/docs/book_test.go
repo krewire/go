@@ -89,7 +89,7 @@ func TestSubchapterAutoListAndSidebar(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, want := range []string{
-		`class="kui-crumbs"`,
+		`class="crumbs"`,
 		`>Home</a>`,
 		`href="/guide/guide"`,
 		`toc-sub active`, // viewing a subchapter marks it active...
