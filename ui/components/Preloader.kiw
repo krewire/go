@@ -1,0 +1,33 @@
+<div class="preloader {class}"
+     {#if id}id="{id}"{/if}
+     role="status"
+     aria-live="polite"
+     data-kiw-component="Preloader"
+     data-preloader
+     {#if minMs}data-preloader-min-ms="{minMs}"{/if}
+     {#if timeout}data-preloader-timeout="{timeout}"{/if}
+     {#if once}data-preloader-once="{once}"{/if}>
+  <div class="preloader-grid" aria-hidden="true"></div>
+  <div class="preloader-scanline" aria-hidden="true"></div>
+  <div class="preloader-core">
+    <div class="preloader-orbit" aria-hidden="true">
+      <span class="preloader-ring preloader-ring-outer"></span>
+      <span class="preloader-ring preloader-ring-mid"></span>
+      <span class="preloader-ring preloader-ring-inner"></span>
+      <span class="preloader-emblem">{#if emblem}{emblem}{:else}◈{/if}</span>
+    </div>
+    <div class="preloader-brand">
+      <p class="preloader-title">{#if brand}{brand}{:else}Krewire{/if}</p>
+      {#if subtitle}<p class="preloader-subtitle">{subtitle}</p>{/if}
+    </div>
+    <div class="preloader-progress">
+      <div class="preloader-bar">
+        <div class="preloader-bar-fill"></div>
+      </div>
+      <div class="preloader-meta">
+        <span class="preloader-status" data-preloader-status>{#if status}{status}{:else}INITIALIZING{/if}</span>
+        <span class="preloader-pct" data-preloader-pct>18%</span>
+      </div>
+    </div>
+  </div>
+</div>

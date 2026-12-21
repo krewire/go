@@ -523,15 +523,16 @@ select.form-select:focus, textarea.form-textarea:focus {
   box-sizing: border-box;
 }
 .brand-icon-box {
-  display: inline-grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  background: var(--primary, #39D353);
-  border: 1px solid var(--primary, #39D353);
-  border-radius: var(--radius-sm, 6px);
-  box-shadow: var(--ui-shadow-sm);
-  color: var(--primary-content, #0B1F3B);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--primary, #39D353);
   flex-shrink: 0;
 }
 .brand-badge {

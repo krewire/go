@@ -38,9 +38,10 @@ type QueryBuilder struct {
 	havings    []string
 	havingArgs []interface{}
 	orders     []orderClause
-	limitVal   int
-	offsetVal  int
-	err        error
+	limitVal      int
+	offsetVal     int
+	lockForUpdate bool
+	err           error
 }
 
 // NewQueryBuilder creates a new QueryBuilder for a given dialect.
@@ -148,6 +149,67 @@ func (b *QueryBuilder) WhereIn(col string, vals ...interface{}) *QueryBuilder {
 	}
 	raw := fmt.Sprintf("%s IN (%s)", b.quote(col), strings.Join(placeholders, ", "))
 	return b.WhereRaw(raw, vals...)
+}
+
+// WhereNotIn adds a NOT IN (val1, val2, ...) condition.
+func (b *QueryBuilder) WhereNotIn(col string, vals ...interface{}) *QueryBuilder {
+	if !isValidIdentifier(col) {
+		if b.err == nil {
+			b.err = fmt.Errorf("orm: invalid column name %q", col)
+		}
+		return b
+	}
+	if len(vals) == 0 {
+		return b.WhereRaw("1 = 1")
+	}
+	placeholders := make([]string, len(vals))
+	for i := range vals {
+		placeholders[i] = "?"
+	}
+	raw := fmt.Sprintf("%s NOT IN (%s)", b.quote(col), strings.Join(placeholders, ", "))
+	return b.WhereRaw(raw, vals...)
+}
+
+// WhereBetween adds a BETWEEN min AND max condition.
+func (b *QueryBuilder) WhereBetween(col string, minVal, maxVal interface{}) *QueryBuilder {
+	if !isValidIdentifier(col) {
+		if b.err == nil {
+			b.err = fmt.Errorf("orm: invalid column name %q", col)
+		}
+		return b
+	}
+	return b.WhereRaw(fmt.Sprintf("%s BETWEEN ? AND ?", b.quote(col)), minVal, maxVal)
+}
+
+// WhereLike adds a LIKE condition.
+func (b *QueryBuilder) WhereLike(col, pattern string) *QueryBuilder {
+	if !isValidIdentifier(col) {
+		if b.err == nil {
+			b.err = fmt.Errorf("orm: invalid column name %q", col)
+		}
+		return b
+	}
+	return b.WhereRaw(fmt.Sprintf("%s LIKE ?", b.quote(col)), pattern)
+}
+
+// WhereILike adds a case-insensitive LIKE condition across dialects.
+func (b *QueryBuilder) WhereILike(col, pattern string) *QueryBuilder {
+	if !isValidIdentifier(col) {
+		if b.err == nil {
+			b.err = fmt.Errorf("orm: invalid column name %q", col)
+		}
+		return b
+	}
+	if b.dialect != nil && b.dialect.Name() == "postgres" {
+		return b.WhereRaw(fmt.Sprintf("%s ILIKE ?", b.quote(col)), pattern)
+	}
+	return b.WhereRaw(fmt.Sprintf("LOWER(%s) LIKE LOWER(?)", b.quote(col)), pattern)
+}
+
+// LockForUpdate requests a row-level write lock (FOR UPDATE) on supporting dialects.
+func (b *QueryBuilder) LockForUpdate() *QueryBuilder {
+	b.lockForUpdate = true
+	return b
 }
 
 // WhereNull adds an IS NULL condition.

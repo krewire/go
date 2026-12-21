@@ -43,13 +43,19 @@ func (q *Query) Delete(record interface{}, id ...interface{}) (int64, error) {
 				return 0, errs.UsageError("orm: cannot delete by ID without primary key")
 			}
 			q.builder.Where(tm.PrimaryKey.Name, "=", id[0])
-		} else if tm.PrimaryKey != nil {
+		} else if len(q.builder.wheres) == 0 {
+			if tm.PrimaryKey == nil {
+				return 0, errs.UsageError("orm: delete requires a WHERE condition or primary key")
+			}
 			val := reflect.ValueOf(record)
 			for val.Kind() == reflect.Ptr {
 				val = val.Elem()
 			}
-			pkVal := val.FieldByName(tm.PrimaryKey.FieldName).Interface()
-			q.builder.Where(tm.PrimaryKey.Name, "=", pkVal)
+			pkField := val.FieldByName(tm.PrimaryKey.FieldName)
+			if !pkField.IsValid() || pkField.IsZero() {
+				return 0, errs.UsageError("orm: delete requires a WHERE condition or primary key")
+			}
+			q.builder.Where(tm.PrimaryKey.Name, "=", pkField.Interface())
 		}
 
 		query, args := q.builder.BuildUpdate([]string{tm.DeletedAtCol.Name}, []interface{}{now})
@@ -72,13 +78,19 @@ func (q *Query) Delete(record interface{}, id ...interface{}) (int64, error) {
 				return 0, errs.UsageError("orm: cannot delete by ID without primary key")
 			}
 			q.builder.Where(tm.PrimaryKey.Name, "=", id[0])
-		} else if tm.PrimaryKey != nil {
+		} else if len(q.builder.wheres) == 0 {
+			if tm.PrimaryKey == nil {
+				return 0, errs.UsageError("orm: delete requires a WHERE condition or primary key")
+			}
 			val := reflect.ValueOf(record)
 			for val.Kind() == reflect.Ptr {
 				val = val.Elem()
 			}
-			pkVal := val.FieldByName(tm.PrimaryKey.FieldName).Interface()
-			q.builder.Where(tm.PrimaryKey.Name, "=", pkVal)
+			pkField := val.FieldByName(tm.PrimaryKey.FieldName)
+			if !pkField.IsValid() || pkField.IsZero() {
+				return 0, errs.UsageError("orm: delete requires a WHERE condition or primary key")
+			}
+			q.builder.Where(tm.PrimaryKey.Name, "=", pkField.Interface())
 		}
 
 		query, args := q.builder.BuildDelete()
@@ -134,13 +146,19 @@ func (q *Query) Restore(record interface{}, id ...interface{}) (int64, error) {
 			return 0, errs.UsageError("orm: cannot restore by ID without primary key")
 		}
 		q.builder.Where(tm.PrimaryKey.Name, "=", id[0])
-	} else if tm.PrimaryKey != nil {
+	} else if len(q.builder.wheres) == 0 {
+		if tm.PrimaryKey == nil {
+			return 0, errs.UsageError("orm: restore requires a WHERE condition or primary key")
+		}
 		val := reflect.ValueOf(record)
 		for val.Kind() == reflect.Ptr {
 			val = val.Elem()
 		}
-		pkVal := val.FieldByName(tm.PrimaryKey.FieldName).Interface()
-		q.builder.Where(tm.PrimaryKey.Name, "=", pkVal)
+		pkField := val.FieldByName(tm.PrimaryKey.FieldName)
+		if !pkField.IsValid() || pkField.IsZero() {
+			return 0, errs.UsageError("orm: restore requires a WHERE condition or primary key")
+		}
+		q.builder.Where(tm.PrimaryKey.Name, "=", pkField.Interface())
 	}
 
 	query, args := q.builder.BuildUpdate([]string{tm.DeletedAtCol.Name}, []interface{}{nil})

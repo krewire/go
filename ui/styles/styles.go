@@ -10,16 +10,12 @@ var baseCSS string
 //go:embed reader.css
 var readerCSS string
 
-//go:embed framework.css
-var frameworkCSS string
-
 // CSS contains the canonical Krewire unified stylesheet bundle wrapped in CSS
 // Cascade Layers (@layer base, components, utilities;) so Tailwind CSS v3/v4
 // utilities override Krewire components automatically without !important.
 var CSS = "@layer base, components, utilities;\n@layer components {\n" +
 	pairKuiSelectors(baseCSS) + "\n" +
-	pairKuiSelectors(readerCSS) + "\n" +
-	frameworkCSS +
+	pairKuiSelectors(readerCSS) +
 	"\n}\n"
 
 // Compile processes a directory and generates a tree-shaken, purged KrewireCSS stylesheet.

@@ -231,7 +231,7 @@ func prefixClassesWithKui(sel string) string {
 				// Keep state/dark markers unprefixed so `[data-theme="dark"]` / `.dark` continue matching cleanly.
 				if strings.HasPrefix(name, "kui-") || name == "dark" || name == "open" || name == "active" ||
 					name == "hidden" || name == "is-active" || name == "is-open" || name == "is-completed" ||
-					name == "is-read" || name == "completed" || name == "copied" || name == "has-active" ||
+					name == "is-read" || name == "is-leaving" || name == "is-hidden" || name == "completed" || name == "copied" || name == "has-active" ||
 					name == "sidebar-open" || name == "drawer-open" || name == "drawer-active" ||
 					name == "backdrop-open" || name == "group" || name == "peer" || name == "nested" ||
 					name == "current" || name == "prev" || name == "next" || name == "icon-sun" || name == "icon-moon" {

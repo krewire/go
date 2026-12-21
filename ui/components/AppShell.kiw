@@ -1,14 +1,14 @@
-<div class="kui-app-shell-v2 {#if class}{class}{/if}" {#if id}id="{id}"{/if} data-kiw-component="AppShell">
+<div class="app-shell-v2 {#if class}{class}{/if}" {#if id}id="{id}"{/if} data-kiw-component="AppShell">
   {#if header}
-  <div class="kui-app-shell-header">{header}</div>
+  <div class="app-shell-header">{header}</div>
   {/if}
-  <div class="kui-app-body {#if sidebar}kui-app-body-sidebar{/if}">
+  <div class="app-body {#if sidebar}app-body-sidebar{/if}">
     {#if sidebar}
-    <aside class="kui-sidebar" aria-label="Sidebar navigation">{sidebar}</aside>
+    <aside class="sidebar" aria-label="Sidebar navigation">{sidebar}</aside>
     {/if}
-    <main class="kui-app-main">{body}</main>
+    <main class="app-main">{body}</main>
   </div>
   {#if footer}
-  <div class="kui-app-shell-footer">{footer}</div>
+  <div class="app-shell-footer">{footer}</div>
   {/if}
 </div>

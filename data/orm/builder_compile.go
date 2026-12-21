@@ -89,6 +89,12 @@ func (b *QueryBuilder) BuildSelect() (string, []interface{}) {
 	if b.offsetVal > 0 {
 		sql.WriteString(fmt.Sprintf(" OFFSET %d", b.offsetVal))
 	}
+	if b.lockForUpdate && b.dialect != nil {
+		switch b.dialect.Name() {
+		case "postgres", "mysql":
+			sql.WriteString(" FOR UPDATE")
+		}
+	}
 
 	if b.err != nil {
 		return "", nil

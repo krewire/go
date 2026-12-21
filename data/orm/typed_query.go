@@ -1,6 +1,9 @@
 package orm
 
-import "context"
+import (
+	"context"
+	"fmt"
+)
 
 // TypedQuery provides a Go-generics Eloquent-style query API over *Query.
 // Obtain one via For[T](db) or ForTx[T](tx).
@@ -63,6 +66,46 @@ func (t *TypedQuery[T]) OrWhere(col, op string, val any) *TypedQuery[T] {
 func (t *TypedQuery[T]) WhereIn(col string, vals ...any) *TypedQuery[T] {
 	t.q.WhereIn(col, vals...)
 	return t
+}
+
+// WhereNotIn adds a NOT IN (...) condition.
+func (t *TypedQuery[T]) WhereNotIn(col string, vals ...any) *TypedQuery[T] {
+	t.q.WhereNotIn(col, vals...)
+	return t
+}
+
+// WhereBetween adds a BETWEEN min AND max condition.
+func (t *TypedQuery[T]) WhereBetween(col string, minVal, maxVal any) *TypedQuery[T] {
+	t.q.WhereBetween(col, minVal, maxVal)
+	return t
+}
+
+// WhereLike adds a LIKE condition.
+func (t *TypedQuery[T]) WhereLike(col, pattern string) *TypedQuery[T] {
+	t.q.WhereLike(col, pattern)
+	return t
+}
+
+// WhereILike adds a case-insensitive LIKE condition across dialects.
+func (t *TypedQuery[T]) WhereILike(col, pattern string) *TypedQuery[T] {
+	t.q.WhereILike(col, pattern)
+	return t
+}
+
+// LockForUpdate requests a row-level FOR UPDATE lock on supporting dialects.
+func (t *TypedQuery[T]) LockForUpdate() *TypedQuery[T] {
+	t.q.LockForUpdate()
+	return t
+}
+
+// Take is an alias for Limit.
+func (t *TypedQuery[T]) Take(n int) *TypedQuery[T] {
+	return t.Limit(n)
+}
+
+// Skip is an alias for Offset.
+func (t *TypedQuery[T]) Skip(n int) *TypedQuery[T] {
+	return t.Offset(n)
 }
 
 // WhereNull adds an IS NULL condition.
@@ -208,4 +251,85 @@ func (t *TypedQuery[T]) ForceDelete(id ...any) (int64, error) {
 func (t *TypedQuery[T]) Restore(id ...any) (int64, error) {
 	var zero T
 	return t.q.Restore(&zero, id...)
+}
+
+// FindMany is an alias for Get.
+func (t *TypedQuery[T]) FindMany() ([]T, error) {
+	return t.Get()
+}
+
+// FindFirst is an alias for First.
+func (t *TypedQuery[T]) FindFirst() (T, error) {
+	return t.First()
+}
+
+// FindUnique returns exactly one row where col = val, or an error if 0 or >1 rows match.
+func (t *TypedQuery[T]) FindUnique(col string, val any) (T, error) {
+	var zero T
+	rows, err := t.Where(col, "=", val).Limit(2).Get()
+	if err != nil {
+		return zero, err
+	}
+	if len(rows) == 0 {
+		return zero, fmt.Errorf("orm: record not found for %s", col)
+	}
+	if len(rows) > 1 {
+		return zero, fmt.Errorf("orm: expected unique record for %s, found multiple", col)
+	}
+	return rows[0], nil
+}
+
+// Create is an alias for Insert.
+func (t *TypedQuery[T]) Create(record *T) (int64, error) {
+	return t.Insert(record)
+}
+
+// CreateMany inserts a slice of records in a single batch statement.
+func (t *TypedQuery[T]) CreateMany(records []T) (int64, error) {
+	return t.q.InsertMany(records)
+}
+
+// Upsert inserts record or updates updateCols on conflict in conflictCols.
+func (t *TypedQuery[T]) Upsert(record *T, conflictCols, updateCols []string) (int64, error) {
+	return t.q.Upsert(record, conflictCols, updateCols)
+}
+
+// UpdateMany updates all rows matching the query's WHERE conditions.
+func (t *TypedQuery[T]) UpdateMany(values map[string]any) (int64, error) {
+	return t.q.UpdateMany(values)
+}
+
+// DeleteMany permanently deletes all rows matching the query's WHERE conditions.
+func (t *TypedQuery[T]) DeleteMany() (int64, error) {
+	return t.q.DeleteMany()
+}
+
+// Increment atomically adds delta to col for matching rows.
+func (t *TypedQuery[T]) Increment(col string, delta int64) (int64, error) {
+	return t.q.Increment(col, delta)
+}
+
+// Decrement atomically subtracts delta from col for matching rows.
+func (t *TypedQuery[T]) Decrement(col string, delta int64) (int64, error) {
+	return t.q.Decrement(col, delta)
+}
+
+// Sum returns the SUM of col across matching rows.
+func (t *TypedQuery[T]) Sum(col string) (float64, error) {
+	return t.q.Sum(col)
+}
+
+// Avg returns the AVG of col across matching rows.
+func (t *TypedQuery[T]) Avg(col string) (float64, error) {
+	return t.q.Avg(col)
+}
+
+// Min returns the MIN value of col across matching rows.
+func (t *TypedQuery[T]) Min(col string) (any, error) {
+	return t.q.Min(col)
+}
+
+// Max returns the MAX value of col across matching rows.
+func (t *TypedQuery[T]) Max(col string) (any, error) {
+	return t.q.Max(col)
 }

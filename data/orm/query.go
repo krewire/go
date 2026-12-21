@@ -159,6 +159,36 @@ func (q *Query) WhereIn(col string, vals ...interface{}) *Query {
 	return q
 }
 
+// WhereNotIn adds a NOT IN (...) condition.
+func (q *Query) WhereNotIn(col string, vals ...interface{}) *Query {
+	q.builder.WhereNotIn(col, vals...)
+	return q
+}
+
+// WhereBetween adds a BETWEEN min AND max condition.
+func (q *Query) WhereBetween(col string, minVal, maxVal interface{}) *Query {
+	q.builder.WhereBetween(col, minVal, maxVal)
+	return q
+}
+
+// WhereLike adds a LIKE condition.
+func (q *Query) WhereLike(col, pattern string) *Query {
+	q.builder.WhereLike(col, pattern)
+	return q
+}
+
+// WhereILike adds a case-insensitive LIKE condition across dialects.
+func (q *Query) WhereILike(col, pattern string) *Query {
+	q.builder.WhereILike(col, pattern)
+	return q
+}
+
+// LockForUpdate requests a row-level FOR UPDATE lock on supporting dialects.
+func (q *Query) LockForUpdate() *Query {
+	q.builder.LockForUpdate()
+	return q
+}
+
 // WhereNull adds an IS NULL condition.
 func (q *Query) WhereNull(col string) *Query {
 	q.builder.WhereNull(col)

@@ -113,9 +113,6 @@ func (c *Compiler) GenerateCSS(classes []string) string {
 		compBuf.WriteString("\n/* --- Unified Reader & Docs HUD Layout --- */\n")
 		compBuf.WriteString(pairKuiSelectors(readerCSS))
 		compBuf.WriteString("\n")
-		compBuf.WriteString("\n/* --- Universal Framework Components --- */\n")
-		compBuf.WriteString(frameworkCSS)
-		compBuf.WriteString("\n")
 	} else {
 		if purgedBase := strings.TrimSpace(PurgeCSS(pairKuiSelectors(baseCSS), usedMap)); purgedBase != "" {
 			compBuf.WriteString("\n/* --- Core Krewire Components (Purged) --- */\n")
@@ -125,11 +122,6 @@ func (c *Compiler) GenerateCSS(classes []string) string {
 		if purgedReader := strings.TrimSpace(PurgeCSS(pairKuiSelectors(readerCSS), usedMap)); purgedReader != "" {
 			compBuf.WriteString("\n/* --- Unified Reader & Docs HUD Layout (Purged) --- */\n")
 			compBuf.WriteString(purgedReader)
-			compBuf.WriteString("\n")
-		}
-		if purgedFramework := strings.TrimSpace(PurgeCSS(frameworkCSS, usedMap)); purgedFramework != "" {
-			compBuf.WriteString("\n/* --- Universal Framework Components (Purged) --- */\n")
-			compBuf.WriteString(purgedFramework)
 			compBuf.WriteString("\n")
 		}
 	}
