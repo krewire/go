@@ -48,7 +48,7 @@ jobs:
       - name: Provision Sibling Dependencies
         run: |
           mkdir -p ..
-          for repo in hub ui; do
+          for repo in ; do
             if [ ! -d "../${repo}" ]; then
               echo "Cloning krewire/${repo}..."
               git clone --depth 1 "https://github.com/krewire/${repo}.git" "../${repo}"

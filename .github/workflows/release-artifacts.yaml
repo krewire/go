@@ -73,12 +73,6 @@ jobs:
           cache: false      # release builds never reuse a cache another workflow wrote
       - name: Provision Sibling Dependencies
         run: |
-          if [ ! -d "../hub" ]; then
-            git clone --depth 1 https://github.com/krewire/hub.git ../hub
-          fi
-          if [ ! -d "../ui" ]; then
-            git clone --depth 1 https://github.com/krewire/ui.git ../ui
-          fi
       - name: Test the source bundler
         working-directory: .github/scripts/go/srcbundle
         run: GOWORK=off go test -race -count=1 ./...

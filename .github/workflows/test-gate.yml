@@ -55,8 +55,6 @@ jobs:
           cache: false
       - name: Provision sibling dependencies
         run: |
-          if [ ! -d "../hub" ]; then git clone --depth 1 https://github.com/krewire/hub.git ../hub; fi
-          if [ ! -d "../ui" ]; then git clone --depth 1 https://github.com/krewire/ui.git ../ui; fi
       - name: List core module patterns
         id: mods
         run: |
@@ -84,8 +82,6 @@ jobs:
           cache: false
       - name: Provision sibling dependencies
         run: |
-          if [ ! -d "../hub" ]; then git clone --depth 1 https://github.com/krewire/hub.git ../hub; fi
-          if [ ! -d "../ui" ]; then git clone --depth 1 https://github.com/krewire/ui.git ../ui; fi
       - name: Mutation gate on changed lines
         env:
           BASE: ${{ format('origin/{0}', github.base_ref) }}
@@ -113,8 +109,6 @@ jobs:
           cache: false
       - name: Provision sibling dependencies
         run: |
-          if [ ! -d "../hub" ]; then git clone --depth 1 https://github.com/krewire/hub.git ../hub; fi
-          if [ ! -d "../ui" ]; then git clone --depth 1 https://github.com/krewire/ui.git ../ui; fi
       - name: Full mutation run (report-only minimum, drop alerts enforced)
         run: |
           go run ./testing/cmd/testgate mutate -min 0 \

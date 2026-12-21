@@ -35,7 +35,7 @@ jobs:
           cache: false
       - name: Provision Sibling Dependencies
         run: |
-          for repo in hub ui; do
+          for repo in ; do
             [ -d "../${repo}" ] || git clone --depth 1 "https://github.com/krewire/${repo}.git" "../${repo}"
           done
       - name: Repeat adversarial suites (race shake-out)

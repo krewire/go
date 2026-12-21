@@ -71,12 +71,6 @@ jobs:
           cache: false
       - name: Provision Sibling Dependencies
         run: |
-          if [ ! -d "../hub" ]; then
-            git clone --depth 1 https://github.com/krewire/hub.git ../hub
-          fi
-          if [ ! -d "../ui" ]; then
-            git clone --depth 1 https://github.com/krewire/ui.git ../ui
-          fi
       - name: Verify workspace and module manifests
         run: |
           for mod in $(find . -maxdepth 3 -name "go.mod" -not -path "*/.*" -exec dirname {} \; | sort); do
@@ -98,12 +92,6 @@ jobs:
           cache: false
       - name: Provision Sibling Dependencies
         run: |
-          if [ ! -d "../hub" ]; then
-            git clone --depth 1 https://github.com/krewire/hub.git ../hub
-          fi
-          if [ ! -d "../ui" ]; then
-            git clone --depth 1 https://github.com/krewire/ui.git ../ui
-          fi
       - name: go vet across all constituent modules
         run: |
           TARGETS=$(find . -maxdepth 3 -name "go.mod" -not -path "*/.*" -exec dirname {} \; | sed 's|^\./||' | awk '{print "./" $0 "/..."}' | sort | tr '\n' ' ')
@@ -123,12 +111,6 @@ jobs:
           cache: false
       - name: Provision Sibling Dependencies
         run: |
-          if [ ! -d "../hub" ]; then
-            git clone --depth 1 https://github.com/krewire/hub.git ../hub
-          fi
-          if [ ! -d "../ui" ]; then
-            git clone --depth 1 https://github.com/krewire/ui.git ../ui
-          fi
       - name: Layering, peer-decoupling, and platform guards
         run: go test -count=1 -v ./conformance ./errs ./model
 
@@ -146,12 +128,6 @@ jobs:
           cache: false
       - name: Provision Sibling Dependencies
         run: |
-          if [ ! -d "../hub" ]; then
-            git clone --depth 1 https://github.com/krewire/hub.git ../hub
-          fi
-          if [ ! -d "../ui" ]; then
-            git clone --depth 1 https://github.com/krewire/ui.git ../ui
-          fi
       - name: Toolchain contract conformance (reference engine, no LLM credentials)
         env:
           KREW_ENGINE: ""
@@ -180,12 +156,6 @@ jobs:
           cache: false
       - name: Provision Sibling Dependencies
         run: |
-          if [ ! -d "../hub" ]; then
-            git clone --depth 1 https://github.com/krewire/hub.git ../hub
-          fi
-          if [ ! -d "../ui" ]; then
-            git clone --depth 1 https://github.com/krewire/ui.git ../ui
-          fi
       - name: go test across all constituent modules (CGO_ENABLED=0)
         env:
           CGO_ENABLED: "0"
@@ -207,12 +177,6 @@ jobs:
           cache: false
       - name: Provision Sibling Dependencies
         run: |
-          if [ ! -d "../hub" ]; then
-            git clone --depth 1 https://github.com/krewire/hub.git ../hub
-          fi
-          if [ ! -d "../ui" ]; then
-            git clone --depth 1 https://github.com/krewire/ui.git ../ui
-          fi
       - name: go test -race across all constituent modules
         env:
           CGO_ENABLED: "1"   # the race detector requires cgo; only this gate enables it
@@ -234,12 +198,6 @@ jobs:
           cache: false
       - name: Provision Sibling Dependencies
         run: |
-          if [ ! -d "../hub" ]; then
-            git clone --depth 1 https://github.com/krewire/hub.git ../hub
-          fi
-          if [ ! -d "../ui" ]; then
-            git clone --depth 1 https://github.com/krewire/ui.git ../ui
-          fi
       - name: CGO_ENABLED=0 go build across all modules (clean checkout)
         env:
           CGO_ENABLED: "0"
@@ -261,12 +219,6 @@ jobs:
           cache: false
       - name: Provision Sibling Dependencies
         run: |
-          if [ ! -d "../hub" ]; then
-            git clone --depth 1 https://github.com/krewire/hub.git ../hub
-          fi
-          if [ ! -d "../ui" ]; then
-            git clone --depth 1 https://github.com/krewire/ui.git ../ui
-          fi
       - name: GOOS=js GOARCH=wasm go build ./runtime/...
         env:
           CGO_ENABLED: "0"
@@ -288,12 +240,6 @@ jobs:
           cache: false
       - name: Provision Sibling Dependencies
         run: |
-          if [ ! -d "../hub" ]; then
-            git clone --depth 1 https://github.com/krewire/hub.git ../hub
-          fi
-          if [ ! -d "../ui" ]; then
-            git clone --depth 1 https://github.com/krewire/ui.git ../ui
-          fi
       - name: Build every release target
         run: .github/scripts/sh/build-release.sh v0.0.0-ci "dev" "${RUNNER_TEMP}/a"
       - name: Rebuild and compare (bit-for-bit reproducibility)
@@ -329,12 +275,6 @@ jobs:
           cache: false
       - name: Provision Sibling Dependencies
         run: |
-          if [ ! -d "../hub" ]; then
-            git clone --depth 1 https://github.com/krewire/hub.git ../hub
-          fi
-          if [ ! -d "../ui" ]; then
-            git clone --depth 1 https://github.com/krewire/ui.git ../ui
-          fi
       - name: Phase 0 conformance gate (no LLM credentials)
         # Same command developers run locally (krewire/krewire#167).
         run: go run ./conformance/cmd/phase0 -out phase0-report.json
@@ -363,7 +303,7 @@ jobs:
           cache: false
       - name: Provision Sibling Dependencies
         run: |
-          for repo in hub ui krew agent tui; do
+          for repo in krew agent; do
             if [ ! -d "../${repo}" ]; then
               git clone --depth 1 "https://github.com/krewire/${repo}.git" "../${repo}"
             fi
