@@ -348,7 +348,7 @@ func (c *Compiler) renderResets() string {
   --kui-glow-primary: 0 0 24px rgba(57, 211, 83, 0.28);
   --kui-glow-secondary: 0 0 24px rgba(0, 209, 193, 0.24);
   --kui-glow-accent: 0 0 20px rgba(255, 59, 46, 0.22);
-  --kui-hud-grid: rgba(11, 31, 59, 0.045);
+  --kui-hud-grid: rgba(11, 31, 59, 0.065);
 }
 
 html[data-theme="dark"],
@@ -356,7 +356,7 @@ html[data-theme="dark"],
   --kui-glow-primary: 0 0 28px rgba(57, 211, 83, 0.36);
   --kui-glow-secondary: 0 0 28px rgba(0, 209, 193, 0.32);
   --kui-glow-accent: 0 0 24px rgba(255, 92, 82, 0.28);
-  --kui-hud-grid: rgba(156, 176, 203, 0.055);
+  --kui-hud-grid: rgba(156, 176, 203, 0.08);
 }
 
 @keyframes kui-gradient-flow {
@@ -375,23 +375,14 @@ body {
   margin: 0;
   position: relative;
   background-color: var(--bg);
-  color: var(--fg);
-  font-family: var(--ui-font-sans);
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
-}
-
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -2;
-  pointer-events: none;
   background-image:
     linear-gradient(to right, var(--kui-hud-grid) 1px, transparent 1px),
     linear-gradient(to bottom, var(--kui-hud-grid) 1px, transparent 1px);
   background-size: 44px 44px;
-  mask-image: radial-gradient(ellipse 85% 75% at 50% 8%, #000 35%, transparent 100%);
+  color: var(--fg);
+  font-family: var(--ui-font-sans);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
 body::after {
