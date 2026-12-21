@@ -11,7 +11,7 @@
 <body>
 <div class="reading-progress-bar" aria-hidden="true"><div class="reading-progress-fill" id="reading-progress-fill" data-kui-reading-progress></div></div>
 {{template "navbar" .}}
-<div class="layout">
+<div class="docs-layout">
   {{template "sidebar" .}}
   <main>
     {{with .Crumbs}}
@@ -82,6 +82,14 @@
       {{with .Next}}<a class="next" href="{{.Link}}">{{.Title}} &rarr;</a>{{end}}
     </nav>
   </main>
+  {{with .Chapter.Sections}}
+  <aside class="right-rail" aria-label="{{if eq $.Locale "id"}}Di halaman ini{{else}}On this page{{end}}">
+    <div class="right-rail-title">{{if eq $.Locale "id"}}Di halaman ini{{else}}On this page{{end}}</div>
+    <nav class="right-rail-toc">
+      {{range .}}<a href="#{{.ID}}">{{.Title}}</a>{{end}}
+    </nav>
+  </aside>
+  {{end}}
 </div>
 {{template "footer" .}}
 {{if .Book.ExtraJS}}{{range .Book.ExtraJS}}<script src="{{.}}" defer></script>
