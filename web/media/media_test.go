@@ -103,3 +103,47 @@ func TestMediaLifecycle(t *testing.T) {
 		t.Fatalf("delete status = %d", delRec.Code)
 	}
 }
+
+func TestMediaImportURL(t *testing.T) {
+	store, err := NewLocalStore(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// SSRF protection (default allowPrivate=false)
+	strict := NewHandler(store, WithBaseURL("/api/admin/media"))
+	for _, bad := range []string{"http://127.0.0.1/x.png", "http://169.254.169.254/latest", "file:///etc/passwd"} {
+		body, _ := json.Marshal(map[string]string{"url": bad})
+		req := httptest.NewRequest(http.MethodPost, "/api/admin/media/import", bytes.NewReader(body))
+		req.Header.Set("Content-Type", "application/json")
+		rec := httptest.NewRecorder()
+		strict.HandleImportURL(rec, req)
+		if rec.Code != http.StatusBadRequest {
+			t.Errorf("expected 400 for blocked URL %q, got %d (%s)", bad, rec.Code, rec.Body.String())
+		}
+	}
+
+	// Valid import from httptest server (allowPrivate=true for test)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "image/png")
+		_, _ = w.Write([]byte{0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d})
+	}))
+	defer srv.Close()
+
+	h := NewHandler(store, WithBaseURL("/api/admin/media"), WithAllowPrivateURLs(true))
+	body, _ := json.Marshal(map[string]string{"url": srv.URL + "/banner.png"})
+	req := httptest.NewRequest(http.MethodPost, "/api/admin/media/import", bytes.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	rec := httptest.NewRecorder()
+	h.HandleImportURL(rec, req)
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("import status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+	var info FileInfo
+	if err := json.Unmarshal(rec.Body.Bytes(), &info); err != nil {
+		t.Fatal(err)
+	}
+	if !info.IsImage || info.Name != "banner.png" {
+		t.Fatalf("unexpected imported FileInfo: %+v", info)
+	}
+}

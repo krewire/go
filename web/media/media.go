@@ -4,6 +4,7 @@ package media
 
 import (
 	"bytes"
+	"context"
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
@@ -11,8 +12,11 @@ import (
 	"fmt"
 	"io"
 	"mime"
+	"net"
 	"net/http"
+	"net/url"
 	"os"
+	"path"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -29,6 +33,10 @@ var (
 	ErrNotFound = errors.New("media: file not found")
 	// ErrTooLarge indicates the uploaded file exceeds the configured limit.
 	ErrTooLarge = errors.New("media: file exceeds maximum allowed size")
+	// ErrInvalidURL indicates the remote URL is malformed or uses a disallowed scheme.
+	ErrInvalidURL = errors.New("media: invalid url")
+	// ErrBlockedURL indicates the remote URL resolves to a disallowed private/local address.
+	ErrBlockedURL = errors.New("media: url target is blocked")
 )
 
 // FileInfo describes a stored media file.
@@ -291,6 +299,64 @@ func (s *LocalStore) Delete(id string) error {
 	return err
 }
 
+func validateRemoteURL(rawURL string, allowPrivate bool) (*url.URL, error) {
+	u, err := url.Parse(strings.TrimSpace(rawURL))
+	if err != nil || u.Host == "" || (u.Scheme != "http" && u.Scheme != "https") {
+		return nil, ErrInvalidURL
+	}
+	if allowPrivate {
+		return u, nil
+	}
+	host := strings.ToLower(u.Hostname())
+	if host == "localhost" || strings.HasSuffix(host, ".local") {
+		return nil, ErrBlockedURL
+	}
+	if ip := net.ParseIP(host); ip != nil {
+		if ip.IsLoopback() || ip.IsPrivate() || ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() || ip.IsUnspecified() {
+			return nil, ErrBlockedURL
+		}
+		return u, nil
+	}
+	ips, err := net.LookupIP(host)
+	if err != nil {
+		return nil, fmt.Errorf("%w: %v", ErrInvalidURL, err)
+	}
+	for _, ip := range ips {
+		if ip.IsLoopback() || ip.IsPrivate() || ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() || ip.IsUnspecified() {
+			return nil, ErrBlockedURL
+		}
+	}
+	return u, nil
+}
+
+// SaveFromURL downloads a remote HTTP(S) resource with SSRF protection and saves it.
+func (s *LocalStore) SaveFromURL(ctx context.Context, rawURL string, maxBytes int64, client *http.Client, allowPrivate bool) (FileInfo, error) {
+	u, err := validateRemoteURL(rawURL, allowPrivate)
+	if err != nil {
+		return FileInfo{}, err
+	}
+	if client == nil {
+		client = &http.Client{Timeout: 15 * time.Second}
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u.String(), nil)
+	if err != nil {
+		return FileInfo{}, ErrInvalidURL
+	}
+	resp, err := client.Do(req)
+	if err != nil {
+		return FileInfo{}, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return FileInfo{}, fmt.Errorf("media: remote server returned status %d", resp.StatusCode)
+	}
+	filename := path.Base(u.Path)
+	if filename == "" || filename == "/" || filename == "." {
+		filename = "remote-file"
+	}
+	return s.Save(filename, resp.Body, maxBytes)
+}
+
 // Option configures a Handler.
 type Option func(*Handler)
 
@@ -310,11 +376,29 @@ func WithMaxBytes(n int64) Option {
 	}
 }
 
+// WithHTTPClient sets a custom HTTP client used by HandleImportURL.
+func WithHTTPClient(c *http.Client) Option {
+	return func(h *Handler) {
+		if c != nil {
+			h.client = c
+		}
+	}
+}
+
+// WithAllowPrivateURLs allows importing from loopback/private IPs (for testing only).
+func WithAllowPrivateURLs(allow bool) Option {
+	return func(h *Handler) {
+		h.allowPrivate = allow
+	}
+}
+
 // Handler exposes HTTP endpoints for listing, uploading, downloading, and deleting files.
 type Handler struct {
-	store    *LocalStore
-	baseURL  string
-	maxBytes int64
+	store        *LocalStore
+	baseURL      string
+	maxBytes     int64
+	client       *http.Client
+	allowPrivate bool
 }
 
 // NewHandler creates a Handler backed by store.
@@ -323,6 +407,7 @@ func NewHandler(store *LocalStore, opts ...Option) *Handler {
 		store:    store,
 		baseURL:  "/api/media",
 		maxBytes: DefaultMaxBytes,
+		client:   &http.Client{Timeout: 15 * time.Second},
 	}
 	for _, opt := range opts {
 		opt(h)
@@ -431,4 +516,42 @@ func (h *Handler) HandleDelete(w http.ResponseWriter, _ *http.Request, id string
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// HandleImportURL imports a file from a remote HTTP(S) URL.
+// Accepts JSON {"url": "..."} or form-encoded "url".
+func (h *Handler) HandleImportURL(w http.ResponseWriter, r *http.Request) {
+	var rawURL string
+	ct := r.Header.Get("Content-Type")
+	if strings.Contains(ct, "application/json") {
+		var body struct {
+			URL string `json:"url"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&body); err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid json body"})
+			return
+		}
+		rawURL = body.URL
+	} else {
+		_ = r.ParseForm()
+		rawURL = r.FormValue("url")
+	}
+	if strings.TrimSpace(rawURL) == "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "missing url"})
+		return
+	}
+
+	info, err := h.store.SaveFromURL(r.Context(), rawURL, h.maxBytes, h.client, h.allowPrivate)
+	if err != nil {
+		switch {
+		case errors.Is(err, ErrInvalidURL), errors.Is(err, ErrBlockedURL):
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		case errors.Is(err, ErrTooLarge):
+			writeJSON(w, http.StatusRequestEntityTooLarge, map[string]string{"error": "file too large"})
+		default:
+			writeJSON(w, http.StatusBadGateway, map[string]string{"error": "failed to fetch remote url"})
+		}
+		return
+	}
+	writeJSON(w, http.StatusCreated, h.decorate(info))
 }
