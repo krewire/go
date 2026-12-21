@@ -524,7 +524,8 @@ nav.pager a.next::before { content: "Next Chapter"; font-size: 11px; text-transf
 }
 .learning-complete-btn:hover { border-color: var(--primary); }
 .learning-complete-btn.is-completed { background: var(--primary); color: var(--primary-content); border-color: var(--primary); box-shadow: var(--kui-glow-primary); }
-.learning-guide-body { margin-top: 0.95rem; padding-top: 0.9rem; border-top: 1px solid var(--border-subtle); display: grid; gap: 0.9rem; }
+.learning-guide-body { margin-top: 0.95rem; padding-top: 0.9rem; border-top: 1px solid var(--border-subtle); display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.9rem; }
+.lg-block { min-width: 0; }
 .lg-heading { margin: 0; font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--fg-muted); }
 .lg-heading-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.55rem; }
 .lg-section-counter {
@@ -535,13 +536,16 @@ nav.pager a.next::before { content: "Next Chapter"; font-size: 11px; text-transf
 }
 .lg-sections {
   list-style: none; counter-reset: lg-step;
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 0.45rem 0.65rem; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem; margin: 0; padding: 0;
 }
-.lg-sections li { counter-increment: lg-step; min-width: 0; margin: 0; }
+@media (max-width: 639px) {
+  .lg-sections { grid-template-columns: minmax(0, 1fr); }
+}
+.lg-sections li { counter-increment: lg-step; display: flex; min-width: 0; margin: 0; }
 .lg-section-link {
-  display: flex; align-items: center; gap: 0.55rem; min-width: 0;
-  padding: 0.48rem 0.7rem; border-radius: 9px;
+  display: flex; align-items: center; gap: 0.55rem; width: 100%; min-width: 0;
+  padding: 0.5rem 0.72rem; border-radius: 9px;
   font-size: 13px; line-height: 1.35; font-weight: 600;
   color: var(--fg-muted); text-decoration: none;
   background: color-mix(in srgb, var(--bg-2) 72%, transparent);
