@@ -88,9 +88,9 @@
   font-weight: 800;
   padding: 2px 8px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--secondary) 16%, transparent);
-  color: var(--secondary);
-  border: 1px solid color-mix(in srgb, var(--secondary) 36%, transparent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
 }
 .topbar .nav-links { display: flex; align-items: center; gap: 0.25rem; margin-left: auto; }
 .topbar nav a.nav-link {
@@ -174,9 +174,9 @@
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--secondary);
-  background: color-mix(in srgb, var(--secondary) 14%, transparent);
-  border: 1px solid color-mix(in srgb, var(--secondary) 35%, transparent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
   padding: 3px 10px;
   border-radius: 999px;
   display: inline-block;
@@ -208,7 +208,7 @@
 .sidebar-search .search-icon-box {
   position: absolute; left: 10px; display: inline-flex; color: var(--fg-subtle); pointer-events: none;
 }
-.sidebar-search:focus-within .search-icon-box { color: var(--secondary); }
+.sidebar-search:focus-within .search-icon-box { color: var(--accent); }
 .toc-search-input {
   width: 100%;
   height: 36px;
@@ -290,8 +290,8 @@
 .toc-group-count {
   font-family: var(--font-mono); font-size: 10px; font-weight: 700;
   padding: 2px 6px; border-radius: 999px;
-  background: color-mix(in srgb, var(--secondary) 14%, transparent);
-  color: var(--secondary);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
 }
 .toc-toggle {
   flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
@@ -299,7 +299,7 @@
   background: var(--surface-glass, var(--bg-2)); color: var(--fg-muted); cursor: pointer;
   transition: all 0.16s ease;
 }
-.toc-toggle:hover { background: var(--secondary); color: var(--secondary-content); border-color: var(--secondary); }
+.toc-toggle:hover { background: var(--accent); color: #ffffff; border-color: var(--accent); }
 .toc-toggle svg { transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
 .toc-group.open > .toc-parent-row .toc-toggle svg,
 .toc-subgroup.open > .toc-parent-row .toc-toggle svg { transform: rotate(90deg); }
@@ -345,7 +345,7 @@
 }
 .chapter h3 { font-size: 1.16rem; font-weight: 800; margin: 1.65rem 0 0.65rem; }
 .chapter p { margin: 0 0 1rem; color: color-mix(in srgb, var(--fg) 92%, transparent); }
-.chapter a { color: var(--secondary); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.chapter a { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .chapter a:hover { color: var(--primary); }
 .chapter ul, .chapter ol { margin: 0 0 1.1rem; padding-left: 1.4rem; }
 .chapter li { margin-bottom: 0.35rem; }
@@ -521,7 +521,7 @@ nav.pager a.next::before { content: "Next Chapter"; font-size: 11px; text-transf
 .learning-guide-body { margin-top: 0.9rem; padding-top: 0.85rem; border-top: 1px solid var(--border-subtle); display: grid; gap: 0.75rem; }
 .lg-heading { margin: 0 0 0.35rem; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--fg-muted); }
 .lg-heading-row { display: flex; justify-content: space-between; align-items: center; }
-.lg-section-counter { font-family: var(--font-mono); font-size: 11px; color: var(--secondary); font-weight: 700; }
+.lg-section-counter { font-family: var(--font-mono); font-size: 11px; color: var(--accent); font-weight: 700; }
 .lg-sections { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.4rem 0.85rem; margin: 0; padding-left: 1.2rem; }
 .lg-section-link { font-size: 13px; color: var(--fg-muted); text-decoration: none; }
 .lg-section-link:hover, .lg-section-link.is-active { color: var(--primary); font-weight: 700; }
@@ -555,7 +555,7 @@ nav.pager a.next::before { content: "Next Chapter"; font-size: 11px; text-transf
 .right-rail { display: none; }
 .right-rail-title {
   font-family: var(--font-mono); font-size: 0.74rem; text-transform: uppercase;
-  letter-spacing: 0.09em; font-weight: 800; color: var(--secondary); margin-bottom: 0.75rem;
+  letter-spacing: 0.09em; font-weight: 800; color: var(--accent); margin-bottom: 0.75rem;
 }
 .right-rail-toc a {
   display: block; font-size: 0.84rem; color: var(--fg-muted); text-decoration: none;
