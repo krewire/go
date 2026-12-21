@@ -117,6 +117,11 @@ func (c *Compiler) GenerateCSS(classes []string) string {
 		compBuf.WriteString(frameworkCSS)
 		compBuf.WriteString("\n")
 	} else {
+		if purgedBase := strings.TrimSpace(PurgeCSS(pairKuiSelectors(baseCSS), usedMap)); purgedBase != "" {
+			compBuf.WriteString("\n/* --- Core Krewire Components (Purged) --- */\n")
+			compBuf.WriteString(purgedBase)
+			compBuf.WriteString("\n")
+		}
 		if purgedReader := strings.TrimSpace(PurgeCSS(pairKuiSelectors(readerCSS), usedMap)); purgedReader != "" {
 			compBuf.WriteString("\n/* --- Unified Reader & Docs HUD Layout (Purged) --- */\n")
 			compBuf.WriteString(purgedReader)

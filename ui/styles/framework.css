@@ -417,3 +417,22 @@ error-code {
   color: var(--primary);
   border: 1px solid color-mix(in srgb, var(--primary) 34%, transparent);
 }
+
+.badge-text {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+}
+
+.card-default {
+  background: var(--bg-2);
+  border-color: var(--border);
+}
+
+.drawer-title-area {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  flex: 1 1 auto;
+}

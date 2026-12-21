@@ -3,6 +3,7 @@ package styles
 import (
 	"fmt"
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 )
@@ -328,4 +329,31 @@ func escapeJITSelector(cls string) string {
 		b.WriteRune(r)
 	}
 	return b.String()
+}
+
+// DetectMissingClasses returns a sorted list of candidate classes that do not
+// appear in compiledCSS (neither directly nor with CSS-escaped punctuation).
+func DetectMissingClasses(classes []string, compiledCSS string) []string {
+	seen := make(map[string]bool, len(classes))
+	var missing []string
+	for _, raw := range classes {
+		cls := strings.TrimSpace(raw)
+		if cls == "" || seen[cls] || strings.ContainsAny(cls, "{} \t\n") {
+			continue
+		}
+		seen[cls] = true
+		esc := escapeJITSelector(cls)
+		if strings.Contains(compiledCSS, "."+esc) || strings.Contains(compiledCSS, "."+cls) {
+			continue
+		}
+		if strings.HasPrefix(cls, "kui-") {
+			bare := strings.TrimPrefix(cls, "kui-")
+			if strings.Contains(compiledCSS, "."+escapeJITSelector(bare)) || strings.Contains(compiledCSS, "."+bare) {
+				continue
+			}
+		}
+		missing = append(missing, cls)
+	}
+	sort.Strings(missing)
+	return missing
 }

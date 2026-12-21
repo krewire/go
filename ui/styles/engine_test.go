@@ -72,3 +72,11 @@ func TestResolveJITUtility(t *testing.T) {
 		}
 	}
 }
+
+func TestDetectMissingClasses(t *testing.T) {
+	css := `.flex { display: flex; } .text-\[11px\] { font-size: 11px; } .icon-box { display: grid; }`
+	missing := DetectMissingClasses([]string{"flex", "text-[11px]", "kui-icon-box", "nonexistent-cls", "another-miss"}, css)
+	if len(missing) != 2 || missing[0] != "another-miss" || missing[1] != "nonexistent-cls" {
+		t.Fatalf("DetectMissingClasses = %v, want [another-miss nonexistent-cls]", missing)
+	}
+}
