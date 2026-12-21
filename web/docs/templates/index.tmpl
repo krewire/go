@@ -7,11 +7,11 @@
 <title>{{.Book.Title}}</title>
 {{if .Book.ExtraCSS}}{{range .Book.ExtraCSS}}<link rel="stylesheet" href="{{.}}">
 {{end}}{{else}}<link rel="stylesheet" href="{{.Stylesheet}}">
-{{end}}{{if .Theme}}{{.Theme.Script}}{{end}}
+{{end}}
 </head>
 <body>
 {{template "navbar" .}}
-<div class="layout">
+<div class="container layout">
   {{template "sidebar" .}}
   <main>
     <h1>{{.Book.Title}}</h1>
