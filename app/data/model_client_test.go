@@ -16,7 +16,7 @@ type User struct {
 
 func (User) TableName() string { return "users" }
 
-func TestPrismaStyleORMAndLocalStorage(t *testing.T) {
+func TestModelClientAndLocalStorage(t *testing.T) {
 	ctx := context.Background()
 
 	db, err := data.OpenDatabase("sqlite://:memory:")
