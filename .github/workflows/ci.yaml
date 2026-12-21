@@ -69,8 +69,6 @@ jobs:
         with:
           go-version: ${{ env.GO_VERSION }}
           cache: false
-      - name: Provision Sibling Dependencies
-        run: |
       - name: Verify workspace and module manifests
         run: |
           for mod in $(find . -maxdepth 3 -name "go.mod" -not -path "*/.*" -exec dirname {} \; | sort); do
@@ -90,8 +88,6 @@ jobs:
         with:
           go-version: ${{ env.GO_VERSION }}
           cache: false
-      - name: Provision Sibling Dependencies
-        run: |
       - name: go vet across all constituent modules
         run: |
           TARGETS=$(find . -maxdepth 3 -name "go.mod" -not -path "*/.*" -exec dirname {} \; | sed 's|^\./||' | awk '{print "./" $0 "/..."}' | sort | tr '\n' ' ')
@@ -109,8 +105,6 @@ jobs:
         with:
           go-version: ${{ env.GO_VERSION }}
           cache: false
-      - name: Provision Sibling Dependencies
-        run: |
       - name: Layering, peer-decoupling, and platform guards
         run: go test -count=1 -v ./conformance ./errs ./model
 
@@ -126,8 +120,6 @@ jobs:
         with:
           go-version: ${{ env.GO_VERSION }}
           cache: false
-      - name: Provision Sibling Dependencies
-        run: |
       - name: Toolchain contract conformance (reference engine, no LLM credentials)
         env:
           KREW_ENGINE: ""
@@ -154,8 +146,6 @@ jobs:
         with:
           go-version: ${{ matrix.go == 'min' && env.GO_VERSION || 'stable' }}
           cache: false
-      - name: Provision Sibling Dependencies
-        run: |
       - name: go test across all constituent modules (CGO_ENABLED=0)
         env:
           CGO_ENABLED: "0"
@@ -175,8 +165,6 @@ jobs:
         with:
           go-version: ${{ env.GO_VERSION }}
           cache: false
-      - name: Provision Sibling Dependencies
-        run: |
       - name: go test -race across all constituent modules
         env:
           CGO_ENABLED: "1"   # the race detector requires cgo; only this gate enables it
@@ -196,8 +184,6 @@ jobs:
         with:
           go-version: ${{ env.GO_VERSION }}
           cache: false
-      - name: Provision Sibling Dependencies
-        run: |
       - name: CGO_ENABLED=0 go build across all modules (clean checkout)
         env:
           CGO_ENABLED: "0"
@@ -217,8 +203,6 @@ jobs:
         with:
           go-version: ${{ env.GO_VERSION }}
           cache: false
-      - name: Provision Sibling Dependencies
-        run: |
       - name: GOOS=js GOARCH=wasm go build ./runtime/...
         env:
           CGO_ENABLED: "0"
@@ -238,8 +222,6 @@ jobs:
         with:
           go-version: ${{ env.GO_VERSION }}
           cache: false
-      - name: Provision Sibling Dependencies
-        run: |
       - name: Build every release target
         run: .github/scripts/sh/build-release.sh v0.0.0-ci "dev" "${RUNNER_TEMP}/a"
       - name: Rebuild and compare (bit-for-bit reproducibility)
@@ -273,8 +255,6 @@ jobs:
         with:
           go-version: ${{ env.GO_VERSION }}
           cache: false
-      - name: Provision Sibling Dependencies
-        run: |
       - name: Phase 0 conformance gate (no LLM credentials)
         # Same command developers run locally (krewire/krewire#167).
         run: go run ./conformance/cmd/phase0 -out phase0-report.json
@@ -301,8 +281,6 @@ jobs:
         with:
           go-version: ${{ env.GO_VERSION }}
           cache: false
-      - name: Provision Sibling Dependencies
-        run: |
           for repo in krew agent; do
             if [ ! -d "../${repo}" ]; then
               git clone --depth 1 "https://github.com/krewire/${repo}.git" "../${repo}"
