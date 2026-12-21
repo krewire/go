@@ -21,6 +21,7 @@ type Config struct {
 	Debug           bool
 	ShutdownTimeout time.Duration
 	CORSOrigins     []string
+	DatabaseURL     string
 }
 
 // Normalize fills production-safe defaults on Config.
@@ -57,6 +58,9 @@ func (c Config) Normalize() Config {
 	}
 	if c.ShutdownTimeout <= 0 {
 		c.ShutdownTimeout = 10 * time.Second
+	}
+	if c.DatabaseURL == "" {
+		c.DatabaseURL = strings.TrimSpace(os.Getenv("DATABASE_URL"))
 	}
 	return c
 }

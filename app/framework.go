@@ -8,6 +8,7 @@ package krewire
 
 import (
 	"context"
+	"io/fs"
 	"log/slog"
 	"net/http"
 	"os"
@@ -57,22 +58,23 @@ func (p ProviderFunc) Register(app *Application) error { return p.Fn(app) }
 
 // Application is the modular composite runtime container for a Krewire Framework app.
 type Application struct {
-	cfg       fwcfg.Config
-	logger    *slog.Logger
-	container *container.Container
-	kernel    *fwhttp.Kernel
-	cache     data.Cache
-	db        *orm.DB
-	storage   data.Storage
-	mailer    fwmail.Mailer
-	workers   *worker.Manager
-	infraReg  *infra.Registry
-	modules   []Module
-	providers []Provider
-	onStart   []func(context.Context) error
-	onStop    []func(context.Context) error
-	mu        sync.RWMutex
-	booted    bool
+	cfg        fwcfg.Config
+	logger     *slog.Logger
+	container  *container.Container
+	kernel     *fwhttp.Kernel
+	cache      data.Cache
+	db         *orm.DB
+	migrations fs.FS
+	storage    data.Storage
+	mailer     fwmail.Mailer
+	workers    *worker.Manager
+	infraReg   *infra.Registry
+	modules    []Module
+	providers  []Provider
+	onStart    []func(context.Context) error
+	onStop     []func(context.Context) error
+	mu         sync.RWMutex
+	booted     bool
 }
 
 // New creates a production-ready Krewire Framework Application composing
@@ -126,6 +128,12 @@ func (a *Application) Health() *observe.Health { return a.kernel.Health }
 
 // Metrics returns the observability metrics registry.
 func (a *Application) Metrics() *observe.Registry { return a.kernel.Metrics }
+
+// WithMigrations registers embedded SQL migrations to run automatically on Boot.
+func (a *Application) WithMigrations(fsys fs.FS) *Application {
+	a.migrations = fsys
+	return a
+}
 
 // Cache returns the configured swappable cache port (pkg.krewire.com/go/data/cache).
 func (a *Application) Cache() data.Cache { return a.cache }
@@ -187,6 +195,19 @@ func (a *Application) Boot(ctx context.Context) error {
 	defer a.mu.Unlock()
 	if a.booted {
 		return nil
+	}
+	if a.db == nil && a.cfg.DatabaseURL != "" {
+		db, err := data.OpenDatabase(a.cfg.DatabaseURL)
+		if err != nil {
+			return err
+		}
+		a.db = db
+		a.container.Bind("db", db)
+	}
+	if a.db != nil && a.migrations != nil {
+		if err := data.MigrateFS(ctx, a.db, a.migrations); err != nil {
+			return err
+		}
 	}
 	for _, m := range a.modules {
 		if err := m.Register(a); err != nil {
