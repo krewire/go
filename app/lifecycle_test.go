@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"testing"
 	"testing/fstest"
 
@@ -85,5 +86,23 @@ func TestTwoPhaseProviderAndControllerViews(t *testing.T) {
 	app.ServeHTTP(rec, req)
 	if rec.Code != http.StatusOK || rec.Body.String() != "<h1>Ship</h1>" {
 		t.Fatalf("GET /tasks/index = %d %q", rec.Code, rec.Body.String())
+	}
+}
+
+func TestAutoDiscoverViewsDir(t *testing.T) {
+	dir := t.TempDir()
+	t.Chdir(dir)
+
+	if err := os.MkdirAll("views", 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile("views/welcome.kiw", []byte("<h1>Hello {{.Name}}</h1>"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	app := krewire.New(krewire.Config{Name: "auto-views", Environment: "test"})
+	got, err := app.View("welcome", map[string]string{"Name": "Krewire"})
+	if err != nil || got != "<h1>Hello Krewire</h1>" {
+		t.Fatalf("auto-discovered app.View(welcome) = %q, %v", got, err)
 	}
 }

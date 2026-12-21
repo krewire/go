@@ -117,6 +117,12 @@ func New(cfg Config) *Application {
 	cont.Bind("logger", logger)
 	cont.Bind("cache", memCache)
 	cont.Bind("mailer", a.mailer)
+	for _, dir := range []string{"views", "web/views", "resources/views"} {
+		if info, err := os.Stat(dir); err == nil && info.IsDir() {
+			a.WithViewsDir(dir)
+			break
+		}
+	}
 	return a
 }
 
