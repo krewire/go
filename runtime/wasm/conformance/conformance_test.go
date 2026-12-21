@@ -11,9 +11,9 @@ import (
 	"strings"
 	"testing"
 
+	"pkg.krewire.com/go/runtime/wasm/mount"
 	ftest "pkg.krewire.com/go/testing"
 	"pkg.krewire.com/go/testing/browser"
-	"pkg.krewire.com/go/runtime/wasm/mount"
 	"pkg.krewire.com/go/ui/kiw"
 	"pkg.krewire.com/go/web/server/ssg"
 )
