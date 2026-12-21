@@ -250,3 +250,15 @@ func generateRepository(root, name string) error {
 	fmt.Printf("created %s\n", filepath.ToSlash(rel))
 	return nil
 }
+
+// generateResource scaffolds a domain-first model, ORM repository, and migration.
+func generateResource(root, name string) error {
+	if err := os.MkdirAll(filepath.Join(root, "app", "modules"), 0o755); err != nil {
+		return err
+	}
+	if err := generateModel(root, name); err != nil {
+		return err
+	}
+	slug := strings.ReplaceAll(toSlug(strings.TrimSuffix(name, ".go")), "-", "_")
+	return generateMigration(root, "create_"+slug+"s")
+}

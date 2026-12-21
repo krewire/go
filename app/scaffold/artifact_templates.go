@@ -255,33 +255,27 @@ type %s struct {
 }
 
 func domainRepositoryTemplate(pkg, pascal, table string) string {
-	rec := strings.ToLower(pascal[:1]) + pascal[1:] + "Record"
-	constName := table + "Table"
 	return fmt.Sprintf(`package %s
 
-import "time"
+import (
+	"pkg.krewire.com/go/data/orm"
+	"pkg.krewire.com/go/data/orm/repository"
+)
 
-const %s = "%s"
+const %sTable = "%s"
 
-type %s struct {
-	ID        int64     `+"`"+`db:"id"`+"`"+`
-	CreatedAt time.Time `+"`"+`db:"created_at"`+"`"+`
-	UpdatedAt time.Time `+"`"+`db:"updated_at"`+"`"+`
+// Repository provides type-safe persistence for %s using Krewire ORM.
+type Repository struct {
+	*repository.BaseRepository[%s]
 }
 
-// TableName maps %s to the %q database table.
-func (%s) TableName() string {
-	return %s
-}
-
-func (r %s) toDomain() %s {
-	return %s{
-		ID:        r.ID,
-		CreatedAt: r.CreatedAt,
-		UpdatedAt: r.UpdatedAt,
+// NewRepository binds %s to the %q database table.
+func NewRepository(db *orm.DB) *Repository {
+	return &Repository{
+		BaseRepository: repository.New[%s](db, %sTable),
 	}
 }
-`, pkg, constName, table, rec, rec, table, rec, constName, rec, pascal, pascal)
+`, pkg, table, table, pascal, pascal, pascal, table, pascal, table)
 }
 
 func middlewareTemplate(pascal string) string {

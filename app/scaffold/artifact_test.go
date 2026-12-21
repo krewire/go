@@ -140,7 +140,39 @@ func TestMakeArtifact_DomainFirstModel(t *testing.T) {
 		t.Fatalf("read domain repository.go: %v", err)
 	}
 	repoSrc := string(repoBytes)
-	if !strings.Contains(repoSrc, `const tasksTable = "tasks"`) || !strings.Contains(repoSrc, "func (taskRecord) TableName() string") {
-		t.Errorf("repository.go missing expected table mapping:\n%s", repoSrc)
+	if !strings.Contains(repoSrc, `const tasksTable = "tasks"`) || !strings.Contains(repoSrc, "repository.New[Task](db, tasksTable)") {
+		t.Errorf("repository.go missing expected ORM repository binding:\n%s", repoSrc)
+	}
+	if strings.Contains(repoSrc, "taskRecord") || strings.Contains(repoSrc, "toDomain") {
+		t.Errorf("repository.go should reuse orm/repository without duplicate record struct:\n%s", repoSrc)
+	}
+}
+
+func TestMakeArtifact_Resource(t *testing.T) {
+	tmpDir := t.TempDir()
+	if err := MakeArtifact(tmpDir, "resource", "Order"); err != nil {
+		t.Fatalf("MakeArtifact resource Order failed: %v", err)
+	}
+	for _, rel := range []string{
+		filepath.Join("app", "modules", "orders", "model.go"),
+		filepath.Join("app", "modules", "orders", "repository.go"),
+	} {
+		if _, err := os.Stat(filepath.Join(tmpDir, rel)); err != nil {
+			t.Errorf("expected %s to exist: %v", rel, err)
+		}
+	}
+	files, err := os.ReadDir(filepath.Join(tmpDir, "database", "migrations"))
+	if err != nil {
+		t.Fatalf("read migrations dir: %v", err)
+	}
+	var found bool
+	for _, f := range files {
+		if strings.HasSuffix(f.Name(), "_create_orders.go") {
+			found = true
+			break
+		}
+	}
+	if !found {
+		t.Errorf("expected *_create_orders.go migration, got %v", files)
 	}
 }
