@@ -96,6 +96,38 @@ func generateModel(root, name string) error {
 	pascal := toPascal(name)
 	slug := toSlug(name)
 
+	// Domain-first layout: when app/modules/ exists, scaffold a pure domain
+	// model alongside a dedicated repository that owns table mapping.
+	if hasDir(root, filepath.Join("app", "modules")) {
+		pkg := strings.ReplaceAll(slug, "-", "_") + "s"
+		table := pkg
+		destDir := filepath.Join(root, "app", "modules", pkg)
+		if err := os.MkdirAll(destDir, 0o755); err != nil {
+			return err
+		}
+
+		modelPath := filepath.Join(destDir, "model.go")
+		if _, err := os.Stat(modelPath); err == nil {
+			rel, _ := filepath.Rel(root, modelPath)
+			return fmt.Errorf("model already exists at %s", rel)
+		}
+		if err := safeWriteArtifact(root, modelPath, []byte(domainModelTemplate(pkg, pascal))); err != nil {
+			return err
+		}
+		relModel, _ := filepath.Rel(root, modelPath)
+		fmt.Printf("created %s\n", filepath.ToSlash(relModel))
+
+		repoPath := filepath.Join(destDir, "repository.go")
+		if _, err := os.Stat(repoPath); os.IsNotExist(err) {
+			if err := safeWriteArtifact(root, repoPath, []byte(domainRepositoryTemplate(pkg, pascal, table))); err != nil {
+				return err
+			}
+			relRepo, _ := filepath.Rel(root, repoPath)
+			fmt.Printf("created %s\n", filepath.ToSlash(relRepo))
+		}
+		return nil
+	}
+
 	destDir := filepath.Join(root, "internal", "models")
 	if hasDir(root, "models") {
 		destDir = filepath.Join(root, "models")

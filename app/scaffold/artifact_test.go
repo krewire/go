@@ -118,3 +118,29 @@ func TestMakeArtifact_PathTraversalSanitization(t *testing.T) {
 		t.Fatal("CRITICAL: file written outside project root via path traversal!")
 	}
 }
+
+func TestMakeArtifact_DomainFirstModel(t *testing.T) {
+	tmpDir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(tmpDir, "app", "modules"), 0o755); err != nil {
+		t.Fatalf("mkdir app/modules: %v", err)
+	}
+	if err := MakeArtifact(tmpDir, "model", "Task"); err != nil {
+		t.Fatalf("MakeArtifact model Task failed: %v", err)
+	}
+	modelBytes, err := os.ReadFile(filepath.Join(tmpDir, "app", "modules", "tasks", "model.go"))
+	if err != nil {
+		t.Fatalf("read domain model.go: %v", err)
+	}
+	modelSrc := string(modelBytes)
+	if strings.Contains(modelSrc, "TableName") || strings.Contains(modelSrc, "db:") {
+		t.Errorf("domain model.go must not contain TableName or db tags:\n%s", modelSrc)
+	}
+	repoBytes, err := os.ReadFile(filepath.Join(tmpDir, "app", "modules", "tasks", "repository.go"))
+	if err != nil {
+		t.Fatalf("read domain repository.go: %v", err)
+	}
+	repoSrc := string(repoBytes)
+	if !strings.Contains(repoSrc, `const tasksTable = "tasks"`) || !strings.Contains(repoSrc, "func (taskRecord) TableName() string") {
+		t.Errorf("repository.go missing expected table mapping:\n%s", repoSrc)
+	}
+}

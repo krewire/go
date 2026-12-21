@@ -237,26 +237,51 @@ func Status(ctx context.Context, db *orm.DB) ([]migrate.Status, error) {
 }
 
 func modelTemplate(pascal string) string {
-	table := strings.ToLower(pascal) + "s"
-	return fmt.Sprintf(`package models
+	return domainModelTemplate("models", pascal)
+}
 
-import (
-	"pkg.krewire.com/go/data/orm"
-)
+func domainModelTemplate(pkg, pascal string) string {
+	return fmt.Sprintf(`package %s
 
-// %s represents the %s domain entity.
+import "time"
+
+// %s represents the %s domain entity (free of database tags or table names).
 type %s struct {
-	orm.BaseModel
-
-	// Define your model fields, e.g.:
-	// Name  string `+"`"+`json:"name" orm:"column:name"`+"`"+`
+	ID        int64     `+"`"+`json:"id"`+"`"+`
+	CreatedAt time.Time `+"`"+`json:"created_at"`+"`"+`
+	UpdatedAt time.Time `+"`"+`json:"updated_at"`+"`"+`
+}
+`, pkg, pascal, pascal, pascal)
 }
 
-// TableName returns the database table name for %s.
+func domainRepositoryTemplate(pkg, pascal, table string) string {
+	rec := strings.ToLower(pascal[:1]) + pascal[1:] + "Record"
+	constName := table + "Table"
+	return fmt.Sprintf(`package %s
+
+import "time"
+
+const %s = "%s"
+
+type %s struct {
+	ID        int64     `+"`"+`db:"id"`+"`"+`
+	CreatedAt time.Time `+"`"+`db:"created_at"`+"`"+`
+	UpdatedAt time.Time `+"`"+`db:"updated_at"`+"`"+`
+}
+
+// TableName maps %s to the %q database table.
 func (%s) TableName() string {
-	return "%s"
+	return %s
 }
-`, pascal, pascal, pascal, pascal, pascal, table)
+
+func (r %s) toDomain() %s {
+	return %s{
+		ID:        r.ID,
+		CreatedAt: r.CreatedAt,
+		UpdatedAt: r.UpdatedAt,
+	}
+}
+`, pkg, constName, table, rec, rec, table, rec, constName, rec, pascal, pascal)
 }
 
 func middlewareTemplate(pascal string) string {
