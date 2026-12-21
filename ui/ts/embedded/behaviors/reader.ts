@@ -52,6 +52,8 @@
         var cur = doc.documentElement.getAttribute('data-theme') || 'dark';
         var next = cur === 'dark' ? 'light' : 'dark';
         doc.documentElement.setAttribute('data-theme', next);
+        doc.documentElement.classList.toggle('dark', next === 'dark');
+        doc.documentElement.style.colorScheme = next;
         try { root.localStorage.setItem('krewire-theme', next); } catch (_) {}
       });
     });
