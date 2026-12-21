@@ -12,7 +12,10 @@
 .bg-accent { background-color: var(--accent); }
 .bg-bg { background-color: var(--bg); }
 .bg-error { background-color: var(--error); }
-.bg-glass { background: rgba(255, 255, 255, 0.65); backdrop-filter: blur(16px) saturate(180%); -webkit-backdrop-filter: blur(16px) saturate(180%); }
+.bg-glass { background: var(--surface-glass); backdrop-filter: blur(var(--glass-blur, 16px)) saturate(var(--glass-saturate, 180%)); -webkit-backdrop-filter: blur(var(--glass-blur, 16px)) saturate(var(--glass-saturate, 180%)); }
+.bg-glass-subtle { background: var(--surface-glass-subtle); backdrop-filter: blur(var(--glass-blur-sm, 10px)) saturate(var(--glass-saturate, 180%)); -webkit-backdrop-filter: blur(var(--glass-blur-sm, 10px)) saturate(var(--glass-saturate, 180%)); }
+.bg-glass-strong { background: var(--surface-glass-strong); backdrop-filter: blur(var(--glass-blur-lg, 24px)) saturate(var(--glass-saturate, 180%)); -webkit-backdrop-filter: blur(var(--glass-blur-lg, 24px)) saturate(var(--glass-saturate, 180%)); }
+.shadow-glass { box-shadow: var(--glass-shadow); }
 .bg-info { background-color: var(--info, #3b82f6); }
 .bg-muted { background-color: var(--bg-2); }
 .bg-primary { background-color: var(--primary); }
@@ -21,7 +24,7 @@
 .bg-subtle { background-color: var(--surface-subtle, var(--bg-2)); }
 .bg-success { background-color: var(--success, #10b981); }
 .bg-surface { background-color: var(--surface); }
-.bg-surface-glass { background: var(--surface-glass, rgba(255, 255, 255, 0.78)); backdrop-filter: blur(12px) saturate(160%); -webkit-backdrop-filter: blur(12px) saturate(160%); }
+.bg-surface-glass { background: var(--surface-glass); backdrop-filter: blur(var(--glass-blur, 16px)) saturate(var(--glass-saturate, 180%)); -webkit-backdrop-filter: blur(var(--glass-blur, 16px)) saturate(var(--glass-saturate, 180%)); }
 .bg-transparent { background-color: transparent; }
 .bg-warning { background-color: var(--warning, #f59e0b); }
 .bg-white { background-color: #ffffff; }

@@ -122,9 +122,17 @@
   --ui-shadow-xl: var(--shadow-xl);
 
   /* Modern Glassmorphic Surface Tokens */
-  --surface-glass: rgba(244, 246, 248, 0.84);
-  --border-glass: rgba(15, 23, 42, 0.10);
-  --glass-blur: 12px;
+  --surface-glass: rgba(255, 255, 255, 0.72);
+  --surface-glass-strong: rgba(255, 255, 255, 0.86);
+  --surface-glass-subtle: rgba(246, 248, 247, 0.56);
+  --border-glass: rgba(17, 22, 19, 0.08);
+  --border-glass-highlight: rgba(255, 255, 255, 0.82);
+  --glass-blur: 16px;
+  --glass-blur-sm: 10px;
+  --glass-blur-lg: 24px;
+  --glass-saturate: 180%;
+  --glass-shadow: 0 8px 32px rgba(9, 12, 10, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --glass-shadow-hover: 0 16px 40px rgba(9, 12, 10, 0.12), 0 0 0 1px color-mix(in srgb, var(--primary, #39D353) 28%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.94);
 
   /* Legacy aliases for backwards compatibility */
   --pop-border: 1px solid var(--border, #e2ded4);
@@ -313,9 +321,17 @@ html.dark,
   --ui-shadow-lg: var(--shadow-lg);
 
   /* Modern Glassmorphic Surface Tokens (Dark) */
-  --surface-glass: rgba(12, 18, 29, 0.82);
-  --border-glass: rgba(148, 163, 184, 0.12);
-  --glass-blur: 14px;
+  --surface-glass: rgba(16, 21, 18, 0.68);
+  --surface-glass-strong: rgba(16, 21, 18, 0.84);
+  --surface-glass-subtle: rgba(16, 21, 18, 0.46);
+  --border-glass: rgba(242, 245, 243, 0.10);
+  --border-glass-highlight: rgba(242, 245, 243, 0.18);
+  --glass-blur: 18px;
+  --glass-blur-sm: 12px;
+  --glass-blur-lg: 28px;
+  --glass-saturate: 170%;
+  --glass-shadow: 0 12px 36px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  --glass-shadow-hover: 0 18px 44px rgba(0, 0, 0, 0.52), 0 0 24px rgba(57, 211, 83, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.15);
 
   /* Legacy aliases for backwards compatibility */
   --pop-border: 1px solid #1E293B;

@@ -91,19 +91,20 @@
   min-width: 0;
   flex-direction: column;
   border-radius: var(--ui-radius-lg, 14px);
-  background: var(--surface-glass, rgba(255, 255, 255, 0.78));
-  backdrop-filter: blur(var(--glass-blur, 12px)) saturate(160%);
-  -webkit-backdrop-filter: blur(var(--glass-blur, 12px)) saturate(160%);
+  background: var(--surface-glass);
+  backdrop-filter: blur(var(--glass-blur, 16px)) saturate(var(--glass-saturate, 180%));
+  -webkit-backdrop-filter: blur(var(--glass-blur, 16px)) saturate(var(--glass-saturate, 180%));
   padding: 1.25rem;
-  border: 1px solid var(--border-glass, rgba(226, 222, 212, 0.75));
-  box-shadow: 0 4px 20px -2px rgba(11, 31, 59, 0.06), 0 2px 6px -1px rgba(11, 31, 59, 0.04);
+  border: 1px solid var(--border-glass);
+  border-top-color: var(--border-glass-highlight);
+  box-shadow: var(--glass-shadow);
   transition: transform var(--ui-duration-fast) var(--ui-ease-standard), box-shadow var(--ui-duration-fast) var(--ui-ease-standard), border-color var(--ui-duration-fast) var(--ui-ease-standard);
   box-sizing: border-box;
 }
 .card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 28px -4px rgba(11, 31, 59, 0.1), 0 4px 10px -2px rgba(11, 31, 59, 0.05);
-  border-color: rgba(57, 211, 83, 0.4);
+  box-shadow: var(--glass-shadow-hover);
+  border-color: color-mix(in srgb, var(--primary, #39D353) 42%, var(--border-glass));
 }
 .card-clickable {
   text-decoration: none;
@@ -111,35 +112,76 @@
   cursor: pointer;
 }
 .card-featured {
-  background: var(--surface-featured-glass, rgba(242, 237, 228, 0.85));
-  backdrop-filter: blur(var(--glass-blur, 12px)) saturate(160%);
-  -webkit-backdrop-filter: blur(var(--glass-blur, 12px)) saturate(160%);
-  border-color: rgba(57, 211, 83, 0.5);
-  box-shadow: 0 8px 24px -2px rgba(57, 211, 83, 0.12), 0 2px 6px -1px rgba(11, 31, 59, 0.04);
+  background: color-mix(in srgb, var(--primary, #39D353) 6%, var(--surface-glass-strong, var(--surface-glass)));
+  backdrop-filter: blur(var(--glass-blur, 16px)) saturate(var(--glass-saturate, 180%));
+  -webkit-backdrop-filter: blur(var(--glass-blur, 16px)) saturate(var(--glass-saturate, 180%));
+  border-color: color-mix(in srgb, var(--primary, #39D353) 45%, var(--border-glass));
+  border-top-color: color-mix(in srgb, var(--primary, #39D353) 55%, var(--border-glass-highlight));
+  box-shadow: var(--glass-shadow), 0 0 24px -6px color-mix(in srgb, var(--primary, #39D353) 22%, transparent);
 }
 .card-glass, .glass {
-  background: rgba(255, 255, 255, 0.65);
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  box-shadow: 0 8px 32px 0 rgba(11, 31, 59, 0.08);
+  background: var(--surface-glass);
+  backdrop-filter: blur(var(--glass-blur, 16px)) saturate(var(--glass-saturate, 180%));
+  -webkit-backdrop-filter: blur(var(--glass-blur, 16px)) saturate(var(--glass-saturate, 180%));
+  border: 1px solid var(--border-glass);
+  border-top-color: var(--border-glass-highlight);
+  box-shadow: var(--glass-shadow);
+}
+.glass-subtle {
+  background: var(--surface-glass-subtle);
+  backdrop-filter: blur(var(--glass-blur-sm, 10px)) saturate(var(--glass-saturate, 180%));
+  -webkit-backdrop-filter: blur(var(--glass-blur-sm, 10px)) saturate(var(--glass-saturate, 180%));
+  border: 1px solid var(--border-glass);
+}
+.glass-strong, .glass-panel {
+  background: var(--surface-glass-strong);
+  backdrop-filter: blur(var(--glass-blur-lg, 24px)) saturate(var(--glass-saturate, 180%));
+  -webkit-backdrop-filter: blur(var(--glass-blur-lg, 24px)) saturate(var(--glass-saturate, 180%));
+  border: 1px solid var(--border-glass);
+  border-top-color: var(--border-glass-highlight);
+  box-shadow: var(--glass-shadow);
+}
+.glass-emerald {
+  background: color-mix(in srgb, var(--primary, #39D353) 10%, var(--surface-glass));
+  backdrop-filter: blur(var(--glass-blur, 16px)) saturate(var(--glass-saturate, 180%));
+  -webkit-backdrop-filter: blur(var(--glass-blur, 16px)) saturate(var(--glass-saturate, 180%));
+  border: 1px solid color-mix(in srgb, var(--primary, #39D353) 28%, var(--border-glass));
+  border-top-color: color-mix(in srgb, var(--primary, #39D353) 40%, var(--border-glass-highlight));
+  box-shadow: var(--glass-shadow), 0 0 28px -10px color-mix(in srgb, var(--primary, #39D353) 28%, transparent);
+}
+.glass-pill {
+  background: var(--surface-glass-strong);
+  backdrop-filter: blur(var(--glass-blur-sm, 10px)) saturate(var(--glass-saturate, 180%));
+  -webkit-backdrop-filter: blur(var(--glass-blur-sm, 10px)) saturate(var(--glass-saturate, 180%));
+  border: 1px solid var(--border-glass);
+  border-top-color: var(--border-glass-highlight);
+  border-radius: 9999px;
+  box-shadow: var(--glass-shadow);
 }
 [data-theme="dark"] .card:hover,
 .dark .card:hover {
-  border-color: rgba(57, 211, 83, 0.5);
-  box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.5), 0 0 14px rgba(57, 211, 83, 0.15);
+  border-color: color-mix(in srgb, var(--primary, #39D353) 50%, var(--border-glass));
+  box-shadow: var(--glass-shadow-hover);
 }
 [data-theme="dark"] .card-featured,
 .dark .card-featured {
-  background: rgba(26, 56, 101, 0.8);
-  border-color: rgba(57, 211, 83, 0.5);
-  box-shadow: 0 8px 24px -2px rgba(0, 0, 0, 0.4), 0 0 12px rgba(57, 211, 83, 0.2);
+  background: color-mix(in srgb, var(--primary, #39D353) 8%, var(--surface-glass-strong));
+  border-color: color-mix(in srgb, var(--primary, #39D353) 48%, var(--border-glass));
+  box-shadow: var(--glass-shadow), 0 0 24px -4px rgba(57, 211, 83, 0.2);
 }
 [data-theme="dark"] .card-glass,
-[data-theme="dark"] .glass {
-  background: rgba(11, 31, 59, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45);
+[data-theme="dark"] .glass,
+.dark .card-glass,
+.dark .glass {
+  background: var(--surface-glass);
+  border: 1px solid var(--border-glass);
+  border-top-color: var(--border-glass-highlight);
+  box-shadow: var(--glass-shadow);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .card, .card-glass, .glass, .glass-subtle, .glass-strong, .glass-panel, .glass-emerald, .glass-pill {
+    background: var(--surface);
+  }
 }
 .card-head {
   display: flex;
