@@ -214,9 +214,9 @@ func TestEquipStatic(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	assertFileContains(t, filepath.Join(dir, "pages/index.kiw"), "My Site")
-	assertFileContains(t, filepath.Join(dir, "layouts/Base.kiw"), "{{.Content}}")
-	assertFileContains(t, filepath.Join(dir, "components/Hero.kiw"), "Getting Started")
+	assertFileContains(t, filepath.Join(dir, "views/pages/index.kiw"), "My Site")
+	assertFileContains(t, filepath.Join(dir, "views/layouts/Base.kiw"), "{{.Content}}")
+	assertFileContains(t, filepath.Join(dir, "views/components/Hero.kiw"), "Getting Started")
 	if _, err := os.Stat(filepath.Join(dir, "public/favicon.svg")); err != nil {
 		t.Errorf("public/favicon.svg should exist: %v", err)
 	}

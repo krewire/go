@@ -1,6 +1,6 @@
 // Package-level file for the static site (VariantStatic):
 // krew init --site (or krew new <project> --site) writes a file-based site layout
-// with pages/, layouts/, components/, public/, and a clean krewire.yaml.
+// with views/{pages,layouts,components}/, public/, and a clean krewire.yaml.
 package scaffold
 
 import (
@@ -19,9 +19,9 @@ func equipStatic(opts EquipOptions) ([]string, error) {
 		title = opts.Name
 	}
 	files := []file{
-		{"pages/index.kiw", staticIndexKiwTemplate(title)},
-		{"layouts/Base.kiw", staticBaseLayoutTemplate()},
-		{"components/Hero.kiw", staticHeroComponentTemplate()},
+		{"views/pages/index.kiw", staticIndexKiwTemplate(title)},
+		{"views/layouts/Base.kiw", staticBaseLayoutTemplate()},
+		{"views/components/Hero.kiw", staticHeroComponentTemplate()},
 		{"public/favicon.svg", staticFaviconTemplate()},
 		{"README.md", staticReadmeTemplate(opts.Name)},
 	}
@@ -86,7 +86,7 @@ func staticBaseLayoutTemplate() string {
 func staticHeroComponentTemplate() string {
 	return `<div class="kui-card kui-p-6 kui-text-left">
   <h3 class="kui-card-title">Getting Started</h3>
-  <p class="kui-text-sm kui-text-muted kui-m-0">Edit <code class="kui-code-inline">pages/index.kiw</code> to customize this page, or run <code class="kui-code-inline">krew dev</code> to preview changes with instant rebuild.</p>
+  <p class="kui-text-sm kui-text-muted kui-m-0">Edit <code class="kui-code-inline">views/pages/index.kiw</code> to customize this page, or run <code class="kui-code-inline">krew dev</code> to preview changes with instant rebuild.</p>
 </div>
 `
 }

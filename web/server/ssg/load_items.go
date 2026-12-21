@@ -89,8 +89,16 @@ func loadInstalledPackages(site *Site, root string) {
 	}
 }
 
+func resolveViewDir(root, sub string) string {
+	vdir := filepath.Join(root, "views", sub)
+	if st, err := os.Stat(vdir); err == nil && st.IsDir() {
+		return vdir
+	}
+	return filepath.Join(root, sub)
+}
+
 func loadProjectComponents(site *Site, root string) {
-	compsDir := filepath.Join(root, "components")
+	compsDir := resolveViewDir(root, "components")
 	for _, p := range findKiwFiles(compsDir) {
 		mod, err := kiwdsl.ParseKiwFile(p)
 		if err != nil {
@@ -131,7 +139,7 @@ func loadProjectComponents(site *Site, root string) {
 }
 
 func loadLayouts(site *Site, root string) {
-	for _, p := range findKiwFiles(filepath.Join(root, "layouts")) {
+	for _, p := range findKiwFiles(resolveViewDir(root, "layouts")) {
 		mod, err := kiwdsl.ParseKiwFile(p)
 		if err != nil {
 			continue
@@ -205,8 +213,10 @@ func loadCollections(root string) (map[string]*Collection, map[string]any) {
 }
 
 func loadPages(site *Site, root string, meta *meta, collections map[string]*Collection) {
-	for _, p := range findKiwFiles(filepath.Join(root, "pages")) {
-		rel, _ := filepath.Rel(filepath.Join(root, "pages"), p)
+	pagesDir := resolveViewDir(root, "pages")
+	layoutsDir := resolveViewDir(root, "layouts")
+	for _, p := range findKiwFiles(pagesDir) {
+		rel, _ := filepath.Rel(pagesDir, p)
 		if strings.HasPrefix(filepath.Base(p), "_") || strings.Contains(rel, string(filepath.Separator)+"_") {
 			continue
 		}
@@ -237,11 +247,11 @@ func loadPages(site *Site, root string, meta *meta, collections map[string]*Coll
 				}
 				layout := strFromFM(mod.Frontmatter, "layout", "")
 				if layout == "" {
-					if _, err := os.Stat(filepath.Join(root, "layouts", collectionName+".kiw")); err == nil {
+					if _, err := os.Stat(filepath.Join(layoutsDir, collectionName+".kiw")); err == nil {
 						layout = collectionName
-					} else if _, err := os.Stat(filepath.Join(root, "layouts", "Post.kiw")); err == nil {
+					} else if _, err := os.Stat(filepath.Join(layoutsDir, "Post.kiw")); err == nil {
 						layout = "Post"
-					} else if _, err := os.Stat(filepath.Join(root, "layouts", "Base.kiw")); err == nil {
+					} else if _, err := os.Stat(filepath.Join(layoutsDir, "Base.kiw")); err == nil {
 						layout = "Base"
 					}
 				}
@@ -289,7 +299,7 @@ func loadPages(site *Site, root string, meta *meta, collections map[string]*Coll
 		title := strFromFM(mod.Frontmatter, "title", meta.Title)
 		layout := strFromFM(mod.Frontmatter, "layout", "")
 		if layout == "" {
-			if _, err := os.Stat(filepath.Join(root, "layouts", "Base.kiw")); err == nil {
+			if _, err := os.Stat(filepath.Join(layoutsDir, "Base.kiw")); err == nil {
 				layout = "Base"
 			}
 		}
