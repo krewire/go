@@ -543,7 +543,7 @@ button:disabled, input:disabled, textarea:disabled, select:disabled {
   }
 }
 
-.container-site {
+.container {
   width: 100%;
   min-width: 0;
   max-width: var(--ui-max-width-site);
@@ -555,31 +555,31 @@ button:disabled, input:disabled, textarea:disabled, select:disabled {
 }
 
 @media (min-width: 640px) {
-  .container-site {
+  .container {
     padding-left: 1.5rem;
     padding-right: 1.5rem;
   }
 }
 @media (min-width: 768px) {
-  .container-site {
+  .container {
     padding-left: 2rem;
     padding-right: 2rem;
   }
 }
 @media (min-width: 1024px) {
-  .container-site {
+  .container {
     padding-left: 2.5rem;
     padding-right: 2.5rem;
   }
 }
 @media (min-width: 1280px) {
-  .container-site {
+  .container {
     padding-left: 3rem;
     padding-right: 3rem;
   }
 }
 @media (min-width: 1536px) {
-  .container-site {
+  .container {
     padding-left: 4rem;
     padding-right: 4rem;
   }
@@ -730,7 +730,7 @@ html[data-theme="dark"] .navbar,
   border-bottom: 1px solid var(--border) !important;
 }
 
-.navbar .container-site {
+.navbar .container {
   padding-top: 0.875rem !important;
   padding-bottom: 0.875rem !important;
 }
@@ -798,7 +798,7 @@ html[data-theme="dark"] .navbar,
 .capitalize { text-transform: capitalize; }
 .container { width: 100%; max-width: 1240px; margin-left: auto; margin-right: auto; padding-left: 1rem; padding-right: 1rem; }
 .container-fluid { width: 100%; padding-left: 1rem; padding-right: 1rem; margin-left: auto; margin-right: auto; }
-.container-site { width: 100%; min-width: 0; max-width: var(--ui-max-width-site, 108rem); margin-left: auto; margin-right: auto; padding-left: 1rem; padding-right: 1rem; }
+.container { width: 100%; min-width: 0; max-width: var(--ui-max-width-site, 108rem); margin-left: auto; margin-right: auto; padding-left: 1rem; padding-right: 1rem; }
 .cursor-default { cursor: default; }
 .cursor-not-allowed { cursor: not-allowed; }
 .cursor-pointer { cursor: pointer; }

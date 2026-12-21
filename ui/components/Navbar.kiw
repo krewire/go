@@ -1,5 +1,5 @@
 <header class="navbar" data-kiw-component="Navbar">
-  <div class="container-site flex items-center justify-between gap-3 py-3.5">
+  <div class="container flex items-center justify-between gap-3 py-3.5">
     <div class="navbar-brand-slot flex items-center gap-3 min-w-0">
       {#if showSidebarToggle}
       <Hamburger id="site-sidebar-toggle" label="Open navigation" controls="site-sidebar" data-drawer-toggle="site-sidebar" class="lg:hidden sidebar-toggle shrink-0" />
@@ -185,7 +185,7 @@ if (typeof window !== 'undefined' && !window.__kuiDropdownListenerInstalled) {
 </script>
 
 <style>
-.navbar .container-site {
+.navbar .container {
   padding-top: 0.875rem !important;
   padding-bottom: 0.875rem !important;
 }

@@ -15,7 +15,7 @@
           <svg class="dropdown-chevron transition-transform duration-150 shrink-0" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>
         </summary>
         <div class="dropdown-menu-fullwidth">
-          <div class="container-site py-6 px-4 sm:px-6 lg:px-8">
+          <div class="container py-6 px-4 sm:px-6 lg:px-8">
             <!-- Header Strip -->
             <div class="flex items-center justify-between pb-3 mb-4 border-b border-border-subtle">
               <div class="flex items-center gap-2">

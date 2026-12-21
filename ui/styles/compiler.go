@@ -617,10 +617,15 @@ func (c *Compiler) renderAnimations() string {
 
 [data-` + c.prefix + `reveal],
 [` + c.prefix + `reveal] {
-  opacity: 0;
-  transform: translateY(18px);
+  opacity: 1;
+  transform: none;
   transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: opacity, transform;
+}
+html.reveal-ready [data-` + c.prefix + `reveal]:not(.` + c.prefix + `reveal-in),
+html.reveal-ready [` + c.prefix + `reveal]:not(.` + c.prefix + `reveal-in) {
+  opacity: 0;
+  transform: translateY(18px);
 }
 [data-` + c.prefix + `reveal="fade-in"],
 [` + c.prefix + `reveal="fade-in"] {

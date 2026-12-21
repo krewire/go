@@ -589,7 +589,7 @@ html[data-theme="dark"] .navbar,
   border-bottom: 1px solid var(--border-subtle, var(--border)) !important;
   background-color: color-mix(in srgb, var(--bg) 82%, transparent) !important;
 }
-.navbar .container-site {
+.navbar .container {
   display: flex;
   align-items: center;
   justify-content: space-between;

@@ -550,11 +550,9 @@ func resolveBaseUtility(cls string) string {
 	case "max-h-fit":
 		return "max-height: fit-content;"
 	case "container":
-		return "width: 100%; max-width: 1240px; margin-left: auto; margin-right: auto; padding-left: 1rem; padding-right: 1rem;"
+		return "width: 100%; min-width: 0; max-width: var(--ui-max-width-site, 108rem); margin-left: auto; margin-right: auto; padding-left: 1rem; padding-right: 1rem;"
 	case "container-fluid":
 		return "width: 100%; padding-left: 1rem; padding-right: 1rem; margin-left: auto; margin-right: auto;"
-	case "container-site":
-		return "width: 100%; min-width: 0; max-width: var(--ui-max-width-site, 108rem); margin-left: auto; margin-right: auto; padding-left: 1rem; padding-right: 1rem;"
 	case "section-py":
 		return "padding-top: 3rem; padding-bottom: 3rem;"
 	case "section-py-sm":
@@ -1296,7 +1294,7 @@ func resolveColorOpacity(cls string) string {
 // for inclusion in pre-compiled static bundles.
 func GenerateStaticUtilities() string {
 	classes := []string{
-		"container", "container-fluid", "container-site",
+		"container", "container-fluid", "container",
 		"flex", "inline-flex", "grid", "inline-grid", "block", "inline-block", "hidden",
 		"flex-col", "flex-row", "flex-wrap", "flex-nowrap",
 		"items-start", "items-center", "items-end", "items-baseline", "items-stretch",
