@@ -47,7 +47,7 @@
   -webkit-backdrop-filter: blur(16px) saturate(160%);
 }
 .topbar nav {
-  max-width: 82rem;
+  max-width: 88rem;
   margin: 0 auto;
   padding: 0.75rem 1.25rem;
   display: flex;
@@ -67,7 +67,7 @@
 }
 .topbar .brand-icon {
   width: auto;
-  height: 1.125rem;
+  height: 1.5rem;
   border-radius: 0;
   background: transparent;
   color: var(--primary);
@@ -82,7 +82,8 @@
 .topbar .brand-icon svg { height: 100%; width: auto; display: block; }
 .topbar .brand-logo { width: 32px; height: 32px; border-radius: 8px; object-fit: contain; }
 .topbar .brand-text { font-weight: 900; font-size: 15px; }
-.topbar .brand .badge {
+.topbar .brand .badge,
+.topbar .brand .brand-badge {
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 800;
@@ -472,7 +473,7 @@ nav.pager a.next::before { content: "Next Chapter"; font-size: 11px; text-transf
   color: var(--fg-muted);
   font-size: 0.85rem;
 }
-.site-footer .inner { max-width: 82rem; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem; }
+.site-footer .inner { max-width: 88rem; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem; }
 .site-footer a { color: var(--primary); font-weight: 600; text-decoration: none; }
 
 /* ── Learning Guide & Progress Telemetry ───────────────────────────────────── */

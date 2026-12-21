@@ -36,7 +36,7 @@ header.top-bar, .top-bar {
   box-shadow: none;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--secondary, #0d9488);
+  color: var(--accent, #15803D);
 }
 .metric-card {
   background: var(--surface, #ffffff);
