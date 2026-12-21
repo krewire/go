@@ -33,10 +33,6 @@ body {
   margin: 0;
   position: relative;
   background-color: var(--bg);
-  background-image:
-    linear-gradient(to right, var(--kui-hud-grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--kui-hud-grid) 1px, transparent 1px);
-  background-size: 44px 44px;
   color: var(--fg);
   font-family: var(--ui-font-sans);
   line-height: 1.5;
