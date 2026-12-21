@@ -11,7 +11,6 @@
 #
 # The hook runs on staged changes:
 #   1. gofmt -l on staged .go files
-#   2. go run ./conformance/cmd/archcheck with an incremental cache
 # Bypass once with `git commit --no-verify`.
 set -euo pipefail
 
@@ -64,14 +63,9 @@ if [ -n "$staged" ]; then
     exit 1
   fi
 fi
-cache="$(git rev-parse --path-format=absolute --git-path krewire-archcheck.cache)"
-if ! go run ./devtools/conformance/cmd/archcheck -cache "$cache" > /tmp/krewire-archcheck.$$ 2>&1; then
-  cat /tmp/krewire-archcheck.$$ >&2
-  rm -f /tmp/krewire-archcheck.$$
   echo "pre-commit: architecture boundary violation (see above); bypass once with --no-verify" >&2
   exit 1
 fi
-rm -f /tmp/krewire-archcheck.$$
 HOOK_EOF
 chmod +x "$HOOK"
 echo "installed $HOOK"

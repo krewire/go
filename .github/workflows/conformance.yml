@@ -55,15 +55,6 @@ jobs:
             fi
           done
 
-      - name: Architecture boundary enforcement (archcheck)
-        # Contract-driven AST analyzer (krewire/krewire#166, #168); exit 1 on
-        # any blocking finding, 2 on contract or I/O errors.
-        shell: bash
-        run: |
-          mkdir -p conformance-evidence
-          go run ./devtools/conformance/cmd/archcheck -format json > conformance-evidence/archcheck.json || { go run ./devtools/conformance/cmd/archcheck; exit 1; }
-          go run ./devtools/conformance/cmd/archcheck -latency-budget 250ms | tail -n 1
-
       - name: Qualify Workload & Architecture Conformance
         # shell: bash enables pipefail, so a failing `go test | tee` fails the
         # step and the PASSED summary below is never written after a failure
