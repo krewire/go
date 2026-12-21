@@ -776,8 +776,8 @@ html[data-theme="dark"] .drawer,
   color: var(--fg);
 }
 .brand-icon {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: auto;
+  height: 1.125rem;
   padding: 0;
   border-radius: 0;
   background: transparent;
@@ -788,8 +788,8 @@ html[data-theme="dark"] .drawer,
   flex-shrink: 0;
 }
 .brand-icon svg {
-  width: 100%;
   height: 100%;
+  width: auto;
   display: block;
 }
 .brand-name {

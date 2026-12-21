@@ -66,8 +66,8 @@
   letter-spacing: -0.025em;
 }
 .topbar .brand-icon {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: auto;
+  height: 1.125rem;
   border-radius: 0;
   background: transparent;
   color: var(--primary);
@@ -79,7 +79,7 @@
   box-shadow: none;
   flex-shrink: 0;
 }
-.topbar .brand-icon svg { width: 100%; height: 100%; display: block; }
+.topbar .brand-icon svg { height: 100%; width: auto; display: block; }
 .topbar .brand-logo { width: 32px; height: 32px; border-radius: 8px; object-fit: contain; }
 .topbar .brand-text { font-weight: 900; font-size: 15px; }
 .topbar .brand .badge {

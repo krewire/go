@@ -122,8 +122,8 @@
   --ui-shadow-xl: var(--shadow-xl);
 
   /* Modern Glassmorphic Surface Tokens */
-  --surface-glass: rgba(255, 255, 255, 0.78);
-  --border-glass: rgba(226, 222, 212, 0.75);
+  --surface-glass: rgba(244, 246, 248, 0.84);
+  --border-glass: rgba(15, 23, 42, 0.10);
   --glass-blur: 12px;
 
   /* Legacy aliases for backwards compatibility */
@@ -165,51 +165,51 @@
   --ui-z-toast: 1600;
 
   /* =========================================================================
-     6. CODE GARDEN LIGHT THEME PALETTE (Default - Krewire Brand)
+     6. CODE GARDEN LIGHT THEME PALETTE (Default - Cool Titanium & Deep Slate)
      ========================================================================= */
-  --bg: #FAF8F4;
-  --bg-2: #F2EDE4;
-  --bg-3: #E8E2D5;
-  --bg-subtle: rgba(11, 31, 59, 0.04);
-  --fg: #0B1F3B;
-  --fg-muted: #57677d;
-  --fg-subtle: #8fa2bc;
+  --bg: #F4F6F8;
+  --bg-2: #E9EEF3;
+  --bg-3: #DCE3EB;
+  --bg-subtle: rgba(10, 15, 26, 0.04);
+  --fg: #0A0F1A;
+  --fg-muted: #475569;
+  --fg-subtle: #64748B;
 
-  --border: #e2ded4;
-  --border-subtle: #ede9e0;
+  --border: #CBD5E1;
+  --border-subtle: #E2E8F0;
   --border-focus: #39D353;
 
   --primary: #39D353;
-  --primary-content: #0B1F3B;
-  --primary-hover: #2ecc50;
-  --primary-active: #28b846;
-  --primary-subtle: rgba(57, 211, 83, 0.14);
+  --primary-content: #06130B;
+  --primary-hover: #2FC449;
+  --primary-active: #26A93E;
+  --primary-subtle: rgba(57, 211, 83, 0.12);
 
-  --secondary: #00D1C1;
-  --secondary-content: #0B1F3B;
-  --secondary-hover: #00b8aa;
-  --secondary-subtle: rgba(0, 209, 193, 0.14);
+  --secondary: #1E293B;
+  --secondary-content: #F8FAFC;
+  --secondary-hover: #0F172A;
+  --secondary-subtle: rgba(30, 41, 59, 0.10);
 
-  --accent: #FF3B2E;
-  --accent-content: #ffffff;
-  --accent-hover: #e0281b;
-  --accent-subtle: rgba(255, 59, 46, 0.14);
+  --accent: #312E81;
+  --accent-content: #F8FAFC;
+  --accent-hover: #1E1B4B;
+  --accent-subtle: rgba(49, 46, 129, 0.12);
 
   --success: #39D353;
-  --success-content: #0B1F3B;
-  --info: #0284c7;
+  --success-content: #06130B;
+  --info: #0369A1;
   --info-content: #ffffff;
-  --warning: #f59e0b;
-  --warning-content: #0B1F3B;
-  --error: #FF3B2E;
+  --warning: #B45309;
+  --warning-content: #ffffff;
+  --error: #B91C1C;
   --error-content: #ffffff;
 
-  --dot-color: rgba(11, 31, 59, 0.06);
+  --dot-color: rgba(10, 15, 26, 0.06);
 
   /* Scrollbar */
-  --scrollbar-track: #F2EDE4;
-  --scrollbar-thumb: #d8d3c8;
-  --scrollbar-thumb-hover: #8fa2bc;
+  --scrollbar-track: #E9EEF3;
+  --scrollbar-thumb: #CBD5E1;
+  --scrollbar-thumb-hover: #64748B;
 
   /* Semantic UI Aliases */
   --ui-bg: var(--bg);
@@ -243,62 +243,62 @@
 
   /* Surface & Semantic Colors */
   --surface: #ffffff;
-  --surface-muted: var(--bg-2);
+  --surface-muted: #EEF2F6;
   --text: var(--fg);
   --text-muted: var(--fg-muted);
 
   /* Canonical Brand Accent Palette */
-  --accent-cyan: #00D1C1;
+  --accent-cyan: #0F766E;
   --accent-green: #39D353;
-  --accent-red: #FF3B2E;
-  --accent-yellow: #f59e0b;
-  --accent-purple: #8b5cf6;
+  --accent-red: #B91C1C;
+  --accent-yellow: #B45309;
+  --accent-purple: #4338CA;
 
   --show-sun: inline;
   --show-moon: none;
 }
 
 /* =========================================================================
-   7. CODE GARDEN DARK THEME PALETTE (Krewire Brand)
+   7. CODE GARDEN DARK THEME PALETTE (Obsidian-Carbon & Midnight Steel)
    ========================================================================= */
 [data-theme="dark"],
 html.dark,
 .dark {
-  --bg: #0B1F3B;
-  --bg-2: #071527;
-  --bg-3: #0f284a;
-  --bg-subtle: rgba(250, 248, 244, 0.05);
-  --fg: #FAF8F4;
-  --fg-muted: #9cb0cb;
-  --fg-subtle: #657e9f;
+  --bg: #070B12;
+  --bg-2: #0C121D;
+  --bg-3: #131C2B;
+  --bg-subtle: rgba(241, 245, 249, 0.05);
+  --fg: #F1F5F9;
+  --fg-muted: #94A3B8;
+  --fg-subtle: #64748B;
 
-  --border: #1c3a63;
-  --border-subtle: #132c4d;
+  --border: #1E293B;
+  --border-subtle: #151E2E;
   --border-focus: #39D353;
 
   --primary: #39D353;
-  --primary-content: #0B1F3B;
-  --primary-hover: #5eed75;
+  --primary-content: #06130B;
+  --primary-hover: #4CE066;
   --primary-active: #39D353;
-  --primary-subtle: rgba(57, 211, 83, 0.18);
+  --primary-subtle: rgba(57, 211, 83, 0.16);
 
-  --secondary: #00D1C1;
-  --secondary-content: #0B1F3B;
-  --secondary-hover: #33ddd0;
-  --secondary-subtle: rgba(0, 209, 193, 0.18);
+  --secondary: #1D3557;
+  --secondary-content: #E2E8F0;
+  --secondary-hover: #274775;
+  --secondary-subtle: rgba(29, 53, 87, 0.35);
 
-  --accent: #FF5C52;
-  --accent-content: #ffffff;
-  --accent-hover: #ff7870;
-  --accent-subtle: rgba(255, 92, 82, 0.18);
+  --accent: #4338CA;
+  --accent-content: #EEF2FF;
+  --accent-hover: #4F46E5;
+  --accent-subtle: rgba(67, 56, 202, 0.24);
 
   --success: #39D353;
-  --success-content: #0B1F3B;
-  --info: #38bdf8;
-  --info-content: #0B1F3B;
-  --warning: #fbbf24;
-  --warning-content: #0B1F3B;
-  --error: #f87171;
+  --success-content: #06130B;
+  --info: #0284C7;
+  --info-content: #ffffff;
+  --warning: #D97706;
+  --warning-content: #06130B;
+  --error: #DC2626;
   --error-content: #ffffff;
 
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
@@ -313,23 +313,23 @@ html.dark,
   --ui-shadow-lg: var(--shadow-lg);
 
   /* Modern Glassmorphic Surface Tokens (Dark) */
-  --surface-glass: rgba(17, 38, 70, 0.75);
-  --border-glass: rgba(255, 255, 255, 0.08);
+  --surface-glass: rgba(12, 18, 29, 0.82);
+  --border-glass: rgba(148, 163, 184, 0.12);
   --glass-blur: 14px;
 
   /* Legacy aliases for backwards compatibility */
-  --pop-border: 1px solid #1c3a63;
-  --pop-border-thin: 1px solid #132c4d;
+  --pop-border: 1px solid #1E293B;
+  --pop-border-thin: 1px solid #151E2E;
   --pop-shadow: var(--shadow-sm);
   --pop-shadow-lg: var(--shadow-md);
   --pop-shadow-sm: var(--shadow-sm);
   --pop-shadow-hover: var(--shadow-md);
 
-  --dot-color: rgba(250, 248, 244, 0.06);
+  --dot-color: rgba(241, 245, 249, 0.05);
 
   /* Scrollbar */
-  --scrollbar-track: #071527;
-  --scrollbar-thumb: #1c3a63;
+  --scrollbar-track: #0C121D;
+  --scrollbar-thumb: #1E293B;
   --scrollbar-thumb-hover: #39D353;
 
   /* Elevation */
@@ -350,17 +350,17 @@ html.dark,
   --ghost-content: var(--fg);
 
   /* Surface & Semantic Colors */
-  --surface: #111814;
-  --surface-muted: #18221d;
+  --surface: #0E1522;
+  --surface-muted: #141D2E;
   --text: var(--fg);
   --text-muted: var(--fg-muted);
 
   /* Canonical Brand Accent Palette */
-  --accent-cyan: #2dd4bf;
-  --accent-green: #34d399;
-  --accent-red: #f87171;
-  --accent-yellow: #fbbf24;
-  --accent-purple: #a78bfa;
+  --accent-cyan: #115E59;
+  --accent-green: #39D353;
+  --accent-red: #DC2626;
+  --accent-yellow: #D97706;
+  --accent-purple: #6366F1;
 
   --show-sun: none;
   --show-moon: inline;
