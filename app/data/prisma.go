@@ -8,7 +8,7 @@ import (
 	"pkg.krewire.com/go/data/orm"
 )
 
-// FindArgs configures Prisma-style query filtering, ordering, and pagination.
+// FindArgs configures type-safe query filtering, ordering, and pagination.
 type FindArgs struct {
 	Where   map[string]any
 	Select  []string
@@ -18,12 +18,12 @@ type FindArgs struct {
 	Preload []string
 }
 
-// ModelClient provides a Prisma-inspired, type-safe CRUD facade over pkg.krewire.com/go/data/orm.
+// ModelClient provides a type-safe CRUD facade over pkg.krewire.com/go/data/orm.
 type ModelClient[T any] struct {
 	db *orm.DB
 }
 
-// Model returns a Prisma-style ModelClient[T] bound to db.
+// Model returns a type-safe ModelClient[T] bound to db.
 func Model[T any](db *orm.DB) *ModelClient[T] {
 	return &ModelClient[T]{db: db}
 }
