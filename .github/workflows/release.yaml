@@ -91,7 +91,7 @@ jobs:
             if [ -z "${mod}" ] || [ "${mod}" = "version" ]; then
               sed -n 's/^var CurrentVersion = MustParseVersion("\(.*\)")$/\1/p' version/version.go
             else
-              sed -n "s/^[[:space:]]*\"${mod}\":[[:space:]]*MustParseVersion(\"\(.*\)\"),$/\1/p" version/modules.go
+              sed -n "s/^[[:space:]]*\"${mod}\":[[:space:]]*MustParseVersion(\"\(.*\)\"),$/\1/p" core/version/modules.go
             fi
           }
 
