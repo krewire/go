@@ -90,8 +90,8 @@ func internalConfigTemplate() string {
 		"import (\n" +
 		"\t\"fmt\"\n" +
 		"\t\"os\"\n\n" +
-		"\trconfig \"pkg.krewire.com/go/config\"\n" +
-		"\tvalidation \"pkg.krewire.com/go/validation\"\n" +
+		"\trconfig \"pkg.krewire.com/go/core/config\"\n" +
+		"\tvalidation \"pkg.krewire.com/go/security/validation\"\n" +
 		")\n\n" +
 		"// Metadata holds zero-config application metadata.\n" +
 		"type Metadata struct {\n" +
@@ -117,7 +117,7 @@ func internalConfigTemplate() string {
 		"\t}\n" +
 		"\treturn \":8080\"\n" +
 		"}\n\n" +
-		"// Env returns the environment variable for key, or fallback if unset or empty (KWL-CFGV-005).\n" +
+		"// Env returns the environment variable for key, or fallback if unset or empty.\n" +
 		"func Env(key, fallback string) string {\n" +
 		"\tif val := os.Getenv(key); val != \"\" {\n" +
 		"\t\treturn val\n" +
@@ -142,14 +142,14 @@ func internalConfigTemplate() string {
 }
 
 func internalHttpTemplate() string {
-	return "// Package http contains the application's HTTP layer (FRK-STR-003): handlers\n" +
+	return "// Package http contains the application's HTTP layer: handlers\n" +
 		"// and routes for the JSON API.\n" +
 		"package http\n\n" +
 		"import (\n" +
 		"\t\"net/http\"\n\n" +
 		"\trvapp \"pkg.krewire.com/go/app\"\n" +
-		"\trvweb \"pkg.krewire.com/go/web\"\n" +
-		"\tvalidation \"pkg.krewire.com/go/validation\"\n" +
+		"\trvweb \"pkg.krewire.com/go/web/server\"\n" +
+		"\tvalidation \"pkg.krewire.com/go/security/validation\"\n" +
 		")\n\n" +
 		"// Handler serves the JSON API endpoints.\n" +
 		"type Handler struct{}\n\n" +

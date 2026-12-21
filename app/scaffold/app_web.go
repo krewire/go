@@ -3,7 +3,7 @@ package scaffold
 import "strings"
 
 func webLayoutsShellTemplate() string {
-	return "// Package layouts defines the application page shells (FRK-STR-006).\n" +
+	return "// Package layouts defines the application page shells.\n" +
 		"package layouts\n\n" +
 		"import \"pkg.krewire.com/go/web/server/ssg\"\n\n" +
 		"const shellBody = \"<!DOCTYPE html>\\n\" +\n" +
@@ -35,7 +35,7 @@ func webLayoutsShellTemplate() string {
 
 func webPagesTemplate() string {
 	return `// Package pages defines the application's SSR page definitions
-// (FRK-STR-006): data + mounts registered at assembly time.
+// data and mounts registered at assembly time.
 package pages
 
 import (
@@ -85,7 +85,7 @@ func Register(a *web.App) {
 
 func webThemeTemplate() string {
 	return `// Package theme defines the application palette and toggle styling
-// (FRK-STR-006). Palette default: orange neon light/dark, as the ecosystem
+// Palette default: emerald light/dark.
 // default.
 package theme
 
@@ -102,7 +102,7 @@ func New() *ui.Theme {
 }
 
 func webComponentsTemplate() string {
-	body := strings.ReplaceAll(`// Package components defines the application's SSR components (FRK-STR-006).
+	body := strings.ReplaceAll(`// Package components defines the application's SSR components.
 // Pages reference these by name via PageSpec.Root.
 package components
 

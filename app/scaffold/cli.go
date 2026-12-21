@@ -118,8 +118,8 @@ func cliConfigTemplate() string {
 		"import (\n" +
 		"\t\"fmt\"\n" +
 		"\t\"os\"\n\n" +
-		"\trconfig \"pkg.krewire.com/go/config\"\n" +
-		"\tvalidation \"pkg.krewire.com/go/validation\"\n" +
+		"\trconfig \"pkg.krewire.com/go/core/config\"\n" +
+		"\tvalidation \"pkg.krewire.com/go/security/validation\"\n" +
 		")\n\n" +
 		"// Metadata holds zero-config CLI metadata.\n" +
 		"type Metadata struct {\n" +

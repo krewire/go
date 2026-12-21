@@ -42,7 +42,7 @@ func pinnedVersion(v string) string {
 }
 
 func dotenvExampleTemplate(name string) string {
-	return fmt.Sprintf(`# %s environment configuration (KWN-Q7X4M KWL-CFGV-005)
+	return fmt.Sprintf(`# %s environment configuration
 APP_NAME=%s
 APP_ENV=local
 APP_DEBUG=true
