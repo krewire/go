@@ -40,16 +40,16 @@ func TestModuleVersionsMatchesGoWork(t *testing.T) {
 }
 
 func TestModuleVersionLookup(t *testing.T) {
-	v, ok := ModuleVersion("core/version")
+	v, ok := ModuleVersion("core")
 	if !ok {
-		t.Fatal("expected version module to be registered")
+		t.Fatal("expected core module to be registered")
 	}
 	if v.String() != CurrentVersion.String() {
-		t.Fatalf("version module = %s, want %s", v, CurrentVersion)
+		t.Fatalf("core module = %s, want %s", v, CurrentVersion)
 	}
 
-	if v, ok := ModuleVersion("./cmd/krewire-go"); !ok || v.Major != 0 {
-		t.Fatalf("expected ./cmd/krewire-go to resolve, got (%v, %v)", v, ok)
+	if v, ok := ModuleVersion("./app"); !ok || v.Major != 0 {
+		t.Fatalf("expected ./app to resolve, got (%v, %v)", v, ok)
 	}
 
 	if _, ok := ModuleVersion("nonexistent-module"); ok {
