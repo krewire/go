@@ -28,16 +28,16 @@ type orderClause struct {
 
 // QueryBuilder constructs SQL statements safely across dialects.
 type QueryBuilder struct {
-	dialect    Dialect
-	table      string
-	columns    []string
-	distinct   bool
-	joins      []joinClause
-	wheres     []whereCondition
-	groups     []string
-	havings    []string
-	havingArgs []interface{}
-	orders     []orderClause
+	dialect       Dialect
+	table         string
+	columns       []string
+	distinct      bool
+	joins         []joinClause
+	wheres        []whereCondition
+	groups        []string
+	havings       []string
+	havingArgs    []interface{}
+	orders        []orderClause
 	limitVal      int
 	offsetVal     int
 	lockForUpdate bool

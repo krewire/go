@@ -50,7 +50,7 @@ jobs:
         shell: bash
         run: |
           go run ./conformance/cmd/phase0 -out phase0-audit.json
-          go run ./conformance/cmd/archcheck -sync-doc docs/foundation/architecture.md
+          go run ./devtools/conformance/cmd/archcheck -sync-doc docs/foundation/architecture.md
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

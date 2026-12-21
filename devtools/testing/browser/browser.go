@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	ftest "pkg.krewire.com/go/devtools/testing"
 	"golang.org/x/net/html"
+	ftest "pkg.krewire.com/go/devtools/testing"
 )
 
 // Browser is a lightweight headless browser for testing (KWF-TST-N8R-001).

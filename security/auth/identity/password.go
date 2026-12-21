@@ -9,8 +9,8 @@ import (
 	"strconv"
 	"strings"
 
-	"pkg.krewire.com/go/core/errors"
 	"golang.org/x/crypto/pbkdf2"
+	"pkg.krewire.com/go/core/errors"
 )
 
 const (

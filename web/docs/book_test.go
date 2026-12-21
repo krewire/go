@@ -506,14 +506,14 @@ func TestChrome(t *testing.T) {
 	}
 	for _, want := range []string{
 		`class="topbar"`,
-		`href="/docs/"`,      // navbar brand
-		`>Krewire</a>`,       // navbar extra link
-		`>GitHub</a>`,        // navbar extra link
-		`class="sidebar"`,    // sidebar
-		`href="/docs/one"`,   // sidebar entry
-		`href="/docs/two"`,   // sidebar entry
-		`Krewire Book — MIT`, // footer text
-		`class="kui-btn kui-btn-primary"`,      // start reading CTA
+		`href="/docs/"`,                   // navbar brand
+		`>Krewire</a>`,                    // navbar extra link
+		`>GitHub</a>`,                     // navbar extra link
+		`class="sidebar"`,                 // sidebar
+		`href="/docs/one"`,                // sidebar entry
+		`href="/docs/two"`,                // sidebar entry
+		`Krewire Book — MIT`,              // footer text
+		`class="kui-btn kui-btn-primary"`, // start reading CTA
 	} {
 		if !strings.Contains(string(index), want) {
 			t.Errorf("index.html missing %q", want)

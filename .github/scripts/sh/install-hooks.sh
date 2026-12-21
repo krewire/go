@@ -65,7 +65,7 @@ if [ -n "$staged" ]; then
   fi
 fi
 cache="$(git rev-parse --path-format=absolute --git-path krewire-archcheck.cache)"
-if ! go run ./conformance/cmd/archcheck -cache "$cache" > /tmp/krewire-archcheck.$$ 2>&1; then
+if ! go run ./devtools/conformance/cmd/archcheck -cache "$cache" > /tmp/krewire-archcheck.$$ 2>&1; then
   cat /tmp/krewire-archcheck.$$ >&2
   rm -f /tmp/krewire-archcheck.$$
   echo "pre-commit: architecture boundary violation (see above); bypass once with --no-verify" >&2

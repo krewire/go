@@ -61,8 +61,8 @@ jobs:
         shell: bash
         run: |
           mkdir -p conformance-evidence
-          go run ./conformance/cmd/archcheck -format json > conformance-evidence/archcheck.json || { go run ./conformance/cmd/archcheck; exit 1; }
-          go run ./conformance/cmd/archcheck -latency-budget 250ms | tail -n 1
+          go run ./devtools/conformance/cmd/archcheck -format json > conformance-evidence/archcheck.json || { go run ./devtools/conformance/cmd/archcheck; exit 1; }
+          go run ./devtools/conformance/cmd/archcheck -latency-budget 250ms | tail -n 1
 
       - name: Qualify Workload & Architecture Conformance
         # shell: bash enables pipefail, so a failing `go test | tee` fails the

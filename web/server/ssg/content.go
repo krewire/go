@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"pkg.krewire.com/go/web/markdown"
 	"gopkg.in/yaml.v3"
+	"pkg.krewire.com/go/web/markdown"
 )
 
 // ContentConfig holds frontmatter fields for content pages.

@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"pkg.krewire.com/go/security/auth/identity"
 	"golang.org/x/crypto/pbkdf2"
+	"pkg.krewire.com/go/security/auth/identity"
 )
 
 func makeCustomHash(algo string, iters int, salt []byte, key []byte) string {
