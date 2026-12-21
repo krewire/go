@@ -1,7 +1,6 @@
-// Package krewtest provides an expressive, PestPHP/Vitest-inspired testing
-// framework for Go, featuring BDD suites (Describe, It, BeforeEach, AfterEach),
-// fluent assertions (Expect(t, val).ToEqual(...)), and HTTP handler assertions.
-package krewtest
+// Package test provides BDD suites, fluent assertions, and HTTP/UI/snapshot
+// testing helpers for Go.
+package test
 
 import (
 	"fmt"

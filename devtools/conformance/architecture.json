@@ -258,8 +258,8 @@
       "source": "go.work"
     },
     {
-      "path": "pkg.krewire.com/go/devtools/testing",
-      "dir": "devtools/testing",
+      "path": "pkg.krewire.com/go/testing",
+      "dir": "testing",
       "layer": 2,
       "kind": "core",
       "source": "go.work"
@@ -881,7 +881,7 @@
     {
       "id": "EXC-012",
       "rule": "ARCH-P001",
-      "from": "pkg.krewire.com/go/devtools/testing",
+      "from": "pkg.krewire.com/go/testing",
       "to": "golang.org/x/net",
       "scope": "prod",
       "owner": "core-maintainers",

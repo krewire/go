@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"pkg.krewire.com/go/devtools/testing/gotest"
+	"pkg.krewire.com/go/testing/gotest"
 )
 
 // DiffScope returns a Config.Scope that selects the lines added or changed

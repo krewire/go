@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"pkg.krewire.com/go/devtools/testing/gotest"
+	"pkg.krewire.com/go/testing/gotest"
 )
 
 const calcSrc = `package calc

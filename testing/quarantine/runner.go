@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"time"
 
-	"pkg.krewire.com/go/devtools/testing/gotest"
+	"pkg.krewire.com/go/testing/gotest"
 )
 
 // Config is shared by Detect, RunLanes and Rehabilitate.

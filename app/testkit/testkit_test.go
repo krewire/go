@@ -6,12 +6,12 @@ import (
 
 	"pkg.krewire.com/go/app"
 	"pkg.krewire.com/go/app/testkit"
-	krewtest "pkg.krewire.com/go/devtools/krewtest"
+	test "pkg.krewire.com/go/testing"
 	"pkg.krewire.com/go/web/router"
 )
 
 func TestTestkitClientAndAssertions(t *testing.T) {
-	testkit.Describe(t, "testkit.Client", func(s *krewtest.Suite) {
+	testkit.Describe(t, "testkit.Client", func(s *test.Suite) {
 		s.It("forwards headers and supports PostJSON", func(t *testing.T) {
 			app := krewire.New(krewire.Config{Name: "testkit-app", Environment: "test"})
 			app.Route(func(r *router.Router) {

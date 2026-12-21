@@ -11,9 +11,9 @@ import (
 	"strings"
 	"time"
 
-	"pkg.krewire.com/go/devtools/testing/mutate"
-	"pkg.krewire.com/go/devtools/testing/quarantine"
-	"pkg.krewire.com/go/devtools/testing/synctime"
+	"pkg.krewire.com/go/testing/mutate"
+	"pkg.krewire.com/go/testing/quarantine"
+	"pkg.krewire.com/go/testing/synctime"
 )
 
 // result is one package entry of the mutation JSON report; the same file is

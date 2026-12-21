@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"pkg.krewire.com/go/data/storage"
-	ftest "pkg.krewire.com/go/devtools/testing"
+	ftest "pkg.krewire.com/go/testing"
 )
 
 func headerValues(h http.Header, key string) []string { return h.Values(key) }

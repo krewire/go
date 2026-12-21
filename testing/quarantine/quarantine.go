@@ -15,7 +15,7 @@ import (
 	"sort"
 	"strings"
 
-	"pkg.krewire.com/go/devtools/testing/gotest"
+	"pkg.krewire.com/go/testing/gotest"
 )
 
 // DefaultFile is the conventional location of the list in a repository.

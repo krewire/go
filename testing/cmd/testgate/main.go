@@ -17,9 +17,9 @@ import (
 	"strconv"
 	"time"
 
-	"pkg.krewire.com/go/devtools/testing/perturb"
-	"pkg.krewire.com/go/devtools/testing/quarantine"
-	"pkg.krewire.com/go/devtools/testing/synctime"
+	"pkg.krewire.com/go/testing/perturb"
+	"pkg.krewire.com/go/testing/quarantine"
+	"pkg.krewire.com/go/testing/synctime"
 )
 
 const usage = `usage: testgate <command> [flags] [packages]

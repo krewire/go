@@ -1,4 +1,4 @@
-package krewtest
+package test
 
 import (
 	"net/http"

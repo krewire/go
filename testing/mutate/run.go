@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"pkg.krewire.com/go/devtools/testing/gotest"
+	"pkg.krewire.com/go/testing/gotest"
 )
 
 // Config controls Run.

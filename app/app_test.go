@@ -17,7 +17,7 @@ import (
 	"pkg.krewire.com/go/app/infra"
 	"pkg.krewire.com/go/app/testkit"
 	"pkg.krewire.com/go/core/errors"
-	krewtest "pkg.krewire.com/go/devtools/krewtest"
+	test "pkg.krewire.com/go/testing"
 	tuicore "pkg.krewire.com/go/tui/core"
 	"pkg.krewire.com/go/ui/node"
 	"pkg.krewire.com/go/web/router"
@@ -45,7 +45,7 @@ func (m *demoModule) Shutdown(_ context.Context) error {
 }
 
 func TestUnifiedCompositeFramework(t *testing.T) {
-	testkit.Describe(t, "Krewire Production Framework", func(s *krewtest.Suite) {
+	testkit.Describe(t, "Krewire Production Framework", func(s *test.Suite) {
 		s.It("composes Libraries, Observability, Cache, TUI, UI, and Test without vendor lock-in", func(t *testing.T) {
 			app := krewire.New(krewire.Config{
 				Name:        "unified-app",
@@ -69,15 +69,15 @@ func TestUnifiedCompositeFramework(t *testing.T) {
 			})
 
 			client := testkit.New(t, app)
-			krewtest.Expect(t, mod.registered).ToBeTrue()
-			krewtest.Expect(t, mod.booted).ToBeTrue()
+			test.Expect(t, mod.registered).ToBeTrue()
+			test.Expect(t, mod.booted).ToBeTrue()
 
 			// 1. Liveness, Readiness, Metrics, Security Headers, and Request ID
 			health := client.Get("/healthz")
 			client.AssertStatus(health, http.StatusOK)
 			client.AssertContains(health, `"status":"ok"`)
-			krewtest.Expect(t, health.Header().Get("X-Content-Type-Options")).ToEqual("nosniff")
-			krewtest.Expect(t, health.Header().Get("X-Request-Id") != "").ToBeTrue()
+			test.Expect(t, health.Header().Get("X-Content-Type-Options")).ToEqual("nosniff")
+			test.Expect(t, health.Header().Get("X-Request-Id") != "").ToBeTrue()
 
 			ready := client.Get("/readyz")
 			client.AssertStatus(ready, http.StatusOK)
@@ -88,10 +88,10 @@ func TestUnifiedCompositeFramework(t *testing.T) {
 
 			// 2. Pluggable Cache Port
 			err := app.Cache().SetString(context.Background(), "k", "v", time.Minute)
-			krewtest.Expect(t, err == nil).ToBeTrue()
+			test.Expect(t, err == nil).ToBeTrue()
 			got, err := app.Cache().GetString(context.Background(), "k")
-			krewtest.Expect(t, err == nil).ToBeTrue()
-			krewtest.Expect(t, got).ToEqual("v")
+			test.Expect(t, err == nil).ToBeTrue()
+			test.Expect(t, got).ToEqual("v")
 
 			// 3. UI rendering
 			uiRes := client.Get("/ui")
@@ -101,15 +101,15 @@ func TestUnifiedCompositeFramework(t *testing.T) {
 			// 4. TUI banner
 			var tuiBuf bytes.Buffer
 			app.Banner(&tuiBuf, "Composite runtime ready")
-			krewtest.Expect(t, strings.Contains(tuiBuf.String(), "unified-app")).ToBeTrue()
+			test.Expect(t, strings.Contains(tuiBuf.String(), "unified-app")).ToBeTrue()
 
 			// 5. DI container & Module Shutdown
 			val, ok := app.Resolve("greeting")
-			krewtest.Expect(t, ok).ToBeTrue()
-			krewtest.Expect(t, val.(string)).ToEqual("hello unified krewire")
+			test.Expect(t, ok).ToBeTrue()
+			test.Expect(t, val.(string)).ToEqual("hello unified krewire")
 
-			krewtest.Expect(t, app.Shutdown(context.Background()) == nil).ToBeTrue()
-			krewtest.Expect(t, mod.stopped).ToBeTrue()
+			test.Expect(t, app.Shutdown(context.Background()) == nil).ToBeTrue()
+			test.Expect(t, mod.stopped).ToBeTrue()
 		})
 
 		s.It("builds and mounts a .kiw site via MountSite and BuildSite", func(t *testing.T) {
@@ -124,7 +124,7 @@ func TestUnifiedCompositeFramework(t *testing.T) {
 			if err != nil {
 				t.Fatalf("BuildSite: %v", err)
 			}
-			krewtest.Expect(t, len(written) > 0).ToBeTrue()
+			test.Expect(t, len(written) > 0).ToBeTrue()
 
 			app := krewire.New(krewire.Config{Name: "site-app", Environment: "test"})
 			if _, err := app.MountSite(root); err != nil {
@@ -170,8 +170,8 @@ func TestUnifiedCompositeFramework(t *testing.T) {
 				cliRan = true
 				return errs.ExitCodeSuccess
 			}))
-			krewtest.Expect(t, app.RunCLI(cliApp, []string{"status"})).ToEqual(0)
-			krewtest.Expect(t, cliRan).ToBeTrue()
+			test.Expect(t, app.RunCLI(cliApp, []string{"status"})).ToEqual(0)
+			test.Expect(t, cliRan).ToBeTrue()
 
 			client := testkit.New(t, app)
 			gw := client.Get("/gw/ping")
@@ -185,9 +185,9 @@ func TestUnifiedCompositeFramework(t *testing.T) {
 			for !workerRan.Load() && time.Now().Before(deadline) {
 				time.Sleep(5 * time.Millisecond)
 			}
-			krewtest.Expect(t, workerRan.Load()).ToBeTrue()
-			krewtest.Expect(t, len(app.Infra().Resources())).ToEqual(1)
-			krewtest.Expect(t, app.Shutdown(context.Background()) == nil).ToBeTrue()
+			test.Expect(t, workerRan.Load()).ToBeTrue()
+			test.Expect(t, len(app.Infra().Resources())).ToEqual(1)
+			test.Expect(t, app.Shutdown(context.Background()) == nil).ToBeTrue()
 		})
 	})
 }

@@ -6,7 +6,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	ftest "pkg.krewire.com/go/devtools/testing"
+	ftest "pkg.krewire.com/go/testing"
 )
 
 func TestWebProblem_WriteProblem(t *testing.T) {

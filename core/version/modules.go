@@ -58,7 +58,7 @@ var ModuleVersions = map[string]Version{
 	"data/storage":            MustParseVersion("0.2.0"),
 	"devtools/conformance":    MustParseVersion("0.2.0"),
 	"devtools/templates":      MustParseVersion("0.2.0"),
-	"devtools/testing":        MustParseVersion("0.2.0"),
+	"testing":        MustParseVersion("0.2.0"),
 	"devtools/toolchain":      MustParseVersion("0.2.0"),
 	"mcp/transport":           MustParseVersion("0.2.0"),
 	"messaging/broadcast":     MustParseVersion("0.2.0"),

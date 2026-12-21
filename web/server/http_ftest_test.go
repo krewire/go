@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"testing"
 
-	ftest "pkg.krewire.com/go/devtools/testing"
+	ftest "pkg.krewire.com/go/testing"
 )
 
 func TestHTTP_UsingFtest(t *testing.T) {

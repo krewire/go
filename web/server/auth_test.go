@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	ftest "pkg.krewire.com/go/devtools/testing"
+	ftest "pkg.krewire.com/go/testing"
 	"pkg.krewire.com/go/security/auth"
 )
 

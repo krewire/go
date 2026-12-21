@@ -10,7 +10,7 @@ import (
 	"testing"
 
 	"pkg.krewire.com/go/app"
-	krewtest "pkg.krewire.com/go/devtools/krewtest"
+	test "pkg.krewire.com/go/testing"
 )
 
 // Client wraps a booted Krewire Framework Application for testing with Krewire Test.
@@ -29,10 +29,10 @@ func New(t *testing.T, app *krewire.Application) *Client {
 	return &Client{t: t, app: app, headers: make(map[string]string)}
 }
 
-// Describe delegates to krewtest.Describe for BDD-style test grouping.
-func Describe(t *testing.T, name string, fn func(s *krewtest.Suite)) {
+// Describe delegates to test.Describe for BDD-style test grouping.
+func Describe(t *testing.T, name string, fn func(s *test.Suite)) {
 	t.Helper()
-	krewtest.Describe(t, name, fn)
+	test.Describe(t, name, fn)
 }
 
 // WithHeader returns a shallow copy of Client with an extra default request header.
@@ -89,11 +89,11 @@ func (c *Client) Do(method, path string, body []byte) *httptest.ResponseRecorder
 // AssertStatus asserts the HTTP status code using Krewire Test expectations.
 func (c *Client) AssertStatus(rec *httptest.ResponseRecorder, want int) {
 	c.t.Helper()
-	krewtest.Expect(c.t, rec.Code).ToEqual(want)
+	test.Expect(c.t, rec.Code).ToEqual(want)
 }
 
 // AssertContains asserts the response body contains substr using Krewire Test expectations.
 func (c *Client) AssertContains(rec *httptest.ResponseRecorder, substr string) {
 	c.t.Helper()
-	krewtest.Expect(c.t, strings.Contains(rec.Body.String(), substr)).ToBeTrue()
+	test.Expect(c.t, strings.Contains(rec.Body.String(), substr)).ToBeTrue()
 }

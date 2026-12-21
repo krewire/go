@@ -12,6 +12,7 @@ use (
 	./data
 	./cloud
 	./devtools
+	./testing
 	./app
 	./async
 	./mcp
