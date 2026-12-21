@@ -679,12 +679,12 @@ details.dropdown-container[open] .dropdown-chevron { transform: rotate(180deg); 
 
 @media (min-width: 64rem) {
   .layout {
-    grid-template-columns: 16rem minmax(0, 1fr);
+    grid-template-columns: 17rem minmax(0, 1fr);
     gap: 2.5rem;
     padding: 2.25rem 2rem 4rem;
   }
   .layout:has(> .right-rail) {
-    grid-template-columns: 15.5rem minmax(0, 1fr) 12.5rem;
+    grid-template-columns: 17rem minmax(0, 1fr) 13.5rem;
     gap: 2rem;
   }
   .sidebar {

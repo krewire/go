@@ -79,8 +79,8 @@
   --ui-space-24: 6rem;     /* 96px */
 
   /* Layout dimensions */
-  --ui-max-width: 75rem;
-  --ui-max-width-site: 75rem;
+  --ui-max-width: 82.5rem;
+  --ui-max-width-site: 82.5rem;
   --ui-gap: var(--ui-space-6);
 
   /* Responsive / Fluid Spacing & Layout Gutters */
