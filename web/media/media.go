@@ -47,19 +47,43 @@ type FileInfo struct {
 	Size        int64     `json:"size"`
 	CreatedAt   time.Time `json:"created_at"`
 	IsImage     bool      `json:"is_image"`
+	IsVideo     bool      `json:"is_video"`
+	Compressed  bool      `json:"compressed,omitempty"`
 	URL         string    `json:"url"`
 	DownloadURL string    `json:"download_url"`
+}
+
+// StoreOption configures a LocalStore.
+type StoreOption func(*LocalStore)
+
+// WithCompressor attaches a custom Compressor to LocalStore.
+func WithCompressor(c Compressor) StoreOption {
+	return func(s *LocalStore) {
+		s.compressor = c
+	}
+}
+
+// WithAutoCompress enables automatic WebP/WebM compression using ExecCompressor.
+func WithAutoCompress(enabled bool) StoreOption {
+	return func(s *LocalStore) {
+		if enabled {
+			s.compressor = NewExecCompressor(82)
+		} else {
+			s.compressor = nil
+		}
+	}
 }
 
 // LocalStore persists uploaded files under a single root directory with strict
 // path-traversal protection.
 type LocalStore struct {
-	root string
+	root       string
+	compressor Compressor
 }
 
 // NewLocalStore creates a LocalStore rooted at rootDir, creating the directory
 // if it does not already exist.
-func NewLocalStore(rootDir string) (*LocalStore, error) {
+func NewLocalStore(rootDir string, opts ...StoreOption) (*LocalStore, error) {
 	abs, err := filepath.Abs(rootDir)
 	if err != nil {
 		return nil, err
@@ -67,7 +91,11 @@ func NewLocalStore(rootDir string) (*LocalStore, error) {
 	if err := os.MkdirAll(abs, 0o750); err != nil {
 		return nil, err
 	}
-	return &LocalStore{root: abs}, nil
+	s := &LocalStore{root: abs}
+	for _, opt := range opts {
+		opt(s)
+	}
+	return s, nil
 }
 
 // Root returns the absolute storage directory path.
@@ -160,6 +188,7 @@ func buildFileInfo(id string, size int64, modTime time.Time, contentType string)
 		Size:        size,
 		CreatedAt:   modTime.UTC(),
 		IsImage:     strings.HasPrefix(contentType, "image/"),
+		IsVideo:     strings.HasPrefix(contentType, "video/"),
 	}
 }
 
@@ -216,7 +245,29 @@ func (s *LocalStore) Save(filename string, r io.Reader, maxBytes int64) (FileInf
 		return FileInfo{}, err
 	}
 	ct := detectType(safeName, head)
-	return buildFileInfo(id, fi.Size(), fi.ModTime(), ct), nil
+	compressed := false
+	if s.compressor != nil {
+		if cPath, newExt, newCT, cerr := s.compressor.Compress(context.Background(), dst, ct); cerr == nil && cPath != "" && newExt != "" {
+			newID := strings.TrimSuffix(id, filepath.Ext(id)) + newExt
+			if newDst, perr := s.safePath(newID); perr == nil {
+				if rerr := os.Rename(cPath, newDst); rerr == nil {
+					if newDst != dst {
+						_ = os.Remove(dst)
+					}
+					dst = newDst
+					id = newID
+					ct = newCT
+					compressed = true
+					if nfi, serr := os.Stat(dst); serr == nil {
+						fi = nfi
+					}
+				}
+			}
+		}
+	}
+	info := buildFileInfo(id, fi.Size(), fi.ModTime(), ct)
+	info.Compressed = compressed
+	return info, nil
 }
 
 // List returns metadata for all stored files, sorted newest-first.
