@@ -1,14 +1,17 @@
-// Package ui composes pkg.krewire.com/go/web/server/ssg and pkg.krewire.com/go/ui/node
-// into the Krewire Framework UI layer.
+// Package ui composes Krewire UI components, .kiw views, and SSG rendering.
 package ui
 
 import (
 	"context"
 	"io/fs"
 	"net/http"
+	"strings"
 
+	"pkg.krewire.com/go/ui/components"
+	"pkg.krewire.com/go/ui/kiw"
 	"pkg.krewire.com/go/ui/node"
 	"pkg.krewire.com/go/web/router"
+	"pkg.krewire.com/go/web/server"
 	"pkg.krewire.com/go/web/server/ssg"
 )
 
@@ -53,4 +56,49 @@ func BuildSite(root, outDir string) ([]string, error) {
 // RenderNode renders a Krewire UI node tree into HTML.
 func RenderNode(ctx context.Context, n node.Node) (string, error) {
 	return node.RenderToString(ctx, n)
+}
+
+// RegisterViews registers the built-in Krewire UI component catalog and any
+// custom *.kiw files from fsys on a, serving their collected styles at
+// /assets/style.css. Custom views with the same name override built-in ones.
+func RegisterViews(a *web.App, fsys fs.FS) error {
+	var css strings.Builder
+	if err := registerKiwFS(a, components.FS, &css); err != nil {
+		return err
+	}
+	if fsys != nil {
+		if err := registerKiwFS(a, fsys, &css); err != nil {
+			return err
+		}
+	}
+	a.Asset("assets/style.css", css.String())
+	return nil
+}
+
+func registerKiwFS(a *web.App, fsys fs.FS, css *strings.Builder) error {
+	names, err := fs.Glob(fsys, "*.kiw")
+	if err != nil {
+		return err
+	}
+	for _, name := range names {
+		src, err := fs.ReadFile(fsys, name)
+		if err != nil {
+			return err
+		}
+		mod, err := kiw.ParseKiw(string(src))
+		if err != nil {
+			return err
+		}
+		style := strings.Join(mod.Styles, "\n")
+		if style != "" {
+			css.WriteString(style)
+			css.WriteByte('\n')
+		}
+		a.Component(ssg.Component{
+			Name:  strings.TrimSuffix(name, ".kiw"),
+			Body:  mod.Body,
+			Style: style,
+		})
+	}
+	return nil
 }
