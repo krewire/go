@@ -24,7 +24,8 @@ package web
 //	redirect     -> r.Redirect("/old","/new",301)
 //	any/match    -> r.Any / r.Match
 type BaseController struct {
-	middlewares []Middleware
+	middlewares  []Middleware
+	viewRenderer func(name string, data any) (string, error)
 }
 
 // Use appends middleware to the controller's scoped stack.
@@ -33,6 +34,31 @@ func (b *BaseController) Use(mw ...Middleware) { b.middlewares = append(b.middle
 // Middleware returns the controller's scoped middleware (for Group).
 func (b *BaseController) Middleware() []Middleware {
 	return append([]Middleware(nil), b.middlewares...)
+}
+
+// SetViewRenderer attaches a view rendering function used by View.
+func (b *BaseController) SetViewRenderer(fn func(name string, data any) (string, error)) {
+	b.viewRenderer = fn
+}
+
+// View renders a named view with data into a 200 HTML Response.
+func (b *BaseController) View(name string, data any) (*Response, error) {
+	if b.viewRenderer == nil {
+		return nil, BadRequest("view renderer is not configured")
+	}
+	html, err := b.viewRenderer(name, data)
+	if err != nil {
+		return nil, err
+	}
+	return Respond().HTML(html), nil
+}
+
+// HTML returns a 200 HTML response helper.
+func (b *BaseController) HTML(html string) *Response { return Respond().HTML(html) }
+
+// Redirect returns an HTTP redirect response (default 302).
+func (b *BaseController) Redirect(url string, code ...int) *Response {
+	return Respond().Redirect(url, code...)
 }
 
 // Helpers for use inside H[Q] handlers.
