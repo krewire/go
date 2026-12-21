@@ -776,12 +776,12 @@ html[data-theme="dark"] .drawer,
   color: var(--fg);
 }
 .brand-icon {
-  width: 2rem;
-  height: 2rem;
-  padding: 0.375rem;
-  border-radius: var(--ui-radius, 10px);
-  background-color: var(--primary);
-  color: var(--primary-content);
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--primary);
   display: inline-flex;
   align-items: center;
   justify-content: center;

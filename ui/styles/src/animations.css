@@ -1,0 +1,210 @@
+/* =========================================================================
+   14. ENTER / LEAVE ANIMATIONS & TRANSITIONS (shadcn-model)
+   ========================================================================= */
+:root {
+  --kui-duration-fast: 150ms;
+  --kui-duration-normal: 200ms;
+  --kui-duration-slow: 300ms;
+  --kui-ease-pop: cubic-bezier(0.16, 1, 0.3, 1);
+  --kui-ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --kui-ease-in: cubic-bezier(0.4, 0, 1, 1);
+}
+
+@keyframes kui-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes kui-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes kui-zoom-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes kui-zoom-out {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.95); }
+}
+
+@keyframes kui-pop-in {
+  from { opacity: 0; transform: scale(0.92) translateY(6px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes kui-pop-out {
+  from { opacity: 1; transform: scale(1) translateY(0); }
+  to { opacity: 0; transform: scale(0.95) translateY(4px); }
+}
+
+@keyframes kui-slide-in-right {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes kui-slide-out-right {
+  from { transform: translateX(0); }
+  to { transform: translateX(100%); }
+}
+
+@keyframes kui-slide-in-left {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes kui-slide-out-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+
+@keyframes kui-slide-in-top {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes kui-slide-out-top {
+  from { transform: translateY(0); }
+  to { transform: translateY(-100%); }
+}
+
+@keyframes kui-slide-in-bottom {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes kui-slide-out-bottom {
+  from { transform: translateY(0); }
+  to { transform: translateY(100%); }
+}
+
+@keyframes kui-accordion-down {
+  from { height: 0; opacity: 0; }
+  to { height: var(--kui-accordion-content-height, auto); opacity: 1; }
+}
+
+@keyframes kui-accordion-up {
+  from { height: var(--kui-accordion-content-height, auto); opacity: 1; }
+  to { height: 0; opacity: 0; }
+}
+
+/* Animation Utilities */
+.animate-in {
+  animation-duration: var(--kui-duration-normal);
+  animation-timing-function: var(--kui-ease-pop);
+  animation-fill-mode: both;
+}
+
+.animate-out {
+  animation-duration: var(--kui-duration-fast);
+  animation-timing-function: var(--kui-ease-in);
+  animation-fill-mode: both;
+}
+
+.fade-in { animation-name: kui-fade-in; }
+.fade-out { animation-name: kui-fade-out; }
+.zoom-in-95 { animation-name: kui-zoom-in; }
+.zoom-out-95 { animation-name: kui-zoom-out; }
+.pop-in { animation-name: kui-pop-in; }
+.pop-out { animation-name: kui-pop-out; }
+.slide-in-from-right { animation-name: kui-slide-in-right; }
+.slide-out-to-right { animation-name: kui-slide-out-right; }
+.slide-in-from-left { animation-name: kui-slide-in-left; }
+.slide-out-to-left { animation-name: kui-slide-out-left; }
+.slide-in-from-top { animation-name: kui-slide-in-top; }
+.slide-out-to-top { animation-name: kui-slide-out-top; }
+.slide-in-from-bottom { animation-name: kui-slide-in-bottom; }
+.slide-out-to-bottom { animation-name: kui-slide-out-bottom; }
+
+/* Interactive State Selectors */
+[data-state="open"].animate-in,
+[data-motion="enter"] {
+  animation-duration: var(--kui-duration-normal);
+  animation-timing-function: var(--kui-ease-pop);
+  animation-fill-mode: both;
+}
+
+[data-state="closed"].animate-out,
+[data-motion="leave"] {
+  animation-duration: var(--kui-duration-fast);
+  animation-timing-function: var(--kui-ease-in);
+  animation-fill-mode: both;
+}
+
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Auth Card and Typography Aliases */
+.login-card, .auth-card {
+  background-color: var(--surface-glass, rgba(255, 255, 255, 0.85));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-glass, var(--border, #e2ded4));
+  border-radius: 14px;
+  box-shadow: 0 10px 30px -4px rgba(11, 31, 59, 0.1), var(--shadow-md, 0 4px 6px -1px rgba(11, 31, 59, 0.08));
+  padding: 2.5rem;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+  box-sizing: border-box;
+}
+.login-header, .auth-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+.login-title, .auth-title {
+  font-size: 1.5rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  color: var(--fg, #0B1F3B);
+  margin: 0 0 0.5rem 0;
+}
+.login-subtitle, .auth-subtitle {
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--fg-muted, #57677d);
+  margin: 0;
+}
+
+/* ThemeSwitch single-icon visibility */
+.theme-switch .sun-icon { display: var(--show-sun, inline); }
+.theme-switch .moon-icon { display: var(--show-moon, none); }
+html[data-theme="dark"] .theme-switch .sun-icon,
+.dark .theme-switch .sun-icon {
+  display: none !important;
+}
+html[data-theme="dark"] .theme-switch .moon-icon,
+.dark .theme-switch .moon-icon {
+  display: inline !important;
+}
+
+/* Additional KrewireCSS Static Spacing & Surface Utilities */
+.bg-bg-2 { background-color: var(--bg-2); }
+.p-1\.5 { padding: 0.375rem; }
+.p-2\.5 { padding: 0.625rem; }
+.p-3\.5 { padding: 0.875rem; }
+.px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+.px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+.px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+.py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+.py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+.py-3\.5 { padding-top: 0.875rem; padding-bottom: 0.875rem; }
+.gap-1\.5 { gap: 0.375rem; }
+.gap-2\.5 { gap: 0.625rem; }
+.gap-3\.5 { gap: 0.875rem; }
+.mb-1\.5 { margin-bottom: 0.375rem; }
+.mb-2\.5 { margin-bottom: 0.625rem; }
+.mt-1\.5 { margin-top: 0.375rem; }
+.mt-2\.5 { margin-top: 0.625rem; }
+.w-9 { width: 2.25rem; }
+.h-9 { height: 2.25rem; }
+.h-14 { height: 3.5rem; }
+

@@ -10,7 +10,7 @@ var componentCatalog = Manifest{
 		Description: "Clean, composable .kiw UI component catalog for the Krewire ecosystem",
 		License:     "MIT",
 		Main:        "components.go",
-		Styles:      "styles/krewire.css",
+		Styles:      "styles/src",
 	},
 	Packs: []Pack{
 		{Name: "base", Description: "Page foundation: Container, Button, Card and Input", Components: []string{"Container", "Button", "Card", "Input"}},

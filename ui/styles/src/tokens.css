@@ -1,0 +1,368 @@
+/**
+ * Krewire UI (kui) Design System Stylesheet
+ * https://github.com/krewire/ui
+ *
+ * Comprehensive CSS design tokens, resets, typography scale, spacing scale,
+ * elevation, Code Garden modern layered shadows, and responsive layout primitives
+ * designed specifically for .kiw components and the Krewire ecosystem.
+ */
+
+:root {
+  /* =========================================================================
+     1. TYPOGRAPHY SCALE & TOKENS
+     ========================================================================= */
+  --ui-font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --ui-font-display: 'Outfit', 'Inter', system-ui, sans-serif;
+  --ui-font-mono: 'Fira Code', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Font Aliases */
+  --font-sans: var(--ui-font-sans);
+  --font-display: var(--ui-font-display);
+  --font-mono: var(--ui-font-mono);
+
+  /* Font Sizes */
+  --ui-text-2xs: 0.625rem;  /* 10px */
+  --ui-text-xs: 0.6875rem;   /* 11px */
+  --ui-text-sm: 0.8125rem;   /* 13px */
+  --ui-text-base: 0.90625rem;/* 14.5px */
+  --ui-text-md: 1rem;        /* 16px */
+  --ui-text-lg: 1.0625rem;   /* 17px */
+  --ui-text-xl: 1.25rem;     /* 20px */
+  --ui-text-2xl: 1.5rem;     /* 24px */
+  --ui-text-3xl: 1.875rem;   /* 30px */
+  --ui-text-4xl: 2.25rem;    /* 36px */
+  --ui-text-5xl: 3rem;       /* 48px */
+
+  /* Line Heights */
+  --ui-leading-none: 1;
+  --ui-leading-tight: 1.25;
+  --ui-leading-snug: 1.375;
+  --ui-leading-normal: 1.5;
+  --ui-leading-relaxed: 1.625;
+  --ui-leading-loose: 2;
+
+  /* Tracking (Letter Spacing) */
+  --ui-tracking-tighter: -0.05em;
+  --ui-tracking-tight: -0.025em;
+  --ui-tracking-normal: 0em;
+  --ui-tracking-wide: 0.025em;
+  --ui-tracking-wider: 0.05em;
+  --ui-tracking-widest: 0.1em;
+
+  /* Font Weights */
+  --ui-font-normal: 400;
+  --ui-font-medium: 500;
+  --ui-font-semibold: 600;
+  --ui-font-bold: 700;
+  --ui-font-extrabold: 800;
+  --ui-font-black: 900;
+
+  /* =========================================================================
+     2. SPACING & GEOMETRY SCALE (4px / 8px Grid)
+     ========================================================================= */
+  --ui-space-0: 0px;
+  --ui-space-1: 0.25rem;   /* 4px */
+  --ui-space-1-5: 0.375rem;/* 6px */
+  --ui-space-2: 0.5rem;    /* 8px */
+  --ui-space-2-5: 0.625rem;/* 10px */
+  --ui-space-3: 0.75rem;   /* 12px */
+  --ui-space-3-5: 0.875rem;/* 14px */
+  --ui-space-4: 1rem;      /* 16px */
+  --ui-space-5: 1.25rem;   /* 20px */
+  --ui-space-6: 1.5rem;    /* 24px */
+  --ui-space-8: 2rem;      /* 32px */
+  --ui-space-10: 2.5rem;   /* 40px */
+  --ui-space-12: 3rem;     /* 48px */
+  --ui-space-14: 3.5rem;   /* 56px */
+  --ui-space-16: 4rem;     /* 64px */
+  --ui-space-20: 5rem;     /* 80px */
+  --ui-space-24: 6rem;     /* 96px */
+
+  /* Layout dimensions */
+  --ui-max-width: 1240px;
+  --ui-max-width-site: 108rem;
+  --ui-gap: var(--ui-space-6);
+
+  /* Responsive / Fluid Spacing & Layout Gutters */
+  --ui-container-px-sm: 1rem;
+  --ui-container-px-md: 1.5rem;
+  --ui-container-px-lg: 2rem;
+  --ui-container-px-xl: 2.5rem;
+  --ui-container-px-2xl: 3rem;
+  --ui-section-py-sm: 2.25rem;
+  --ui-section-py-md: 3.5rem;
+  --ui-section-py-lg: 4.5rem;
+  --ui-section-py-xl: 5.5rem;
+
+  /* Corner Radius - Code Garden Modern Scale */
+  --ui-radius-xs: 4px;
+  --ui-radius-sm: 6px;
+  --ui-radius: 8px;
+  --ui-radius-md: 10px;
+  --ui-radius-lg: 12px;
+  --ui-radius-xl: 16px;
+  --ui-radius-round: 9999px;
+  --radius: var(--ui-radius);
+  --radius-sm: var(--ui-radius-sm);
+  --radius-lg: var(--ui-radius-lg);
+
+  /* =========================================================================
+     3. ELEVATION & SHADOWS
+     ========================================================================= */
+  --shadow-sm: 0 1px 2px 0 rgba(11, 31, 59, 0.05);
+  --shadow: 0 1px 3px 0 rgba(11, 31, 59, 0.08), 0 1px 2px -1px rgba(11, 31, 59, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(11, 31, 59, 0.08), 0 2px 4px -2px rgba(11, 31, 59, 0.04);
+  --shadow-lg: 0 10px 15px -3px rgba(11, 31, 59, 0.08), 0 4px 6px -4px rgba(11, 31, 59, 0.03);
+  --shadow-xl: 0 20px 25px -5px rgba(11, 31, 59, 0.08), 0 8px 10px -6px rgba(11, 31, 59, 0.03);
+
+  --ui-shadow-sm: var(--shadow-sm);
+  --ui-shadow: var(--shadow);
+  --ui-shadow-md: var(--shadow-md);
+  --ui-shadow-lg: var(--shadow-lg);
+  --ui-shadow-xl: var(--shadow-xl);
+
+  /* Modern Glassmorphic Surface Tokens */
+  --surface-glass: rgba(255, 255, 255, 0.78);
+  --border-glass: rgba(226, 222, 212, 0.75);
+  --glass-blur: 12px;
+
+  /* Legacy aliases for backwards compatibility */
+  --pop-border: 1px solid var(--border, #e2ded4);
+  --pop-border-thin: 1px solid var(--border-subtle, #ede9e0);
+  --pop-shadow: var(--shadow-sm);
+  --pop-shadow-lg: var(--shadow-md);
+  --pop-shadow-sm: var(--shadow-sm);
+  --pop-shadow-hover: var(--shadow-md);
+
+  /* =========================================================================
+     4. TRANSITION, MOTION & FOCUS
+     ========================================================================= */
+  --ui-duration-fast: 120ms;
+  --ui-duration-normal: 180ms;
+  --ui-duration-slow: 280ms;
+  --ui-ease-default: cubic-bezier(0.16, 1, 0.3, 1);
+  --ui-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ui-transition: var(--ui-duration-normal) var(--ui-ease-default);
+
+  /* Focus ring */
+  --ui-focus-ring: 2px solid var(--primary, #39D353);
+  --ui-focus-ring-offset: 2px;
+
+  /* =========================================================================
+     5. Z-INDEX SCALE
+     ========================================================================= */
+  --ui-z-hide: -1;
+  --ui-z-base: 0;
+  --ui-z-raised: 10;
+  --ui-z-dropdown: 1000;
+  --ui-z-sticky: 1100;
+  --ui-z-drawer-backdrop: 1200;
+  --ui-z-drawer: 1250;
+  --ui-z-modal-backdrop: 1300;
+  --ui-z-modal: 1350;
+  --ui-z-popover: 1400;
+  --ui-z-tooltip: 1500;
+  --ui-z-toast: 1600;
+
+  /* =========================================================================
+     6. CODE GARDEN LIGHT THEME PALETTE (Default - Krewire Brand)
+     ========================================================================= */
+  --bg: #FAF8F4;
+  --bg-2: #F2EDE4;
+  --bg-3: #E8E2D5;
+  --bg-subtle: rgba(11, 31, 59, 0.04);
+  --fg: #0B1F3B;
+  --fg-muted: #57677d;
+  --fg-subtle: #8fa2bc;
+
+  --border: #e2ded4;
+  --border-subtle: #ede9e0;
+  --border-focus: #39D353;
+
+  --primary: #39D353;
+  --primary-content: #0B1F3B;
+  --primary-hover: #2ecc50;
+  --primary-active: #28b846;
+  --primary-subtle: rgba(57, 211, 83, 0.14);
+
+  --secondary: #00D1C1;
+  --secondary-content: #0B1F3B;
+  --secondary-hover: #00b8aa;
+  --secondary-subtle: rgba(0, 209, 193, 0.14);
+
+  --accent: #FF3B2E;
+  --accent-content: #ffffff;
+  --accent-hover: #e0281b;
+  --accent-subtle: rgba(255, 59, 46, 0.14);
+
+  --success: #39D353;
+  --success-content: #0B1F3B;
+  --info: #0284c7;
+  --info-content: #ffffff;
+  --warning: #f59e0b;
+  --warning-content: #0B1F3B;
+  --error: #FF3B2E;
+  --error-content: #ffffff;
+
+  --dot-color: rgba(11, 31, 59, 0.06);
+
+  /* Scrollbar */
+  --scrollbar-track: #F2EDE4;
+  --scrollbar-thumb: #d8d3c8;
+  --scrollbar-thumb-hover: #8fa2bc;
+
+  /* Semantic UI Aliases */
+  --ui-bg: var(--bg);
+  --ui-bg-subtle: var(--bg-2);
+  --ui-fg: var(--fg);
+  --ui-fg-muted: var(--fg-muted);
+  --ui-border: var(--border);
+  --ui-border-subtle: var(--border-subtle);
+  --ui-primary: var(--primary);
+  --ui-primary-content: var(--primary-content);
+  --ui-secondary: var(--secondary);
+  --ui-secondary-content: var(--secondary-content);
+  --ui-accent: var(--accent);
+  --ui-accent-content: var(--accent-content);
+  --ui-success: var(--success);
+  --ui-info: var(--info);
+  --ui-warning: var(--warning);
+  --ui-error: var(--error);
+
+  /* DaisyUI / Base compat aliases */
+  --base-1: var(--bg);
+  --base-1-content: var(--fg);
+  --base-2: var(--bg-2);
+  --base-2-content: var(--fg-muted);
+  --base-3: var(--bg-3);
+  --base-3-content: var(--fg-muted);
+  --neutral: var(--bg-2);
+  --neutral-content: var(--fg-muted);
+  --ghost: var(--bg-2);
+  --ghost-content: var(--fg);
+
+  /* Surface & Semantic Colors */
+  --surface: #ffffff;
+  --surface-muted: var(--bg-2);
+  --text: var(--fg);
+  --text-muted: var(--fg-muted);
+
+  /* Canonical Brand Accent Palette */
+  --accent-cyan: #00D1C1;
+  --accent-green: #39D353;
+  --accent-red: #FF3B2E;
+  --accent-yellow: #f59e0b;
+  --accent-purple: #8b5cf6;
+
+  --show-sun: inline;
+  --show-moon: none;
+}
+
+/* =========================================================================
+   7. CODE GARDEN DARK THEME PALETTE (Krewire Brand)
+   ========================================================================= */
+[data-theme="dark"],
+html.dark,
+.dark {
+  --bg: #0B1F3B;
+  --bg-2: #071527;
+  --bg-3: #0f284a;
+  --bg-subtle: rgba(250, 248, 244, 0.05);
+  --fg: #FAF8F4;
+  --fg-muted: #9cb0cb;
+  --fg-subtle: #657e9f;
+
+  --border: #1c3a63;
+  --border-subtle: #132c4d;
+  --border-focus: #39D353;
+
+  --primary: #39D353;
+  --primary-content: #0B1F3B;
+  --primary-hover: #5eed75;
+  --primary-active: #39D353;
+  --primary-subtle: rgba(57, 211, 83, 0.18);
+
+  --secondary: #00D1C1;
+  --secondary-content: #0B1F3B;
+  --secondary-hover: #33ddd0;
+  --secondary-subtle: rgba(0, 209, 193, 0.18);
+
+  --accent: #FF5C52;
+  --accent-content: #ffffff;
+  --accent-hover: #ff7870;
+  --accent-subtle: rgba(255, 92, 82, 0.18);
+
+  --success: #39D353;
+  --success-content: #0B1F3B;
+  --info: #38bdf8;
+  --info-content: #0B1F3B;
+  --warning: #fbbf24;
+  --warning-content: #0B1F3B;
+  --error: #f87171;
+  --error-content: #ffffff;
+
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+  --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.4), 0 1px 2px -1px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 6px 10px -2px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -4px rgba(0, 0, 0, 0.3);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.7);
+
+  --ui-shadow-sm: var(--shadow-sm);
+  --ui-shadow: var(--shadow);
+  --ui-shadow-md: var(--shadow-md);
+  --ui-shadow-lg: var(--shadow-lg);
+
+  /* Modern Glassmorphic Surface Tokens (Dark) */
+  --surface-glass: rgba(17, 38, 70, 0.75);
+  --border-glass: rgba(255, 255, 255, 0.08);
+  --glass-blur: 14px;
+
+  /* Legacy aliases for backwards compatibility */
+  --pop-border: 1px solid #1c3a63;
+  --pop-border-thin: 1px solid #132c4d;
+  --pop-shadow: var(--shadow-sm);
+  --pop-shadow-lg: var(--shadow-md);
+  --pop-shadow-sm: var(--shadow-sm);
+  --pop-shadow-hover: var(--shadow-md);
+
+  --dot-color: rgba(250, 248, 244, 0.06);
+
+  /* Scrollbar */
+  --scrollbar-track: #071527;
+  --scrollbar-thumb: #1c3a63;
+  --scrollbar-thumb-hover: #39D353;
+
+  /* Elevation */
+  --ui-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+  --ui-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+  --ui-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.6);
+
+  /* DaisyUI / Base compat aliases */
+  --base-1: var(--bg);
+  --base-1-content: var(--fg);
+  --base-2: var(--bg-2);
+  --base-2-content: var(--fg-muted);
+  --base-3: var(--bg-3);
+  --base-3-content: var(--fg-muted);
+  --neutral: var(--bg-2);
+  --neutral-content: var(--fg-muted);
+  --ghost: var(--bg-2);
+  --ghost-content: var(--fg);
+
+  /* Surface & Semantic Colors */
+  --surface: #111814;
+  --surface-muted: #18221d;
+  --text: var(--fg);
+  --text-muted: var(--fg-muted);
+
+  /* Canonical Brand Accent Palette */
+  --accent-cyan: #2dd4bf;
+  --accent-green: #34d399;
+  --accent-red: #f87171;
+  --accent-yellow: #fbbf24;
+  --accent-purple: #a78bfa;
+
+  --show-sun: none;
+  --show-moon: inline;
+}
+

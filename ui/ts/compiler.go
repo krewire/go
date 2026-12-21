@@ -6,12 +6,51 @@ import (
 	"strings"
 )
 
-func tsEffectsInline() string {
-	src := strings.ReplaceAll(embeddedTSEffects, "export function ", "function ")
-	if idx := strings.Index(src, "//# sourceMappingURL="); idx >= 0 {
-		src = src[:idx]
+func stripESModuleSyntax(src string) string {
+	var out []string
+	inImport := false
+	for _, line := range strings.Split(src, "\n") {
+		trimmed := strings.TrimSpace(line)
+		if strings.HasPrefix(trimmed, "//# sourceMappingURL=") {
+			continue
+		}
+		if inImport {
+			if strings.Contains(trimmed, ";") {
+				inImport = false
+			}
+			continue
+		}
+		if strings.HasPrefix(trimmed, "import ") {
+			if !strings.Contains(trimmed, ";") {
+				inImport = true
+			}
+			continue
+		}
+		if strings.HasPrefix(trimmed, "export {") || strings.HasPrefix(trimmed, "export type ") {
+			if !strings.Contains(trimmed, ";") {
+				inImport = true
+			}
+			continue
+		}
+		line = strings.Replace(line, "export function ", "function ", 1)
+		line = strings.Replace(line, "export const ", "const ", 1)
+		line = strings.Replace(line, "export let ", "let ", 1)
+		line = strings.Replace(line, "export var ", "var ", 1)
+		out = append(out, line)
 	}
-	return strings.TrimSpace(src)
+	return strings.TrimSpace(strings.Join(out, "\n"))
+}
+
+func tsEffectsInline() string {
+	var parts []string
+	for _, mod := range embeddedTSEffectsModules {
+		if cleaned := stripESModuleSyntax(mod); cleaned != "" {
+			if transpiled := strings.TrimSpace(Transpile(cleaned)); transpiled != "" {
+				parts = append(parts, transpiled)
+			}
+		}
+	}
+	return strings.Join(parts, "\n")
 }
 
 // Option configures a KrewireTS Compiler.

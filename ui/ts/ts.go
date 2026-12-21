@@ -2,24 +2,52 @@
 // interactive TypeScript/browser runtime compiler for Krewire UI and any web project.
 package ts
 
-import _ "embed"
+import (
+	_ "embed"
+	"strings"
+)
 
-//go:generate sh -c "cd ../../../ts && npm run build && cp ui/runtime/dist/index.js ../go/ui/ts/embedded/runtime.js && cp ui/runtime/dist/effects.js ../go/ui/ts/embedded/effects.js"
+//go:generate sh -c "rm -rf embedded && mkdir -p embedded/effects embedded/reactive/directives embedded/behaviors && cp ../../../ts/ui/src/runtime.ts embedded/runtime.ts && cp ../../../ts/ui/src/effects.ts embedded/effects.ts && cp ../../../ts/ui/src/effects/*.ts embedded/effects/ && cp ../../../ts/ui/browser/reactive/core.ts embedded/reactive/core.ts && cp ../../../ts/ui/browser/reactive/directives/*.ts embedded/reactive/directives/ && cp ../../../ts/ui/browser/behaviors/*.ts embedded/behaviors/"
 
-//go:embed embedded/runtime.js
+//go:embed embedded/runtime.ts
 var embeddedTSRuntime string
 
-//go:embed embedded/effects.js
-var embeddedTSEffects string
+//go:embed embedded/effects/metrics.ts
+var embeddedTSEffectsMetrics string
 
-// EmbeddedTSRuntime returns the compiled @krewire/ui/runtime TypeScript module.
+//go:embed embedded/effects/pointer.ts
+var embeddedTSEffectsPointer string
+
+//go:embed embedded/effects/navbar.ts
+var embeddedTSEffectsNavbar string
+
+//go:embed embedded/effects/counters.ts
+var embeddedTSEffectsCounters string
+
+//go:embed embedded/effects/preloader.ts
+var embeddedTSEffectsPreloader string
+
+//go:embed embedded/effects.ts
+var embeddedTSEffectsBarrel string
+
+// embeddedTSEffectsModules lists the modular effects TypeScript sources in dependency order.
+var embeddedTSEffectsModules = []string{
+	embeddedTSEffectsMetrics,
+	embeddedTSEffectsPointer,
+	embeddedTSEffectsNavbar,
+	embeddedTSEffectsCounters,
+	embeddedTSEffectsPreloader,
+	embeddedTSEffectsBarrel,
+}
+
+// EmbeddedTSRuntime returns the synced @krewire/ui/runtime TypeScript source.
 func EmbeddedTSRuntime() string {
 	return embeddedTSRuntime
 }
 
-// EmbeddedTSEffects returns the compiled @krewire/ui/runtime interactive visual effects module.
+// EmbeddedTSEffects returns the concatenated @krewire/ui/runtime interactive visual effects TypeScript sources.
 func EmbeddedTSEffects() string {
-	return embeddedTSEffects
+	return strings.Join(embeddedTSEffectsModules, "\n")
 }
 
 // DefaultPrefix is the default scoped prefix used for KrewireTS data attributes

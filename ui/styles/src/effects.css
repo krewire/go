@@ -1,0 +1,471 @@
+/* =========================================================================
+   FUTURISTIC INTERACTIVE VISUAL EFFECTS (Krewire Brand Palette)
+   Preserves canonical colors: #39D353, #00D1C1, #FF3B2E, #0B1F3B, #FAF8F4
+   ========================================================================= */
+:root {
+  --kui-glow-primary: 0 0 24px rgba(57, 211, 83, 0.28);
+  --kui-glow-secondary: 0 0 24px rgba(0, 209, 193, 0.24);
+  --kui-glow-accent: 0 0 20px rgba(255, 59, 46, 0.22);
+  --kui-hud-grid: rgba(11, 31, 59, 0.065);
+}
+
+html[data-theme="dark"],
+.dark {
+  --kui-glow-primary: 0 0 28px rgba(57, 211, 83, 0.36);
+  --kui-glow-secondary: 0 0 28px rgba(0, 209, 193, 0.32);
+  --kui-glow-accent: 0 0 24px rgba(255, 92, 82, 0.28);
+  --kui-hud-grid: rgba(156, 176, 203, 0.08);
+}
+
+@keyframes kui-pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgba(57, 211, 83, 0.55); }
+  70% { box-shadow: 0 0 0 8px rgba(57, 211, 83, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(57, 211, 83, 0); }
+}
+
+@keyframes kui-gradient-flow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes kui-scanline-sweep {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(400%); }
+}
+
+cyber-grid {
+  background-image:
+    linear-gradient(to right, var(--kui-hud-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--kui-hud-grid) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 10%, #000 35%, transparent 100%);
+}
+
+pulse-beacon {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--primary, #39D353);
+  animation: kui-pulse-ring 2.2s infinite;
+}
+
+shimmer-text {
+  background: linear-gradient(120deg, var(--primary, #39D353), var(--secondary, #00D1C1), var(--primary, #39D353));
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: kui-gradient-flow 6s ease infinite;
+}
+
+glow-card {
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: transform var(--ui-duration-normal) var(--ui-ease-default),
+              border-color var(--ui-duration-normal) var(--ui-ease-default),
+              box-shadow var(--ui-duration-normal) var(--ui-ease-default);
+}
+
+glow-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  background: radial-gradient(
+    280px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(0, 209, 193, 0.14),
+    transparent 70%
+  );
+}
+
+glow-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(0, 209, 193, 0.45);
+  box-shadow: var(--kui-glow-secondary), var(--shadow-lg);
+}
+
+glow-card:hover::before {
+  opacity: 1;
+}
+
+btn-cyber {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--primary, #39D353), var(--secondary, #00D1C1));
+  color: #0B1F3B;
+  font-weight: 700;
+  border: none;
+  box-shadow: var(--kui-glow-primary);
+  transition: transform 150ms ease, box-shadow 180ms ease;
+}
+
+btn-cyber::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: skewX(-20deg);
+  transition: left 480ms ease;
+}
+
+btn-cyber:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--kui-glow-secondary);
+}
+
+btn-cyber:hover::after {
+  left: 160%;
+}
+
+scanline {
+  position: relative;
+  overflow: hidden;
+}
+
+scanline::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  height: 28%;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(0, 209, 193, 0.08), transparent);
+  animation: kui-scanline-sweep 6s linear infinite;
+}
+
+/* Default Futuristic Design System Shell (Krewire Brand Palette) */
+body {
+  position: relative;
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(to right, var(--kui-hud-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--kui-hud-grid) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(640px circle at 12% 6%, color-mix(in srgb, var(--primary, #39D353) 9%, transparent), transparent 65%),
+    radial-gradient(680px circle at 88% 10%, color-mix(in srgb, var(--secondary, #00D1C1) 8%, transparent), transparent 65%);
+}
+header,
+nav.navbar {
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border-bottom: 1px solid color-mix(in srgb, var(--secondary, #00D1C1) 24%, var(--border-subtle, var(--border)));
+  transition: box-shadow 220ms ease, border-color 220ms ease;
+}
+header[data-kui-scrolled="true"],
+nav.navbar[data-kui-scrolled="true"] {
+  border-bottom-color: color-mix(in srgb, var(--secondary, #00D1C1) 46%, transparent);
+  box-shadow: 0 10px 30px rgba(2, 9, 20, 0.16);
+}
+.card,
+.metric-card,
+.stat-card {
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 220ms var(--ui-ease-default),
+              border-color 200ms ease,
+              box-shadow 220ms ease;
+}
+.card::before,
+.metric-card::before,
+.stat-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  background: radial-gradient(
+    280px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--secondary, #00D1C1) 14%, transparent),
+    transparent 70%
+  );
+}
+.card:hover,
+.metric-card:hover,
+.stat-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--secondary, #00D1C1) 48%, transparent);
+  box-shadow: var(--kui-glow-secondary), var(--shadow-md);
+}
+.card:hover::before,
+.metric-card:hover::before,
+.stat-card:hover::before {
+  opacity: 1;
+}
+h1 spantext-primary,
+h1 span.text-primary {
+  background: linear-gradient(120deg, var(--primary, #39D353), var(--secondary, #00D1C1), var(--primary, #39D353));
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: kui-gradient-flow 7s ease infinite;
+}
+
+/* =========================================================================
+   PRELOADER (FUTURISTIC HUD SPLASH)
+   ========================================================================= */
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 65% 55% at 50% 42%, color-mix(in srgb, var(--primary, #39D353) 14%, transparent), transparent 68%),
+    radial-gradient(ellipse 50% 45% at 50% 60%, color-mix(in srgb, var(--secondary, #00D1C1) 12%, transparent), transparent 72%),
+    var(--bg, #070b14);
+  color: var(--fg, #e2e8f0);
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), filter 0.42s ease;
+}
+
+.preloader.is-leaving {
+  opacity: 0;
+  transform: scale(1.03);
+  filter: blur(6px);
+  pointer-events: none;
+}
+
+.preloader.is-hidden {
+  display: none;
+  pointer-events: none;
+}
+
+.preloader-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--secondary, #00D1C1) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--secondary, #00D1C1) 7%, transparent) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.78) 0%, transparent 72%);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.78) 0%, transparent 72%);
+}
+
+.preloader-scanline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--secondary, #00D1C1) 75%, transparent), color-mix(in srgb, var(--primary, #39D353) 85%, transparent), transparent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--secondary, #00D1C1) 60%, transparent);
+  animation: preloader-scan 3.2s linear infinite;
+}
+
+.preloader-core {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1rem;
+  text-align: center;
+}
+
+.preloader-orbit {
+  position: relative;
+  width: 7.5rem;
+  height: 7.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.preloader-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1.5px solid transparent;
+  box-sizing: border-box;
+}
+
+.preloader-ring-outer {
+  inset: 0;
+  border-top-color: var(--primary, #39D353);
+  border-right-color: color-mix(in srgb, var(--secondary, #00D1C1) 45%, transparent);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--primary, #39D353) 22%, transparent);
+  animation: preloader-spin 2.2s linear infinite;
+}
+
+.preloader-ring-mid {
+  inset: 0.75rem;
+  border-bottom-color: var(--secondary, #00D1C1);
+  border-left-color: color-mix(in srgb, var(--primary, #39D353) 40%, transparent);
+  animation: preloader-spin-rev 1.6s linear infinite;
+}
+
+.preloader-ring-inner {
+  inset: 1.55rem;
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--secondary, #00D1C1) 50%, transparent);
+  animation: preloader-spin 3.4s linear infinite;
+}
+
+.preloader-emblem {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--primary, #39D353) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--primary, #39D353) 50%, transparent);
+  color: var(--primary, #39D353);
+  font-size: 1.5rem;
+  font-weight: 900;
+  line-height: 1;
+  box-shadow: 0 0 22px color-mix(in srgb, var(--primary, #39D353) 35%, transparent), inset 0 0 12px color-mix(in srgb, var(--secondary, #00D1C1) 20%, transparent);
+  animation: preloader-pulse 1.8s ease-in-out infinite;
+}
+
+.preloader-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.preloader-title {
+  font-family: var(--font-display, system-ui, sans-serif);
+  font-size: 1.25rem;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin: 0;
+  background: linear-gradient(120deg, var(--fg, #e2e8f0), var(--primary, #39D353), var(--secondary, #00D1C1));
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.preloader-subtitle {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted, #94a3b8);
+  margin: 0;
+}
+
+.preloader-progress {
+  width: min(19rem, 78vw);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.preloader-bar {
+  position: relative;
+  height: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fg, #e2e8f0) 10%, transparent);
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--secondary, #00D1C1) 22%, transparent);
+}
+
+.preloader-bar-fill {
+  position: relative;
+  height: 100%;
+  width: var(--preloader-progress, 18%);
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--secondary, #00D1C1), var(--primary, #39D353));
+  box-shadow: 0 0 12px color-mix(in srgb, var(--primary, #39D353) 70%, transparent);
+  transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.preloader-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted, #94a3b8);
+}
+
+.preloader-status {
+  color: var(--secondary, #00D1C1);
+}
+
+.preloader-pct {
+  font-variant-numeric: tabular-nums;
+  color: var(--fg, #e2e8f0);
+}
+
+@keyframes preloader-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes preloader-spin-rev {
+  to { transform: rotate(-360deg); }
+}
+
+@keyframes preloader-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.92; }
+  50% { transform: scale(1.06); opacity: 1; }
+}
+
+@keyframes preloader-scan {
+  0% { top: -2px; opacity: 0; }
+  12% { opacity: 0.85; }
+  88% { opacity: 0.85; }
+  100% { top: 100%; opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kui-preloader-ring-outer,
+  .kui-preloader-ring-mid,
+  .kui-preloader-ring-inner,
+  .kui-preloader-emblem,
+  .kui-preloader-scanline,
+  .preloader-ring-outer,
+  .preloader-ring-mid,
+  .preloader-ring-inner,
+  .preloader-emblem,
+  .preloader-scanline {
+    animation: none;
+  }
+  .kui-preloader-scanline,
+  .preloader-scanline {
+    display: none;
+  }
+  .kui-preloader,
+  .preloader {
+    transition: opacity 0.12s linear;
+    transform: none;
+    filter: none;
+  }
+}
+
+
+

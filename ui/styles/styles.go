@@ -2,20 +2,54 @@ package styles
 
 import (
 	_ "embed"
+	"strings"
 )
 
-//go:embed krewire.css
-var baseCSS string
+//go:embed src/tokens.css
+var tokensCSS string
 
-//go:embed reader.css
+//go:embed src/base.css
+var baseResetCSS string
+
+//go:embed src/layout.css
+var layoutCSS string
+
+//go:embed src/utilities.css
+var utilitiesCSS string
+
+//go:embed src/components.css
+var componentsCSS string
+
+//go:embed src/animations.css
+var animationsCSS string
+
+//go:embed src/effects.css
+var effectsCSS string
+
+//go:embed src/shell.css
+var shellCSS string
+
+//go:embed src/reader.css
 var readerCSS string
+
+// baseCSS concatenates all modular CSS source files in deterministic cascade order.
+var baseCSS = strings.Join([]string{
+	tokensCSS,
+	baseResetCSS,
+	layoutCSS,
+	utilitiesCSS,
+	componentsCSS,
+	animationsCSS,
+	effectsCSS,
+	shellCSS,
+	readerCSS,
+}, "\n")
 
 // CSS contains the canonical Krewire unified stylesheet bundle wrapped in CSS
 // Cascade Layers (@layer base, components, utilities;) so Tailwind CSS v3/v4
 // utilities override Krewire components automatically without !important.
 var CSS = "@layer base, components, utilities;\n@layer components {\n" +
-	pairKuiSelectors(baseCSS) + "\n" +
-	pairKuiSelectors(readerCSS) +
+	pairKuiSelectors(baseCSS) +
 	"\n}\n"
 
 // Compile processes a directory and generates a tree-shaken, purged KrewireCSS stylesheet.
