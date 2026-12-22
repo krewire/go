@@ -25,6 +25,16 @@
       ]
     },
     {
+      "name": "agent",
+      "group": "develop",
+      "flags": [
+        "json",
+        "mode",
+        "session",
+        "url"
+      ]
+    },
+    {
       "name": "auth",
       "group": "project",
       "core": true,
@@ -102,6 +112,13 @@
         "resume",
         "sessions-dir",
         "workspace"
+      ]
+    },
+    {
+      "name": "compact",
+      "group": "inspect",
+      "flags": [
+        "dir"
       ]
     },
     {
@@ -273,6 +290,7 @@
       "core": true,
       "flags": [
         "kind",
+        "m",
         "name"
       ]
     },
@@ -334,6 +352,15 @@
       "core": true,
       "flags": [
         "json",
+        "registry"
+      ]
+    },
+    {
+      "name": "publish",
+      "group": "ship",
+      "flags": [
+        "dir",
+        "dry-run",
         "registry"
       ]
     },
@@ -443,6 +470,11 @@
         "check",
         "json"
       ]
+    },
+    {
+      "name": "tui",
+      "group": "project",
+      "flags": []
     },
     {
       "name": "ui",
