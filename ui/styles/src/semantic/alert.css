@@ -48,7 +48,7 @@
 .alert-info {
   background: rgba(57, 211, 83, 0.08);
   border-color: rgba(57, 211, 83, 0.25);
-  border-left-color: var(--secondary, #15803D);
+  border-left-color: var(--accent, #15803D);
   color: var(--fg, #090C0A);
 }
 .alert-success {

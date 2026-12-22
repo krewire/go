@@ -36,7 +36,7 @@ textarea.form-textarea, .field-textarea {
 }
 input.form-input:focus, .field-input:focus,
 select.form-select:focus, textarea.form-textarea:focus {
-  border-color: var(--secondary, #15803D);
+  border-color: var(--accent, #15803D);
   box-shadow: 0 0 0 3px rgba(57, 211, 83, 0.18), 0 0 14px rgba(57, 211, 83, 0.12);
 }
 .field-input.has-error, input.form-input.has-error {

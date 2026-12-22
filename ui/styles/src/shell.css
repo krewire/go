@@ -198,7 +198,7 @@
   transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
 .otp-digit:focus {
-  border-color: var(--secondary);
+  border-color: var(--accent);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--secondary) 22%, transparent);
 }
 .password-wrap {

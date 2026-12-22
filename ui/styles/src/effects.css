@@ -312,7 +312,7 @@ h1 span.text-primary {
 
 .preloader-ring-mid {
   inset: 0.75rem;
-  border-bottom-color: var(--secondary, #15803D);
+  border-bottom-color: var(--accent, #15803D);
   border-left-color: color-mix(in srgb, var(--primary, #39D353) 40%, transparent);
   animation: preloader-spin-rev 1.6s linear infinite;
 }
