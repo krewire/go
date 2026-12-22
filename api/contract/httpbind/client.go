@@ -10,6 +10,7 @@ import (
 	"net/url"
 	"reflect"
 	"strings"
+	"time"
 
 	"pkg.krewire.com/go/api/contract"
 	"pkg.krewire.com/go/api/contract/internal/bind"
@@ -19,12 +20,14 @@ import (
 // maxResponseBytes bounds decoded response bodies.
 const maxResponseBytes = 8 << 20
 
+var defaultHTTPClient = &http.Client{Timeout: 30 * time.Second}
+
 // Client is a typed contract client. It is safe for concurrent use.
 type Client struct {
 	// BaseURL is the service root, including any gateway base path
 	// (e.g. "https://api.example.com/api/todo").
 	BaseURL string
-	// HTTP performs requests; nil means http.DefaultClient.
+	// HTTP performs requests; nil uses a bounded 30s timeout client.
 	HTTP *http.Client
 	// Prepare, when set, decorates each outgoing request (credentials,
 	// tracing headers).
@@ -65,7 +68,7 @@ func Call[Req, Resp any](ctx context.Context, c *Client, def apicontract.Def[Req
 	}
 	hc := c.HTTP
 	if hc == nil {
-		hc = http.DefaultClient
+		hc = defaultHTTPClient
 	}
 	res, err := hc.Do(hr)
 	if err != nil {

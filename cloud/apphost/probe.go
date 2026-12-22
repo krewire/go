@@ -39,7 +39,8 @@ func probeOnce(ctx context.Context, res *Resource, env []string) error {
 		if err != nil {
 			return err
 		}
-		resp, err := http.DefaultClient.Do(req)
+		client := &http.Client{Timeout: 5 * time.Second}
+		resp, err := client.Do(req)
 		if err != nil {
 			return err
 		}
