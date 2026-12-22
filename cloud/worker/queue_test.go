@@ -48,10 +48,13 @@ func TestEnqueueDequeueAckNack_Lifecycle(t *testing.T) {
 		q := worker.NewInMemoryQueue()
 		ctx := context.Background()
 
-		wantID, err := q.Enqueue(ctx, noopJob(), worker.Options{Delay: 40 * time.Millisecond})
+		// The delay is far longer than the gate window so a scheduler stall
+		// between Enqueue and Dequeue on a loaded machine cannot make the
+		// task legitimately due before the gate check runs.
+		wantID, err := q.Enqueue(ctx, noopJob(), worker.Options{Delay: 500 * time.Millisecond})
 		mustNoErr(t, err)
 
-		gateCtx, cancel := context.WithTimeout(ctx, 5*time.Millisecond)
+		gateCtx, cancel := context.WithTimeout(ctx, 10*time.Millisecond)
 		defer cancel()
 		if _, err := q.Dequeue(gateCtx); !errors.Is(err, context.DeadlineExceeded) {
 			t.Fatalf("delayed task delivered early: err=%v", err)

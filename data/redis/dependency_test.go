@@ -12,7 +12,8 @@ import (
 
 // TestRedisDependencies asserts that pkg/redis adheres strictly to the
 // downward-only dependency pyramid rule. It may only depend on standard library
-// packages and Level 1 packages (pkg/errs, pkg/model).
+// packages and Level 1 packages (core/errors, core/model; formerly errs and
+// model before the monorepo restructure).
 func TestRedisDependencies(t *testing.T) {
 	dir, err := os.Getwd()
 	if err != nil {
@@ -37,8 +38,8 @@ func TestRedisDependencies(t *testing.T) {
 
 				if strings.HasPrefix(path, "pkg.krewire.com/go/") {
 					sub := strings.TrimPrefix(path, "pkg.krewire.com/go/")
-					if sub != "errs" && sub != "model" {
-						t.Errorf("%s (%s): illegal upward dependency on %s (redis may only depend on errs and model)",
+					if sub != "core/errors" && sub != "core/model" {
+						t.Errorf("%s (%s): illegal upward dependency on %s (redis may only depend on core/errors and core/model)",
 							filepath.Base(filename), pkgName, path)
 					}
 				}

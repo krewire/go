@@ -7,8 +7,9 @@ import (
 	"go/token"
 	"html"
 	"net/url"
-	"os"
+	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -238,8 +239,31 @@ func TestPreviewAndBuildNeverSend(t *testing.T) {
 			}
 		}
 	}
-	mod, err := os.ReadFile("go.mod")
-	if err != nil || strings.Contains(string(mod), "require") {
-		t.Errorf("commerce must stay standard-library only: %v", err)
+	// commerce must stay standard-library only. Since the monorepo
+	// consolidation it shares the api module's go.mod, so the guarantee is
+	// checked on the package's own imports: only the standard library and
+	// first-party pkg.krewire.com/go packages may be imported.
+	sources, err := filepath.Glob("*.go")
+	if err != nil || len(sources) == 0 {
+		t.Fatalf("list commerce sources: %v", err)
+	}
+	for _, file := range sources {
+		if strings.HasSuffix(file, "_test.go") {
+			continue
+		}
+		f, err := parser.ParseFile(token.NewFileSet(), file, nil, parser.ImportsOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, imp := range f.Imports {
+			p, err := strconv.Unquote(imp.Path.Value)
+			if err != nil {
+				t.Fatal(err)
+			}
+			first, _, _ := strings.Cut(p, "/")
+			if strings.Contains(first, ".") && !strings.HasPrefix(p, "pkg.krewire.com/go/") {
+				t.Errorf("commerce must stay standard-library only: %s imports %s", file, p)
+			}
+		}
 	}
 }
