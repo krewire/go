@@ -62,11 +62,11 @@ Notes:
 
 ### 2.2 Related tracking
 
-- [krewire/krewire#831](https://github.com/krewire/krewire/issues/831) — this inventory reconciliation.
+- [krewire/go#831](https://github.com/krewire/go/issues/831) — this inventory reconciliation and, from 2026-12-22, the ecosystem capability and licensing decision.
 - [krewire/krew#27](https://github.com/krewire/krew/issues/27) — Krew README license section.
 - [krewire/krewire.com#48](https://github.com/krewire/krewire.com/issues/48) — public community guide licensing wording (EN/ID).
 - [krewire/krewire.github.io#22](https://github.com/krewire/krewire.github.io/issues/22) — community portal description.
-- `krewire/internal#14` — ecosystem capability and licensing decision. The `krewire/internal` repository is no longer available; where this decision is recorded now needs a maintainer decision (see [Repository ownership of roadmap work](../roadmap/repository-ownership.md)).
+- The ecosystem capability and licensing decision formerly tracked in `krewire/internal#14` (repository no longer available) continues in [krewire/go#831](https://github.com/krewire/go/issues/831) (maintainer decision, 2026-12-22).
 
 ---
 

@@ -21,13 +21,14 @@ the others.
 | TypeScript, Rust, Python, PHP libraries | [`krewire/ts`](https://github.com/krewire/ts), [`krewire/rs`](https://github.com/krewire/rs), [`krewire/py`](https://github.com/krewire/py), [`krewire/php`](https://github.com/krewire/php) |
 
 Driver and adapter placement: there is no replacement for the former `hub`
-repository. Verified official drivers may live in a narrowly scoped
-integration package inside this workspace, recorded as an explicit exception
-([#859](https://github.com/krewire/go/issues/859),
-[krewire/krewire#5](https://github.com/krewire/krewire/issues/5)). Today the
-database drivers are in the `data` module (`data/sqlite`, `data/postgres`,
-`data/mysql`, `data/redis`, `data/db`) and the former `hub/resolver` and
-`hub/plugin` are `devtools/resolver` and `core/plugin`.
+repository. The SQLite, MySQL, and PostgreSQL/pgx drivers are approved official
+drivers scoped to `pkg.krewire.com/go/data/*` (`data/sqlite`, `data/mysql`,
+`data/postgres`; records DRV-001 to DRV-003 in
+`devtools/conformance/architecture.json`, [#859](https://github.com/krewire/go/issues/859),
+[krewire/krewire#5](https://github.com/krewire/krewire/issues/5)). The HSM
+adapter belongs to [`krewire/auth`](https://github.com/krewire/auth) as
+`auth/hsm`. The former `hub/resolver` and `hub/plugin` are `devtools/resolver`
+and `core/plugin`.
 
 ## Unavailable repositories
 
@@ -38,8 +39,8 @@ organization has 15 non-archived repositories (`go`, `krew`, `agent`, `auth`,
 
 | Repository | Where its content is now |
 |---|---|
-| `krewire/internal` | Not available. ADRs, roadmap files and decision issues (for example `internal#8`, `internal#14`, `internal#24`) are not readable. |
-| `krewire/hub` | Code absorbed into `krewire/go` (`data/*`, `devtools/resolver`, `core/plugin`). Framework compiler plugins (Tailwind, Svelte, Vue) are not in any current repository. |
+| `krewire/internal` | Not available. Roadmap files and decision issues (for example `internal#8`, `internal#14`, `internal#24`) are not readable. Its ADRs will not be recreated. |
+| `krewire/hub` | Code absorbed into `krewire/go` (`data/*`, `devtools/resolver`, `core/plugin`). The framework compiler plugins (Tailwind, Svelte, Vue) and the Z3 bridge were removed and get no replacement. |
 | `krewire/ui`, `krewire/tui` | Go code in `krewire/go` (`ui/`, `tui/`); TypeScript code in `krewire/ts` (`ui/`, `tui/`). Issues such as `krewire/ui#9` and `krewire/ui#13` are not readable. |
 | `krewire/test` | Go code in `krewire/go` (`testing/`); TypeScript code in `krewire/ts` (`test/`). |
 | `krewire/services` (`services/auth`, `services/cloud`) | `krewire/auth`, `krewire/cloud`. |
@@ -56,7 +57,7 @@ counts.
 
 | Source | Found | Historical | Actionable | Action taken |
 |---|---|---|---|---|
-| Open issues, all 15 repositories (667 open issues scanned) | 162 issues | 3 | 159 | Body/title edits proposed for maintainer review; no issue was edited |
+| Open issues, all 15 repositories (667 open issues scanned) | 162 issues | 3 | 159 | Updated by the maintainer on 2026-12-22 |
 | Closed issues (`gh search issues --state closed`) | about 60 matches (`internal` 40, `hub` 8, `ui` 11, `tui` 1) | all | 0 | None: history stays as written |
 | Milestones, all 15 repositories | 0 | 0 | 0 | None: no milestones exist |
 | Maintained documentation (8 repositories cloned) | see per-repository table | dated evidence records | see table | Fixed in place |
@@ -87,7 +88,7 @@ Each has a "Roadmap reference" link to `krewire/internal/blob/main/docs/roadmap/
 ### `ui`/`tui` repository scope (70 issues)
 
 2026-Q3 template: "**Repository Scope**: `ui` and `tui` repositories (`github.com/krewire/ui/*`, `github.com/krewire/tui/*`)".
-2027-Q3 template: "Enforce ADR-003 Model C package-based component distribution (`github.com/krewire/ui/*`)" and scope (`ui`, `krew`, `krewire`, `tui`, `agent`).
+2027-Q3 template: Model C package-based component distribution for `github.com/krewire/ui/*` and scope (`ui`, `krew`, `krewire`, `tui`, `agent`).
 
 | Issues | Owner | Notes |
 |---|---|---|
@@ -99,7 +100,7 @@ Each has a "Roadmap reference" link to `krewire/internal/blob/main/docs/roadmap/
 
 ### `hub` repository scope (42 issues)
 
-Template: "**Repository Scope**: ... (`krew`, `krewire`, `hub`, `cloud`)", "Enforce ADR-004 Port & Adapter boundary (third-party drivers strictly isolated in `hub/*`)", "Strict Port & Adapter driver decoupling (`hub/*` isolation)". #346, #347, #348 and #350 also name `hub` in the title.
+Template: "**Repository Scope**: ... (`krew`, `krewire`, `hub`, `cloud`)", a Port & Adapter boundary with third-party drivers isolated in `hub/*`, "Strict Port & Adapter driver decoupling (`hub/*` isolation)". #346, #347, #348 and #350 also name `hub` in the title.
 
 | Issues | Owner | Notes |
 |---|---|---|
@@ -111,10 +112,10 @@ Template: "**Repository Scope**: ... (`krew`, `krewire`, `hub`, `cloud`)", "Enfo
 | Issue | Reference | Owner | Status |
 |---|---|---|---|
 | [go#760](https://github.com/krewire/go/issues/760) | "sovereign proxy mirror registry in hub/resolver", "krewire/toolchain" | `krewire/go` (`devtools/resolver`, `devtools/toolchain`) | Actionable |
-| [go#683](https://github.com/krewire/go/issues/683) | "HSM adapter in hub/hsm" (PKCS#11 bridge), plus `auth/identity`, `auth/middleware` | Needs maintainer decision | A PKCS#11/HSM bridge is not a database driver; whether it qualifies as an official-driver exception, and whether the work belongs to `krewire/auth` or `krewire/go` (`security/`), is undecided |
-| [go#686](https://github.com/krewire/go/issues/686) | "updating auth and hub platforms" | Needs maintainer decision | Follows #683 |
-| [go#725](https://github.com/krewire/go/issues/725) | "external solver bridge adapter in hub/z3" | Needs maintainer decision | An external Z3 bridge is not an official driver under #859; keep, drop, or move out of the Go libraries |
-| [go#728](https://github.com/krewire/go/issues/728) | "updating krewire and hub modules" | Needs maintainer decision | Follows #725 |
+| [go#683](https://github.com/krewire/go/issues/683) | "HSM adapter in hub/hsm" (PKCS#11 bridge), plus `auth/identity`, `auth/middleware` | [`krewire/auth`](https://github.com/krewire/auth) (`auth/hsm`) | Decided 2026-12-22 |
+| [go#686](https://github.com/krewire/go/issues/686) | "updating auth and hub platforms" | [`krewire/auth`](https://github.com/krewire/auth) (`auth/hsm`) | Decided 2026-12-22; follows #683 |
+| [go#725](https://github.com/krewire/go/issues/725) | "external solver bridge adapter in hub/z3" | None | The Z3 bridge was removed; no replacement is planned |
+| [go#728](https://github.com/krewire/go/issues/728) | "updating krewire and hub modules" | None | Follows #725 |
 
 ### Commerce EPIC and children (8 issues)
 
@@ -134,12 +135,12 @@ Other "Krewire home" values in #833 (`krewire/commerce`, `krewire/web`, `krewire
 
 | Issue | Owner | Action proposed |
 |---|---|---|
-| [go#831](https://github.com/krewire/go/issues/831) | `krewire/go` | Becomes the coordinating Issue for the license and repository inventory that `internal#14` used to track |
+| [go#831](https://github.com/krewire/go/issues/831) | `krewire/go` | Carries the licensing decision and the license and repository inventory that `internal#14` used to track (decided 2026-12-22) |
 | [go#829](https://github.com/krewire/go/issues/829) | `krewire/go` | Keep the `ee82e551` commit citation (historical); mark `internal#14`/`internal#24` as unavailable |
 | [go#832](https://github.com/krewire/go/issues/832) | `krewire/go` | Replace `internal#14` with #831. The defect itself appears fixed: `build-release.sh` now bundles only this checkout (`-repo krewire=.`); maintainer to confirm with a nightly run |
 | [krew#27](https://github.com/krewire/krew/issues/27), [krewire.com#48](https://github.com/krewire/krewire.com/issues/48), [krewire.github.io#22](https://github.com/krewire/krewire.github.io/issues/22) | same repository | Link `krewire/go#831` instead of `internal#14` |
 
-Needs maintainer decision: where the ecosystem capability map formerly in `internal#14` lives from now on. The proposal above uses `krewire/go#831` only as a coordination point.
+Decided 2026-12-22: the licensing decision formerly in `internal#14` continues in [go#831](https://github.com/krewire/go/issues/831).
 
 ### `krewire/ui` in `krewire.com` CI issues (3 issues)
 
@@ -151,9 +152,9 @@ Needs maintainer decision: where the ecosystem capability map formerly in `inter
 
 [go#139](https://github.com/krewire/go/issues/139), [go#142](https://github.com/krewire/go/issues/142), [go#162](https://github.com/krewire/go/issues/162), [go#829](https://github.com/krewire/go/issues/829), [go#830](https://github.com/krewire/go/issues/830), [go#832](https://github.com/krewire/go/issues/832), [go#856](https://github.com/krewire/go/issues/856), [go#857](https://github.com/krewire/go/issues/857), [krew#27](https://github.com/krewire/krew/issues/27), [krewire.com#48](https://github.com/krewire/krewire.com/issues/48), [krewire.com#49](https://github.com/krewire/krewire.com/issues/49), [krewire.github.io#22](https://github.com/krewire/krewire.github.io/issues/22) link `github.com/krewire/krewire/{issues,blob,actions,commit}/...` meaning this repository. Replace `github.com/krewire/krewire/` with `github.com/krewire/go/` in those links. [go#859](https://github.com/krewire/go/issues/859)'s links to `krewire/krewire/issues/1` to `4` correctly mean the new framework repository and stay.
 
-### ADR citations (214 open issues)
+### ADR citations (about 215 open issues)
 
-214 open issues cite ADR-001 to ADR-007. The ADR text lived in `krewire/internal` and is not readable now. This does not change ownership. **Needs maintainer decision:** re-home the ADRs (for example under `docs/foundation/decisions/`, which already holds two decision records) or replace the citations with the current contract (`devtools/conformance/architecture.json`).
+About 215 open issues cited the former `krewire/internal` ADRs. Decided 2026-12-22: those ADRs will not exist and are not recreated; the maintainer is removing the citations from the issues, and maintained documentation and code comments no longer cite them. The current contract is `devtools/conformance/architecture.json` with the [Dependency Policy](../foundation/dependency-policy.md). This does not change ownership.
 
 ## Maintained documentation
 
@@ -161,7 +162,7 @@ Needs maintainer decision: where the ecosystem capability map formerly in `inter
 |---|---|---|---|
 | `krewire/go` | `CONTRIBUTING.md`, `docs/index.md`, `docs/modules/*` (`hub`, `index`, `orm`, `commerce`, `kiw`, `ui`, `tui`, `toolchain`, `web-runtime/ui-tui`, `platform/utilities`, `platform/testing`), `docs/tools/krew/*`, `docs/workloads/{cli,gateway,maturity-matrix}.md`, `docs/guides/{boundary-incident-runbook,workload-architecture-guide}.md`, `docs/foundation/{product-and-brand-architecture,release-and-compatibility,open-source-and-commercial-boundaries}.md`, `app/ui/docs/**`, `app/tui/docs/**`, `data/db/README.md`, `devtools/templates/new/store/README.md.tmpl`, comments in `api/commerce/{catalog,order}_store.go` and `.github/scripts/go/srcbundle/main.go` | Actionable | Fixed in this change: import paths now `pkg.krewire.com/go/{ui,tui,data,core}/...`, links now `github.com/krewire/go/tree/main/...`, ADR links marked unavailable, source bundle layout matches `build-release.sh`, a roadmap-ownership rule added to `CONTRIBUTING.md` |
 | `krewire/go` | `docs/foundation/phase0/drift-baseline.md`, `docs/foundation/phase0/architecture-contract.md`, `docs/foundation/developer-value-validation.md`, `.github/scripts/sh/release-notes.sh` | Historical (dated snapshots, evidence citations, release notes) | Unchanged |
-| `krewire/go` | `docs/foundation/architecture.md`, `devtools/conformance/architecture.json` (ARCH-P001 remediation text), `devtools/conformance/cmd/archcheck/main.go` comment | Actionable | Left to the concurrent architecture/dependency-policy change (#859, #161); not edited here |
+| `krewire/go` | `docs/foundation/architecture.md`, `devtools/conformance/architecture.json` (ARCH-P001 remediation text), `devtools/conformance/cmd/archcheck/main.go` comment | Actionable | Fixed by the architecture/dependency-policy change (#859, #161) and the ADR cleanup of 2026-12-22 |
 | `krewire/go` | `ui/components/Ecosystem.kiw` (links to `github.com/krewire/ui`), `ui/editors/vscode/package.json` (`repository.url`), `ui/styles/src/tokens.css`, `ui/components/components.schema.json` and `web/server/landing/*` ("krewire/ui component", `krewire/ui#9`), `tui/core/doc.go`, `tui/term/doc.go`, `ui/core/architecture_test.go`, `tui/core/architecture_test.go` | Actionable, code | Proposed follow-up Issue in `krewire/go`: update the links and `package.json`, regenerate `page.schema.json` from `web/server/landing/schema.go`, and change the banned import prefixes in the architecture tests to `pkg.krewire.com/go/...` |
 | `krewire/krew` | `CONTRIBUTING.md`, `docs/architecture.md`, `docs/modules/core.md` | Actionable | Fixed |
 | `krewire/krew` | `core/commands/add.go` help text and `package_cmd_test.go` (`krew add github.com/krewire/ui`, `go:github.com/krewire/ui`) | Actionable, code | Proposed follow-up Issue in `krewire/krew`: resolve `@krewire/ui` to `pkg.krewire.com/go/ui` |
@@ -172,20 +173,25 @@ Needs maintainer decision: where the ecosystem capability map formerly in `inter
 | `krewire/krewire.github.io` | `README.md`, `docs/architecture.md`, `docs/ai-contributions.md`, `layouts/Landing.kiw`, `public/registry/ecosystem.json` (`test`, `ui`, `tui`) | Actionable | Fixed |
 | `krewire/cloud` | `docs/modules/{index,controlplane,gateway}.md`, `docs/agent-runtime-sandbox.md` | Actionable | Fixed |
 | `krewire/auth` | `CONTRIBUTING.md`, `docs/modules/{server,web,webauth}.md` | Actionable | Fixed |
-| `krewire/dash` | `docs/architecture.md` (UI, ADR-001 relative link to `../../internal`, sibling checkouts), `docs/getting-started.md` (cloned `krewire/services/auth`) | Actionable | Fixed |
+| `krewire/dash` | `docs/architecture.md` (UI, ADR relative link to `../../internal`, sibling checkouts), `docs/getting-started.md` (cloned `krewire/services/auth`) | Actionable | Fixed |
 | `krewire/dash` | `docs/modules/{api,authz,conformance}.md`, `docs/architecture.md` §3.1 graph (`github.com/krewire/services/auth`, `github.com/krewire/krewire/sec`) | Actionable | Proposed follow-up Issue in `krewire/dash`: reconcile the module graph and allowlist docs with `go.mod` and `conformance/boundary_test.go`. A dated note was added to §3.1 |
 
-## Needs maintainer decision
+## Maintainer decisions (2026-12-22)
 
-1. Where the ecosystem capability map and licensing decision (`internal#14`) is recorded from now on. Proposed: [go#831](https://github.com/krewire/go/issues/831).
-2. Whether ADR-001 to ADR-007 are re-homed (for example `docs/foundation/decisions/`) or replaced by the current contract in citations (214 open issues).
-3. [go#683](https://github.com/krewire/go/issues/683), [go#686](https://github.com/krewire/go/issues/686): HSM/PKCS#11 adapter placement and ownership (`krewire/auth` or `krewire/go`).
-4. [go#725](https://github.com/krewire/go/issues/725), [go#728](https://github.com/krewire/go/issues/728): the external Z3 solver bridge is outside the official-driver exception.
-5. [go#411](https://github.com/krewire/go/issues/411): AI component generator in `krewire/agent` or `krewire/go`.
-6. Concrete Tailwind, Svelte and Vue plugins (formerly `hub/plugin`): no current repository holds them.
-7. Row 10a of [go#833](https://github.com/krewire/go/issues/833) (`krewire/ui#13`): confirm whether the landing section components in `ui/components` complete it.
-8. Layers and roles for the repositories missing from `krewire.com`'s `mcp/mcp/ecosystem.json`.
+1. Removed repositories and features (`internal`, `hub`, `ui`, `tui`, `services`, the Tailwind, Svelte and Vue plugins, the Z3 bridge, and the like) need no further consideration. No replacement is planned, and documentation does not route work to them.
+2. The former `krewire/internal` ADRs (numbers 001 to 007) will not exist and are not recreated. References are removed from maintained documentation and code comments; historical records (release notes, changelogs, phase-0 evidence baselines) keep their wording.
+3. The licensing decision formerly tracked in `internal#14` continues in [go#831](https://github.com/krewire/go/issues/831).
+4. The HSM adapter ([go#683](https://github.com/krewire/go/issues/683), [go#686](https://github.com/krewire/go/issues/686)) belongs to [`krewire/auth`](https://github.com/krewire/auth) as `auth/hsm`.
+5. The SQLite, MySQL, and PostgreSQL/pgx drivers are allowed as official drivers, scoped to `pkg.krewire.com/go/data/*` (DRV-001 to DRV-003 approved; see the [Dependency Audit](../foundation/dependency-audit.md)).
+6. GitHub Issues: the 161 open issues that pointed to removed repositories, plus [go#843](https://github.com/krewire/go/issues/843), were updated; [krewire/krewire#4](https://github.com/krewire/krewire/issues/4) was closed as a duplicate of [#3](https://github.com/krewire/krewire/issues/3); the ADR citations in about 215 `krewire/go` issues are being removed and aligned with decision 5.
+7. The 12 companion issues in `krewire/krew` (the "needs a linked `krewire/krew` issue" notes above) are postponed.
 
-## Proposed issue text changes
+Still open:
 
-Exact replacements for open issue bodies and titles, pending maintainer review: [proposed-issue-edits.md](proposed-issue-edits.md). Nothing in that file has been applied to GitHub yet.
+1. [go#411](https://github.com/krewire/go/issues/411): AI component generator in `krewire/agent` or `krewire/go`.
+2. Row 10a of [go#833](https://github.com/krewire/go/issues/833) (`krewire/ui#13`): confirm whether the landing section components in `ui/components` complete it.
+3. Layers and roles for the repositories missing from `krewire.com`'s `mcp/mcp/ecosystem.json`.
+
+## Issue updates
+
+The maintainer applied the issue updates on 2026-12-22.
