@@ -41,52 +41,74 @@ type SQLiteConfig struct {
 	ConnMaxIdleTime time.Duration
 }
 
+// ModerncSQLiteDriverName is the database/sql name registered by the pure-Go
+// modernc.org/sqlite driver (bundled by pkg.krewire.com/go/data/sqlite).
+const ModerncSQLiteDriverName = "sqlite"
+
 // FormatDSN generates a standard SQLite connection string with query pragmas.
+//
+// Every pragma is written as a "_<pragma>=<value>" parameter, the syntax
+// mattn/go-sqlite3 (DriverName "sqlite3", the default) reads. modernc.org/sqlite
+// (DriverName "sqlite") ignores those and only applies repeated
+// "_pragma=<name>(<value>)" parameters, so for that driver the pragmas are
+// emitted in that form as well. Both drivers honour _txlock.
 func (c SQLiteConfig) FormatDSN() string {
 	if c.InMemory || strings.TrimSpace(c.Path) == "" || c.Path == DefaultSQLiteInMemory {
 		return DefaultSQLiteInMemory
 	}
 
-	params := url.Values{}
-
-	journal := strings.ToUpper(strings.TrimSpace(c.JournalMode))
-	if journal == "" {
-		journal = DefaultSQLiteJournalMode
-	}
-	params.Set("_journal_mode", journal)
-
-	if c.ForeignKeys || c.JournalMode == "" {
-		params.Set("_foreign_keys", "on")
-	}
+	type pragma struct{ name, value string }
+	// busy_timeout comes first so the remaining pragmas already wait on a
+	// locked database instead of failing with SQLITE_BUSY.
+	var pragmas []pragma
 
 	timeoutMs := int(DefaultSQLiteBusyTimeout.Milliseconds())
 	if c.BusyTimeout > 0 {
 		timeoutMs = int(c.BusyTimeout.Milliseconds())
 	}
-	params.Set("_busy_timeout", fmt.Sprintf("%d", timeoutMs))
+	pragmas = append(pragmas, pragma{"busy_timeout", fmt.Sprintf("%d", timeoutMs)})
 
-	if lock := strings.ToLower(strings.TrimSpace(c.TxLock)); lock != "" {
-		params.Set("_txlock", lock)
+	journal := strings.ToUpper(strings.TrimSpace(c.JournalMode))
+	if journal == "" {
+		journal = DefaultSQLiteJournalMode
+	}
+	pragmas = append(pragmas, pragma{"journal_mode", journal})
+
+	if c.ForeignKeys || c.JournalMode == "" {
+		pragmas = append(pragmas, pragma{"foreign_keys", "on"})
 	}
 
 	if syncMode := strings.ToUpper(strings.TrimSpace(c.Synchronous)); syncMode != "" {
-		params.Set("_synchronous", syncMode)
+		pragmas = append(pragmas, pragma{"synchronous", syncMode})
 	}
 
 	if c.CacheSize != 0 {
-		params.Set("_cache_size", fmt.Sprintf("%d", c.CacheSize))
+		pragmas = append(pragmas, pragma{"cache_size", fmt.Sprintf("%d", c.CacheSize)})
 	}
 
 	if temp := strings.ToUpper(strings.TrimSpace(c.TempStore)); temp != "" {
-		params.Set("_temp_store", temp)
+		pragmas = append(pragmas, pragma{"temp_store", temp})
 	}
 
 	if c.MmapSize > 0 {
-		params.Set("_mmap_size", fmt.Sprintf("%d", c.MmapSize))
+		pragmas = append(pragmas, pragma{"mmap_size", fmt.Sprintf("%d", c.MmapSize)})
 	}
 
 	if autoVac := strings.ToUpper(strings.TrimSpace(c.AutoVacuum)); autoVac != "" {
-		params.Set("_auto_vacuum", autoVac)
+		pragmas = append(pragmas, pragma{"auto_vacuum", autoVac})
+	}
+
+	params := url.Values{}
+	modernc := strings.EqualFold(strings.TrimSpace(c.DriverName), ModerncSQLiteDriverName)
+	for _, p := range pragmas {
+		params.Set("_"+p.name, p.value)
+		if modernc {
+			params.Add("_pragma", p.name+"("+p.value+")")
+		}
+	}
+
+	if lock := strings.ToLower(strings.TrimSpace(c.TxLock)); lock != "" {
+		params.Set("_txlock", lock)
 	}
 
 	if strings.Contains(c.Path, "?") {
