@@ -90,7 +90,7 @@ Allowed:
 - `pkg.krewire.com/go/web/server` → `pkg.krewire.com/go/ui/components` — same layer (2), no path back from `ui` to `web`.
 - `pkg.krewire.com/go/data/orm` → `pkg.krewire.com/go/core/errors` — downward (2 → 1).
 - `pkg.krewire.com/go/devtools/...` → `pkg.krewire.com/go/web/...` — downward (3 → 2).
-- `pkg.krewire.com/go/data/postgres` → `github.com/jackc/pgx/v5/stdlib` — *only after* its driver record is approved,
+- `pkg.krewire.com/go/data/postgres` → `github.com/jackc/pgx/v5/stdlib` — permitted by the approved record DRV-002,
   and only from that adapter package (a blank import that registers a `database/sql` driver).
 
 Forbidden (each is a real finding at the time of writing; see the [Dependency Audit](dependency-audit.md)):
@@ -170,6 +170,12 @@ A module qualifies as an *official driver* only if all of the following are veri
 Anything not verified is written as `unverified — needs maintainer decision` and the record stays `proposed`. The
 validator rejects an `approved` record that still contains the word `unverified`.
 
+**Maintainer decision (2026-12-22).** The Krewire maintainers allow the SQLite (`modernc.org/sqlite`), MySQL
+(`github.com/go-sql-driver/mysql`), and PostgreSQL (`github.com/jackc/pgx/v5`) drivers as official drivers, scoped to the
+`pkg.krewire.com/go/data/*` adapters. For these three modules the decision settles criterion 1 (provenance); the records
+keep the verified provenance facts and state "provenance accepted by maintainer decision 2026-12-22". Criteria 2–5 still
+apply to every record, and the decision does not extend to any other module or to importers outside `data/*`.
+
 ### 4.2 Scope inside the code
 
 - The driver is imported only by the adapter packages listed in `importers` (for example `pkg.krewire.com/go/data/postgres`)
@@ -207,9 +213,9 @@ Generated from `devtools/conformance/architecture.json` (contract version 2.0.0)
 
 | ID | Status | Module | Version | Integration target | Permitted importers | Owner | License | Review by | Tracking |
 |---|---|---|---|---|---|---|---|---|---|
-| DRV-001 | proposed | `github.com/go-sql-driver/mysql` | v1.10.1 | MySQL and MariaDB servers through database/sql (driver name "mysql") | `data/mysql` | GitHub organization go-sql-driver ("Go SQL Drivers"), a community organization. It is not the MySQL vendor (Oracle); whether it counts as the recognized project for MySQL in Go is unverified — needs maintainer decision. | MPL-2.0 (LICENSE at tag v1.10.1) | 2027-03-31 | krewire/go#859 |
-| DRV-002 | proposed | `github.com/jackc/pgx/v5` | v5.7.2 | PostgreSQL servers through database/sql (driver name "pgx") | `data/postgres` | GitHub user account jackc (Jack Christensen), an individual maintainer. Listed in the PostgreSQL wiki "List of drivers", which states the list is strictly informational; not published by the PostgreSQL Global Development Group. Recognized-project status is unverified — needs maintainer decision. | MIT (LICENSE at tag v5.7.2) | 2027-03-31 | krewire/go#859 |
-| DRV-003 | rejected | `modernc.org/sqlite` | v1.36.0 | SQLite databases through database/sql (driver name "sqlite") | `data/sqlite` | GitLab user namespace cznic. A third-party pure-Go port produced by transpiling the SQLite C sources; it is not maintained or published by the SQLite project (sqlite.org). | BSD-3-Clause (LICENSE at tag v1.36.0) plus SQLITE-LICENSE for the bundled SQLite sources | 2027-03-31 | krewire/go#859 |
+| DRV-001 | approved | `github.com/go-sql-driver/mysql` | v1.10.1 | MySQL and MariaDB servers through database/sql (driver name "mysql") | `data/mysql` | GitHub organization go-sql-driver ("Go SQL Drivers"), a community organization; it is not the MySQL vendor (Oracle). Provenance accepted by maintainer decision 2026-12-22: the Krewire maintainers recognize it as the official MySQL driver for pkg.krewire.com/go/data/*. | MPL-2.0 (LICENSE at tag v1.10.1) | 2027-03-31 | krewire/go#859 |
+| DRV-002 | approved | `github.com/jackc/pgx/v5` | v5.9.2 | PostgreSQL servers through database/sql (driver name "pgx") | `data/postgres` | GitHub user account jackc (Jack Christensen), an individual maintainer. Listed in the PostgreSQL wiki "List of drivers", which states the list is strictly informational; not published by the PostgreSQL Global Development Group. Provenance accepted by maintainer decision 2026-12-22: the Krewire maintainers recognize it as the official PostgreSQL driver for pkg.krewire.com/go/data/*. | MIT (LICENSE at tag v5.9.2) | 2027-03-31 | krewire/go#859 |
+| DRV-003 | approved | `modernc.org/sqlite` | v1.36.0 | SQLite databases through database/sql (driver name "sqlite") | `data/sqlite` | GitLab user namespace cznic. A third-party pure-Go port produced by transpiling the SQLite C sources; it is not maintained or published by the SQLite project (sqlite.org). Provenance accepted by maintainer decision 2026-12-22, which supersedes the earlier rejection under the provenance criterion. | BSD-3-Clause (LICENSE at tag v1.36.0) plus SQLITE-LICENSE for the bundled SQLite sources | 2027-03-31 | krewire/go#859 |
 
 Only `approved` records permit imports. The full record (canonical source, maintenance and security review, transitive closure, rationale, maintainer) is in the contract.
 <!-- archcontract:drivers:end -->
@@ -231,6 +237,9 @@ third-party utilities: a third-party dependency that is not an official driver i
   the dependency audit in [#859](https://github.com/krewire/go/issues/859).
 - `ARCH-P001` "core imports only the standard library and core units": now "governed units import only the standard
   library, first-party units, and approved official drivers".
+- The rejection of `modernc.org/sqlite` (DRV-003, 2026-12-22, provenance criterion) and the pending provenance
+  questions on DRV-001 and DRV-002: superseded by the maintainer decision of 2026-12-22 (§4.1); all three records are
+  `approved` for their `data/*` adapters.
 
 ## 6. Inventory and Audit
 
@@ -244,6 +253,6 @@ decisions, and the remediation plan are in the [Dependency Audit](dependency-aud
   described a strict stdlib-only rule; [#5](https://github.com/krewire/krewire/issues/5) narrows it with the
   official-driver exception. This page and the validator implement the narrowed policy: the "reject every third-party
   module" requirement of #2 reads "reject every third-party module without an approved driver record".
-- [krewire/krewire#3](https://github.com/krewire/krewire/issues/3) and [#4](https://github.com/krewire/krewire/issues/4)
-  describe the same audit and remediation; they are duplicates to be consolidated by a maintainer. The Go
+- [krewire/krewire#3](https://github.com/krewire/krewire/issues/3) tracks the audit and remediation;
+  [#4](https://github.com/krewire/krewire/issues/4) was closed as its duplicate. The Go
   implementation of that audit is [krewire/go#859](https://github.com/krewire/go/issues/859).

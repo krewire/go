@@ -232,7 +232,7 @@
   "drivers": [
     {
       "id": "DRV-001",
-      "status": "proposed",
+      "status": "approved",
       "module": "github.com/go-sql-driver/mysql",
       "version": "v1.10.1",
       "packages": [
@@ -243,24 +243,24 @@
       ],
       "integrationTarget": "MySQL and MariaDB servers through database/sql (driver name \"mysql\")",
       "canonicalSource": "https://github.com/go-sql-driver/mysql (module proxy origin for v1.10.1: git https://github.com/go-sql-driver/mysql, tag v1.10.1, commit 7ca26e801d130be8be84c1e265be71784f6f70c1)",
-      "owner": "GitHub organization go-sql-driver (\"Go SQL Drivers\"), a community organization. It is not the MySQL vendor (Oracle); whether it counts as the recognized project for MySQL in Go is unverified — needs maintainer decision.",
+      "owner": "GitHub organization go-sql-driver (\"Go SQL Drivers\"), a community organization; it is not the MySQL vendor (Oracle). Provenance accepted by maintainer decision 2026-12-22: the Krewire maintainers recognize it as the official MySQL driver for pkg.krewire.com/go/data/*.",
       "license": "MPL-2.0 (LICENSE at tag v1.10.1)",
       "maintenanceReview": "Active: last commit 2026-12-14, latest release v1.11.0 (2026-11-27); the workspace pins v1.10.1 (2026-09-02). Repository not archived. Reviewer: archcheck dependency audit (krewire/go#859), 2026-12-22.",
       "securityReview": "GitHub Advisory Database: no advisory for github.com/go-sql-driver/mysql (queried 2026-12-22). No govulncheck run recorded.",
       "closure": [
         "filippo.io/edwards25519@v1.2.0"
       ],
-      "rationale": "Blank import in the data/mysql adapter registers the database/sql driver; no driver type crosses the adapter API. Approval is pending the maintainer's decision on the provenance criterion.",
-      "maintainer": "unverified — needs maintainer decision (no owner assigned yet)",
+      "rationale": "Blank import in the data/mysql adapter registers the database/sql driver; no driver type crosses the adapter API. Approved by maintainer decision 2026-12-22 as an official driver scoped to the pkg.krewire.com/go/data/* adapters.",
+      "maintainer": "Krewire maintainers (approved by maintainer decision 2026-12-22; official drivers are allowed only in pkg.krewire.com/go/data/*)",
       "reviewedOn": "2026-12-22",
       "reviewBy": "2027-03-31",
       "tracking": "krewire/go#859"
     },
     {
       "id": "DRV-002",
-      "status": "proposed",
+      "status": "approved",
       "module": "github.com/jackc/pgx/v5",
-      "version": "v5.7.2",
+      "version": "v5.9.2",
       "packages": [
         "github.com/jackc/pgx/v5/stdlib"
       ],
@@ -268,28 +268,27 @@
         "pkg.krewire.com/go/data/postgres"
       ],
       "integrationTarget": "PostgreSQL servers through database/sql (driver name \"pgx\")",
-      "canonicalSource": "https://github.com/jackc/pgx (module proxy origin for v5.7.2: git https://github.com/jackc/pgx, tag v5.7.2, commit 24fbe353ed5c3f53d379b3ae370229a5638a2868)",
-      "owner": "GitHub user account jackc (Jack Christensen), an individual maintainer. Listed in the PostgreSQL wiki \"List of drivers\", which states the list is strictly informational; not published by the PostgreSQL Global Development Group. Recognized-project status is unverified — needs maintainer decision.",
-      "license": "MIT (LICENSE at tag v5.7.2)",
-      "maintenanceReview": "Active: last commit 2026-12-12, latest release v5.11.0 (2026-09-07); the workspace pins v5.7.2 (2024-12-21). Repository not archived. Reviewer: archcheck dependency audit (krewire/go#859), 2026-12-22.",
-      "securityReview": "BLOCKING: v5.7.2 is affected by GHSA-xgrm-4fwx-7qm8 (CVE-2026-33815, critical, fixed in 5.9.0), GHSA-9jj7-4m8r-rfcm (CVE-2026-33816, critical, fixed in 5.9.0) and GHSA-j88v-2chj-qfwx (CVE-2026-41889, low, fixed in 5.9.2). Upgrade to >= v5.9.2 before any approval.",
+      "canonicalSource": "https://github.com/jackc/pgx (module proxy origin for v5.9.2: git https://github.com/jackc/pgx, tag v5.9.2, commit 0aeabbcf11d859229c1f0b20e710d3596c76bf27)",
+      "owner": "GitHub user account jackc (Jack Christensen), an individual maintainer. Listed in the PostgreSQL wiki \"List of drivers\", which states the list is strictly informational; not published by the PostgreSQL Global Development Group. Provenance accepted by maintainer decision 2026-12-22: the Krewire maintainers recognize it as the official PostgreSQL driver for pkg.krewire.com/go/data/*.",
+      "license": "MIT (LICENSE at tag v5.9.2)",
+      "maintenanceReview": "Active: last commit 2026-12-12, latest release v5.11.0 (2026-09-07); the workspace pins v5.9.2 (2026-04-19). Repository not archived. Reviewer: archcheck dependency audit (krewire/go#859), 2026-12-22.",
+      "securityReview": "GitHub Advisory Database (queried 2026-12-22): v5.9.2 is outside every advisory's affected range. GHSA-xgrm-4fwx-7qm8 (CVE-2026-33815, critical) and GHSA-9jj7-4m8r-rfcm (CVE-2026-33816, critical), fixed in 5.9.0, and GHSA-j88v-2chj-qfwx (CVE-2026-41889, low), fixed in 5.9.2, affected the former pin v5.7.2 and are resolved by the upgrade. No govulncheck run recorded.",
       "closure": [
         "github.com/jackc/pgpassfile@v1.0.0",
         "github.com/jackc/pgservicefile@v0.0.0-20240606120523-5a60cdf6a761",
         "github.com/jackc/puddle/v2@v2.2.3",
-        "golang.org/x/crypto@v0.58.0",
         "golang.org/x/sync@v0.24.0",
         "golang.org/x/text@v0.43.0"
       ],
-      "rationale": "Blank import of pgx/v5/stdlib in the data/postgres adapter registers the database/sql driver; no driver type crosses the adapter API. Approval is pending the provenance decision and the security upgrade.",
-      "maintainer": "unverified — needs maintainer decision (no owner assigned yet)",
+      "rationale": "Blank import of pgx/v5/stdlib in the data/postgres adapter registers the database/sql driver; no driver type crosses the adapter API. Approved by maintainer decision 2026-12-22 as an official driver scoped to the pkg.krewire.com/go/data/* adapters.",
+      "maintainer": "Krewire maintainers (approved by maintainer decision 2026-12-22; official drivers are allowed only in pkg.krewire.com/go/data/*)",
       "reviewedOn": "2026-12-22",
       "reviewBy": "2027-03-31",
       "tracking": "krewire/go#859"
     },
     {
       "id": "DRV-003",
-      "status": "rejected",
+      "status": "approved",
       "module": "modernc.org/sqlite",
       "version": "v1.36.0",
       "packages": [
@@ -300,7 +299,7 @@
       ],
       "integrationTarget": "SQLite databases through database/sql (driver name \"sqlite\")",
       "canonicalSource": "https://gitlab.com/cznic/sqlite (go-import meta of modernc.org/sqlite; module proxy origin for v1.36.0: commit 2a1d20d0f2192872d20d54c1c01441874f5c61bf); github.com/modernc-org/sqlite is a mirror per its README",
-      "owner": "GitLab user namespace cznic. A third-party pure-Go port produced by transpiling the SQLite C sources; it is not maintained or published by the SQLite project (sqlite.org).",
+      "owner": "GitLab user namespace cznic. A third-party pure-Go port produced by transpiling the SQLite C sources; it is not maintained or published by the SQLite project (sqlite.org). Provenance accepted by maintainer decision 2026-12-22, which supersedes the earlier rejection under the provenance criterion.",
       "license": "BSD-3-Clause (LICENSE at tag v1.36.0) plus SQLITE-LICENSE for the bundled SQLite sources",
       "maintenanceReview": "Active: last commit 2026-12-19, latest tag v1.64.0 (2026-12-01); the workspace pins v1.36.0 (2025-02-26). Reviewer: archcheck dependency audit (krewire/go#859), 2026-12-22.",
       "securityReview": "GitHub Advisory Database: no advisory for modernc.org/sqlite (queried 2026-12-22). Upstream SQLite advisories apply to the transpiled sources and were not reviewed.",
@@ -315,8 +314,8 @@
         "modernc.org/mathutil@v1.7.1",
         "modernc.org/memory@v1.12.1"
       ],
-      "rationale": "Does not meet the official-driver definition: the canonical owner is neither the SQLite vendor/project nor its recognized Go driver project. Recorded so the candidate is not re-proposed without new provenance evidence; keeping SQLite support needs a maintainer policy decision.",
-      "maintainer": "unverified — needs maintainer decision (no owner assigned yet)",
+      "rationale": "Blank import in the data/sqlite adapter registers the database/sql driver (driver name \"sqlite\"); no driver type crosses the adapter API. Rejected on 2026-12-22 under the provenance criterion; that rejection is superseded by maintainer decision 2026-12-22, which approves it as an official driver scoped to the pkg.krewire.com/go/data/* adapters.",
+      "maintainer": "Krewire maintainers (approved by maintainer decision 2026-12-22; official drivers are allowed only in pkg.krewire.com/go/data/*)",
       "reviewedOn": "2026-12-22",
       "reviewBy": "2027-03-31",
       "tracking": "krewire/go#859"
