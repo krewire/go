@@ -15,7 +15,6 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/disintegration/imaging"
 	"github.com/tdewolff/minify/v2"
 	"github.com/tdewolff/minify/v2/css"
 	"github.com/tdewolff/minify/v2/js"
@@ -126,17 +125,13 @@ func transform(name string, body []byte, rule PipelineRule) ([]assetOutput, erro
 		base = out
 	}
 	if contains(rule.Use, "resize") {
-		img, err := imaging.Decode(bytes.NewReader(base))
+		img, _, err := image.Decode(bytes.NewReader(base))
 		if err != nil {
 			return nil, fmt.Errorf("resize decode: %w", err)
 		}
 		img = resizeImage(img, rule)
 		var buf bytes.Buffer
-		enc := imaging.JPEG
-		if strings.EqualFold(filepath.Ext(name), ".png") {
-			enc = imaging.PNG
-		}
-		if err := imaging.Encode(&buf, img, enc); err != nil {
+		if err := encodeResized(&buf, img, strings.EqualFold(filepath.Ext(name), ".png")); err != nil {
 			return nil, fmt.Errorf("resize encode: %w", err)
 		}
 		base = buf.Bytes()
@@ -191,20 +186,20 @@ func resizeImage(img image.Image, r PipelineRule) image.Image {
 	switch strings.ToLower(r.Fit) {
 	case "contain":
 		if r.Width > 0 && r.Height > 0 {
-			return imaging.Fit(img, r.Width, r.Height, imaging.Lanczos)
+			return fitLanczos(img, r.Width, r.Height)
 		}
 	case "cover", "fill":
 		if r.Width > 0 && r.Height > 0 {
-			return imaging.Fill(img, r.Width, r.Height, imaging.Center, imaging.Lanczos)
+			return fillLanczos(img, r.Width, r.Height)
 		}
 	}
 	if r.Height <= 0 {
-		return imaging.Resize(img, r.Width, 0, imaging.Lanczos)
+		return resizeLanczos(img, r.Width, 0)
 	}
 	if r.Width <= 0 {
-		return imaging.Resize(img, 0, r.Height, imaging.Lanczos)
+		return resizeLanczos(img, 0, r.Height)
 	}
-	return imaging.Resize(img, r.Width, r.Height, imaging.Lanczos)
+	return resizeLanczos(img, r.Width, r.Height)
 }
 
 // fingerprint appends the first 8 hex chars of the SHA256 of content before

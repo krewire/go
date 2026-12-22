@@ -5,13 +5,13 @@ package ssg
 import (
 	"bytes"
 	"fmt"
+	"image"
 
 	"github.com/chai2010/webp"
-	"github.com/disintegration/imaging"
 )
 
 func encodeWebp(b []byte, quality int) ([]byte, error) {
-	img, err := imaging.Decode(bytes.NewReader(b))
+	img, _, err := image.Decode(bytes.NewReader(b))
 	if err != nil {
 		return nil, fmt.Errorf("webp decode: %w", err)
 	}
