@@ -2,8 +2,10 @@ package ui
 
 import (
 	"fmt"
+	"html"
 	"io/fs"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"sync"
 
@@ -11,6 +13,38 @@ import (
 	"pkg.krewire.com/go/ui/kiw"
 	"pkg.krewire.com/go/web/server/ssg"
 )
+
+var postFormTagRe = regexp.MustCompile(`(?is)<form\b[^>]*method\s*=\s*["']?post["']?[^>]*>`)
+
+// InjectCSRF inserts a hidden csrf_token input right after each POST <form>
+// opening tag in html when token is non-empty and the form does not already
+// include a csrf_token field.
+func InjectCSRF(markup, token string) string {
+	token = strings.TrimSpace(token)
+	if token == "" || !strings.Contains(strings.ToLower(markup), "<form") {
+		return markup
+	}
+	field := `<input type="hidden" name="csrf_token" value="` + html.EscapeString(token) + `">`
+	var out strings.Builder
+	last := 0
+	matches := postFormTagRe.FindAllStringIndex(markup, -1)
+	for _, m := range matches {
+		out.WriteString(markup[last:m[1]])
+		// Check only within this form element up to its closing </form>.
+		rest := markup[m[1]:]
+		end := strings.Index(strings.ToLower(rest), "</form>")
+		body := rest
+		if end >= 0 {
+			body = rest[:end]
+		}
+		if !strings.Contains(body, `name="csrf_token"`) && !strings.Contains(body, `name='csrf_token'`) {
+			out.WriteString(field)
+		}
+		last = m[1]
+	}
+	out.WriteString(markup[last:])
+	return out.String()
+}
 
 // ViewEngine resolves and renders .kiw views by relative name from a root
 // filesystem with the built-in Krewire UI component catalog pre-registered.
