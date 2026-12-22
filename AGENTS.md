@@ -16,3 +16,7 @@ Global rules, 7-layer pyramid, and Git invariants live in root `../AGENTS.md` an
 ```bash
 gofmt -l . && krew compact go-vet && krew compact go-test
 ```
+
+## Closing Replies
+
+- End every task reply with a concise, actionable **Next Steps** recommendation (1–3 concrete follow-ups relevant to the completed work).
