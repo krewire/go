@@ -1,0 +1,16 @@
+---
+title: "403 — Forbidden"
+description: "You do not have permission to view this page."
+---
+<section class="w-full py-20 md:py-28">
+  <div class="container">
+    <div class="max-w-2xl mx-auto text-center flex flex-col items-center gap-5">
+      <Badge Variant="primary">ERROR 403</Badge>
+      <h1 class="font-extrabold tracking-tight text-fg m-0" style="font-size:clamp(36px, 6vw, 60px); letter-spacing:-0.04em;">Forbidden</h1>
+      <p class="text-base md:text-lg text-muted leading-relaxed m-0">You do not have permission to view this page.</p>
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <Button Variant="primary" Size="lg" Href="/">Back to Home</Button>
+      </div>
+    </div>
+  </div>
+</section>

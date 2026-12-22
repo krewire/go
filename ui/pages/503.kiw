@@ -1,0 +1,16 @@
+---
+title: "503 — Service Unavailable"
+description: "The service is temporarily unavailable for maintenance."
+---
+<section class="w-full py-20 md:py-28">
+  <div class="container">
+    <div class="max-w-2xl mx-auto text-center flex flex-col items-center gap-5">
+      <Badge Variant="primary">ERROR 503</Badge>
+      <h1 class="font-extrabold tracking-tight text-fg m-0" style="font-size:clamp(36px, 6vw, 60px); letter-spacing:-0.04em;">Service Unavailable</h1>
+      <p class="text-base md:text-lg text-muted leading-relaxed m-0">The service is temporarily unavailable for maintenance. Please check back shortly.</p>
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <Button Variant="primary" Size="lg" Href="/">Back to Home</Button>
+      </div>
+    </div>
+  </div>
+</section>
