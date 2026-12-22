@@ -27,7 +27,7 @@ integration package inside this workspace, recorded as an explicit exception
 [krewire/krewire#5](https://github.com/krewire/krewire/issues/5)). Today the
 database drivers are in the `data` module (`data/sqlite`, `data/postgres`,
 `data/mysql`, `data/redis`, `data/db`) and the former `hub/resolver` and
-`hub/plugin` are `core/resolver` and `core/plugin`.
+`hub/plugin` are `devtools/resolver` and `core/plugin`.
 
 ## Unavailable repositories
 
@@ -39,7 +39,7 @@ organization has 15 non-archived repositories (`go`, `krew`, `agent`, `auth`,
 | Repository | Where its content is now |
 |---|---|
 | `krewire/internal` | Not available. ADRs, roadmap files and decision issues (for example `internal#8`, `internal#14`, `internal#24`) are not readable. |
-| `krewire/hub` | Code absorbed into `krewire/go` (`data/*`, `core/resolver`, `core/plugin`). Framework compiler plugins (Tailwind, Svelte, Vue) are not in any current repository. |
+| `krewire/hub` | Code absorbed into `krewire/go` (`data/*`, `devtools/resolver`, `core/plugin`). Framework compiler plugins (Tailwind, Svelte, Vue) are not in any current repository. |
 | `krewire/ui`, `krewire/tui` | Go code in `krewire/go` (`ui/`, `tui/`); TypeScript code in `krewire/ts` (`ui/`, `tui/`). Issues such as `krewire/ui#9` and `krewire/ui#13` are not readable. |
 | `krewire/test` | Go code in `krewire/go` (`testing/`); TypeScript code in `krewire/ts` (`test/`). |
 | `krewire/services` (`services/auth`, `services/cloud`) | `krewire/auth`, `krewire/cloud`. |
@@ -110,7 +110,7 @@ Template: "**Repository Scope**: ... (`krew`, `krewire`, `hub`, `cloud`)", "Enfo
 
 | Issue | Reference | Owner | Status |
 |---|---|---|---|
-| [go#760](https://github.com/krewire/go/issues/760) | "sovereign proxy mirror registry in hub/resolver", "krewire/toolchain" | `krewire/go` (`core/resolver`, `devtools/toolchain`) | Actionable |
+| [go#760](https://github.com/krewire/go/issues/760) | "sovereign proxy mirror registry in hub/resolver", "krewire/toolchain" | `krewire/go` (`devtools/resolver`, `devtools/toolchain`) | Actionable |
 | [go#683](https://github.com/krewire/go/issues/683) | "HSM adapter in hub/hsm" (PKCS#11 bridge), plus `auth/identity`, `auth/middleware` | Needs maintainer decision | A PKCS#11/HSM bridge is not a database driver; whether it qualifies as an official-driver exception, and whether the work belongs to `krewire/auth` or `krewire/go` (`security/`), is undecided |
 | [go#686](https://github.com/krewire/go/issues/686) | "updating auth and hub platforms" | Needs maintainer decision | Follows #683 |
 | [go#725](https://github.com/krewire/go/issues/725) | "external solver bridge adapter in hub/z3" | Needs maintainer decision | An external Z3 bridge is not an official driver under #859; keep, drop, or move out of the Go libraries |

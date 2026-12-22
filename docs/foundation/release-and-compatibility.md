@@ -14,7 +14,7 @@ As established in ADR-E8P9D and the pure-module monorepo reorganization, `krewir
 
 ### 1.1 Source distribution contract (workspace-complete)
 
-The Core `go.work` workspace is the unit of build: its 17 Core modules resolve each other through `go.work`, not through standalone `go.mod`/`go.sum` pins (a Core module built with `GOWORK=off` does not resolve). The former `hub` and `ui` sibling repositories no longer exist; their code was absorbed into this repository (`data/*`, `core/resolver`, `core/plugin`, `ui/*`), so every `go.work` member lives in [`krewire/go`](https://github.com/krewire/go). The source bundle therefore ships this one checkout:
+The Core `go.work` workspace is the unit of build: its 17 Core modules resolve each other through `go.work`, not through standalone `go.mod`/`go.sum` pins (a Core module built with `GOWORK=off` does not resolve). The former `hub` and `ui` sibling repositories no longer exist; their code was absorbed into this repository (`data/*`, `devtools/resolver`, `core/plugin`, `ui/*`), so every `go.work` member lives in [`krewire/go`](https://github.com/krewire/go). The source bundle therefore ships this one checkout:
 
 ```text
 krewire-${VERSION}/
