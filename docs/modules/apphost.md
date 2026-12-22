@@ -1,6 +1,6 @@
 # `cloud/apphost`
 
-Import: `github.com/krewire/krewire/cloud/apphost`
+Import: `pkg.krewire.com/go/cloud/apphost`
 
 Status: Experimental (introduced for #136, .NET Aspire parity).
 

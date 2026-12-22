@@ -95,8 +95,8 @@ package main
 
 import (
     "syscall/js"
-    "github.com/krewire/krewire/runtime/component"
-    "github.com/krewire/krewire/runtime/vdom"
+    "pkg.krewire.com/go/runtime/component"
+    "pkg.krewire.com/go/runtime/vdom"
 )
 
 type CounterWidget struct {
@@ -135,8 +135,8 @@ The client runtime automatically boots and mounts components upon DOM ready:
 package main
 
 import (
-    "github.com/krewire/krewire/runtime/boot"
-    "github.com/krewire/krewire/runtime/component"
+    "pkg.krewire.com/go/runtime/boot"
+    "pkg.krewire.com/go/runtime/component"
 )
 
 func main() {

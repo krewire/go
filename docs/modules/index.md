@@ -21,9 +21,9 @@ $$\text{Workspace} \supset \text{Module} \supset \text{Domain / Package} \supset
   - Every library under `krewire/*` (`web`, `orm`, `cache`, `model`, `errs`, etc.) is a **Go Package**, *not* a separate Go module. Consumers import them under the `github.com/krewire/krewire` module namespace:
     ```go
     import (
-        "github.com/krewire/krewire/web"
-        "github.com/krewire/krewire/orm"
-        "github.com/krewire/krewire/model"
+        "pkg.krewire.com/go/web"
+        "pkg.krewire.com/go/data/orm"
+        "pkg.krewire.com/go/core/model"
     )
     ```
 - **Service (`ScopeService`)**:

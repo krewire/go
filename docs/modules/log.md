@@ -1,6 +1,6 @@
 # Structured Logging (`log`)
 
-Import: `github.com/krewire/krewire/log`
+Import: `pkg.krewire.com/go/core/log`
 
 ## Purpose
 
@@ -37,9 +37,9 @@ package main
 
 import (
 	"log/slog"
-	"github.com/krewire/krewire/env"
-	"github.com/krewire/krewire/errs"
-	"github.com/krewire/krewire/log"
+	"pkg.krewire.com/go/core/env"
+	"pkg.krewire.com/go/core/errors"
+	"pkg.krewire.com/go/core/log"
 )
 
 func main() {

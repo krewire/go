@@ -1,6 +1,6 @@
 # Package Reference: `functional`
 
-Import: `github.com/krewire/krewire/functional`
+Import: `pkg.krewire.com/go/core/functional`
 
 ## 1. Purpose & Architecture
 
@@ -37,7 +37,7 @@ package main
 import (
     "fmt"
     "strings"
-    "github.com/krewire/krewire/functional"
+    "pkg.krewire.com/go/core/functional"
 )
 
 func main() {
@@ -63,7 +63,7 @@ package main
 import (
     "fmt"
     "time"
-    "github.com/krewire/krewire/functional"
+    "pkg.krewire.com/go/core/functional"
 )
 
 func FetchUser(id string) (string, error) {

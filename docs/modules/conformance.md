@@ -1,6 +1,6 @@
 # `conformance`
 
-Import: `github.com/krewire/krewire/conformance`
+Import: `pkg.krewire.com/go/devtools/conformance`
 
 ## Purpose
 

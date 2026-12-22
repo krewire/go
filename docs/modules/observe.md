@@ -1,6 +1,6 @@
 # Workload Observability & Diagnostics (`observe`)
 
-Import: `github.com/krewire/krewire/observe`
+Import: `pkg.krewire.com/go/observability/telemetry`
 
 ## Purpose
 

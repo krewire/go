@@ -1,6 +1,6 @@
 # Package Reference: `testing`
 
-Import: `github.com/krewire/krewire/testing`
+Import: `pkg.krewire.com/go/testing`
 
 ## 1. Purpose & Architecture
 
@@ -30,7 +30,7 @@ package main_test
 import (
     "net/http"
     "testing"
-    ftest "github.com/krewire/krewire/testing"
+    ftest "pkg.krewire.com/go/testing"
 )
 
 func TestHealthCheck(t *testing.T) {

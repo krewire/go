@@ -20,7 +20,7 @@ Native AI SDK for Go applications: multi-provider LLM integrations, streaming co
 
 ## Providers
 
-`github.com/krewire/krewire/ai/providers` ships five drivers:
+`pkg.krewire.com/go/ai/providers` ships five drivers:
 
 - `providers.NewOpenAI(apiKey, opts...)` — also accepts `providers.WithBaseURL(url)`.
 - `providers.NewAnthropic(apiKey, opts...)`
@@ -37,8 +37,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/krewire/krewire/ai"
-	"github.com/krewire/krewire/ai/providers"
+	"pkg.krewire.com/go/ai"
+	"pkg.krewire.com/go/ai/providers"
 )
 
 type Summary struct {

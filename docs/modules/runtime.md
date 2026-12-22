@@ -1,6 +1,6 @@
 # Package Reference: `runtime`
 
-Import: `github.com/krewire/krewire/runtime`
+Import: `pkg.krewire.com/go/runtime`
 
 ## 1. Purpose & Architecture
 
@@ -27,8 +27,8 @@ For full details on client WASM architecture and hydration contracts, see [Clien
 package main
 
 import (
-    "github.com/krewire/krewire/runtime/boot"
-    "github.com/krewire/krewire/runtime/component"
+    "pkg.krewire.com/go/runtime/boot"
+    "pkg.krewire.com/go/runtime/component"
 )
 
 func main() {

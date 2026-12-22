@@ -1,6 +1,6 @@
 # Package Reference: `validation`
 
-Import: `github.com/krewire/krewire/validation`
+Import: `pkg.krewire.com/go/security/validation`
 
 ## 1. Purpose & Architecture
 
@@ -31,7 +31,7 @@ package main
 
 import (
     "fmt"
-    "github.com/krewire/krewire/validation"
+    "pkg.krewire.com/go/security/validation"
 )
 
 type SignupPayload struct {

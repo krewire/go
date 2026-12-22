@@ -1,6 +1,6 @@
 # Package Reference: `storage`
 
-Import: `github.com/krewire/krewire/storage`
+Import: `pkg.krewire.com/go/data/storage`
 
 ## 1. Purpose & Architecture
 
@@ -36,7 +36,7 @@ package main
 
 import (
     "fmt"
-    "github.com/krewire/krewire/storage"
+    "pkg.krewire.com/go/data/storage"
 )
 
 func main() {

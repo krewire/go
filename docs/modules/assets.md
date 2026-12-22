@@ -1,6 +1,6 @@
 # `assets`
 
-Import: `github.com/krewire/krewire/assets`
+Import: `pkg.krewire.com/go/web/assets`
 
 ## Purpose
 
@@ -28,7 +28,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/krewire/krewire/assets"
+	"pkg.krewire.com/go/web/assets"
 )
 
 func main() {

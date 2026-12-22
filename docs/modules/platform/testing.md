@@ -49,7 +49,7 @@ package web_test
 import (
     "net/http"
     "testing"
-    ftest "github.com/krewire/krewire/testing"
+    ftest "pkg.krewire.com/go/testing"
 )
 
 func TestUserEndpoint(t *testing.T) {
@@ -93,7 +93,7 @@ package ui_test
 
 import (
     "testing"
-    ftest "github.com/krewire/krewire/testing"
+    ftest "pkg.krewire.com/go/testing"
     "github.com/krewire/ui/widget"
 )
 
@@ -121,7 +121,7 @@ package compiler_test
 
 import (
     "testing"
-    ftest "github.com/krewire/krewire/testing"
+    ftest "pkg.krewire.com/go/testing"
 )
 
 func TestMarkdownRendering(t *testing.T) {
@@ -153,7 +153,7 @@ package e2e_test
 import (
     "net/http/httptest"
     "testing"
-    "github.com/krewire/krewire/testing/browser"
+    "pkg.krewire.com/go/testing/browser"
 )
 
 func TestFullstackWorkflow(t *testing.T) {

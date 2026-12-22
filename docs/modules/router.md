@@ -1,6 +1,6 @@
 # `router`
 
-Import: `github.com/krewire/krewire/router`
+Import: `pkg.krewire.com/go/web/router`
 
 ## Purpose
 
@@ -21,7 +21,7 @@ Standalone, stdlib-only HTTP router: method routing with path parameters, route 
 
 ## Example
 
-<!-- docs:compile id=router-example imports=fmt,net/http,github.com/krewire/krewire/router -->
+<!-- docs:compile id=router-example imports=fmt,net/http,pkg.krewire.com/go/web/router -->
 ```go
 r := router.New()
 r.Get("/users/{id}", func(w http.ResponseWriter, req *http.Request, p router.Params) {

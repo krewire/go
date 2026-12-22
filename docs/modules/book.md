@@ -1,6 +1,6 @@
 # `book`
 
-Import: `github.com/krewire/krewire/book`
+Import: `pkg.krewire.com/go/web/docs`
 
 ## Purpose
 
@@ -46,7 +46,7 @@ package main
 import (
 	"log"
 
-	"github.com/krewire/krewire/book"
+	"pkg.krewire.com/go/web/docs"
 )
 
 func main() {
@@ -68,7 +68,7 @@ func main() {
 
 ## Help center (`book/help`)
 
-Import: `github.com/krewire/krewire/book/help`. A companion package that turns
+Import: `pkg.krewire.com/go/web/docs/help`. A companion package that turns
 the same content conventions into a help center or small learning site:
 categories contain ordered articles, each with an optional video, a body,
 related articles and, when an application serves the API, "was this helpful?"

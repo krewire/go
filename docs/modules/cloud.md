@@ -1,6 +1,6 @@
 # `cloud`
 
-Import: `github.com/krewire/krewire/cloud`
+Import: `pkg.krewire.com/go/cloud`
 
 ## Purpose
 
@@ -25,7 +25,7 @@ import (
 	"context"
 	"log"
 
-	"github.com/krewire/krewire/cloud/worker"
+	"pkg.krewire.com/go/cloud/worker"
 )
 
 type GreetJob struct{}

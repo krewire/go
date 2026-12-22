@@ -1,6 +1,6 @@
 # `commerce/whatsapp`
 
-Import: `github.com/krewire/krewire/commerce/whatsapp`
+Import: `pkg.krewire.com/go/api/commerce/whatsapp`
 
 ## Purpose
 

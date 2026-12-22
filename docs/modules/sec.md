@@ -1,6 +1,6 @@
 # `sec`
 
-Import: `github.com/krewire/krewire/sec`
+Import: `pkg.krewire.com/go/security/http`
 
 ## Purpose
 
@@ -49,7 +49,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/krewire/krewire/sec"
+	"pkg.krewire.com/go/security/http"
 )
 
 func ReadUserFile(workspace, userFilename string) ([]byte, error) {
@@ -69,7 +69,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/krewire/krewire/sec"
+	"pkg.krewire.com/go/security/http"
 )
 
 func main() {
@@ -96,7 +96,7 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/krewire/krewire/sec"
+	"pkg.krewire.com/go/security/http"
 )
 
 func main() {

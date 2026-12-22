@@ -1,6 +1,6 @@
 # Package Reference: `auth`
 
-Import: `github.com/krewire/krewire/auth`
+Import: `pkg.krewire.com/go/security/auth`
 
 ## 1. Purpose & Architecture
 
@@ -38,7 +38,7 @@ package main
 import (
     "net/http"
     "time"
-    "github.com/krewire/krewire/auth"
+    "pkg.krewire.com/go/security/auth"
 )
 
 func main() {

@@ -1,6 +1,6 @@
 # Ecosystem Versioning & Build Watermark (`version`)
 
-Import: `github.com/krewire/krewire/version`
+Import: `pkg.krewire.com/go/core/version`
 
 ## Purpose
 
@@ -45,7 +45,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/krewire/krewire/version"
+	"pkg.krewire.com/go/core/version"
 )
 
 func main() {
@@ -68,7 +68,7 @@ func main() {
 When building release binaries via `go build` or `krew build`, the watermark is injected via linker flags (`-ldflags`):
 
 ```bash
-go build -ldflags="-s -w -X 'github.com/krewire/krewire/version.DefaultSignature=krewire-release-2026'" ./github.com/krewire/krew/cmd/krew
+go build -ldflags="-s -w -X 'pkg.krewire.com/go/core/version.DefaultSignature=krewire-release-2026'" ./github.com/krewire/krew/cmd/krew
 ```
 
 ---

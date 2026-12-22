@@ -1,6 +1,6 @@
 # Package Reference: `commerce/storeaccess`
 
-Import: `github.com/krewire/krewire/commerce/storeaccess` (module `github.com/krewire/krewire/commerce`)
+Import: `pkg.krewire.com/go/api/commerce/storeaccess` (module `pkg.krewire.com/go/api/commerce`)
 
 Contract version: `krewire.commerce.storeaccess/v1` (`storeaccess.ContractVersion`, stamped on every audit event). Tracking issue: [krewire#849](https://github.com/krewire/krewire/issues/849) (EPIC #833).
 

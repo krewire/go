@@ -1,6 +1,6 @@
 # `mail`
 
-Import: `github.com/krewire/krewire/mail`
+Import: `pkg.krewire.com/go/messaging/mail`
 
 ## Purpose
 
@@ -27,7 +27,7 @@ A modular, multi-driver transactional email delivery system. Abstracts email dis
 
 ## Email marketing (`mail/marketing`)
 
-Import: `github.com/krewire/krewire/mail/marketing` (standard library + `mail` only).
+Import: `pkg.krewire.com/go/messaging/mail/marketing` (standard library + `mail` only).
 
 - **Subscribers**: `Subscriber` (status `pending`, `subscribed`, `unsubscribed`, `bounced`, `complained`), `List`, `Consent` (source, time, optional IP and user agent, confirmation time). `Subscriptions.Subscribe` records consent and returns a double opt-in token; `Confirm` activates the address. Status is per account: one unsubscribe stops every campaign of the store. Bounced or complained addresses cannot be re-added (`ErrSuppressed`).
 - **Unsubscribe**: `Signer` issues HMAC-SHA256 tokens bound to a purpose (`confirm` or `unsubscribe`); tampered, forged, expired or wrong-purpose tokens fail with `ErrInvalidToken`. `ListUnsubscribeHeaders` builds `List-Unsubscribe` and `List-Unsubscribe-Post: List-Unsubscribe=One-Click` (RFC 8058, HTTPS only). `UnsubscribeHandler` needs no login; POST unsubscribes, GET only shows a confirmation form so link scanners never unsubscribe.
@@ -46,7 +46,7 @@ package main
 import (
 	"context"
 
-	"github.com/krewire/krewire/mail"
+	"pkg.krewire.com/go/messaging/mail"
 )
 
 func main() {

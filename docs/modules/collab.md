@@ -1,6 +1,6 @@
 # `collab`
 
-Import: `github.com/krewire/krewire/collab`
+Import: `pkg.krewire.com/go/messaging/collab`
 
 ## Purpose
 
@@ -45,7 +45,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/krewire/krewire/collab"
+	"pkg.krewire.com/go/messaging/collab"
 )
 
 func main() {

@@ -33,7 +33,7 @@ package runner
 
 import (
     "context"
-    "github.com/krewire/krewire/cloud/service"
+    "pkg.krewire.com/go/cloud/service"
 )
 
 // Runner executes one application runtime after services have been registered and started.
@@ -60,8 +60,8 @@ package main
 import (
     "context"
     "fmt"
-    "github.com/krewire/krewire/cloud/runner"
-    "github.com/krewire/krewire/cloud/service"
+    "pkg.krewire.com/go/cloud/runner"
+    "pkg.krewire.com/go/cloud/service"
 )
 
 func main() {
@@ -174,7 +174,7 @@ import (
     "context"
     "fmt"
     "time"
-    "github.com/krewire/krewire/cloud/worker"
+    "pkg.krewire.com/go/cloud/worker"
 )
 
 type EmailJob struct {

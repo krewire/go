@@ -1,6 +1,6 @@
 # Error & Diagnostic Primitives (`errs`)
 
-Import: `github.com/krewire/krewire/errs`
+Import: `pkg.krewire.com/go/core/errors`
 
 ## Purpose
 
@@ -56,7 +56,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/krewire/krewire/errs"
+	"pkg.krewire.com/go/core/errors"
 )
 
 func validateConfig(path string) error {

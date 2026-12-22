@@ -1,6 +1,6 @@
 # Package Reference: `markdown`
 
-Import: `github.com/krewire/krewire/markdown`
+Import: `pkg.krewire.com/go/web/markdown`
 
 ## 1. Purpose & Architecture
 
@@ -35,7 +35,7 @@ package main
 
 import (
     "fmt"
-    "github.com/krewire/krewire/markdown"
+    "pkg.krewire.com/go/web/markdown"
 )
 
 func main() {
@@ -61,7 +61,7 @@ Welcome to [Installation](./02-install.md). Check out our [architecture](archite
 package main
 
 import (
-    "github.com/krewire/krewire/markdown"
+    "pkg.krewire.com/go/web/markdown"
 )
 
 func RenderUserComment(commentMarkdown string) string {
