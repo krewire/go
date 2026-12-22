@@ -140,7 +140,6 @@ nav.navbar[data-kui-scrolled="true"] {
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary, #39D353) 35%, transparent);
 }
 
-h1 span.kui-text-primary,
 h1 span.text-primary {
   background: linear-gradient(120deg, var(--primary, #39D353), var(--secondary, #15803D), var(--primary, #39D353));
   background-size: 200% auto;
