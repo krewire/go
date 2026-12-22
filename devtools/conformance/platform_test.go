@@ -26,7 +26,7 @@ func repoDir(t *testing.T) string {
 // Verify pure Go execution without CGO dependencies.
 func TestPlatform_PureGo(t *testing.T) {
 	cmd := exec.Command("go", "vet", "./...")
-	cmd.Dir = filepath.Join(repoDir(t), "model")
+	cmd.Dir = filepath.Join(repoDir(t), "core", "model")
 	cmd.Env = append(cmd.Environ(), "CGO_ENABLED=0")
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("go vet with CGO_ENABLED=0 failed: %v\nOutput: %s", err, string(out))
