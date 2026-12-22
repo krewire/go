@@ -80,6 +80,9 @@ type Config struct {
 	Lang string
 	// BrandLogo is an optional image URL for the topbar brand mark.
 	BrandLogo string
+	// TemplatesDir is an optional directory containing *.tmpl files that
+	// override built-in partials (navbar, sidebar, footer, chapter, index).
+	TemplatesDir string
 }
 
 // Build renders the content in config.Input into a static website in
@@ -117,6 +120,7 @@ func Build(config Config) ([]string, error) {
 	b.extraJS = append([]string(nil), config.ExtraJS...)
 	b.lang = config.Lang
 	b.brandLogo = config.BrandLogo
+	b.templatesDir = config.TemplatesDir
 	if b.lang == "" {
 		b.lang = defaultLang
 	}
