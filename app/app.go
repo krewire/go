@@ -101,6 +101,7 @@ func New(cfg Config) *Application {
 		ReadyPath:   cfg.ReadyPath,
 		MetricsPath: cfg.MetricsPath,
 		CORSOrigins: cfg.CORSOrigins,
+		DisableCSRF: cfg.DisableCSRF,
 		Logger:      logger,
 	})
 

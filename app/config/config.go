@@ -21,7 +21,9 @@ type Config struct {
 	Debug           bool
 	ShutdownTimeout time.Duration
 	CORSOrigins     []string
-	DatabaseURL     string
+	// DisableCSRF disables the default CSRF middleware for API-only applications.
+	DisableCSRF bool
+	DatabaseURL string
 }
 
 // Normalize fills production-safe defaults on Config.
