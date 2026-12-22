@@ -1,3 +1,9 @@
+// Package resolver maps a `kiw add`/`kiw remove` package spec to the
+// installer that manages it: a registered Krewire plugin, a Go module (via
+// `go get`), or an npm package. It is developer tooling: it shells out to the
+// go and npm commands and registers the built-in web plugins (svelte,
+// tailwind, vue), so it lives in the devtools layer rather than in core, which
+// only owns the plugin registry contract (core/plugin).
 package resolver
 
 import (
@@ -6,9 +12,9 @@ import (
 
 	"pkg.krewire.com/go/core/plugin"
 	"pkg.krewire.com/go/core/version"
-	_ "pkg.krewire.com/go/web/svelte"
-	_ "pkg.krewire.com/go/web/tailwind"
-	_ "pkg.krewire.com/go/web/vue"
+	_ "pkg.krewire.com/go/web/svelte"   // registers the svelte plugin
+	_ "pkg.krewire.com/go/web/tailwind" // registers the tailwind plugin
+	_ "pkg.krewire.com/go/web/vue"      // registers the vue plugin
 )
 
 // Installer is the install/uninstall contract for a resolved package.

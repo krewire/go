@@ -20,6 +20,7 @@ Package and module counts are generated in the [module inventory](./inventory.md
 | `pkg.krewire.com/go/devtools/conformance/procbench/targets/stdlib` | — | — |
 | `pkg.krewire.com/go/devtools/conformance/procbench/targets/web` | — | — |
 | `pkg.krewire.com/go/devtools/conformance/starter` | Package starter proves that a project starter works for somebody who has nothing but the published sources (krewire/krewire#853). | — |
+| `pkg.krewire.com/go/devtools/resolver` | Package resolver maps a `kiw add`/`kiw remove` package spec to the installer that manages it: a registered Krewire plugin, a Go module (via `go get`), or an npm package. | — |
 | `pkg.krewire.com/go/devtools/templates` | Package templates holds the project starters of Krewire and renders them into a directory. | [templates](./templates.md) |
 | `pkg.krewire.com/go/devtools/toolchain/adapter` | Package adapter defines the protocol between the unified toolchain (host) and an AI engine — the proprietary Krew engine or any third-party agent — and ships both ends of its reference transport: JSON-RPC 2.0 over stdio, one JSON message per line. | — |
 | `pkg.krewire.com/go/devtools/toolchain/conformance` | Package conformance is the executable compatibility suite for adapter engines. | — |
