@@ -3,7 +3,7 @@
 <!-- Generated from go.work by conformance/docscheck. Do not edit by hand.
      Regenerate: cd devtools/conformance && DOCSCHECK_UPDATE=1 go test ./docscheck -run TestModuleInventory -->
 
-This is the single source for Core module and package counts. `go.work` declares **17 Core modules** containing **223 Go packages** (directories with non-test Go files, excluding `testdata`), plus **0 sibling modules** resolved from neighbouring repositories.
+This is the single source for Core module and package counts. `go.work` declares **17 Core modules** containing **225 Go packages** (directories with non-test Go files, excluding `testdata`), plus **0 sibling modules** resolved from neighbouring repositories.
 
 | Module | Import path | Packages | Reference |
 |---|---|---:|---|
@@ -11,8 +11,8 @@ This is the single source for Core module and package counts. `go.work` declares
 | `api` | `pkg.krewire.com/go/api` | 15 | [api](./api.md) |
 | `app` | `pkg.krewire.com/go/app` | 16 | [app](./app.md) |
 | `async` | `pkg.krewire.com/go/async` | 7 | [async](./async.md) |
-| `cloud` | `pkg.krewire.com/go/cloud` | 30 | [cloud](./cloud.md) |
-| `core` | `pkg.krewire.com/go/core` | 14 | [core](./core.md) |
+| `cloud` | `pkg.krewire.com/go/cloud` | 31 | [cloud](./cloud.md) |
+| `core` | `pkg.krewire.com/go/core` | 15 | [core](./core.md) |
 | `data` | `pkg.krewire.com/go/data` | 18 | [data](./data.md) |
 | `devtools` | `pkg.krewire.com/go/devtools` | 26 | [devtools](./devtools.md) |
 | `mcp` | `pkg.krewire.com/go/mcp` | 2 | [mcp](./mcp.md) |
