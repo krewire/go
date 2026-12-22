@@ -52,16 +52,17 @@ const (
 	DOKUProduction DOKUEnvironment = "production"
 )
 
-// DOKUSNAPTokenSource selects the access token in the string to sign of
-// SNAP notifications. DOKU's docs say the notification carries
-// "Authorization: Bearer <token obtained from Get B2B Token API>" and is
-// signed HMAC-SHA512 with that token; DOKU's SDKs disagree on which token is
-// meant. Verify against provider docs and your sandbox traffic.
+// DOKUSNAPTokenSource selects the access token in the string to sign when
+// the optional X-SIGNATURE check of SNAP notifications is enabled
+// (SNAPVerifyNotificationSignature). The bearer token DOKU sends is the one
+// the merchant issued at its own Token URL (observed in a production
+// integration, Niaga reference platform); whether DOKU signs notifications
+// with it is not confirmed, so verify against provider docs.
 type DOKUSNAPTokenSource string
 
 const (
 	// SNAPTokenFromHeader signs with the bearer token in the notification's
-	// Authorization header (default).
+	// Authorization header, i.e. the merchant-issued token (default).
 	SNAPTokenFromHeader DOKUSNAPTokenSource = "authorization_header"
 	// SNAPTokenOwn signs with the provider's cached B2B token from DOKU.
 	SNAPTokenOwn DOKUSNAPTokenSource = "own_b2b_token"
@@ -104,11 +105,28 @@ type DOKUConfig struct {
 	// defaults to SecretKey. Verify against provider docs which dashboard key
 	// your account uses.
 	SNAPSecretKey string
-	// SNAPNotificationToken picks the access token placed in the string to
-	// sign of SNAP notifications (verify against provider docs).
+	// DOKUPublicKeyPEM is DOKU's public key from the dashboard (full PEM or
+	// bare base64 body). It verifies DOKU's calls to the merchant Token URL
+	// (SNAPTokenHandler); required for SNAP notifications.
+	DOKUPublicKeyPEM string
+	// MerchantTokenSecret signs the stateless access tokens the merchant
+	// issues to DOKU at its Token URL; default: derived from SecretKey.
+	MerchantTokenSecret string
+	// MerchantTokenTTL is the lifetime of merchant-issued tokens; default
+	// 900s (expiresIn observed in a production integration).
+	MerchantTokenTTL time.Duration
+	// SNAPVerifyNotificationSignature additionally checks the X-SIGNATURE of
+	// SNAP notifications (HMAC-SHA512, per DOKU's docs). Off by default: the
+	// production integration authenticated SNAP notifications by the
+	// merchant-issued bearer token and confirmed every payment with the
+	// status API instead.
+	SNAPVerifyNotificationSignature bool
+	// SNAPNotificationToken picks the token in that optional signature check.
 	SNAPNotificationToken DOKUSNAPTokenSource
-	// SNAPTimestampZone formats SNAP X-TIMESTAMP; default UTC+07:00 as in
-	// DOKU's samples (verify against provider docs).
+	// SNAPTimestampZone formats outgoing SNAP X-TIMESTAMP; default UTC+07:00
+	// as in DOKU's samples. A production integration used UTC "Z" for the
+	// Checkout Request-Timestamp and its token-response X-TIMESTAMP; verify
+	// against provider docs which DOKU accepts for SNAP requests.
 	SNAPTimestampZone *time.Location
 	// TokenRefreshSkew refreshes the SNAP token this long before expiry;
 	// default 60s.
@@ -167,6 +185,8 @@ type DOKUProvider struct {
 	base     string
 	enabled  map[string]bool
 	snapKey  *rsa.PrivateKey
+	dokuPub  *rsa.PublicKey
+	mtKey    []byte
 	snapSec  string
 	client   *http.Client
 	tokens   snapTokenCache
@@ -223,6 +243,13 @@ func NewDOKUProvider(cfg DOKUConfig) (*DOKUProvider, error) {
 		}
 		p.snapKey = k
 	}
+	if cfg.DOKUPublicKeyPEM != "" {
+		k, err := ParseDOKUPublicKey(cfg.DOKUPublicKeyPEM)
+		if err != nil {
+			problems = append(problems, err.Error())
+		}
+		p.dokuPub = k
+	}
 	if len(problems) > 0 {
 		return nil, errs.UsageError("doku config: " + strings.Join(problems, "; "))
 	}
@@ -247,6 +274,10 @@ func NewDOKUProvider(cfg DOKUConfig) (*DOKUProvider, error) {
 	if p.cfg.TokenRefreshSkew <= 0 {
 		p.cfg.TokenRefreshSkew = time.Minute
 	}
+	if p.cfg.MerchantTokenTTL <= 0 {
+		p.cfg.MerchantTokenTTL = 900 * time.Second
+	}
+	p.mtKey = merchantTokenKey(cfg.MerchantTokenSecret, cfg.SecretKey)
 	p.snapSec = cfg.SNAPSecretKey
 	if p.snapSec == "" {
 		p.snapSec = cfg.SecretKey
@@ -292,6 +323,7 @@ func (p *DOKUProvider) Readiness() DOKUReadiness {
 		Credentials: map[string]bool{
 			"client_id": p.cfg.ClientID != "", "secret_key": p.cfg.SecretKey != "",
 			"snap_private_key": p.snapKey != nil, "snap_secret_key": p.cfg.SNAPSecretKey != "",
+			"doku_public_key": p.dokuPub != nil, "merchant_token_secret": p.cfg.MerchantTokenSecret != "",
 		},
 		SNAPEnabled: p.snapKey != nil}
 	r.SNAPTokenExpiresAt, r.SNAPTokenCached = p.tokens.expiry(p.cfg.Now())

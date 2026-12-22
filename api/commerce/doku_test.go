@@ -93,6 +93,7 @@ func TestDOKUConfigValidation(t *testing.T) {
 		}, "production but APIBase points at a sandbox host"},
 		{"sandbox on prod", func(c *commerce.DOKUConfig) { c.APIBase = "https://api.doku.com/" }, "sandbox but APIBase points at the production host"},
 		{"bad key", func(c *commerce.DOKUConfig) { c.SNAPPrivateKeyPEM = "not a key " + dokuSecret }, "not PEM encoded"},
+		{"bad doku key", func(c *commerce.DOKUConfig) { c.DOKUPublicKeyPEM = "#" + dokuSecret }, "neither PEM nor base64"},
 	}
 	for _, c := range cases {
 		cfg := base
@@ -247,35 +248,66 @@ func TestDOKUSNAPNotifications(t *testing.T) {
 	if _, err := p.CreatePayment(ctx, commerce.PaymentRequest{OrderID: "INV3", Amount: commerce.IDR(11500)}); err != nil {
 		t.Fatal(err)
 	}
+	tok, _, err := p.IssueMerchantToken()
+	if err != nil {
+		t.Fatal(err)
+	}
 	va := []byte(`{"partnerServiceId":"   77777","customerNo":"000001","virtualAccountNo":"   77777000001",` +
 		`"trxId":"INV3","paymentRequestId":"p1","paidAmount":{"value":"11500.00","currency":"IDR"},` +
-		`"additionalInfo":{"channel":"VIRTUAL_ACCOUNT_BCA"}}`)
+		`"additionalInfo":{"channel":"VIRTUAL_ACCOUNT_BNI"}}`)
 	dd := []byte(`{"originalPartnerReferenceNo":"INV3","originalReferenceNo":"r1","latestTransactionStatus":"00",` +
 		`"amount":{"value":"11500.00","currency":"IDR"},"additionalInfo":{"channelId":"DIRECT_DEBIT_BRI"}}`)
-	for name, body := range map[string][]byte{"va": va, "direct debit": dd} {
-		r := commercetest.SNAPNotification("/v1.1/transfer-va/payment", dokuSecret, "bearer-from-doku", body)
-		raw, _ := commerce.ReadDOKUNotification(r, 0)
+	cases := map[string]struct {
+		path string
+		body []byte
+	}{"va": {"/snap/v1.1/transfer-va/payment", va}, "qris": {"/snap/v1.0/qr/qr-mpm-notify", dd},
+		"direct debit": {"/snap/v1.0/debit/notify", dd}}
+	for name, c := range cases {
+		// Default mode: merchant-issued bearer authenticates; X-SIGNATURE is
+		// not checked, so even a wrongly signed notification is accepted but
+		// never counts as signature evidence.
+		raw, _ := commerce.ReadDOKUNotification(commercetest.SNAPNotification(c.path, "unknown-secret", tok, c.body), 0)
 		ev, err := p.VerifyWebhook(raw)
 		if err != nil || ev.OrderID != "INV3" || ev.Amount != commerce.IDR(11500) ||
-			ev.TransactionStatus != commerce.StatusSettled || !ev.SignatureVerified {
+			ev.TransactionStatus != commerce.StatusSettled || ev.SignatureVerified {
 			t.Fatalf("%s: %+v, %v", name, ev, err)
 		}
-		bad := commercetest.SNAPNotification("/v1.1/transfer-va/payment", "wrong-secret", "bearer-from-doku", body)
-		raw, _ = commerce.ReadDOKUNotification(bad, 0)
-		if _, err := p.VerifyWebhook(raw); err == nil {
-			t.Errorf("%s: bad SNAP signature accepted", name)
+		for _, bad := range []string{"not-a-token", tok + "x", ""} {
+			raw, _ = commerce.ReadDOKUNotification(commercetest.SNAPNotification(c.path, dokuSecret, bad, c.body), 0)
+			if _, err := p.VerifyWebhook(raw); err == nil {
+				t.Errorf("%s: bearer %q accepted", name, bad)
+			}
 		}
 	}
-	// SNAP notification settles only after the status query confirms it.
-	settler := commerce.Settler{Store: commerce.NewMemoryProcessedStore()}
-	raw, _ := commerce.ReadDOKUNotification(commercetest.SNAPNotification("/v1.1/transfer-va/payment", dokuSecret, "t", va), 0)
+	// A SNAP notification settles only after the status query confirms it,
+	// as in the production integration.
+	settler := commerce.Settler{Store: commerce.NewMemoryProcessedStore(), AcceptSignedNotificationAsEvidence: true}
+	raw, _ := commerce.ReadDOKUNotification(commercetest.SNAPNotification("/snap/v1.1/transfer-va/payment", "", tok, va), 0)
 	n := commerce.Notification{Payload: raw, Order: commerce.OrderState{InvoiceID: "INV3", Amount: commerce.IDR(11500)}}
 	if d, _ := settler.Settle(ctx, p, n); d.Action != commerce.ActionRetryLater {
 		t.Fatalf("unconfirmed SNAP notification: %+v", d)
 	}
+	srv.Fail("GET /orders/v1/status/{invoice}", 503, 1)
+	if d, _ := settler.Settle(ctx, p, n); d.Action != commerce.ActionRetryLater || d.Reason.StatusSource == commerce.SourceNotification {
+		t.Fatalf("bearer-only notification used as evidence: %+v", d)
+	}
 	srv.SetStatus("INV3", "SUCCESS")
 	if d, _ := settler.Settle(ctx, p, n); d.Action != commerce.ActionSettle {
 		t.Fatalf("confirmed SNAP notification: %+v", d)
+	}
+}
+
+func TestDOKUSNAPNotificationSignatureOptional(t *testing.T) {
+	p, _, _ := newDOKU(t, func(c *commerce.DOKUConfig) { c.SNAPVerifyNotificationSignature = true })
+	tok, _, _ := p.IssueMerchantToken()
+	body := []byte(`{"trxId":"INV4","paidAmount":{"value":"1000.00","currency":"IDR"}}`)
+	raw, _ := commerce.ReadDOKUNotification(commercetest.SNAPNotification("/snap/v1.0/transfer-va/payment", dokuSecret, tok, body), 0)
+	if ev, err := p.VerifyWebhook(raw); err != nil || !ev.SignatureVerified {
+		t.Fatalf("signed notification: %+v, %v", ev, err)
+	}
+	raw, _ = commerce.ReadDOKUNotification(commercetest.SNAPNotification("/snap/v1.0/transfer-va/payment", "wrong", tok, body), 0)
+	if _, err := p.VerifyWebhook(raw); err == nil {
+		t.Fatal("bad X-SIGNATURE accepted with signature checking on")
 	}
 }
 

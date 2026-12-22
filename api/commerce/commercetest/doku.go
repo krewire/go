@@ -237,3 +237,20 @@ func SNAPNotification(path, secret, token string, body []byte) *http.Request {
 	r.Header.Set("Content-Type", "application/json")
 	return r
 }
+
+// DOKUTokenRequest returns the request DOKU sends to the merchant Token URL
+// before SNAP notifications: X-CLIENT-KEY, X-TIMESTAMP and X-SIGNATURE =
+// Base64(SHA256withRSA(dokuKey, clientKey + "|" + timestamp)).
+func DOKUTokenRequest(path, clientKey string, dokuKey *rsa.PrivateKey, ts time.Time) *http.Request {
+	stamp := ts.UTC().Format("2006-01-02T15:04:05Z")
+	sig, err := commerce.DOKUSNAPTokenSignature(dokuKey, clientKey, stamp)
+	if err != nil {
+		panic(err)
+	}
+	r := httptest.NewRequest(http.MethodPost, path, strings.NewReader(`{"grantType":"client_credentials"}`))
+	r.Header.Set("X-CLIENT-KEY", clientKey)
+	r.Header.Set("X-TIMESTAMP", stamp)
+	r.Header.Set("X-SIGNATURE", sig)
+	r.Header.Set("Content-Type", "application/json")
+	return r
+}
