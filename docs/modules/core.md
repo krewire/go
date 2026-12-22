@@ -12,6 +12,7 @@ Package and module counts are generated in the [module inventory](./inventory.md
 |---|---|---|
 | `pkg.krewire.com/go/core/app` | Package app provides the Krewire app container: a typed dependency container and service-provider assembly (KWF-D1CNT). | — |
 | `pkg.krewire.com/go/core/config` | Package config provides typed configuration loading from YAML files with environment-variable overlay for the Krewire ecosystem. | [config](./config.md) |
+| `pkg.krewire.com/go/core/discovery` | Package discovery defines the service-discovery read contract shared by the packages that resolve upstreams (for example the web API gateway) and the packages that implement a registry (cloud/service/registry and its backends). | — |
 | `pkg.krewire.com/go/core/env` | Package env defines the target environments a Krewire workload runs in and how they are resolved from configuration. | [env](./env.md) |
 | `pkg.krewire.com/go/core/errors` | — | [errs](./errs.md) |
 | `pkg.krewire.com/go/core/functional` | Package functional provides small, generic function-composition utilities. | [functional](./functional.md) |

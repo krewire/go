@@ -17,7 +17,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"pkg.krewire.com/go/cloud/service/registry"
+	"pkg.krewire.com/go/core/discovery"
 )
 
 // Route maps a path/method pair to a target service (FRK-SVC-020).
@@ -43,7 +43,7 @@ type Route struct {
 type Gateway struct {
 	mu         sync.RWMutex
 	routes     []Route
-	registry   registry.Registry
+	registry   discovery.Discoverer
 	mws        map[string]Middleware
 	lbCounters map[string]*uint64
 	limiters   map[string]*routeLimiter
@@ -55,8 +55,11 @@ type Middleware func(http.Handler) http.Handler
 // Option configures a Gateway.
 type Option func(*Gateway)
 
-// WithRegistry sets the service registry for discovery.
-func WithRegistry(r registry.Registry) Option {
+// WithRegistry sets the service discovery source for Service routes. Any
+// pkg.krewire.com/go/cloud/service/registry.Registry satisfies
+// discovery.Discoverer; the gateway only reads endpoints, so it depends on the
+// core discovery contract rather than on a registry implementation.
+func WithRegistry(r discovery.Discoverer) Option {
 	return func(g *Gateway) { g.registry = r }
 }
 
