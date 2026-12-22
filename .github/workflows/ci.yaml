@@ -106,7 +106,7 @@ jobs:
           go-version: ${{ env.GO_VERSION }}
           cache: false
       - name: Layering, peer-decoupling, and platform guards
-        run: go test -count=1 -v ./conformance ./errs ./model
+        run: go test -count=1 -v ./devtools/conformance ./core/errors ./core/model
 
   ai-native:
     name: ai-native
@@ -128,7 +128,7 @@ jobs:
         run: |
           go test -count=1 -v \
             -run 'TestReferenceEngineConforms|TestSpawnedEngineProcess|TestEndToEndFlow' \
-            ./toolchain/fakeengine ./toolchain/adapter ./toolchain/workflow
+            ./devtools/toolchain/fakeengine ./devtools/toolchain/adapter ./devtools/toolchain/workflow
 
   test:
     name: test (${{ matrix.go }})
@@ -257,7 +257,7 @@ jobs:
           cache: false
       - name: Phase 0 conformance gate (no LLM credentials)
         # Same command developers run locally (krewire/krewire#167).
-        run: go run ./conformance/cmd/phase0 -out phase0-report.json
+        run: go run ./devtools/conformance/cmd/phase0 -out phase0-report.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -281,6 +281,8 @@ jobs:
         with:
           go-version: ${{ env.GO_VERSION }}
           cache: false
+      - name: Provision Sibling Dependencies
+        run: |
           for repo in krew agent; do
             if [ ! -d "../${repo}" ]; then
               git clone --depth 1 "https://github.com/krewire/${repo}.git" "../${repo}"
@@ -291,10 +293,10 @@ jobs:
           (cd ../krew && CGO_ENABLED=0 go build -o "${RUNNER_TEMP}/krew" ./cli)
           echo "KREW_BIN=${RUNNER_TEMP}/krew" >> "${GITHUB_ENV}"
       - name: CLI registry snapshot matches krew
-        working-directory: conformance
-        run: go run ./cmd/krewregistry -krew ../../krew -check
+        working-directory: devtools/conformance
+        run: go run ./cmd/krewregistry -krew ../../../krew -check
       - name: Links, inventories, CLI reference, executable snippets, onboarding
-        working-directory: conformance
+        working-directory: devtools/conformance
         env:
           DOCSCHECK_REPORT: ${{ github.workspace }}/docs-verification.json
         run: go test -count=1 -v -timeout 20m ./docscheck/...
@@ -306,16 +308,75 @@ jobs:
           if-no-files-found: warn
           retention-days: 90
 
+  # Phase 2 deterministic-testing gate (krewire/krewire#182): every Core
+  # module through the quarantine lanes under KREW_VIRTUAL_TIME=1. Inlined
+  # here since the reusable test-gate.yml workflow was folded into the
+  # standard workflow set; the lanes themselves live in the composite action.
   test-gate:
     name: test-gate
-    uses: ./.github/workflows/test-gate.yml
-    permissions:
-      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@f111f3307d8850f501ac008e886eec1fd1932a34 # v5.3.0
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: false
+      - name: List Core module patterns
+        id: mods
+        run: |
+          patterns="$(go list -m -f '{{.Path}}/...' | grep '^pkg.krewire.com/go/' | sort | tr '\n' ' ')"
+          if [ -z "${patterns}" ]; then
+            echo "::error title=test-gate::no pkg.krewire.com/go modules found in go.work"
+            exit 1
+          fi
+          echo "patterns=${patterns}" >> "${GITHUB_OUTPUT}"
+      - uses: ./.github/actions/test-gate
+        with:
+          packages: ${{ steps.mods.outputs.patterns }}
+          virtual-time: "true"
+          report: ${{ runner.temp }}/testgate-report.json
+
+  # CGO-free testgate binaries for the release matrix, with a static-linking
+  # check on Linux.
+  test-gate-cross-compile:
+    name: test-gate / cross-compile (${{ matrix.goos }}/${{ matrix.goarch }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        goos: [linux, darwin, windows]
+        goarch: [amd64, arm64]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@f111f3307d8850f501ac008e886eec1fd1932a34 # v5.3.0
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: false
+      - name: Build testgate
+        working-directory: testing
+        env:
+          GOWORK: "off"
+          CGO_ENABLED: "0"
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+        run: go build -trimpath -ldflags "-s -w" -o "${RUNNER_TEMP}/testgate-${GOOS}-${GOARCH}" ./cmd/testgate
+      - name: Verify static linking (linux)
+        if: matrix.goos == 'linux'
+        run: |
+          out="$(file "${RUNNER_TEMP}/testgate-linux-${{ matrix.goarch }}")"
+          echo "${out}"
+          case "${out}" in *"statically linked"*) ;; *) echo "::error::not statically linked"; exit 1 ;; esac
 
   ci-ok:
     name: ci-ok
     if: always()
-    needs: [gofmt, mod-tidy, vet, architecture, ai-native, phase0, test, race, build-purego, build-wasm, release-snapshot, docs, test-gate]
+    needs: [gofmt, mod-tidy, vet, architecture, ai-native, phase0, test, race, build-purego, build-wasm, release-snapshot, docs, test-gate, test-gate-cross-compile]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

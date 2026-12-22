@@ -10,9 +10,10 @@
 #   TARGETS            space-separated GOOS/GOARCH list (default: the support matrix)
 #   SOURCE_DATE_EPOCH  build timestamp; defaults to the commit time of HEAD
 #   SBOM               1 (default) writes a CycloneDX SBOM per binary; 0 skips it
-#   HUB_DIR, UI_DIR    sibling checkouts bundled into the source archive
-#                      (default ../hub, ../ui — the layout go.work expects)
-#   HUB_REF, UI_REF    sibling revisions to bundle (default HEAD)
+#
+# The hub and ui repositories were absorbed into this monorepo, so every
+# go.work member lives in this checkout and the source bundle needs no
+# sibling repositories.
 #
 # The same script is used by the stable and nightly pipelines and can be run
 # locally; two runs on the same commit produce bit-for-bit identical binaries.
@@ -51,24 +52,22 @@ sha256() {
 mkdir -p "${OUT}"
 
 if [ -z "${BINARIES}" ]; then
-  # Workspace-complete source bundle: go.work references sibling hub/ui
-  # modules, so the bundle carries those repositories at the paths go.work
-  # expects (see docs/foundation/release-and-compatibility.md).
+  # Workspace-complete source bundle: every go.work member is in this
+  # repository (hub and ui were absorbed into the monorepo), so the bundle
+  # carries this checkout only; srcbundle fails if a member were missing
+  # (see docs/foundation/release-and-compatibility.md).
   echo "krewire is a pure library monorepo; creating workspace-complete source bundle."
   BUNDLE="krewire-${VERSION}-source.tar.gz"
-  HUB_DIR="${HUB_DIR:-../hub}"
-  UI_DIR="${UI_DIR:-../ui}"
   ROOT="$(pwd)"
+  OUT_ABS="$(cd "${OUT}" && pwd)"
   (
     cd .github/scripts/go/srcbundle
     GOWORK=off CGO_ENABLED=0 go run . \
-      -version "${VERSION}" -epoch "${SOURCE_DATE_EPOCH}" -out "$(cd "${ROOT}" && cd "${OUT}" && pwd)/${BUNDLE}" \
-      -repo "krewire=${ROOT}" \
-      -repo "hub=$(cd "${ROOT}" && cd "${HUB_DIR}" && pwd)@${HUB_REF:-HEAD}" \
-      -repo "ui=$(cd "${ROOT}" && cd "${UI_DIR}" && pwd)@${UI_REF:-HEAD}"
+      -version "${VERSION}" -epoch "${SOURCE_DATE_EPOCH}" -out "${OUT_ABS}/${BUNDLE}" \
+      -repo "krewire=${ROOT}"
   )
 else
-  PKG="github.com/krewire/krewire/version"
+  PKG="pkg.krewire.com/go/core/version"
   SBOM="${SBOM:-1}"
   CYCLONEDX_GOMOD="github.com/CycloneDX/cyclonedx-gomod/cmd/cyclonedx-gomod@v1.12.0"
 
@@ -118,7 +117,7 @@ GO_VERSION="$(go env GOVERSION)"
 {
   printf '{\n'
   printf '  "schema": "krewire.release-manifest/v1",\n'
-  printf '  "module": "github.com/krewire/krewire",\n'
+  printf '  "module": "pkg.krewire.com/go",\n'
   printf '  "version": "%s",\n' "${VERSION}"
   printf '  "channel": "%s",\n' "${CHANNEL}"
   printf '  "commit": "%s",\n' "${COMMIT}"
@@ -130,9 +129,7 @@ GO_VERSION="$(go env GOVERSION)"
   if [ -z "${BINARIES}" ]; then
     printf '  "source_bundle": "krewire-%s-source.tar.gz",\n' "${VERSION}"
     printf '  "source_contract": "workspace-complete",\n'
-    printf '  "source_workspace": {"krewire": "%s", "hub": "%s", "ui": "%s"},\n' "${COMMIT}" \
-      "$(git -C "${HUB_DIR}" rev-parse "${HUB_REF:-HEAD}^{commit}")" \
-      "$(git -C "${UI_DIR}" rev-parse "${UI_REF:-HEAD}^{commit}")"
+    printf '  "source_workspace": {"krewire": "%s"},\n' "${COMMIT}"
   fi
   printf '  "targets": ['
   sep=""

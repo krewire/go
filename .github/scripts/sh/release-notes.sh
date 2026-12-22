@@ -6,7 +6,7 @@ set -euo pipefail
 VERSION="${1:?usage: release-notes.sh <version> <channel> <dist-dir>}"
 CHANNEL="${2:?usage: release-notes.sh <version> <channel> <dist-dir>}"
 DIST="${3:?usage: release-notes.sh <version> <channel> <dist-dir>}"
-REPO="${GITHUB_REPOSITORY:-krewire/krewire}"
+REPO="${GITHUB_REPOSITORY:-krewire/go}"
 COMMIT="$(sed -n 's/.*"commit": "\([0-9a-f]*\)".*/\1/p' "${DIST}/release-manifest.json")"
 GO_VERSION="$(sed -n 's/.*"go_version": "\([^"]*\)".*/\1/p' "${DIST}/release-manifest.json")"
 BASE="https://github.com/${REPO}/releases/download/${VERSION}"
@@ -24,7 +24,7 @@ EOF
 
 if ls "${DIST}"/ai_* >/dev/null 2>&1; then
 cat <<EOF
-This release publishes the Go library module \`github.com/krewire/krewire\` and
+This release publishes the Go library modules under \`pkg.krewire.com/go\` and
 the \`ai\` command (\`cmd/ai\`), the only executable the core module ships.
 
 ### Supported platforms
@@ -49,7 +49,7 @@ cat <<EOF
 Library:
 
 \`\`\`bash
-go get github.com/krewire/krewire@${VERSION}
+go get pkg.krewire.com/go/core@${VERSION}
 \`\`\`
 
 \`ai\` binary (Linux/macOS; pick your platform from the table above):
@@ -69,7 +69,7 @@ Windows: download \`ai_${VERSION}_windows_<arch>.exe\`, compare
 
 Replace the existing \`ai\` binary with the new one and confirm with
 \`ai --version\`, which prints the release version, channel, and source commit.
-Library consumers bump the module with \`go get github.com/krewire/krewire@${VERSION}\`
+Library consumers bump each module with \`go get pkg.krewire.com/go/<module>@${VERSION}\`
 and run \`go mod tidy\`.
 
 ### Verify
@@ -88,7 +88,8 @@ EOF
 else
 cat <<EOF
 This release publishes the reproducible multi-module pure library source bundle
-for the Krewire foundational ecosystem (\`github.com/krewire/krewire\`).
+for the Krewire foundational ecosystem (\`pkg.krewire.com/go\`, one module per
+\`go.work\` member).
 
 ### Published Assets
 
@@ -99,11 +100,12 @@ for the Krewire foundational ecosystem (\`github.com/krewire/krewire\`).
 
 ### Consume Modules
 
-Import constituent modules in your \`go.mod\`:
+Each module is tagged with Go's submodule convention (\`<module>/vX.Y.Z\`);
+import the modules you need in your \`go.mod\`, for example:
 
 \`\`\`bash
-go get github.com/krewire/krewire/model@${VERSION}
-go get github.com/krewire/krewire/web@${VERSION}
+go get pkg.krewire.com/go/core@latest
+go get pkg.krewire.com/go/web@latest
 \`\`\`
 
 ### Verify
@@ -124,6 +126,6 @@ cat <<EOF
 - The unified developer toolchain \`krew\` is released from its own repository
   (\`krewire/krew\`) and is not bundled here; the toolchain-to-engine adapter
   contract is tracked in krewire/krewire#131 and #140.
-- Library modules are pure Go and standard-library based; external database
-  drivers enter through \`krewire/hub\`.
+- Library modules are pure Go (\`CGO_ENABLED=0\`); the database drivers formerly
+  in \`krewire/hub\` now live in the \`data\` module.
 EOF
