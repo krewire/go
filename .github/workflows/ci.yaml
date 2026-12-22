@@ -108,6 +108,45 @@ jobs:
       - name: Layering, peer-decoupling, and platform guards
         run: go test -count=1 -v ./devtools/conformance ./core/errors ./core/model
 
+  # End-to-end workload and architecture qualification (krewire/krewire#141,
+  # #157), formerly the separate "Workload Conformance" workflow: runs every
+  # conformance suite with machine-readable evidence and a step summary.
+  workload-conformance:
+    name: workload-conformance
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@f111f3307d8850f501ac008e886eec1fd1932a34 # v5.3.0
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: false
+      - name: Qualify Workload & Architecture Conformance
+        # shell: bash enables pipefail, so a failing `go test | tee` fails the
+        # step and the PASSED summary below is never written after a failure.
+        shell: bash
+        run: |
+          mkdir -p conformance-evidence
+          set -o pipefail
+          KREWIRE_CONFORMANCE_OUT="${PWD}/conformance-evidence" \
+            go test -v -count=1 ./devtools/conformance/... ./core/errors ./core/model | tee conformance-evidence/test-output.txt
+          printf "### Workload & Architecture Conformance Summary\n\n- **Status**: PASSED\n- **Toolchain**: Go ${GO_VERSION} (Pure-Go Workspace)\n- **Suites**: pkg.krewire.com/go/devtools/conformance/..., core/errors, core/model\n" > conformance-evidence/summary.md
+      - name: Publish summary
+        if: always()
+        run: |
+          if [ -f conformance-evidence/summary.md ]; then
+            cat conformance-evidence/summary.md >> "${GITHUB_STEP_SUMMARY}"
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: conformance-evidence-${{ github.sha }}
+          path: conformance-evidence/
+          if-no-files-found: warn
+          retention-days: 30
+
   ai-native:
     name: ai-native
     runs-on: ubuntu-latest
@@ -376,7 +415,7 @@ jobs:
   ci-ok:
     name: ci-ok
     if: always()
-    needs: [gofmt, mod-tidy, vet, architecture, ai-native, phase0, test, race, build-purego, build-wasm, release-snapshot, docs, test-gate, test-gate-cross-compile]
+    needs: [gofmt, mod-tidy, vet, architecture, workload-conformance, ai-native, phase0, test, race, build-purego, build-wasm, release-snapshot, docs, test-gate, test-gate-cross-compile]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
