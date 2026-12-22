@@ -104,6 +104,8 @@ func OpenProduction(path string) (*orm.DB, error) {
 
 // OpenConfig opens a SQLite database from config. An empty DriverName selects the
 // bundled driver; an empty TxLock selects DefaultTxLock.
+// It appends modernc.org/sqlite "_pragma=" DSN parameters so every pooled
+// connection receives the configured PRAGMAs.
 func OpenConfig(config orm.SQLiteConfig) (*orm.DB, error) {
 	if strings.TrimSpace(config.DriverName) == "" {
 		config.DriverName = DriverName
@@ -111,7 +113,50 @@ func OpenConfig(config orm.SQLiteConfig) (*orm.DB, error) {
 	if strings.TrimSpace(config.TxLock) == "" {
 		config.TxLock = DefaultTxLock
 	}
-	return orm.NewSQLite(config)
+	return orm.NewSQLite(withModerncPragmas(config))
+}
+
+func withModerncPragmas(config orm.SQLiteConfig) orm.SQLiteConfig {
+	if config.InMemory || strings.TrimSpace(config.Path) == "" || config.Path == orm.DefaultSQLiteInMemory {
+		return config
+	}
+	var pragmas []string
+	if j := strings.ToUpper(strings.TrimSpace(config.JournalMode)); j != "" {
+		pragmas = append(pragmas, "_pragma=journal_mode("+j+")")
+	} else {
+		pragmas = append(pragmas, "_pragma=journal_mode("+orm.DefaultSQLiteJournalMode+")")
+	}
+	if config.ForeignKeys || config.JournalMode == "" {
+		pragmas = append(pragmas, "_pragma=foreign_keys(1)")
+	}
+	timeoutMs := int(orm.DefaultSQLiteBusyTimeout.Milliseconds())
+	if config.BusyTimeout > 0 {
+		timeoutMs = int(config.BusyTimeout.Milliseconds())
+	}
+	pragmas = append(pragmas, fmt.Sprintf("_pragma=busy_timeout(%d)", timeoutMs))
+	if s := strings.ToUpper(strings.TrimSpace(config.Synchronous)); s != "" {
+		pragmas = append(pragmas, "_pragma=synchronous("+s+")")
+	}
+	if config.CacheSize != 0 {
+		pragmas = append(pragmas, fmt.Sprintf("_pragma=cache_size(%d)", config.CacheSize))
+	}
+	if t := strings.ToUpper(strings.TrimSpace(config.TempStore)); t != "" {
+		pragmas = append(pragmas, "_pragma=temp_store("+t+")")
+	}
+	if config.MmapSize > 0 {
+		pragmas = append(pragmas, fmt.Sprintf("_pragma=mmap_size(%d)", config.MmapSize))
+	}
+	if av := strings.ToUpper(strings.TrimSpace(config.AutoVacuum)); av != "" {
+		pragmas = append(pragmas, "_pragma=auto_vacuum("+av+")")
+	}
+	if len(pragmas) > 0 {
+		sep := "?"
+		if strings.Contains(config.Path, "?") {
+			sep = "&"
+		}
+		config.Path = config.Path + sep + strings.Join(pragmas, "&")
+	}
+	return config
 }
 
 // Checkpoint executes a PRAGMA wal_checkpoint command to flush WAL frames back to the main DB.
