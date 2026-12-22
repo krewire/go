@@ -18,7 +18,6 @@ import (
 	"pkg.krewire.com/go/security/auth/state"
 	"pkg.krewire.com/go/security/auth/web"
 	"pkg.krewire.com/go/ui/styles"
-	kweb "pkg.krewire.com/go/web/server"
 )
 
 // MaxTwoFactorAttempts is the number of wrong TOTP codes accepted for one
@@ -222,8 +221,10 @@ func NewHandler(cfg Config) *Handler {
 	}
 }
 
-// Router abstracts an HTTP route registrar. Both Krewire's native web.Router
-// (*kweb.Router) and standard library HTTP multiplexers satisfy this interface.
+// Router abstracts an HTTP route registrar. Both Krewire's native router
+// (*pkg.krewire.com/go/web/server.Router) and standard library HTTP
+// multiplexers satisfy this interface, so webauth never imports the web
+// module.
 type Router interface {
 	HandleFunc(pattern string, handler func(http.ResponseWriter, *http.Request))
 }
@@ -270,8 +271,11 @@ func (h *Handler) RegisterRoutes(router Router) {
 	router.HandleFunc("GET /.well-known/openid-configuration", h.handleOIDCDiscovery)
 }
 
-// RegisterKrewire mounts all authentication routes onto a native Krewire web.Router.
-func (h *Handler) RegisterKrewire(r *kweb.Router) {
+// RegisterKrewire mounts all authentication routes onto a native Krewire
+// router (*pkg.krewire.com/go/web/server.Router). It is kept for source
+// compatibility and is equivalent to RegisterRoutes; it accepts any Router so
+// the security module does not depend on the web module.
+func (h *Handler) RegisterKrewire(r Router) {
 	h.RegisterRoutes(r)
 }
 
