@@ -22,7 +22,7 @@
                 <span class="badge badge-primary text-2xs font-extrabold uppercase tracking-wider" data-i18n="nav.products_badge">Krewire Ecosystem</span>
                 <span class="text-xs text-muted dark:text-muted-dark font-semibold hidden sm:inline" data-i18n="nav.products_tagline">One Ecosystem. Every Workload.</span>
               </div>
-              <a href="https://krewire.com/#ecosystem" class="text-xs font-bold text-fg dark:text-fg-dark hover:text-primary transition-colors flex items-center gap-1" data-i18n="nav.view_ecosystem_map">
+              <a href="https://krewire.com/#ecosystem" class="text-xs font-bold text-fg hover:text-accent transition-colors flex items-center gap-1" data-i18n="nav.view_ecosystem_map">
                 <span>Architecture Map</span>
                 <span>→</span>
               </a>
@@ -43,7 +43,7 @@
                 <p class="text-xs text-muted dark:text-muted-dark leading-relaxed mt-1 mb-3" data-i18n="nav.workspace_desc">
                   Virtual workspaces &amp; autonomous agents. Web terminal, sandboxed runtimes &amp; collaboration.
                 </p>
-                <span class="text-[11px] font-bold text-primary flex items-center gap-1">dash.krewire.com ↗</span>
+                <span class="text-[11px] font-bold text-accent flex items-center gap-1">dash.krewire.com ↗</span>
               </a>
 
               <!-- 2. Krewire Cloud -->
@@ -58,7 +58,7 @@
                 <p class="text-xs text-muted dark:text-muted-dark leading-relaxed mt-1 mb-3" data-i18n="nav.cloud_desc">
                   Hybrid PaaS control plane &amp; zero-downtime blue-green deployments with process supervision.
                 </p>
-                <span class="text-[11px] font-bold text-primary flex items-center gap-1">cloud.krewire.com ↗</span>
+                <span class="text-[11px] font-bold text-accent flex items-center gap-1">cloud.krewire.com ↗</span>
               </a>
 
               <!-- 3. Krewire Auth -->
@@ -73,7 +73,7 @@
                 <p class="text-xs text-muted dark:text-muted-dark leading-relaxed mt-1 mb-3" data-i18n="nav.auth_desc">
                   Multi-tenant SSO, MFA &amp; OIDC identity platform with SAML 2.0 and fine-grained RBAC.
                 </p>
-                <span class="text-[11px] font-bold text-primary flex items-center gap-1">auth.krewire.com ↗</span>
+                <span class="text-[11px] font-bold text-accent flex items-center gap-1">auth.krewire.com ↗</span>
               </a>
 
               <!-- 4. Krewire Course -->
@@ -88,7 +88,7 @@
                 <p class="text-xs text-muted dark:text-muted-dark leading-relaxed mt-1 mb-3">
                   Self-paced interactive lessons and tutorials for building with Krewire.
                 </p>
-                <span class="text-[11px] font-bold text-primary flex items-center gap-1">course.krewire.com ↗</span>
+                <span class="text-[11px] font-bold text-accent flex items-center gap-1">course.krewire.com ↗</span>
               </a>
 
             </div>
@@ -105,7 +105,7 @@
                 <span>·</span>
                 <a href="https://github.com/krewire/krew" target="_blank" rel="noopener" class="hover:text-primary transition-colors">Krew AI Agent ↗</a>
               </div>
-              <a href="https://krewire.com/#products" class="font-extrabold text-primary hover:underline flex items-center gap-1" data-i18n="nav.view_all_products">
+              <a href="https://krewire.com/#products" class="font-extrabold text-accent hover:underline flex items-center gap-1" data-i18n="nav.view_all_products">
                 View all Core Products →
               </a>
             </div>
@@ -153,20 +153,20 @@ details.dropdown-container summary {
   left: 0;
   right: 0;
   width: 100%;
-  background: var(--surface-glass, rgba(255, 255, 255, 0.92));
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid var(--border-glass, var(--border));
-  box-shadow: 0 10px 30px -5px rgba(11, 31, 59, 0.12), var(--shadow-lg, 0 10px 15px -3px rgba(0, 0, 0, 0.08));
+  background: var(--bg);
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow-xl);
   z-index: 100;
 }
 
 :root[data-theme="dark"] .dropdown-menu-fullwidth,
 html[data-theme="dark"] .dropdown-menu-fullwidth,
 .dark .dropdown-menu-fullwidth {
-  background: var(--surface-glass, rgba(17, 38, 70, 0.92));
-  border-bottom: 1px solid var(--border-glass, rgba(255, 255, 255, 0.1));
-  box-shadow: 0 14px 32px -4px rgba(0, 0, 0, 0.65), 0 0 16px rgba(57, 211, 83, 0.15);
+  background: var(--bg);
+  border-top-color: var(--border-subtle);
+  border-bottom-color: var(--border);
+  box-shadow: 0 18px 40px -8px rgba(0, 0, 0, 0.7);
 }
 
 /* Dropdown Icons */
@@ -210,20 +210,24 @@ details.dropdown-container[open] .dropdown-chevron {
 
 /* Card inside fullwidth mega-dropdown */
 .dropdown-product-card {
-  border: 1px solid var(--border-subtle, rgba(11, 31, 59, 0.18));
-  background: var(--bg-2, #f2ede4);
-  transition: all 0.15s ease;
+  border: 1px solid var(--border);
+  background: var(--bg-2);
+  border-radius: var(--ui-radius-lg, 12px);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
 }
 :root[data-theme="dark"] .dropdown-product-card,
 html[data-theme="dark"] .dropdown-product-card,
 .dark .dropdown-product-card {
-  background: var(--bg-dark-2, #112646);
-  border: 1px solid var(--border-glass, rgba(250, 248, 244, 0.15));
+  background: var(--bg-2);
+  border-color: var(--border);
 }
 .dropdown-product-card:hover {
-  border-color: var(--primary, #10b981);
+  border-color: var(--accent);
   transform: translateY(-2px);
-  box-shadow: var(--shadow-sm, 0 1px 2px 0 rgba(0, 0, 0, 0.05));
+  box-shadow: var(--shadow-md);
 }
 
 /* Large screen / desktop nav menu display */
