@@ -8,14 +8,14 @@ import (
 	"context"
 	"sync"
 	"time"
+
+	"pkg.krewire.com/go/core/discovery"
 )
 
-// Endpoint is a resolved service instance (FRK-SVC-001).
-type Endpoint struct {
-	ID      string            `json:"id"`
-	Address string            `json:"address"`
-	Meta    map[string]string `json:"meta,omitempty"`
-}
+// Endpoint is a resolved service instance (FRK-SVC-001). It is the
+// core-owned discovery.Endpoint, so endpoints flow unchanged to consumers
+// that depend only on the discovery contract (for example web/server/gateway).
+type Endpoint = discovery.Endpoint
 
 // Service is the registration payload (FRK-SVC-002).
 type Service struct {
@@ -29,13 +29,16 @@ type Service struct {
 // Cancel stops a Watch goroutine and releases resources (FRK-SVC-001).
 type Cancel func()
 
-// Registry is the service discovery contract (FRK-SVC-001).
+// Registry is the service discovery contract (FRK-SVC-001). Every Registry is
+// a discovery.Discoverer.
 type Registry interface {
 	Register(ctx context.Context, s Service) error
 	Deregister(ctx context.Context, id string) error
 	Discover(ctx context.Context, name string) ([]Endpoint, error)
 	Watch(ctx context.Context, name string) (<-chan []Endpoint, Cancel, error)
 }
+
+var _ discovery.Discoverer = Registry(nil)
 
 // ErrNotFound signals no endpoints exist for a service name (FRK-SVC-001).
 type ErrNotFound struct {

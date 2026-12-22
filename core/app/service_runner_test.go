@@ -5,8 +5,8 @@ import (
 	"errors"
 	"testing"
 
-	"pkg.krewire.com/go/cloud/service"
 	"pkg.krewire.com/go/core/app"
+	"pkg.krewire.com/go/core/service"
 )
 
 type dummyProvider struct {

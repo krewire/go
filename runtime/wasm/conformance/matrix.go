@@ -178,7 +178,7 @@ var ConformanceMatrix = []FeatureSpec{
 		Name:        "Client Island Loader Injection and Asset Deduping",
 		Description: "Injects kiw-islands.js module script before </body> on pages with islands and avoids duplicate injections.",
 		Directives:  []string{"assets/kiw-islands.js"},
-		TestFunc:    "TestConformance_Hydration_LoaderInjection",
+		TestFunc:    "TestConformance_Hydration_LoaderInjection", // in pkg.krewire.com/go/web/server/ssg
 		Tier:        TierSupported,
 	},
 

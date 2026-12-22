@@ -9,7 +9,6 @@ import (
 	"time"
 
 	"pkg.krewire.com/go/security/auth/identity"
-	kweb "pkg.krewire.com/go/web/server"
 )
 
 func TestWebAuth_StaticAssetsAndDesignSystemCompliance(t *testing.T) {
@@ -22,7 +21,7 @@ func TestWebAuth_StaticAssetsAndDesignSystemCompliance(t *testing.T) {
 		SessionStore:    sessionStore,
 		ResetTokenStore: resetStore,
 	})
-	router := kweb.NewRouter()
+	router := http.NewServeMux()
 	h.RegisterRoutes(router)
 
 	// 1. Verify canonical stylesheet

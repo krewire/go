@@ -6,7 +6,6 @@ require (
 	golang.org/x/net v0.62.0
 	gopkg.in/yaml.v3 v3.0.1
 	pkg.krewire.com/go/async v0.0.0-00010101000000-000000000000
-	pkg.krewire.com/go/cloud v0.0.0-00010101000000-000000000000
 	pkg.krewire.com/go/core v0.1.0
 	pkg.krewire.com/go/data v0.1.0
 	pkg.krewire.com/go/runtime v0.0.0-00010101000000-000000000000
@@ -25,7 +24,6 @@ require (
 // pkg.krewire.com/go/security/crypto; krewire/go#856).
 replace (
 	pkg.krewire.com/go/async => ../async
-	pkg.krewire.com/go/cloud => ../cloud
 	pkg.krewire.com/go/core => ../core
 	pkg.krewire.com/go/data => ../data
 	pkg.krewire.com/go/runtime => ../runtime

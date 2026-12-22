@@ -5,7 +5,7 @@ Krewire organization. Its code was absorbed into this repository:
 
 | Former path | Current package |
 |---|---|
-| `hub/resolver` | [`pkg.krewire.com/go/core/resolver`](../../core/resolver) |
+| `hub/resolver` | [`pkg.krewire.com/go/devtools/resolver`](../../devtools/resolver) |
 | `hub/plugin` | [`pkg.krewire.com/go/core/plugin`](../../core/plugin) |
 | `hub/sqlite`, `hub/postgres`, `hub/mysql`, `hub/redis`, `hub/db` | `pkg.krewire.com/go/data/{sqlite,postgres,mysql,redis,db}` (see [`orm.md`](./orm.md), [`redis.md`](./redis.md)) |
 
@@ -14,7 +14,7 @@ Krewire organization. Its code was absorbed into this repository:
 Package resolution, semantic version constraint solving, and the opt-in plugin
 registry used by `krew add` and `krew remove`.
 
-- **`core/resolver`**: resolves Go module paths, remote git URLs, and npm
+- **`devtools/resolver`**: resolves Go module paths, remote git URLs, and npm
   package specs (`@latest`, `@v0.2.0`). `DefaultChain()` cascades
   `PluginResolver` → `GoResolver` → `NpmResolver`; `ParseSpec` parses and
   validates a package specification.
@@ -32,7 +32,7 @@ import (
 	"fmt"
 
 	"pkg.krewire.com/go/core/plugin"
-	"pkg.krewire.com/go/core/resolver"
+	"pkg.krewire.com/go/devtools/resolver"
 )
 
 func main() {
