@@ -1,6 +1,6 @@
 # Krewire UI (kui) Architecture and Integration Contract
 
-This document defines what `github.com/krewire/ui` (kui) is responsible for, what
+This document defines what `pkg.krewire.com/go/ui` (kui) is responsible for, what
 it deliberately does not do, and the contract between kui and the `.kiw`
 toolchain that renders its components. It is the reference for products (Dash,
 the landing sites) and for the core toolchain in `github.com/krewire/krewire`.
@@ -40,7 +40,7 @@ kui does **not**:
   tenancy, billing, permissions or workflow state. Product screens, navigation
   policies and workflows live in the product repositories (see §6).
 - **Provide a typed Go component API.** The programmatic Go UI layer (typed
-  renderers, themes, `App` builder) is `github.com/krewire/ui`.
+  renderers, themes, `App` builder) is `pkg.krewire.com/go/ui`.
   kui is the `.kiw` presentation catalog that layer delegates to
   (`ui/components/components.go`: `var FS = uicomponents.FS`).
 - **Bundle JavaScript frameworks or a Node toolchain.** Interactive behaviour
@@ -53,7 +53,7 @@ kui does **not**:
  products (dash, krewire.com, krewire.github.io, cloud landing)
    │  .kiw pages/layouts/components            │  optional Go import
    ▼                                           ▼
- core toolchain (github.com/krewire/krewire)   github.com/krewire/ui  (kui)
+ core toolchain (github.com/krewire/go)        pkg.krewire.com/go/ui  (kui)
    kiw CLI ─► web/ssg ─► ui/kiw            components  styles
                    │                              ▲
                    └── ui ── ui/components┘   (embed.FS delegation)
@@ -192,7 +192,7 @@ A renderer that wants to render kui components must provide:
    when the markup does not already carry it (`web/ssg/scope.go`).
 
 The minimum toolchain packages for rendering are therefore
-`github.com/krewire/ui/kiw` (parser) and
+`pkg.krewire.com/go/ui/kiw` (parser) and
 `pkg.krewire.com/go/web/server/ssg` (renderer). A product that does not
 render `.kiw` itself (for example, it only serves `styles.CSS` or ships the
 component sources) needs neither.
@@ -236,7 +236,7 @@ krewire.com). Policy going forward:
 
 ## 7. Compatibility expectations
 
-**Current state.** The module path is `github.com/krewire/ui`; `go.mod`
+**Current state.** The module path is `pkg.krewire.com/go/ui`; `go.mod`
 declares `go 1.27.1`; the repository has **no release tags yet**, so consumers
 resolve it by pseudo-version. Consumers in the ecosystem (`krewire`,
 `dash`) also declare `go 1.27.1`.
@@ -270,7 +270,7 @@ they copy again. `kiw add ui/<Name>` records each copy in
 `components/.kui-lock.json` (kui version and SHA-256), refreshes only
 unmodified copies, and `krew ui diff <Name>` compares a copy with upstream; see
 "Updating Customized Components" in README.md. Projects that rely on the built-in catalog through `krew` pick
-up changes whenever their `github.com/krewire/ui` version changes.
+up changes whenever their `pkg.krewire.com/go/ui` version changes.
 
 ## 8. Composition patterns and examples
 

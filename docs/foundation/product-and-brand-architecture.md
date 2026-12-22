@@ -29,7 +29,6 @@ The Krewire product federation is structured as an architectural battery governe
 │  • Krewire Dash (dash)     - AI-native virtual workspace & sandboxes   │
 │  • Krewire Portal (krewire.com) - Official production site & docs      │
 │  • Community Hub (krewire.github.io) - Community & sponsorship portal  │
-│  • Internal SSOT (internal) - Architecture governance & ADRs           │
 └───────────────────────────────────┬────────────────────────────────────┘
                                     │ consumes via Edge Gateways / APIs
                                     ▼
@@ -87,7 +86,7 @@ Every first-party component in Krewire belongs to one of six architectural categ
 ### 3.2 Core Foundation & Developer Driver
 - **Krewire Core** (`krewire`):
   - **Category**: Monorepo Foundation & Modular Libraries.
-  - **Repository**: `github.com/krewire/krewire` (Public, MIT License).
+  - **Repository**: `github.com/krewire/go` (Public, MIT License; formerly `krewire/krewire`, a name now used by the composite framework repository).
   - **Scope**: Foundational kernel (`model`, `lifecycle`, `errs`), 17 domain modules at repository root, and starter blueprints (`templates/`).
   - **Maturity**: Production-Ready.
 - **`krew` Devtool** (`krew`):
@@ -106,7 +105,7 @@ Every first-party component in Krewire belongs to one of six architectural categ
 ### 3.3 Design System & UI Components
 - **Krewire UI** (`ui`):
   - **Category**: Component Design System.
-  - **Repository**: `github.com/krewire/ui` (Public, MIT License).
+  - **Repository**: the `ui/` module of `github.com/krewire/go` (`pkg.krewire.com/go/ui`; Public, MIT License). The former `krewire/ui` repository no longer exists.
   - **Scope**: 66 clean, modern `.kiw` UI components, CSS styling tokens (`styles/krewire.css`), and pure Go `embed.FS` distribution (Model C package model). Pure-Go & Tailwind CSS.
   - **Maturity**: Production-Ready.
 
@@ -150,11 +149,7 @@ Repository-level licenses are recorded in [GOV-001](./open-source-and-commercial
   - **Repository**: `github.com/krewire/krewire.github.io` (Public, MIT License).
   - **Scope**: Community launchpad, contributor guides, sponsorship information, and public release distribution.
   - **Maturity**: Production-Ready.
-- **Krewire Internal** (`internal`):
-  - **Category**: Governance & Architecture SSOT.
-  - **Repository**: `github.com/krewire/internal` (Private, Governance).
-  - **Scope**: Architecture Decision Records (ADRs), roadmaps, contributor playbooks, strategic research notes, and credential documents.
-  - **Maturity**: Active Governance.
+- **Governance records**: The former private `krewire/internal` repository (ADRs, roadmaps, contributor playbooks) is no longer part of the organization. Roadmap items are GitHub Issues in the repository that owns the implementation, linked across repositories where work spans several; see [Repository ownership of roadmap work](../roadmap/repository-ownership.md).
 
 ---
 

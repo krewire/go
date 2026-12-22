@@ -1,4 +1,4 @@
-# `kiw` (`github.com/krewire/ui/kiw`)
+# `kiw` (`pkg.krewire.com/go/ui/kiw`)
 
 ## Purpose & Design Role
 
@@ -51,7 +51,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/krewire/ui/kiw"
+	"pkg.krewire.com/go/ui/kiw"
 )
 
 func main() {
@@ -80,7 +80,7 @@ title: Dashboard
 
 ## Verification
 
-Run from `https://github.com/krewire/ui/tree/main/kiw`:
+Run from `ui/kiw`:
 
 ```bash
 gofmt -l .

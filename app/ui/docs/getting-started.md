@@ -1,13 +1,13 @@
 # Getting Started with Krewire UI
 
-This guide explains how to install, import, and use components from `github.com/krewire/ui`.
+This guide explains how to install, import, and use components from `pkg.krewire.com/go/ui`.
 
 ## 1. Import as a Go Module (Model C)
 
-In your project's `go.mod`, import `github.com/krewire/ui`:
+In your project's `go.mod`, import `pkg.krewire.com/go/ui`:
 
 ```bash
-krew add github.com/krewire/ui
+krew add pkg.krewire.com/go/ui
 ```
 
 In `.kiw` templates, import components directly:
@@ -43,7 +43,7 @@ Include the clean, modern CSS tokens in your HTML head or layout:
 <link rel="stylesheet" href="/styles/krewire.css">
 ```
 
-Or embed `github.com/krewire/ui/styles` in pure Go binaries via `styles.FS`.
+Or embed `pkg.krewire.com/go/ui/styles` in pure Go binaries via `styles.FS`.
 
 ## 4. Running Quality Gates
 

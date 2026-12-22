@@ -127,7 +127,7 @@ krew update github.com/foo/bar   # Update specific external dependency
 ### `krew ui <subcommand>`
 Discovers and installs Krewire UI (kui) components, copy-and-own style. The
 catalog (props, defaults, dependencies, preview snippets, starter packs) comes
-from the `components.json` manifest of the `github.com/krewire/ui` version krew
+from the `components.json` manifest of the `pkg.krewire.com/go/ui` version krew
 was built with.
 - `krew ui list [--json]`: catalog by category, starter packs, and the state of each installed component (`up to date`, `modified`, `update available`).
 - `krew ui info <name>`: props, class defaults, dependencies and a preview snippet.
@@ -197,7 +197,7 @@ krew seed --dsn test.db         # override target database DSN
 - **Directory**: Resolves from `seeds/` or `database/seeds/` (overridable via `database.seeds` via directory conventions or CLI flags or `--dir`).
 
 ### `krew pkg <init <name> | pack [dir] | add <src> | list | export <comp|dir>>`
-Manages standalone `.kiw` component packages and distributed UI kits ([ADR-003](https://github.com/krewire/internal/blob/main/docs/adr/ADR-003-ui-and-terminal-presentation-engine.md)). Enables modular packaging, tar.gz (`.kpkg`) archiving with SHA-256 integrity verification, local installation into `./.krewire/`, and automated style injection with native Go packaging.
+Manages standalone `.kiw` component packages and distributed UI kits (ADR-003; the record lived in the former `krewire/internal` repository and is no longer available). Enables modular packaging, tar.gz (`.kpkg`) archiving with SHA-256 integrity verification, local installation into `./.krewire/`, and automated style injection with native Go packaging.
 ```bash
 krew pkg init @acme/ui             # Scaffolds standalone package with components.json
 krew pkg pack ./my-kit              # Packs package into .kpkg distributable archive

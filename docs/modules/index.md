@@ -149,13 +149,13 @@ One row per `go.work` Core module (subpackage rows such as `cloud/apphost` are a
 
 ## 5. Sibling Domain Packages & Repositories
 
-Domain components maintained in dedicated sibling repositories:
+Domain components in this workspace's UI modules and in dedicated sibling repositories. The former `ui`, `tui`, and `hub` repositories no longer exist; their code lives in this repository.
 
 | Component | Repository | Focus |
 |---|---|---|
-| **UI Components** | [`github.com/krewire/ui`](https://github.com/krewire/ui) | 66 clean, modern `.kiw` UI components, Model C Go package distribution (`ui/components`, `ui/styles`) |
-| **.kiw Compiler** | [`github.com/krewire/ui/kiw`](https://github.com/krewire/ui) | Single-File Component (.kiw) AST parser, desugarer, and template engine |
-| **Terminal UI** | [`github.com/krewire/tui`](https://github.com/krewire/tui) | Lightweight pure-Go TUI toolkit and command dispatching (`tui`, `tui/term`) |
+| **UI Components** | [`pkg.krewire.com/go/ui`](https://github.com/krewire/go/tree/main/ui) (`ui/` in this repository) | 66 clean, modern `.kiw` UI components, Model C Go package distribution (`ui/components`, `ui/styles`) |
+| **.kiw Compiler** | [`pkg.krewire.com/go/ui/kiw`](https://github.com/krewire/go/tree/main/ui/kiw) (`ui/kiw` in this repository) | Single-File Component (.kiw) AST parser, desugarer, and template engine |
+| **Terminal UI** | [`pkg.krewire.com/go/tui`](https://github.com/krewire/go/tree/main/tui) (`tui/` in this repository) | Lightweight pure-Go TUI toolkit and command dispatching (`tui`, `tui/term`) |
 | **AI SDK** ([`ai.md`](./ai.md)) | [`github.com/krewire/agent/core`](https://github.com/krewire/agent) | Native AI SDK: providers, streaming, tools, schema, object generation |
-| **Hub Adapters** ([`hub.md`](./hub.md), [`redis.md`](./redis.md)) | [`github.com/krewire/hub`](https://github.com/krewire/hub) | Third-party drivers and plugins (`hub/mysql`, `hub/postgres`, `hub/sqlite`, `hub/redis`, compiler plugins) |
+| **Drivers and plugin registry** ([`hub.md`](./hub.md), [`redis.md`](./redis.md)) | `data/*` and `core/resolver`, `core/plugin` in this repository (formerly `github.com/krewire/hub`) | Database drivers (`data/mysql`, `data/postgres`, `data/sqlite`, `data/redis`) and the package resolver/plugin registry |
 | **Developer Toolchain** | [`github.com/krewire/krew`](https://github.com/krewire/krew) | Unified developer CLI, code generator, migrations, and autonomous agent runtime |

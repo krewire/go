@@ -1,8 +1,8 @@
 # Runbook — Architecture Boundary Violations and Sandbox Escapes
 
 Scope: Phase 0 controls (krewire/krewire#169). Source of truth for rules:
-`conformance/architecture.json`; tools: `archcheck`, `phase0`. The private
-`krewire/internal` operations guide should link here rather than copy it.
+`conformance/architecture.json`; tools: `archcheck`, `phase0`. Other guides
+should link here rather than copy it.
 
 ## 1. Triage a failing gate
 
@@ -91,9 +91,10 @@ checklist for the owner on duty:
 - `go test ./conformance` fails when `go.work`, the contract, or the generated
   tables in `docs/foundation/architecture.md` and
   `docs/foundation/phase0/architecture-contract.md` disagree.
-- ADR-001 lives in `krewire/internal`. To keep it in sync, embed
-  `<!-- archcontract:layers:begin -->`/`end` markers in its §2.3 and run, in
-  that repository's CI with core checked out:
-  `go run ./conformance/cmd/archcheck -root <core> -sync-doc <internal>/docs/adr/ADR-001-ecosystem-architecture-and-pyramid-layering.md`.
+- ADR-001 lived in the former `krewire/internal` repository, which is no
+  longer available; until maintainers re-home it, the contract and the
+  generated tables above are the reference. Any document that embeds
+  `<!-- archcontract:layers:begin -->`/`end` markers can be kept in sync with
+  `go run ./conformance/cmd/archcheck -root <core> -sync-doc <path-to-document>`.
 - `krewire.yaml` was removed (core `34469c6`); package declarations live in
   `go.work` and the contract until the #162 decision says otherwise.

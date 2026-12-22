@@ -1,4 +1,4 @@
-# `widget` (`github.com/krewire/ui/widget`)
+# `widget` (`pkg.krewire.com/go/ui/widget`)
 
 ## Purpose & Design Role
 
@@ -53,7 +53,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/krewire/ui/widget"
+	"pkg.krewire.com/go/ui/widget"
 )
 
 func main() {
@@ -78,7 +78,7 @@ func main() {
 
 ## Verification
 
-Run from `https://github.com/krewire/ui/tree/main/widget`:
+Run from `ui/widget`:
 
 ```bash
 gofmt -l .

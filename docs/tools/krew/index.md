@@ -12,7 +12,7 @@ Rather than juggling fragmented bash scripts, npm build runners, webpack/vite co
 krew <command> [flags]
 ```
 
-`krew` dogfoods the ecosystem's Terminal UI toolkit ([`tui`](https://github.com/krewire/tui)), declarative models ([`model`](../../modules/core/model.md)), and supervisor lifecycle standards ([`lifecycle`](../../modules/lifecycle.md)).
+`krew` dogfoods the ecosystem's Terminal UI toolkit ([`tui`](https://github.com/krewire/go/tree/main/tui)), declarative models ([`model`](../../modules/core/model.md)), and supervisor lifecycle standards ([`lifecycle`](../../modules/lifecycle.md)).
 
 ```text
 Go Stdlib ──► Krewire Modules ──► krew (Layer 3) ──► zero-configuration conventions ──► 8 Workload Runtimes

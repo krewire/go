@@ -2,7 +2,7 @@
 
 > **Krewire is an end-to-end, Go-first digital SDLC ecosystem engineered to build, run, and scale secure, sustainable, and scalable software products from specification to production.**
 
-Central technical documentation portal for the Krewire core monorepo (`github.com/krewire/krewire`).
+Central technical documentation portal for the Krewire core monorepo (`github.com/krewire/go`).
 
 ---
 
@@ -86,5 +86,5 @@ Operational and quality assurance playbooks:
 ---
 
 ## Specifications & Progress Tracking
-Active specifications and progress tracking are managed directly via [GitHub Issues SSOT](https://github.com/krewire/krewire/issues?q=is%3Aissue+label%3Aspec).
+Active specifications and progress tracking are managed directly via [GitHub Issues SSOT](https://github.com/krewire/go/issues?q=is%3Aissue+label%3Aspec). Roadmap items are GitHub Issues in the repository that owns the implementation; see [Repository ownership of roadmap work](./roadmap/repository-ownership.md).
 Refer to [`README.md`](../README.md) and [`AGENTS.md`](../AGENTS.md) for quick setup and quality gates.

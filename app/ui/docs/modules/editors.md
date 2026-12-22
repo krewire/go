@@ -1,4 +1,4 @@
-# `editors` (`github.com/krewire/ui/editors`)
+# `editors` (`pkg.krewire.com/go/ui/editors`)
 
 ## Purpose & Design Role
 
@@ -8,9 +8,9 @@ Because TextMate grammars are editor-agnostic JSON, `kiw.tmLanguage.json` can al
 
 ## Architectural Position
 
-- **Layer**: Layer 2 (Developer Experience & Tooling Support within `github.com/krewire/ui`).
+- **Layer**: Layer 2 (Developer Experience & Tooling Support within `pkg.krewire.com/go/ui`).
 - **Distribution Model**: Model C Go module + static TextMate/VS Code extension assets.
-- **Dependencies**: Go standard library (`encoding/json`, `os`, `regexp`, `strings`, `testing`) and `github.com/krewire/ui/kiw` (used in `editors_test.go` to validate `Sample.kiw`).
+- **Dependencies**: Go standard library (`encoding/json`, `os`, `regexp`, `strings`, `testing`) and `pkg.krewire.com/go/ui/kiw` (used in `editors_test.go` to validate `Sample.kiw`).
 
 ## Core Concepts & Assets
 
@@ -34,20 +34,20 @@ Because TextMate grammars are editor-agnostic JSON, `kiw.tmLanguage.json` can al
 Installing the extension into VS Code via symlink for local development:
 
 ```bash
-ln -s https://github.com/krewire/ui/tree/main/editors/vscode ~/.vscode/extensions/krewire.kiw-0.1.0
+ln -s "$PWD/ui/editors/vscode" ~/.vscode/extensions/krewire.kiw-0.1.0
 ```
 
 Or packaging a `.vsix` archive:
 
 ```bash
-cd https://github.com/krewire/ui/tree/main/editors/vscode
+cd ui/editors/vscode
 npx @vscode/vsce package
 code --install-extension kiw-0.1.0.vsix
 ```
 
 ## Verification
 
-Run from `https://github.com/krewire/ui/tree/main/editors`:
+Run from `ui/editors`:
 
 ```bash
 gofmt -l .
