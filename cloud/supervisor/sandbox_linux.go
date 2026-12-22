@@ -20,7 +20,7 @@ import (
 	"syscall"
 	"time"
 
-	"golang.org/x/sys/unix"
+	"pkg.krewire.com/go/cloud/supervisor/internal/unix"
 )
 
 // sandboxEgressPort is the loopback port of the in-sandbox egress relay

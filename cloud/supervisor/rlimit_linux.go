@@ -5,7 +5,7 @@ package supervisor
 import (
 	"fmt"
 
-	"golang.org/x/sys/unix"
+	"pkg.krewire.com/go/cloud/supervisor/internal/unix"
 )
 
 const rlimitsSupported = true

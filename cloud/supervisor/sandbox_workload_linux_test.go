@@ -15,7 +15,7 @@ import (
 	"syscall"
 	"time"
 
-	"golang.org/x/sys/unix"
+	"pkg.krewire.com/go/cloud/supervisor/internal/unix"
 )
 
 // The sandbox tests run this test binary itself as the workload. These

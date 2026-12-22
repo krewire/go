@@ -2,7 +2,7 @@
 
 package supervisor
 
-import "golang.org/x/sys/unix"
+import "pkg.krewire.com/go/cloud/supervisor/internal/unix"
 
 const (
 	seccompSupported = true

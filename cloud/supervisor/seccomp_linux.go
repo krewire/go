@@ -1,4 +1,4 @@
-//go:build linux
+//go:build linux && (amd64 || arm64)
 
 package supervisor
 
@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"unsafe"
 
-	"golang.org/x/sys/unix"
+	"pkg.krewire.com/go/cloud/supervisor/internal/unix"
 )
 
 // seccompDenied are syscalls a sandboxed workload never needs and that

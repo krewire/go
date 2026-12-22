@@ -16,7 +16,7 @@ import (
 	"time"
 	"unsafe"
 
-	"golang.org/x/sys/unix"
+	"pkg.krewire.com/go/cloud/supervisor/internal/unix"
 )
 
 // The sandbox init is this same binary, re-executed through /proc/self/exe
