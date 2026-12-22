@@ -1,8 +1,7 @@
 # Krew Engine Integration Note (contract v1)
 
 How the `krewire/krew` repository adopts the
-[AI-native toolchain contract](./ai-native-contract.md)
-(ADR-005; the record lived in the former `krewire/internal` repository and is no longer available).
+[AI-native toolchain contract](./ai-native-contract.md).
 The open core ships the contract, the context generator, the policy, the
 adapter transport, the orchestrator, the reference engine, and the conformance
 suite. Krew changes are listed here because the core does not modify the

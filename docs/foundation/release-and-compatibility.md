@@ -47,7 +47,7 @@ Krewire adheres strictly to [Semantic Versioning 2.0.0](https://semver.org/):
 
 ## 3. The Seven Version Release Tracks & Cadence Model (SemVer 2.0.0)
 
-Every module in the ecosystem releases across seven designated tracks strictly adhering to **Semantic Versioning 2.0.0** (`vMAJOR.MINOR.PATCH[-PRERELEASE]`) (ADR-007; the record lived in the former `krewire/internal` repository and is no longer available, [Release Cadence Roadmap](https://github.com/krewire/internal/blob/main/docs/roadmap/release-and-deployment-cadence.md)):
+Every module in the ecosystem releases across seven designated tracks strictly adhering to **Semantic Versioning 2.0.0** (`vMAJOR.MINOR.PATCH[-PRERELEASE]`):
 
 1. **`lts` (Long-Term Support)**: Extended enterprise lifecycle published once every two years on **even-numbered calendar years** (e.g., `v2.0.0-lts` in 2028, `v4.0.0-lts` in 2030) with a 5-year active support window (`vX.0.0-lts` or `lts/vX.0` branch). Strict bug fixes and security patches only; zero breaking API changes.
 2. **`stable` (General Availability)**: Production baseline published on two synchronized cadences:

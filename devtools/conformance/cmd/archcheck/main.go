@@ -33,7 +33,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	cache := fs.String("cache", "", "incremental cache file (empty: full scan)")
 	repeat := fs.Int("repeat", 0, "measure N scans and print p50/p95 latency and allocations instead of findings")
 	budget := fs.Duration("latency-budget", 0, "warn (GitHub annotation in Actions) when a scan exceeds this duration; does not change the exit code")
-	syncDoc := fs.String("sync-doc", "", "check that FILE's archcontract:layers block equals the contract rendering (living ADR sync) and exit")
+	syncDoc := fs.String("sync-doc", "", "check that FILE's archcontract:layers block equals the contract rendering (living document sync) and exit")
 	if err := fs.Parse(args); err != nil {
 		return archcheck.ExitError
 	}
@@ -129,7 +129,7 @@ func findRoot() (string, error) {
 	}
 }
 
-// checkDoc verifies a document (for example ADR-001 in krewire/internal)
+// checkDoc verifies a document (for example docs/foundation/dependency-policy.md)
 // embeds the current layer table between archcontract:layers markers.
 func checkDoc(c *archcheck.Contract, path string, stdout, stderr io.Writer) int {
 	data, err := os.ReadFile(path)

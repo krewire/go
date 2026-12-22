@@ -18,7 +18,7 @@ krew (layer 3: `krew test` flags) ──► testing/cmd/testgate (CI binary)
 
 The roadmap names `krew/core/test/mutate` and `krew/core/test/quarantine`.
 The engines live in core instead because `krew` is layer 3 and must stay a
-thin driver (ADR-001 downward-only rule), and because the CI action has to
+thin driver (no upward dependencies, [Dependency Policy](../dependency-policy.md)), and because the CI action has to
 run in this repository without the CLI. `krew test` imports these packages;
 nothing here imports `krew` or `toolchain`.
 

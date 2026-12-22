@@ -43,9 +43,9 @@ Workload-specific declarations also exist: the app-host topology
 - `docs/tools/krew/configuration.md` was rewritten by text substitution: it
   calls zero-config "the SSOT", then shows a YAML "Minimal Configuration" and
   "Full Schema Reference" for a file that no longer loads.
-- ADR-001 §2.1 names `${env:SECRET_NAME}` as the runtime secret-reference
-  syntax; §2.5 now says the lifecycle is "driven by … zero-configuration
-  conventions".
+- The former architecture record (`krewire/internal`, no longer available)
+  named `${env:SECRET_NAME}` as the runtime secret-reference syntax and said
+  the lifecycle is "driven by … zero-configuration conventions".
 - `toolchain/projctx` already derives the project context from `go.mod`,
   sources, and conventions (diagnostic codes `KWC1001`, `KWC4001`, …) — a
   zero-config pattern with stable codes and source locations.
@@ -92,7 +92,7 @@ Inference first; an optional versioned file may override inferred values only.
 3. **Migration diagnostic:** if `krewire.yaml` exists, `krew config` and
    `krew vet` emit one stable diagnostic naming each ignored key and its
    zero-config replacement; it fails under `--strict`. No silent ignore.
-4. **Secret references:** `${env:NAME}` (ADR-001 §2.1) is the only reference
+4. **Secret references:** `${env:NAME}` is the only reference
    syntax, used in workload-owned manifests and gate/task environment
    declarations; values are resolved at execution time and never persisted.
 5. **Residue removal:** krew references, `docs/tools/krew/configuration.md`,

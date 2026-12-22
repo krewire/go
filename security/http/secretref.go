@@ -9,9 +9,10 @@ import (
 	"strings"
 )
 
-// Secret references use the syntax `${env:NAME}` (ADR-001 §2.1; the
-// configuration decision record keeps it under every option). A reference is
-// resolved at execution time and the value is never persisted (#165).
+// Secret references use the syntax `${env:NAME}` (the configuration decision
+// record, docs/foundation/decisions/project-configuration-contract.md, keeps
+// it under every option). A reference is resolved at execution time and the
+// value is never persisted (#165).
 var (
 	secretRefRe = regexp.MustCompile(`^\$\{env:([A-Za-z_][A-Za-z0-9_]*)\}$`)
 

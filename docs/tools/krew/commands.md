@@ -197,7 +197,7 @@ krew seed --dsn test.db         # override target database DSN
 - **Directory**: Resolves from `seeds/` or `database/seeds/` (overridable via `database.seeds` via directory conventions or CLI flags or `--dir`).
 
 ### `krew pkg <init <name> | pack [dir] | add <src> | list | export <comp|dir>>`
-Manages standalone `.kiw` component packages and distributed UI kits (ADR-003; the record lived in the former `krewire/internal` repository and is no longer available). Enables modular packaging, tar.gz (`.kpkg`) archiving with SHA-256 integrity verification, local installation into `./.krewire/`, and automated style injection with native Go packaging.
+Manages standalone `.kiw` component packages and distributed UI kits. Enables modular packaging, tar.gz (`.kpkg`) archiving with SHA-256 integrity verification, local installation into `./.krewire/`, and automated style injection with native Go packaging.
 ```bash
 krew pkg init @acme/ui             # Scaffolds standalone package with components.json
 krew pkg pack ./my-kit              # Packs package into .kpkg distributable archive

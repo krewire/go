@@ -7,7 +7,7 @@ date: "2026-12-11"
 # krew Integration Note (#175)
 
 Core provides the engines; `krew` (separate repository) only parses flags and
-prints results. Core never imports `krew` (ADR-001). Engines:
+prints results. Core never imports `krew` (no upward dependencies, [Dependency Policy](../../foundation/dependency-policy.md)). Engines:
 
 | Engine | Package | Module version to require |
 | :--- | :--- | :--- |

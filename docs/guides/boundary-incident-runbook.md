@@ -86,14 +86,13 @@ checklist for the owner on duty:
 - [ ] Review exceptions due before next month's audit.
 - [ ] Re-run `archcheck -repeat 20` and update the latency baseline if it moved.
 
-## 8. Living ADR sync
+## 8. Living document sync
 
 - `go test ./conformance` fails when `go.work`, the contract, or the generated
   tables in `docs/foundation/architecture.md` and
   `docs/foundation/phase0/architecture-contract.md` disagree.
-- ADR-001 lived in the former `krewire/internal` repository, which is no
-  longer available; until maintainers re-home it, the contract and the
-  generated tables above are the reference. Any document that embeds
+- The contract and the generated tables above are the architecture
+  reference; there is no separate architecture ADR. Any document that embeds
   `<!-- archcontract:layers:begin -->`/`end` markers can be kept in sync with
   `go run ./conformance/cmd/archcheck -root <core> -sync-doc <path-to-document>`.
 - `krewire.yaml` was removed (core `34469c6`); package declarations live in

@@ -1,6 +1,6 @@
 # Krewire UI (`pkg.krewire.com/go/ui`) — Module Reference
 
-Krewire UI is a polyglot `.kiw` UI runtime & showcase (`pkg.krewire.com/go/ui`) consuming `pkg.krewire.com/go/ui/*` and `@krewire/ui*`, organized around **Model C package distribution** (ADR-003) and the **7-Layer Polyglot Pyramid Architecture** (ADR-001). ADR-001 and ADR-003 were records of the former `krewire/internal` repository, which is no longer available.
+Krewire UI is a polyglot `.kiw` UI runtime & showcase (`pkg.krewire.com/go/ui`) consuming `pkg.krewire.com/go/ui/*` and `@krewire/ui*`, organized around **Model C package distribution** and the layered architecture contract (`devtools/conformance/architecture.json`).
 
 Nine of the ten modules are self-contained leaf or near-leaf packages with zero external dependencies, while `core` (`package ui`) serves as the ergonomic composition facade.
 
