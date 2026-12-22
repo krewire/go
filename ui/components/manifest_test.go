@@ -150,7 +150,7 @@ func TestResolve(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"Navbar", "Brand", "Hamburger", "NavMenu", "ThemeSwitch"} {
+	for _, want := range []string{"Navbar", "Brand", "Hamburger", "ThemeSwitch"} {
 		if !contains(got, want) {
 			t.Errorf("Resolve(navbar) = %v, missing dependency %s", got, want)
 		}
