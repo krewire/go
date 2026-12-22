@@ -1,4 +1,4 @@
-package cli
+package agentcli
 
 import (
 	"context"
@@ -9,6 +9,7 @@ import (
 	"os/signal"
 	"syscall"
 
+	"pkg.krewire.com/go/ai/agent/cli"
 	"pkg.krewire.com/go/ai/agent/embed"
 	"pkg.krewire.com/go/mcp/transport"
 )
@@ -16,15 +17,15 @@ import (
 // RunServe starts the HTTP/SSE daemon server.
 func RunServe(args []string) {
 	fs := flag.NewFlagSet("serve", flag.ExitOnError)
-	portFlag := fs.Int("port", DefaultServePort, "Port to listen on")
-	hostFlag := fs.String("host", DefaultServeHost, "Host address to listen on")
-	personaFlag := fs.String("persona", DefaultPersonaName, "Default agent persona")
-	workspaceFlag := fs.String("workspace", DefaultWorkspaceDir, "Workspace directory")
+	portFlag := fs.Int("port", cli.DefaultServePort, "Port to listen on")
+	hostFlag := fs.String("host", cli.DefaultServeHost, "Host address to listen on")
+	personaFlag := fs.String("persona", cli.DefaultPersonaName, "Default agent persona")
+	workspaceFlag := fs.String("workspace", cli.DefaultWorkspaceDir, "Workspace directory")
 	tokenFlag := fs.String("token", "", "Shared secret Bearer token for authentication")
 	noAuthFlag := fs.Bool("no-auth", false, "Disable authentication for local loopback development")
 	_ = fs.Parse(args)
 
-	pers := ParsePersona(*personaFlag)
+	pers := cli.ParsePersona(*personaFlag)
 
 	inst, err := embed.New(embed.Options{
 		Workspace: *workspaceFlag,
@@ -48,8 +49,8 @@ func RunServe(args []string) {
 	httpServer := &http.Server{
 		Addr:              addr,
 		Handler:           server.Handler(),
-		ReadHeaderTimeout: DefaultServerReadHeaderTimeout,
-		IdleTimeout:       DefaultServerIdleTimeout,
+		ReadHeaderTimeout: cli.DefaultServerReadHeaderTimeout,
+		IdleTimeout:       cli.DefaultServerIdleTimeout,
 	}
 
 	stop := make(chan os.Signal, 1)
@@ -68,7 +69,7 @@ func RunServe(args []string) {
 
 	<-stop
 	fmt.Println("\nShutting down server gracefully...")
-	ctx, cancel := context.WithTimeout(context.Background(), DefaultShutdownTimeout)
+	ctx, cancel := context.WithTimeout(context.Background(), cli.DefaultShutdownTimeout)
 	defer cancel()
 	_ = httpServer.Shutdown(ctx)
 	fmt.Println("Server stopped.")

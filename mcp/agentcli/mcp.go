@@ -1,4 +1,4 @@
-package cli
+package agentcli
 
 import (
 	"context"
@@ -8,6 +8,7 @@ import (
 	"os/signal"
 	"syscall"
 
+	"pkg.krewire.com/go/ai/agent/cli"
 	"pkg.krewire.com/go/ai/agent/embed"
 	"pkg.krewire.com/go/mcp/transport"
 )
@@ -15,11 +16,11 @@ import (
 // RunMCP starts the MCP server over stdin/stdout.
 func RunMCP(args []string) {
 	fs := flag.NewFlagSet("mcp", flag.ExitOnError)
-	personaFlag := fs.String("persona", DefaultPersonaName, "Agent persona")
-	workspaceFlag := fs.String("workspace", DefaultWorkspaceDir, "Workspace directory")
+	personaFlag := fs.String("persona", cli.DefaultPersonaName, "Agent persona")
+	workspaceFlag := fs.String("workspace", cli.DefaultWorkspaceDir, "Workspace directory")
 	_ = fs.Parse(args)
 
-	pers := ParsePersona(*personaFlag)
+	pers := cli.ParsePersona(*personaFlag)
 
 	inst, err := embed.New(embed.Options{
 		Workspace: *workspaceFlag,
