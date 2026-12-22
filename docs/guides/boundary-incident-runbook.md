@@ -18,14 +18,16 @@ Scope: Phase 0 controls (krewire/krewire#169). Source of truth for rules:
 
 | Rule | Standard remediation |
 |---|---|
-| ARCH-L001 upward / rank edge | move the needed code down into the lower unit, or define an interface in the lower unit and implement it above |
+| ARCH-L001 upward edge | move the needed code down into the lower unit, or define an interface in the lower unit and implement it above |
 | ARCH-L002 peer import | replace the import with the peer's published API, token federation, or an event |
 | ARCH-L003 cycle | extract shared types into a lower unit; for test-only cycles move the test into the importing module |
 | ARCH-L004 forbidden edge | remove the import; if the rationale no longer holds, change the contract in a reviewed PR |
 | ARCH-L005 foundation literal | pass the value in from the caller |
-| ARCH-P001 third-party/adapter in core | implement the dependency in `krewire/hub` behind a core-owned interface |
-| ARCH-C001 inventory | add/remove the unit in the contract to match `go.work`, run `go test ./conformance -run TestArchitectureDocs -update` |
-| ARCH-X001 expired exception | remediate, or renew with owner approval, new `reviewBy`, and rationale |
+| ARCH-L006 package cycle | move the shared declarations into a package both sides may import, or invert one edge behind an interface |
+| ARCH-P001 third-party import | replace it with the standard library or first-party code; a database/system driver needs an approved `drivers[]` record and may only be imported by the adapter package it names ([Dependency Policy §4](../foundation/dependency-policy.md#4-official-driver-exception)) |
+| ARCH-P002 manifest requirement | remove the requirement (`go mod tidy` after removing the import), or record it in an approved driver's `closure` at the exact version |
+| ARCH-C001 inventory | add/remove the unit in the contract to match `go.work`, run `go test ./devtools/conformance -run TestArchitectureDocs -update` |
+| ARCH-X001 expired exception or driver record | remediate, or renew with owner approval, new `reviewBy`, and rationale |
 | ARCH-X002 stale exception | delete it (the violation is gone or has changed shape — a changed cycle is reported as a new finding) |
 
 Exceptions are a last resort: one bounded edge, an owner, a rationale, a

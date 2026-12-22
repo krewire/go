@@ -1,0 +1,11 @@
+An in-package test file belongs to its package, so a test import that
+closes a package cycle fails ARCH-L006.
+want: ARCH-L006 example.com/core/lib1/a -> example.com/core/lib1/b
+-- lib1/a/a.go --
+package a
+
+import _ "example.com/core/lib1/b"
+-- lib1/b/b_test.go --
+package b
+
+import _ "example.com/core/lib1/a"

@@ -1,0 +1,60 @@
+{
+  "schema": "krewire.architecture/v1",
+  "version": "2.0.0",
+  "layers": [
+    {"id": 0, "name": "Go standard library", "intra": "acyclic"},
+    {"id": 1, "name": "Foundation", "intra": "acyclic"},
+    {"id": 2, "name": "Libraries", "intra": "acyclic"},
+    {"id": 3, "name": "Tools", "intra": "acyclic"},
+    {"id": 4, "name": "Products", "intra": "isolated"}
+  ],
+  "units": [
+    {"path": "example.com/core/base", "dir": "base", "layer": 1, "kind": "core", "source": "go.work"},
+    {"path": "example.com/core/lib1", "dir": "lib1", "layer": 2, "kind": "core", "source": "go.work"},
+    {"path": "example.com/core/lib2", "dir": "lib2", "layer": 2, "kind": "core", "source": "go.work"},
+    {"path": "example.com/core/lib3", "dir": "lib3", "layer": 2, "kind": "core", "source": "go.work"},
+    {"path": "example.com/core/tool", "dir": "tool", "layer": 3, "kind": "core", "source": "go.work"},
+    {"path": "example.com/core/p1", "dir": "p1", "layer": 4, "kind": "core", "source": "go.work"},
+    {"path": "example.com/core/p2", "dir": "p2", "layer": 4, "kind": "core", "source": "go.work"}
+  ],
+  "rules": [
+    {"id": "ARCH-L001", "title": "No upward dependencies", "severity": "error", "remediation": "r"},
+    {"id": "ARCH-L002", "title": "Peer isolation", "severity": "error", "remediation": "r"},
+    {"id": "ARCH-L003", "title": "Acyclic unit graph", "severity": "error", "remediation": "r"},
+    {"id": "ARCH-L004", "title": "Forbidden edge", "severity": "error", "remediation": "r"},
+    {"id": "ARCH-L005", "title": "Foundation literal", "severity": "error", "remediation": "r"},
+    {"id": "ARCH-L006", "title": "Acyclic package graph", "severity": "error", "remediation": "r"},
+    {"id": "ARCH-P001", "title": "Third-party imports", "severity": "error", "remediation": "r"},
+    {"id": "ARCH-P002", "title": "Manifest requirements", "severity": "error", "remediation": "r"},
+    {"id": "ARCH-C001", "title": "Inventory", "severity": "error", "remediation": "r"},
+    {"id": "ARCH-W001", "title": "Orphans", "severity": "warning", "remediation": "r"},
+    {"id": "ARCH-X001", "title": "Expired", "severity": "error", "remediation": "r"},
+    {"id": "ARCH-X002", "title": "Stale", "severity": "error", "remediation": "r"}
+  ],
+  "forbiddenEdges": [
+    {"from": "example.com/core/lib1", "to": "example.com/core/lib2/heavy", "rationale": "lib1 stays light"}
+  ],
+  "drivers": [
+    {
+      "id": "DRV-001", "status": "approved",
+      "module": "github.com/example/officialdb", "version": "v1.2.3",
+      "packages": ["github.com/example/officialdb"],
+      "importers": ["example.com/core/lib1/dbadapter"],
+      "integrationTarget": "OfficialDB servers", "canonicalSource": "https://github.com/example/officialdb",
+      "owner": "OfficialDB vendor", "license": "MIT", "maintenanceReview": "active", "securityReview": "no advisories",
+      "closure": ["github.com/example/officialdb-deps@v0.1.0"],
+      "rationale": "fixture", "maintainer": "fixture-owner", "reviewedOn": "2027-01-01", "reviewBy": "2027-12-31", "tracking": "#1"
+    },
+    {
+      "id": "DRV-002", "status": "proposed",
+      "module": "github.com/example/candidatedb", "version": "v0.9.0",
+      "packages": ["github.com/example/candidatedb"],
+      "importers": ["example.com/core/lib2/db"],
+      "integrationTarget": "CandidateDB", "canonicalSource": "https://github.com/example/candidatedb",
+      "owner": "unverified — needs maintainer decision", "license": "MIT", "maintenanceReview": "active", "securityReview": "none",
+      "closure": [],
+      "rationale": "fixture", "maintainer": "fixture-owner", "reviewedOn": "2027-01-01", "reviewBy": "2027-12-31", "tracking": "#2"
+    }
+  ],
+  "exceptions": []
+}

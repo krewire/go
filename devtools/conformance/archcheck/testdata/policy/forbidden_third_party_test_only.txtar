@@ -1,0 +1,6 @@
+Test-only third-party imports are not exempt.
+want: ARCH-P001 example.com/core/lib2 -> github.com/stretchr/testify/assert
+-- lib2/x_test.go --
+package lib2
+
+import _ "github.com/stretchr/testify/assert"

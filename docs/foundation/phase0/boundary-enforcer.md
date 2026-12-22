@@ -33,7 +33,7 @@ also carry the exception ID and owner.
   (`//go:build cgo`, `ignore`, other OSes), test files (scope `test`), and
   generated files.
 - Grouped, aliased, dot, and blank imports (positions point at the import path).
-- String literals in ranked (kernel) units that name a unit (ARCH-L005).
+- String literals in foundation-layer (Layer 1) units that name a unit (ARCH-L005).
 - Skipped: `testdata/`, `vendor/`, `node_modules/`, `.`/`_`-prefixed
   directories, and nested modules (directories with their own `go.mod`).
 - Inventory (ARCH-C001): `go.work` vs. contract, module path vs. `go.mod`, and

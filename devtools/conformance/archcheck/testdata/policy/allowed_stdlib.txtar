@@ -1,0 +1,15 @@
+Standard-library imports are always allowed, including cgo's "C".
+want: none
+-- lib2/std.go --
+package lib2
+
+import (
+	"C"
+	"embed"
+	"net/http"
+	"unsafe"
+)
+
+var _ embed.FS
+var _ = http.MethodGet
+var _ = unsafe.Sizeof(0)

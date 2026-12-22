@@ -43,6 +43,8 @@ func TestArchitectureDocsDeriveFromContract(t *testing.T) {
 		{"docs/foundation/architecture.md", "layers", c.LayerTable()},
 		{"docs/foundation/phase0/architecture-contract.md", "layers", c.LayerTable()},
 		{"docs/foundation/phase0/architecture-contract.md", "exceptions", c.ExceptionTable()},
+		{"docs/foundation/dependency-policy.md", "layers", c.LayerTable()},
+		{"docs/foundation/dependency-policy.md", "drivers", c.DriverTable()},
 	}
 	for _, b := range blocks {
 		path := filepath.Join(root, filepath.FromSlash(b.file))
@@ -64,6 +66,6 @@ func TestArchitectureDocsDeriveFromContract(t *testing.T) {
 			}
 			continue
 		}
-		t.Errorf("%s: archcontract:%s block is out of date; run `go test ./conformance -run TestArchitectureDocs -update`", b.file, b.name)
+		t.Errorf("%s: archcontract:%s block is out of date; run `go test ./devtools/conformance -run TestArchitectureDocs -update`", b.file, b.name)
 	}
 }

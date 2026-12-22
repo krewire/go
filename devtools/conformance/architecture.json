@@ -1,6 +1,6 @@
 {
   "schema": "krewire.architecture/v1",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "layers": [
     {
       "id": 0,
@@ -10,7 +10,7 @@
     {
       "id": 1,
       "name": "Core Foundation & Kernel",
-      "intra": "ranked"
+      "intra": "acyclic"
     },
     {
       "id": 2,
@@ -157,21 +157,21 @@
   "rules": [
     {
       "id": "ARCH-L001",
-      "title": "Downward-only dependencies",
+      "title": "No upward dependencies",
       "severity": "error",
-      "remediation": "Move the shared code down to the lower unit, or invert the dependency behind an interface owned by the lower layer."
+      "remediation": "Move the shared code down to the lower unit, or invert the dependency behind an interface owned by the lower layer. Do not move units between layers to bypass the check."
     },
     {
       "id": "ARCH-L002",
-      "title": "Peer isolation in isolated layers",
+      "title": "Peer isolation in isolated (product/platform) layers",
       "severity": "error",
       "remediation": "Collaborate through a published API, token federation, or events instead of importing the peer."
     },
     {
       "id": "ARCH-L003",
-      "title": "Acyclic unit graph",
+      "title": "Acyclic unit (module) graph, test imports included",
       "severity": "error",
-      "remediation": "Break the cycle by extracting the shared types into a lower unit."
+      "remediation": "Break the cycle by correcting ownership: extract the genuinely shared types into a lower unit, or invert one edge behind an interface owned by the depended-on side."
     },
     {
       "id": "ARCH-L004",
@@ -186,16 +186,28 @@
       "remediation": "Pass the value in from the caller instead of naming a higher unit in a foundation package."
     },
     {
-      "id": "ARCH-P001",
-      "title": "Core imports only the standard library and core units",
+      "id": "ARCH-L006",
+      "title": "Acyclic package graph, test imports included",
       "severity": "error",
-      "remediation": "Move the third-party or adapter dependency into a krewire/hub adapter and depend on a core-owned interface, or record an owned, expiring exception."
+      "remediation": "Break the package cycle by moving the shared declarations into a package both sides may import, or by inverting one edge behind an interface."
+    },
+    {
+      "id": "ARCH-P001",
+      "title": "Governed units import only the standard library, first-party units, and approved official drivers",
+      "severity": "error",
+      "remediation": "Replace the dependency with the standard library or a first-party unit. A database or system driver needs an approved record in the drivers registry and may only be imported by the adapter packages that record lists."
+    },
+    {
+      "id": "ARCH-P002",
+      "title": "Governed go.mod files require only first-party modules and approved driver closures",
+      "severity": "error",
+      "remediation": "Remove the requirement (go mod tidy after removing its import), or record the module in an approved driver's closure at the exact version the module requires."
     },
     {
       "id": "ARCH-C001",
       "title": "Workspace inventory matches the contract",
       "severity": "error",
-      "remediation": "Add the module to conformance/architecture.json with its layer, or remove the stale unit."
+      "remediation": "Add the module to devtools/conformance/architecture.json with its layer, or remove the stale unit."
     },
     {
       "id": "ARCH-W001",
@@ -205,17 +217,110 @@
     },
     {
       "id": "ARCH-X001",
-      "title": "Exception past its review date",
+      "title": "Exception or driver record past its review date",
       "severity": "error",
-      "remediation": "Remediate the violation or renew the exception with the owner's rationale and a new review date."
+      "remediation": "Remediate the violation, or renew the exception or driver record with the owner's rationale and a new review date."
     },
     {
       "id": "ARCH-X002",
-      "title": "Stale exception",
+      "title": "Stale exception or unused driver record",
       "severity": "error",
-      "remediation": "Delete the exception; the edge it covered no longer exists."
+      "remediation": "Delete the exception or narrow the driver record; the dependency it covered no longer exists."
     }
   ],
   "forbiddenEdges": [],
+  "drivers": [
+    {
+      "id": "DRV-001",
+      "status": "proposed",
+      "module": "github.com/go-sql-driver/mysql",
+      "version": "v1.10.1",
+      "packages": [
+        "github.com/go-sql-driver/mysql"
+      ],
+      "importers": [
+        "pkg.krewire.com/go/data/mysql"
+      ],
+      "integrationTarget": "MySQL and MariaDB servers through database/sql (driver name \"mysql\")",
+      "canonicalSource": "https://github.com/go-sql-driver/mysql (module proxy origin for v1.10.1: git https://github.com/go-sql-driver/mysql, tag v1.10.1, commit 7ca26e801d130be8be84c1e265be71784f6f70c1)",
+      "owner": "GitHub organization go-sql-driver (\"Go SQL Drivers\"), a community organization. It is not the MySQL vendor (Oracle); whether it counts as the recognized project for MySQL in Go is unverified — needs maintainer decision.",
+      "license": "MPL-2.0 (LICENSE at tag v1.10.1)",
+      "maintenanceReview": "Active: last commit 2026-12-14, latest release v1.11.0 (2026-11-27); the workspace pins v1.10.1 (2026-09-02). Repository not archived. Reviewer: archcheck dependency audit (krewire/go#859), 2026-12-22.",
+      "securityReview": "GitHub Advisory Database: no advisory for github.com/go-sql-driver/mysql (queried 2026-12-22). No govulncheck run recorded.",
+      "closure": [
+        "filippo.io/edwards25519@v1.2.0"
+      ],
+      "rationale": "Blank import in the data/mysql adapter registers the database/sql driver; no driver type crosses the adapter API. Approval is pending the maintainer's decision on the provenance criterion.",
+      "maintainer": "unverified — needs maintainer decision (no owner assigned yet)",
+      "reviewedOn": "2026-12-22",
+      "reviewBy": "2027-03-31",
+      "tracking": "krewire/go#859"
+    },
+    {
+      "id": "DRV-002",
+      "status": "proposed",
+      "module": "github.com/jackc/pgx/v5",
+      "version": "v5.7.2",
+      "packages": [
+        "github.com/jackc/pgx/v5/stdlib"
+      ],
+      "importers": [
+        "pkg.krewire.com/go/data/postgres"
+      ],
+      "integrationTarget": "PostgreSQL servers through database/sql (driver name \"pgx\")",
+      "canonicalSource": "https://github.com/jackc/pgx (module proxy origin for v5.7.2: git https://github.com/jackc/pgx, tag v5.7.2, commit 24fbe353ed5c3f53d379b3ae370229a5638a2868)",
+      "owner": "GitHub user account jackc (Jack Christensen), an individual maintainer. Listed in the PostgreSQL wiki \"List of drivers\", which states the list is strictly informational; not published by the PostgreSQL Global Development Group. Recognized-project status is unverified — needs maintainer decision.",
+      "license": "MIT (LICENSE at tag v5.7.2)",
+      "maintenanceReview": "Active: last commit 2026-12-12, latest release v5.11.0 (2026-09-07); the workspace pins v5.7.2 (2024-12-21). Repository not archived. Reviewer: archcheck dependency audit (krewire/go#859), 2026-12-22.",
+      "securityReview": "BLOCKING: v5.7.2 is affected by GHSA-xgrm-4fwx-7qm8 (CVE-2026-33815, critical, fixed in 5.9.0), GHSA-9jj7-4m8r-rfcm (CVE-2026-33816, critical, fixed in 5.9.0) and GHSA-j88v-2chj-qfwx (CVE-2026-41889, low, fixed in 5.9.2). Upgrade to >= v5.9.2 before any approval.",
+      "closure": [
+        "github.com/jackc/pgpassfile@v1.0.0",
+        "github.com/jackc/pgservicefile@v0.0.0-20240606120523-5a60cdf6a761",
+        "github.com/jackc/puddle/v2@v2.2.3",
+        "golang.org/x/crypto@v0.58.0",
+        "golang.org/x/sync@v0.24.0",
+        "golang.org/x/text@v0.43.0"
+      ],
+      "rationale": "Blank import of pgx/v5/stdlib in the data/postgres adapter registers the database/sql driver; no driver type crosses the adapter API. Approval is pending the provenance decision and the security upgrade.",
+      "maintainer": "unverified — needs maintainer decision (no owner assigned yet)",
+      "reviewedOn": "2026-12-22",
+      "reviewBy": "2027-03-31",
+      "tracking": "krewire/go#859"
+    },
+    {
+      "id": "DRV-003",
+      "status": "rejected",
+      "module": "modernc.org/sqlite",
+      "version": "v1.36.0",
+      "packages": [
+        "modernc.org/sqlite"
+      ],
+      "importers": [
+        "pkg.krewire.com/go/data/sqlite"
+      ],
+      "integrationTarget": "SQLite databases through database/sql (driver name \"sqlite\")",
+      "canonicalSource": "https://gitlab.com/cznic/sqlite (go-import meta of modernc.org/sqlite; module proxy origin for v1.36.0: commit 2a1d20d0f2192872d20d54c1c01441874f5c61bf); github.com/modernc-org/sqlite is a mirror per its README",
+      "owner": "GitLab user namespace cznic. A third-party pure-Go port produced by transpiling the SQLite C sources; it is not maintained or published by the SQLite project (sqlite.org).",
+      "license": "BSD-3-Clause (LICENSE at tag v1.36.0) plus SQLITE-LICENSE for the bundled SQLite sources",
+      "maintenanceReview": "Active: last commit 2026-12-19, latest tag v1.64.0 (2026-12-01); the workspace pins v1.36.0 (2025-02-26). Reviewer: archcheck dependency audit (krewire/go#859), 2026-12-22.",
+      "securityReview": "GitHub Advisory Database: no advisory for modernc.org/sqlite (queried 2026-12-22). Upstream SQLite advisories apply to the transpiled sources and were not reviewed.",
+      "closure": [
+        "github.com/dustin/go-humanize@v1.1.0",
+        "github.com/google/uuid@v1.6.0",
+        "github.com/mattn/go-isatty@v0.0.24",
+        "github.com/ncruces/go-strftime@v1.1.0",
+        "github.com/remyoudompheng/bigfft@v0.0.0-20230129092748-24d4a6f8daec",
+        "golang.org/x/sys@v0.49.0",
+        "modernc.org/libc@v1.80.1",
+        "modernc.org/mathutil@v1.7.1",
+        "modernc.org/memory@v1.12.1"
+      ],
+      "rationale": "Does not meet the official-driver definition: the canonical owner is neither the SQLite vendor/project nor its recognized Go driver project. Recorded so the candidate is not re-proposed without new provenance evidence; keeping SQLite support needs a maintainer policy decision.",
+      "maintainer": "unverified — needs maintainer decision (no owner assigned yet)",
+      "reviewedOn": "2026-12-22",
+      "reviewBy": "2027-03-31",
+      "tracking": "krewire/go#859"
+    }
+  ],
   "exceptions": []
 }

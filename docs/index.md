@@ -15,7 +15,8 @@ Core architectural blueprint, canonical definitions, and system philosophy:
 - **[Competitive Differentiation Framework](./foundation/competitive-differentiation.md)** — Objective comparison matrix, defensible differentiators, and capability gap analysis.
 - **[Product & Brand Architecture](./foundation/product-and-brand-architecture.md)** — First-party component catalog, naming standards, and multi-repository boundaries.
 - **[Open-Source & Commercial Boundaries](./foundation/open-source-and-commercial-boundaries.md)** — Verified 12-repository visibility and license inventory, MIT open-core covenant scope, and self-hosting guarantees.
-- **[Architecture Specification](./foundation/architecture.md)** — Monorepo structure, strict downward-only layering invariants, domain models, and quality gates.
+- **[Architecture Specification](./foundation/architecture.md)** — Monorepo structure, layering invariants (no upward imports, no cycles), domain models, and quality gates.
+- **[Dependency Policy](./foundation/dependency-policy.md)** — Normative import rules: standard library, first-party same-or-lower-layer imports, the official-driver exception, and the `archcheck` validator.
 - **[Philosophy & Guiding Principles](./foundation/philosophy.md)** — Core tenets, Go language rationale, stdlib-first policy, and single source of truth (SSOT).
 
 ---

@@ -183,7 +183,7 @@ The product architecture enforces the Three Pillars:
 
 1. **Secure**:
    - Zero Peer Coupling: Lateral platform engines (`cloud`, `auth`, `krew`, `dash`) never import each other's private source trees directly. Interaction occurs exclusively through public API gateways or OIDC discovery tokens.
-   - Downward-Only Layering: Code at Layer N may import only Layer < N.
+   - No Upward Layering: Code at Layer N may import Layer ≤ N; same-layer imports must stay acyclic ([Dependency Policy](./dependency-policy.md)).
 2. **Sustain**:
    - Permanent MIT Open Core: Core layers (0 through 3) are forever MIT-licensed. No feature in the free tier is artificially crippled.
    - Single Binary Embed: Applications package static assets and templates via Go `embed.FS`.
