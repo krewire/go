@@ -176,7 +176,7 @@ func TestBuildSetsAffordDefaults(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(index), ">B<") {
+	if !strings.Contains(string(index), "Home — B") {
 		t.Errorf("index.html = %q, want book title", index)
 	}
 	css, err := os.ReadFile(".krewire/build/assets/krewire.css")
@@ -568,9 +568,8 @@ func TestThemeSwitcher(t *testing.T) {
 		`data-theme-toggle`,
 		`icon-sun`,
 		`icon-moon`,
-		`site-theme`, // custom storage key
 		`<meta name="color-scheme" content="light dark">`,
-		`window.krewireTheme`,
+		`/assets/krewire.js`,
 	} {
 		if !strings.Contains(string(index), want) {
 			t.Errorf("index.html missing %q", want)
