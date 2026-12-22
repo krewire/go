@@ -1,4 +1,4 @@
-package conformance
+package workload
 
 import (
 	"context"
@@ -13,12 +13,20 @@ import (
 // builds, runs, probes and shuts down every workload fixture from a clean
 // temp dir and fails on any regression against baseline.json.
 //
-//	KREWIRE_CONFORMANCE_WORKLOADS=site,book  restrict the run
+// It runs only on request, because the module test suites (`go test
+// ./devtools/...`) must not build eight fixture projects and because several
+// fixtures still predate the multi-module layout (see docs/workloads/conformance.md):
+//
+//	KREWIRE_CONFORMANCE_E2E=1                run all workloads
+//	KREWIRE_CONFORMANCE_WORKLOADS=site,book  run (and restrict to) these workloads
 //	KREWIRE_CONFORMANCE_OUT=dir              write report.json + summary.md
 //	KREWIRE_CONFORMANCE_UPDATE_BASELINE=1    rewrite baseline.json from this run
 func TestWorkloadConformance(t *testing.T) {
 	if testing.Short() {
 		t.Skip("end-to-end workload conformance skipped in -short mode")
+	}
+	if os.Getenv("KREWIRE_CONFORMANCE_E2E") != "1" && os.Getenv("KREWIRE_CONFORMANCE_WORKLOADS") == "" {
+		t.Skip("end-to-end workload conformance runs on request: set KREWIRE_CONFORMANCE_E2E=1 or KREWIRE_CONFORMANCE_WORKLOADS")
 	}
 	env, err := Discover(".")
 	if err != nil {

@@ -37,7 +37,7 @@ Workload-specific declarations also exist: the app-host topology
 - Residue: 84 non-test lines in krew Go code still mention `krewire.yaml`
   (e.g. `core/commands/init.go`, `core/scaffold/scaffold.go`,
   `core/config/config.go`); the orphaned workload harness
-  `internal/conformance/testdata/{cli,app,service,worker,gateway,infra}` reads
+  `devtools/conformance/workload/testdata/{cli,app,service,worker,gateway,infra}` reads
   `krewire.yaml` through `config.Load`, including gateway routes, infra
   resources, and worker cron schedules (baseline F6, F11).
 - `docs/tools/krew/configuration.md` was rewritten by text substitution: it
@@ -96,7 +96,7 @@ Inference first; an optional versioned file may override inferred values only.
    syntax, used in workload-owned manifests and gate/task environment
    declarations; values are resolved at execution time and never persisted.
 5. **Residue removal:** krew references, `docs/tools/krew/configuration.md`,
-   and the `internal/conformance` fixtures are updated in the same release.
+   and the `devtools/conformance/workload` fixtures are updated in the same release.
 
 ## 5. Acceptance criteria impact
 

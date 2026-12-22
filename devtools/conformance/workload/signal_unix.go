@@ -1,6 +1,6 @@
 //go:build !windows
 
-package conformance
+package workload
 
 import "os"
 

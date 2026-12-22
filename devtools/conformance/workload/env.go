@@ -1,7 +1,8 @@
-package conformance
+package workload
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -15,12 +16,19 @@ import (
 	"pkg.krewire.com/go/core/version"
 )
 
+// FixtureDir is the maintained fixture tree, relative to the checkout root.
+const FixtureDir = "devtools/conformance/workload/testdata"
+
+// TemplateDir holds the starter templates, relative to the checkout root.
+const TemplateDir = "devtools/templates"
+
 // Env is the checkout and toolchain under qualification.
 type Env struct {
-	Root        string // module root holding go.mod
-	Module      string // module path from go.mod
-	GoDirective string // go directive from go.mod
-	GoBin       string // go tool used to build fixtures
+	Root        string            // checkout root holding go.work (or a single go.mod)
+	Module      string            // module path of the root go.mod; empty in a workspace
+	Modules     map[string]string // workspace module path -> absolute directory
+	GoDirective string            // go directive from go.work (or go.mod)
+	GoBin       string            // go tool used to build fixtures
 	GoVersion   string
 	Commit      string
 	Dirty       bool
@@ -35,15 +43,9 @@ func Discover(dir string) (*Env, error) {
 	if err != nil {
 		return nil, err
 	}
-	gomod, err := os.ReadFile(filepath.Join(root, "go.mod"))
-	if err != nil {
+	env := &Env{Root: root, Commit: "unknown", Modules: map[string]string{}}
+	if err := env.loadModules(); err != nil {
 		return nil, err
-	}
-	env := &Env{Root: root, Commit: "unknown"}
-	env.Module = directive(gomod, "module")
-	env.GoDirective = directive(gomod, "go")
-	if env.Module == "" || env.GoDirective == "" {
-		return nil, fmt.Errorf("conformance: go.mod at %s lacks module/go directive", root)
 	}
 	if env.GoBin, err = exec.LookPath("go"); err != nil {
 		return nil, fmt.Errorf("conformance: go tool not on PATH: %w", err)
@@ -88,21 +90,89 @@ func (e *Env) buildEnv() []string {
 	return append(os.Environ(), "GOWORK=off", "CGO_ENABLED=0", "GOFLAGS=-mod=mod")
 }
 
+// loadModules reads the workspace (go.work and the go.mod of every module it
+// uses) or, outside a workspace, the single root go.mod.
+func (e *Env) loadModules() error {
+	work, err := os.ReadFile(filepath.Join(e.Root, "go.work"))
+	if errors.Is(err, os.ErrNotExist) {
+		gomod, err := os.ReadFile(filepath.Join(e.Root, "go.mod"))
+		if err != nil {
+			return err
+		}
+		e.Module = directive(gomod, "module")
+		e.GoDirective = directive(gomod, "go")
+		if e.Module == "" || e.GoDirective == "" {
+			return fmt.Errorf("conformance: go.mod at %s lacks module/go directive", e.Root)
+		}
+		e.Modules[e.Module] = e.Root
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	e.GoDirective = directive(work, "go")
+	for _, dir := range workspaceUses(work) {
+		abs := filepath.Join(e.Root, filepath.FromSlash(dir))
+		gomod, err := os.ReadFile(filepath.Join(abs, "go.mod"))
+		if err != nil {
+			return err
+		}
+		if path := directive(gomod, "module"); path != "" {
+			e.Modules[path] = abs
+		}
+	}
+	if e.GoDirective == "" || len(e.Modules) == 0 {
+		return fmt.Errorf("conformance: go.work at %s lacks go directive or modules", e.Root)
+	}
+	return nil
+}
+
+// workspaceUses returns the directories named by the use directives of a
+// go.work file, in both the single-line and the block form.
+func workspaceUses(work []byte) []string {
+	var dirs []string
+	block := false
+	for _, line := range strings.Split(string(work), "\n") {
+		line = strings.TrimSpace(line)
+		switch {
+		case block && line == ")":
+			block = false
+		case block && line != "" && !strings.HasPrefix(line, "//"):
+			dirs = append(dirs, strings.Trim(line, `"`))
+		case line == "use (":
+			block = true
+		case strings.HasPrefix(line, "use "):
+			dirs = append(dirs, strings.Trim(strings.TrimSpace(strings.TrimPrefix(line, "use ")), `"`))
+		}
+	}
+	return dirs
+}
+
+// findRoot returns the nearest directory at or above dir holding go.work, or
+// else the nearest holding go.mod (a single-module checkout).
 func findRoot(dir string) (string, error) {
 	dir, err := filepath.Abs(dir)
 	if err != nil {
 		return "", err
 	}
-	for {
-		if _, err := os.Stat(filepath.Join(dir, "go.mod")); err == nil {
-			return dir, nil
+	modRoot := ""
+	for d := dir; ; {
+		if _, err := os.Stat(filepath.Join(d, "go.work")); err == nil {
+			return d, nil
 		}
-		parent := filepath.Dir(dir)
-		if parent == dir {
-			return "", fmt.Errorf("conformance: no go.mod above %s", dir)
+		if _, err := os.Stat(filepath.Join(d, "go.mod")); err == nil && modRoot == "" {
+			modRoot = d
 		}
-		dir = parent
+		parent := filepath.Dir(d)
+		if parent == d {
+			break
+		}
+		d = parent
 	}
+	if modRoot == "" {
+		return "", fmt.Errorf("conformance: no go.work or go.mod above %s", dir)
+	}
+	return modRoot, nil
 }
 
 func directive(gomod []byte, key string) string {
@@ -176,7 +246,7 @@ func qualify(ctx context.Context, env *Env, name string, opts Options) WorkloadR
 	ctx, cancel := context.WithTimeout(ctx, opts.Timeout)
 	defer cancel()
 	start := time.Now()
-	res := WorkloadResult{Workload: name, Fixture: "internal/conformance/testdata/" + name, DeclaredMaturity: env.Maturity[name]}
+	res := WorkloadResult{Workload: name, Fixture: FixtureDir + "/" + name, DeclaredMaturity: env.Maturity[name]}
 	dir, err := os.MkdirTemp(opts.TempDir, "kwconf-"+name+"-")
 	r := &run{env: env, ctx: ctx, dir: dir, res: &res}
 	if err != nil {

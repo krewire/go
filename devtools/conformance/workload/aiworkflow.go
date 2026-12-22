@@ -1,4 +1,4 @@
-package conformance
+package workload
 
 import (
 	"context"

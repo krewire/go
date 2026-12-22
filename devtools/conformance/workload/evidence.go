@@ -12,7 +12,7 @@
 // Nothing here fakes a pass: a step the core repository cannot exercise yet
 // is recorded as an Exclusion with a reason, and the workload is reported as
 // partial instead of passed.
-package conformance
+package workload
 
 import (
 	"encoding/json"

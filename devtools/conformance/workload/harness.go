@@ -1,4 +1,4 @@
-package conformance
+package workload
 
 import (
 	"bufio"
@@ -15,6 +15,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"sort"
 	"strings"
 	"sync"
 	"text/template"
@@ -79,28 +80,64 @@ func (r *run) exclude(step, reason, tracking string) {
 	r.res.Exclusions = append(r.res.Exclusions, Exclusion{Step: step, Reason: reason, Tracking: tracking})
 }
 
-// scaffold renders a starter template directory from templates/ and copies
-// the maintained fixture tree on top, then writes a go.mod that resolves the
-// framework from this checkout.
+// scaffold renders a starter template directory from the templates tree and
+// copies the maintained fixture tree on top, then writes a go.mod that
+// resolves every framework module from this checkout.
 func (r *run) scaffold(template string) error {
 	data := struct{ Name, Module string }{r.res.Workload + "-fixture", "example.com/kwconf/" + r.res.Workload}
-	src := filepath.Join(r.env.Root, "templates", template)
+	src := filepath.Join(r.env.Root, filepath.FromSlash(TemplateDir), template)
 	if err := renderTree(src, r.dir, data); err != nil {
 		return err
 	}
-	if err := copyTree(filepath.Join(r.env.Root, "internal", "conformance", "testdata", r.res.Workload), r.dir); err != nil {
+	if err := copyTree(filepath.Join(r.env.Root, filepath.FromSlash(FixtureDir), r.res.Workload), r.dir); err != nil {
 		return err
 	}
-	gomod := fmt.Sprintf("module %s\n\ngo %s\n\nrequire %s v0.0.0\n\nreplace %s => %s\n",
-		data.Module, r.env.GoDirective, r.env.Module, r.env.Module, filepath.ToSlash(r.env.Root))
-	if err := os.WriteFile(filepath.Join(r.dir, "go.mod"), []byte(gomod), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(r.dir, "go.mod"), []byte(r.env.fixtureGoMod(data.Module)), 0o644); err != nil {
 		return err
 	}
-	sum, err := os.ReadFile(filepath.Join(r.env.Root, "go.sum"))
+	sum, err := r.env.knownSums()
 	if err != nil {
 		return err
 	}
 	return os.WriteFile(filepath.Join(r.dir, "go.sum"), sum, 0o644)
+}
+
+// fixtureGoMod requires every checkout module and points it at its directory;
+// `go mod tidy` then drops the ones the fixture does not import.
+func (e *Env) fixtureGoMod(module string) string {
+	paths := make([]string, 0, len(e.Modules))
+	for p := range e.Modules {
+		paths = append(paths, p)
+	}
+	sort.Strings(paths)
+	var b strings.Builder
+	fmt.Fprintf(&b, "module %s\n\ngo %s\n", module, e.GoDirective)
+	for _, p := range paths {
+		fmt.Fprintf(&b, "\nrequire %s v0.0.0\n\nreplace %s => %s\n", p, p, filepath.ToSlash(e.Modules[p]))
+	}
+	return b.String()
+}
+
+// knownSums concatenates the checksums recorded by the checkout (go.work.sum
+// and every module go.sum) so the fixture resolves without new lookups.
+func (e *Env) knownSums() ([]byte, error) {
+	var sums bytes.Buffer
+	files := []string{filepath.Join(e.Root, "go.work.sum")}
+	for _, dir := range e.Modules {
+		files = append(files, filepath.Join(dir, "go.sum"))
+	}
+	sort.Strings(files)
+	for _, f := range files {
+		b, err := os.ReadFile(f)
+		if errors.Is(err, os.ErrNotExist) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		sums.Write(append(bytes.TrimSpace(b), '\n'))
+	}
+	return sums.Bytes(), nil
 }
 
 // goCmd runs the go tool inside the fixture with a hermetic, pure-Go env.
