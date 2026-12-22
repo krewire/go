@@ -1,0 +1,7 @@
+Test imports obey the layer rule too: a lib1 test importing tool (layer 3)
+fails ARCH-L001.
+want: ARCH-L001 example.com/core/lib1_test -> example.com/core/tool
+-- lib1/up_test.go --
+package lib1_test
+
+import _ "example.com/core/tool"

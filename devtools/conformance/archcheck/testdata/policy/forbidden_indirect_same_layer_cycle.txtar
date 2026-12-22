@@ -1,0 +1,15 @@
+An indirect cycle inside one layer fails ARCH-L003:
+lib1 -> lib2 -> lib3 -> lib1.
+want: ARCH-L003 example.com/core/lib1 -> example.com/core/lib2
+-- lib1/peer.go --
+package lib1
+
+import _ "example.com/core/lib2"
+-- lib2/lib2.go --
+package lib2
+
+import _ "example.com/core/lib3"
+-- lib3/lib3.go --
+package lib3
+
+import _ "example.com/core/lib1"

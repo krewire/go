@@ -1,0 +1,6 @@
+An upward import fails ARCH-L001: base (layer 1) imports lib2 (layer 2).
+want: ARCH-L001 example.com/core/base -> example.com/core/lib2/sub
+-- base/up.go --
+package base
+
+import _ "example.com/core/lib2/sub"

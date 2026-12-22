@@ -1,11 +1,11 @@
 # `core` Module Reference
 
-- **Module Path**: `github.com/krewire/tui/core` (`core/go.mod`)
+- **Package Path**: `pkg.krewire.com/go/tui/core` (module `pkg.krewire.com/go/tui`, `tui/go.mod` in [`krewire/go`](https://github.com/krewire/go))
 - **Package Name**: `package tui`
 
 ## Purpose & Domain Responsibility
 
-`core` provides the command-line application model and TUI orchestration layer for Krewire CLI tools. It composes Go's standard `flag.FlagSet` and `log/slog` with `github.com/krewire/tui/term` and `pkg.krewire.com/go/core/errors` to deliver subcommand routing, flexible flag reordering, progressive-disclosure help, typed `<APP>_` environment configuration, machine-readable JSON output, and typo suggestions.
+`core` provides the command-line application model and TUI orchestration layer for Krewire CLI tools. It composes Go's standard `flag.FlagSet` and `log/slog` with `pkg.krewire.com/go/tui/term` and `pkg.krewire.com/go/core/errors` to deliver subcommand routing, flexible flag reordering, progressive-disclosure help, typed `<APP>_` environment configuration, machine-readable JSON output, and typo suggestions.
 
 ## Architectural Position
 
@@ -13,7 +13,7 @@
 - **Pure-Go Invariant**: Compiles cleanly with `CGO_ENABLED=0`
 - **Dependencies**:
   - Third-party: None
-  - Ecosystem: `github.com/krewire/tui/term`, `pkg.krewire.com/go/core/errors`
+  - Ecosystem: `pkg.krewire.com/go/tui/term`, `pkg.krewire.com/go/core/errors`
 
 ## Core Concepts & APIs
 
@@ -55,7 +55,7 @@ import (
 	"flag"
 	"os"
 
-	tui "github.com/krewire/tui/core"
+	tui "pkg.krewire.com/go/tui/core"
 )
 
 func main() {
@@ -82,7 +82,7 @@ func main() {
 ## Verification
 
 ```bash
-cd https://github.com/krewire/tui/tree/main/core
+cd tui/core
 gofmt -l .
 go vet ./...
 CGO_ENABLED=0 go test -v ./...

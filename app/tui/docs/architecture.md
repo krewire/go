@@ -1,6 +1,6 @@
 # Krewire TUI — Architecture & Subsystems Design
 
-This document details the architectural boundaries, design invariants, and package structure of `github.com/krewire/tui`.
+This document details the architectural boundaries, design invariants, and package structure of `pkg.krewire.com/go/tui`.
 
 ## Subsystem Architecture
 
@@ -10,13 +10,13 @@ The TUI repository is structured into two focused packages:
                   github.com/krewire/krew (CLI Toolchain)
                                     │
                                     ▼
-                         github.com/krewire/tui
+                         pkg.krewire.com/go/tui
                   - App & Command Group Routing
                   - Flag Parsing & Options
                   - Help Output & Suggestions
                                     │
                                     ▼
-                       github.com/krewire/tui/term (Leaf)
+                       pkg.krewire.com/go/tui/term (Leaf)
                   - ANSI Escape Sequences & Color Painting
                   - Terminal Dimensions & Detection
                   - Word Wrapping & Text Formatting
@@ -27,17 +27,17 @@ The TUI repository is structured into two focused packages:
 
 ## Package Responsibilities
 
-### 1. `github.com/krewire/tui`
+### 1. `pkg.krewire.com/go/tui`
 - **Application Builder (`App`)**: Encapsulates application metadata (name, version, description), command routing, and error exit codes.
 - **Command Dispatcher (`Command`)**: Manages command hierarchies, flag sets, aliases, examples, and grouping (`WithGroup`, `WithCore`).
 - **Help Formatter**: Generates human-friendly, ANSI-formatted help listings with command categories and did-you-mean typo suggestions.
 
-### 2. `github.com/krewire/tui/term`
+### 2. `pkg.krewire.com/go/tui/term`
 - **Terminal Primitives (`Terminal`)**: ANSI 16-color, 256-color, and TrueColor escape codes.
 - **Style Modifiers**: Bold, Dim, Italic, Underline, and Invert.
 - **Word Wrapping & Layout**: Bounds checking, word wrapping to terminal width, and line truncation.
 - **Terminal Injection Protection (`Sanitize`)**: Untrusted caller text passed to `Paint` is sanitized by default against CSI, OSC, BEL, and C0/C1 control characters. Callers requiring verbatim escape sequences must explicitly invoke `RawPaint`.
-- **Zero-Dependency Leaf Invariant**: Must never import `github.com/krewire/tui` or any package outside the Go standard library.
+- **Zero-Dependency Leaf Invariant**: Must never import `pkg.krewire.com/go/tui` or any package outside the Go standard library.
 
 ## Architectural Invariants
 

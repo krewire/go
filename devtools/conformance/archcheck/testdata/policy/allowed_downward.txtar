@@ -1,0 +1,9 @@
+Downward imports pass: tool (layer 3) -> lib1 (layer 2) -> base (layer 1).
+want: none
+-- tool/tool.go --
+package tool
+
+import (
+	_ "example.com/core/base"
+	_ "example.com/core/lib1"
+)

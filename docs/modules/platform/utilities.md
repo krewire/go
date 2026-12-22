@@ -4,19 +4,19 @@ Comprehensive reference for supporting platform utilities, data engines, resilie
 
 ---
 
-## 1. Package Resolver & Plugin Hub (`hub`)
+## 1. Package Resolver & Plugin Registry (`core/resolver`, `core/plugin`)
 
-Import: `github.com/krewire/hub`
+Import: `pkg.krewire.com/go/core/resolver`, `pkg.krewire.com/go/core/plugin`
 
-The `hub` package powers package resolution, plugin registry discovery, and dynamic capability loading used by developer CLI tools (`krew add`, `krew remove`).
+These packages, formerly in the `github.com/krewire/hub` repository (no longer available), power package resolution, plugin registry discovery, and dynamic capability loading used by developer CLI tools (`krew add`, `krew remove`). See [`hub.md`](../hub.md) for the path mapping.
 
-- **`hub/resolver`**: Parses and resolves package paths, git repositories, and semantic version constraints (`@latest`, `@v0.2.0`).
-- **`hub/plugin`**: Lifecycle interface and registry for opt-in framework plugins (such as Tailwind CSS).
+- **`core/resolver`**: Parses and resolves package paths, git repositories, and semantic version constraints (`@latest`, `@v0.2.0`).
+- **`core/plugin`**: Lifecycle interface and registry for opt-in framework plugins (such as Tailwind CSS).
 
 ```go
-import "github.com/krewire/hub/resolver"
+import "pkg.krewire.com/go/core/resolver"
 
-pkg, ver := resolver.ParsePackageSpec("github.com/krewire/krewire@v0.2.0")
+spec, err := resolver.ParseSpec("pkg.krewire.com/go/core@v0.2.0")
 ```
 
 ---

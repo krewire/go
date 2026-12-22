@@ -1,0 +1,6 @@
+Explicitly forbidden edges fail ARCH-L004 even within one layer.
+want: ARCH-L004 example.com/core/lib1 -> example.com/core/lib2/heavy/x
+-- lib1/heavy.go --
+package lib1
+
+import _ "example.com/core/lib2/heavy/x"

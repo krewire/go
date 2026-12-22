@@ -14,22 +14,19 @@ As established in ADR-E8P9D and the pure-module monorepo reorganization, `krewir
 
 ### 1.1 Source distribution contract (workspace-complete)
 
-The Core `go.work` workspace is the unit of build: its 17 Core modules (including the former `hub` and `ui` siblings, now absorbed as `data/*` and `ui/*`) resolve each other through `go.work`, not through standalone `go.mod`/`go.sum` pins (a Core module built with `GOWORK=off` does not resolve). The source bundle therefore ships the **whole workspace**, not Core alone:
+The Core `go.work` workspace is the unit of build: its 17 Core modules resolve each other through `go.work`, not through standalone `go.mod`/`go.sum` pins (a Core module built with `GOWORK=off` does not resolve). The former `hub` and `ui` sibling repositories no longer exist; their code was absorbed into this repository (`data/*`, `core/resolver`, `core/plugin`, `ui/*`), so every `go.work` member lives in [`krewire/go`](https://github.com/krewire/go). The source bundle therefore ships this one checkout:
 
 ```text
 krewire-${VERSION}/
   SOURCE-WORKSPACE.json   schema krewire.source-workspace/v1: repositories, commits, go.work members
-  krewire/                github.com/krewire/krewire at the release commit
-  hub/                    github.com/krewire/hub at the commit recorded in the manifest
-  ui/                     github.com/krewire/ui at the commit recorded in the manifest
+  krewire/                github.com/krewire/go at the release commit
 ```
 
-- Only committed content is bundled (`git archive`); entries are normalized (mtime = `SOURCE_DATE_EPOCH`, uid/gid 0), so the same three commits always produce a byte-identical archive. The bundler is [`.github/scripts/go/srcbundle`](../../.github/scripts/go/srcbundle/main.go) (stdlib only, outside the workspace, run with `GOWORK=off`); it refuses to write a bundle when any `go.work` member is missing.
-- `release-manifest.json` records `"source_contract": "workspace-complete"` and the three commits under `source_workspace`; they match `SOURCE-WORKSPACE.json` inside the bundle. `SHA256SUMS` covers the bundle.
-- The sibling commits are the `hub`/`ui` checkouts the release build provisioned (default branch `HEAD`, overridable with `HUB_REF`/`UI_REF`), which is the same layout the CI quality gates test.
+- Only committed content is bundled (`git archive`); entries are normalized (mtime = `SOURCE_DATE_EPOCH`, uid/gid 0), so the same commit always produces a byte-identical archive. The bundler is [`.github/scripts/go/srcbundle`](../../.github/scripts/go/srcbundle/main.go) (stdlib only, outside the workspace, run with `GOWORK=off`); [`build-release.sh`](../../.github/scripts/sh/build-release.sh) passes only this checkout (`-repo krewire=.`), and the bundler refuses to write a bundle when any `go.work` member is missing.
+- `release-manifest.json` records `"source_contract": "workspace-complete"` and the bundled commit under `source_workspace`; it matches `SOURCE-WORKSPACE.json` inside the bundle. `SHA256SUMS` covers the bundle.
 - Verification ([`verify-source-bundle.sh`](../../.github/scripts/sh/verify-source-bundle.sh), run by the release smoke test and runnable locally) extracts the bundle into a clean directory and, for every `go.work` member, runs `go mod verify` and `CGO_ENABLED=0 go build ./...`. Third-party modules are fetched from the Go module proxy and checked against `go.sum`; no sibling repository checkout is required.
 
-To build from the bundle: extract it, `cd krewire-${VERSION}/krewire`, and use the Go toolchain declared in `go.work`. Standalone per-module consumption (`go get github.com/krewire/krewire/<module>`) is a separate contract and is not what the source bundle provides.
+To build from the bundle: extract it, `cd krewire-${VERSION}/krewire`, and use the Go toolchain declared in `go.work`. Standalone per-module consumption (`go get pkg.krewire.com/go/<module>`) is a separate contract and is not what the source bundle provides.
 
 ---
 
@@ -50,7 +47,7 @@ Krewire adheres strictly to [Semantic Versioning 2.0.0](https://semver.org/):
 
 ## 3. The Seven Version Release Tracks & Cadence Model (SemVer 2.0.0)
 
-Every module in the ecosystem releases across seven designated tracks strictly adhering to **Semantic Versioning 2.0.0** (`vMAJOR.MINOR.PATCH[-PRERELEASE]`) ([ADR-007](https://github.com/krewire/internal/blob/main/docs/adr/ADR-007-versioning-release-and-deployment-pipelines.md), [Release Cadence Roadmap](https://github.com/krewire/internal/blob/main/docs/roadmap/release-and-deployment-cadence.md)):
+Every module in the ecosystem releases across seven designated tracks strictly adhering to **Semantic Versioning 2.0.0** (`vMAJOR.MINOR.PATCH[-PRERELEASE]`) (ADR-007; the record lived in the former `krewire/internal` repository and is no longer available, [Release Cadence Roadmap](https://github.com/krewire/internal/blob/main/docs/roadmap/release-and-deployment-cadence.md)):
 
 1. **`lts` (Long-Term Support)**: Extended enterprise lifecycle published once every two years on **even-numbered calendar years** (e.g., `v2.0.0-lts` in 2028, `v4.0.0-lts` in 2030) with a 5-year active support window (`vX.0.0-lts` or `lts/vX.0` branch). Strict bug fixes and security patches only; zero breaking API changes.
 2. **`stable` (General Availability)**: Production baseline published on two synchronized cadences:

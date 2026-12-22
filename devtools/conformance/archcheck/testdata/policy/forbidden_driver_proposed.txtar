@@ -1,0 +1,6 @@
+A proposed (not approved) driver record permits nothing.
+want: ARCH-P001 example.com/core/lib2/db -> github.com/example/candidatedb
+-- lib2/db/db.go --
+package db
+
+import _ "github.com/example/candidatedb"

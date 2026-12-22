@@ -7,7 +7,7 @@ The `ui` and `tui` libraries provide user interface authoring surfaces across tw
 ## 1. Architectural Map & Responsibility Boundaries
 
 ```text
-├── ui/ (github.com/krewire/ui) # clean, modern Web UI & Component Architecture
+├── ui/ (pkg.krewire.com/go/ui) # clean, modern Web UI & Component Architecture
 │   ├── tokens.go       # CSS design tokens, palettes, modern borders & soft elevation shadows
 │   ├── theme.go        # Theme management & dark/light mode toggle contracts
 │   ├── app_builder.go  # Fluent web layout and application assembler
@@ -37,7 +37,7 @@ package main
 
 import (
     "fmt"
-    "github.com/krewire/ui/widget"
+    "pkg.krewire.com/go/ui/widget"
 )
 
 func BuildDashboardCard() string {
@@ -70,7 +70,7 @@ Construct validated HTML forms with automatic CSRF fields and error state stylin
 package main
 
 import (
-    "github.com/krewire/ui/form"
+    "pkg.krewire.com/go/ui/form"
 )
 
 func CreateLoginForm(csrfToken string) string {
@@ -145,7 +145,7 @@ import (
     "context"
     "fmt"
     "os"
-    "github.com/krewire/tui"
+    tui "pkg.krewire.com/go/tui/core"
 )
 
 func main() {

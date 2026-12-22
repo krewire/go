@@ -1,0 +1,6 @@
+Units of an isolated (product/platform) layer never import each other.
+want: ARCH-L002 example.com/core/p1 -> example.com/core/p2/api
+-- p1/p1.go --
+package p1
+
+import _ "example.com/core/p2/api"

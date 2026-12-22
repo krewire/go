@@ -1,0 +1,6 @@
+Closure modules may be required in go.mod but never imported directly.
+want: ARCH-P001 example.com/core/lib1/dbadapter -> github.com/example/officialdb-deps/util
+-- lib1/dbadapter/util.go --
+package dbadapter
+
+import _ "github.com/example/officialdb-deps/util"

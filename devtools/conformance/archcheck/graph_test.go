@@ -15,14 +15,14 @@ const fixtureContract = `{
   "version": "1.0.0",
   "layers": [
     {"id": 0, "name": "stdlib", "intra": "acyclic"},
-    {"id": 1, "name": "kernel", "intra": "ranked"},
+    {"id": 1, "name": "kernel", "intra": "acyclic"},
     {"id": 2, "name": "libraries", "intra": "acyclic"},
     {"id": 3, "name": "tools", "intra": "acyclic"},
     {"id": 4, "name": "platforms", "intra": "isolated"}
   ],
   "units": [
-    {"path": "example.com/core/base", "dir": "base", "layer": 1, "rank": 0, "kind": "core", "source": "go.work"},
-    {"path": "example.com/core/mid", "dir": "mid", "layer": 1, "rank": 1, "kind": "core", "source": "go.work"},
+    {"path": "example.com/core/base", "dir": "base", "layer": 1, "kind": "core", "source": "go.work"},
+    {"path": "example.com/core/mid", "dir": "mid", "layer": 1, "kind": "core", "source": "go.work"},
     {"path": "example.com/core/lib1", "dir": "lib1", "layer": 2, "kind": "core", "source": "go.work"},
     {"path": "example.com/core/lib2", "dir": "lib2", "layer": 2, "kind": "core", "source": "go.work"},
     {"path": "example.com/adapter", "layer": 2, "kind": "adapter", "source": "documentation"},
@@ -36,7 +36,9 @@ const fixtureContract = `{
     {"id": "ARCH-L003", "title": "t", "severity": "error", "remediation": "r"},
     {"id": "ARCH-L004", "title": "t", "severity": "error", "remediation": "r"},
     {"id": "ARCH-L005", "title": "t", "severity": "error", "remediation": "r"},
+    {"id": "ARCH-L006", "title": "t", "severity": "error", "remediation": "r"},
     {"id": "ARCH-P001", "title": "t", "severity": "error", "remediation": "r"},
+    {"id": "ARCH-P002", "title": "t", "severity": "error", "remediation": "r"},
     {"id": "ARCH-C001", "title": "t", "severity": "error", "remediation": "r"},
     {"id": "ARCH-W001", "title": "t", "severity": "warning", "remediation": "r"},
     {"id": "ARCH-X001", "title": "t", "severity": "error", "remediation": "r"},
@@ -84,8 +86,8 @@ func TestEvaluateRuleCategories(t *testing.T) {
 	}{
 		{"upward layer", []Edge{edge("example.com/core/lib1", "example.com/tool/cmd", EdgeProd)},
 			[]Edge{edge("example.com/core/lib1", "example.com/core/base", EdgeProd)}, RuleDownward},
-		{"ranked layer", []Edge{edge("example.com/core/base", "example.com/core/mid", EdgeProd)},
-			[]Edge{edge("example.com/core/mid", "example.com/core/base", EdgeProd)}, RuleDownward},
+		{"foundation importing a library", []Edge{edge("example.com/core/base", "example.com/core/lib1", EdgeProd)},
+			[]Edge{edge("example.com/core/base", "example.com/core/mid", EdgeProd)}, RuleDownward},
 		{"isolated peers", []Edge{edge("example.com/p1", "example.com/p2/api", EdgeProd)},
 			[]Edge{edge("example.com/p1", "example.com/core/lib1", EdgeProd)}, RulePeerIsolation},
 		{"cycle", []Edge{edge("example.com/core/lib1", "example.com/core/lib2", EdgeProd), edge("example.com/core/lib2", "example.com/core/lib1", EdgeTest)},
@@ -93,7 +95,7 @@ func TestEvaluateRuleCategories(t *testing.T) {
 		{"forbidden edge", []Edge{edge("example.com/core/lib1", "example.com/core/lib2/heavy/x", EdgeProd)},
 			[]Edge{edge("example.com/core/lib1", "example.com/core/lib2/light", EdgeProd)}, RuleForbiddenEdge},
 		{"foundation literal", []Edge{edge("example.com/core/base", "example.com/core/lib1", EdgeLiteral)},
-			[]Edge{edge("example.com/core/mid", "example.com/core/base", EdgeLiteral)}, RuleFoundationLiteral},
+			[]Edge{edge("example.com/core/base", "example.com/core/mid", EdgeLiteral)}, RuleFoundationLiteral},
 		{"third-party", []Edge{edge("example.com/core/lib1", "gopkg.in/yaml.v3", EdgeProd)},
 			[]Edge{edge("example.com/core/lib1", "net/http", EdgeProd)}, RulePortAdapter},
 		{"adapter import", []Edge{edge("example.com/core/lib1", "example.com/adapter/redis", EdgeTest)},
@@ -186,6 +188,22 @@ func TestContractValidationRejects(t *testing.T) {
 			m["exceptions"] = []any{e}
 		}
 	}
+	drv := func(over map[string]any) func(map[string]any) {
+		return func(m map[string]any) {
+			d := map[string]any{"id": "DRV-001", "status": "proposed", "module": "github.com/example/db", "version": "v1.0.0",
+				"packages": []any{"github.com/example/db"}, "importers": []any{"example.com/core/lib1/db"},
+				"integrationTarget": "DB", "canonicalSource": "https://github.com/example/db", "owner": "vendor", "license": "MIT",
+				"maintenanceReview": "m", "securityReview": "s", "closure": []any{"github.com/example/dep@v0.1.0"},
+				"rationale": "r", "maintainer": "o", "reviewedOn": "2027-01-01", "reviewBy": "2027-03-31", "tracking": "#1"}
+			for k, v := range over {
+				d[k] = v
+			}
+			m["drivers"] = []any{d}
+		}
+	}
+	if _, err := ParseContract(mutate(drv(nil))); err != nil {
+		t.Fatalf("valid driver record rejected: %v", err)
+	}
 	cases := map[string][]byte{
 		"unknown field": []byte(strings.Replace(fixtureContract, `"version"`, `"surprise": 1, "version"`, 1)),
 		"wrong schema":  mutate(func(m map[string]any) { m["schema"] = "v0" }),
@@ -200,6 +218,17 @@ func TestContractValidationRejects(t *testing.T) {
 		"exception unknown unit": mutate(exc(map[string]any{"from": "example.com/nope"})),
 		"exception meta rule":    mutate(exc(map[string]any{"rule": "ARCH-X002"})),
 		"unit unknown layer":     []byte(strings.Replace(fixtureContract, `"layer": 3`, `"layer": 9`, 1)),
+		"obsolete ranked layer": []byte(strings.Replace(fixtureContract, `"intra": "acyclic"},
+    {"id": 2`, `"intra": "ranked"},
+    {"id": 2`, 1)),
+		"driver unverified but approved": mutate(drv(map[string]any{"status": "approved", "owner": "unverified — needs maintainer decision"})),
+		"driver package outside module":  mutate(drv(map[string]any{"packages": []any{"github.com/other/x"}})),
+		"driver importer not governed":   mutate(drv(map[string]any{"importers": []any{"example.com/adapter/x"}})),
+		"driver first-party module":      mutate(drv(map[string]any{"module": "example.com/core/lib2", "packages": []any{"example.com/core/lib2"}})),
+		"driver floating version":        mutate(drv(map[string]any{"version": "latest"})),
+		"driver bad closure":             mutate(drv(map[string]any{"closure": []any{"github.com/x/y"}})),
+		"driver missing license":         mutate(drv(map[string]any{"license": ""})),
+		"driver bad status":              mutate(drv(map[string]any{"status": "grandfathered"})),
 	}
 	for name, data := range cases {
 		t.Run(name, func(t *testing.T) {

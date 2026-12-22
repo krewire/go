@@ -1,0 +1,11 @@
+The importing unit must require the driver at exactly the recorded version.
+want: ARCH-P002 example.com/core/lib1 -> github.com/example/officialdb
+-- lib1/go.mod --
+module example.com/core/lib1
+
+go 1.27
+
+require (
+	github.com/example/officialdb v1.2.4
+	github.com/example/officialdb-deps v0.1.0 // indirect
+)

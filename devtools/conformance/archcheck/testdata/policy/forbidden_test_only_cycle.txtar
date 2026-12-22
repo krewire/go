@@ -1,0 +1,11 @@
+A cycle closed only by a test import still fails ARCH-L003:
+lib1 -> lib2 in production, lib2's external test -> lib1.
+want: ARCH-L003 example.com/core/lib1 -> example.com/core/lib2
+-- lib1/peer.go --
+package lib1
+
+import _ "example.com/core/lib2"
+-- lib2/lib2_test.go --
+package lib2_test
+
+import _ "example.com/core/lib1"
