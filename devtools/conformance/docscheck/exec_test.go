@@ -285,7 +285,7 @@ func TestWorkloadOnboarding(t *testing.T) {
 		t.Skip("onboarding checks skipped in -short mode")
 	}
 	root, ex := repo(t)
-	kinds, err := StringConsts(filepath.Join(root, "observe/profile.go"), "Workload")
+	kinds, err := StringConsts(filepath.Join(root, "observability/telemetry/profile.go"), "Workload")
 	if err != nil {
 		t.Fatal(err)
 	}

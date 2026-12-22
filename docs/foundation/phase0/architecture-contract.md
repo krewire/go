@@ -1,9 +1,9 @@
 # Phase 0 · Step 02 — Architecture Contract
 
 Status: contract version 1.2.0 (krewire/krewire#161, #166). The canonical,
-machine-readable contract is [`conformance/architecture.json`](../../../conformance/architecture.json).
+machine-readable contract was `conformance/architecture.json` (retired).
 Its semantics are implemented once, in
-[`conformance/archcheck`](../../../conformance/archcheck); the analyzer
+`conformance/archcheck` (retired); the analyzer
 (#166), the conformance tests, and this page all read the same file.
 
 ## 1. Reconciliation

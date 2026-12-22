@@ -43,7 +43,7 @@ go run ./internal/conformance/cmd/qualify -out out -strict   # also requires eve
 go run ./internal/conformance/cmd/qualify -update-baseline   # deliberately raise the floor
 ```
 
-Fixtures run in parallel (`min(4, NumCPU)`) with a per-workload timeout (default 5 minutes). A warm run of all eight takes roughly 10–20 seconds. CI runs it in [`.github/workflows/conformance.yml`](../../.github/workflows/conformance.yml), which uploads the evidence as a build artifact and can be called by the release pipeline with `strict: true`.
+Fixtures run in parallel (`min(4, NumCPU)`) with a per-workload timeout (default 5 minutes). A warm run of all eight takes roughly 10–20 seconds. CI runs it in `.github/workflows/ci.yaml`, which uploads the evidence as a build artifact and can be called by the release pipeline with `strict: true`.
 
 ---
 
@@ -56,7 +56,7 @@ Fixtures run in parallel (`min(4, NumCPU)`) with a per-workload timeout (default
 - `ai_workflow`: the integrated AI-native workflow qualification, reported **separately**;
 - `workload_qualification` and the combined `release_readiness` verdict.
 
-Each gate is a [`model.VerificationEvidence`](../../model/evidence.go) (ID, type, command, status, exit code, bounded output, duration, and an evidence hash bound to the commit), evaluated with `model.EvaluateTaskVerification`. The gates therefore drop directly into the AI-native toolchain `EvidenceReport.verification.gates` defined by #131/#140 without conversion.
+Each gate is a [`model.VerificationEvidence`](../../core/model/evidence.go) (ID, type, command, status, exit code, bounded output, duration, and an evidence hash bound to the commit), evaluated with `model.EvaluateTaskVerification`. The gates therefore drop directly into the AI-native toolchain `EvidenceReport.verification.gates` defined by #131/#140 without conversion.
 
 ### Integration points
 
@@ -93,7 +93,7 @@ No coverage percentage is claimed. A coverage threshold becomes a promotion crit
 
 ## 6. Starter fixtures
 
-Application starters have their own fixture in [`conformance/starter`](../../conformance/starter) (krewire/krewire#853). It answers one question: does a project generated from the **committed** sources work for somebody who clones it?
+Application starters have their own fixture in [`conformance/starter`](../../devtools/conformance/starter) (krewire/krewire#853). It answers one question: does a project generated from the **committed** sources work for somebody who clones it?
 
 | Gate | What is checked |
 |---|---|

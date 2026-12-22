@@ -7,7 +7,7 @@ Welcome to the internal engineering documentation for **`krewire/tui`** (`github
 - [Architecture & Design](architecture.md): Two-package design (`core` / `package tui` and `term`), leaf invariant, downward dependency rules, and terminal primitives.
 - [Getting Started](getting-started.md): Installation, quickstart examples, command dispatching, flag registration, and formatting.
 - [Module Catalog](modules/index.md): Reference documentation for [`core`](modules/core.md) (`pkg.krewire.com/go/tui/core`) and [`term`](modules/term.md) (`pkg.krewire.com/go/tui/term`).
-- [Contributing Guide](../CONTRIBUTING.md): Quality gates, pure-Go invariant, testing standards, and pull request workflow.
+- [Contributing Guide](../../../CONTRIBUTING.md): Quality gates, pure-Go invariant, testing standards, and pull request workflow.
 
 ## Overview & Core Principles
 

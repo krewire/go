@@ -4,13 +4,13 @@ This report holds the process-level evidence behind Krewire's memory and cold-st
 
 ## Method
 
-[`conformance/cmd/procbench`](../../conformance/cmd/procbench/main.go) builds three minimal HTTP services with `CGO_ENABLED=0 go build -trimpath` and launches each one `n` times on a free loopback port:
+[`conformance/cmd/procbench`](../../devtools/conformance/cmd/procbench/main.go) builds three minimal HTTP services with `CGO_ENABLED=0 go build -trimpath` and launches each one `n` times on a free loopback port:
 
 | Target | Package | What it links |
 |---|---|---|
-| `stdlib` | [`procbench/targets/stdlib`](../../conformance/procbench/targets/stdlib/main.go) | `net/http` only (reference) |
-| `router` | [`procbench/targets/router`](../../conformance/procbench/targets/router/main.go) | `krewire/router` |
-| `web` | [`procbench/targets/web`](../../conformance/procbench/targets/web/main.go) | `krewire/web` (full web stack) |
+| `stdlib` | [`procbench/targets/stdlib`](../../devtools/conformance/procbench/targets/stdlib/main.go) | `net/http` only (reference) |
+| `router` | [`procbench/targets/router`](../../devtools/conformance/procbench/targets/router/main.go) | `krewire/router` |
+| `web` | [`procbench/targets/web`](../../devtools/conformance/procbench/targets/web/main.go) | `krewire/web` (full web stack) |
 
 - **Cold start**: time from `exec` to the first HTTP 200 from `GET /health` (process spawn, Go runtime init, listen; the client polls every 200 µs).
 - **Idle RSS**: `ps -o rss` 200 ms after the first response.

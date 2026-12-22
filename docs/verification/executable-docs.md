@@ -1,6 +1,6 @@
 # Executable Documentation
 
-Core documentation is verified by Go tests in [`conformance/docscheck`](../../conformance/docscheck/docscheck.go). The checks run in every CI test job and, with every prerequisite enforced, in the CI `docs` job that release and nightly pipelines call as their quality gate. A failing check therefore blocks release publication.
+Core documentation is verified by Go tests in [`conformance/docscheck`](../../devtools/conformance/docscheck/docscheck.go). The checks run in every CI test job and, with every prerequisite enforced, in the CI `docs` job that release and nightly pipelines call as their quality gate. A failing check therefore blocks release publication.
 
 ## What is checked
 

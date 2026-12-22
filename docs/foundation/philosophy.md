@@ -58,7 +58,7 @@ Control flow in Krewire separates **what is valid** from **how it runs**:
 
 ### 5. Single Source of Truth (SSOT)
 Duplication breeds drift. Across the entire ecosystem:
-- **Configuration SSOT:** [zero-configuration conventions](../../model/project.go) is the single configuration authority for the project. Ad-hoc or tool-specific configuration formats are prohibited.
+- **Configuration SSOT:** [zero-configuration conventions](../../core/model/project.go) is the single configuration authority for the project. Ad-hoc or tool-specific configuration formats are prohibited.
 - **Specification SSOT:** Requirements and progress tracking live in GitHub Issues tagged `spec`, eliminating out-of-sync markdown checkboxes.
 
 ### 6. Zero-Cost Abstractions & Modular Batteries

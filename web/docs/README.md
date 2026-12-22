@@ -41,5 +41,5 @@ _, err = book.Build(book.Config{
 
 ## Documentation
 
-- [Package reference](../docs/modules/book.md)
-- [Book workload guide](../docs/workloads/book.md)
+- [Package reference](../../docs/modules/book.md)
+- [Book workload guide](../../docs/workloads/book.md)

@@ -129,7 +129,7 @@ flowchart TD
 ### 3.2. Layer Membership (generated)
 
 The canonical layer membership, rules, and exceptions live in the machine-readable contract
-[`conformance/architecture.json`](../../conformance/architecture.json); see
+`conformance/architecture.json` (retired); see
 [Architecture Contract](phase0/architecture-contract.md) for the data format and rule IDs.
 
 <!-- archcontract:layers:begin -->
@@ -152,7 +152,7 @@ Generated from `devtools/conformance/architecture.json` (contract version 1.2.0)
 ### 3.3. Layering Invariants
 
 Every invariant is a contract rule with a stable ID, enforced by
-[`conformance/archcheck`](../../conformance/archcheck) over all core modules (production and test files, all build tags):
+`conformance/archcheck` (retired) over all core modules (production and test files, all build tags):
 
 1. **Downward-only directionality (`ARCH-L001`)** — an edge A → B requires layer(B) < layer(A), or, in the ranked kernel layer, rank(B) < rank(A).
 2. **Peer isolation (`ARCH-L002`)** — units of an isolated layer (Layer 4 platforms, Layer 5 portals) never import each other; they collaborate through APIs, token federation, or events.
