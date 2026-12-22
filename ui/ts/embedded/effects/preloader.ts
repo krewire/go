@@ -3,6 +3,8 @@ export interface PreloaderOptions {
   prefix?: string;
   /** Respect reduced motion (disables artificial hold delay). */
   reduced?: boolean;
+  /** Only reveal the preloader if loading takes longer than this (ms). Defaults to 250. */
+  delayMs?: number;
 }
 
 /**
@@ -62,23 +64,37 @@ export function initPreloader(
     `[data-${prefix}preloader-status], [data-preloader-status], .${prefix}preloader-status, .preloader-status`,
   ) as HTMLElement | null;
 
+  const delayAttr = Number(
+    el.getAttribute(`data-${prefix}preloader-delay`) ??
+      el.getAttribute("data-preloader-delay") ??
+      opts.delayMs ??
+      250,
+  );
+  const delayMs = Number.isFinite(delayAttr) && delayAttr >= 0 ? delayAttr : 250;
   const minMsAttr = Number(
     el.getAttribute(`data-${prefix}preloader-min-ms`) ??
       el.getAttribute("data-preloader-min-ms") ??
-      380,
+      0,
   );
   const timeoutAttr = Number(
     el.getAttribute(`data-${prefix}preloader-timeout`) ??
       el.getAttribute("data-preloader-timeout") ??
       3500,
   );
-  const minMs = reduced ? 0 : Number.isFinite(minMsAttr) && minMsAttr >= 0 ? minMsAttr : 380;
+  const minMs = reduced ? 0 : Number.isFinite(minMsAttr) && minMsAttr >= 0 ? minMsAttr : 0;
   const maxWait = Number.isFinite(timeoutAttr) && timeoutAttr > 0 ? timeoutAttr : 3500;
   const startedAt = Date.now();
 
   let pct = 18;
+  let shown = false;
   let finished = false;
+  let tick: number | undefined;
   let timers: number[] = [];
+
+  if (doc.readyState === "complete") {
+    hideNow();
+    return () => {};
+  }
 
   const render = (nextPct: number, label?: string) => {
     pct = Math.max(0, Math.min(100, Math.round(nextPct)));
@@ -87,20 +103,37 @@ export function initPreloader(
     if (statusEl && label) statusEl.textContent = label;
   };
 
-  render(18, statusEl?.textContent || "INITIALIZING");
+  const reveal = () => {
+    if (finished || shown) return;
+    shown = true;
+    el.classList.remove("is-hidden");
+    el.setAttribute("aria-hidden", "false");
+    render(18, statusEl?.textContent || "INITIALIZING");
+    tick = win.setInterval?.(() => {
+      if (finished) return;
+      if (pct < 84) {
+        const next = pct + Math.max(2, (88 - pct) * 0.18);
+        render(next, next >= 55 ? "SYNCING MODULES" : "INITIALIZING");
+      }
+    }, 110);
+  };
 
-  const tick = win.setInterval?.(() => {
-    if (finished) return;
-    if (pct < 84) {
-      const next = pct + Math.max(2, (88 - pct) * 0.18);
-      render(next, next >= 55 ? "SYNCING MODULES" : "INITIALIZING");
-    }
-  }, 110);
+  if (delayMs > 0) {
+    hideNow();
+    const showTimer = win.setTimeout?.(reveal, delayMs);
+    if (typeof showTimer === "number") timers.push(showTimer);
+  } else {
+    reveal();
+  }
 
   const dismiss = () => {
     if (finished) return;
     finished = true;
     if (tick !== undefined) win.clearInterval?.(tick);
+    if (!shown) {
+      hideNow();
+      return;
+    }
     render(100, "SYSTEM READY");
     el.classList.add("is-leaving");
     const exitDelay = reduced ? 60 : 380;
