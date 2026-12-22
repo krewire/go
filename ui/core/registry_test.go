@@ -159,7 +159,7 @@ func TestRegisterNodeComponent(t *testing.T) {
 		t.Fatalf("unexpected render error: %v", err)
 	}
 	outStr := string(out)
-	if !strings.Contains(outStr, "kiw-badge-success") || !strings.Contains(outStr, "Verified") || !strings.Contains(outStr, "<span>Extra</span>") {
+	if !strings.Contains(outStr, "kui-badge-success") || !strings.Contains(outStr, "Verified") || !strings.Contains(outStr, "<span>Extra</span>") {
 		t.Errorf("unexpected rendered output: %s", outStr)
 	}
 
@@ -171,7 +171,7 @@ func TestRegisterNodeComponent(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected render error for typed props: %v", err)
 	}
-	if !strings.Contains(string(typedOut), "TypedBadge") || !strings.Contains(string(typedOut), "kiw-badge-primary") {
+	if !strings.Contains(string(typedOut), "TypedBadge") || !strings.Contains(string(typedOut), "kui-badge-primary") {
 		t.Errorf("unexpected typed output: %s", string(typedOut))
 	}
 }

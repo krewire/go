@@ -238,7 +238,7 @@ func TestPreviewAndBuildNeverSend(t *testing.T) {
 			}
 		}
 	}
-	mod, err := os.ReadFile("go.mod")
+	mod, err := os.ReadFile("../go.mod")
 	if err != nil || strings.Contains(string(mod), "require") {
 		t.Errorf("commerce must stay standard-library only: %v", err)
 	}

@@ -37,8 +37,8 @@ func TestRedisDependencies(t *testing.T) {
 
 				if strings.HasPrefix(path, "pkg.krewire.com/go/") {
 					sub := strings.TrimPrefix(path, "pkg.krewire.com/go/")
-					if sub != "errs" && sub != "model" {
-						t.Errorf("%s (%s): illegal upward dependency on %s (redis may only depend on errs and model)",
+					if sub != "core/errors" && sub != "core/model" {
+						t.Errorf("%s (%s): illegal upward dependency on %s (redis may only depend on core/errors and core/model)",
 							filepath.Base(filename), pkgName, path)
 					}
 				}
