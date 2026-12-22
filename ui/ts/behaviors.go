@@ -1,16 +1,31 @@
 package ts
 
-import "embed"
+import (
+	"embed"
+	"strings"
+)
 
 //go:embed embedded/behaviors
 var behaviorFS embed.FS
+
+// effectsInlineMarker is the splice point for the transpiled visual-effects
+// modules inside a behavior source (embedded/behaviors/fx.ts). The behavior
+// files are synced verbatim from krewire/ts by go:generate and still carry the
+// marker from the time they were Go string literals, so it is expanded here at
+// load time; shipping it literally would leave invalid JavaScript in the
+// runtime and drop initPreloader and the other effects.
+const effectsInlineMarker = "` + tsEffectsInline() + `"
 
 func mustReadBehavior(name string) string {
 	b, err := behaviorFS.ReadFile("embedded/behaviors/" + name + ".ts")
 	if err != nil {
 		panic("ts: missing embedded behavior " + name + ": " + err.Error())
 	}
-	return string(b)
+	body := string(b)
+	if strings.Contains(body, effectsInlineMarker) {
+		body = strings.ReplaceAll(body, effectsInlineMarker, tsEffectsInline())
+	}
+	return body
 }
 
 type behaviorSpec struct {
