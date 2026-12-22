@@ -15,7 +15,7 @@ import (
 
 // RegistryFile is the recorded krew command registry the CLI reference is
 // checked against. It is regenerated from a krew checkout by
-// `go run ./cmd/krewregistry -krew ../../krew` (see the docs CI job).
+// `go run ./cmd/krewregistry -krew ../../../krew` from devtools/conformance (see the docs CI job).
 const RegistryFile = "docs/tools/krew/registry.json"
 
 // Registry is a machine-readable snapshot of the krew command registry.

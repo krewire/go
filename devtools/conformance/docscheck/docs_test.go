@@ -125,7 +125,7 @@ func TestModuleInventory(t *testing.T) {
 	}
 	got, _ := os.ReadFile(path)
 	if string(got) != want {
-		t.Fatalf("%s is stale; regenerate: cd conformance && DOCSCHECK_UPDATE=1 go test ./docscheck -run TestModuleInventory", InventoryFile)
+		t.Fatalf("%s is stale; regenerate: cd devtools/conformance && DOCSCHECK_UPDATE=1 go test ./docscheck -run TestModuleInventory", InventoryFile)
 	}
 	for _, m := range mods {
 		if m.Page == "" {
@@ -200,15 +200,15 @@ func TestModuleCountClaims(t *testing.T) {
 
 var workloadClaim = regexp.MustCompile(`(?i)\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:(?:unified|software|supported|canonical)\s+)*workload(?:s|\s+kinds|\s+targets)\b`)
 
-// TestWorkloads ties workload pages and counts to observe.Workload constants.
+// TestWorkloads ties workload pages and counts to telemetry.Workload constants.
 func TestWorkloads(t *testing.T) {
 	root, _ := repo(t)
-	kinds, err := StringConsts(filepath.Join(root, "observe/profile.go"), "Workload")
+	kinds, err := StringConsts(filepath.Join(root, WorkloadsFile), "Workload")
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(kinds) == 0 {
-		t.Fatal("no observe.Workload constants found")
+		t.Fatal("no telemetry.Workload constants found in " + WorkloadsFile)
 	}
 	index := string(read(t, root, "docs/workloads/index.md"))
 	for _, k := range kinds {
@@ -220,14 +220,19 @@ func TestWorkloads(t *testing.T) {
 			t.Errorf("docs/workloads/index.md does not link %s.md", k)
 		}
 	}
-	countClaims(t, "workload-count", workloadClaim, "observe.Workload constants", func(string) []int { return []int{len(kinds)} })
+	countClaims(t, "workload-count", workloadClaim, "telemetry.Workload constants", func(string) []int { return []int{len(kinds)} })
 }
 
 var importLine = regexp.MustCompile("(?m)^Import:\\s*`([^`]+)`")
 
+// CoreImportPrefix is the module path root of every Core module (go.work
+// member), e.g. pkg.krewire.com/go/core/errors lives in core/errors.
+const CoreImportPrefix = "pkg.krewire.com/go/"
+
 // TestModulePageImports checks the "Import:" line of every module reference
-// page: Core paths must exist in this repository; sibling paths must name a
-// known repository and, when its checkout is present, an existing directory.
+// page: Core paths (pkg.krewire.com/go/...) must exist in this repository;
+// sibling paths (github.com/krewire/<repo>/...) must name a known repository
+// and, when its checkout is present, an existing directory.
 func TestModulePageImports(t *testing.T) {
 	root, ex := repo(t)
 	files, err := MarkdownFiles(filepath.Join(root, "docs/modules"))
@@ -239,18 +244,25 @@ func TestModulePageImports(t *testing.T) {
 		rel := "docs/modules/" + f
 		for _, m := range importLine.FindAllStringSubmatch(string(read(t, root, rel)), -1) {
 			imp := m[1]
-			rest, ok := strings.CutPrefix(imp, "github.com/krewire/")
-			if !ok {
-				t.Errorf("%s: import %q is outside github.com/krewire", rel, imp)
-				continue
-			}
-			repoName, sub, _ := strings.Cut(rest, "/")
 			var problem string
-			switch {
-			case repoName == "krewire":
+			if sub, ok := strings.CutPrefix(imp, CoreImportPrefix); ok {
 				if !isPackageOrModule(filepath.Join(root, sub)) {
 					problem = "no Go package or module at " + sub
 				}
+				if problem != "" && !ex.Allows("import", rel, imp) {
+					t.Errorf("%s: import %q: %s", rel, imp, problem)
+				}
+				continue
+			}
+			rest, ok := strings.CutPrefix(imp, "github.com/krewire/")
+			if !ok {
+				t.Errorf("%s: import %q is neither a Core path (%s...) nor a github.com/krewire sibling", rel, imp, CoreImportPrefix)
+				continue
+			}
+			repoName, sub, _ := strings.Cut(rest, "/")
+			switch {
+			case repoName == "krewire" || repoName == "go":
+				problem = "Core packages are imported as " + CoreImportPrefix + "<module>/<package>"
 			case !siblings[repoName]:
 				problem = "unknown repository " + repoName
 			default:

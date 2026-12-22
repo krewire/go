@@ -41,6 +41,6 @@ func TestRecordedRegistryMatchesKrew(t *testing.T) {
 	a, _ := json.Marshal(live)
 	b, _ := json.Marshal(rec)
 	if string(a) != string(b) {
-		t.Fatalf("%s is stale against ../krew; regenerate: cd conformance && go run ./cmd/krewregistry -krew ../../krew", RegistryFile)
+		t.Fatalf("%s is stale against ../krew; regenerate: cd devtools/conformance && go run ./cmd/krewregistry -krew ../../../krew", RegistryFile)
 	}
 }

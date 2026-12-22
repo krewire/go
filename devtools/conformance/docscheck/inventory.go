@@ -10,6 +10,11 @@ import (
 // InventoryFile is the generated module inventory.
 const InventoryFile = "docs/modules/inventory.md"
 
+// WorkloadsFile declares the canonical workload kinds (type Workload); it
+// moved from observe/profile.go to the observability module in the monorepo
+// restructure.
+const WorkloadsFile = "observability/telemetry/profile.go"
+
 // Module describes one Core workspace module.
 type Module struct {
 	Dir      string   // repository-relative directory
@@ -54,7 +59,7 @@ func RenderInventory(mods []Module, ws Workspace) string {
 	}
 	fmt.Fprintf(&b, "# Core Module Inventory\n\n")
 	fmt.Fprintf(&b, "<!-- Generated from go.work by conformance/docscheck. Do not edit by hand.\n")
-	fmt.Fprintf(&b, "     Regenerate: cd conformance && DOCSCHECK_UPDATE=1 go test ./docscheck -run TestModuleInventory -->\n\n")
+	fmt.Fprintf(&b, "     Regenerate: cd devtools/conformance && DOCSCHECK_UPDATE=1 go test ./docscheck -run TestModuleInventory -->\n\n")
 	fmt.Fprintf(&b, "This is the single source for Core module and package counts. `go.work` declares **%d Core modules** ", len(mods))
 	fmt.Fprintf(&b, "containing **%d Go packages** (directories with non-test Go files, excluding `testdata`), ", pkgs)
 	fmt.Fprintf(&b, "plus **%d sibling modules** resolved from neighbouring repositories.\n\n", len(ws.Siblings))
