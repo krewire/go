@@ -27,6 +27,7 @@ import (
 	"pkg.krewire.com/go/data/orm"
 	observe "pkg.krewire.com/go/observability/telemetry"
 	"pkg.krewire.com/go/web/router"
+	web "pkg.krewire.com/go/web/server"
 )
 
 // Config configures a Krewire application.
@@ -189,6 +190,23 @@ func (a *Application) View(name string, data any) (string, error) {
 		return a.viewEngine.Render(name, data)
 	}
 	return fwui.NewViewEngine(a.views).Render(name, data)
+}
+
+// RenderView renders a named view, automatically injects the CSRF token from
+// the request context into any POST <form> lacking one, and writes the HTML
+// response.
+func (a *Application) RenderView(w http.ResponseWriter, r *http.Request, name string, data any) error {
+	html, err := a.View(name, data)
+	if err != nil {
+		return err
+	}
+	if r != nil {
+		html = fwui.InjectCSRF(html, web.CSRFFrom(r.Context()))
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.WriteHeader(http.StatusOK)
+	_, err = w.Write([]byte(html))
+	return err
 }
 
 // Cache returns the configured swappable cache port (pkg.krewire.com/go/data/cache).
