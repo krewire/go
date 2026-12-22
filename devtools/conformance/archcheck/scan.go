@@ -9,6 +9,7 @@ import (
 	"go/parser"
 	"go/token"
 	"os"
+	"path"
 	"path/filepath"
 	"sort"
 	"strconv"
@@ -71,7 +72,7 @@ type cacheFile struct {
 	Files    map[string]fileEntry `json:"files"`
 }
 
-const cacheSchema = "krewire.archcheck.cache/v1"
+const cacheSchema = "krewire.archcheck.cache/v2" // v2: edges carry the importing package and go.mod requirements
 
 // Scan analyzes every Go file of every core unit under root (all build tags,
 // test and generated files included), evaluates the contract, checks the
@@ -103,12 +104,17 @@ func (c *Contract) Scan(root string, opts Options) (*Report, error) {
 			extra = append(extra, Finding{Rule: RuleInventory, Severity: inv.Severity, Pos: Position{File: u.Dir},
 				From: u.Path, Message: "unit has no Go files: the analyzer would check nothing", Remediation: inv.Remediation})
 		}
-		var literals func(string) bool // ranked-layer units: collect literals naming a unit
-		if l, _ := c.Layer(u.Layer); l.Intra == IntraRanked {
+		var literals func(string) bool // foundation-layer units: collect literals naming a unit
+		if u.Layer == c.FoundationLayer() {
 			literals = func(v string) bool { return c.Resolve(v) != nil || strings.HasPrefix(v, "github.com/krewire/") }
 		}
+		reqs, err := ReadRequires(root, u)
+		if err != nil {
+			return nil, err
+		}
+		g.Edges = append(g.Edges, reqs...)
 		for _, rel := range files {
-			e, parsed, err := scanFile(root, rel, u.Path, literals, prev)
+			e, parsed, err := scanFile(root, rel, u, literals, prev)
 			if err != nil {
 				return nil, err
 			}
@@ -147,6 +153,32 @@ func (c *Contract) Scan(root string, opts Options) (*Report, error) {
 		}
 	}
 	return rep, nil
+}
+
+// Edges returns the import, literal, and go.mod edges of every core unit
+// under root without evaluating them (full parse, no cache). Tools such as
+// the dependency inventory use it to share the analyzer's view of the graph.
+func (c *Contract) Edges(root string) (*Graph, error) {
+	var g Graph
+	for _, u := range c.CoreUnits() {
+		files, err := unitFiles(root, u.Dir)
+		if err != nil {
+			return nil, err
+		}
+		reqs, err := ReadRequires(root, u)
+		if err != nil {
+			return nil, err
+		}
+		g.Edges = append(g.Edges, reqs...)
+		for _, rel := range files {
+			e, _, err := scanFile(root, rel, u, nil, nil)
+			if err != nil {
+				return nil, err
+			}
+			g.Edges = append(g.Edges, e.Edges...)
+		}
+	}
+	return &g, nil
 }
 
 func (c *Contract) hash() string {
@@ -191,7 +223,8 @@ func unitFiles(root, dir string) ([]string, error) {
 	return out, err
 }
 
-func scanFile(root, rel, unit string, literals func(string) bool, prev map[string]fileEntry) (fileEntry, bool, error) {
+func scanFile(root, rel string, u Unit, literals func(string) bool, prev map[string]fileEntry) (fileEntry, bool, error) {
+	unit := u.Path
 	abs := filepath.Join(root, filepath.FromSlash(rel))
 	fi, err := os.Stat(abs)
 	if err != nil {
@@ -223,6 +256,10 @@ func scanFile(root, rel, unit string, literals func(string) bool, prev map[strin
 	if strings.HasSuffix(rel, "_test.go") {
 		scope = EdgeTest
 	}
+	pkg := packagePath(u, rel)
+	if scope == EdgeTest && strings.HasSuffix(f.Name.Name, "_test") {
+		pkg += "_test" // external test package: its own node in the package graph
+	}
 	pos := func(p token.Pos) Position {
 		pp := fset.Position(p)
 		return Position{File: rel, Line: pp.Line, Col: pp.Column}
@@ -232,7 +269,7 @@ func scanFile(root, rel, unit string, literals func(string) bool, prev map[strin
 		if err != nil {
 			return fileEntry{}, false, fmt.Errorf("archcheck: %s: bad import %s", rel, imp.Path.Value)
 		}
-		e.Edges = append(e.Edges, Edge{From: unit, Import: path, Scope: scope, Pos: pos(imp.Path.Pos())})
+		e.Edges = append(e.Edges, Edge{From: unit, Pkg: pkg, Import: path, Scope: scope, Pos: pos(imp.Path.Pos())})
 	}
 	if literals != nil && scope == EdgeProd {
 		importLits := map[token.Pos]bool{}
@@ -245,12 +282,23 @@ func scanFile(root, rel, unit string, literals func(string) bool, prev map[strin
 				return true
 			}
 			if v, err := strconv.Unquote(lit.Value); err == nil && len(strings.Fields(v)) > 0 && literals(strings.Fields(v)[0]) {
-				e.Edges = append(e.Edges, Edge{From: unit, Import: strings.Fields(v)[0], Scope: EdgeLiteral, Pos: pos(lit.Pos())})
+				e.Edges = append(e.Edges, Edge{From: unit, Pkg: pkg, Import: strings.Fields(v)[0], Scope: EdgeLiteral, Pos: pos(lit.Pos())})
 			}
 			return true
 		})
 	}
 	return e, true, nil
+}
+
+// packagePath derives the import path of the package holding the
+// repository-relative file rel of unit u.
+func packagePath(u Unit, rel string) string {
+	dir := path.Dir(rel)
+	sub := strings.TrimPrefix(strings.TrimPrefix(dir, u.Dir), "/")
+	if dir == u.Dir || sub == "" {
+		return u.Path
+	}
+	return u.Path + "/" + sub
 }
 
 // orphans reports one ARCH-W001 finding per top-level directory holding Go

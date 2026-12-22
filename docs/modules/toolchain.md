@@ -1,7 +1,7 @@
 # Toolchain Contract (`toolchain`)
 
 Public, versioned contracts that make AI-native engineering a first-class part
-of the unified `krew` toolchain ([ADR-005](https://github.com/krewire/internal/blob/main/docs/adr/ADR-005-autonomous-agent-engine-and-toolchain-contract.md),
+of the unified `krew` toolchain (ADR-005; the record lived in the former `krewire/internal` repository and is no longer available,
 [spec](../tools/krew/ai-native-contract.md)).
 
 | Package | Responsibility |

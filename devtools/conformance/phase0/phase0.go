@@ -35,7 +35,7 @@ const Schema = "krewire.phase0.report/v1"
 // ContractVersion is the architecture contract version this gate set was
 // qualified against. A different contract version fails the gate (stale
 // version) until the gate set is re-qualified and this constant updated.
-const ContractVersion = "1.2.0"
+const ContractVersion = "2.0.0"
 
 // Stable gate IDs.
 const (

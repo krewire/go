@@ -1,0 +1,16 @@
+A package cycle inside one unit fails ARCH-L006 (the unit graph has no
+cycle because both packages belong to lib1). The files carry an "ignore"
+build constraint to show that every build configuration is checked.
+want: ARCH-L006 example.com/core/lib1/a -> example.com/core/lib1/b
+-- lib1/a/a.go --
+//go:build ignore
+
+package a
+
+import _ "example.com/core/lib1/b"
+-- lib1/b/b.go --
+//go:build ignore
+
+package b
+
+import _ "example.com/core/lib1/a"

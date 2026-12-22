@@ -1,9 +1,12 @@
-// Command archcheck enforces the architecture contract
-// (conformance/architecture.json) over the core workspace without `go test`.
+// Command archcheck enforces the architecture contract and dependency policy
+// (devtools/conformance/architecture.json, docs/foundation/dependency-policy.md)
+// over the Go workspace without `go test`. From the repository root:
 //
-//	go run ./conformance/cmd/archcheck [-root DIR] [-contract FILE] [-format text|json] [-cache FILE] [-repeat N]
+//	go run ./devtools/conformance/cmd/archcheck [-root DIR] [-contract FILE] [-format text|json] [-cache FILE] [-repeat N]
 //
-// Exit codes: 0 clean, 1 blocking findings, 2 usage/contract/I/O error.
+// Every finding names the importing package, the imported package (or
+// required module), the rule ID, and a fix. Exit codes: 0 clean, 1 blocking
+// findings, 2 usage/contract/I/O error.
 package main
 
 import (

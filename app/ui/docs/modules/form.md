@@ -1,4 +1,4 @@
-# `form` (`github.com/krewire/ui/form`)
+# `form` (`pkg.krewire.com/go/ui/form`)
 
 ## Purpose & Design Role
 
@@ -44,7 +44,7 @@ import (
 	"fmt"
 	"net/url"
 
-	"github.com/krewire/ui/form"
+	"pkg.krewire.com/go/ui/form"
 )
 
 func main() {
@@ -77,7 +77,7 @@ func main() {
 
 ## Verification
 
-Run from `https://github.com/krewire/ui/tree/main/form`:
+Run from `ui/form`:
 
 ```bash
 gofmt -l .

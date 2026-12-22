@@ -1,0 +1,11 @@
+Same-layer imports between libraries pass while the graph stays acyclic
+(lib1 -> lib2 -> lib3, all layer 2).
+want: none
+-- lib2/lib2.go --
+package lib2
+
+import _ "example.com/core/lib3"
+-- lib1/peer.go --
+package lib1
+
+import _ "example.com/core/lib2"

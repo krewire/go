@@ -4,7 +4,7 @@ Import: `pkg.krewire.com/go/ui`
 
 ## 1. Purpose & Architecture
 
-The `ui` package (maintained in `github.com/krewire/ui` and `pkg.krewire.com/go/ui/*`) implements Krewire's **universal futuristic HUD** UI design system: canonical Signal Green (`#39D353`) and Cyber Teal (`#00D1C1`) luminosity over Warm Ivory (`#FAF8F4`) and Deep Navy (`#0B1F3B`), frosted glassmorphic surfaces, TypeScript-authored interactive physics (`pkg.krewire.com/go/ui/ts`), composable `.kiw` components, and strongly typed Go widgets.
+The `ui` package (maintained in `pkg.krewire.com/go/ui` and `pkg.krewire.com/go/ui/*`) implements Krewire's **universal futuristic HUD** UI design system: canonical Signal Green (`#39D353`) and Cyber Teal (`#00D1C1`) luminosity over Warm Ivory (`#FAF8F4`) and Deep Navy (`#0B1F3B`), frosted glassmorphic surfaces, TypeScript-authored interactive physics (`pkg.krewire.com/go/ui/ts`), composable `.kiw` components, and strongly typed Go widgets.
 
 For full component specifications and design tokens, see [Web UI Component Toolkit Guide](./web-runtime/ui-tui.md).
 
@@ -28,7 +28,7 @@ package main
 
 import (
     "fmt"
-    "github.com/krewire/ui/widget"
+    "pkg.krewire.com/go/ui/widget"
 )
 
 func RenderUserProfileCard(username string) string {

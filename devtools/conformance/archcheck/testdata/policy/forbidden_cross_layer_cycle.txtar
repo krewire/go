@@ -1,0 +1,12 @@
+A cycle across layers fails ARCH-L003, and its upward edge also fails
+ARCH-L001, so the two violations are reported separately.
+want: ARCH-L001 example.com/core/lib2 -> example.com/core/tool
+want: ARCH-L003 example.com/core/lib2 -> example.com/core/tool
+-- tool/tool.go --
+package tool
+
+import _ "example.com/core/lib2"
+-- lib2/lib2.go --
+package lib2
+
+import _ "example.com/core/tool"

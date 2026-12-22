@@ -85,7 +85,7 @@ Every workload can be scaffolded using `krew new <project> --<kind>` or equipped
 ---
 
 ### 3.2 Command-Line Tool (`cli`)
-- **Primary Package**: `krew`, `tui` (`github.com/krewire/tui`), `errs`.
+- **Primary Package**: `krew`, `tui` (`pkg.krewire.com/go/tui`), `errs`.
 - **Reference Layout**:
   ```text
   my-cli/

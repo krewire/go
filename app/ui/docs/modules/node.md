@@ -1,4 +1,4 @@
-# `node` (`github.com/krewire/ui/node`)
+# `node` (`pkg.krewire.com/go/ui/node`)
 
 ## Purpose & Design Role
 
@@ -49,7 +49,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/krewire/ui/node"
+	"pkg.krewire.com/go/ui/node"
 )
 
 func main() {
@@ -75,7 +75,7 @@ func main() {
 
 ## Verification
 
-Run from `https://github.com/krewire/ui/tree/main/node`:
+Run from `ui/node`:
 
 ```bash
 gofmt -l .

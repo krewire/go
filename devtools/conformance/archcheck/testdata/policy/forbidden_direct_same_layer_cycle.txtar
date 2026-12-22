@@ -1,0 +1,10 @@
+A direct cycle between two same-layer units fails ARCH-L003.
+want: ARCH-L003 example.com/core/lib1 -> example.com/core/lib2
+-- lib1/peer.go --
+package lib1
+
+import _ "example.com/core/lib2"
+-- lib2/lib2.go --
+package lib2
+
+import _ "example.com/core/lib1"

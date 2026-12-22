@@ -1,6 +1,7 @@
 package krewire_test
 
 import (
+	"encoding/json"
 	"flag"
 	"os"
 	"path/filepath"
@@ -43,6 +44,8 @@ func TestArchitectureDocsDeriveFromContract(t *testing.T) {
 		{"docs/foundation/architecture.md", "layers", c.LayerTable()},
 		{"docs/foundation/phase0/architecture-contract.md", "layers", c.LayerTable()},
 		{"docs/foundation/phase0/architecture-contract.md", "exceptions", c.ExceptionTable()},
+		{"docs/foundation/dependency-policy.md", "layers", c.LayerTable()},
+		{"docs/foundation/dependency-policy.md", "drivers", c.DriverTable()},
 	}
 	for _, b := range blocks {
 		path := filepath.Join(root, filepath.FromSlash(b.file))
@@ -64,6 +67,43 @@ func TestArchitectureDocsDeriveFromContract(t *testing.T) {
 			}
 			continue
 		}
-		t.Errorf("%s: archcontract:%s block is out of date; run `go test ./conformance -run TestArchitectureDocs -update`", b.file, b.name)
+		t.Errorf("%s: archcontract:%s block is out of date; run `go test ./devtools/conformance -run TestArchitectureDocs -update`", b.file, b.name)
+	}
+}
+
+// TestDependencyInventoryIsCurrent fails when go.work, a go.mod, or a go.sum
+// changed after docs/foundation/dependency-inventory.json was generated, or
+// when the contract version moved (krewire/go#859). Regenerate with
+// `go run ./devtools/conformance/cmd/depinventory` from the repository root.
+func TestDependencyInventoryIsCurrent(t *testing.T) {
+	c, root := loadContract(t)
+	data, err := os.ReadFile(filepath.Join(root, "docs", "foundation", "dependency-inventory.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var inv struct {
+		Schema          string `json:"schema"`
+		ContractVersion string `json:"contractVersion"`
+		ManifestDigest  string `json:"manifestDigest"`
+		Modules         []struct {
+			Dir string `json:"dir"`
+		} `json:"modules"`
+	}
+	if err := json.Unmarshal(data, &inv); err != nil {
+		t.Fatal(err)
+	}
+	digest, err := archcheck.ManifestDigest(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const regen = "; run `go run ./devtools/conformance/cmd/depinventory`"
+	if inv.ManifestDigest != digest {
+		t.Errorf("dependency inventory is stale: manifests changed since it was generated" + regen)
+	}
+	if inv.ContractVersion != c.Version {
+		t.Errorf("dependency inventory was generated with contract %s, current is %s"+regen, inv.ContractVersion, c.Version)
+	}
+	if len(inv.Modules) != len(c.CoreUnits()) {
+		t.Errorf("inventory covers %d modules, contract has %d"+regen, len(inv.Modules), len(c.CoreUnits()))
 	}
 }

@@ -4,6 +4,9 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"maps"
+	"slices"
+	"strings"
 )
 
 // WriteText prints findings in file:line:col form with rule ID, target, and
@@ -28,12 +31,31 @@ func (r *Report) WriteText(w io.Writer) error {
 			}
 		}
 	}
+	if counts := r.RuleCounts(); len(counts) > 0 {
+		fmt.Fprintf(w, "archcheck: by rule: %s\n", counts)
+	}
 	_, err := fmt.Fprintf(w, "archcheck: contract %s, %s scan, %d files (%d parsed), %d edges: %d blocking, %d warnings, %d excepted\n",
 		r.ContractVersion, r.Mode, r.Files, r.Parsed, r.Edges, r.Blocking, r.Warnings, r.Excepted)
 	if r.Fallback != "" {
 		fmt.Fprintf(w, "archcheck: incremental cache not used (%s); full scan performed\n", r.Fallback)
 	}
 	return err
+}
+
+// RuleCounts summarizes non-excepted findings per rule, for example
+// "ARCH-L001=2 ARCH-P001=1", in rule order.
+func (r *Report) RuleCounts() string {
+	n := map[string]int{}
+	for _, f := range r.Findings {
+		if f.Severity != "excepted" {
+			n[f.Rule]++
+		}
+	}
+	var parts []string
+	for _, id := range slices.Sorted(maps.Keys(n)) {
+		parts = append(parts, fmt.Sprintf("%s=%d", id, n[id]))
+	}
+	return strings.Join(parts, " ")
 }
 
 // WriteJSON prints the report as indented JSON (schema ReportSchema).

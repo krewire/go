@@ -1,0 +1,16 @@
+A third-party utility fails ARCH-P001 at the import and ARCH-P002 at the
+go.mod requirement.
+want: ARCH-P001 example.com/core/lib2 -> gopkg.in/yaml.v3
+want: ARCH-P002 example.com/core/lib2 -> gopkg.in/yaml.v3
+-- lib2/go.mod --
+module example.com/core/lib2
+
+go 1.27
+
+require gopkg.in/yaml.v3 v3.0.1
+-- lib2/yaml.go --
+package lib2
+
+import y "gopkg.in/yaml.v3"
+
+var _ = y.Marshal

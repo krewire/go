@@ -1,4 +1,4 @@
-# `styles` (`github.com/krewire/ui/styles`)
+# `styles` (`pkg.krewire.com/go/ui/styles`)
 
 ## Purpose & Design Role
 
@@ -33,7 +33,7 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/krewire/ui/styles"
+	"pkg.krewire.com/go/ui/styles"
 )
 
 func main() {
@@ -50,7 +50,7 @@ func main() {
 
 ## Verification
 
-Run from `https://github.com/krewire/ui/tree/main/styles`:
+Run from `ui/styles`:
 
 ```bash
 gofmt -l .

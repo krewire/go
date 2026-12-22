@@ -18,7 +18,7 @@ Krewire mandates rigorous, deterministic test coverage across all layers:
 
 ### A. Layering & Architectural Invariant Tests
 Verified by [`layering_test.go`](../../devtools/conformance/layering_test.go):
-- `TestFoundationLayering`: Asserts that foundation packages (`errs`, `model`, `version`, `env`, `lifecycle`, `log`) import only the standard library and lower-ranked foundation packages.
+- `TestArchitectureAnalyzer` (`devtools/conformance`): runs `archcheck` over the workspace and fails on any dependency-policy violation (upward import, cycle, unapproved third-party import or `go.mod` requirement); see the [Dependency Policy](../foundation/dependency-policy.md).
 - `TestFoundationNamesNoHigherPackage`: Verifies that foundation packages name zero higher-layer packages in string literals.
 - `TestPackagesNeverImportKiw`: Ensures no foundational domain module ever imports the developer CLI (`krew`).
 - `TestUIDoesNotImportWeb`: Validates that `ui` does not import `web`.

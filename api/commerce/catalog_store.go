@@ -9,7 +9,7 @@ import (
 
 // CatalogStore is the read-mostly persistence port for products and coupons.
 // Core ships MemoryCatalogStore for tests; database implementations belong in
-// krewire/hub or in applications.
+// applications or in a narrowly scoped integration package (see #859).
 type CatalogStore interface {
 	// Products returns the requested products; unknown IDs are absent.
 	Products(ctx context.Context, ids []string) (Catalog, error)

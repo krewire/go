@@ -1,4 +1,4 @@
-# `core` (`github.com/krewire/ui/core`, package `ui`)
+# `core` (`pkg.krewire.com/go/ui/core`, package `ui`)
 
 ## Purpose & Design Role
 
@@ -6,7 +6,7 @@
 
 ## Architectural Position
 
-- **Layer**: Layer 2 (Composition Root within `github.com/krewire/ui`).
+- **Layer**: Layer 2 (Composition Root within `pkg.krewire.com/go/ui`).
 - **Distribution Model**: Model C umbrella package (`package ui`).
 - **Dependencies**: Imports all nine sibling modules (`components`, `dsl`, `editors`, `form`, `kiw`, `node`, `panel`, `styles`, `widget`) plus the Go standard library (`html/template`, `net/http`, `strings`).
 - **Invariants**: Enforced by `architecture_test.go`:
@@ -59,10 +59,10 @@ import (
 	"log"
 	"net/http"
 
-	ui "github.com/krewire/ui/core"
-	"github.com/krewire/ui/form"
-	"github.com/krewire/ui/panel"
-	"github.com/krewire/ui/widget"
+	ui "pkg.krewire.com/go/ui/core"
+	"pkg.krewire.com/go/ui/form"
+	"pkg.krewire.com/go/ui/panel"
+	"pkg.krewire.com/go/ui/widget"
 )
 
 func main() {
@@ -89,7 +89,7 @@ func main() {
 
 ## Verification
 
-Run from `https://github.com/krewire/ui/tree/main/core`:
+Run from `ui/core`:
 
 ```bash
 gofmt -l .

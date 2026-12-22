@@ -1,10 +1,17 @@
 // Package archcheck holds the machine-readable architecture contract of the
 // Krewire ecosystem and the validators that check a dependency graph against
-// it (krewire/krewire#161, #166).
+// it (krewire/krewire#161, #166; dependency policy krewire/krewire#1, #2, #5).
 //
-// The contract file (conformance/architecture.json) is the single source of
-// layers, units, rules, forbidden edges, and exceptions. This package owns the
-// semantics of each stable rule ID; it never carries its own layer table.
+// The contract file (devtools/conformance/architecture.json) is the single
+// source of layers, units, rules, forbidden edges, the official-driver
+// registry, and exceptions. This package owns the semantics of each stable
+// rule ID; it never carries its own layer table.
+//
+// The normative policy is docs/foundation/dependency-policy.md: governed
+// units import the standard library, first-party units in the same or a
+// lower layer (never a higher one), and approved official drivers from the
+// packages the driver record names; the package graph and the unit graph,
+// test imports included, stay acyclic.
 package archcheck
 
 import (
@@ -12,10 +19,14 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
+	"os/exec"
+	"path/filepath"
 	"regexp"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -30,29 +41,39 @@ const DefaultContractPath = "devtools/conformance/architecture.json"
 // docs/foundation/phase0/architecture-contract.md and never changes; a new
 // meaning needs a new ID.
 const (
-	RuleDownward          = "ARCH-L001" // edges point to a lower layer, or a lower rank in a ranked layer
+	RuleDownward          = "ARCH-L001" // no edge points to a higher layer (upward dependency)
 	RulePeerIsolation     = "ARCH-L002" // no edges between peers of an isolated layer
-	RuleAcyclic           = "ARCH-L003" // the unit graph has no cycles
+	RuleAcyclic           = "ARCH-L003" // the unit (module) graph has no cycles, test imports included
 	RuleForbiddenEdge     = "ARCH-L004" // explicitly prohibited edges
-	RuleFoundationLiteral = "ARCH-L005" // ranked-layer units name no higher unit in string literals
-	RulePortAdapter       = "ARCH-P001" // core units import only the standard library and core units
+	RuleFoundationLiteral = "ARCH-L005" // foundation-layer units name no higher unit in string literals
+	RulePackageAcyclic    = "ARCH-L006" // the package graph has no cycles, test imports included
+	RulePortAdapter       = "ARCH-P001" // governed units import only stdlib, first-party units, and approved drivers
+	RuleManifest          = "ARCH-P002" // governed go.mod files require only first-party modules and approved driver closures
 	RuleInventory         = "ARCH-C001" // go.work modules and contract core units agree
 	RuleOrphanCode        = "ARCH-W001" // no Go files outside workspace modules
-	RuleExceptionExpired  = "ARCH-X001" // an exception is past its review date
-	RuleExceptionStale    = "ARCH-X002" // an exception matches no finding
+	RuleExceptionExpired  = "ARCH-X001" // an exception or driver record is past its review date
+	RuleExceptionStale    = "ARCH-X002" // an exception or approved driver matches nothing
 )
 
 // knownRules lists every rule this package implements. The contract must
 // declare exactly this set, so a rule cannot be dropped silently.
 var knownRules = []string{RuleDownward, RulePeerIsolation, RuleAcyclic, RuleForbiddenEdge,
-	RuleFoundationLiteral, RulePortAdapter, RuleInventory, RuleOrphanCode, RuleExceptionExpired, RuleExceptionStale}
+	RuleFoundationLiteral, RulePackageAcyclic, RulePortAdapter, RuleManifest, RuleInventory, RuleOrphanCode,
+	RuleExceptionExpired, RuleExceptionStale}
 
-// Intra-layer policies.
+// Intra-layer policies. The former "ranked" policy (same-layer edges only
+// toward a lower rank) is obsolete: krewire/krewire#1 replaced it with
+// controlled same-layer interoperability, so contracts that still use it are
+// rejected instead of being silently reinterpreted.
 const (
-	IntraRanked   = "ranked"   // same-layer edges must point to a strictly lower rank
 	IntraAcyclic  = "acyclic"  // same-layer edges are allowed if the graph stays acyclic
-	IntraIsolated = "isolated" // same-layer edges between different units are prohibited
+	IntraIsolated = "isolated" // same-layer edges between different units are prohibited (product/platform peers)
 )
+
+// intraObsolete maps retired intra-layer policies to the reason they were retired.
+var intraObsolete = map[string]string{
+	"ranked": "obsolete since contract 2.0.0: same-layer imports are allowed when acyclic (krewire/krewire#1); use acyclic",
+}
 
 // Unit kinds. Only KindCore is subject to ARCH-P001.
 const (
@@ -71,6 +92,15 @@ const (
 	ScopeAll  = "all"
 )
 
+// Driver record statuses. Only an approved record permits imports; a
+// proposed record documents a candidate whose provenance or approval is still
+// open, and a rejected record documents a candidate that does not qualify.
+const (
+	DriverApproved = "approved"
+	DriverProposed = "proposed"
+	DriverRejected = "rejected"
+)
+
 // Contract is the decoded architecture contract.
 type Contract struct {
 	Schema         string          `json:"schema"`
@@ -79,6 +109,7 @@ type Contract struct {
 	Units          []Unit          `json:"units"`
 	Rules          []Rule          `json:"rules"`
 	ForbiddenEdges []ForbiddenEdge `json:"forbiddenEdges"`
+	Drivers        []Driver        `json:"drivers"`
 	Exceptions     []Exception     `json:"exceptions"`
 }
 
@@ -94,7 +125,6 @@ type Unit struct {
 	Path   string `json:"path"`
 	Dir    string `json:"dir,omitempty"` // repository-relative directory; empty for external units
 	Layer  int    `json:"layer"`
-	Rank   int    `json:"rank,omitempty"`
 	Kind   string `json:"kind"`
 	Source string `json:"source"` // "go.work" (verified on disk) or "documentation"
 }
@@ -112,6 +142,33 @@ type ForbiddenEdge struct {
 	From      string `json:"from"`
 	To        string `json:"to"`
 	Rationale string `json:"rationale"`
+}
+
+// Driver is one record of the official-driver exception registry
+// (docs/foundation/dependency-policy.md, "Official-driver exception"). An
+// approved record lets exactly the Importers packages (and their tests)
+// import the listed Packages of Module, and lets the importers' go.mod files
+// require Module at Version plus the Closure modules at their exact versions.
+// Nothing else is permitted by a driver record.
+type Driver struct {
+	ID                string   `json:"id"`     // DRV-NNN
+	Status            string   `json:"status"` // approved, proposed, rejected
+	Module            string   `json:"module"`
+	Version           string   `json:"version"`   // exact version required in go.mod
+	Packages          []string `json:"packages"`  // import paths (path-element prefixes) the importers may import
+	Importers         []string `json:"importers"` // exact first-party package paths allowed to import Packages
+	IntegrationTarget string   `json:"integrationTarget"`
+	CanonicalSource   string   `json:"canonicalSource"`
+	Owner             string   `json:"owner"`
+	License           string   `json:"license"`
+	MaintenanceReview string   `json:"maintenanceReview"`
+	SecurityReview    string   `json:"securityReview"`
+	Closure           []string `json:"closure"` // module@version entries the driver requires transitively
+	Rationale         string   `json:"rationale"`
+	Maintainer        string   `json:"maintainer"`
+	ReviewedOn        string   `json:"reviewedOn"` // YYYY-MM-DD
+	ReviewBy          string   `json:"reviewBy"`   // YYYY-MM-DD, inclusive
+	Tracking          string   `json:"tracking"`
 }
 
 // Exception suspends one rule for one bounded edge until ReviewBy.
@@ -133,6 +190,8 @@ var ErrContract = errors.New("archcheck: invalid contract")
 var (
 	ruleIDRe  = regexp.MustCompile(`^ARCH-[A-Z][0-9]{3}$`)
 	excIDRe   = regexp.MustCompile(`^EXC-[0-9]{3}$`)
+	drvIDRe   = regexp.MustCompile(`^DRV-[0-9]{3}$`)
+	modVerRe  = regexp.MustCompile(`^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.\-]+)?(\+incompatible)?$`)
 	semverRe  = regexp.MustCompile(`^[0-9]+\.[0-9]+\.[0-9]+$`)
 	boundedRe = regexp.MustCompile(`^[a-z0-9.\-]+\.[a-z]+(/[A-Za-z0-9._~\-]+)+$`)
 )
@@ -176,8 +235,10 @@ func (c *Contract) Validate() error {
 		if _, dup := layers[l.ID]; dup {
 			bad("layer %d declared twice", l.ID)
 		}
-		if !slices.Contains([]string{IntraRanked, IntraAcyclic, IntraIsolated}, l.Intra) {
-			bad("layer %d: intra %q is not ranked|acyclic|isolated", l.ID, l.Intra)
+		if why, ok := intraObsolete[l.Intra]; ok {
+			bad("layer %d: intra %q is %s", l.ID, l.Intra, why)
+		} else if !slices.Contains([]string{IntraAcyclic, IntraIsolated}, l.Intra) {
+			bad("layer %d: intra %q is not acyclic|isolated", l.ID, l.Intra)
 		}
 		layers[l.ID] = l
 	}
@@ -228,6 +289,7 @@ func (c *Contract) Validate() error {
 			bad("forbidden edge %s -> %s: needs a declared from unit, a target, and a rationale", f.From, f.To)
 		}
 	}
+	c.validateDrivers(units, bad)
 	seen := map[string]bool{}
 	for _, e := range c.Exceptions {
 		if !excIDRe.MatchString(e.ID) || seen[e.ID] {
@@ -257,6 +319,92 @@ func (c *Contract) Validate() error {
 		return fmt.Errorf("%w:\n  %s", ErrContract, strings.Join(errs, "\n  "))
 	}
 	return nil
+}
+
+// validateDrivers checks the official-driver registry. Every record needs
+// every documented field; an approved record may not carry an unverified
+// placeholder in any field, so approval cannot outrun verification.
+func (c *Contract) validateDrivers(units map[string]bool, bad func(string, ...any)) {
+	seen := map[string]bool{}
+	mods := map[string]bool{}
+	for _, d := range c.Drivers {
+		if !drvIDRe.MatchString(d.ID) || seen[d.ID] {
+			bad("driver %q: malformed or duplicate ID", d.ID)
+		}
+		seen[d.ID] = true
+		if !slices.Contains([]string{DriverApproved, DriverProposed, DriverRejected}, d.Status) {
+			bad("driver %s: status %q is not approved|proposed|rejected", d.ID, d.Status)
+		}
+		if !boundedRe.MatchString(d.Module) || IsStdlib(d.Module) || c.Resolve(d.Module) != nil {
+			bad("driver %s: module %q must be a third-party module path", d.ID, d.Module)
+		}
+		if mods[d.Module] {
+			bad("driver %s: module %s already has a record", d.ID, d.Module)
+		}
+		mods[d.Module] = true
+		if !modVerRe.MatchString(d.Version) {
+			bad("driver %s: version %q is not an exact module version", d.ID, d.Version)
+		}
+		if len(d.Packages) == 0 || len(d.Importers) == 0 {
+			bad("driver %s: packages and importers are required", d.ID)
+		}
+		for _, p := range d.Packages {
+			if !hasPathPrefix(p, d.Module) {
+				bad("driver %s: package %q is not inside module %s", d.ID, p, d.Module)
+			}
+		}
+		for _, imp := range d.Importers {
+			u := c.Resolve(imp)
+			if u == nil || !units[u.Path] || u.Kind != KindCore {
+				bad("driver %s: importer %q is not a package of a governed unit", d.ID, imp)
+			}
+		}
+		for _, cl := range d.Closure {
+			m, v, ok := strings.Cut(cl, "@")
+			if !ok || !boundedRe.MatchString(m) || !modVerRe.MatchString(v) {
+				bad("driver %s: closure entry %q is not module@version", d.ID, cl)
+			}
+		}
+		fields := map[string]string{"integrationTarget": d.IntegrationTarget, "canonicalSource": d.CanonicalSource,
+			"owner": d.Owner, "license": d.License, "maintenanceReview": d.MaintenanceReview,
+			"securityReview": d.SecurityReview, "rationale": d.Rationale, "maintainer": d.Maintainer, "tracking": d.Tracking}
+		for _, k := range slices.Sorted(maps.Keys(fields)) {
+			v := strings.TrimSpace(fields[k])
+			if v == "" {
+				bad("driver %s: %s is required", d.ID, k)
+			}
+			if d.Status == DriverApproved && strings.Contains(strings.ToLower(v), "unverified") {
+				bad("driver %s: approved record has an unverified %s", d.ID, k)
+			}
+		}
+		for k, v := range map[string]string{"reviewedOn": d.ReviewedOn, "reviewBy": d.ReviewBy} {
+			if _, err := time.Parse(time.DateOnly, v); err != nil {
+				bad("driver %s: %s %q is not YYYY-MM-DD", d.ID, k, v)
+			}
+		}
+	}
+}
+
+// DriverFor returns the driver record whose module contains importPath, or nil.
+func (c *Contract) DriverFor(importPath string) *Driver {
+	for i := range c.Drivers {
+		if hasPathPrefix(importPath, c.Drivers[i].Module) {
+			return &c.Drivers[i]
+		}
+	}
+	return nil
+}
+
+// FoundationLayer is the lowest declared non-stdlib layer. Its units may not
+// name a higher unit even in string literals (ARCH-L005).
+func (c *Contract) FoundationLayer() int {
+	f := -1
+	for _, l := range c.Layers {
+		if l.ID > 0 && (f < 0 || l.ID < f) {
+			f = l.ID
+		}
+	}
+	return f
 }
 
 // Layer returns the layer with id.
@@ -307,9 +455,55 @@ func hasPathPrefix(p, prefix string) bool {
 	return p == prefix || strings.HasPrefix(p, prefix+"/")
 }
 
-// IsStdlib reports whether an import path belongs to the standard library:
-// its first element has no dot.
+// IsStdlib reports whether an import path belongs to the Go standard
+// library. A path qualifies only if its first element has no dot (Go's own
+// rule for module paths) and, when GOROOT can be located, the package
+// directory exists under GOROOT/src, so a dotless non-standard path is not
+// mistaken for the standard library. "C" (cgo) counts as standard.
 func IsStdlib(p string) bool {
 	first, _, _ := strings.Cut(p, "/")
-	return !strings.Contains(first, ".")
+	if p == "" || strings.Contains(first, ".") {
+		return false
+	}
+	if p == "C" {
+		return true
+	}
+	src := gorootSrc()
+	if src == "" {
+		return true
+	}
+	stdCache.Lock()
+	defer stdCache.Unlock()
+	if v, ok := stdCache.m[p]; ok {
+		return v
+	}
+	fi, err := os.Stat(filepath.Join(src, filepath.FromSlash(p)))
+	v := err == nil && fi.IsDir()
+	stdCache.m[p] = v
+	return v
 }
+
+var stdCache = struct {
+	sync.Mutex
+	m map[string]bool
+}{m: map[string]bool{}}
+
+// gorootSrc locates GOROOT/src: $GOROOT, then `go env GOROOT`. It returns
+// "" when neither is available, in which case IsStdlib falls back to the
+// first-element rule.
+var gorootSrc = sync.OnceValue(func() string {
+	root := os.Getenv("GOROOT")
+	if root == "" {
+		if out, err := exec.Command("go", "env", "GOROOT").Output(); err == nil {
+			root = strings.TrimSpace(string(out))
+		}
+	}
+	if root == "" {
+		return ""
+	}
+	src := filepath.Join(root, "src")
+	if fi, err := os.Stat(filepath.Join(src, "fmt")); err != nil || !fi.IsDir() {
+		return ""
+	}
+	return src
+})

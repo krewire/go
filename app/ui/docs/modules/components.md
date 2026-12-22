@@ -1,4 +1,4 @@
-# `components` (`github.com/krewire/ui/components`)
+# `components` (`pkg.krewire.com/go/ui/components`)
 
 ## Purpose & Design Role
 
@@ -11,7 +11,7 @@ Downstream consumers—including `core` (`ui.ComponentsFS`), static-site generat
 - **Layer**: Layer 2 (Modular Domain Libraries & Design System).
 - **Distribution Model**: Model C package distribution (`go:embed *.kiw`).
 - **Dependencies**: Go standard library only (`embed`, `encoding/json`, `fmt`, `sort`, `strings`). Zero external `require` directives in `components/go.mod`.
-- **Dependents**: `github.com/krewire/ui/core` re-exports `components.FS` as `ui.ComponentsFS`; `web/ssg` loads built-in `.kiw` tags from it.
+- **Dependents**: `pkg.krewire.com/go/ui/core` re-exports `components.FS` as `ui.ComponentsFS`; `web/ssg` loads built-in `.kiw` tags from it.
 
 ## Core Concepts & APIs
 
@@ -43,7 +43,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/krewire/ui/components"
+	"pkg.krewire.com/go/ui/components"
 )
 
 func main() {
@@ -74,7 +74,7 @@ func main() {
 
 ## Verification
 
-Run from `https://github.com/krewire/ui/tree/main/components` (or repository root via `go.work`):
+Run from `ui/components` (or repository root via `go.work`):
 
 ```bash
 gofmt -l .

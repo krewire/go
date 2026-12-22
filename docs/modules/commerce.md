@@ -145,7 +145,7 @@ Errors are `*FeeError` with a `Code`: `invalid_input`, `invalid_schedule`, `chan
 
 ## Catalog and pricing
 
-Catalog types are data plus validation; storage and rendering live elsewhere (`CatalogStore` has an in-memory implementation; database stores belong in `krewire/hub` or the application, checkout pages in `krewire/ui`).
+Catalog types are data plus validation; storage and rendering live elsewhere (`CatalogStore` has an in-memory implementation; database stores belong in the application or in a narrowly scoped integration package of the `data` module (see #859), checkout pages in the `ui` module).
 
 - **Kinds**: a physical product needs `WeightGrams > 0` and an address at checkout; a digital product never needs an address and may carry an https `DeliveryURL`. `RequiredBuyerFields(kinds...)` returns `name`, `phone`, plus `email` for digital and `address` for physical.
 - **Variants** carry their own SKU, stock (`TrackStock`, `Stock`) and optional `Price`; the product price is the fallback.

@@ -9,14 +9,14 @@
 //	krewire-<version>/
 //	  SOURCE-WORKSPACE.json   repositories, commits, and workspace members
 //	  krewire/                github.com/krewire/go at the release commit
-//	  hub/                    github.com/krewire/go at the recorded commit
-//	  ui/                     github.com/krewire/ui at the recorded commit
 //
 // so krewire/go.work resolves every "use" entry without network access to
 // sibling repositories. Only committed content is bundled (git archive), every
 // header is normalized (mtime = SOURCE_DATE_EPOCH, uid/gid 0, no user names),
 // and gzip carries no name or timestamp, so the same inputs produce
-// byte-identical output.
+// byte-identical output. The former hub and ui sibling repositories were
+// absorbed into krewire/go, so release builds pass a single -repo; additional
+// -repo flags remain supported for workspaces that reference sibling checkouts.
 //
 // The tool is standalone (GOWORK=off, stdlib only) and is not a member of the
 // Core workspace.
@@ -24,7 +24,7 @@
 // Usage:
 //
 //	srcbundle -version v0.3.0 -epoch 1764547200 -out dist/krewire-v0.3.0-source.tar.gz \
-//	    -repo krewire=. -repo hub=../hub -repo ui=../ui
+//	    -repo krewire=.
 //
 // The first -repo is the primary repository; its go.work is validated.
 package main

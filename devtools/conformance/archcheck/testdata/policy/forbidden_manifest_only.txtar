@@ -1,0 +1,8 @@
+A requirement no package imports is still a manifest violation (ARCH-P002).
+want: ARCH-P002 example.com/core/lib3 -> github.com/example/leftpad
+-- lib3/go.mod --
+module example.com/core/lib3
+
+go 1.27
+
+require github.com/example/leftpad v1.0.0 // indirect

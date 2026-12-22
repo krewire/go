@@ -1,0 +1,6 @@
+An approved driver may only be imported by the packages its record lists.
+want: ARCH-P001 example.com/core/lib1/other -> github.com/example/officialdb
+-- lib1/other/other.go --
+package other
+
+import _ "github.com/example/officialdb"

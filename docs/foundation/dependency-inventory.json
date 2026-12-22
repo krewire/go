@@ -1,0 +1,2378 @@
+{
+  "schema": "krewire.dependency-inventory/v1",
+  "commit": "5e4247b45520533fad5f5963500106057d09cb63",
+  "dirty": false,
+  "goVersion": "go1.27.4",
+  "contractVersion": "2.0.0",
+  "manifestDigest": "a6a4598a776c57d246839a967a7e0a860ba671f8f319a333daae950de360f63c",
+  "platforms": [
+    "linux/amd64",
+    "linux/amd64+cgo",
+    "darwin/arm64",
+    "windows/amd64",
+    "js/wasm"
+  ],
+  "modules": [
+    {
+      "dir": "core",
+      "path": "pkg.krewire.com/go/core",
+      "layer": 1,
+      "requires": [
+        {
+          "module": "github.com/kr/pretty",
+          "version": "v0.3.0",
+          "indirect": false,
+          "usage": "manifest-only",
+          "why": [
+            "pkg.krewire.com/go/core/config",
+            "gopkg.in/yaml.v3",
+            "gopkg.in/yaml.v3.test",
+            "gopkg.in/check.v1",
+            "github.com/kr/pretty"
+          ]
+        },
+        {
+          "module": "gopkg.in/check.v1",
+          "version": "v1.0.0-20201130134442-10cb98267c6c",
+          "indirect": false,
+          "usage": "manifest-only",
+          "why": [
+            "pkg.krewire.com/go/core/config",
+            "gopkg.in/yaml.v3",
+            "gopkg.in/yaml.v3.test",
+            "gopkg.in/check.v1"
+          ]
+        },
+        {
+          "module": "gopkg.in/yaml.v3",
+          "version": "v3.0.1",
+          "indirect": false,
+          "usage": "prod-direct",
+          "why": [
+            "pkg.krewire.com/go/core/config",
+            "gopkg.in/yaml.v3"
+          ]
+        }
+      ],
+      "directProd": [
+        {
+          "import": "gopkg.in/yaml.v3",
+          "module": "gopkg.in/yaml.v3",
+          "importers": [
+            "pkg.krewire.com/go/core/config"
+          ]
+        }
+      ],
+      "directTest": [],
+      "closureProd": [
+        "gopkg.in/yaml.v3@v3.0.1"
+      ],
+      "closureTest": [
+        "github.com/chai2010/webp@v1.4.0",
+        "github.com/disintegration/imaging@v1.6.2",
+        "github.com/tdewolff/minify/v2@v2.24.19",
+        "github.com/tdewolff/parse/v2@v2.8.16",
+        "golang.org/x/image@v0.0.0-20211028202545-6944b10bf410",
+        "golang.org/x/net@v0.62.0"
+      ],
+      "tooling": [],
+      "undeclared": [
+        "github.com/chai2010/webp",
+        "github.com/disintegration/imaging",
+        "github.com/tdewolff/minify/v2",
+        "github.com/tdewolff/parse/v2",
+        "golang.org/x/image",
+        "golang.org/x/net"
+      ]
+    },
+    {
+      "dir": "api",
+      "path": "pkg.krewire.com/go/api",
+      "layer": 2,
+      "requires": [],
+      "directProd": [],
+      "directTest": [],
+      "closureProd": [
+        "github.com/chai2010/webp@v1.4.0",
+        "github.com/disintegration/imaging@v1.6.2",
+        "github.com/tdewolff/minify/v2@v2.24.19",
+        "github.com/tdewolff/parse/v2@v2.8.16",
+        "golang.org/x/image@v0.0.0-20211028202545-6944b10bf410",
+        "golang.org/x/net@v0.62.0",
+        "gopkg.in/yaml.v3@v3.0.1"
+      ],
+      "closureTest": [],
+      "tooling": [],
+      "undeclared": [
+        "github.com/chai2010/webp",
+        "github.com/disintegration/imaging",
+        "github.com/tdewolff/minify/v2",
+        "github.com/tdewolff/parse/v2",
+        "golang.org/x/image",
+        "golang.org/x/net",
+        "gopkg.in/yaml.v3"
+      ]
+    },
+    {
+      "dir": "data",
+      "path": "pkg.krewire.com/go/data",
+      "layer": 2,
+      "requires": [
+        {
+          "module": "filippo.io/edwards25519",
+          "version": "v1.2.0",
+          "indirect": false,
+          "usage": "prod-transitive",
+          "why": [
+            "pkg.krewire.com/go/data/mysql",
+            "github.com/go-sql-driver/mysql",
+            "filippo.io/edwards25519"
+          ]
+        },
+        {
+          "module": "github.com/dustin/go-humanize",
+          "version": "v1.1.0",
+          "indirect": false,
+          "usage": "prod-transitive",
+          "why": [
+            "pkg.krewire.com/go/data/sqlite",
+            "modernc.org/sqlite",
+            "modernc.org/libc",
+            "github.com/dustin/go-humanize"
+          ]
+        },
+        {
+          "module": "github.com/go-sql-driver/mysql",
+          "version": "v1.10.1",
+          "indirect": false,
+          "usage": "prod-direct",
+          "why": [
+            "pkg.krewire.com/go/data/mysql",
+            "github.com/go-sql-driver/mysql"
+          ]
+        },
+        {
+          "module": "github.com/google/uuid",
+          "version": "v1.6.0",
+          "indirect": false,
+          "usage": "prod-transitive",
+          "why": [
+            "pkg.krewire.com/go/data/sqlite",
+            "modernc.org/sqlite",
+            "modernc.org/libc",
+            "github.com/google/uuid"
+          ]
+        },
+        {
+          "module": "github.com/jackc/pgpassfile",
+          "version": "v1.0.0",
+          "indirect": false,
+          "usage": "prod-transitive",
+          "why": [
+            "pkg.krewire.com/go/data/postgres",
+            "github.com/jackc/pgx/v5/stdlib",
+            "github.com/jackc/pgx/v5/pgconn",
+            "github.com/jackc/pgpassfile"
+          ]
+        },
+        {
+          "module": "github.com/jackc/pgservicefile",
+          "version": "v0.0.0-20240606120523-5a60cdf6a761",
+          "indirect": false,
+          "usage": "prod-transitive",
+          "why": [
+            "pkg.krewire.com/go/data/postgres",
+            "github.com/jackc/pgx/v5/stdlib",
+            "github.com/jackc/pgx/v5/pgconn",
+            "github.com/jackc/pgservicefile"
+          ]
+        },
+        {
+          "module": "github.com/jackc/pgx/v5",
+          "version": "v5.7.2",
+          "indirect": false,
+          "usage": "prod-direct",
+          "why": [
+            "pkg.krewire.com/go/data/postgres",
+            "github.com/jackc/pgx/v5/stdlib"
+          ]
+        },
+        {
+          "module": "github.com/jackc/puddle/v2",
+          "version": "v2.2.3",
+          "indirect": false,
+          "usage": "prod-transitive",
+          "why": [
+            "pkg.krewire.com/go/data/postgres",
+            "github.com/jackc/pgx/v5/stdlib",
+            "github.com/jackc/pgx/v5/pgxpool",
+            "github.com/jackc/puddle/v2"
+          ]
+        },
+        {
+          "module": "github.com/mattn/go-isatty",
+          "version": "v0.0.24",
+          "indirect": false,
+          "usage": "prod-transitive",
+          "why": [
+            "pkg.krewire.com/go/data/sqlite",
+            "modernc.org/sqlite",
+            "modernc.org/libc",
+            "github.com/mattn/go-isatty"
+          ]
+        },
+        {
+          "module": "github.com/ncruces/go-strftime",
+          "version": "v1.1.0",
+          "indirect": false,
+          "usage": "prod-transitive",
+          "why": [
+            "pkg.krewire.com/go/data/sqlite",
+            "modernc.org/sqlite",
+            "modernc.org/libc",
+            "github.com/ncruces/go-strftime"
+          ]
+        },
+        {
+          "module": "github.com/remyoudompheng/bigfft",
+          "version": "v0.0.0-20230129092748-24d4a6f8daec",
+          "indirect": false,
+          "usage": "prod-transitive",
+          "why": [
+            "pkg.krewire.com/go/data/sqlite",
+            "modernc.org/sqlite",
+            "modernc.org/libc",
+            "modernc.org/mathutil",
+            "github.com/remyoudompheng/bigfft"
+          ]
+        },
+        {
+          "module": "golang.org/x/sync",
+          "version": "v0.24.0",
+          "indirect": false,
+          "usage": "prod-transitive",
+          "why": [
+            "pkg.krewire.com/go/data/postgres",
+            "github.com/jackc/pgx/v5/stdlib",
+            "github.com/jackc/pgx/v5/pgxpool",
+            "github.com/jackc/puddle/v2",
+            "golang.org/x/sync/semaphore"
+          ]
+        },
+        {
+          "module": "golang.org/x/sys",
+          "version": "v0.49.0",
+          "indirect": false,
+          "usage": "prod-transitive",
+          "why": [
+            "pkg.krewire.com/go/data/sqlite",
+            "modernc.org/sqlite",
+            "golang.org/x/sys/unix"
+          ]
+        },
+        {
+          "module": "golang.org/x/text",
+          "version": "v0.41.0",
+          "indirect": false,
+          "usage": "prod-transitive",
+          "why": [
+            "pkg.krewire.com/go/data/postgres",
+            "github.com/jackc/pgx/v5/stdlib",
+            "github.com/jackc/pgx/v5/pgconn",
+            "golang.org/x/text/secure/precis"
+          ]
+        },
+        {
+          "module": "modernc.org/libc",
+          "version": "v1.80.1",
+          "indirect": false,
+          "usage": "prod-transitive",
+          "why": [
+            "pkg.krewire.com/go/data/sqlite",
+            "modernc.org/sqlite",
+            "modernc.org/libc"
+          ]
+        },
+        {
+          "module": "modernc.org/mathutil",
+          "version": "v1.7.1",
+          "indirect": false,
+          "usage": "prod-transitive",
+          "why": [
+            "pkg.krewire.com/go/data/sqlite",
+            "modernc.org/sqlite",
+            "modernc.org/libc",
+            "modernc.org/mathutil"
+          ]
+        },
+        {
+          "module": "modernc.org/memory",
+          "version": "v1.12.1",
+          "indirect": false,
+          "usage": "prod-transitive",
+          "why": [
+            "pkg.krewire.com/go/data/sqlite",
+            "modernc.org/sqlite",
+            "modernc.org/libc",
+            "modernc.org/memory"
+          ]
+        },
+        {
+          "module": "modernc.org/sqlite",
+          "version": "v1.36.0",
+          "indirect": false,
+          "usage": "prod-direct",
+          "why": [
+            "pkg.krewire.com/go/data/sqlite",
+            "modernc.org/sqlite"
+          ]
+        }
+      ],
+      "directProd": [
+        {
+          "import": "github.com/go-sql-driver/mysql",
+          "module": "github.com/go-sql-driver/mysql",
+          "importers": [
+            "pkg.krewire.com/go/data/mysql"
+          ]
+        },
+        {
+          "import": "github.com/jackc/pgx/v5/stdlib",
+          "module": "github.com/jackc/pgx/v5",
+          "importers": [
+            "pkg.krewire.com/go/data/postgres"
+          ]
+        },
+        {
+          "import": "modernc.org/sqlite",
+          "module": "modernc.org/sqlite",
+          "importers": [
+            "pkg.krewire.com/go/data/sqlite"
+          ]
+        }
+      ],
+      "directTest": [],
+      "closureProd": [
+        "filippo.io/edwards25519@v1.2.0",
+        "github.com/dustin/go-humanize@v1.1.0",
+        "github.com/go-sql-driver/mysql@v1.10.1",
+        "github.com/google/uuid@v1.6.0",
+        "github.com/jackc/pgpassfile@v1.0.0",
+        "github.com/jackc/pgservicefile@v0.0.0-20240606120523-5a60cdf6a761",
+        "github.com/jackc/pgx/v5@v5.7.2",
+        "github.com/jackc/puddle/v2@v2.2.3",
+        "github.com/mattn/go-isatty@v0.0.24",
+        "github.com/ncruces/go-strftime@v1.1.0",
+        "github.com/remyoudompheng/bigfft@v0.0.0-20230129092748-24d4a6f8daec",
+        "golang.org/x/crypto@v0.58.0",
+        "golang.org/x/sync@v0.24.0",
+        "golang.org/x/sys@v0.49.0",
+        "golang.org/x/text@v0.43.0",
+        "modernc.org/libc@v1.80.1",
+        "modernc.org/mathutil@v1.7.1",
+        "modernc.org/memory@v1.12.1",
+        "modernc.org/sqlite@v1.36.0"
+      ],
+      "closureTest": [],
+      "tooling": [],
+      "undeclared": [
+        "golang.org/x/crypto"
+      ]
+    },
+    {
+      "dir": "security",
+      "path": "pkg.krewire.com/go/security",
+      "layer": 2,
+      "requires": [
+        {
+          "module": "golang.org/x/net",
+          "version": "v0.62.0",
+          "indirect": false,
+          "usage": "prod-direct",
+          "why": [
+            "pkg.krewire.com/go/security/http",
+            "golang.org/x/net/html"
+          ]
+        }
+      ],
+      "directProd": [
+        {
+          "import": "golang.org/x/crypto/pbkdf2",
+          "module": "golang.org/x/crypto",
+          "importers": [
+            "pkg.krewire.com/go/security/auth/identity"
+          ]
+        },
+        {
+          "import": "golang.org/x/net/html",
+          "module": "golang.org/x/net",
+          "importers": [
+            "pkg.krewire.com/go/security/http"
+          ]
+        }
+      ],
+      "directTest": [],
+      "closureProd": [
+        "github.com/chai2010/webp@v1.4.0",
+        "github.com/disintegration/imaging@v1.6.2",
+        "github.com/dustin/go-humanize@v1.1.0",
+        "github.com/google/uuid@v1.6.0",
+        "github.com/jackc/pgpassfile@v1.0.0",
+        "github.com/jackc/pgservicefile@v0.0.0-20240606120523-5a60cdf6a761",
+        "github.com/jackc/pgx/v5@v5.7.2",
+        "github.com/jackc/puddle/v2@v2.2.3",
+        "github.com/mattn/go-isatty@v0.0.24",
+        "github.com/ncruces/go-strftime@v1.1.0",
+        "github.com/remyoudompheng/bigfft@v0.0.0-20230129092748-24d4a6f8daec",
+        "github.com/tdewolff/minify/v2@v2.24.19",
+        "github.com/tdewolff/parse/v2@v2.8.16",
+        "golang.org/x/crypto@v0.58.0",
+        "golang.org/x/image@v0.0.0-20211028202545-6944b10bf410",
+        "golang.org/x/net@v0.62.0",
+        "golang.org/x/sync@v0.24.0",
+        "golang.org/x/sys@v0.49.0",
+        "golang.org/x/text@v0.43.0",
+        "gopkg.in/yaml.v3@v3.0.1",
+        "modernc.org/libc@v1.80.1",
+        "modernc.org/mathutil@v1.7.1",
+        "modernc.org/memory@v1.12.1",
+        "modernc.org/sqlite@v1.36.0"
+      ],
+      "closureTest": [],
+      "tooling": [],
+      "undeclared": [
+        "github.com/chai2010/webp",
+        "github.com/disintegration/imaging",
+        "github.com/dustin/go-humanize",
+        "github.com/google/uuid",
+        "github.com/jackc/pgpassfile",
+        "github.com/jackc/pgservicefile",
+        "github.com/jackc/pgx/v5",
+        "github.com/jackc/puddle/v2",
+        "github.com/mattn/go-isatty",
+        "github.com/ncruces/go-strftime",
+        "github.com/remyoudompheng/bigfft",
+        "github.com/tdewolff/minify/v2",
+        "github.com/tdewolff/parse/v2",
+        "golang.org/x/crypto",
+        "golang.org/x/image",
+        "golang.org/x/sync",
+        "golang.org/x/sys",
+        "golang.org/x/text",
+        "gopkg.in/yaml.v3",
+        "modernc.org/libc",
+        "modernc.org/mathutil",
+        "modernc.org/memory",
+        "modernc.org/sqlite"
+      ]
+    },
+    {
+      "dir": "messaging",
+      "path": "pkg.krewire.com/go/messaging",
+      "layer": 2,
+      "requires": [],
+      "directProd": [],
+      "directTest": [],
+      "closureProd": [],
+      "closureTest": [],
+      "tooling": [],
+      "undeclared": []
+    },
+    {
+      "dir": "observability",
+      "path": "pkg.krewire.com/go/observability",
+      "layer": 2,
+      "requires": [],
+      "directProd": [],
+      "directTest": [],
+      "closureProd": [],
+      "closureTest": [],
+      "tooling": [],
+      "undeclared": []
+    },
+    {
+      "dir": "async",
+      "path": "pkg.krewire.com/go/async",
+      "layer": 2,
+      "requires": [],
+      "directProd": [],
+      "directTest": [],
+      "closureProd": [],
+      "closureTest": [],
+      "tooling": [],
+      "undeclared": []
+    },
+    {
+      "dir": "runtime",
+      "path": "pkg.krewire.com/go/runtime",
+      "layer": 2,
+      "requires": [
+        {
+          "module": "github.com/kr/pretty",
+          "version": "v0.3.0",
+          "indirect": false,
+          "usage": "manifest-only",
+          "why": [
+            "pkg.krewire.com/go/runtime/workgraph",
+            "gopkg.in/yaml.v3",
+            "gopkg.in/yaml.v3.test",
+            "gopkg.in/check.v1",
+            "github.com/kr/pretty"
+          ]
+        },
+        {
+          "module": "golang.org/x/net",
+          "version": "v0.62.0",
+          "indirect": false,
+          "usage": "prod-direct",
+          "why": [
+            "pkg.krewire.com/go/runtime/wasm/mount",
+            "golang.org/x/net/html"
+          ]
+        },
+        {
+          "module": "golang.org/x/text",
+          "version": "v0.43.0",
+          "indirect": false,
+          "usage": "manifest-only"
+        },
+        {
+          "module": "gopkg.in/check.v1",
+          "version": "v1.0.0-20201130134442-10cb98267c6c",
+          "indirect": false,
+          "usage": "manifest-only",
+          "why": [
+            "pkg.krewire.com/go/runtime/workgraph",
+            "gopkg.in/yaml.v3",
+            "gopkg.in/yaml.v3.test",
+            "gopkg.in/check.v1"
+          ]
+        },
+        {
+          "module": "gopkg.in/yaml.v3",
+          "version": "v3.0.1",
+          "indirect": false,
+          "usage": "prod-direct",
+          "why": [
+            "pkg.krewire.com/go/runtime/workgraph",
+            "gopkg.in/yaml.v3"
+          ]
+        }
+      ],
+      "directProd": [
+        {
+          "import": "golang.org/x/net/html",
+          "module": "golang.org/x/net",
+          "importers": [
+            "pkg.krewire.com/go/runtime/wasm/mount"
+          ]
+        },
+        {
+          "import": "gopkg.in/yaml.v3",
+          "module": "gopkg.in/yaml.v3",
+          "importers": [
+            "pkg.krewire.com/go/runtime/workgraph"
+          ]
+        }
+      ],
+      "directTest": [],
+      "closureProd": [
+        "golang.org/x/net@v0.62.0",
+        "gopkg.in/yaml.v3@v3.0.1"
+      ],
+      "closureTest": [
+        "github.com/chai2010/webp@v1.4.0",
+        "github.com/disintegration/imaging@v1.6.2",
+        "github.com/tdewolff/minify/v2@v2.24.19",
+        "github.com/tdewolff/parse/v2@v2.8.16",
+        "golang.org/x/image@v0.0.0-20211028202545-6944b10bf410"
+      ],
+      "tooling": [],
+      "undeclared": [
+        "github.com/chai2010/webp",
+        "github.com/disintegration/imaging",
+        "github.com/tdewolff/minify/v2",
+        "github.com/tdewolff/parse/v2",
+        "golang.org/x/image"
+      ]
+    },
+    {
+      "dir": "web",
+      "path": "pkg.krewire.com/go/web",
+      "layer": 2,
+      "requires": [
+        {
+          "module": "github.com/chai2010/webp",
+          "version": "v1.4.0",
+          "indirect": false,
+          "usage": "prod-direct",
+          "why": [
+            "pkg.krewire.com/go/web/server/ssg",
+            "github.com/chai2010/webp"
+          ]
+        },
+        {
+          "module": "github.com/disintegration/imaging",
+          "version": "v1.6.2",
+          "indirect": false,
+          "usage": "prod-direct",
+          "why": [
+            "pkg.krewire.com/go/web/server/ssg",
+            "github.com/disintegration/imaging"
+          ]
+        },
+        {
+          "module": "github.com/tdewolff/minify/v2",
+          "version": "v2.24.19",
+          "indirect": false,
+          "usage": "prod-direct",
+          "why": [
+            "pkg.krewire.com/go/web/server/ssg",
+            "github.com/tdewolff/minify/v2"
+          ]
+        },
+        {
+          "module": "golang.org/x/net",
+          "version": "v0.62.0",
+          "indirect": false,
+          "usage": "prod-direct",
+          "why": [
+            "pkg.krewire.com/go/web/markdown",
+            "golang.org/x/net/html"
+          ]
+        },
+        {
+          "module": "gopkg.in/yaml.v3",
+          "version": "v3.0.1",
+          "indirect": false,
+          "usage": "prod-direct",
+          "why": [
+            "pkg.krewire.com/go/web/assets",
+            "gopkg.in/yaml.v3"
+          ]
+        },
+        {
+          "module": "github.com/kr/text",
+          "version": "v0.2.0",
+          "indirect": true,
+          "usage": "manifest-only",
+          "why": [
+            "pkg.krewire.com/go/web/assets",
+            "gopkg.in/yaml.v3",
+            "gopkg.in/yaml.v3.test",
+            "gopkg.in/check.v1",
+            "github.com/kr/pretty",
+            "github.com/kr/text"
+          ]
+        },
+        {
+          "module": "github.com/rogpeppe/go-internal",
+          "version": "v1.6.1",
+          "indirect": true,
+          "usage": "manifest-only",
+          "why": [
+            "pkg.krewire.com/go/web/assets",
+            "gopkg.in/yaml.v3",
+            "gopkg.in/yaml.v3.test",
+            "gopkg.in/check.v1",
+            "github.com/kr/pretty",
+            "github.com/rogpeppe/go-internal/fmtsort"
+          ]
+        },
+        {
+          "module": "github.com/tdewolff/parse/v2",
+          "version": "v2.8.16",
+          "indirect": true,
+          "usage": "prod-transitive",
+          "why": [
+            "pkg.krewire.com/go/web/server/ssg",
+            "github.com/tdewolff/minify/v2",
+            "github.com/tdewolff/parse/v2"
+          ]
+        },
+        {
+          "module": "golang.org/x/image",
+          "version": "v0.0.0-20211028202545-6944b10bf410",
+          "indirect": true,
+          "usage": "prod-transitive",
+          "why": [
+            "pkg.krewire.com/go/web/server/ssg",
+            "github.com/disintegration/imaging",
+            "golang.org/x/image/bmp"
+          ]
+        }
+      ],
+      "directProd": [
+        {
+          "import": "github.com/chai2010/webp",
+          "module": "github.com/chai2010/webp",
+          "importers": [
+            "pkg.krewire.com/go/web/server/ssg"
+          ]
+        },
+        {
+          "import": "github.com/disintegration/imaging",
+          "module": "github.com/disintegration/imaging",
+          "importers": [
+            "pkg.krewire.com/go/web/server/ssg"
+          ]
+        },
+        {
+          "import": "github.com/tdewolff/minify/v2",
+          "module": "github.com/tdewolff/minify/v2",
+          "importers": [
+            "pkg.krewire.com/go/web/server/ssg"
+          ]
+        },
+        {
+          "import": "github.com/tdewolff/minify/v2/css",
+          "module": "github.com/tdewolff/minify/v2",
+          "importers": [
+            "pkg.krewire.com/go/web/server/ssg"
+          ]
+        },
+        {
+          "import": "github.com/tdewolff/minify/v2/js",
+          "module": "github.com/tdewolff/minify/v2",
+          "importers": [
+            "pkg.krewire.com/go/web/server/ssg"
+          ]
+        },
+        {
+          "import": "golang.org/x/net/html",
+          "module": "golang.org/x/net",
+          "importers": [
+            "pkg.krewire.com/go/web/markdown",
+            "pkg.krewire.com/go/web/server/ssg"
+          ]
+        },
+        {
+          "import": "golang.org/x/net/html/atom",
+          "module": "golang.org/x/net",
+          "importers": [
+            "pkg.krewire.com/go/web/markdown",
+            "pkg.krewire.com/go/web/server/ssg"
+          ]
+        },
+        {
+          "import": "gopkg.in/yaml.v3",
+          "module": "gopkg.in/yaml.v3",
+          "importers": [
+            "pkg.krewire.com/go/web/assets",
+            "pkg.krewire.com/go/web/docs",
+            "pkg.krewire.com/go/web/i18n",
+            "pkg.krewire.com/go/web/server/ssg"
+          ]
+        }
+      ],
+      "directTest": [],
+      "closureProd": [
+        "github.com/chai2010/webp@v1.4.0",
+        "github.com/disintegration/imaging@v1.6.2",
+        "github.com/tdewolff/minify/v2@v2.24.19",
+        "github.com/tdewolff/parse/v2@v2.8.16",
+        "golang.org/x/image@v0.0.0-20211028202545-6944b10bf410",
+        "golang.org/x/net@v0.62.0",
+        "gopkg.in/yaml.v3@v3.0.1"
+      ],
+      "closureTest": [],
+      "tooling": [],
+      "undeclared": []
+    },
+    {
+      "dir": "ui",
+      "path": "pkg.krewire.com/go/ui",
+      "layer": 2,
+      "requires": [],
+      "directProd": [],
+      "directTest": [],
+      "closureProd": [],
+      "closureTest": [],
+      "tooling": [],
+      "undeclared": []
+    },
+    {
+      "dir": "tui",
+      "path": "pkg.krewire.com/go/tui",
+      "layer": 2,
+      "requires": [],
+      "directProd": [],
+      "directTest": [],
+      "closureProd": [],
+      "closureTest": [],
+      "tooling": [],
+      "undeclared": []
+    },
+    {
+      "dir": "cloud",
+      "path": "pkg.krewire.com/go/cloud",
+      "layer": 2,
+      "requires": [
+        {
+          "module": "gopkg.in/yaml.v3",
+          "version": "v3.0.1",
+          "indirect": false,
+          "usage": "prod-direct",
+          "why": [
+            "pkg.krewire.com/go/cloud/apphost",
+            "gopkg.in/yaml.v3"
+          ]
+        },
+        {
+          "module": "github.com/kr/pretty",
+          "version": "v0.3.0",
+          "indirect": true,
+          "usage": "manifest-only",
+          "why": [
+            "pkg.krewire.com/go/cloud/apphost",
+            "gopkg.in/yaml.v3",
+            "gopkg.in/yaml.v3.test",
+            "gopkg.in/check.v1",
+            "github.com/kr/pretty"
+          ]
+        },
+        {
+          "module": "gopkg.in/check.v1",
+          "version": "v1.0.0-20201130134442-10cb98267c6c",
+          "indirect": true,
+          "usage": "manifest-only",
+          "why": [
+            "pkg.krewire.com/go/cloud/apphost",
+            "gopkg.in/yaml.v3",
+            "gopkg.in/yaml.v3.test",
+            "gopkg.in/check.v1"
+          ]
+        }
+      ],
+      "directProd": [
+        {
+          "import": "golang.org/x/crypto/acme/autocert",
+          "module": "golang.org/x/crypto",
+          "importers": [
+            "pkg.krewire.com/go/cloud/gateway"
+          ]
+        },
+        {
+          "import": "golang.org/x/sys/unix",
+          "module": "golang.org/x/sys",
+          "importers": [
+            "pkg.krewire.com/go/cloud/supervisor"
+          ]
+        },
+        {
+          "import": "gopkg.in/yaml.v3",
+          "module": "gopkg.in/yaml.v3",
+          "importers": [
+            "pkg.krewire.com/go/cloud/apphost"
+          ]
+        }
+      ],
+      "directTest": [],
+      "closureProd": [
+        "github.com/chai2010/webp@v1.4.0",
+        "github.com/disintegration/imaging@v1.6.2",
+        "github.com/dustin/go-humanize@v1.1.0",
+        "github.com/google/uuid@v1.6.0",
+        "github.com/mattn/go-isatty@v0.0.24",
+        "github.com/ncruces/go-strftime@v1.1.0",
+        "github.com/remyoudompheng/bigfft@v0.0.0-20230129092748-24d4a6f8daec",
+        "github.com/tdewolff/minify/v2@v2.24.19",
+        "github.com/tdewolff/parse/v2@v2.8.16",
+        "golang.org/x/crypto@v0.58.0",
+        "golang.org/x/image@v0.0.0-20211028202545-6944b10bf410",
+        "golang.org/x/net@v0.62.0",
+        "golang.org/x/sys@v0.49.0",
+        "golang.org/x/text@v0.43.0",
+        "gopkg.in/yaml.v3@v3.0.1",
+        "modernc.org/libc@v1.80.1",
+        "modernc.org/mathutil@v1.7.1",
+        "modernc.org/memory@v1.12.1",
+        "modernc.org/sqlite@v1.36.0"
+      ],
+      "closureTest": [],
+      "tooling": [],
+      "undeclared": [
+        "github.com/chai2010/webp",
+        "github.com/disintegration/imaging",
+        "github.com/dustin/go-humanize",
+        "github.com/google/uuid",
+        "github.com/mattn/go-isatty",
+        "github.com/ncruces/go-strftime",
+        "github.com/remyoudompheng/bigfft",
+        "github.com/tdewolff/minify/v2",
+        "github.com/tdewolff/parse/v2",
+        "golang.org/x/crypto",
+        "golang.org/x/image",
+        "golang.org/x/net",
+        "golang.org/x/sys",
+        "golang.org/x/text",
+        "modernc.org/libc",
+        "modernc.org/mathutil",
+        "modernc.org/memory",
+        "modernc.org/sqlite"
+      ]
+    },
+    {
+      "dir": "ai",
+      "path": "pkg.krewire.com/go/ai",
+      "layer": 2,
+      "requires": [],
+      "directProd": [],
+      "directTest": [],
+      "closureProd": [
+        "golang.org/x/net@v0.62.0"
+      ],
+      "closureTest": [],
+      "tooling": [],
+      "undeclared": [
+        "golang.org/x/net"
+      ]
+    },
+    {
+      "dir": "mcp",
+      "path": "pkg.krewire.com/go/mcp",
+      "layer": 2,
+      "requires": [],
+      "directProd": [],
+      "directTest": [],
+      "closureProd": [
+        "golang.org/x/net@v0.62.0"
+      ],
+      "closureTest": [],
+      "tooling": [],
+      "undeclared": [
+        "golang.org/x/net"
+      ]
+    },
+    {
+      "dir": "devtools",
+      "path": "pkg.krewire.com/go/devtools",
+      "layer": 3,
+      "requires": [
+        {
+          "module": "github.com/kr/pretty",
+          "version": "v0.3.0",
+          "indirect": false,
+          "usage": "manifest-only",
+          "why": [
+            "pkg.krewire.com/go/devtools/toolchain/projctx",
+            "gopkg.in/yaml.v3",
+            "gopkg.in/yaml.v3.test",
+            "gopkg.in/check.v1",
+            "github.com/kr/pretty"
+          ]
+        },
+        {
+          "module": "golang.org/x/net",
+          "version": "v0.62.0",
+          "indirect": false,
+          "usage": "prod-transitive"
+        },
+        {
+          "module": "gopkg.in/check.v1",
+          "version": "v1.0.0-20201130134442-10cb98267c6c",
+          "indirect": false,
+          "usage": "manifest-only",
+          "why": [
+            "pkg.krewire.com/go/devtools/toolchain/projctx",
+            "gopkg.in/yaml.v3",
+            "gopkg.in/yaml.v3.test",
+            "gopkg.in/check.v1"
+          ]
+        },
+        {
+          "module": "gopkg.in/yaml.v3",
+          "version": "v3.0.1",
+          "indirect": false,
+          "usage": "prod-direct",
+          "why": [
+            "pkg.krewire.com/go/devtools/toolchain/projctx",
+            "gopkg.in/yaml.v3"
+          ]
+        }
+      ],
+      "directProd": [
+        {
+          "import": "gopkg.in/yaml.v3",
+          "module": "gopkg.in/yaml.v3",
+          "importers": [
+            "pkg.krewire.com/go/devtools/toolchain/projctx"
+          ]
+        }
+      ],
+      "directTest": [],
+      "closureProd": [
+        "github.com/chai2010/webp@v1.4.0",
+        "github.com/disintegration/imaging@v1.6.2",
+        "github.com/tdewolff/minify/v2@v2.24.19",
+        "github.com/tdewolff/parse/v2@v2.8.16",
+        "golang.org/x/image@v0.0.0-20211028202545-6944b10bf410",
+        "golang.org/x/net@v0.62.0",
+        "gopkg.in/yaml.v3@v3.0.1"
+      ],
+      "closureTest": [],
+      "tooling": [],
+      "undeclared": [
+        "github.com/chai2010/webp",
+        "github.com/disintegration/imaging",
+        "github.com/tdewolff/minify/v2",
+        "github.com/tdewolff/parse/v2",
+        "golang.org/x/image"
+      ]
+    },
+    {
+      "dir": "testing",
+      "path": "pkg.krewire.com/go/testing",
+      "layer": 2,
+      "requires": [
+        {
+          "module": "github.com/kr/pretty",
+          "version": "v0.3.0",
+          "indirect": false,
+          "usage": "manifest-only"
+        },
+        {
+          "module": "golang.org/x/net",
+          "version": "v0.62.0",
+          "indirect": false,
+          "usage": "prod-direct",
+          "why": [
+            "pkg.krewire.com/go/testing",
+            "golang.org/x/net/html"
+          ]
+        },
+        {
+          "module": "gopkg.in/check.v1",
+          "version": "v1.0.0-20201130134442-10cb98267c6c",
+          "indirect": false,
+          "usage": "manifest-only"
+        },
+        {
+          "module": "gopkg.in/yaml.v3",
+          "version": "v3.0.1",
+          "indirect": false,
+          "usage": "manifest-only"
+        }
+      ],
+      "directProd": [
+        {
+          "import": "golang.org/x/net/html",
+          "module": "golang.org/x/net",
+          "importers": [
+            "pkg.krewire.com/go/testing",
+            "pkg.krewire.com/go/testing/browser"
+          ]
+        }
+      ],
+      "directTest": [],
+      "closureProd": [
+        "golang.org/x/net@v0.62.0"
+      ],
+      "closureTest": [],
+      "tooling": [],
+      "undeclared": []
+    },
+    {
+      "dir": "app",
+      "path": "pkg.krewire.com/go/app",
+      "layer": 3,
+      "requires": [],
+      "directProd": [],
+      "directTest": [],
+      "closureProd": [
+        "github.com/chai2010/webp@v1.4.0",
+        "github.com/disintegration/imaging@v1.6.2",
+        "github.com/tdewolff/minify/v2@v2.24.19",
+        "github.com/tdewolff/parse/v2@v2.8.16",
+        "golang.org/x/image@v0.0.0-20211028202545-6944b10bf410",
+        "golang.org/x/net@v0.62.0",
+        "gopkg.in/yaml.v3@v3.0.1"
+      ],
+      "closureTest": [
+        "github.com/dustin/go-humanize@v1.1.0",
+        "github.com/google/uuid@v1.6.0",
+        "github.com/mattn/go-isatty@v0.0.24",
+        "github.com/ncruces/go-strftime@v1.1.0",
+        "github.com/remyoudompheng/bigfft@v0.0.0-20230129092748-24d4a6f8daec",
+        "golang.org/x/sys@v0.49.0",
+        "modernc.org/libc@v1.80.1",
+        "modernc.org/mathutil@v1.7.1",
+        "modernc.org/memory@v1.12.1",
+        "modernc.org/sqlite@v1.36.0"
+      ],
+      "tooling": [],
+      "undeclared": [
+        "github.com/chai2010/webp",
+        "github.com/disintegration/imaging",
+        "github.com/dustin/go-humanize",
+        "github.com/google/uuid",
+        "github.com/mattn/go-isatty",
+        "github.com/ncruces/go-strftime",
+        "github.com/remyoudompheng/bigfft",
+        "github.com/tdewolff/minify/v2",
+        "github.com/tdewolff/parse/v2",
+        "golang.org/x/image",
+        "golang.org/x/net",
+        "golang.org/x/sys",
+        "gopkg.in/yaml.v3",
+        "modernc.org/libc",
+        "modernc.org/mathutil",
+        "modernc.org/memory",
+        "modernc.org/sqlite"
+      ]
+    }
+  ],
+  "external": [
+    {
+      "module": "filippo.io/edwards25519",
+      "versions": [
+        "v1.2.0"
+      ],
+      "classification": "driver transitive closure",
+      "disposition": "Allowed only as part of DRV-001 while that record is approved (status: proposed); never imported directly.",
+      "driver": "DRV-001",
+      "prodIn": [
+        "data"
+      ]
+    },
+    {
+      "module": "github.com/chai2010/webp",
+      "versions": [
+        "v1.4.0"
+      ],
+      "classification": "prohibited third-party (no driver record)",
+      "disposition": "Remove from the governed libraries in phase 2 (replace with the standard library or first-party code).",
+      "prodIn": [
+        "api",
+        "app",
+        "cloud",
+        "devtools",
+        "security",
+        "web"
+      ],
+      "directIn": [
+        "web"
+      ],
+      "testOnlyIn": [
+        "core",
+        "runtime"
+      ]
+    },
+    {
+      "module": "github.com/disintegration/imaging",
+      "versions": [
+        "v1.6.2"
+      ],
+      "classification": "prohibited third-party (no driver record)",
+      "disposition": "Remove from the governed libraries in phase 2 (replace with the standard library or first-party code).",
+      "prodIn": [
+        "api",
+        "app",
+        "cloud",
+        "devtools",
+        "security",
+        "web"
+      ],
+      "directIn": [
+        "web"
+      ],
+      "testOnlyIn": [
+        "core",
+        "runtime"
+      ]
+    },
+    {
+      "module": "github.com/dustin/go-humanize",
+      "versions": [
+        "v1.1.0"
+      ],
+      "classification": "driver transitive closure",
+      "disposition": "Allowed only as part of DRV-003 while that record is approved (status: rejected); never imported directly.",
+      "driver": "DRV-003",
+      "prodIn": [
+        "cloud",
+        "data",
+        "security"
+      ],
+      "testOnlyIn": [
+        "app"
+      ]
+    },
+    {
+      "module": "github.com/go-sql-driver/mysql",
+      "versions": [
+        "v1.10.1"
+      ],
+      "classification": "official-driver candidate (unverified, needs maintainer decision)",
+      "disposition": "Blocked until a maintainer approves DRV-001 (see its record); keep it confined to pkg.krewire.com/go/data/mysql.",
+      "driver": "DRV-001",
+      "prodIn": [
+        "data"
+      ],
+      "directIn": [
+        "data"
+      ]
+    },
+    {
+      "module": "github.com/google/uuid",
+      "versions": [
+        "v1.6.0"
+      ],
+      "classification": "driver transitive closure",
+      "disposition": "Allowed only as part of DRV-003 while that record is approved (status: rejected); never imported directly.",
+      "driver": "DRV-003",
+      "prodIn": [
+        "cloud",
+        "data",
+        "security"
+      ],
+      "testOnlyIn": [
+        "app"
+      ]
+    },
+    {
+      "module": "github.com/jackc/pgpassfile",
+      "versions": [
+        "v1.0.0"
+      ],
+      "classification": "driver transitive closure",
+      "disposition": "Allowed only as part of DRV-002 while that record is approved (status: proposed); never imported directly.",
+      "driver": "DRV-002",
+      "prodIn": [
+        "data",
+        "security"
+      ]
+    },
+    {
+      "module": "github.com/jackc/pgservicefile",
+      "versions": [
+        "v0.0.0-20240606120523-5a60cdf6a761"
+      ],
+      "classification": "driver transitive closure",
+      "disposition": "Allowed only as part of DRV-002 while that record is approved (status: proposed); never imported directly.",
+      "driver": "DRV-002",
+      "prodIn": [
+        "data",
+        "security"
+      ]
+    },
+    {
+      "module": "github.com/jackc/pgx/v5",
+      "versions": [
+        "v5.7.2"
+      ],
+      "classification": "official-driver candidate (unverified, needs maintainer decision)",
+      "disposition": "Blocked until a maintainer approves DRV-002 (see its record); keep it confined to pkg.krewire.com/go/data/postgres.",
+      "driver": "DRV-002",
+      "prodIn": [
+        "data",
+        "security"
+      ],
+      "directIn": [
+        "data"
+      ]
+    },
+    {
+      "module": "github.com/jackc/puddle/v2",
+      "versions": [
+        "v2.2.3"
+      ],
+      "classification": "driver transitive closure",
+      "disposition": "Allowed only as part of DRV-002 while that record is approved (status: proposed); never imported directly.",
+      "driver": "DRV-002",
+      "prodIn": [
+        "data",
+        "security"
+      ]
+    },
+    {
+      "module": "github.com/kr/pretty",
+      "versions": [
+        "v0.3.0"
+      ],
+      "classification": "manifest-only requirement (not imported by any build)",
+      "disposition": "Drop with `go mod tidy` once the code that pulled it in is gone.",
+      "manifestOnlyIn": [
+        "cloud",
+        "core",
+        "devtools",
+        "runtime",
+        "testing"
+      ]
+    },
+    {
+      "module": "github.com/kr/text",
+      "versions": [
+        "v0.2.0"
+      ],
+      "classification": "manifest-only requirement (not imported by any build)",
+      "disposition": "Drop with `go mod tidy` once the code that pulled it in is gone.",
+      "manifestOnlyIn": [
+        "web"
+      ]
+    },
+    {
+      "module": "github.com/mattn/go-isatty",
+      "versions": [
+        "v0.0.24"
+      ],
+      "classification": "driver transitive closure",
+      "disposition": "Allowed only as part of DRV-003 while that record is approved (status: rejected); never imported directly.",
+      "driver": "DRV-003",
+      "prodIn": [
+        "cloud",
+        "data",
+        "security"
+      ],
+      "testOnlyIn": [
+        "app"
+      ]
+    },
+    {
+      "module": "github.com/ncruces/go-strftime",
+      "versions": [
+        "v1.1.0"
+      ],
+      "classification": "driver transitive closure",
+      "disposition": "Allowed only as part of DRV-003 while that record is approved (status: rejected); never imported directly.",
+      "driver": "DRV-003",
+      "prodIn": [
+        "cloud",
+        "data",
+        "security"
+      ],
+      "testOnlyIn": [
+        "app"
+      ]
+    },
+    {
+      "module": "github.com/remyoudompheng/bigfft",
+      "versions": [
+        "v0.0.0-20230129092748-24d4a6f8daec"
+      ],
+      "classification": "driver transitive closure",
+      "disposition": "Allowed only as part of DRV-003 while that record is approved (status: rejected); never imported directly.",
+      "driver": "DRV-003",
+      "prodIn": [
+        "cloud",
+        "data",
+        "security"
+      ],
+      "testOnlyIn": [
+        "app"
+      ]
+    },
+    {
+      "module": "github.com/rogpeppe/go-internal",
+      "versions": [
+        "v1.6.1"
+      ],
+      "classification": "manifest-only requirement (not imported by any build)",
+      "disposition": "Drop with `go mod tidy` once the code that pulled it in is gone.",
+      "manifestOnlyIn": [
+        "web"
+      ]
+    },
+    {
+      "module": "github.com/tdewolff/minify/v2",
+      "versions": [
+        "v2.24.19"
+      ],
+      "classification": "prohibited third-party (no driver record)",
+      "disposition": "Remove from the governed libraries in phase 2 (replace with the standard library or first-party code).",
+      "prodIn": [
+        "api",
+        "app",
+        "cloud",
+        "devtools",
+        "security",
+        "web"
+      ],
+      "directIn": [
+        "web"
+      ],
+      "testOnlyIn": [
+        "core",
+        "runtime"
+      ]
+    },
+    {
+      "module": "github.com/tdewolff/parse/v2",
+      "versions": [
+        "v2.8.16"
+      ],
+      "classification": "prohibited third-party (no driver record)",
+      "disposition": "Remove from the governed libraries in phase 2 (replace with the standard library or first-party code).",
+      "prodIn": [
+        "api",
+        "app",
+        "cloud",
+        "devtools",
+        "security",
+        "web"
+      ],
+      "testOnlyIn": [
+        "core",
+        "runtime"
+      ]
+    },
+    {
+      "module": "golang.org/x/crypto",
+      "versions": [
+        "v0.58.0"
+      ],
+      "classification": "driver transitive closure",
+      "disposition": "Allowed only as part of DRV-002 while that record is approved (status: proposed); never imported directly. Also imported directly by first-party code: prohibited (ARCH-P001).",
+      "driver": "DRV-002",
+      "prodIn": [
+        "cloud",
+        "data",
+        "security"
+      ],
+      "directIn": [
+        "cloud",
+        "security"
+      ]
+    },
+    {
+      "module": "golang.org/x/image",
+      "versions": [
+        "v0.0.0-20211028202545-6944b10bf410"
+      ],
+      "classification": "prohibited third-party (no driver record)",
+      "disposition": "Remove from the governed libraries in phase 2 (replace with the standard library or first-party code).",
+      "prodIn": [
+        "api",
+        "app",
+        "cloud",
+        "devtools",
+        "security",
+        "web"
+      ],
+      "testOnlyIn": [
+        "core",
+        "runtime"
+      ]
+    },
+    {
+      "module": "golang.org/x/net",
+      "versions": [
+        "v0.62.0"
+      ],
+      "classification": "prohibited third-party (no driver record)",
+      "disposition": "Remove from the governed libraries in phase 2 (replace with the standard library or first-party code).",
+      "prodIn": [
+        "ai",
+        "api",
+        "app",
+        "cloud",
+        "devtools",
+        "mcp",
+        "runtime",
+        "security",
+        "testing",
+        "web"
+      ],
+      "directIn": [
+        "runtime",
+        "security",
+        "testing",
+        "web"
+      ],
+      "testOnlyIn": [
+        "core"
+      ]
+    },
+    {
+      "module": "golang.org/x/sync",
+      "versions": [
+        "v0.24.0"
+      ],
+      "classification": "driver transitive closure",
+      "disposition": "Allowed only as part of DRV-002 while that record is approved (status: proposed); never imported directly.",
+      "driver": "DRV-002",
+      "prodIn": [
+        "data",
+        "security"
+      ]
+    },
+    {
+      "module": "golang.org/x/sys",
+      "versions": [
+        "v0.49.0"
+      ],
+      "classification": "driver transitive closure",
+      "disposition": "Allowed only as part of DRV-003 while that record is approved (status: rejected); never imported directly. Also imported directly by first-party code: prohibited (ARCH-P001).",
+      "driver": "DRV-003",
+      "prodIn": [
+        "cloud",
+        "data",
+        "security"
+      ],
+      "directIn": [
+        "cloud"
+      ],
+      "testOnlyIn": [
+        "app"
+      ]
+    },
+    {
+      "module": "golang.org/x/text",
+      "versions": [
+        "v0.43.0"
+      ],
+      "classification": "driver transitive closure",
+      "disposition": "Allowed only as part of DRV-002 while that record is approved (status: proposed); never imported directly.",
+      "driver": "DRV-002",
+      "prodIn": [
+        "cloud",
+        "data",
+        "security"
+      ],
+      "manifestOnlyIn": [
+        "runtime"
+      ]
+    },
+    {
+      "module": "gopkg.in/check.v1",
+      "versions": [
+        "v1.0.0-20201130134442-10cb98267c6c"
+      ],
+      "classification": "manifest-only requirement (not imported by any build)",
+      "disposition": "Drop with `go mod tidy` once the code that pulled it in is gone.",
+      "manifestOnlyIn": [
+        "cloud",
+        "core",
+        "devtools",
+        "runtime",
+        "testing"
+      ]
+    },
+    {
+      "module": "gopkg.in/yaml.v3",
+      "versions": [
+        "v3.0.1"
+      ],
+      "classification": "prohibited third-party (no driver record)",
+      "disposition": "Remove from the governed libraries in phase 2 (replace with the standard library or first-party code).",
+      "prodIn": [
+        "api",
+        "app",
+        "cloud",
+        "core",
+        "devtools",
+        "runtime",
+        "security",
+        "web"
+      ],
+      "directIn": [
+        "cloud",
+        "core",
+        "devtools",
+        "runtime",
+        "web"
+      ],
+      "manifestOnlyIn": [
+        "testing"
+      ]
+    },
+    {
+      "module": "modernc.org/libc",
+      "versions": [
+        "v1.80.1"
+      ],
+      "classification": "driver transitive closure",
+      "disposition": "Allowed only as part of DRV-003 while that record is approved (status: rejected); never imported directly.",
+      "driver": "DRV-003",
+      "prodIn": [
+        "cloud",
+        "data",
+        "security"
+      ],
+      "testOnlyIn": [
+        "app"
+      ]
+    },
+    {
+      "module": "modernc.org/mathutil",
+      "versions": [
+        "v1.7.1"
+      ],
+      "classification": "driver transitive closure",
+      "disposition": "Allowed only as part of DRV-003 while that record is approved (status: rejected); never imported directly.",
+      "driver": "DRV-003",
+      "prodIn": [
+        "cloud",
+        "data",
+        "security"
+      ],
+      "testOnlyIn": [
+        "app"
+      ]
+    },
+    {
+      "module": "modernc.org/memory",
+      "versions": [
+        "v1.12.1"
+      ],
+      "classification": "driver transitive closure",
+      "disposition": "Allowed only as part of DRV-003 while that record is approved (status: rejected); never imported directly.",
+      "driver": "DRV-003",
+      "prodIn": [
+        "cloud",
+        "data",
+        "security"
+      ],
+      "testOnlyIn": [
+        "app"
+      ]
+    },
+    {
+      "module": "modernc.org/sqlite",
+      "versions": [
+        "v1.36.0"
+      ],
+      "classification": "prohibited: fails the official-driver provenance criterion",
+      "disposition": "Remove or replace in phase 2, or amend the policy; see DRV-003.",
+      "driver": "DRV-003",
+      "prodIn": [
+        "cloud",
+        "data",
+        "security"
+      ],
+      "directIn": [
+        "data"
+      ],
+      "testOnlyIn": [
+        "app"
+      ]
+    }
+  ],
+  "drivers": [
+    {
+      "id": "DRV-001",
+      "status": "proposed",
+      "module": "github.com/go-sql-driver/mysql",
+      "recorded": [
+        "filippo.io/edwards25519@v1.2.0"
+      ],
+      "measured": [
+        "filippo.io/edwards25519@v1.2.0"
+      ],
+      "missing": [],
+      "extra": []
+    },
+    {
+      "id": "DRV-002",
+      "status": "proposed",
+      "module": "github.com/jackc/pgx/v5",
+      "recorded": [
+        "github.com/jackc/pgpassfile@v1.0.0",
+        "github.com/jackc/pgservicefile@v0.0.0-20240606120523-5a60cdf6a761",
+        "github.com/jackc/puddle/v2@v2.2.3",
+        "golang.org/x/crypto@v0.58.0",
+        "golang.org/x/sync@v0.24.0",
+        "golang.org/x/text@v0.43.0"
+      ],
+      "measured": [
+        "github.com/jackc/pgpassfile@v1.0.0",
+        "github.com/jackc/pgservicefile@v0.0.0-20240606120523-5a60cdf6a761",
+        "github.com/jackc/puddle/v2@v2.2.3",
+        "golang.org/x/crypto@v0.58.0",
+        "golang.org/x/sync@v0.24.0",
+        "golang.org/x/text@v0.43.0"
+      ],
+      "missing": [],
+      "extra": []
+    },
+    {
+      "id": "DRV-003",
+      "status": "rejected",
+      "module": "modernc.org/sqlite",
+      "recorded": [
+        "github.com/dustin/go-humanize@v1.1.0",
+        "github.com/google/uuid@v1.6.0",
+        "github.com/mattn/go-isatty@v0.0.24",
+        "github.com/ncruces/go-strftime@v1.1.0",
+        "github.com/remyoudompheng/bigfft@v0.0.0-20230129092748-24d4a6f8daec",
+        "golang.org/x/sys@v0.49.0",
+        "modernc.org/libc@v1.80.1",
+        "modernc.org/mathutil@v1.7.1",
+        "modernc.org/memory@v1.12.1"
+      ],
+      "measured": [
+        "github.com/dustin/go-humanize@v1.1.0",
+        "github.com/google/uuid@v1.6.0",
+        "github.com/mattn/go-isatty@v0.0.24",
+        "github.com/ncruces/go-strftime@v1.1.0",
+        "github.com/remyoudompheng/bigfft@v0.0.0-20230129092748-24d4a6f8daec",
+        "golang.org/x/sys@v0.49.0",
+        "modernc.org/libc@v1.80.1",
+        "modernc.org/mathutil@v1.7.1",
+        "modernc.org/memory@v1.12.1"
+      ],
+      "missing": [],
+      "extra": []
+    }
+  ],
+  "findings": {
+    "ARCH-L001": [
+      {
+        "pos": "core/app/app.go:19:2",
+        "importer": "pkg.krewire.com/go/core/app",
+        "target": "pkg.krewire.com/go/cloud/service",
+        "message": "upward dependency: pkg.krewire.com/go/core/app (unit pkg.krewire.com/go/core, layer 1) imports pkg.krewire.com/go/cloud/service (unit pkg.krewire.com/go/cloud, layer 2); imports may only target the same or a lower layer"
+      },
+      {
+        "pos": "core/app/bootstrap.go:13:2",
+        "importer": "pkg.krewire.com/go/core/app",
+        "target": "pkg.krewire.com/go/cloud/runner",
+        "message": "upward dependency: pkg.krewire.com/go/core/app (unit pkg.krewire.com/go/core, layer 1) imports pkg.krewire.com/go/cloud/runner (unit pkg.krewire.com/go/cloud, layer 2); imports may only target the same or a lower layer"
+      },
+      {
+        "pos": "core/app/bootstrap.go:14:2",
+        "importer": "pkg.krewire.com/go/core/app",
+        "target": "pkg.krewire.com/go/cloud/service",
+        "message": "upward dependency: pkg.krewire.com/go/core/app (unit pkg.krewire.com/go/core, layer 1) imports pkg.krewire.com/go/cloud/service (unit pkg.krewire.com/go/cloud, layer 2); imports may only target the same or a lower layer"
+      },
+      {
+        "pos": "core/app/e2e_workload_test.go:10:2",
+        "importer": "pkg.krewire.com/go/core/app_test",
+        "target": "pkg.krewire.com/go/cloud/worker",
+        "message": "upward dependency: pkg.krewire.com/go/core/app_test (unit pkg.krewire.com/go/core, layer 1) imports pkg.krewire.com/go/cloud/worker (unit pkg.krewire.com/go/cloud, layer 2); imports may only target the same or a lower layer"
+      },
+      {
+        "pos": "core/app/e2e_workload_test.go:12:2",
+        "importer": "pkg.krewire.com/go/core/app_test",
+        "target": "pkg.krewire.com/go/web/server",
+        "message": "upward dependency: pkg.krewire.com/go/core/app_test (unit pkg.krewire.com/go/core, layer 1) imports pkg.krewire.com/go/web/server (unit pkg.krewire.com/go/web, layer 2); imports may only target the same or a lower layer"
+      },
+      {
+        "pos": "core/app/http_runner.go:8:2",
+        "importer": "pkg.krewire.com/go/core/app",
+        "target": "pkg.krewire.com/go/cloud/runner",
+        "message": "upward dependency: pkg.krewire.com/go/core/app (unit pkg.krewire.com/go/core, layer 1) imports pkg.krewire.com/go/cloud/runner (unit pkg.krewire.com/go/cloud, layer 2); imports may only target the same or a lower layer"
+      },
+      {
+        "pos": "core/app/http_runner.go:9:2",
+        "importer": "pkg.krewire.com/go/core/app",
+        "target": "pkg.krewire.com/go/cloud/service",
+        "message": "upward dependency: pkg.krewire.com/go/core/app (unit pkg.krewire.com/go/core, layer 1) imports pkg.krewire.com/go/cloud/service (unit pkg.krewire.com/go/cloud, layer 2); imports may only target the same or a lower layer"
+      },
+      {
+        "pos": "core/app/i18n_provider.go:4:2",
+        "importer": "pkg.krewire.com/go/core/app",
+        "target": "pkg.krewire.com/go/web/i18n",
+        "message": "upward dependency: pkg.krewire.com/go/core/app (unit pkg.krewire.com/go/core, layer 1) imports pkg.krewire.com/go/web/i18n (unit pkg.krewire.com/go/web, layer 2); imports may only target the same or a lower layer"
+      },
+      {
+        "pos": "core/app/i18n_provider_test.go:8:2",
+        "importer": "pkg.krewire.com/go/core/app_test",
+        "target": "pkg.krewire.com/go/web/i18n",
+        "message": "upward dependency: pkg.krewire.com/go/core/app_test (unit pkg.krewire.com/go/core, layer 1) imports pkg.krewire.com/go/web/i18n (unit pkg.krewire.com/go/web, layer 2); imports may only target the same or a lower layer"
+      },
+      {
+        "pos": "core/app/service_runner_test.go:8:2",
+        "importer": "pkg.krewire.com/go/core/app_test",
+        "target": "pkg.krewire.com/go/cloud/service",
+        "message": "upward dependency: pkg.krewire.com/go/core/app_test (unit pkg.krewire.com/go/core, layer 1) imports pkg.krewire.com/go/cloud/service (unit pkg.krewire.com/go/cloud, layer 2); imports may only target the same or a lower layer"
+      },
+      {
+        "pos": "core/app/storage_provider.go:4:2",
+        "importer": "pkg.krewire.com/go/core/app",
+        "target": "pkg.krewire.com/go/cloud/storage",
+        "message": "upward dependency: pkg.krewire.com/go/core/app (unit pkg.krewire.com/go/core, layer 1) imports pkg.krewire.com/go/cloud/storage (unit pkg.krewire.com/go/cloud, layer 2); imports may only target the same or a lower layer"
+      },
+      {
+        "pos": "core/app/storage_provider_test.go:7:2",
+        "importer": "pkg.krewire.com/go/core/app",
+        "target": "pkg.krewire.com/go/cloud/storage",
+        "message": "upward dependency: pkg.krewire.com/go/core/app (unit pkg.krewire.com/go/core, layer 1) imports pkg.krewire.com/go/cloud/storage (unit pkg.krewire.com/go/cloud, layer 2); imports may only target the same or a lower layer"
+      },
+      {
+        "pos": "core/resolver/resolver.go:9:4",
+        "importer": "pkg.krewire.com/go/core/resolver",
+        "target": "pkg.krewire.com/go/web/svelte",
+        "message": "upward dependency: pkg.krewire.com/go/core/resolver (unit pkg.krewire.com/go/core, layer 1) imports pkg.krewire.com/go/web/svelte (unit pkg.krewire.com/go/web, layer 2); imports may only target the same or a lower layer"
+      },
+      {
+        "pos": "core/resolver/resolver.go:10:4",
+        "importer": "pkg.krewire.com/go/core/resolver",
+        "target": "pkg.krewire.com/go/web/tailwind",
+        "message": "upward dependency: pkg.krewire.com/go/core/resolver (unit pkg.krewire.com/go/core, layer 1) imports pkg.krewire.com/go/web/tailwind (unit pkg.krewire.com/go/web, layer 2); imports may only target the same or a lower layer"
+      },
+      {
+        "pos": "core/resolver/resolver.go:11:4",
+        "importer": "pkg.krewire.com/go/core/resolver",
+        "target": "pkg.krewire.com/go/web/vue",
+        "message": "upward dependency: pkg.krewire.com/go/core/resolver (unit pkg.krewire.com/go/core, layer 1) imports pkg.krewire.com/go/web/vue (unit pkg.krewire.com/go/web, layer 2); imports may only target the same or a lower layer"
+      }
+    ],
+    "ARCH-L003": [
+      {
+        "pos": "ai/agent/cli/mcp.go:12:2",
+        "importer": "pkg.krewire.com/go/ai/agent/cli",
+        "target": "pkg.krewire.com/go/mcp/transport",
+        "message": "module cycle: pkg.krewire.com/go/ai -\u003e pkg.krewire.com/go/mcp -\u003e pkg.krewire.com/go/ai; via ai/agent/cli/mcp.go:12:2 pkg.krewire.com/go/ai/agent/cli imports pkg.krewire.com/go/mcp/transport; mcp/transport/http.go:16:2 pkg.krewire.com/go/mcp/transport imports pkg.krewire.com/go/ai/agent"
+      },
+      {
+        "pos": "api/commerce/checkout.go:15:2",
+        "importer": "pkg.krewire.com/go/api/commerce",
+        "target": "pkg.krewire.com/go/core/errors",
+        "message": "module cycle: pkg.krewire.com/go/api -\u003e pkg.krewire.com/go/core -\u003e pkg.krewire.com/go/cloud -\u003e pkg.krewire.com/go/api (strongly connected: pkg.krewire.com/go/api, pkg.krewire.com/go/async, pkg.krewire.com/go/cloud, pkg.krewire.com/go/core, pkg.krewire.com/go/data, pkg.krewire.com/go/messaging, pkg.krewire.com/go/runtime, pkg.krewire.com/go/security, pkg.krewire.com/go/web); via api/commerce/checkout.go:15:2 pkg.krewire.com/go/api/commerce imports pkg.krewire.com/go/core/errors; core/app/app.go:19:2 pkg.krewire.com/go/core/app imports pkg.krewire.com/go/cloud/service; cloud/worker/whatsapp_outbox_test.go:8:2 pkg.krewire.com/go/cloud/worker_test imports pkg.krewire.com/go/api/commerce/whatsapp [test]"
+      }
+    ],
+    "ARCH-L005": [
+      {
+        "pos": "core/resolver/resolver.go:109:10",
+        "importer": "pkg.krewire.com/go/core/resolver",
+        "target": "github.com/krewire/",
+        "message": "foundation-literal: pkg.krewire.com/go/core/resolver (layer 1) names \"github.com/krewire/\" in a string literal, which is not in a lower layer"
+      }
+    ],
+    "ARCH-P001": [
+      {
+        "pos": "cloud/apphost/model.go:24:2",
+        "importer": "pkg.krewire.com/go/cloud/apphost",
+        "target": "gopkg.in/yaml.v3",
+        "message": "third-party dependency: pkg.krewire.com/go/cloud/apphost imports gopkg.in/yaml.v3, which is neither the standard library, a first-party unit, nor an approved official driver"
+      },
+      {
+        "pos": "cloud/apphost/parse.go:10:2",
+        "importer": "pkg.krewire.com/go/cloud/apphost",
+        "target": "gopkg.in/yaml.v3",
+        "message": "third-party dependency: pkg.krewire.com/go/cloud/apphost imports gopkg.in/yaml.v3, which is neither the standard library, a first-party unit, nor an approved official driver"
+      },
+      {
+        "pos": "cloud/gateway/tls.go:14:2",
+        "importer": "pkg.krewire.com/go/cloud/gateway",
+        "target": "golang.org/x/crypto/acme/autocert",
+        "message": "third-party dependency: pkg.krewire.com/go/cloud/gateway imports golang.org/x/crypto/acme/autocert, which is neither the standard library, a first-party unit, nor an approved official driver"
+      },
+      {
+        "pos": "cloud/supervisor/rlimit_linux.go:8:2",
+        "importer": "pkg.krewire.com/go/cloud/supervisor",
+        "target": "golang.org/x/sys/unix",
+        "message": "third-party dependency: pkg.krewire.com/go/cloud/supervisor imports golang.org/x/sys/unix, which is neither the standard library, a first-party unit, nor an approved official driver"
+      },
+      {
+        "pos": "cloud/supervisor/sandbox_init_linux.go:19:2",
+        "importer": "pkg.krewire.com/go/cloud/supervisor",
+        "target": "golang.org/x/sys/unix",
+        "message": "third-party dependency: pkg.krewire.com/go/cloud/supervisor imports golang.org/x/sys/unix, which is neither the standard library, a first-party unit, nor an approved official driver"
+      },
+      {
+        "pos": "cloud/supervisor/sandbox_linux.go:23:2",
+        "importer": "pkg.krewire.com/go/cloud/supervisor",
+        "target": "golang.org/x/sys/unix",
+        "message": "third-party dependency: pkg.krewire.com/go/cloud/supervisor imports golang.org/x/sys/unix, which is neither the standard library, a first-party unit, nor an approved official driver"
+      },
+      {
+        "pos": "cloud/supervisor/sandbox_workload_linux_test.go:18:2",
+        "importer": "pkg.krewire.com/go/cloud/supervisor",
+        "target": "golang.org/x/sys/unix",
+        "message": "third-party dependency: pkg.krewire.com/go/cloud/supervisor imports golang.org/x/sys/unix, which is neither the standard library, a first-party unit, nor an approved official driver"
+      },
+      {
+        "pos": "cloud/supervisor/seccomp_linux.go:10:2",
+        "importer": "pkg.krewire.com/go/cloud/supervisor",
+        "target": "golang.org/x/sys/unix",
+        "message": "third-party dependency: pkg.krewire.com/go/cloud/supervisor imports golang.org/x/sys/unix, which is neither the standard library, a first-party unit, nor an approved official driver"
+      },
+      {
+        "pos": "cloud/supervisor/seccomp_linux_amd64.go:5:8",
+        "importer": "pkg.krewire.com/go/cloud/supervisor",
+        "target": "golang.org/x/sys/unix",
+        "message": "third-party dependency: pkg.krewire.com/go/cloud/supervisor imports golang.org/x/sys/unix, which is neither the standard library, a first-party unit, nor an approved official driver"
+      },
+      {
+        "pos": "cloud/supervisor/seccomp_linux_arm64.go:5:8",
+        "importer": "pkg.krewire.com/go/cloud/supervisor",
+        "target": "golang.org/x/sys/unix",
+        "message": "third-party dependency: pkg.krewire.com/go/cloud/supervisor imports golang.org/x/sys/unix, which is neither the standard library, a first-party unit, nor an approved official driver"
+      },
+      {
+        "pos": "core/config/config.go:14:2",
+        "importer": "pkg.krewire.com/go/core/config",
+        "target": "gopkg.in/yaml.v3",
+        "message": "third-party dependency: pkg.krewire.com/go/core/config imports gopkg.in/yaml.v3, which is neither the standard library, a first-party unit, nor an approved official driver"
+      },
+      {
+        "pos": "core/config/helpers.go:6:2",
+        "importer": "pkg.krewire.com/go/core/config",
+        "target": "gopkg.in/yaml.v3",
+        "message": "third-party dependency: pkg.krewire.com/go/core/config imports gopkg.in/yaml.v3, which is neither the standard library, a first-party unit, nor an approved official driver"
+      },
+      {
+        "pos": "core/config/vars.go:10:2",
+        "importer": "pkg.krewire.com/go/core/config",
+        "target": "gopkg.in/yaml.v3",
+        "message": "third-party dependency: pkg.krewire.com/go/core/config imports gopkg.in/yaml.v3, which is neither the standard library, a first-party unit, nor an approved official driver"
+      },
+      {
+        "pos": "data/mysql/mysql.go:20:4",
+        "importer": "pkg.krewire.com/go/data/mysql",
+        "target": "github.com/go-sql-driver/mysql",
+        "message": "third-party dependency: pkg.krewire.com/go/data/mysql imports github.com/go-sql-driver/mysql; driver record DRV-001 for github.com/go-sql-driver/mysql is proposed, not approved"
+      },
+      {
+        "pos": "data/postgres/postgres.go:20:4",
+        "importer": "pkg.krewire.com/go/data/postgres",
+        "target": "github.com/jackc/pgx/v5/stdlib",
+        "message": "third-party dependency: pkg.krewire.com/go/data/postgres imports github.com/jackc/pgx/v5/stdlib; driver record DRV-002 for github.com/jackc/pgx/v5 is proposed, not approved"
+      },
+      {
+        "pos": "data/sqlite/sqlite.go:30:4",
+        "importer": "pkg.krewire.com/go/data/sqlite",
+        "target": "modernc.org/sqlite",
+        "message": "third-party dependency: pkg.krewire.com/go/data/sqlite imports modernc.org/sqlite; driver record DRV-003 for modernc.org/sqlite is rejected, not approved"
+      },
+      {
+        "pos": "devtools/toolchain/projctx/config.go:11:2",
+        "importer": "pkg.krewire.com/go/devtools/toolchain/projctx",
+        "target": "gopkg.in/yaml.v3",
+        "message": "third-party dependency: pkg.krewire.com/go/devtools/toolchain/projctx imports gopkg.in/yaml.v3, which is neither the standard library, a first-party unit, nor an approved official driver"
+      },
+      {
+        "pos": "runtime/wasm/mount/mount.go:23:10",
+        "importer": "pkg.krewire.com/go/runtime/wasm/mount",
+        "target": "golang.org/x/net/html",
+        "message": "third-party dependency: pkg.krewire.com/go/runtime/wasm/mount imports golang.org/x/net/html, which is neither the standard library, a first-party unit, nor an approved official driver"
+      },
+      {
+        "pos": "runtime/workgraph/manifest.go:12:2",
+        "importer": "pkg.krewire.com/go/runtime/workgraph",
+        "target": "gopkg.in/yaml.v3",
+        "message": "third-party dependency: pkg.krewire.com/go/runtime/workgraph imports gopkg.in/yaml.v3, which is neither the standard library, a first-party unit, nor an approved official driver"
+      },
+      {
+        "pos": "security/auth/identity/password.go:12:2",
+        "importer": "pkg.krewire.com/go/security/auth/identity",
+        "target": "golang.org/x/crypto/pbkdf2",
+        "message": "third-party dependency: pkg.krewire.com/go/security/auth/identity imports golang.org/x/crypto/pbkdf2, which is neither the standard library, a first-party unit, nor an approved official driver"
+      },
+      {
+        "pos": "security/auth/identity/password_test.go:11:2",
+        "importer": "pkg.krewire.com/go/security/auth/identity_test",
+        "target": "golang.org/x/crypto/pbkdf2",
+        "message": "third-party dependency: pkg.krewire.com/go/security/auth/identity_test imports golang.org/x/crypto/pbkdf2, which is neither the standard library, a first-party unit, nor an approved official driver"
+      },
+      {
+        "pos": "security/http/headers.go:8:2",
+        "importer": "pkg.krewire.com/go/security/http",
+        "target": "golang.org/x/net/html",
+        "message": "third-party dependency: pkg.krewire.com/go/security/http imports golang.org/x/net/html, which is neither the standard library, a first-party unit, nor an approved official driver"
+      },
+      {
+        "pos": "testing/browser/browser.go:13:2",
+        "importer": "pkg.krewire.com/go/testing/browser",
+        "target": "golang.org/x/net/html",
+        "message": "third-party dependency: pkg.krewire.com/go/testing/browser imports golang.org/x/net/html, which is neither the standard library, a first-party unit, nor an approved official driver"
+      },
+      {
+        "pos": "testing/ui.go:9:2",
+        "importer": "pkg.krewire.com/go/testing",
+        "target": "golang.org/x/net/html",
+        "message": "third-party dependency: pkg.krewire.com/go/testing imports golang.org/x/net/html, which is neither the standard library, a first-party unit, nor an approved official driver"
+      },
+      {
+        "pos": "web/assets/assets.go:26:2",
+        "importer": "pkg.krewire.com/go/web/assets",
+        "target": "gopkg.in/yaml.v3",
+        "message": "third-party dependency: pkg.krewire.com/go/web/assets imports gopkg.in/yaml.v3, which is neither the standard library, a first-party unit, nor an approved official driver"
+      },
+      {
+        "pos": "web/docs/frontmatter.go:8:2",
+        "importer": "pkg.krewire.com/go/web/docs",
+        "target": "gopkg.in/yaml.v3",
+        "message": "third-party dependency: pkg.krewire.com/go/web/docs imports gopkg.in/yaml.v3, which is neither the standard library, a first-party unit, nor an approved official driver"
+      },
+      {
+        "pos": "web/docs/load.go:14:2",
+        "importer": "pkg.krewire.com/go/web/docs",
+        "target": "gopkg.in/yaml.v3",
+        "message": "third-party dependency: pkg.krewire.com/go/web/docs imports gopkg.in/yaml.v3, which is neither the standard library, a first-party unit, nor an approved official driver"
+      },
+      {
+        "pos": "web/i18n/config.go:10:2",
+        "importer": "pkg.krewire.com/go/web/i18n",
+        "target": "gopkg.in/yaml.v3",
+        "message": "third-party dependency: pkg.krewire.com/go/web/i18n imports gopkg.in/yaml.v3, which is neither the standard library, a first-party unit, nor an approved official driver"
+      },
+      {
+        "pos": "web/markdown/sanitize.go:8:2",
+        "importer": "pkg.krewire.com/go/web/markdown",
+        "target": "golang.org/x/net/html",
+        "message": "third-party dependency: pkg.krewire.com/go/web/markdown imports golang.org/x/net/html, which is neither the standard library, a first-party unit, nor an approved official driver"
+      },
+      {
+        "pos": "web/markdown/sanitize.go:9:2",
+        "importer": "pkg.krewire.com/go/web/markdown",
+        "target": "golang.org/x/net/html/atom",
+        "message": "third-party dependency: pkg.krewire.com/go/web/markdown imports golang.org/x/net/html/atom, which is neither the standard library, a first-party unit, nor an approved official driver"
+      },
+      {
+        "pos": "web/server/ssg/content.go:12:2",
+        "importer": "pkg.krewire.com/go/web/server/ssg",
+        "target": "gopkg.in/yaml.v3",
+        "message": "third-party dependency: pkg.krewire.com/go/web/server/ssg imports gopkg.in/yaml.v3, which is neither the standard library, a first-party unit, nor an approved official driver"
+      },
+      {
+        "pos": "web/server/ssg/inject.go:9:2",
+        "importer": "pkg.krewire.com/go/web/server/ssg",
+        "target": "golang.org/x/net/html",
+        "message": "third-party dependency: pkg.krewire.com/go/web/server/ssg imports golang.org/x/net/html, which is neither the standard library, a first-party unit, nor an approved official driver"
+      },
+      {
+        "pos": "web/server/ssg/inject.go:10:2",
+        "importer": "pkg.krewire.com/go/web/server/ssg",
+        "target": "golang.org/x/net/html/atom",
+        "message": "third-party dependency: pkg.krewire.com/go/web/server/ssg imports golang.org/x/net/html/atom, which is neither the standard library, a first-party unit, nor an approved official driver"
+      },
+      {
+        "pos": "web/server/ssg/islands.go:8:2",
+        "importer": "pkg.krewire.com/go/web/server/ssg",
+        "target": "golang.org/x/net/html",
+        "message": "third-party dependency: pkg.krewire.com/go/web/server/ssg imports golang.org/x/net/html, which is neither the standard library, a first-party unit, nor an approved official driver"
+      },
+      {
+        "pos": "web/server/ssg/islands.go:9:2",
+        "importer": "pkg.krewire.com/go/web/server/ssg",
+        "target": "golang.org/x/net/html/atom",
+        "message": "third-party dependency: pkg.krewire.com/go/web/server/ssg imports golang.org/x/net/html/atom, which is neither the standard library, a first-party unit, nor an approved official driver"
+      },
+      {
+        "pos": "web/server/ssg/pipeline.go:18:2",
+        "importer": "pkg.krewire.com/go/web/server/ssg",
+        "target": "github.com/disintegration/imaging",
+        "message": "third-party dependency: pkg.krewire.com/go/web/server/ssg imports github.com/disintegration/imaging, which is neither the standard library, a first-party unit, nor an approved official driver"
+      },
+      {
+        "pos": "web/server/ssg/pipeline.go:19:2",
+        "importer": "pkg.krewire.com/go/web/server/ssg",
+        "target": "github.com/tdewolff/minify/v2",
+        "message": "third-party dependency: pkg.krewire.com/go/web/server/ssg imports github.com/tdewolff/minify/v2, which is neither the standard library, a first-party unit, nor an approved official driver"
+      },
+      {
+        "pos": "web/server/ssg/pipeline.go:20:2",
+        "importer": "pkg.krewire.com/go/web/server/ssg",
+        "target": "github.com/tdewolff/minify/v2/css",
+        "message": "third-party dependency: pkg.krewire.com/go/web/server/ssg imports github.com/tdewolff/minify/v2/css, which is neither the standard library, a first-party unit, nor an approved official driver"
+      },
+      {
+        "pos": "web/server/ssg/pipeline.go:21:2",
+        "importer": "pkg.krewire.com/go/web/server/ssg",
+        "target": "github.com/tdewolff/minify/v2/js",
+        "message": "third-party dependency: pkg.krewire.com/go/web/server/ssg imports github.com/tdewolff/minify/v2/js, which is neither the standard library, a first-party unit, nor an approved official driver"
+      },
+      {
+        "pos": "web/server/ssg/pipeline_webp_cgo.go:9:2",
+        "importer": "pkg.krewire.com/go/web/server/ssg",
+        "target": "github.com/chai2010/webp",
+        "message": "third-party dependency: pkg.krewire.com/go/web/server/ssg imports github.com/chai2010/webp, which is neither the standard library, a first-party unit, nor an approved official driver"
+      },
+      {
+        "pos": "web/server/ssg/pipeline_webp_cgo.go:10:2",
+        "importer": "pkg.krewire.com/go/web/server/ssg",
+        "target": "github.com/disintegration/imaging",
+        "message": "third-party dependency: pkg.krewire.com/go/web/server/ssg imports github.com/disintegration/imaging, which is neither the standard library, a first-party unit, nor an approved official driver"
+      },
+      {
+        "pos": "web/server/ssg/scope.go:11:2",
+        "importer": "pkg.krewire.com/go/web/server/ssg",
+        "target": "golang.org/x/net/html",
+        "message": "third-party dependency: pkg.krewire.com/go/web/server/ssg imports golang.org/x/net/html, which is neither the standard library, a first-party unit, nor an approved official driver"
+      },
+      {
+        "pos": "web/server/ssg/scope.go:12:2",
+        "importer": "pkg.krewire.com/go/web/server/ssg",
+        "target": "golang.org/x/net/html/atom",
+        "message": "third-party dependency: pkg.krewire.com/go/web/server/ssg imports golang.org/x/net/html/atom, which is neither the standard library, a first-party unit, nor an approved official driver"
+      }
+    ],
+    "ARCH-P002": [
+      {
+        "pos": "cloud/go.mod:8:1",
+        "importer": "pkg.krewire.com/go/cloud",
+        "target": "gopkg.in/yaml.v3",
+        "message": "manifest: cloud/go.mod requires gopkg.in/yaml.v3 v3.0.1 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "cloud/go.mod:12:1",
+        "importer": "pkg.krewire.com/go/cloud",
+        "target": "github.com/kr/pretty",
+        "message": "manifest: cloud/go.mod requires github.com/kr/pretty v0.3.0 (indirect), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "cloud/go.mod:13:1",
+        "importer": "pkg.krewire.com/go/cloud",
+        "target": "gopkg.in/check.v1",
+        "message": "manifest: cloud/go.mod requires gopkg.in/check.v1 v1.0.0-20201130134442-10cb98267c6c (indirect), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "core/go.mod:6:1",
+        "importer": "pkg.krewire.com/go/core",
+        "target": "github.com/kr/pretty",
+        "message": "manifest: core/go.mod requires github.com/kr/pretty v0.3.0 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "core/go.mod:7:1",
+        "importer": "pkg.krewire.com/go/core",
+        "target": "gopkg.in/check.v1",
+        "message": "manifest: core/go.mod requires gopkg.in/check.v1 v1.0.0-20201130134442-10cb98267c6c (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "core/go.mod:8:1",
+        "importer": "pkg.krewire.com/go/core",
+        "target": "gopkg.in/yaml.v3",
+        "message": "manifest: core/go.mod requires gopkg.in/yaml.v3 v3.0.1 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "data/go.mod:6:1",
+        "importer": "pkg.krewire.com/go/data",
+        "target": "filippo.io/edwards25519",
+        "message": "manifest: data/go.mod requires filippo.io/edwards25519 v1.2.0 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "data/go.mod:7:1",
+        "importer": "pkg.krewire.com/go/data",
+        "target": "github.com/dustin/go-humanize",
+        "message": "manifest: data/go.mod requires github.com/dustin/go-humanize v1.1.0 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "data/go.mod:8:1",
+        "importer": "pkg.krewire.com/go/data",
+        "target": "github.com/go-sql-driver/mysql",
+        "message": "manifest: data/go.mod requires github.com/go-sql-driver/mysql v1.10.1 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "data/go.mod:9:1",
+        "importer": "pkg.krewire.com/go/data",
+        "target": "github.com/google/uuid",
+        "message": "manifest: data/go.mod requires github.com/google/uuid v1.6.0 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "data/go.mod:10:1",
+        "importer": "pkg.krewire.com/go/data",
+        "target": "github.com/jackc/pgpassfile",
+        "message": "manifest: data/go.mod requires github.com/jackc/pgpassfile v1.0.0 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "data/go.mod:11:1",
+        "importer": "pkg.krewire.com/go/data",
+        "target": "github.com/jackc/pgservicefile",
+        "message": "manifest: data/go.mod requires github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "data/go.mod:12:1",
+        "importer": "pkg.krewire.com/go/data",
+        "target": "github.com/jackc/pgx/v5",
+        "message": "manifest: data/go.mod requires github.com/jackc/pgx/v5 v5.7.2 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "data/go.mod:13:1",
+        "importer": "pkg.krewire.com/go/data",
+        "target": "github.com/jackc/puddle/v2",
+        "message": "manifest: data/go.mod requires github.com/jackc/puddle/v2 v2.2.3 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "data/go.mod:14:1",
+        "importer": "pkg.krewire.com/go/data",
+        "target": "github.com/mattn/go-isatty",
+        "message": "manifest: data/go.mod requires github.com/mattn/go-isatty v0.0.24 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "data/go.mod:15:1",
+        "importer": "pkg.krewire.com/go/data",
+        "target": "github.com/ncruces/go-strftime",
+        "message": "manifest: data/go.mod requires github.com/ncruces/go-strftime v1.1.0 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "data/go.mod:16:1",
+        "importer": "pkg.krewire.com/go/data",
+        "target": "github.com/remyoudompheng/bigfft",
+        "message": "manifest: data/go.mod requires github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "data/go.mod:17:1",
+        "importer": "pkg.krewire.com/go/data",
+        "target": "golang.org/x/sync",
+        "message": "manifest: data/go.mod requires golang.org/x/sync v0.24.0 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "data/go.mod:18:1",
+        "importer": "pkg.krewire.com/go/data",
+        "target": "golang.org/x/sys",
+        "message": "manifest: data/go.mod requires golang.org/x/sys v0.49.0 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "data/go.mod:19:1",
+        "importer": "pkg.krewire.com/go/data",
+        "target": "golang.org/x/text",
+        "message": "manifest: data/go.mod requires golang.org/x/text v0.41.0 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "data/go.mod:20:1",
+        "importer": "pkg.krewire.com/go/data",
+        "target": "modernc.org/libc",
+        "message": "manifest: data/go.mod requires modernc.org/libc v1.80.1 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "data/go.mod:21:1",
+        "importer": "pkg.krewire.com/go/data",
+        "target": "modernc.org/mathutil",
+        "message": "manifest: data/go.mod requires modernc.org/mathutil v1.7.1 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "data/go.mod:22:1",
+        "importer": "pkg.krewire.com/go/data",
+        "target": "modernc.org/memory",
+        "message": "manifest: data/go.mod requires modernc.org/memory v1.12.1 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "data/go.mod:23:1",
+        "importer": "pkg.krewire.com/go/data",
+        "target": "modernc.org/sqlite",
+        "message": "manifest: data/go.mod requires modernc.org/sqlite v1.36.0 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "devtools/go.mod:6:1",
+        "importer": "pkg.krewire.com/go/devtools",
+        "target": "github.com/kr/pretty",
+        "message": "manifest: devtools/go.mod requires github.com/kr/pretty v0.3.0 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "devtools/go.mod:7:1",
+        "importer": "pkg.krewire.com/go/devtools",
+        "target": "golang.org/x/net",
+        "message": "manifest: devtools/go.mod requires golang.org/x/net v0.62.0 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "devtools/go.mod:8:1",
+        "importer": "pkg.krewire.com/go/devtools",
+        "target": "gopkg.in/check.v1",
+        "message": "manifest: devtools/go.mod requires gopkg.in/check.v1 v1.0.0-20201130134442-10cb98267c6c (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "devtools/go.mod:9:1",
+        "importer": "pkg.krewire.com/go/devtools",
+        "target": "gopkg.in/yaml.v3",
+        "message": "manifest: devtools/go.mod requires gopkg.in/yaml.v3 v3.0.1 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "runtime/go.mod:6:1",
+        "importer": "pkg.krewire.com/go/runtime",
+        "target": "github.com/kr/pretty",
+        "message": "manifest: runtime/go.mod requires github.com/kr/pretty v0.3.0 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "runtime/go.mod:7:1",
+        "importer": "pkg.krewire.com/go/runtime",
+        "target": "golang.org/x/net",
+        "message": "manifest: runtime/go.mod requires golang.org/x/net v0.62.0 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "runtime/go.mod:8:1",
+        "importer": "pkg.krewire.com/go/runtime",
+        "target": "golang.org/x/text",
+        "message": "manifest: runtime/go.mod requires golang.org/x/text v0.43.0 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "runtime/go.mod:9:1",
+        "importer": "pkg.krewire.com/go/runtime",
+        "target": "gopkg.in/check.v1",
+        "message": "manifest: runtime/go.mod requires gopkg.in/check.v1 v1.0.0-20201130134442-10cb98267c6c (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "runtime/go.mod:10:1",
+        "importer": "pkg.krewire.com/go/runtime",
+        "target": "gopkg.in/yaml.v3",
+        "message": "manifest: runtime/go.mod requires gopkg.in/yaml.v3 v3.0.1 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "security/go.mod:6:1",
+        "importer": "pkg.krewire.com/go/security",
+        "target": "golang.org/x/net",
+        "message": "manifest: security/go.mod requires golang.org/x/net v0.62.0 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "testing/go.mod:6:1",
+        "importer": "pkg.krewire.com/go/testing",
+        "target": "github.com/kr/pretty",
+        "message": "manifest: testing/go.mod requires github.com/kr/pretty v0.3.0 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "testing/go.mod:7:1",
+        "importer": "pkg.krewire.com/go/testing",
+        "target": "golang.org/x/net",
+        "message": "manifest: testing/go.mod requires golang.org/x/net v0.62.0 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "testing/go.mod:8:1",
+        "importer": "pkg.krewire.com/go/testing",
+        "target": "gopkg.in/check.v1",
+        "message": "manifest: testing/go.mod requires gopkg.in/check.v1 v1.0.0-20201130134442-10cb98267c6c (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "testing/go.mod:9:1",
+        "importer": "pkg.krewire.com/go/testing",
+        "target": "gopkg.in/yaml.v3",
+        "message": "manifest: testing/go.mod requires gopkg.in/yaml.v3 v3.0.1 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "web/go.mod:6:1",
+        "importer": "pkg.krewire.com/go/web",
+        "target": "github.com/chai2010/webp",
+        "message": "manifest: web/go.mod requires github.com/chai2010/webp v1.4.0 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "web/go.mod:7:1",
+        "importer": "pkg.krewire.com/go/web",
+        "target": "github.com/disintegration/imaging",
+        "message": "manifest: web/go.mod requires github.com/disintegration/imaging v1.6.2 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "web/go.mod:8:1",
+        "importer": "pkg.krewire.com/go/web",
+        "target": "github.com/tdewolff/minify/v2",
+        "message": "manifest: web/go.mod requires github.com/tdewolff/minify/v2 v2.24.19 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "web/go.mod:9:1",
+        "importer": "pkg.krewire.com/go/web",
+        "target": "golang.org/x/net",
+        "message": "manifest: web/go.mod requires golang.org/x/net v0.62.0 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "web/go.mod:10:1",
+        "importer": "pkg.krewire.com/go/web",
+        "target": "gopkg.in/yaml.v3",
+        "message": "manifest: web/go.mod requires gopkg.in/yaml.v3 v3.0.1 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "web/go.mod:22:1",
+        "importer": "pkg.krewire.com/go/web",
+        "target": "github.com/kr/text",
+        "message": "manifest: web/go.mod requires github.com/kr/text v0.2.0 (indirect), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "web/go.mod:23:1",
+        "importer": "pkg.krewire.com/go/web",
+        "target": "github.com/rogpeppe/go-internal",
+        "message": "manifest: web/go.mod requires github.com/rogpeppe/go-internal v1.6.1 (indirect), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "web/go.mod:24:1",
+        "importer": "pkg.krewire.com/go/web",
+        "target": "github.com/tdewolff/parse/v2",
+        "message": "manifest: web/go.mod requires github.com/tdewolff/parse/v2 v2.8.16 (indirect), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "web/go.mod:25:1",
+        "importer": "pkg.krewire.com/go/web",
+        "target": "golang.org/x/image",
+        "message": "manifest: web/go.mod requires golang.org/x/image v0.0.0-20211028202545-6944b10bf410 (indirect), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      }
+    ]
+  }
+}

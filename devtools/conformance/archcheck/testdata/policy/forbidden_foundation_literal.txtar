@@ -1,0 +1,6 @@
+Foundation units may not name a higher unit, even in a string literal.
+want: ARCH-L005 example.com/core/base -> example.com/core/tool/plugin
+-- base/lit.go --
+package base
+
+const Plugin = "example.com/core/tool/plugin"

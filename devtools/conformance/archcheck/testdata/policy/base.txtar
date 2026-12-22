@@ -1,0 +1,91 @@
+Files shared by every policy fixture. A case file overrides a base file of
+the same name. The approved driver DRV-001 is used by its adapter package so
+that the base workspace is clean (an unused approved driver is stale).
+-- go.work --
+go 1.27
+
+use (
+	./base
+	./lib1
+	./lib2
+	./lib3
+	./tool
+	./p1
+	./p2
+)
+-- base/go.mod --
+module example.com/core/base
+
+go 1.27
+-- base/base.go --
+package base
+
+import "errors"
+
+var ErrBase = errors.New("base")
+-- lib1/go.mod --
+module example.com/core/lib1
+
+go 1.27
+
+require (
+	example.com/core/base v0.0.0
+	github.com/example/officialdb v1.2.3
+	github.com/example/officialdb-deps v0.1.0 // indirect
+)
+-- lib1/lib1.go --
+package lib1
+
+import "example.com/core/base"
+
+var Err = base.ErrBase
+-- lib1/dbadapter/adapter.go --
+package dbadapter
+
+import (
+	"database/sql"
+
+	_ "github.com/example/officialdb" // registers the driver
+)
+
+var _ = sql.Open
+-- lib1/dbadapter/adapter_test.go --
+package dbadapter_test
+
+import (
+	"testing"
+
+	_ "github.com/example/officialdb"
+)
+
+func TestAdapter(t *testing.T) {}
+-- lib2/go.mod --
+module example.com/core/lib2
+
+go 1.27
+-- lib2/lib2.go --
+package lib2
+-- lib3/go.mod --
+module example.com/core/lib3
+
+go 1.27
+-- lib3/lib3.go --
+package lib3
+-- tool/go.mod --
+module example.com/core/tool
+
+go 1.27
+-- tool/tool.go --
+package tool
+-- p1/go.mod --
+module example.com/core/p1
+
+go 1.27
+-- p1/p1.go --
+package p1
+-- p2/go.mod --
+module example.com/core/p2
+
+go 1.27
+-- p2/p2.go --
+package p2

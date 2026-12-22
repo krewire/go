@@ -3,9 +3,12 @@ package archcheck
 import (
 	"bufio"
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 )
 
@@ -107,6 +110,7 @@ func (c *Contract) LayerTable() string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "Generated from `%s` (contract version %s). Do not edit by hand.\n\n", DefaultContractPath, c.Version)
 	b.WriteString("| Layer | Name | Intra-layer policy | Units |\n|---|---|---|---|\n")
+	// Highest layer first, so "higher" reads as "above" in the rendered table.
 	for i := len(c.Layers) - 1; i >= 0; i-- {
 		l := c.Layers[i]
 		var names []string
@@ -118,9 +122,6 @@ func (c *Contract) LayerTable() string {
 				continue
 			}
 			name := "`" + strings.TrimPrefix(u.Path, "pkg.krewire.com/go/") + "`"
-			if l.Intra == IntraRanked {
-				name += fmt.Sprintf(" (rank %d)", u.Rank)
-			}
 			if u.Source == "documentation" {
 				name += " †"
 			}
@@ -146,6 +147,29 @@ func (c *Contract) ExceptionTable() string {
 	return b.String()
 }
 
+// DriverTable renders the official-driver registry as a Markdown table for
+// docs/foundation/dependency-policy.md (markers
+// <!-- archcontract:drivers:begin --> / <!-- archcontract:drivers:end -->).
+func (c *Contract) DriverTable() string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "Generated from `%s` (contract version %s). Do not edit by hand.\n\n", DefaultContractPath, c.Version)
+	if len(c.Drivers) == 0 {
+		b.WriteString("The registry is empty: no third-party module is approved.\n")
+		return b.String()
+	}
+	b.WriteString("| ID | Status | Module | Version | Integration target | Permitted importers | Owner | License | Review by | Tracking |\n|---|---|---|---|---|---|---|---|---|---|\n")
+	for _, d := range c.Drivers {
+		imps := make([]string, len(d.Importers))
+		for i, p := range d.Importers {
+			imps[i] = "`" + strings.TrimPrefix(p, "pkg.krewire.com/go/") + "`"
+		}
+		fmt.Fprintf(&b, "| %s | %s | `%s` | %s | %s | %s | %s | %s | %s | %s |\n", d.ID, d.Status, d.Module, d.Version,
+			d.IntegrationTarget, strings.Join(imps, ", "), d.Owner, d.License, d.ReviewBy, d.Tracking)
+	}
+	b.WriteString("\nOnly `approved` records permit imports. The full record (canonical source, maintenance and security review, transitive closure, rationale, maintainer) is in the contract.\n")
+	return b.String()
+}
+
 // SyncBlock replaces the text between "<!-- archcontract:<name>:begin -->" and
 // "<!-- archcontract:<name>:end -->" in doc with body, reporting whether the
 // markers exist.
@@ -156,4 +180,94 @@ func SyncBlock(doc, name, body string) (string, bool) {
 		return doc, false
 	}
 	return doc[:i+len(begin)] + "\n" + body + doc[j:], true
+}
+
+// Require is one requirement of a go.mod file.
+type Require struct {
+	Module   string
+	Version  string
+	Indirect bool
+	Line     int
+}
+
+// ParseRequires returns the require directives of a go.mod file (single-line
+// and block form) with their line numbers. Tool, replace, and exclude
+// directives are not requirements and are skipped.
+func ParseRequires(data []byte) []Require {
+	var out []Require
+	inBlock := false
+	for i, raw := range strings.Split(string(data), "\n") {
+		line, comment, _ := strings.Cut(raw, "//")
+		line = strings.TrimSpace(line)
+		switch {
+		case !inBlock && (line == "require (" || line == "require("):
+			inBlock = true
+			continue
+		case inBlock && line == ")":
+			inBlock = false
+			continue
+		case !inBlock && strings.HasPrefix(line, "require "):
+			line = strings.TrimSpace(strings.TrimPrefix(line, "require "))
+		case !inBlock:
+			continue
+		}
+		f := strings.Fields(line)
+		if len(f) != 2 {
+			continue
+		}
+		out = append(out, Require{Module: strings.Trim(f[0], `"`), Version: f[1],
+			Indirect: strings.TrimSpace(comment) == "indirect" || strings.HasPrefix(strings.TrimSpace(comment), "indirect;"), Line: i + 1})
+	}
+	return out
+}
+
+// ReadRequires returns the go.mod requirements of unit u as manifest edges
+// (ARCH-P002). A unit without a go.mod contributes none; CheckInventory
+// reports that separately.
+func ReadRequires(root string, u Unit) ([]Edge, error) {
+	if u.Dir == "" {
+		return nil, nil
+	}
+	rel := u.Dir + "/go.mod"
+	data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(rel)))
+	if os.IsNotExist(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	var out []Edge
+	for _, r := range ParseRequires(data) {
+		out = append(out, Edge{From: u.Path, Import: r.Module, Scope: EdgeManifest, Version: r.Version, Indirect: r.Indirect,
+			Pos: Position{File: rel, Line: r.Line, Col: 1}})
+	}
+	return out, nil
+}
+
+// ManifestDigest hashes go.work, go.work.sum, and every go.mod and go.sum of
+// the workspace modules, so a committed dependency inventory can be checked
+// for staleness without network access.
+func ManifestDigest(root string) (string, error) {
+	mods, err := WorkModules(root)
+	if err != nil {
+		return "", err
+	}
+	files := []string{"go.work", "go.work.sum"}
+	for _, m := range mods {
+		files = append(files, m+"/go.mod", m+"/go.sum")
+	}
+	sort.Strings(files)
+	h := sha256.New()
+	for _, f := range files {
+		data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(f)))
+		if os.IsNotExist(err) {
+			continue
+		}
+		if err != nil {
+			return "", err
+		}
+		fmt.Fprintf(h, "%s %d\n", f, len(data))
+		h.Write(data)
+	}
+	return hex.EncodeToString(h.Sum(nil)), nil
 }

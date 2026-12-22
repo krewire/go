@@ -119,7 +119,9 @@ func TestInjectedFailuresFailClosed(t *testing.T) {
 		{"process-tree leak (unsupported-required on unix)", Options{Runner: fakeRunner{verdict: map[string]string{"TestGrandchildTerminated": "SKIP"}}}, GateProcess},
 		{"malformed manifest accepted", Options{Runner: fakeRunner{verdict: map[string]string{"TestManifestErrors": "FAIL"}}}, GateManifest},
 		{"runner unavailable", Options{Runner: fakeRunner{blocked: true}}, GateManifest},
-		{"forbidden dependency", Options{Runner: fakeRunner{}, Contract: plant(func(c map[string]any) { c["exceptions"] = c["exceptions"].([]any)[1:] })}, GateAST},
+		{"forbidden dependency", Options{Runner: fakeRunner{}, Contract: plant(func(c map[string]any) {
+			c["forbiddenEdges"] = append(c["forbiddenEdges"].([]any), map[string]any{"from": "pkg.krewire.com/go/web", "to": "pkg.krewire.com/go/core", "rationale": "planted"})
+		})}, GateAST},
 		{"stale contract version", Options{Runner: fakeRunner{}, Contract: plant(func(c map[string]any) { c["version"] = "9.0.0" })}, GateArchContract},
 		{"malformed contract", Options{Runner: fakeRunner{}, Contract: plant(func(c map[string]any) { c["bogus"] = 1 })}, GateArchContract},
 	}

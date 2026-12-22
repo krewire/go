@@ -1,6 +1,6 @@
 # Workload: Command-Line Tool (`cli`)
 
-The `cli` workload targets standalone developer utilities, administrative tools, system automation scripts, and interactive terminal applications powered by `tui` (`github.com/krewire/tui`) and `errs`.
+The `cli` workload targets standalone developer utilities, administrative tools, system automation scripts, and interactive terminal applications powered by `tui` (`pkg.krewire.com/go/tui`) and `errs`.
 
 It produces static, single-binary executables with zero external shared library dependencies (`CGO_ENABLED=0`), process startup in tens of milliseconds, dominated by OS process spawn ([process baseline](../benchmarks/process-baseline.md)), and deterministic POSIX exit codes.
 
@@ -58,8 +58,8 @@ import (
     "fmt"
     "os"
     "pkg.krewire.com/go/core/errors"
-    "github.com/krewire/tui/term"
-    "github.com/krewire/tui"
+    "pkg.krewire.com/go/tui/term"
+    tui "pkg.krewire.com/go/tui/core"
 )
 
 func main() {

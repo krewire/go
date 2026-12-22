@@ -31,7 +31,7 @@ Layer 0: Go Standard Library & OS Primitives
 A critical architectural distinction is maintained between **compile-time dependencies** and **runtime integrations**:
 
 ### Compile-Time Dependencies (Go Module Imports)
-- **Strict Downward-Only**: A higher layer may import a lower layer (`Layer N → Layer < N`). Lower layers must **never** import higher layers.
+- **No Upward Imports**: A layer may import the same or a lower layer (`Layer N → Layer ≤ N`); same-layer imports must keep the graph acyclic. Lower layers must **never** import higher layers, and no direct or indirect cycle is allowed ([Dependency Policy](./dependency-policy.md)).
 - **Zero Peer Coupling (Lateral Independence)**: Lateral Layer 4 and 5 platforms (`cloud`, `auth`, `krew`, `dash`) are lateral peers. They **never** import each other's Go packages or private source trees directly.
 - **Tooling Isolation Guard**: Domain modules must never import the CLI tool (`krew`).
 
@@ -54,6 +54,6 @@ A critical architectural distinction is maintained between **compile-time depend
 ## 4. Enforcement & Automated Quality Gates
 
 Layering invariants are enforced automatically in CI and local testing:
-- `layering_test.go`: Enforces downward-only imports, foundation rankings, and tooling isolation.
+- `devtools/conformance/archcheck` (`go run ./devtools/conformance/cmd/archcheck`): enforces the dependency policy — no upward imports, no cycles, no unapproved third-party imports.
 - `gofmt` & `go vet`: Validates structural hygiene and absence of cyclic dependencies.
 - `CGO_ENABLED=0 go build ./...`: Enforces pure-Go portability without native C runtime dependencies.

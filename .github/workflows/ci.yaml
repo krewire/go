@@ -105,7 +105,13 @@ jobs:
         with:
           go-version: ${{ env.GO_VERSION }}
           cache: false
+      # Dependency policy validator (docs/foundation/dependency-policy.md,
+      # krewire/krewire#2): upward imports, cycles, third-party imports, and
+      # go.mod requirements, with importer/imported/rule diagnostics.
+      - name: archcheck (dependency policy)
+        run: go run ./devtools/conformance/cmd/archcheck -latency-budget 60s
       - name: Layering, peer-decoupling, and platform guards
+        if: always()
         run: go test -count=1 -v ./devtools/conformance ./core/errors ./core/model
 
   # End-to-end workload and architecture qualification (krewire/krewire#141,

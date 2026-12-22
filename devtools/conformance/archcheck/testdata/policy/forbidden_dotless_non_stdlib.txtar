@@ -1,0 +1,8 @@
+A path without a dot is only standard library if GOROOT has it; otherwise it
+is a third-party (or vendored) import and fails ARCH-P001.
+needs: goroot
+want: ARCH-P001 example.com/core/lib2 -> notstd/thing
+-- lib2/x.go --
+package lib2
+
+import _ "notstd/thing"
