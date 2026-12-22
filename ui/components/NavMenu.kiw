@@ -15,7 +15,7 @@
           <svg class="dropdown-chevron transition-transform duration-150 shrink-0" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>
         </summary>
         <div class="dropdown-menu-fullwidth">
-          <div class="container py-6 px-4 sm:px-6 lg:px-8">
+          <div class="container py-6">
             <!-- Header Strip -->
             <div class="flex items-center justify-between pb-3 mb-4 border-b border-border-subtle">
               <div class="flex items-center gap-2">
@@ -76,15 +76,30 @@
                 <span class="text-[11px] font-bold text-primary flex items-center gap-1">auth.krewire.com ↗</span>
               </a>
 
+              <!-- 4. Krewire Course -->
+              <a href="https://course.krewire.com" target="_blank" rel="noopener" class="dropdown-product-card block p-4 rounded-xl no-underline group">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="icon-box bg-primary text-primary-content text-base shrink-0 w-8 h-8 flex items-center justify-center font-bold">✦</span>
+                  <span class="text-[10px] badge badge-primary py-0.5 px-1.5 font-mono">Learn</span>
+                </div>
+                <div class="text-sm font-black text-fg dark:text-fg-dark group-hover:text-primary transition-colors flex items-center gap-1.5">
+                  Krewire Course
+                </div>
+                <p class="text-xs text-muted dark:text-muted-dark leading-relaxed mt-1 mb-3">
+                  Self-paced interactive lessons and tutorials for building with Krewire.
+                </p>
+                <span class="text-[11px] font-bold text-primary flex items-center gap-1">course.krewire.com ↗</span>
+              </a>
+
             </div>
 
             <!-- Bottom Quick-Links Strip -->
             <div class="pt-3.5 mt-2 border-t border-border-subtle flex flex-wrap items-center justify-between gap-3 text-xs">
               <div class="flex flex-wrap items-center gap-3 sm:gap-4 text-muted dark:text-muted-dark font-medium">
                 <span class="font-bold text-fg dark:text-fg-dark">Core Drivers:</span>
-                <a href="https://krewire.com/docs/getting-started" class="hover:text-primary transition-colors">CLI (<code class="code-inline">kiw</code>)</a>
+                <a href="https://docs.krewire.com/getting-started" class="hover:text-primary transition-colors">CLI (<code class="code-inline">krew</code>)</a>
                 <span>·</span>
-                <a href="https://krewire.com/docs/getting-started/dsl" class="hover:text-primary transition-colors">Component DSL (<code class="code-inline">.kiw</code>)</a>
+                <a href="https://docs.krewire.com/getting-started/dsl" class="hover:text-primary transition-colors">Component DSL (<code class="code-inline">.kiw</code>)</a>
                 <span>·</span>
                 <a href="https://krewire.com/#workloads" class="hover:text-primary transition-colors">8 Workloads</a>
                 <span>·</span>
@@ -106,9 +121,9 @@
     {:else if links}
       {links}
     {:else if !hideLinks}
-      <a href="https://krewire.com/docs/getting-started" data-i18n="nav.get_started" class="text-sm font-bold text-fg dark:text-fg-dark px-3 py-1.5 rounded-md hover:bg-bg-2 dark:hover:bg-bg-dark-2 hover:text-primary transition-all duration-150">Get Started</a>
-      <a href="https://krewire.com/docs/getting-started/dsl" data-i18n="nav.dsl" class="text-sm font-bold text-fg dark:text-fg-dark px-3 py-1.5 rounded-md hover:bg-bg-2 dark:hover:bg-bg-dark-2 hover:text-primary transition-all duration-150">DSL</a>
-      <a href="https://krewire.com/docs" data-i18n="nav.docs" class="text-sm font-bold text-fg dark:text-fg-dark px-3 py-1.5 rounded-md hover:bg-bg-2 dark:hover:bg-bg-dark-2 hover:text-primary transition-all duration-150">Docs</a>
+      <a href="https://docs.krewire.com/getting-started" data-i18n="nav.get_started" class="text-sm font-bold text-fg dark:text-fg-dark px-3 py-1.5 rounded-md hover:bg-bg-2 dark:hover:bg-bg-dark-2 hover:text-primary transition-all duration-150">Get Started</a>
+      <a href="https://docs.krewire.com/getting-started/dsl" data-i18n="nav.dsl" class="text-sm font-bold text-fg dark:text-fg-dark px-3 py-1.5 rounded-md hover:bg-bg-2 dark:hover:bg-bg-dark-2 hover:text-primary transition-all duration-150">DSL</a>
+      <a href="https://docs.krewire.com" data-i18n="nav.docs" class="text-sm font-bold text-fg dark:text-fg-dark px-3 py-1.5 rounded-md hover:bg-bg-2 dark:hover:bg-bg-dark-2 hover:text-primary transition-all duration-150">Docs</a>
       <a href="https://krewire.com/#ecosystem" data-i18n="nav.ecosystem" class="text-sm font-bold text-fg dark:text-fg-dark px-3 py-1.5 rounded-md hover:bg-bg-2 dark:hover:bg-bg-dark-2 hover:text-primary transition-all duration-150">Ecosystem</a>
     {/if}
   {/if}
