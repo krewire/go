@@ -53,27 +53,27 @@ const (
 type TestGate struct {
 	ID    string
 	Issue string
-	Pkg   string   // workspace-relative package pattern, e.g. ./sec
+	Pkg   string   // workspace-relative package pattern, e.g. ./security/http
 	Tests []string // exact top-level test names
 }
 
 // TestGates is the fixed list of component-backed gates.
 var TestGates = []TestGate{
-	{GateManifest, "#162", "./workgraph", []string{"TestManifestErrors"}},
-	{GateSafeRoot, "#163", "./sec", []string{"TestSafeWorkspace_RejectsHostileNames", "TestSafeWorkspace_SymlinkEscapes",
+	{GateManifest, "#162", "./runtime/workgraph", []string{"TestManifestErrors"}},
+	{GateSafeRoot, "#163", "./security/http", []string{"TestSafeWorkspace_RejectsHostileNames", "TestSafeWorkspace_SymlinkEscapes",
 		"TestSafeWorkspace_AtomicWrite", "TestSafeWorkspace_ErrorsAreTypedAndRelative", "TestSafeWorkspace_RelativeSymlinkSwapRace"}},
-	{GateSafeRoot, "#163", "./toolchain/workflow", []string{"TestApplyFileIsConfined"}},
-	{GateProcess, "#164", "./toolchain/sandbox", []string{"TestInheritedSentinelIsNotPassed", "TestTimeoutAndCancellation",
+	{GateSafeRoot, "#163", "./devtools/toolchain/workflow", []string{"TestApplyFileIsConfined"}},
+	{GateProcess, "#164", "./devtools/toolchain/sandbox", []string{"TestInheritedSentinelIsNotPassed", "TestTimeoutAndCancellation",
 		"TestExitCodeAndOutputBound", "TestWorkingDirectoryIsConfined", "TestArgvIsNotShellInterpreted", "TestRepeatedStartStop"}},
-	{GateProcess, "#164", "./toolchain/workflow", []string{"TestGateAndCommandDoNotInheritHostSecrets", "TestGateTimeoutIsReported"}},
-	{GateSecrets, "#165", "./sec", []string{"TestMaskingWriter_EveryBoundary", "TestMaskingWriter_OverlappingAndRepeated",
+	{GateProcess, "#164", "./devtools/toolchain/workflow", []string{"TestGateAndCommandDoNotInheritHostSecrets", "TestGateTimeoutIsReported"}},
+	{GateSecrets, "#165", "./security/http", []string{"TestMaskingWriter_EveryBoundary", "TestMaskingWriter_OverlappingAndRepeated",
 		"TestMaskingWriter_LongRandomStream", "TestMaskingWriter_CloseMasksPartialSecret", "TestResolveSecretRefs"}},
-	{GateSecrets, "#165", "./toolchain/sandbox", []string{"TestDeclaredSecretIsInjectedAndMaskedInEverySink"}},
-	{GateSecrets, "#165", "./toolchain/workflow", []string{"TestGateSecretReferenceNeverReachesEvidence"}},
+	{GateSecrets, "#165", "./devtools/toolchain/sandbox", []string{"TestDeclaredSecretIsInjectedAndMaskedInEverySink"}},
+	{GateSecrets, "#165", "./devtools/toolchain/workflow", []string{"TestGateSecretReferenceNeverReachesEvidence"}},
 }
 
 // UnixOnlyTests are required on Unix and reported as unsupported elsewhere.
-var UnixOnlyTests = TestGate{GateProcess, "#164", "./toolchain/sandbox", []string{"TestGrandchildTerminated"}}
+var UnixOnlyTests = TestGate{GateProcess, "#164", "./devtools/toolchain/sandbox", []string{"TestGrandchildTerminated"}}
 
 // Options configures Run.
 type Options struct {
