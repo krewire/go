@@ -1,4 +1,4 @@
-package app_test
+package krewire_test
 
 import (
 	"context"
@@ -21,6 +21,10 @@ func (j *dummyJob) Run(ctx context.Context) error {
 	return nil
 }
 
+// TestApplication_RunsWebAndWorkerConcurrently runs an HTTP workload (web)
+// and a queue worker (cloud) under one core application lifecycle. It lives
+// in the framework module because it composes three lower modules; the core
+// container itself names neither web nor cloud.
 func TestApplication_RunsWebAndWorkerConcurrently(t *testing.T) {
 	appl := app.NewApplication()
 

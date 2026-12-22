@@ -21,4 +21,6 @@ Package and module counts are generated in the [module inventory](./inventory.md
 | `pkg.krewire.com/go/core/model` | — | [model](./model.md) |
 | `pkg.krewire.com/go/core/plugin` | — | — |
 | `pkg.krewire.com/go/core/resolver` | — | — |
+| `pkg.krewire.com/go/core/runner` | Package runner defines the runtime contract for Krewire workloads. | — |
+| `pkg.krewire.com/go/core/service` | Package service defines contracts for application service providers. | — |
 | `pkg.krewire.com/go/core/version` | — | [version](./version.md) |

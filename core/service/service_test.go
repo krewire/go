@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"pkg.krewire.com/go/cloud/service"
+	"pkg.krewire.com/go/core/service"
 )
 
 type mockRegistry struct {

@@ -8,10 +8,10 @@ Cloud orchestration suite providing container runners, microservice discovery, a
 
 ## Subpackages
 
-- **`cloud/runner`**: Container lifecycle and workload task runner.
-- **`cloud/service`**: Microservice coordination, registry (`registry.MemoryRegistry`), distributed tracing, and messaging.
+- **`cloud/runner`**: Container lifecycle and workload task runner. `runner.Runner` and `runner.Func` alias the core-owned contract in `core/runner`.
+- **`cloud/service`**: Microservice coordination, registry (`registry.MemoryRegistry`), distributed tracing, and messaging. The provider contracts (`Registry`, `Provider`, `Starter`, `Stopper`) alias `core/service`.
 - **`cloud/worker`**: Distributed background job queues and dead-letter queue (DLQ) supervision.
-- **`cloud/storage`**: Cloud-specific object store drivers.
+- **`cloud/storage`**: Cloud-specific object store drivers. `storage.AppProvider(kv)` binds a KV backend into the core app container (formerly `core/app.StorageProvider`).
 - **`cloud/infra`**: Declarative schema definitions and state management for infrastructure blueprints.
 - **`cloud/apphost`**: Declarative application resource graph and local orchestrator ([apphost.md](apphost.md)).
 - **`cloud/deploy`**: Canary and blue-green deployment pipelines.

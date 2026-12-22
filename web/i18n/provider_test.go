@@ -1,4 +1,4 @@
-package app_test
+package i18n_test
 
 import (
 	"testing"
@@ -8,7 +8,7 @@ import (
 	"pkg.krewire.com/go/web/i18n"
 )
 
-func TestI18nProvider(t *testing.T) {
+func TestAppProvider(t *testing.T) {
 	fsys := fstest.MapFS{
 		"lang/en.json": &fstest.MapFile{
 			Data: []byte(`{"hello": "Hello"}`),
@@ -23,7 +23,7 @@ func TestI18nProvider(t *testing.T) {
 		t.Fatalf("i18n.New: %v", err)
 	}
 
-	application, err := app.NewApp(app.I18nProvider(bundle)).Build()
+	application, err := app.NewApp(i18n.AppProvider(bundle)).Build()
 	if err != nil {
 		t.Fatalf("app.Build: %v", err)
 	}
@@ -45,7 +45,7 @@ func TestI18nProvider(t *testing.T) {
 	}
 }
 
-func TestI18nProviderWithConfig(t *testing.T) {
+func TestAppProviderWithConfig(t *testing.T) {
 	fsys := fstest.MapFS{
 		"lang/en.json": &fstest.MapFile{
 			Data: []byte(`{"hello": "Hello"}`),
@@ -65,7 +65,7 @@ func TestI18nProviderWithConfig(t *testing.T) {
 		FallbackLocale: "en",
 	}
 
-	application, err := app.NewApp(app.I18nProviderWithConfig(bundle, config)).Build()
+	application, err := app.NewApp(i18n.AppProviderWithConfig(bundle, config)).Build()
 	if err != nil {
 		t.Fatalf("app.Build: %v", err)
 	}
