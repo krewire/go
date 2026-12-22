@@ -48,8 +48,8 @@ func TestBuildProducesPages(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(created) != 2 {
-		t.Fatalf("created = %v, want index.html and style.css", created)
+	if len(created) != 3 {
+		t.Fatalf("created = %v, want index.html, 404.html, and style.css", created)
 	}
 }
 

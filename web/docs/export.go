@@ -40,8 +40,35 @@ func exportPages(outDir string, pages []Page, mount string) error {
 			return err
 		}
 	}
+	if mount == "" {
+		notFoundPath := filepath.Join(root, "404.html")
+		if _, err := os.Stat(notFoundPath); os.IsNotExist(err) {
+			if err := os.WriteFile(notFoundPath, []byte(defaultNotFoundHTML), 0o644); err != nil {
+				return err
+			}
+		}
+	}
 	return nil
 }
+
+const defaultNotFoundHTML = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>404 — Page Not Found</title>
+  <link rel="stylesheet" href="/assets/krewire.css">
+</head>
+<body class="bg-bg text-fg min-h-screen flex items-center justify-center p-6">
+  <main class="card max-w-md w-full p-8 text-center">
+    <p class="badge badge-primary mb-4">404</p>
+    <h1 class="text-2xl font-bold mb-2">Page not found</h1>
+    <p class="text-sm text-muted mb-6">The page you requested could not be found.</p>
+    <a href="/" class="btn btn-primary">Back to home</a>
+  </main>
+</body>
+</html>
+`
 
 // createdPaths computes the files the build will produce for the book,
 // mirroring the export shape for deterministic reporting.

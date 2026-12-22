@@ -41,8 +41,8 @@ func TestConfigSiteBuilds(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(created) != 3 {
-		t.Fatalf("created = %v, want index.html, style.css, theme.css", created)
+	if len(created) != 4 {
+		t.Fatalf("created = %v, want index.html, 404.html, style.css, theme.css", created)
 	}
 	page, err := os.ReadFile(filepath.Join(out, "index.html"))
 	if err != nil {

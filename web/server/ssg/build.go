@@ -51,6 +51,12 @@ func (s *Site) Build(outDir string) ([]string, error) {
 		created = append(created, rel)
 	}
 
+	if rel, err := s.writeDefaultNotFound(outDir); err != nil {
+		return nil, err
+	} else if rel != "" {
+		created = append(created, rel)
+	}
+
 	created = append(created, s.writeAssets(outDir)...)
 
 	// In bundle mode, re-run bundle generation after plugins may have emitted output
@@ -129,6 +135,12 @@ func (s *Site) BuildIncremental(outDir string, force bool) ([]string, error) {
 				_ = os.Remove(filepath.Join(outDir, filepath.FromSlash(node.OutRel)))
 			}
 		}
+	}
+
+	if rel, err := s.writeDefaultNotFound(outDir); err != nil {
+		return nil, err
+	} else if rel != "" {
+		created = append(created, rel)
 	}
 
 	created = append(created, s.writeAssets(outDir)...)
