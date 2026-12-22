@@ -7,7 +7,7 @@
 <title>{{.Chapter.Title}} — {{.Book.Title}}</title>
 {{if .Book.ExtraCSS}}{{range .Book.ExtraCSS}}<link rel="stylesheet" href="{{.}}">
 {{end}}{{else}}<link rel="stylesheet" href="{{.Stylesheet}}">
-{{end}}</head>
+{{end}}{{if .Theme}}{{.Theme.Script}}{{end}}</head>
 <body>
 <div class="reading-progress-bar" aria-hidden="true"><div class="reading-progress-fill" id="reading-progress-fill" data-kui-reading-progress></div></div>
 {{template "navbar" .}}

@@ -7,7 +7,7 @@
 <title>{{.Book.Title}}</title>
 {{if .Book.ExtraCSS}}{{range .Book.ExtraCSS}}<link rel="stylesheet" href="{{.}}">
 {{end}}{{else}}<link rel="stylesheet" href="{{.Stylesheet}}">
-{{end}}
+{{end}}{{if .Theme}}{{.Theme.Script}}{{end}}
 </head>
 <body>
 {{template "navbar" .}}

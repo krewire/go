@@ -56,7 +56,10 @@
       if (bound(btn, 'reader-theme')) return;
       btn.addEventListener('click', function () {
         if (root.krewireTheme && typeof root.krewireTheme.toggle === 'function') {
-          root.krewireTheme.toggle();
+          // The page-level theme script (web/docs Theme.Script) already
+          // toggles on every [data-theme-toggle] click; toggling here too
+          // would flip the theme twice and leave it unchanged.
+          if (!root._krewireThemeBound) root.krewireTheme.toggle();
           return;
         }
         var cur = doc.documentElement.getAttribute('data-theme') || 'dark';
