@@ -10,7 +10,7 @@ Krewire is an integrated, full-stack application and developer ecosystem built i
 
 The ecosystem spans twelve active repositories (8 public, 4 private). Visibility and licenses differ per repository; the verified inventory is in [GOV-001](./open-source-and-commercial-boundaries.md#2-repository-visibility-and-licensing-matrix).
 
-1. **`krewire`** (Core Monorepo): 36 modular domain packages without root `go.mod`, 100% Go Standard Library, CGO-free, autonomous AI engine at `ai`, `apps/`, `templates/`.
+1. **`krewire`** (Core Monorepo): 17 modular domain modules without root `go.mod`, 100% Go Standard Library, CGO-free, autonomous AI engine at `ai`, `apps/`, `templates/`.
 2. **`hub`**: Public Port & Adapter repository for third-party integrations, external database drivers (`hub/sqlite`, `hub/postgres`, `hub/mysql`, `hub/redis`), and frontend compiler adapters (`hub/svelte`, `hub/tailwind`, `hub/vue`) (`github.com/krewire/hub`).
 3. **`krew`**: Unified developer toolchain, CLI driver, and autonomous AI agent runtime (`github.com/krewire/krew`).
 4. **`tui`**: Lightweight, pure-Go TUI framework and terminal primitives with zero external dependencies (`github.com/krewire/tui`).
@@ -129,7 +129,7 @@ flowchart TD
 ### 3.2. Layer Membership (generated)
 
 The canonical layer membership, rules, and exceptions live in the machine-readable contract
-[`conformance/architecture.json`](../../conformance/architecture.json); see
+[`conformance/architecture.json`](https://github.com/krewire/go/blob/84cb9aa884bb8980fbdcf74228117e73db4dccf6/devtools/conformance/architecture.json); see
 [Architecture Contract](phase0/architecture-contract.md) for the data format and rule IDs.
 
 <!-- archcontract:layers:begin -->
@@ -152,7 +152,7 @@ Generated from `devtools/conformance/architecture.json` (contract version 1.2.0)
 ### 3.3. Layering Invariants
 
 Every invariant is a contract rule with a stable ID, enforced by
-[`conformance/archcheck`](../../conformance/archcheck) over all core modules (production and test files, all build tags):
+[`conformance/archcheck`](https://github.com/krewire/go/tree/84cb9aa884bb8980fbdcf74228117e73db4dccf6/devtools/conformance/archcheck) over all core modules (production and test files, all build tags):
 
 1. **Downward-only directionality (`ARCH-L001`)** — an edge A → B requires layer(B) < layer(A), or, in the ranked kernel layer, rank(B) < rank(A).
 2. **Peer isolation (`ARCH-L002`)** — units of an isolated layer (Layer 4 platforms, Layer 5 portals) never import each other; they collaborate through APIs, token federation, or events.

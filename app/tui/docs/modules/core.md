@@ -5,7 +5,7 @@
 
 ## Purpose & Domain Responsibility
 
-`core` provides the command-line application model and TUI orchestration layer for Krewire CLI tools. It composes Go's standard `flag.FlagSet` and `log/slog` with `github.com/krewire/tui/term` and `github.com/krewire/krewire/errs` to deliver subcommand routing, flexible flag reordering, progressive-disclosure help, typed `<APP>_` environment configuration, machine-readable JSON output, and typo suggestions.
+`core` provides the command-line application model and TUI orchestration layer for Krewire CLI tools. It composes Go's standard `flag.FlagSet` and `log/slog` with `github.com/krewire/tui/term` and `pkg.krewire.com/go/core/errors` to deliver subcommand routing, flexible flag reordering, progressive-disclosure help, typed `<APP>_` environment configuration, machine-readable JSON output, and typo suggestions.
 
 ## Architectural Position
 
@@ -13,7 +13,7 @@
 - **Pure-Go Invariant**: Compiles cleanly with `CGO_ENABLED=0`
 - **Dependencies**:
   - Third-party: None
-  - Ecosystem: `github.com/krewire/tui/term`, `github.com/krewire/krewire/errs`
+  - Ecosystem: `github.com/krewire/tui/term`, `pkg.krewire.com/go/core/errors`
 
 ## Core Concepts & APIs
 

@@ -11,9 +11,9 @@ prints results. Core never imports `krew` (ADR-001). Engines:
 
 | Engine | Package | Module version to require |
 | :--- | :--- | :--- |
-| Hermetic build + CAS | `github.com/krewire/krewire/workgraph/hermetic`, `…/workgraph/cas` | `workgraph` at the first release that contains `workgraph/cas` |
-| Socket handoff + reload runner | `github.com/krewire/krewire/lifecycle/handoff` | `lifecycle` (same) |
-| Pools, governor, supervisor (app runtime) | `github.com/krewire/krewire/runtime/{pool,governor,supervisor}` | `runtime` (same) |
+| Hermetic build + CAS | `pkg.krewire.com/go/runtime/workgraph/hermetic`, `…/workgraph/cas` | `workgraph` at the first release that contains `workgraph/cas` |
+| Socket handoff + reload runner | `pkg.krewire.com/go/core/lifecycle/handoff` | `lifecycle` (same) |
+| Pools, governor, supervisor (app runtime) | `pkg.krewire.com/go/runtime/{pool,governor,supervisor}` | `runtime` (same) |
 
 All are Go standard library only and compile with `CGO_ENABLED=0` on Linux,
 macOS and Windows.

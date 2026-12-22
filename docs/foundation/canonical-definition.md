@@ -68,7 +68,7 @@ To prevent organizational confusion, maintainers and AI agents must strictly obs
 - **Licensing**: 100% MIT Open Source forever.
 
 ### 3.3 Framework & Modular Libraries
-- **Definition**: The 85 independent Go modules housed under `go/*` (`web`, `orm`, `cache`, `sec`, `storage`, `resilience`, etc.; see the [Core Module Inventory](../modules/inventory.md)).
+- **Definition**: The 17 independent Go modules housed under `go/*` (`core`, `data`, `web`, `security`, `async`, `cloud`, etc.; see the [Core Module Inventory](../modules/inventory.md)).
 - **Rule**: Krewire is distributed as modular, composable libraries, not an inflexible mega-framework. Projects import only what they need; unreferenced packages add zero bytes and zero runtime cost.
 
 ### 3.4 Toolchain
@@ -96,7 +96,7 @@ Licenses below summarize each repository's root `LICENSE`, verified 2026-12-11. 
 
 | Repository | Scope | License | Posture / Tier | Maturity Level |
 |---|---|---|---|---|
-| `krewire` | Foundational monorepo (36 domain modules) | MIT | Open Core Foundation | Production-Ready |
+| `krewire` | Foundational monorepo (17 domain modules) | MIT | Open Core Foundation | Production-Ready |
 | `hub` | Public Port & Adapter repository (3rd-party drivers & adapters) | MIT | Open Core Foundation | Production-Ready |
 | `tui` | Terminal UI framework & ANSI primitives | MIT | Open Core Foundation | Production-Ready |
 | `ui` | Component catalog & design tokens | MIT | Open Core Foundation | Production-Ready |

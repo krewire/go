@@ -58,7 +58,7 @@ package handler
 
 import (
 	"net/http"
-	"github.com/krewire/krewire/web"
+	"pkg.krewire.com/go/web"
 )
 
 func HealthCheck(c *web.Context) error {
@@ -82,9 +82,9 @@ import (
 	"time"
 
 	"github.com/krewire/krewire/internal/handler"
-	"github.com/krewire/krewire/env"
-	"github.com/krewire/krewire/log"
-	"github.com/krewire/krewire/web"
+	"pkg.krewire.com/go/core/env"
+	"pkg.krewire.com/go/core/log"
+	"pkg.krewire.com/go/web"
 )
 
 func main() {

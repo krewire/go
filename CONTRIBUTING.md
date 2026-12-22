@@ -16,7 +16,7 @@ Layer 3: krew (CLI Toolchain) ──► Layer 2: <domain-modules> ──► Laye
 ```
 
 1. **Pure Multi-Module Monorepo**:
-   - The repository contains 85 independent Go modules (`orm/`, `web/`, `sec/`, etc.); the generated [Core Module Inventory](docs/modules/inventory.md) is the single source for this count.
+   - The repository contains 17 independent Go modules (`core/`, `data/`, `web/`, `security/`, etc.); the generated [Core Module Inventory](docs/modules/inventory.md) is the single source for this count.
    - Never add a `go.mod` file to the root of the repository; local resolution is managed via `go.work`.
 2. **Third-Party Isolation Guard (Port & Adapter Invariant)**:
    - The foundational monorepo is **100% Go Standard Library** (pure Go, CGO-free, zero third-party drivers).

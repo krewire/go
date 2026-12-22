@@ -193,7 +193,7 @@ A renderer that wants to render kui components must provide:
 
 The minimum toolchain packages for rendering are therefore
 `github.com/krewire/ui/kiw` (parser) and
-`github.com/krewire/krewire/web/ssg` (renderer). A product that does not
+`pkg.krewire.com/go/web/server/ssg` (renderer). A product that does not
 render `.kiw` itself (for example, it only serves `styles.CSS` or ships the
 component sources) needs neither.
 
@@ -219,7 +219,7 @@ state in `localStorage`, or opens sockets). The following components carry
 | `Footer` | The `contributors` variant and the default variant (any other value, e.g. `full`) without `columns` list Krewire products and repositories; copyright defaults to "Krewire Contributors" | `variant="simple"` with `brandName`, `columns`, or a body |
 | `Ecosystem` | Hard-coded list of Krewire repositories | `header` slot and a body |
 | `SideMenu` | Default table of contents of the Krewire docs | pass a body |
-| `CodeWindow` | Sample code importing `github.com/krewire/krewire/web` | pass your own code |
+| `CodeWindow` | Sample code importing `pkg.krewire.com/go/web` | pass your own code |
 
 These are brand defaults, not business logic, and every one can be overridden
 through props or slots. They stay in kui for now because Krewire's own sites use

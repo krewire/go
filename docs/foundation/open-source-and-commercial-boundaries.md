@@ -29,7 +29,7 @@ The Krewire GitHub organization contains **12 active, non-archived repositories*
 
 | Repository | Visibility | Root `LICENSE` | Product Role | Distribution Model | License Authority |
 |---|---|---|---|---|---|
-| **`krewire`** | Public | MIT | Foundation monorepo (36 domain modules) | Public source; Go modules | [`krewire/LICENSE`](https://github.com/krewire/krewire/blob/main/LICENSE) |
+| **`krewire`** | Public | MIT | Foundation monorepo (17 domain modules) | Public source; Go modules | [`krewire/LICENSE`](https://github.com/krewire/krewire/blob/main/LICENSE) |
 | **`krew`** | Public | MIT | Developer toolchain & CLI driver | Public source; CLI releases | [`krew/LICENSE`](https://github.com/krewire/krew/blob/main/LICENSE) |
 | **`agent`** | Public | MIT | AI agent engine & LLM provider runtime | Public source; Go modules | [`agent/LICENSE`](https://github.com/krewire/agent/blob/main/LICENSE) |
 | **`hub`** | Public | MIT | Port & Adapter repository (`hub/*`) | Public source; Go modules | [`hub/LICENSE`](https://github.com/krewire/hub/blob/main/LICENSE) |
@@ -73,7 +73,7 @@ Notes:
 Krewire adheres to a permanent Open-Core Covenant. The covenant applies **only** to the MIT-licensed repositories listed in §2; it does not apply to the proprietary repositories (`internal`, `cloud`, `auth`, `dash`) or to hosted and commercial services.
 
 1. **Permanent MIT Open Core**:
-   - Architectural Layers 0 through 3—the core kernel (`model`, `lifecycle`, `errs`) and all 36 modular domain modules in `krewire`, the developer CLI in `krew`, starter templates (`krewire/templates/`), and the UI design system in `ui`—are MIT-licensed, and the maintainers commit to keeping them MIT-licensed.
+   - Architectural Layers 0 through 3—the core kernel (`model`, `lifecycle`, `errs`) and all 17 modular domain modules in `krewire/go`, the developer CLI in `krew`, starter templates (`krewire/templates/`), and the UI design system in `ui`—are MIT-licensed, and the maintainers commit to keeping them MIT-licensed.
 2. **Zero Artificial Crippleware**:
    - No feature in the open-core free tier will ever be crippled, seat-limited, time-bombed, or telemetry-gated to force upgrades to commercial tiers.
    - An independent builder or team can build, compile, deploy, and operate any of the eight workload kinds (`app`, `cli`, `site`, `book`, `worker`, `service`, `gateway`, `infra`) indefinitely without purchasing any commercial license.

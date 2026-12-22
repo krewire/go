@@ -89,10 +89,10 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/krewire/krewire/env"
-	"github.com/krewire/krewire/lifecycle"
-	"github.com/krewire/krewire/log"
-	"github.com/krewire/krewire/model"
+	"pkg.krewire.com/go/core/env"
+	"pkg.krewire.com/go/core/lifecycle"
+	"pkg.krewire.com/go/core/log"
+	"pkg.krewire.com/go/core/model"
 )
 
 func main() {

@@ -57,7 +57,7 @@ import (
     "context"
     "fmt"
     "os"
-    "github.com/krewire/krewire/errs"
+    "pkg.krewire.com/go/core/errors"
     "github.com/krewire/tui/term"
     "github.com/krewire/tui"
 )

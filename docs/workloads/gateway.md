@@ -82,7 +82,7 @@ import (
     "net/http"
     "net/url"
     "time"
-    "github.com/krewire/krewire/web/gateway"
+    "pkg.krewire.com/go/web/server/gateway"
 )
 
 func main() {

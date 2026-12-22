@@ -7,14 +7,14 @@ This specification documents the canonical release procedure, semantic compatibi
 ## 1. Canonical Version Registry (Per-Module SSOT)
 
 Each independent Go module in `krewire` is versioned independently using Go's submodule tag convention (`<module>/vMAJOR.MINOR.PATCH[-PRERELEASE]`, e.g., `orm/v0.2.0`, `cmd/go-krewire/v0.2.0`):
-- **Per-module registry**: [`version/modules.go`](../../version/modules.go) (`version.ModuleVersions`, `version.ModuleVersion()`, `version.ModuleTag()`, `version.ParseModuleTag()`) declares the canonical version for every module listed in `go.work`.
-- **`version` module baseline**: [`version/version.go`](../../version/version.go) declares `version.CurrentVersion` for the `version` module itself (referenced directly by `ModuleVersions["version"]`).
+- **Per-module registry**: [`version/modules.go`](../../core/version/modules.go) (`version.ModuleVersions`, `version.ModuleVersion()`, `version.ModuleTag()`, `version.ParseModuleTag()`) declares the canonical version for every module listed in `go.work`.
+- **`version` module baseline**: [`version/version.go`](../../core/version/version.go) declares `version.CurrentVersion` for the `version` module itself (referenced directly by `ModuleVersions["version"]`).
 
-As established in ADR-E8P9D and the pure-module monorepo reorganization, `krewire` is a pure domain library monorepo (36 modular packages). Standalone executables are distributed from `krewire/krew` (canonical developer CLI) and `krewire/agent` (autonomous AI agent runtime). Core releases publish reproducible multi-module source bundles (`krewire-${VERSION}-source.tar.gz`), machine-readable release manifests (`release-manifest.json`), checksums (`SHA256SUMS`), and signed SLSA build provenance attestations (`provenance.sigstore.json`).
+As established in ADR-E8P9D and the pure-module monorepo reorganization, `krewire` is a pure domain library monorepo (17 Go modules). Standalone executables are distributed from `krewire/krew` (canonical developer CLI) and `krewire/agent` (autonomous AI agent runtime). Core releases publish reproducible multi-module source bundles (`krewire-${VERSION}-source.tar.gz`), machine-readable release manifests (`release-manifest.json`), checksums (`SHA256SUMS`), and signed SLSA build provenance attestations (`provenance.sigstore.json`).
 
 ### 1.1 Source distribution contract (workspace-complete)
 
-The Core `go.work` workspace is the unit of build: its 36 Core modules resolve each other, and the sibling modules `hub/mysql`, `hub/postgres`, `hub/redis`, `hub/sqlite`, `ui/core`, `ui/kiw`, and `ui/node`, through `go.work`, not through standalone `go.mod`/`go.sum` pins (a Core module built with `GOWORK=off` does not resolve). The source bundle therefore ships the **whole workspace**, not Core alone:
+The Core `go.work` workspace is the unit of build: its 17 Core modules (including the former `hub` and `ui` siblings, now absorbed as `data/*` and `ui/*`) resolve each other through `go.work`, not through standalone `go.mod`/`go.sum` pins (a Core module built with `GOWORK=off` does not resolve). The source bundle therefore ships the **whole workspace**, not Core alone:
 
 ```text
 krewire-${VERSION}/

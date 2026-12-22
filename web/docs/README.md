@@ -1,6 +1,6 @@
 # `book` — Markdown Content Compiler
 
-`github.com/krewire/krewire/book` assembles an ordered Markdown content tree
+`pkg.krewire.com/go/web/docs` assembles an ordered Markdown content tree
 into a book-shaped static website: chapter pages, sidebar navigation, a table of
 contents, previous/next links, a client-side search index, and a versioned
 stylesheet.
@@ -41,5 +41,5 @@ _, err = book.Build(book.Config{
 
 ## Documentation
 
-- [Package reference](../docs/modules/book.md)
-- [Book workload guide](../docs/workloads/book.md)
+- [Package reference](../../docs/modules/book.md)
+- [Book workload guide](../../docs/workloads/book.md)

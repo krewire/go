@@ -17,7 +17,7 @@ Krewire mandates rigorous, deterministic test coverage across all layers:
 ## 2. Test Suites in the Monorepo
 
 ### A. Layering & Architectural Invariant Tests
-Verified by [`layering_test.go`](../../conformance/layering_test.go):
+Verified by [`layering_test.go`](../../devtools/conformance/layering_test.go):
 - `TestFoundationLayering`: Asserts that foundation packages (`errs`, `model`, `version`, `env`, `lifecycle`, `log`) import only the standard library and lower-ranked foundation packages.
 - `TestFoundationNamesNoHigherPackage`: Verifies that foundation packages name zero higher-layer packages in string literals.
 - `TestPackagesNeverImportKiw`: Ensures no foundational domain module ever imports the developer CLI (`krew`).
@@ -44,7 +44,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/krewire/krewire/web"
+	"pkg.krewire.com/go/web"
 )
 
 func TestRouter_GetRoute(t *testing.T) {
@@ -75,7 +75,7 @@ package e2e_test
 
 import (
 	"testing"
-	"github.com/krewire/krewire/testing/browser"
+	"pkg.krewire.com/go/testing/browser"
 )
 
 func TestApp_PageInteraction(t *testing.T) {
@@ -98,7 +98,7 @@ package file_test
 
 import (
 	"testing"
-	"github.com/krewire/krewire/fs"
+	"pkg.krewire.com/go/data/fs"
 )
 
 func TestInMemoryFileSystem(t *testing.T) {
