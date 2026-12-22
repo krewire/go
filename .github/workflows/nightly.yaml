@@ -3,8 +3,8 @@ name: Nightly Pipeline
 # ─────────────────────────────────────────────────────────────────────────────
 # Krewire Nightly Build Pipeline (ADR-R7P3K)
 # Daily bleeding-edge build from main. Uses the same quality gates (ci.yaml)
-# and the same artifact path (release-artifacts.yaml) as stable releases;
-# only the version and the `nightly` channel metadata differ.
+# and the same artifact jobs as release.yaml (kept identical); only the
+# version and the `nightly` channel metadata differ.
 # ─────────────────────────────────────────────────────────────────────────────
 
 on:
@@ -25,6 +25,13 @@ concurrency:
   group: nightly-krewire-${{ github.ref }}
   cancel-in-progress: false
 
+env:
+  GOTOOLCHAIN: local
+  GO_VERSION: "1.27.3"
+  # Canonical version SSOT (CurrentVersion), in the core module since the
+  # monorepo restructure.
+  VERSION_FILE: core/version/version.go
+
 jobs:
   classify:
     name: Prepare Nightly Metadata
@@ -40,9 +47,13 @@ jobs:
         id: meta
         run: |
           # Nightlies precede the next minor of the canonical version SSOT.
-          BASE="$(sed -n 's/^var CurrentVersion = MustParseVersion("\(.*\)")$/\1/p' version/version.go)"
-          if [ -z "${BASE}" ]; then
-            echo "::error::cannot read CurrentVersion from version/version.go"
+          if [ ! -f "${VERSION_FILE}" ]; then
+            echo "::error::version source ${VERSION_FILE} not found"
+            exit 1
+          fi
+          BASE="$(sed -n 's/^var CurrentVersion = MustParseVersion("\(.*\)")$/\1/p' "${VERSION_FILE}")"
+          if ! [[ "${BASE}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::cannot read a MAJOR.MINOR.PATCH CurrentVersion from ${VERSION_FILE} (got '${BASE}')"
             exit 1
           fi
           IFS=. read -r MAJOR MINOR _ <<< "${BASE}"
@@ -59,16 +70,185 @@ jobs:
     with:
       version: ${{ needs.classify.outputs.version }}
 
-  artifacts:
-    name: Artifacts
+  # ── Artifacts ─────────────────────────────────────────────────────────────
+  # The single artifact path shared by release.yaml and nightly.yaml (inlined
+  # since the reusable release-artifacts.yaml was folded into the standard
+  # workflow set; keep both copies identical):
+  #   artifacts-build    reproducible source bundle, manifest, SHA256SUMS and
+  #                      a GitHub artifact attestation (SLSA build provenance)
+  #   artifacts-smoke    checksums, manifest, and a clean-directory verify of
+  #                      every go.work module in the source bundle
+  #   artifacts-publish  create or update the GitHub release
+  #   artifacts-verify   download the published release and re-check it
+  artifacts-build:
+    name: Artifacts / build
     needs: [classify, quality-gate]
-    uses: ./.github/workflows/release-artifacts.yaml
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
-      contents: write
-      id-token: write
-      attestations: write
-    with:
-      version: ${{ needs.classify.outputs.version }}
-      channel: nightly
-      prerelease: true
-      publish: ${{ inputs.dry_run != true }}
+      contents: read
+      id-token: write       # sigstore signing for the attestation
+      attestations: write   # store the attestation on GitHub
+    env:
+      VERSION: ${{ needs.classify.outputs.version }}
+      CHANNEL: nightly
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@f111f3307d8850f501ac008e886eec1fd1932a34 # v5.3.0
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: false      # release builds never reuse a cache another workflow wrote
+      - name: Test the source bundler
+        working-directory: .github/scripts/go/srcbundle
+        run: GOWORK=off go test -race -count=1 ./...
+      - name: Build all declared targets
+        run: .github/scripts/sh/build-release.sh "${VERSION}" "${CHANNEL}" dist
+      - name: Attest build provenance
+        id: attest
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-checksums: dist/SHA256SUMS
+      - name: Include the attestation bundle in the release assets
+        env:
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+        run: cp "${BUNDLE}" dist/provenance.sigstore.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-${{ github.run_id }}-${{ needs.classify.outputs.version }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+
+  artifacts-smoke:
+    name: Artifacts / smoke-test
+    needs: [classify, artifacts-build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@f111f3307d8850f501ac008e886eec1fd1932a34 # v5.3.0
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-${{ github.run_id }}-${{ needs.classify.outputs.version }}
+          path: dist
+      - name: Verify checksums, manifest, and library module integrity
+        shell: bash
+        working-directory: dist
+        env:
+          VERSION: ${{ needs.classify.outputs.version }}
+          CHANNEL: nightly
+        run: |
+          if command -v sha256sum >/dev/null; then sum="sha256sum"; else sum="shasum -a 256"; fi
+          ${sum} -c SHA256SUMS
+          test -s release-manifest.json
+          grep -qF "${VERSION}" release-manifest.json
+          grep -qF "${CHANNEL}" release-manifest.json
+
+          # Source bundle contract: workspace-complete. Extract it into a clean
+          # directory outside the checkout and resolve, verify, and build every
+          # go.work member.
+          bundle="krewire-${VERSION}-source.tar.gz"
+          grep -qF "\"source_bundle\": \"${bundle}\"" release-manifest.json
+          grep -qF '"source_contract": "workspace-complete"' release-manifest.json
+          test -f "${bundle}"
+          clean="$(mktemp -d)"
+          "${GITHUB_WORKSPACE}/.github/scripts/sh/verify-source-bundle.sh" "${bundle}" "${clean}"
+
+          # If a standalone binary exists, run the binary smoke test.
+          bin="ai_${VERSION}_linux_amd64"
+          if [ -f "${bin}" ]; then
+            chmod +x "${bin}"
+            "./${bin}" --version | tee version.txt
+            grep -qF "${VERSION}" version.txt
+            grep -qF "channel ${CHANNEL}" version.txt
+            grep -qF "${GITHUB_SHA}" version.txt
+            "./${bin}" --help | grep -q "Usage:"
+          fi
+
+  artifacts-publish:
+    name: Artifacts / publish
+    if: inputs.dry_run != true
+    needs: [classify, artifacts-build, artifacts-smoke]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write       # create the release and upload assets
+    env:
+      VERSION: ${{ needs.classify.outputs.version }}
+      CHANNEL: nightly
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-${{ github.run_id }}-${{ needs.classify.outputs.version }}
+          path: dist
+      - name: Generate release notes
+        run: .github/scripts/sh/release-notes.sh "${VERSION}" "${CHANNEL}" dist > release_notes.md
+      - name: Create or update the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRERELEASE: "true"
+          RELEASE_TAG: ${{ needs.classify.outputs.version }}
+          MODULE: ""
+        run: |
+          if [ -n "${MODULE}" ]; then
+            title="Krewire ${MODULE} ${VERSION} [${CHANNEL}]"
+          else
+            title="Krewire ${VERSION} [${CHANNEL}]"
+          fi
+          if gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
+            gh release edit "${RELEASE_TAG}" --title "${title}" --notes-file release_notes.md \
+              --prerelease="${PRERELEASE}"
+            gh release upload "${RELEASE_TAG}" dist/* --clobber
+          else
+            gh release create "${RELEASE_TAG}" dist/* --target "${GITHUB_SHA}" \
+              --title "${title}" --notes-file release_notes.md --prerelease="${PRERELEASE}"
+          fi
+
+  artifacts-verify:
+    name: Artifacts / verify-published
+    needs: [classify, artifacts-publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      attestations: read
+    steps:
+      - name: Download, verify, and check published release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          VERSION: ${{ needs.classify.outputs.version }}
+          RELEASE_TAG: ${{ needs.classify.outputs.version }}
+        run: |
+          mkdir published && cd published
+          gh release download "${RELEASE_TAG}" --repo "${REPO}"
+          sha256sum -c SHA256SUMS
+          while read -r sum f; do
+            case "${f}" in
+              *.sigstore.json|SHA256SUMS) continue ;;
+              *)
+                if [ -f "${f}" ]; then
+                  echo "Verifying attestation for ${f}..."
+                  gh attestation verify "${f}" --repo "${REPO}"
+                fi
+                ;;
+            esac
+          done < SHA256SUMS
+          bin="ai_${VERSION}_linux_amd64"
+          if [ -f "${bin}" ]; then
+            chmod +x "${bin}"
+            "./${bin}" --version | grep -F "${GITHUB_SHA}"
+            "./${bin}" --help >/dev/null
+          fi
