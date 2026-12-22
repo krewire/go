@@ -185,3 +185,7 @@ Needs maintainer decision: where the ecosystem capability map formerly in `inter
 6. Concrete Tailwind, Svelte and Vue plugins (formerly `hub/plugin`): no current repository holds them.
 7. Row 10a of [go#833](https://github.com/krewire/go/issues/833) (`krewire/ui#13`): confirm whether the landing section components in `ui/components` complete it.
 8. Layers and roles for the repositories missing from `krewire.com`'s `mcp/mcp/ecosystem.json`.
+
+## Proposed issue text changes
+
+Exact replacements for open issue bodies and titles, pending maintainer review: [proposed-issue-edits.md](proposed-issue-edits.md). Nothing in that file has been applied to GitHub yet.
