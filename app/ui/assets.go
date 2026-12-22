@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	sec "pkg.krewire.com/go/security/http"
 	"pkg.krewire.com/go/web/router"
 )
 
@@ -35,7 +36,7 @@ func ServeLanding(dir string) router.HandlerFunc {
 		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Header().Set("Cache-Control", "public, max-age=300")
-		w.Header().Set("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: https:")
+		w.Header().Set("Content-Security-Policy", sec.DefaultUICSP)
 		if req.Method == http.MethodHead {
 			w.WriteHeader(http.StatusOK)
 			return

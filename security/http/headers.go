@@ -17,6 +17,11 @@ const DefaultHSTSSecs = 365 * 24 * 60 * 60
 // source later requires an explicit policy decision.
 const DefaultCSP = "default-src 'self'"
 
+// DefaultUICSP is the Content-Security-Policy for HTML pages built with
+// Krewire UI components, permitting inline styles, interactive handlers, and
+// external HTTPS/data images while keeping other directives same-origin.
+const DefaultUICSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: https:"
+
 // DefaultFramePolicy is the X-Frame-Options value applied when none is
 // supplied, blocking all framing and thereby clickjacking.
 const DefaultFramePolicy = "DENY"
