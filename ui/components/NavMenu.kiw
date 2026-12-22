@@ -32,7 +32,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
 
               <!-- 1. Krewire Dash -->
-              <a href="https://dash.krewire.com" target="_blank" rel="noopener" class="dropdown-product-card block p-4 rounded-xl no-underline group">
+              <a href="https://dash.krewire.com" target="_blank" rel="noopener" class="card p-4 flex flex-col h-full no-underline group">
                 <div class="flex items-center justify-between gap-2 mb-2">
                   <span class="icon-box bg-primary text-primary-content text-base shrink-0 w-8 h-8 flex items-center justify-center font-black">⚡</span>
                   <span class="text-[10px] badge badge-primary py-0.5 px-1.5 font-mono" data-i18n="nav.badge_ai">AI</span>
@@ -47,7 +47,7 @@
               </a>
 
               <!-- 2. Krewire Cloud -->
-              <a href="https://cloud.krewire.com" target="_blank" rel="noopener" class="dropdown-product-card block p-4 rounded-xl no-underline group">
+              <a href="https://cloud.krewire.com" target="_blank" rel="noopener" class="card p-4 flex flex-col h-full no-underline group">
                 <div class="flex items-center justify-between gap-2 mb-2">
                   <span class="icon-box bg-primary text-primary-content text-base shrink-0 w-8 h-8 flex items-center justify-center font-black">◈</span>
                   <span class="text-[10px] badge badge-primary py-0.5 px-1.5 font-mono" data-i18n="nav.badge_paas">PaaS</span>
@@ -62,7 +62,7 @@
               </a>
 
               <!-- 3. Krewire Auth -->
-              <a href="https://auth.krewire.com" target="_blank" rel="noopener" class="dropdown-product-card block p-4 rounded-xl no-underline group">
+              <a href="https://auth.krewire.com" target="_blank" rel="noopener" class="card p-4 flex flex-col h-full no-underline group">
                 <div class="flex items-center justify-between gap-2 mb-2">
                   <span class="icon-box bg-primary text-primary-content text-base shrink-0 w-8 h-8 flex items-center justify-center font-bold">🛡</span>
                   <span class="text-[10px] badge badge-primary py-0.5 px-1.5 font-mono" data-i18n="nav.badge_id">ID</span>
@@ -77,7 +77,7 @@
               </a>
 
               <!-- 4. Krewire Course -->
-              <a href="https://course.krewire.com" target="_blank" rel="noopener" class="dropdown-product-card block p-4 rounded-xl no-underline group">
+              <a href="https://course.krewire.com" target="_blank" rel="noopener" class="card p-4 flex flex-col h-full no-underline group">
                 <div class="flex items-center justify-between gap-2 mb-2">
                   <span class="icon-box bg-primary text-primary-content text-base shrink-0 w-8 h-8 flex items-center justify-center font-bold">✦</span>
                   <span class="text-[10px] badge badge-primary py-0.5 px-1.5 font-mono">Learn</span>
@@ -206,28 +206,6 @@ details.dropdown-container[open] .dropdown-chevron {
   details.dropdown-container:hover .dropdown-chevron {
     transform: rotate(180deg);
   }
-}
-
-/* Card inside fullwidth mega-dropdown */
-.dropdown-product-card {
-  border: 1px solid var(--border);
-  background: var(--bg-2);
-  border-radius: var(--ui-radius-lg, 12px);
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
-}
-:root[data-theme="dark"] .dropdown-product-card,
-html[data-theme="dark"] .dropdown-product-card,
-.dark .dropdown-product-card {
-  background: var(--bg-2);
-  border-color: var(--border);
-}
-.dropdown-product-card:hover {
-  border-color: var(--accent);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
 }
 
 /* Large screen / desktop nav menu display */
