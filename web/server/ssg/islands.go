@@ -5,8 +5,7 @@ import (
 	"path"
 	"strings"
 
-	"golang.org/x/net/html"
-	"golang.org/x/net/html/atom"
+	"pkg.krewire.com/go/core/html"
 )
 
 // DefaultIslandsAssetPath is the logical asset path where the client island loader
@@ -65,9 +64,8 @@ func (s *Site) injectIslandsLoader(doc string) string {
 	// Inject kiw-islands.js if not already present
 	if !referenced[loaderURL] && !referenced[path.Base(loaderURL)] {
 		bodyNode.AppendChild(&html.Node{
-			Type:     html.ElementNode,
-			Data:     "script",
-			DataAtom: atom.Script,
+			Type: html.ElementNode,
+			Data: "script",
 			Attr: []html.Attribute{
 				{Key: "type", Val: "module"},
 				{Key: "src", Val: loaderURL},

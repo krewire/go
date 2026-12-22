@@ -8,15 +8,13 @@ import (
 	"path"
 	"strings"
 
-	"golang.org/x/net/html"
-	"golang.org/x/net/html/atom"
+	"pkg.krewire.com/go/core/html"
 )
 
 func scopeFragment(name, body string) (template.HTML, error) {
 	frag, err := html.ParseFragment(strings.NewReader(body), &html.Node{
-		Type:     html.ElementNode,
-		Data:     "body",
-		DataAtom: atom.Body,
+		Type: html.ElementNode,
+		Data: "body",
 	})
 	if err != nil {
 		return "", err
@@ -76,9 +74,8 @@ func injectDataProps(fragHTML template.HTML, props any) (template.HTML, error) {
 		return "", fmt.Errorf("ssg: encode page props: %w", err)
 	}
 	frag, err := html.ParseFragment(strings.NewReader(string(fragHTML)), &html.Node{
-		Type:     html.ElementNode,
-		Data:     "body",
-		DataAtom: atom.Body,
+		Type: html.ElementNode,
+		Data: "body",
 	})
 	if err != nil {
 		return "", err
@@ -121,10 +118,9 @@ func (s *Site) injectWasmLoader(doc string) string {
 	// Inject wasm_exec.js if not already present
 	if !referenced[jsURL] && !referenced[path.Base(jsURL)] {
 		bodyNode.AppendChild(&html.Node{
-			Type:     html.ElementNode,
-			Data:     "script",
-			DataAtom: atom.Script,
-			Attr:     []html.Attribute{{Key: "src", Val: jsURL}},
+			Type: html.ElementNode,
+			Data: "script",
+			Attr: []html.Attribute{{Key: "src", Val: jsURL}},
 		})
 	}
 
@@ -140,9 +136,8 @@ WebAssembly.instantiateStreaming(fetch("%s"), go.importObject).then((result) => 
 });`, wasmURL)
 
 	scriptNode := &html.Node{
-		Type:     html.ElementNode,
-		Data:     "script",
-		DataAtom: atom.Script,
+		Type: html.ElementNode,
+		Data: "script",
 	}
 	scriptNode.AppendChild(&html.Node{
 		Type: html.TextNode,

@@ -20,7 +20,7 @@ import (
 	"html"
 	"strings"
 
-	nethtml "golang.org/x/net/html"
+	corehtml "pkg.krewire.com/go/core/html"
 )
 
 // Marker attribute names emitted by Wrap and consumed by Scan.
@@ -113,14 +113,14 @@ func WrapWithFramework(name, framework string, h Hydrate, propsJSON, innerHTML s
 // attribute is skipped rather than fatal: partial markers must not break
 // page rendering (graceful degradation, FRK-WASM-042).
 func Scan(pageHTML string) ([]Mount, error) {
-	doc, err := nethtml.Parse(strings.NewReader(pageHTML))
+	doc, err := corehtml.Parse(strings.NewReader(pageHTML))
 	if err != nil {
 		return nil, fmt.Errorf("mount: parse html: %w", err)
 	}
 	var out []Mount
-	var walk func(*nethtml.Node)
-	walk = func(n *nethtml.Node) {
-		if n.Type == nethtml.ElementNode {
+	var walk func(*corehtml.Node)
+	walk = func(n *corehtml.Node) {
+		if n.Type == corehtml.ElementNode {
 			if name := attr(n, AttrMount); name != "" {
 				h := attr(n, AttrHydrate)
 				if h == "" {
@@ -142,7 +142,7 @@ func Scan(pageHTML string) ([]Mount, error) {
 	return out, nil
 }
 
-func attr(n *nethtml.Node, key string) string {
+func attr(n *corehtml.Node, key string) string {
 	for _, a := range n.Attr {
 		if a.Key == key {
 			return a.Val
