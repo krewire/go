@@ -58,7 +58,7 @@ All data except uploaded files is in memory and is lost on restart. Every store 
 | `Pages`, `Settings` | `landing.EditStore`, `landing.SettingsSource` | `Commit` is a compare-and-swap on the version. |
 | `Media`, `MediaIdx` | `storage.Store`, `media.Index` | `storage.S3Store` for object storage; then drop the `/media/` route. |
 
-The database drivers are in `github.com/krewire/hub` (`postgres`, `mysql`, `sqlite`). Sample stores and staff are seeded only outside production (`internal/shop/seed.go`): open your own stores with `Shops.Add` and `storeaccess.Service.Found`.
+The database drivers are in the `data` module of `github.com/krewire/go` (`pkg.krewire.com/go/data/postgres`, `mysql`, `sqlite`). Sample stores and staff are seeded only outside production (`internal/shop/seed.go`): open your own stores with `Shops.Add` and `storeaccess.Service.Found`.
 
 Shipping is arranged with the buyer after the order. To charge a quoted rate, set `Checkout.Shipping` to the quote store of a `commerce.ShippingQuoter`.
 

@@ -157,7 +157,7 @@ func main() {
 
 ## SQLite driver (`orm/sqlite`)
 
-`orm` does not link any driver. Importing `github.com/krewire/hub/sqlite`
+`orm` does not link any driver. Importing `pkg.krewire.com/go/data/sqlite`
 registers the pure-Go `modernc.org/sqlite` driver as `"sqlite"` (no cgo, so
 `CGO_ENABLED=0` cross-compiles work) and opens databases with WAL,
 `foreign_keys=on`, `busy_timeout=5000`, and immediate transactions:
@@ -203,7 +203,7 @@ err = sqlite.RetryOnBusy(ctx, 5, 20*time.Millisecond, func() error {
 
 ## PostgreSQL driver (`orm/postgres`)
 
-Importing `github.com/krewire/hub/postgres` registers the pure-Go `pgx` driver
+Importing `pkg.krewire.com/go/data/postgres` registers the pure-Go `pgx` driver
 (`github.com/jackc/pgx/v5/stdlib`) under the driver name `"pgx"`. Designed for enterprise
 workloads with connection pooling, transaction isolation, and rich diagnostics:
 

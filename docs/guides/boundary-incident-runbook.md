@@ -1,8 +1,8 @@
 # Runbook — Architecture Boundary Violations and Sandbox Escapes
 
 Scope: Phase 0 controls (krewire/krewire#169). Source of truth for rules:
-`conformance/architecture.json`; tools: `archcheck`, `phase0`. The private
-`krewire/internal` operations guide should link here rather than copy it.
+`conformance/architecture.json`; tools: `archcheck`, `phase0`. Other guides
+should link here rather than copy it.
 
 ## 1. Triage a failing gate
 
@@ -23,7 +23,7 @@ Scope: Phase 0 controls (krewire/krewire#169). Source of truth for rules:
 | ARCH-L003 cycle | extract shared types into a lower unit; for test-only cycles move the test into the importing module |
 | ARCH-L004 forbidden edge | remove the import; if the rationale no longer holds, change the contract in a reviewed PR |
 | ARCH-L005 foundation literal | pass the value in from the caller |
-| ARCH-P001 third-party/adapter in core | implement the dependency in `krewire/hub` behind a core-owned interface |
+| ARCH-P001 third-party/adapter in core | if it is a verified official driver, keep it in the narrowest integration package and record it as an approved exception (#859); otherwise remove it or reimplement it with the standard library behind a core-owned interface |
 | ARCH-C001 inventory | add/remove the unit in the contract to match `go.work`, run `go test ./conformance -run TestArchitectureDocs -update` |
 | ARCH-X001 expired exception | remediate, or renew with owner approval, new `reviewBy`, and rationale |
 | ARCH-X002 stale exception | delete it (the violation is gone or has changed shape — a changed cycle is reported as a new finding) |
@@ -89,9 +89,10 @@ checklist for the owner on duty:
 - `go test ./conformance` fails when `go.work`, the contract, or the generated
   tables in `docs/foundation/architecture.md` and
   `docs/foundation/phase0/architecture-contract.md` disagree.
-- ADR-001 lives in `krewire/internal`. To keep it in sync, embed
-  `<!-- archcontract:layers:begin -->`/`end` markers in its §2.3 and run, in
-  that repository's CI with core checked out:
-  `go run ./conformance/cmd/archcheck -root <core> -sync-doc <internal>/docs/adr/ADR-001-ecosystem-architecture-and-pyramid-layering.md`.
+- ADR-001 lived in the former `krewire/internal` repository, which is no
+  longer available; until maintainers re-home it, the contract and the
+  generated tables above are the reference. Any document that embeds
+  `<!-- archcontract:layers:begin -->`/`end` markers can be kept in sync with
+  `go run ./conformance/cmd/archcheck -root <core> -sync-doc <path-to-document>`.
 - `krewire.yaml` was removed (core `34469c6`); package declarations live in
   `go.work` and the contract until the #162 decision says otherwise.

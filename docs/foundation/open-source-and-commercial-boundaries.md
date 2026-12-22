@@ -27,6 +27,8 @@ Krewire is a **mixed-license ecosystem**. Some repositories are public and MIT-l
 
 The Krewire GitHub organization contains **12 active, non-archived repositories**: 8 public and 4 private. Visibility and root `LICENSE` were verified on 2026-12-11 (`gh repo list krewire --json name,visibility,isArchived` and `GET /repos/krewire/<repo>/license`).
 
+> **Repository inventory drift (2026-12-22):** the `hub`, `tui`, `ui`, and `internal` rows below describe repositories that are no longer in the organization. The code of `hub`, `tui`, and `ui` now lives in [`krewire/go`](https://github.com/krewire/go) (formerly `krewire/krewire`); `krewire/krewire` is now the composite framework repository. Do not route work to the removed repositories. Re-verifying this matrix against the live inventory is tracked in [krewire/go#831](https://github.com/krewire/go/issues/831); roadmap ownership is recorded in [Repository ownership of roadmap work](../roadmap/repository-ownership.md).
+
 | Repository | Visibility | Root `LICENSE` | Product Role | Distribution Model | License Authority |
 |---|---|---|---|---|---|
 | **`krewire`** | Public | MIT | Foundation monorepo (17 domain modules) | Public source; Go modules | [`krewire/LICENSE`](https://github.com/krewire/krewire/blob/main/LICENSE) |
@@ -64,7 +66,7 @@ Notes:
 - [krewire/krew#27](https://github.com/krewire/krew/issues/27) — Krew README license section.
 - [krewire/krewire.com#48](https://github.com/krewire/krewire.com/issues/48) — public community guide licensing wording (EN/ID).
 - [krewire/krewire.github.io#22](https://github.com/krewire/krewire.github.io/issues/22) — community portal description.
-- [krewire/internal#14](https://github.com/krewire/internal/issues/14) — ecosystem capability and licensing decision (private repository; maintainers only).
+- `krewire/internal#14` — ecosystem capability and licensing decision. The `krewire/internal` repository is no longer available; where this decision is recorded now needs a maintainer decision (see [Repository ownership of roadmap work](../roadmap/repository-ownership.md)).
 
 ---
 

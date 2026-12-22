@@ -28,7 +28,8 @@ func (f OrderFilter) match(o *Order, statuses bool) bool {
 }
 
 // OrderStore persists orders. Core ships MemoryOrderStore; database
-// implementations belong in krewire/hub and must keep the same guarantees:
+// implementations (in applications or a narrowly scoped integration package,
+// see #859) must keep the same guarantees:
 // unique ID, InvoiceID and IdempotencyKey (violations return *ConflictError),
 // atomic Update, and append-only History and FollowUps.
 type OrderStore interface {

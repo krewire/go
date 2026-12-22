@@ -1,11 +1,11 @@
 # Getting Started with Krewire TUI
 
-This guide explains how to install and use `github.com/krewire/tui` in your Go applications and CLI tools.
+This guide explains how to install and use `pkg.krewire.com/go/tui` in your Go applications and CLI tools.
 
 ## Installation
 
 ```bash
-go get github.com/krewire/tui
+go get pkg.krewire.com/go/tui/core
 ```
 
 ## Quickstart Example
@@ -20,8 +20,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/krewire/tui"
-	"github.com/krewire/tui/term"
+	tui "pkg.krewire.com/go/tui/core"
+	"pkg.krewire.com/go/tui/term"
 )
 
 func main() {

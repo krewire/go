@@ -1,4 +1,4 @@
-# `panel` (`github.com/krewire/ui/panel`)
+# `panel` (`pkg.krewire.com/go/ui/panel`)
 
 ## Purpose & Design Role
 
@@ -8,7 +8,7 @@
 
 - **Layer**: Layer 2 (Modular Domain Libraries & Design System).
 - **Distribution Model**: Model C package distribution.
-- **Dependencies**: Imports `github.com/krewire/ui/widget` and the Go standard library (`fmt`, `html/template`, `strings`). Enforced by `core/architecture_test.go` to never import `core`, `form`, or `kiw`.
+- **Dependencies**: Imports `pkg.krewire.com/go/ui/widget` and the Go standard library (`fmt`, `html/template`, `strings`). Enforced by `core/architecture_test.go` to never import `core`, `form`, or `kiw`.
 - **Dependents**: Consumed by `core` (`App.Panel` and `App.Dashboard`).
 
 ## Core Concepts & APIs
@@ -41,8 +41,8 @@ package main
 import (
 	"fmt"
 
-	"github.com/krewire/ui/panel"
-	"github.com/krewire/ui/widget"
+	"pkg.krewire.com/go/ui/panel"
+	"pkg.krewire.com/go/ui/widget"
 )
 
 func main() {
@@ -65,7 +65,7 @@ func main() {
 
 ## Verification
 
-Run from `https://github.com/krewire/ui/tree/main/panel`:
+Run from `ui/panel`:
 
 ```bash
 gofmt -l .

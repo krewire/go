@@ -1,13 +1,13 @@
 # Krewire UI — Developer & Contributor Documentation
 
-Welcome to the internal engineering documentation for **`github.com/krewire/ui`**, the Code Garden / Modern `.kiw` design system, component catalog, and layout engine for the Krewire digital SDLC ecosystem.
+Welcome to the internal engineering documentation for **`pkg.krewire.com/go/ui`**, the Code Garden / Modern `.kiw` design system, component catalog, and layout engine for the Krewire digital SDLC ecosystem.
 
 ## Documentation Index
 
 - [Architecture & Modular Subsystems](architecture.md): 7-Layer pyramid integration, Model C package distribution, subsystem boundaries (`node`, `widget`, `form`, `styles`, `panel`, `kiw`), and layering invariants.
 - [Design System & Tokens](design-system.md): canonical specification for Krewire UI's futuristic HUD tokens, typography scales, spacing grids, `kui-*` classes, interactive FX runtime, and accessibility standards.
 - [Getting Started](getting-started.md): Installation, package-based imports, vendoring components (`krew ui vendor`), layouts, and page integration.
-- [Module Reference](modules/index.md): Technical reference for `pkg.krewire.com/go/ui/*` and `@krewire/ui*` consumed by `github.com/krewire/ui`.
+- [Module Reference](modules/index.md): Technical reference for `pkg.krewire.com/go/ui/*` and `@krewire/ui*` consumed by `pkg.krewire.com/go/ui`.
 - [Contributing Guide](../../../CONTRIBUTING.md): Quality gates, adding components, tests, and contribution standards.
 
 ## Module Reference

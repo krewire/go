@@ -94,7 +94,7 @@ package ui_test
 import (
     "testing"
     ftest "pkg.krewire.com/go/testing"
-    "github.com/krewire/ui/widget"
+    "pkg.krewire.com/go/ui/widget"
 )
 
 func TestButtonComponent(t *testing.T) {
