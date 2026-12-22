@@ -16,6 +16,7 @@ import (
 	observe "pkg.krewire.com/go/observability/telemetry"
 	sec "pkg.krewire.com/go/security/http"
 	"pkg.krewire.com/go/web/router"
+	web "pkg.krewire.com/go/web/server"
 )
 
 // Kernel owns the HTTP router, observability probes, and production middleware pipeline.
@@ -34,6 +35,8 @@ type Options struct {
 	ReadyPath   string
 	MetricsPath string
 	CORSOrigins []string
+	// DisableCSRF disables the default CSRF middleware for API-only kernels.
+	DisableCSRF bool
 	Logger      *slog.Logger
 }
 
@@ -87,6 +90,12 @@ func NewKernel(opts Options) *Kernel {
 	// 2. Security headers from pkg.krewire.com/go/security/http
 	secMW := sec.SecurityHeaders()
 	r.Use(func(next http.Handler) http.Handler { return secMW(next) })
+
+	// 2b. Default CSRF protection for form/HTML routes (opt-out via DisableCSRF).
+	if !opts.DisableCSRF {
+		csrfMW := web.CSRF()
+		r.Use(func(next http.Handler) http.Handler { return csrfMW(next) })
+	}
 
 	// 3. Optional CORS allowlist
 	if len(opts.CORSOrigins) > 0 {
