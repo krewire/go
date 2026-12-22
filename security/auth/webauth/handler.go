@@ -233,11 +233,13 @@ type Router interface {
 // change state.
 func (h *Handler) RegisterRoutes(router Router) {
 	// Canonical Krewire UI design system & public assets
-	router.HandleFunc("GET /static/krewire.css", func(w http.ResponseWriter, _ *http.Request) {
+	serveCSS := func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "text/css; charset=utf-8")
 		w.Header().Set("Cache-Control", "public, max-age=86400")
 		_, _ = w.Write([]byte(styles.CSS))
-	})
+	}
+	router.HandleFunc("GET /assets/krewire.css", serveCSS)
+	router.HandleFunc("GET /static/krewire.css", serveCSS)
 	router.HandleFunc("GET /favicon.svg", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "image/svg+xml")
 		w.Header().Set("Cache-Control", "public, max-age=86400")

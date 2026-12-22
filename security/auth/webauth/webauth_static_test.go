@@ -27,10 +27,10 @@ func TestWebAuth_StaticAssetsAndDesignSystemCompliance(t *testing.T) {
 
 	// 1. Verify canonical stylesheet
 	recCSS := httptest.NewRecorder()
-	reqCSS := httptest.NewRequest(http.MethodGet, "/static/krewire.css", nil)
+	reqCSS := httptest.NewRequest(http.MethodGet, "/assets/krewire.css", nil)
 	router.ServeHTTP(recCSS, reqCSS)
 	if recCSS.Code != http.StatusOK {
-		t.Fatalf("expected /static/krewire.css to return 200, got %d", recCSS.Code)
+		t.Fatalf("expected /assets/krewire.css to return 200, got %d", recCSS.Code)
 	}
 	if ct := recCSS.Header().Get("Content-Type"); !strings.Contains(ct, "text/css") {
 		t.Errorf("expected text/css Content-Type, got %q", ct)
@@ -108,8 +108,8 @@ func TestWebAuth_StaticAssetsAndDesignSystemCompliance(t *testing.T) {
 			if strings.Contains(body, "<style>") || strings.Contains(body, "<style ") {
 				t.Errorf("expected ZERO <style> tags on %s, found custom inline styles", tc.path)
 			}
-			if !strings.Contains(body, "/static/krewire.css") {
-				t.Errorf("expected link to canonical /static/krewire.css bundle on %s", tc.path)
+			if !strings.Contains(body, "/assets/krewire.css") {
+				t.Errorf("expected link to canonical /assets/krewire.css bundle on %s", tc.path)
 			}
 			if !strings.Contains(body, "brand-logo-svg") {
 				t.Errorf("expected official Krewire SVG bird logo vector on %s", tc.path)
