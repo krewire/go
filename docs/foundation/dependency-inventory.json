@@ -1,10 +1,10 @@
 {
   "schema": "krewire.dependency-inventory/v1",
-  "commit": "56a5db9ac3017830f3ba55643a2e57e83a09e302",
+  "commit": "47a2d95611e0a64305b7747fa9fd6e4fb7e939a0",
   "dirty": false,
   "goVersion": "go1.27.4",
   "contractVersion": "2.0.0",
-  "manifestDigest": "66aa68934297ed6de9a8bb2663c2aa8e9c764ea503c48ab4c67dae36c353e04c",
+  "manifestDigest": "286a6cd10d7647d76063b600b99fbc85f81c364f65427507ced72337124df43d",
   "platforms": [
     "linux/amd64",
     "linux/amd64+cgo",
@@ -246,7 +246,7 @@
         },
         {
           "module": "golang.org/x/text",
-          "version": "v0.41.0",
+          "version": "v0.43.0",
           "indirect": false,
           "usage": "prod-transitive",
           "why": [
@@ -828,7 +828,7 @@
         "v1.2.0"
       ],
       "classification": "driver transitive closure",
-      "disposition": "Allowed only as part of DRV-001 while that record is approved (status: proposed); never imported directly.",
+      "disposition": "Allowed only as part of DRV-001 while that record is approved (status: approved); never imported directly.",
       "driver": "DRV-001",
       "prodIn": [
         "data"
@@ -840,7 +840,7 @@
         "v1.1.0"
       ],
       "classification": "driver transitive closure",
-      "disposition": "Allowed only as part of DRV-003 while that record is approved (status: rejected); never imported directly.",
+      "disposition": "Allowed only as part of DRV-003 while that record is approved (status: approved); never imported directly.",
       "driver": "DRV-003",
       "prodIn": [
         "cloud",
@@ -856,8 +856,8 @@
       "versions": [
         "v1.10.1"
       ],
-      "classification": "official-driver candidate (unverified, needs maintainer decision)",
-      "disposition": "Blocked until a maintainer approves DRV-001 (see its record); keep it confined to pkg.krewire.com/go/data/mysql.",
+      "classification": "verified official driver (approved)",
+      "disposition": "Allowed only in pkg.krewire.com/go/data/mysql.",
       "driver": "DRV-001",
       "prodIn": [
         "data"
@@ -872,7 +872,7 @@
         "v1.6.0"
       ],
       "classification": "driver transitive closure",
-      "disposition": "Allowed only as part of DRV-003 while that record is approved (status: rejected); never imported directly.",
+      "disposition": "Allowed only as part of DRV-003 while that record is approved (status: approved); never imported directly.",
       "driver": "DRV-003",
       "prodIn": [
         "cloud",
@@ -889,7 +889,7 @@
         "v1.0.0"
       ],
       "classification": "driver transitive closure",
-      "disposition": "Allowed only as part of DRV-002 while that record is approved (status: proposed); never imported directly.",
+      "disposition": "Allowed only as part of DRV-002 while that record is approved (status: approved); never imported directly.",
       "driver": "DRV-002",
       "prodIn": [
         "data",
@@ -902,7 +902,7 @@
         "v0.0.0-20240606120523-5a60cdf6a761"
       ],
       "classification": "driver transitive closure",
-      "disposition": "Allowed only as part of DRV-002 while that record is approved (status: proposed); never imported directly.",
+      "disposition": "Allowed only as part of DRV-002 while that record is approved (status: approved); never imported directly.",
       "driver": "DRV-002",
       "prodIn": [
         "data",
@@ -914,8 +914,8 @@
       "versions": [
         "v5.9.2"
       ],
-      "classification": "official-driver candidate (unverified, needs maintainer decision)",
-      "disposition": "Blocked until a maintainer approves DRV-002 (see its record); keep it confined to pkg.krewire.com/go/data/postgres.",
+      "classification": "verified official driver (approved)",
+      "disposition": "Allowed only in pkg.krewire.com/go/data/postgres.",
       "driver": "DRV-002",
       "prodIn": [
         "data",
@@ -931,7 +931,7 @@
         "v2.2.3"
       ],
       "classification": "driver transitive closure",
-      "disposition": "Allowed only as part of DRV-002 while that record is approved (status: proposed); never imported directly.",
+      "disposition": "Allowed only as part of DRV-002 while that record is approved (status: approved); never imported directly.",
       "driver": "DRV-002",
       "prodIn": [
         "data",
@@ -969,7 +969,7 @@
         "v0.0.24"
       ],
       "classification": "driver transitive closure",
-      "disposition": "Allowed only as part of DRV-003 while that record is approved (status: rejected); never imported directly.",
+      "disposition": "Allowed only as part of DRV-003 while that record is approved (status: approved); never imported directly.",
       "driver": "DRV-003",
       "prodIn": [
         "cloud",
@@ -986,7 +986,7 @@
         "v1.1.0"
       ],
       "classification": "driver transitive closure",
-      "disposition": "Allowed only as part of DRV-003 while that record is approved (status: rejected); never imported directly.",
+      "disposition": "Allowed only as part of DRV-003 while that record is approved (status: approved); never imported directly.",
       "driver": "DRV-003",
       "prodIn": [
         "cloud",
@@ -1003,7 +1003,7 @@
         "v0.0.0-20230129092748-24d4a6f8daec"
       ],
       "classification": "driver transitive closure",
-      "disposition": "Allowed only as part of DRV-003 while that record is approved (status: rejected); never imported directly.",
+      "disposition": "Allowed only as part of DRV-003 while that record is approved (status: approved); never imported directly.",
       "driver": "DRV-003",
       "prodIn": [
         "cloud",
@@ -1030,9 +1030,8 @@
       "versions": [
         "v0.58.0"
       ],
-      "classification": "driver transitive closure",
-      "disposition": "Allowed only as part of DRV-002 while that record is approved (status: proposed); never imported directly. Also imported directly by first-party code: prohibited (ARCH-P001).",
-      "driver": "DRV-002",
+      "classification": "prohibited third-party (no driver record)",
+      "disposition": "Remove from the governed libraries in phase 2 (replace with the standard library or first-party code).",
       "prodIn": [
         "cloud"
       ],
@@ -1057,7 +1056,7 @@
         "v0.24.0"
       ],
       "classification": "driver transitive closure",
-      "disposition": "Allowed only as part of DRV-002 while that record is approved (status: proposed); never imported directly.",
+      "disposition": "Allowed only as part of DRV-002 while that record is approved (status: approved); never imported directly.",
       "driver": "DRV-002",
       "prodIn": [
         "data",
@@ -1070,7 +1069,7 @@
         "v0.49.0"
       ],
       "classification": "driver transitive closure",
-      "disposition": "Allowed only as part of DRV-003 while that record is approved (status: rejected); never imported directly.",
+      "disposition": "Allowed only as part of DRV-003 while that record is approved (status: approved); never imported directly.",
       "driver": "DRV-003",
       "prodIn": [
         "cloud",
@@ -1087,7 +1086,7 @@
         "v0.43.0"
       ],
       "classification": "driver transitive closure",
-      "disposition": "Allowed only as part of DRV-002 while that record is approved (status: proposed); never imported directly.",
+      "disposition": "Allowed only as part of DRV-002 while that record is approved (status: approved); never imported directly.",
       "driver": "DRV-002",
       "prodIn": [
         "cloud",
@@ -1139,7 +1138,7 @@
         "v1.80.1"
       ],
       "classification": "driver transitive closure",
-      "disposition": "Allowed only as part of DRV-003 while that record is approved (status: rejected); never imported directly.",
+      "disposition": "Allowed only as part of DRV-003 while that record is approved (status: approved); never imported directly.",
       "driver": "DRV-003",
       "prodIn": [
         "cloud",
@@ -1156,7 +1155,7 @@
         "v1.7.1"
       ],
       "classification": "driver transitive closure",
-      "disposition": "Allowed only as part of DRV-003 while that record is approved (status: rejected); never imported directly.",
+      "disposition": "Allowed only as part of DRV-003 while that record is approved (status: approved); never imported directly.",
       "driver": "DRV-003",
       "prodIn": [
         "cloud",
@@ -1173,7 +1172,7 @@
         "v1.12.1"
       ],
       "classification": "driver transitive closure",
-      "disposition": "Allowed only as part of DRV-003 while that record is approved (status: rejected); never imported directly.",
+      "disposition": "Allowed only as part of DRV-003 while that record is approved (status: approved); never imported directly.",
       "driver": "DRV-003",
       "prodIn": [
         "cloud",
@@ -1189,8 +1188,8 @@
       "versions": [
         "v1.36.0"
       ],
-      "classification": "prohibited: fails the official-driver provenance criterion",
-      "disposition": "Remove or replace in phase 2, or amend the policy; see DRV-003.",
+      "classification": "verified official driver (approved)",
+      "disposition": "Allowed only in pkg.krewire.com/go/data/sqlite.",
       "driver": "DRV-003",
       "prodIn": [
         "cloud",
@@ -1208,7 +1207,7 @@
   "drivers": [
     {
       "id": "DRV-001",
-      "status": "proposed",
+      "status": "approved",
       "module": "github.com/go-sql-driver/mysql",
       "recorded": [
         "filippo.io/edwards25519@v1.2.0"
@@ -1221,13 +1220,12 @@
     },
     {
       "id": "DRV-002",
-      "status": "proposed",
+      "status": "approved",
       "module": "github.com/jackc/pgx/v5",
       "recorded": [
         "github.com/jackc/pgpassfile@v1.0.0",
         "github.com/jackc/pgservicefile@v0.0.0-20240606120523-5a60cdf6a761",
         "github.com/jackc/puddle/v2@v2.2.3",
-        "golang.org/x/crypto@v0.58.0",
         "golang.org/x/sync@v0.24.0",
         "golang.org/x/text@v0.43.0"
       ],
@@ -1239,13 +1237,11 @@
         "golang.org/x/text@v0.43.0"
       ],
       "missing": [],
-      "extra": [
-        "golang.org/x/crypto@v0.58.0"
-      ]
+      "extra": []
     },
     {
       "id": "DRV-003",
-      "status": "rejected",
+      "status": "approved",
       "module": "modernc.org/sqlite",
       "recorded": [
         "github.com/dustin/go-humanize@v1.1.0",
@@ -1310,24 +1306,6 @@
         "importer": "pkg.krewire.com/go/core/config",
         "target": "gopkg.in/yaml.v3",
         "message": "third-party dependency: pkg.krewire.com/go/core/config imports gopkg.in/yaml.v3, which is neither the standard library, a first-party unit, nor an approved official driver"
-      },
-      {
-        "pos": "data/mysql/mysql.go:20:4",
-        "importer": "pkg.krewire.com/go/data/mysql",
-        "target": "github.com/go-sql-driver/mysql",
-        "message": "third-party dependency: pkg.krewire.com/go/data/mysql imports github.com/go-sql-driver/mysql; driver record DRV-001 for github.com/go-sql-driver/mysql is proposed, not approved"
-      },
-      {
-        "pos": "data/postgres/postgres.go:20:4",
-        "importer": "pkg.krewire.com/go/data/postgres",
-        "target": "github.com/jackc/pgx/v5/stdlib",
-        "message": "third-party dependency: pkg.krewire.com/go/data/postgres imports github.com/jackc/pgx/v5/stdlib; driver record DRV-002 for github.com/jackc/pgx/v5 is proposed, not approved"
-      },
-      {
-        "pos": "data/sqlite/sqlite.go:30:4",
-        "importer": "pkg.krewire.com/go/data/sqlite",
-        "target": "modernc.org/sqlite",
-        "message": "third-party dependency: pkg.krewire.com/go/data/sqlite imports modernc.org/sqlite; driver record DRV-003 for modernc.org/sqlite is rejected, not approved"
       },
       {
         "pos": "devtools/toolchain/projctx/config.go:11:2",
@@ -1420,114 +1398,6 @@
         "importer": "pkg.krewire.com/go/core",
         "target": "gopkg.in/yaml.v3",
         "message": "manifest: core/go.mod requires gopkg.in/yaml.v3 v3.0.1 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
-      },
-      {
-        "pos": "data/go.mod:6:1",
-        "importer": "pkg.krewire.com/go/data",
-        "target": "filippo.io/edwards25519",
-        "message": "manifest: data/go.mod requires filippo.io/edwards25519 v1.2.0 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
-      },
-      {
-        "pos": "data/go.mod:7:1",
-        "importer": "pkg.krewire.com/go/data",
-        "target": "github.com/dustin/go-humanize",
-        "message": "manifest: data/go.mod requires github.com/dustin/go-humanize v1.1.0 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
-      },
-      {
-        "pos": "data/go.mod:8:1",
-        "importer": "pkg.krewire.com/go/data",
-        "target": "github.com/go-sql-driver/mysql",
-        "message": "manifest: data/go.mod requires github.com/go-sql-driver/mysql v1.10.1 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
-      },
-      {
-        "pos": "data/go.mod:9:1",
-        "importer": "pkg.krewire.com/go/data",
-        "target": "github.com/google/uuid",
-        "message": "manifest: data/go.mod requires github.com/google/uuid v1.6.0 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
-      },
-      {
-        "pos": "data/go.mod:10:1",
-        "importer": "pkg.krewire.com/go/data",
-        "target": "github.com/jackc/pgpassfile",
-        "message": "manifest: data/go.mod requires github.com/jackc/pgpassfile v1.0.0 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
-      },
-      {
-        "pos": "data/go.mod:11:1",
-        "importer": "pkg.krewire.com/go/data",
-        "target": "github.com/jackc/pgservicefile",
-        "message": "manifest: data/go.mod requires github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
-      },
-      {
-        "pos": "data/go.mod:12:1",
-        "importer": "pkg.krewire.com/go/data",
-        "target": "github.com/jackc/pgx/v5",
-        "message": "manifest: data/go.mod requires github.com/jackc/pgx/v5 v5.9.2 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
-      },
-      {
-        "pos": "data/go.mod:13:1",
-        "importer": "pkg.krewire.com/go/data",
-        "target": "github.com/jackc/puddle/v2",
-        "message": "manifest: data/go.mod requires github.com/jackc/puddle/v2 v2.2.3 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
-      },
-      {
-        "pos": "data/go.mod:14:1",
-        "importer": "pkg.krewire.com/go/data",
-        "target": "github.com/mattn/go-isatty",
-        "message": "manifest: data/go.mod requires github.com/mattn/go-isatty v0.0.24 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
-      },
-      {
-        "pos": "data/go.mod:15:1",
-        "importer": "pkg.krewire.com/go/data",
-        "target": "github.com/ncruces/go-strftime",
-        "message": "manifest: data/go.mod requires github.com/ncruces/go-strftime v1.1.0 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
-      },
-      {
-        "pos": "data/go.mod:16:1",
-        "importer": "pkg.krewire.com/go/data",
-        "target": "github.com/remyoudompheng/bigfft",
-        "message": "manifest: data/go.mod requires github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
-      },
-      {
-        "pos": "data/go.mod:17:1",
-        "importer": "pkg.krewire.com/go/data",
-        "target": "golang.org/x/sync",
-        "message": "manifest: data/go.mod requires golang.org/x/sync v0.24.0 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
-      },
-      {
-        "pos": "data/go.mod:18:1",
-        "importer": "pkg.krewire.com/go/data",
-        "target": "golang.org/x/sys",
-        "message": "manifest: data/go.mod requires golang.org/x/sys v0.49.0 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
-      },
-      {
-        "pos": "data/go.mod:19:1",
-        "importer": "pkg.krewire.com/go/data",
-        "target": "golang.org/x/text",
-        "message": "manifest: data/go.mod requires golang.org/x/text v0.41.0 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
-      },
-      {
-        "pos": "data/go.mod:20:1",
-        "importer": "pkg.krewire.com/go/data",
-        "target": "modernc.org/libc",
-        "message": "manifest: data/go.mod requires modernc.org/libc v1.80.1 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
-      },
-      {
-        "pos": "data/go.mod:21:1",
-        "importer": "pkg.krewire.com/go/data",
-        "target": "modernc.org/mathutil",
-        "message": "manifest: data/go.mod requires modernc.org/mathutil v1.7.1 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
-      },
-      {
-        "pos": "data/go.mod:22:1",
-        "importer": "pkg.krewire.com/go/data",
-        "target": "modernc.org/memory",
-        "message": "manifest: data/go.mod requires modernc.org/memory v1.12.1 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
-      },
-      {
-        "pos": "data/go.mod:23:1",
-        "importer": "pkg.krewire.com/go/data",
-        "target": "modernc.org/sqlite",
-        "message": "manifest: data/go.mod requires modernc.org/sqlite v1.36.0 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
       },
       {
         "pos": "devtools/go.mod:6:1",

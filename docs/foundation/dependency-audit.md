@@ -1,8 +1,10 @@
 # Dependency Audit (krewire/go#859)
 
-Status: phase 1 complete (inventory, classification, driver verification, validator); phase 2 (remediation) open.
+Status: phase 1 complete (inventory, classification, driver verification, validator); the three database drivers are
+approved by maintainer decision (2026-12-22); phase 2 (remediation) open.
 Policy: [Dependency Policy](dependency-policy.md). Generated data: [Dependency Inventory](dependency-inventory.md)
-([JSON](dependency-inventory.json)), inventoried at commit `5e4247b45520533fad5f5963500106057d09cb63` with `go1.27.4`.
+([JSON](dependency-inventory.json)), inventoried at commit `47a2d95611e0a64305b7747fa9fd6e4fb7e939a0` with `go1.27.4`
+(first audit: commit `5e4247b45520533fad5f5963500106057d09cb63`).
 
 This page records the judgments the generator cannot make: driver provenance, the revalidation of the historical
 claim in [#156](https://github.com/krewire/go/issues/156), open maintainer decisions, and the phase-2 plan. Every fact
@@ -30,17 +32,22 @@ inventory.
 
 ## 2. Summary
 
-- 17 workspace modules; 30 external modules appear in a manifest or a build closure.
-- Only `messaging`, `observability`, `async`, `ui`, and `tui` are free of third-party code in every closure and manifest.
-- Direct third-party imports exist in `core`, `data`, `security`, `runtime`, `web`, `cloud`, `devtools`, and `testing`.
-- Classification of the 30 external modules: 2 official-driver candidates (proposed), 1 rejected driver candidate,
-  16 driver-closure modules, 7 prohibited third-party modules without a driver record, 4 manifest-only requirements.
-  No module is an approved official driver yet, so no third-party import is currently permitted.
-- Several modules compile third-party code they do not declare in their own `go.mod` (resolved through `go.work`), for
-  example `cloud` (`golang.org/x/crypto`, `golang.org/x/sys`) and `security` (`golang.org/x/crypto`); a standalone
-  consumer of those modules resolves different versions than the workspace tests.
-- Validator findings at the inventoried commit: `ARCH-L001` 15, `ARCH-L003` 2, `ARCH-L005` 1, `ARCH-P001` 43,
-  `ARCH-P002` 47 (108 blocking) and one `ARCH-W001` warning (12 Go files under `internal/` outside any module).
+- 17 workspace modules; 25 external modules appear in a manifest or a build closure.
+- `messaging`, `observability`, `async`, `ui`, `tui`, `ai`, `mcp`, and `testing` are free of third-party code in every
+  closure and manifest.
+- Direct third-party imports exist in `core`, `data`, `runtime`, `web`, `cloud`, and `devtools`; only those in `data`
+  (the three driver adapters) are permitted.
+- Classification of the 25 external modules: 3 approved official drivers (DRV-001, DRV-002, DRV-003, by maintainer
+  decision 2026-12-22), 15 driver-closure modules, 3 prohibited third-party modules without a driver record
+  (`gopkg.in/yaml.v3`, `golang.org/x/crypto`, `golang.org/x/net`), 4 manifest-only requirements.
+- Several modules compile third-party code they do not declare in their own `go.mod` (resolved through `go.work`):
+  `security` and `cloud` compile driver code through `data`, `app` compiles the SQLite closure and `gopkg.in/yaml.v3`,
+  and `api` compiles `gopkg.in/yaml.v3`; a standalone consumer of those modules resolves different versions than the
+  workspace tests.
+- Validator findings at the inventoried commit: `ARCH-P001` 13 (12 `gopkg.in/yaml.v3`, 1
+  `golang.org/x/crypto/acme/autocert`) and `ARCH-P002` 17 (30 blocking); the `data/*` adapters and `data/go.mod` are
+  clean. The first audit reported `ARCH-L001` 15, `ARCH-L003` 2, `ARCH-L005` 1, `ARCH-P001` 43, `ARCH-P002` 47 and one
+  `ARCH-W001` warning.
 
 ## 3. Driver Verification
 
@@ -51,19 +58,25 @@ import any driver. The records are in `drivers[]` of the contract (generated tab
 
 | Check | `github.com/go-sql-driver/mysql` (DRV-001) | `github.com/jackc/pgx/v5` (DRV-002) | `modernc.org/sqlite` (DRV-003) |
 |---|---|---|---|
-| Version in workspace | v1.10.1 (2026-09-02) | v5.7.2 (2024-12-21) | v1.36.0 (2025-02-26) |
-| Proxy origin | git `github.com/go-sql-driver/mysql`, tag v1.10.1, commit `7ca26e80` | git `github.com/jackc/pgx`, tag v5.7.2, commit `24fbe353` | git `gitlab.com/cznic/sqlite`, tag v1.36.0, commit `2a1d20d0` |
+| Version in workspace | v1.10.1 (2026-09-02) | v5.9.2 (2026-04-19; upgraded from v5.7.2) | v1.36.0 (2025-02-26) |
+| Proxy origin | git `github.com/go-sql-driver/mysql`, tag v1.10.1, commit `7ca26e80` | git `github.com/jackc/pgx`, tag v5.9.2, commit `0aeabbcf` | git `gitlab.com/cznic/sqlite`, tag v1.36.0, commit `2a1d20d0` |
 | Canonical owner | GitHub organization `go-sql-driver` ("Go SQL Drivers"), community | GitHub user `jackc` (Jack Christensen), individual | GitLab user namespace `cznic`; `github.com/modernc-org/sqlite` is a mirror |
-| Vendor / recognized project? | Not the MySQL vendor. Recognition by the MySQL project: **unverified — needs maintainer decision** (Oracle's connector page returned an error page when checked) | Not the PostgreSQL Global Development Group. Listed in the PostgreSQL wiki "List of drivers", which says the list is "strictly informational": **unverified — needs maintainer decision** | No: a transpiled pure-Go port of the SQLite C sources, not published by the SQLite project |
+| Vendor / recognized project? | Not the MySQL vendor (Oracle's connector page returned an error page when checked). Provenance accepted by maintainer decision 2026-12-22 | Not the PostgreSQL Global Development Group; listed in the PostgreSQL wiki "List of drivers", which says the list is "strictly informational". Provenance accepted by maintainer decision 2026-12-22 | Not published by the SQLite project: a transpiled pure-Go port of the SQLite C sources. Provenance accepted by maintainer decision 2026-12-22 |
 | License (file at tag) | MPL-2.0 | MIT | BSD-3-Clause, plus `SQLITE-LICENSE` for the bundled sources |
 | Activity | last commit 2026-12-14; latest release v1.11.0 (2026-11-27); not archived | last commit 2026-12-12; latest release v5.11.0 (2026-09-07); not archived | last commit 2026-12-19; latest tag v1.64.0 (2026-12-01) |
-| Advisories (GitHub Advisory DB) | none | **v5.7.2 is affected**: GHSA-xgrm-4fwx-7qm8 (CVE-2026-33815, critical, fixed 5.9.0), GHSA-9jj7-4m8r-rfcm (CVE-2026-33816, critical, fixed 5.9.0), GHSA-j88v-2chj-qfwx (CVE-2026-41889, low, fixed 5.9.2) | none for the module; upstream SQLite advisories not reviewed |
-| Measured closure | `filippo.io/edwards25519` | `jackc/pgpassfile`, `jackc/pgservicefile`, `jackc/puddle/v2`, `golang.org/x/crypto`, `golang.org/x/sync`, `golang.org/x/text` | `dustin/go-humanize`, `google/uuid`, `mattn/go-isatty`, `ncruces/go-strftime`, `remyoudompheng/bigfft`, `golang.org/x/sys`, `modernc.org/libc`, `modernc.org/mathutil`, `modernc.org/memory` |
-| Record status | `proposed` | `proposed` (also blocked by the advisories) | `rejected` (fails provenance) |
-| Maintainer of record | **unverified — needs maintainer decision** | **unverified — needs maintainer decision** | **unverified — needs maintainer decision** |
+| Advisories (GitHub Advisory DB) | none | none affecting v5.9.2; the former pin v5.7.2 was affected by GHSA-xgrm-4fwx-7qm8 (CVE-2026-33815, critical, fixed 5.9.0), GHSA-9jj7-4m8r-rfcm (CVE-2026-33816, critical, fixed 5.9.0), GHSA-j88v-2chj-qfwx (CVE-2026-41889, low, fixed 5.9.2) | none for the module; upstream SQLite advisories not reviewed |
+| Measured closure | `filippo.io/edwards25519` | `jackc/pgpassfile`, `jackc/pgservicefile`, `jackc/puddle/v2`, `golang.org/x/sync`, `golang.org/x/text` | `dustin/go-humanize`, `google/uuid`, `mattn/go-isatty`, `ncruces/go-strftime`, `remyoudompheng/bigfft`, `golang.org/x/sys`, `modernc.org/libc`, `modernc.org/mathutil`, `modernc.org/memory` |
+| Record status | `approved` | `approved` | `approved` (the earlier `rejected` status is superseded) |
+| Maintainer of record | Krewire maintainers | Krewire maintainers | Krewire maintainers |
 
-The measured closures equal the recorded ones (inventory §3). No candidate is approved, so the validator still reports
-the three adapter imports (`ARCH-P001`) and the `data/go.mod` requirements (`ARCH-P002`).
+The measured closures equal the recorded ones (inventory §3). `data/go.mod` requires `golang.org/x/text` v0.43.0, the
+version the workspace compiles, so the record, the manifest, and the build agree. With the three records approved, the
+adapter imports and the `data/go.mod` requirements no longer produce findings.
+
+**Maintainer decision (2026-12-22).** SQLite, MySQL, and PostgreSQL/pgx are allowed as official drivers, scoped to
+`pkg.krewire.com/go/data/*`. The decision settles the provenance criterion for these three modules and supersedes the
+rejection of `modernc.org/sqlite` recorded earlier on the same day; see the
+[policy](dependency-policy.md#41-definition).
 
 ## 4. Revalidation of #156
 
@@ -88,52 +101,45 @@ Ordered so that each step removes findings without creating new ones; the valida
 [inventory §4](dependency-inventory.md#4-architecture-validator-findings-at-this-commit) is the worklist. Do not move
 units between layers to silence findings, and do not add exceptions for third-party utilities.
 
-1. **Maintainer decisions first** (§6): approve or reject DRV-001/DRV-002 and decide the SQLite strategy; this
-   determines whether `data/*` adapters stay.
-2. **Security: upgrade `github.com/jackc/pgx/v5` to ≥ v5.9.2** if PostgreSQL support stays, then update DRV-002's
-   `version` and `closure` from a regenerated inventory. This is independent of the provenance decision.
-3. **Upward imports from `core` (`ARCH-L001`, 15; also the edges that close the big cycle)**:
-   - `core/app` → `cloud/{service,runner,storage,worker}` and `web/{i18n,server}`: `core/app` is application assembly,
-     which belongs above the libraries. Move the assembly code to the `app` unit (layer 3), or define the provider
-     interfaces in `core` and register implementations from `cloud`/`web`. Tests in `core/app` that import `cloud`/`web`
-     move with the code.
-   - `core/resolver` → `web/{svelte,tailwind,vue}` and the `"github.com/krewire/"` literal (`ARCH-L005`): invert into a
-     registry in `core` that `web` populates, or move the resolver to `web`/`devtools`.
-4. **Module cycles (`ARCH-L003`, 2)**:
-   - `ai` ↔ `mcp`: `ai/agent/cli` → `mcp/transport` and `mcp/transport` → `ai/agent`. Extract the types `mcp/transport`
-     needs from `ai/agent` into `mcp` (or a lower unit), or make the agent CLI depend on an interface `mcp` defines.
-   - The nine-unit component `api`, `async`, `cloud`, `core`, `data`, `messaging`, `runtime`, `security`, `web`: re-run
-     the validator after step 3, because most of it is closed by `core` → `cloud`/`web`; then break what remains, for
-     example the test-only hop `cloud/worker` (external test) → `api/commerce/whatsapp` (move that test to `api`).
-5. **Third-party utilities (`ARCH-P001`)**, replacing each with the standard library or first-party code:
-   - `gopkg.in/yaml.v3` (`core/config`, `cloud/apphost`, `devtools/toolchain/projctx`, `runtime/workgraph`, `web/{assets,docs,i18n,server/ssg}`): a first-party YAML-subset parser in a low unit, or switching those files to JSON, which the standard library reads.
-   - `golang.org/x/net/html` (`runtime/wasm/mount`, `security/http`, `testing`, `web/{markdown,server/ssg}`): a first-party HTML tokenizer/sanitizer.
-   - `golang.org/x/crypto/pbkdf2` (`security/auth/identity`): standard library `crypto/pbkdf2`.
-   - `golang.org/x/crypto/acme/autocert` (`cloud/gateway`): first-party ACME client or move TLS automation out of the libraries.
-   - `golang.org/x/sys/unix` (`cloud/supervisor`, Linux sandbox and seccomp): `syscall` where it suffices; otherwise a maintainer decision (it is a Go project subrepository, but not the standard library).
-   - `github.com/tdewolff/minify/v2`, `github.com/disintegration/imaging`, `github.com/chai2010/webp` (cgo) (`web/server/ssg`): standard-library `image/*` and a first-party minifier, or move the asset pipeline out of the governed libraries.
+1. ~~**Maintainer decisions first**~~: done. DRV-001, DRV-002, and DRV-003 are approved (2026-12-22); the `data/*`
+   adapters stay.
+2. ~~**Security: upgrade `github.com/jackc/pgx/v5` to ≥ v5.9.2**~~: done (v5.9.2; DRV-002 updated).
+3. ~~**Upward imports from `core` (`ARCH-L001`)**~~, ~~**module cycles (`ARCH-L003`)**~~, and the `ARCH-L005` literal:
+   done; the validator reports none.
+4. ~~**Third-party utilities already replaced**~~: `golang.org/x/net/html`, `golang.org/x/crypto/pbkdf2`,
+   `golang.org/x/sys/unix` outside the SQLite closure, `github.com/tdewolff/minify/v2`,
+   `github.com/disintegration/imaging`, and `github.com/chai2010/webp` no longer appear in any governed import.
+5. **Remaining third-party utilities (`ARCH-P001`, 13)**, replacing each with the standard library or first-party code
+   unless a maintainer decides otherwise (§6):
+   - `gopkg.in/yaml.v3` (`core/config`, `cloud/apphost`, `devtools/toolchain/projctx`, `runtime/workgraph`,
+     `web/{assets,docs,i18n,server/ssg}`): a first-party YAML-subset parser in a low unit, or switching those files to
+     JSON, which the standard library reads.
+   - `golang.org/x/crypto/acme/autocert` (`cloud/gateway`): first-party ACME client or move TLS automation out of the
+     libraries.
 6. **Manifests (`ARCH-P002`)**: after each removal run `go mod tidy` in the module, declare the dependencies each module
    really compiles (no reliance on `go.work`), and regenerate the inventory.
-7. **Orphan code (`ARCH-W001`)**: move or delete the 12 Go files under `internal/`.
+7. ~~**Orphan code (`ARCH-W001`)**~~: done; the validator reports no warning.
 8. When the validator is clean, the `architecture` and `phase0` CI gates pass again (`TestArchitectureAnalyzer`,
    `TestAllGatesPassCertifies`, `TestCertificationNeedsCleanIdentifiedCommit`).
 
 ## 6. Open Maintainer Decisions
 
-1. **Provenance interpretation** for community drivers: does "the recognized project for that database/system" cover
-   `go-sql-driver/mysql` and `jackc/pgx`, which are the most-used Go drivers but are not published by the vendor? If yes,
-   assign a maintainer of record and approve; if no, the MySQL and PostgreSQL adapters must leave the governed libraries.
-2. **SQLite**: `modernc.org/sqlite` fails the definition (DRV-003). Options: drop the `data/sqlite` adapter, move it to a
-   non-governed integration repository, or amend the policy explicitly. Nine closure modules depend on this choice.
-3. **`golang.org/x/*`**: the policy treats them as third-party. Confirm, or amend the policy with a named, narrow rule.
-4. **Forbidden edges**: contract 1.x forbade `web/server` → `data/orm` and `web/server` → `cloud` (Pillar 2) and `ui` →
+Decided on 2026-12-22: the provenance interpretation for `go-sql-driver/mysql` and `jackc/pgx`, the SQLite strategy
+(keep `data/sqlite`; DRV-003 approved), and the maintainer of record for the three driver records (Krewire maintainers).
+Still open:
+
+1. **`gopkg.in/yaml.v3`** (12 `ARCH-P001`, 5 `ARCH-P002`): replace with first-party code or JSON, or decide otherwise.
+2. **`golang.org/x/*`** outside the driver closures (`golang.org/x/crypto/acme/autocert` in `cloud/gateway`, with
+   `golang.org/x/net` in its closure): the policy treats them as third-party. Confirm, or amend the policy with a named,
+   narrow rule.
+3. **Forbidden edges**: contract 1.x forbade `web/server` → `data/orm` and `web/server` → `cloud` (Pillar 2) and `ui` →
    `web` ("Decoupled Peers"); they were dropped in `84cb9aa8` and the contract now has none. `web/server/gateway`
    imports `cloud/service/registry`. Decide whether to restore them as `forbiddenEdges` (which would add findings).
-5. **Ownership** of each driver record (`maintainer`) and of each phase-2 item.
+4. **Ownership** of each phase-2 item.
 
 ## 7. Issue Reconciliation
 
-[krewire/krewire#3](https://github.com/krewire/krewire/issues/3) and
-[krewire/krewire#4](https://github.com/krewire/krewire/issues/4) describe the same audit; consolidate them. Their
+[krewire/krewire#3](https://github.com/krewire/krewire/issues/3) tracks the audit;
+[krewire/krewire#4](https://github.com/krewire/krewire/issues/4) was closed as its duplicate. The
 "remove all third-party dependencies" criterion now reads "remove every third-party dependency without an approved
 official-driver record" ([krewire/krewire#5](https://github.com/krewire/krewire/issues/5)).
