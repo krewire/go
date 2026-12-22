@@ -1,10 +1,10 @@
 {
   "schema": "krewire.dependency-inventory/v1",
-  "commit": "1a13e4ec5c7835f8c34a4cfeebd20a2feb0ca2da",
+  "commit": "56a5db9ac3017830f3ba55643a2e57e83a09e302",
   "dirty": false,
   "goVersion": "go1.27.4",
   "contractVersion": "2.0.0",
-  "manifestDigest": "c4bd254a4a5016c4351d8e4387ad2b1fdf090cd09111407f27c24312b17c1733",
+  "manifestDigest": "66aa68934297ed6de9a8bb2663c2aa8e9c764ea503c48ab4c67dae36c353e04c",
   "platforms": [
     "linux/amd64",
     "linux/amd64+cgo",
@@ -340,7 +340,7 @@
         "github.com/remyoudompheng/bigfft@v0.0.0-20230129092748-24d4a6f8daec",
         "golang.org/x/sync@v0.24.0",
         "golang.org/x/sys@v0.49.0",
-        "golang.org/x/text@v0.41.0",
+        "golang.org/x/text@v0.43.0",
         "modernc.org/libc@v1.80.1",
         "modernc.org/mathutil@v1.7.1",
         "modernc.org/memory@v1.12.1",
@@ -369,7 +369,7 @@
         "github.com/remyoudompheng/bigfft@v0.0.0-20230129092748-24d4a6f8daec",
         "golang.org/x/sync@v0.24.0",
         "golang.org/x/sys@v0.49.0",
-        "golang.org/x/text@v0.41.0",
+        "golang.org/x/text@v0.43.0",
         "modernc.org/libc@v1.80.1",
         "modernc.org/mathutil@v1.7.1",
         "modernc.org/memory@v1.12.1",
@@ -584,6 +584,16 @@
       "layer": 2,
       "requires": [
         {
+          "module": "golang.org/x/crypto",
+          "version": "v0.58.0",
+          "indirect": false,
+          "usage": "prod-direct",
+          "why": [
+            "pkg.krewire.com/go/cloud/gateway",
+            "golang.org/x/crypto/acme/autocert"
+          ]
+        },
+        {
           "module": "gopkg.in/yaml.v3",
           "version": "v3.0.1",
           "indirect": false,
@@ -607,6 +617,17 @@
           ]
         },
         {
+          "module": "golang.org/x/net",
+          "version": "v0.62.0",
+          "indirect": true,
+          "usage": "prod-transitive",
+          "why": [
+            "pkg.krewire.com/go/cloud/gateway",
+            "golang.org/x/crypto/acme/autocert",
+            "golang.org/x/net/idna"
+          ]
+        },
+        {
           "module": "gopkg.in/check.v1",
           "version": "v1.0.0-20201130134442-10cb98267c6c",
           "indirect": true,
@@ -622,7 +643,7 @@
       "directProd": [
         {
           "import": "golang.org/x/crypto/acme/autocert",
-          "module": "golang.org/x/crypto/acme/autocert",
+          "module": "golang.org/x/crypto",
           "importers": [
             "pkg.krewire.com/go/cloud/gateway"
           ]
@@ -642,7 +663,10 @@
         "github.com/mattn/go-isatty@v0.0.24",
         "github.com/ncruces/go-strftime@v1.1.0",
         "github.com/remyoudompheng/bigfft@v0.0.0-20230129092748-24d4a6f8daec",
+        "golang.org/x/crypto@v0.58.0",
+        "golang.org/x/net@v0.62.0",
         "golang.org/x/sys@v0.49.0",
+        "golang.org/x/text@v0.43.0",
         "gopkg.in/yaml.v3@v3.0.1",
         "modernc.org/libc@v1.80.1",
         "modernc.org/mathutil@v1.7.1",
@@ -658,6 +682,7 @@
         "github.com/ncruces/go-strftime",
         "github.com/remyoudompheng/bigfft",
         "golang.org/x/sys",
+        "golang.org/x/text",
         "modernc.org/libc",
         "modernc.org/mathutil",
         "modernc.org/memory",
@@ -1001,11 +1026,28 @@
       ]
     },
     {
-      "module": "golang.org/x/crypto/acme/autocert",
-      "versions": null,
+      "module": "golang.org/x/crypto",
+      "versions": [
+        "v0.58.0"
+      ],
+      "classification": "driver transitive closure",
+      "disposition": "Allowed only as part of DRV-002 while that record is approved (status: proposed); never imported directly. Also imported directly by first-party code: prohibited (ARCH-P001).",
+      "driver": "DRV-002",
+      "prodIn": [
+        "cloud"
+      ],
+      "directIn": [
+        "cloud"
+      ]
+    },
+    {
+      "module": "golang.org/x/net",
+      "versions": [
+        "v0.62.0"
+      ],
       "classification": "prohibited third-party (no driver record)",
       "disposition": "Remove from the governed libraries in phase 2 (replace with the standard library or first-party code).",
-      "directIn": [
+      "prodIn": [
         "cloud"
       ]
     },
@@ -1042,12 +1084,13 @@
     {
       "module": "golang.org/x/text",
       "versions": [
-        "v0.41.0"
+        "v0.43.0"
       ],
       "classification": "driver transitive closure",
       "disposition": "Allowed only as part of DRV-002 while that record is approved (status: proposed); never imported directly.",
       "driver": "DRV-002",
       "prodIn": [
+        "cloud",
         "data",
         "security"
       ]
@@ -1193,14 +1236,11 @@
         "github.com/jackc/pgservicefile@v0.0.0-20240606120523-5a60cdf6a761",
         "github.com/jackc/puddle/v2@v2.2.3",
         "golang.org/x/sync@v0.24.0",
-        "golang.org/x/text@v0.41.0"
-      ],
-      "missing": [
-        "golang.org/x/text@v0.41.0"
-      ],
-      "extra": [
-        "golang.org/x/crypto@v0.58.0",
         "golang.org/x/text@v0.43.0"
+      ],
+      "missing": [],
+      "extra": [
+        "golang.org/x/crypto@v0.58.0"
       ]
     },
     {
@@ -1336,17 +1376,29 @@
       {
         "pos": "cloud/go.mod:8:1",
         "importer": "pkg.krewire.com/go/cloud",
+        "target": "golang.org/x/crypto",
+        "message": "manifest: cloud/go.mod requires golang.org/x/crypto v0.58.0 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "cloud/go.mod:9:1",
+        "importer": "pkg.krewire.com/go/cloud",
         "target": "gopkg.in/yaml.v3",
         "message": "manifest: cloud/go.mod requires gopkg.in/yaml.v3 v3.0.1 (direct), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
       },
       {
-        "pos": "cloud/go.mod:12:1",
+        "pos": "cloud/go.mod:13:1",
         "importer": "pkg.krewire.com/go/cloud",
         "target": "github.com/kr/pretty",
         "message": "manifest: cloud/go.mod requires github.com/kr/pretty v0.3.0 (indirect), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
       },
       {
-        "pos": "cloud/go.mod:13:1",
+        "pos": "cloud/go.mod:14:1",
+        "importer": "pkg.krewire.com/go/cloud",
+        "target": "golang.org/x/net",
+        "message": "manifest: cloud/go.mod requires golang.org/x/net v0.62.0 (indirect), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
+      },
+      {
+        "pos": "cloud/go.mod:15:1",
         "importer": "pkg.krewire.com/go/cloud",
         "target": "gopkg.in/check.v1",
         "message": "manifest: cloud/go.mod requires gopkg.in/check.v1 v1.0.0-20201130134442-10cb98267c6c (indirect), which is neither first-party, an approved official driver of this unit, nor in an approved driver's recorded closure"
