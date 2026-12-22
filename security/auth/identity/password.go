@@ -1,6 +1,7 @@
 package identity
 
 import (
+	"crypto/pbkdf2"
 	"crypto/rand"
 	"crypto/sha256"
 	"crypto/subtle"
@@ -9,7 +10,6 @@ import (
 	"strconv"
 	"strings"
 
-	"golang.org/x/crypto/pbkdf2"
 	"pkg.krewire.com/go/core/errors"
 )
 
@@ -61,7 +61,10 @@ func HashPassword(password string) (string, error) {
 		return "", errs.FailureError(fmt.Sprintf("identity: generate salt: %v", err))
 	}
 
-	hash := pbkdf2.Key([]byte(password), salt, DefaultIterations, DefaultKeyLength, sha256.New)
+	hash, err := pbkdf2.Key(sha256.New, password, salt, DefaultIterations, DefaultKeyLength)
+	if err != nil {
+		return "", errs.FailureError(fmt.Sprintf("identity: derive key: %v", err))
+	}
 
 	saltB64 := base64.RawStdEncoding.EncodeToString(salt)
 	hashB64 := base64.RawStdEncoding.EncodeToString(hash)
@@ -99,7 +102,10 @@ func VerifyPassword(password, storedHash string) (bool, error) {
 		return false, errs.UsageError("identity: invalid hash encoding or length")
 	}
 
-	computed := pbkdf2.Key([]byte(password), salt, iterations, len(expectedHash), sha256.New)
+	computed, err := pbkdf2.Key(sha256.New, password, salt, iterations, len(expectedHash))
+	if err != nil {
+		return false, errs.FailureError(fmt.Sprintf("identity: derive key: %v", err))
+	}
 
 	// Constant-time comparison to prevent timing attacks
 	if subtle.ConstantTimeCompare(computed, expectedHash) == 1 {
