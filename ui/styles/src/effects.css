@@ -439,11 +439,6 @@ h1 span.text-primary {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kui-preloader-ring-outer,
-  .kui-preloader-ring-mid,
-  .kui-preloader-ring-inner,
-  .kui-preloader-emblem,
-  .kui-preloader-scanline,
   .preloader-ring-outer,
   .preloader-ring-mid,
   .preloader-ring-inner,
@@ -451,11 +446,9 @@ h1 span.text-primary {
   .preloader-scanline {
     animation: none;
   }
-  .kui-preloader-scanline,
   .preloader-scanline {
     display: none;
   }
-  .kui-preloader,
   .preloader {
     transition: opacity 0.12s linear;
     transform: none;

@@ -55,9 +55,9 @@ title: %s
 layout: Base
 ---
 
-<section class="kui-hero kui-text-center kui-max-w-3xl kui-mx-auto">
-  <h1 class="kui-text-4xl kui-font-black kui-tracking-tight kui-text-primary kui-mb-3">Welcome to {{.Title}}</h1>
-  <p class="kui-text-lg kui-text-muted kui-mb-6">A fast, modern site built with Go and Krewire UI.</p>
+<section class="hero text-center max-w-3xl mx-auto">
+  <h1 class="text-4xl font-black tracking-tight text-primary mb-3">Welcome to {{.Title}}</h1>
+  <p class="text-lg text-muted mb-6">A fast, modern site built with Go and Krewire UI.</p>
   <Hero />
 </section>
 `, title)
@@ -74,8 +74,8 @@ func staticBaseLayoutTemplate() string {
   <link rel="stylesheet" href="/assets/krewire.css">
   <script src="/assets/krewire.js" defer></script>
 </head>
-<body class="kui-bg-bg kui-text-fg">
-  <main class="kui-container kui-py-8">
+<body class="bg-bg text-fg">
+  <main class="container py-8">
     {{.Content}}
   </main>
 </body>
@@ -84,9 +84,9 @@ func staticBaseLayoutTemplate() string {
 }
 
 func staticHeroComponentTemplate() string {
-	return `<div class="kui-card kui-p-6 kui-text-left">
-  <h3 class="kui-card-title">Getting Started</h3>
-  <p class="kui-text-sm kui-text-muted kui-m-0">Edit <code class="kui-code-inline">views/pages/index.kiw</code> to customize this page, or run <code class="kui-code-inline">krew dev</code> to preview changes with instant rebuild.</p>
+	return `<div class="card p-6 text-left">
+  <h3 class="card-title">Getting Started</h3>
+  <p class="text-sm text-muted m-0">Edit <code class="code-inline">views/pages/index.kiw</code> to customize this page, or run <code class="code-inline">krew dev</code> to preview changes with instant rebuild.</p>
 </div>
 `
 }
