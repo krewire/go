@@ -13,6 +13,29 @@ import (
 	"pkg.krewire.com/go/devtools/toolchain/projctx"
 )
 
+func repoRoot(t *testing.T) string {
+	t.Helper()
+	dir, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for {
+		if _, err := os.Stat(filepath.Join(dir, "go.work")); err == nil {
+			return dir
+		}
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			t.Fatalf("no go.work found above %s", dir)
+		}
+		dir = parent
+	}
+}
+
+func modulePath(t *testing.T, _ string) string {
+	t.Helper()
+	return "github.com/krewire/go"
+}
+
 // TestProjectContextLint derives this repository's project context from its
 // source-of-truth files and fails on any blocking (error-severity)
 // diagnostic, so context and contract lint run in CI with `go test ./...`
