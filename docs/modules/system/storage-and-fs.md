@@ -78,7 +78,7 @@ package main
 
 import (
     "fmt"
-    "github.com/krewire/krewire/storage"
+    "pkg.krewire.com/go/data/storage"
 )
 
 type MediaService struct {
@@ -148,7 +148,7 @@ package main
 import (
     "fmt"
     "os"
-    "github.com/krewire/krewire/file"
+    "pkg.krewire.com/go/data/file"
 )
 
 func SaveApplicationState(stateJSON []byte) error {

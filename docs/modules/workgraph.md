@@ -1,6 +1,6 @@
 # Workspace Graph & Affected-Task Engine (`workgraph`)
 
-Import: `github.com/krewire/krewire/workgraph`
+Import: `pkg.krewire.com/go/runtime/workgraph`
 
 ## Purpose
 
@@ -26,7 +26,7 @@ The package is a library. Its CLI surface belongs to `krew` (see
 | Node kind  | ID example                                   | Owned files (hash inputs)                                   |
 |------------|----------------------------------------------|-------------------------------------------------------------|
 | `module`   | `module:github.com/krewire/krewire`          | `go.mod`, `go.sum` (lock state, Go/toolchain directives)    |
-| `package`  | `package:github.com/krewire/krewire/web` | `*.go` in the directory, `testdata/**`, `//go:embed` trees, manifest `inputs` |
+| `package`  | `package:pkg.krewire.com/go/web` | `*.go` in the directory, `testdata/**`, `//go:embed` trees, manifest `inputs` |
 | `external` | `external:golang.org/x/net`                  | none; the required version is part of the key              |
 | `template` | `template:templates/init/app`                | every file under the directory                              |
 | `workload` | `workload:app`                               | manifest `fixtures` directories                             |

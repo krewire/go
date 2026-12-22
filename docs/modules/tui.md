@@ -1,6 +1,6 @@
 # Package Reference: `tui`
 
-Import: `github.com/krewire/tui`
+Import: `pkg.krewire.com/go/tui`
 
 ## 1. Purpose & Architecture
 

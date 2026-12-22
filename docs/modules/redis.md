@@ -1,6 +1,6 @@
 # `redis`
 
-Import: `github.com/krewire/hub/redis`
+Import: `pkg.krewire.com/go/data/redis`
 
 ## Purpose
 
@@ -41,7 +41,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/krewire/hub/redis"
+	"pkg.krewire.com/go/data/redis"
 )
 
 func main() {

@@ -1,6 +1,6 @@
 # `commerce`
 
-Import: `github.com/krewire/krewire/commerce`
+Import: `pkg.krewire.com/go/api/commerce`
 
 ## Purpose
 
@@ -473,8 +473,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/krewire/krewire/commerce"
-	"github.com/krewire/krewire/model"
+	"pkg.krewire.com/go/api/commerce"
+	"pkg.krewire.com/go/core/model"
 )
 
 func main() {

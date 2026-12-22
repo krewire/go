@@ -1,6 +1,6 @@
 # Krewire Packages — Technical Reference
 
-Comprehensive catalog and architectural guide for all 36 Go domain modules in `github.com/krewire/krewire`.
+Comprehensive catalog and architectural guide for all 17 Go domain modules in `pkg.krewire.com/go` (repository `github.com/krewire/go`).
 
 ---
 
@@ -21,9 +21,9 @@ $$\text{Workspace} \supset \text{Module} \supset \text{Domain / Package} \supset
   - Every library under `krewire/*` (`web`, `orm`, `cache`, `model`, `errs`, etc.) is a **Go Package**, *not* a separate Go module. Consumers import them under the `github.com/krewire/krewire` module namespace:
     ```go
     import (
-        "github.com/krewire/krewire/web"
-        "github.com/krewire/krewire/orm"
-        "github.com/krewire/krewire/model"
+        "pkg.krewire.com/go/web"
+        "pkg.krewire.com/go/data/orm"
+        "pkg.krewire.com/go/core/model"
     )
     ```
 - **Service (`ScopeService`)**:
@@ -89,50 +89,61 @@ Cloud orchestration, AI capabilities, testing infrastructure, and modular utilit
 
 ---
 
-## 4. Comprehensive Core Module Catalog (36 Modules in `krewire`)
+## 4. Comprehensive Core Module Catalog (Core Modules in `pkg.krewire.com/go`)
 
 One row per `go.work` Core module (subpackage rows such as `cloud/apphost` are allowed). Counts and import paths are generated in the [Core Module Inventory](./inventory.md); `conformance/docscheck` fails when this table and `go.work` disagree.
 
 | Package | Documentation | Focus |
 |---|---|---|
-| `apicontract` | [`apicontract.md`](./apicontract.md) | Typed service contracts, OpenAPI 3.1, typed clients, compatibility checks |
+| `ai` | [`ai.md`](./ai.md) | AI SDK (`ai/core`), providers, agents, memory, personas, tools, and AI conformance |
+| `api` | [`api.md`](./api.md) | API surface: typed service contracts (`api/contract`) and Niaga commerce (`api/commerce`) |
+| `api/commerce` | [`commerce.md`](./commerce.md) | Provider-neutral payments: integer money, status-confirmed settlement, refunds, invoice IDs, Midtrans adapter |
+| `api/commerce/whatsapp` | [`whatsapp.md`](./whatsapp.md) | WhatsApp customer-service channel: Cloud API adapter, shared inbox, opt-in broadcasts, outbox with dead-letter |
+| `api/contract` | [`apicontract.md`](./apicontract.md) | Typed service contracts, OpenAPI 3.1, typed clients, compatibility checks |
 | `app` | [`app.md`](./app.md) | Application container, dependency injection, and service provider lifecycle |
-| `assets` | [`assets.md`](./assets.md) | Static asset pipeline, bundling, minification, and fingerprinting |
-| `auth` | [`auth.md`](./auth.md) | Basic Authentication, JWT, identity, claims, and HTTP errors |
-| `auth/authz` | [`authz.md`](./authz.md) | Resource-scoped authorization: policies, deterministic evaluator, `sec`/`web` enforcement, audit decisions |
-| `book` | [`book.md`](./book.md) | Markdown content compiler: chapters, TOC, search, and book-shaped sites |
-| `cache` | [`cache.md`](./cache.md) | Multi-driver caching (Memory, File, Redis/Valkey, Memcached) with TTL eviction |
+| `async` | [`async.md`](./async.md) | Asynchronous work: queues, tasks, schedules, workflows, processes, feature flags, and resilience policies |
+| `async/resilience` | [`resilience.md`](./resilience.md) | Retry policies with exponential backoff and circuit breakers |
 | `cloud` | [`cloud.md`](./cloud.md) | Cloud execution plane: runners, microservices, workers, infra blueprints; [`cloud/apphost`](./apphost.md) local topology orchestrator; [`cloud/infra`](../workloads/infra.md) plan/apply/drift engine with versioned provider contract |
-| `collab` | [`collab.md`](./collab.md) | Team membership, hierarchical roles, and per-environment deploy policies |
-| `commerce` | [`commerce.md`](./commerce.md) | Provider-neutral payments: integer money, status-confirmed settlement, refunds, invoice IDs, Midtrans adapter |
-| `commerce/whatsapp` | [`whatsapp.md`](./whatsapp.md) | WhatsApp customer-service channel: Cloud API adapter, shared inbox, opt-in broadcasts, outbox with dead-letter |
-| `config` | [`config.md`](./config.md) | Declarative configuration loader (zero-configuration conventions), `.env`, environment overlays |
-| `conformance` | [`conformance.md`](./conformance.md) | Test-only module: layering, pure-Go, toolchain-contract, and documentation drift checks |
-| `env` | [`env.md`](./env.md) | Target environment resolution (`local`, `production`, `testing`) |
-| `errs` | [`errs.md`](./errs.md) | POSIX exit codes, diagnostic attributes, and stack traces |
-| `file` | [`file.md`](./file.md) | File-oriented operations, safe paths, and atomic replacement |
-| `fs` | [`fs.md`](./fs.md) | Testable filesystem abstraction boundary |
-| `functional` | [`functional.md`](./functional.md) | Generic closure-based utilities (`Map`, `Filter`, `Reduce`, `Chunk`, `Find`) |
-| `i18n` | [`i18n.md`](./i18n.md) | Internationalization, localized message catalogs, pluralization, middleware |
-| `lifecycle` | [`lifecycle.md`](./lifecycle.md) | Workload execution dispatch, registry resolution, and supervisor lifecycle |
-| `log` | [`log.md`](./log.md) | Structured `slog` logging tailored to environments and source tagging |
-| `mail` | [`mail.md`](./mail.md) | Multi-driver email delivery system (SMTP, Resend, SendGrid, Postmark, Memory) |
-| `markdown` | [`markdown.md`](./markdown.md) | Markdown-to-HTML rendering and relative link prefixing |
-| `model` | [`model.md`](./model.md) | Pure data models, workload matrix, scopes, tiers, and opt-in rules |
-| `observe` | [`observe.md`](./observe.md) | Cross-workload observability contract: W3C trace context, redacting logs, bounded metrics, health probes, diagnostics bundle |
-| `orm` | [`orm.md`](./orm.md) | Pure-Go multi-driver ORM & SQL Query Builder (SQLite, Postgres, MySQL); opt-in SQLite driver (`orm/sqlite`) and migration runner (`orm/migrate`) |
-| `resilience` | [`resilience.md`](./resilience.md) | Retry policies with exponential backoff and circuit breakers |
-| `router` | [`router.md`](./router.md) | Standalone stdlib HTTP router: params, groups, middleware, named routes |
+| `core` | [`core.md`](./core.md) | Foundation: app container, config, env, errors, lifecycle, logging, model, plugin, resolver, version |
+| `core/config` | [`config.md`](./config.md) | Declarative configuration loader (zero-configuration conventions), `.env`, environment overlays |
+| `core/env` | [`env.md`](./env.md) | Target environment resolution (`local`, `production`, `testing`) |
+| `core/errors` | [`errs.md`](./errs.md) | POSIX exit codes, diagnostic attributes, and stack traces |
+| `core/functional` | [`functional.md`](./functional.md) | Generic closure-based utilities (`Map`, `Filter`, `Reduce`, `Chunk`, `Find`) |
+| `core/lifecycle` | [`lifecycle.md`](./lifecycle.md) | Workload execution dispatch, registry resolution, and supervisor lifecycle |
+| `core/log` | [`log.md`](./log.md) | Structured `slog` logging tailored to environments and source tagging |
+| `core/model` | [`model.md`](./model.md) | Pure data models, workload matrix, scopes, tiers, and opt-in rules |
+| `core/version` | [`version.md`](./version.md) | Semantic versioning, compatibility checks, and build watermark signature |
+| `data` | [`data.md`](./data.md) | Data access: ORM, SQLite/Postgres/MySQL/Redis drivers, cache, storage, filesystem |
+| `data/cache` | [`cache.md`](./cache.md) | Multi-driver caching (Memory, File, Redis/Valkey, Memcached) with TTL eviction |
+| `data/file` | [`file.md`](./file.md) | File-oriented operations, safe paths, and atomic replacement |
+| `data/fs` | [`fs.md`](./fs.md) | Testable filesystem abstraction boundary |
+| `data/orm` | [`orm.md`](./orm.md) | Pure-Go multi-driver ORM & SQL Query Builder (SQLite, Postgres, MySQL); opt-in SQLite driver (`orm/sqlite`) and migration runner (`orm/migrate`) |
+| `data/storage` | [`storage.md`](./storage.md) | Backend-independent object storage (disk, memory, cloud) |
+| `devtools` | [`devtools.md`](./devtools.md) | Developer tooling: AI-native toolchain, project templates, and the test-only conformance suite (`devtools/conformance`, see [`conformance.md`](./conformance.md)) |
+| `devtools/templates` | [`templates.md`](./templates.md) | Embedded project starters ([store](../templates/store.md)) and their renderer |
+| `devtools/toolchain/contract` | [`toolchain.md`](./toolchain.md) | AI-native toolchain contract: project context, task briefs, policy, engine adapter protocol, governed workflow, evidence reports |
+| `mcp` | [`mcp.md`](./mcp.md) | Model Context Protocol transports (`mcp/transport`) |
+| `messaging` | [`messaging.md`](./messaging.md) | Messaging: mail and marketing mail, SMS, notifications, events, broadcast, and team collaboration |
+| `messaging/collab` | [`collab.md`](./collab.md) | Team membership, hierarchical roles, and per-environment deploy policies |
+| `messaging/mail` | [`mail.md`](./mail.md) | Multi-driver email delivery system (SMTP, Resend, SendGrid, Postmark, Memory) |
+| `observability` | [`observability.md`](./observability.md) | Cross-workload telemetry contract (`observability/telemetry`) |
+| `observability/telemetry` | [`observe.md`](./observe.md) | Cross-workload observability contract: W3C trace context, redacting logs, bounded metrics, health probes, diagnostics bundle |
 | `runtime` | [`runtime.md`](./runtime.md) | Client WebAssembly VDOM engine, component mounting, reactive widgets |
-| `sec` | [`sec.md`](./sec.md) | Security middleware, policies, SSRF validation, and PII masking |
-| `storage` | [`storage.md`](./storage.md) | Backend-independent object storage (disk, memory, cloud) |
-| `templates` | [`templates.md`](./templates.md) | Embedded project starters ([store](../templates/store.md)) and their renderer |
+| `runtime/workgraph` | [`workgraph.md`](./workgraph.md) | Workspace graph (`go.work`), affected-task selection, deterministic task ordering |
+| `security` | [`security.md`](./security.md) | Security: HTTP defenses (`security/http`), auth (identity, RBAC, SSO, authz, audit), crypto, and validation |
+| `security/auth` | [`auth.md`](./auth.md) | Basic Authentication, JWT, identity, claims, and HTTP errors |
+| `security/auth/authz` | [`authz.md`](./authz.md) | Resource-scoped authorization: policies, deterministic evaluator, `sec`/`web` enforcement, audit decisions |
+| `security/http` | [`sec.md`](./sec.md) | Security middleware, policies, SSRF validation, and PII masking |
+| `security/validation` | [`validation.md`](./validation.md) | Struct-tag validation and extensible rules |
 | `testing` | [`testing.md`](./testing.md) | Test assertions, HTTP testing harnesses, headless browser automation |
-| `toolchain` | [`toolchain.md`](./toolchain.md) | AI-native toolchain contract: project context, task briefs, policy, engine adapter protocol, governed workflow, evidence reports |
-| `validation` | [`validation.md`](./validation.md) | Struct-tag validation and extensible rules |
-| `version` | [`version.md`](./version.md) | Semantic versioning, compatibility checks, and build watermark signature |
+| `tui` | [`tui.md`](./tui.md) | Terminal UI toolkit and terminal primitives (`tui/term`) |
+| `ui` | [`ui.md`](./ui.md) | Krewire UI: components, `.kiw` templates (`ui/kiw`), styles, and the browser runtime |
 | `web` | [`web.md`](./web.md) | HTTP router, middleware stack, SSG, SSR, HMR, and API Gateway |
-| `workgraph` | [`workgraph.md`](./workgraph.md) | Workspace graph (`go.work`), affected-task selection, deterministic task ordering |
+| `web/assets` | [`assets.md`](./assets.md) | Static asset pipeline, bundling, minification, and fingerprinting |
+| `web/docs` | [`book.md`](./book.md) | Markdown content compiler: chapters, TOC, search, and book-shaped sites |
+| `web/i18n` | [`i18n.md`](./i18n.md) | Internationalization, localized message catalogs, pluralization, middleware |
+| `web/markdown` | [`markdown.md`](./markdown.md) | Markdown-to-HTML rendering and relative link prefixing |
+| `web/router` | [`router.md`](./router.md) | Standalone stdlib HTTP router: params, groups, middleware, named routes |
 
 ---
 

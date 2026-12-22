@@ -1,6 +1,6 @@
 # `conformance`
 
-Import: `github.com/krewire/krewire/conformance`
+Location: `devtools/conformance` in the `pkg.krewire.com/go/devtools` module (test-only; it has no importable root package).
 
 ## Purpose
 

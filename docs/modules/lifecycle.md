@@ -1,6 +1,6 @@
 # Execution & Lifecycle Supervision (`lifecycle`)
 
-Import: `github.com/krewire/krewire/lifecycle`
+Import: `pkg.krewire.com/go/core/lifecycle`
 
 ## Purpose
 
@@ -87,8 +87,8 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/krewire/krewire/lifecycle"
-	"github.com/krewire/krewire/model"
+	"pkg.krewire.com/go/core/lifecycle"
+	"pkg.krewire.com/go/core/model"
 )
 
 type WorkerService struct{}

@@ -1,10 +1,10 @@
 # Package Reference: `term`
 
-Import: `github.com/krewire/tui/term`
+Import: `pkg.krewire.com/go/tui/term`
 
 ## 1. Purpose & Architecture
 
-The `term` package (maintained in `github.com/krewire/tui/term`) provides terminal I/O detection, ANSI color palettes, text styles, and output stream separation for Krewire CLI developer tools (`krew`, `tui`).
+The `term` package (maintained in `pkg.krewire.com/go/tui/term`) provides terminal I/O detection, ANSI color palettes, text styles, and output stream separation for Krewire CLI developer tools (`krew`, `tui`).
 
 It automatically detects interactive TTY terminals (`isatty`) and suppresses color escape codes when stdout is redirected to a pipe, file, or non-interactive CI runner.
 
@@ -33,7 +33,7 @@ package main
 
 import (
     "os"
-    "github.com/krewire/tui/term"
+    "pkg.krewire.com/go/tui/term"
 )
 
 func main() {

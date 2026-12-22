@@ -1,6 +1,6 @@
 # Declarative Core Model (`model`)
 
-Import: `github.com/krewire/krewire/model`
+Import: `pkg.krewire.com/go/core/model`
 
 ## Purpose
 
@@ -66,7 +66,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/krewire/krewire/model"
+	"pkg.krewire.com/go/core/model"
 )
 
 func main() {

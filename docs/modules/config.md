@@ -1,6 +1,6 @@
 # Package Reference: `config`
 
-Import: `github.com/krewire/krewire/config`
+Import: `pkg.krewire.com/go/core/config`
 
 ## 1. Purpose & Architecture
 
@@ -30,7 +30,7 @@ package main
 import (
     "fmt"
     "os"
-    "github.com/krewire/krewire/config"
+    "pkg.krewire.com/go/core/config"
 )
 
 type Config struct {

@@ -39,7 +39,7 @@ package main
 
 import (
     "net/http"
-    "github.com/krewire/krewire/web"
+    "pkg.krewire.com/go/web"
 )
 
 func main() {
@@ -83,7 +83,7 @@ package main
 
 import (
     "net/http"
-    "github.com/krewire/krewire/web"
+    "pkg.krewire.com/go/web"
 )
 
 func HandlePayment(w http.ResponseWriter, r *http.Request) {
@@ -138,7 +138,7 @@ import (
     "net/http"
     "net/url"
     "time"
-    "github.com/krewire/krewire/web/gateway"
+    "pkg.krewire.com/go/web/server/gateway"
 )
 
 func main() {
@@ -185,7 +185,7 @@ package main
 
 import (
     "net/http"
-    "github.com/krewire/krewire/web"
+    "pkg.krewire.com/go/web"
 )
 
 func main() {

@@ -6,7 +6,7 @@ This foundational library trio provides structured error categorization, diagnos
 
 ## 1. Exit Codes & Error Types (`errs`)
 
-Import: `github.com/krewire/krewire/errs`
+Import: `pkg.krewire.com/go/core/errors`
 
 Krewire maps errors deterministically to standard POSIX process exit codes with zero external dependencies:
 
@@ -23,7 +23,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/krewire/krewire/errs"
+	"pkg.krewire.com/go/core/errors"
 )
 
 func run() error {
@@ -66,7 +66,7 @@ fmt.Println(errs.FormatTree(err))
 
 ## 2. Target Environment Resolution (`env`)
 
-Import: `github.com/krewire/krewire/env`
+Import: `pkg.krewire.com/go/core/env`
 
 `env` defines the canonical environments supported across the Krewire ecosystem:
 
@@ -77,7 +77,7 @@ Import: `github.com/krewire/krewire/env`
 ### Resolving Environments
 
 ```go
-import "github.com/krewire/krewire/env"
+import "pkg.krewire.com/go/core/env"
 
 // Parse from string (case-insensitive, trims whitespace)
 targetEnv, err := env.ParseEnv("production")
@@ -94,7 +94,7 @@ validEnvs := env.Envs() // []Env{EnvLocal, EnvProduction, EnvTesting}
 
 ## 3. Structured Logging (`log`)
 
-Import: `github.com/krewire/krewire/log`
+Import: `pkg.krewire.com/go/core/log`
 
 `log` configures the process-wide structured logger based on Go's standard `log/slog`:
 
@@ -112,9 +112,9 @@ package main
 
 import (
 	"log/slog"
-	"github.com/krewire/krewire/env"
-	"github.com/krewire/krewire/errs"
-	"github.com/krewire/krewire/log"
+	"pkg.krewire.com/go/core/env"
+	"pkg.krewire.com/go/core/errors"
+	"pkg.krewire.com/go/core/log"
 )
 
 func main() {

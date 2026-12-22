@@ -23,7 +23,7 @@ pkg, ver := resolver.ParsePackageSpec("github.com/krewire/krewire@v0.2.0")
 
 ## 2. Concurrency Resilience & Protection (`resilience`)
 
-Import: `github.com/krewire/krewire/resilience`
+Import: `pkg.krewire.com/go/async/resilience`
 
 Provides defensive patterns protecting services and workers against thread/goroutine exhaustion, cascading upstream outages, and network jitter:
 
@@ -47,7 +47,7 @@ err := cb.Execute(func() error {
 
 ## 3. Markdown Parser & Link Prefixing (`markdown`)
 
-Import: `github.com/krewire/krewire/markdown`
+Import: `pkg.krewire.com/go/web/markdown`
 
 Fast, secure CommonMark and GFM parser based on Goldmark. Used across static sites (`site`), technical books (`book`), and documentation compilers:
 
@@ -59,7 +59,7 @@ Fast, secure CommonMark and GFM parser based on Goldmark. Used across static sit
 
 ## 4. Functional Utilities & Collections (`functional`)
 
-Import: `github.com/krewire/krewire/functional`
+Import: `pkg.krewire.com/go/core/functional`
 
 Type-safe generic collection and functional programming utilities operating on standard Go slices and closures:
 
@@ -75,7 +75,7 @@ Type-safe generic collection and functional programming utilities operating on s
 
 ## 5. Internationalization & Pluralization (`i18n`)
 
-Import: `github.com/krewire/krewire/i18n`
+Import: `pkg.krewire.com/go/web/i18n`
 
 Lightweight, zero-dependency localization engine supporting message bundles, variable interpolation, plural forms, and HTTP locale detection:
 
@@ -88,7 +88,7 @@ Lightweight, zero-dependency localization engine supporting message bundles, var
 
 ## 6. Terminal Presentation & ANSI Colors (`tui/term`)
 
-Import: `github.com/krewire/tui/term`
+Import: `pkg.krewire.com/go/tui/term`
 
 Terminal detection, ANSI colors, text styles, and console formatting for CLI applications:
 
@@ -100,7 +100,7 @@ Terminal detection, ANSI colors, text styles, and console formatting for CLI app
 
 ## 7. Multi-Driver Caching (`cache`)
 
-Import: `github.com/krewire/krewire/cache`
+Import: `pkg.krewire.com/go/data/cache`
 
 High-performance caching abstraction with driver reversibility and TTL-based eviction:
 
@@ -121,7 +121,7 @@ val, err := c.Remember(ctx, "stats", 5*time.Minute, func() ([]byte, error) {
 
 ## 8. Pure-Go Redis Client (`hub/redis`)
 
-Import: `github.com/krewire/hub/redis`
+Import: `pkg.krewire.com/go/data/redis`
 
 Zero-CGO RESP (REdis Serialization Protocol) client supporting standalone servers and connection pools:
 
@@ -133,7 +133,7 @@ Zero-CGO RESP (REdis Serialization Protocol) client supporting standalone server
 
 ## 9. Multi-Driver ORM & SQL Query Builder (`orm`)
 
-Import: `github.com/krewire/krewire/orm`
+Import: `pkg.krewire.com/go/data/orm`
 
 Pure-Go multi-driver ORM, SQL query builder, and migration engine supporting SQLite, PostgreSQL, and MySQL:
 
@@ -149,7 +149,7 @@ Pure-Go multi-driver ORM, SQL query builder, and migration engine supporting SQL
 
 ## 10. Multi-Driver Transactional Mail (`mail`)
 
-Import: `github.com/krewire/krewire/mail`
+Import: `pkg.krewire.com/go/messaging/mail`
 
 Unified transactional email delivery engine with RFC 5322 MIME multipart generation (HTML, plain text, and attachments):
 
@@ -165,7 +165,7 @@ Unified transactional email delivery engine with RFC 5322 MIME multipart generat
 
 ## 11. Payment Gateway Commerce (`commerce`)
 
-Import: `github.com/krewire/krewire/commerce`
+Import: `pkg.krewire.com/go/api/commerce`
 
 Payment gateway integration focusing on secure checkout, tokenization, and constant-time webhook verification:
 

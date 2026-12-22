@@ -1,6 +1,6 @@
 # Package Reference: `web`
 
-Import: `github.com/krewire/krewire/web`
+Import: `pkg.krewire.com/go/web`
 
 ## 1. Purpose & Architecture
 
@@ -36,7 +36,7 @@ package main
 
 import (
     "net/http"
-    "github.com/krewire/krewire/web"
+    "pkg.krewire.com/go/web"
 )
 
 func main() {

@@ -54,8 +54,8 @@ package main
 import (
     "fmt"
     "os"
-    "github.com/krewire/krewire/config"
-    "github.com/krewire/krewire/validation"
+    "pkg.krewire.com/go/core/config"
+    "pkg.krewire.com/go/security/validation"
 )
 
 type ServerConfig struct {
@@ -140,7 +140,7 @@ package main
 import (
     "errors"
     "fmt"
-    "github.com/krewire/krewire/validation"
+    "pkg.krewire.com/go/security/validation"
 )
 
 func ValidateInput(u UserRegistration) {

@@ -1,6 +1,6 @@
 # Package Reference: `runtime`
 
-Import: `github.com/krewire/krewire/runtime`
+Import: `pkg.krewire.com/go/runtime`
 
 ## 1. Purpose & Architecture
 

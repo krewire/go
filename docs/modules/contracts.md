@@ -1,6 +1,6 @@
 # Reusable Library Contracts & Capability Boundaries
 
-This specification documents the public contracts, capability boundaries, and stability expectations of all 36 foundational and domain modules ([inventory](./inventory.md)) in `github.com/krewire/krewire`.
+This specification documents the public contracts, capability boundaries, and stability expectations of all 17 foundational and domain modules ([inventory](./inventory.md)) in `pkg.krewire.com/go`.
 
 ---
 

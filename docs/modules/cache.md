@@ -1,6 +1,6 @@
 # `cache`
 
-Import: `github.com/krewire/krewire/cache`
+Import: `pkg.krewire.com/go/data/cache`
 
 ## Purpose
 
@@ -34,7 +34,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/krewire/krewire/cache"
+	"pkg.krewire.com/go/data/cache"
 )
 
 func main() {

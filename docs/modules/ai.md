@@ -1,8 +1,8 @@
 # `ai`
 
-Import: `github.com/krewire/agent/core`
+Import: `pkg.krewire.com/go/ai/core`
 
-> Repository: this package moved from Core to [`krewire/agent`](https://github.com/krewire/agent) (module `github.com/krewire/agent/core`, package `ai`). It is not a Core module; this page is kept for cross-reference.
+> Module: `pkg.krewire.com/go/ai` is a Core module again since the monorepo consolidation; the SDK below lives in its `core` package (package `ai`), with drivers in `ai/providers`.
 
 ## Purpose
 
@@ -20,7 +20,7 @@ Native AI SDK for Go applications: multi-provider LLM integrations, streaming co
 
 ## Providers
 
-`github.com/krewire/krewire/ai/providers` ships five drivers:
+`pkg.krewire.com/go/ai/providers` ships five drivers:
 
 - `providers.NewOpenAI(apiKey, opts...)` — also accepts `providers.WithBaseURL(url)`.
 - `providers.NewAnthropic(apiKey, opts...)`
@@ -37,8 +37,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/krewire/krewire/ai"
-	"github.com/krewire/krewire/ai/providers"
+	"pkg.krewire.com/go/ai"
+	"pkg.krewire.com/go/ai/providers"
 )
 
 type Summary struct {

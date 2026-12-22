@@ -1,6 +1,6 @@
 # Package Reference: `ui`
 
-Import: `github.com/krewire/ui`
+Import: `pkg.krewire.com/go/ui`
 
 ## 1. Purpose & Architecture
 

@@ -1,6 +1,6 @@
 # Package Reference: `auth/authz`
 
-Import: `github.com/krewire/krewire/auth/authz` (module `github.com/krewire/krewire/auth`)
+Import: `pkg.krewire.com/go/security/auth/authz` (module `pkg.krewire.com/go/security/auth`)
 
 Contract version: `krewire.authz/v1` (`authz.ContractVersion`, stamped on every decision).
 

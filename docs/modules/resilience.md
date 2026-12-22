@@ -1,6 +1,6 @@
 # `resilience`
 
-Import: `github.com/krewire/krewire/resilience`
+Import: `pkg.krewire.com/go/async/resilience`
 
 ## Purpose
 
@@ -53,7 +53,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/krewire/krewire/resilience"
+	"pkg.krewire.com/go/async/resilience"
 )
 
 func main() {
@@ -89,7 +89,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/krewire/krewire/resilience"
+	"pkg.krewire.com/go/async/resilience"
 )
 
 func main() {

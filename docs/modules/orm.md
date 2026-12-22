@@ -1,6 +1,6 @@
 # `orm`
 
-Import: `github.com/krewire/krewire/orm`
+Import: `pkg.krewire.com/go/data/orm`
 
 ## Purpose
 
@@ -115,7 +115,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/krewire/krewire/orm"
+	"pkg.krewire.com/go/data/orm"
 )
 
 type AppUser struct {
@@ -335,8 +335,8 @@ package migrations
 import (
     "context"
 
-    "github.com/krewire/krewire/orm/migrate"
-    "github.com/krewire/krewire/orm/schema"
+    "pkg.krewire.com/go/data/orm/migrate"
+    "pkg.krewire.com/go/data/orm/schema"
 )
 
 func init() {
@@ -366,7 +366,7 @@ func init() {
 Pure-Go, thread-safe, seedable fake data generator with rich, realistic datasets:
 
 ```go
-import "github.com/krewire/krewire/orm/faker"
+import "pkg.krewire.com/go/data/orm/faker"
 
 f := faker.New() // or faker.New(12345) for deterministic seed
 
@@ -389,9 +389,9 @@ Declarative, Laravel-style model factories and seeders for database population a
 
 ```go
 import (
-    "github.com/krewire/krewire/orm"
-    "github.com/krewire/krewire/orm/faker"
-    "github.com/krewire/krewire/orm/seeder"
+    "pkg.krewire.com/go/data/orm"
+    "pkg.krewire.com/go/data/orm/faker"
+    "pkg.krewire.com/go/data/orm/seeder"
 )
 
 func UserFactory(db *orm.DB) *seeder.Factory[User] {
@@ -425,8 +425,8 @@ package seeds
 import (
     "context"
 
-    "github.com/krewire/krewire/orm"
-    "github.com/krewire/krewire/orm/seeder"
+    "pkg.krewire.com/go/data/orm"
+    "pkg.krewire.com/go/data/orm/seeder"
 )
 
 func init() {
@@ -457,8 +457,8 @@ Type-safe Data Access Object (DAO) providing high cohesion, separation of concer
 import (
     "context"
 
-    "github.com/krewire/krewire/orm"
-    "github.com/krewire/krewire/orm/repository"
+    "pkg.krewire.com/go/data/orm"
+    "pkg.krewire.com/go/data/orm/repository"
 )
 
 type UserRepository interface {

@@ -1,6 +1,6 @@
 # Target Environment Resolution (`env`)
 
-Import: `github.com/krewire/krewire/env`
+Import: `pkg.krewire.com/go/core/env`
 
 ## Purpose
 
@@ -37,7 +37,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/krewire/krewire/env"
+	"pkg.krewire.com/go/core/env"
 )
 
 func main() {

@@ -1,6 +1,6 @@
 # `toolchain/mcpclient`
 
-Import: `github.com/krewire/krewire/toolchain/mcpclient`
+Import: `pkg.krewire.com/go/devtools/toolchain/mcpclient`
 
 Status: Experimental (krewire/krewire#155).
 
@@ -57,7 +57,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/krewire/krewire/toolchain/mcpclient"
+	"pkg.krewire.com/go/devtools/toolchain/mcpclient"
 )
 
 func main() {

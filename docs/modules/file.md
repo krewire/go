@@ -1,6 +1,6 @@
 # Package Reference: `file`
 
-Import: `github.com/krewire/krewire/file`
+Import: `pkg.krewire.com/go/data/file`
 
 ## 1. Purpose & Architecture
 
@@ -27,7 +27,7 @@ package main
 
 import (
     "fmt"
-    "github.com/krewire/krewire/file"
+    "pkg.krewire.com/go/data/file"
 )
 
 func SaveConfig(configBytes []byte) error {

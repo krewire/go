@@ -44,7 +44,7 @@ package main
 
 import (
     "fmt"
-    "github.com/krewire/krewire/sec"
+    "pkg.krewire.com/go/security/http"
 )
 
 func HandleUploadDownload(untrustedFilename string) ([]byte, error) {
@@ -72,7 +72,7 @@ package main
 
 import (
     "fmt"
-    "github.com/krewire/krewire/sec"
+    "pkg.krewire.com/go/security/http"
 )
 
 func main() {
@@ -112,7 +112,7 @@ package main
 import (
     "context"
     "time"
-    "github.com/krewire/krewire/sec"
+    "pkg.krewire.com/go/security/http"
 )
 
 func FetchExternalWebhook(ctx context.Context, targetURL string) error {
@@ -142,7 +142,7 @@ package main
 
 import (
     "net/http"
-    "github.com/krewire/krewire/sec"
+    "pkg.krewire.com/go/security/http"
 )
 
 func main() {
@@ -176,7 +176,7 @@ package main
 import (
     "log/slog"
     "os"
-    "github.com/krewire/krewire/sec"
+    "pkg.krewire.com/go/security/http"
 )
 
 func main() {
@@ -203,7 +203,7 @@ package main
 import (
     "fmt"
     "time"
-    "github.com/krewire/krewire/auth"
+    "pkg.krewire.com/go/security/auth"
 )
 
 func main() {
@@ -239,7 +239,7 @@ package main
 
 import (
     "net/http"
-    "github.com/krewire/krewire/auth"
+    "pkg.krewire.com/go/security/auth"
 )
 
 func ProtectedHandler(w http.ResponseWriter, r *http.Request) {

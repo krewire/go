@@ -190,7 +190,7 @@ func main() {
 
 ### Levenshtein Typo Suggestions (`tui/suggest.go`)
 
-If a user enters an unrecognized command (e.g. `krew buld`), `tui` computes the Levenshtein edit distance and suggests the closest valid command:
+If a user enters an unrecognized command (e.g. typing `buld` instead of `build`), `tui` computes the Levenshtein edit distance and suggests the closest valid command:
 
 ```text
 Error: unknown command "buld"

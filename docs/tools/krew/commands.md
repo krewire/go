@@ -18,11 +18,11 @@ CORE WORKFLOW
   chat · agent · new · dev · build · run · test · verify · add · dash · make · pkg · plugin · auth
 
 ADVANCED CAPABILITIES
-  project   init · remove · update · migrate · seed · ui
-  inspect   version · info · compat · context · bench · tier · config · doctor · self-update
+  project   init · remove · update · migrate · seed · ui · tui
+  inspect   version · info · compat · context · bench · tier · config · doctor · self-update · compact
   build     bundle · serve
-  develop   vet · fmt · worker · gateway · mcp
-  ship      deploy · ws · boost · release
+  develop   vet · fmt · worker · gateway · mcp · agent
+  ship      deploy · ws · boost · release · publish
   agent     daemon · sessions · export
 ```
 
@@ -141,6 +141,14 @@ commit it with your components. Starter packs: `minimal` (Button, Card, Input),
 krew ui list
 krew add ui:minimal
 krew ui diff Card
+```
+
+### `krew tui <demo|info>`
+Previews and inspects Krewire TUI components (`pkg.krewire.com/go/tui`) in the terminal.
+- `krew tui demo` (default): renders a showcase of the TUI components.
+- `krew tui info`: describes the available components.
+```bash
+krew tui demo
 ```
 
 ### `krew make <kind> <name>`
@@ -295,6 +303,20 @@ Runs performance benchmarks and evaluates them against a baseline.
 - `--json`: JSON output.
 ```bash
 krew bench --json
+```
+
+### `krew compact <subcommand> [--dir <dir>]`
+Token-efficient wrappers around common development commands, for humans and AI agents.
+- `go-test` / `go-vet`: summarized `go test` / `go vet` results (failing lines or first diagnostics only).
+- `git-status` / `git-diff`: compact branch and dirty status; diff stat plus the first patch lines.
+- `map [dir]`: Go/KIW package and command index. `stats [dir]`: source statistics.
+- `slice <file> <start> <end>`: print a line range of a file.
+- `guard`: read a command line on stdin and print token-saving tips.
+- `run -- <cmd>`: run any command and cap long output.
+- `--dir <dir>`: working directory for the subcommand (default `.`).
+```bash
+krew compact go-test
+krew compact slice main.go 1 40
 ```
 
 ---
@@ -499,6 +521,15 @@ Bumps semver versions and coordinates multi-module releases. Module names come f
 ```bash
 krew release krewire --bump minor --apply
 krew release --all --bump patch
+```
+
+### `krew publish [--dir <dir>] [--registry <url>] [--dry-run]`
+Validates a package's native manifest (`go.mod`, `package.json`, `Cargo.toml`, `composer.json`, `pyproject.toml`) and prints the publish plan for the Krewire registry (`pkg.krewire.com/<lang>/`).
+- `--dir <dir>`: package directory containing the manifest (default `.`).
+- `--registry <url>`: target registry URL (default `https://pkg.krewire.com`).
+- `--dry-run`: validate and print the plan without uploading (default `true`).
+```bash
+krew publish --dry-run
 ```
 
 ---
