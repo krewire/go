@@ -3,7 +3,6 @@ module pkg.krewire.com/go/web
 go 1.27.3
 
 require (
-	github.com/tdewolff/minify/v2 v2.24.19
 	golang.org/x/net v0.62.0
 	gopkg.in/yaml.v3 v3.0.1
 	pkg.krewire.com/go/async v0.0.0-00010101000000-000000000000
@@ -19,7 +18,6 @@ require (
 require (
 	github.com/kr/text v0.2.0 // indirect
 	github.com/rogpeppe/go-internal v1.6.1 // indirect
-	github.com/tdewolff/parse/v2 v2.8.16 // indirect
 )
 
 // Sibling modules of this repository resolve to their checkout, so the module
