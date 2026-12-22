@@ -172,6 +172,14 @@ func (c *Compiler) GenerateJS(usedTokens []string) string {
 	}
 	sort.Strings(names)
 
+	if c.includeAll {
+		if fx := tsEffectsInline(); fx != "" {
+			sb.WriteString("  /* --- visual effects (@krewire/ui/runtime) --- */\n")
+			sb.WriteString(fx)
+			sb.WriteString("\n\n")
+		}
+	}
+
 	sb.WriteString("  api.init = function (scope) {\n")
 	sb.WriteString("    var target = scope || root.document;\n")
 	if includeReactive {
