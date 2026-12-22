@@ -1,6 +1,6 @@
 # Krewire Go Libraries (`pkg.krewire.com/go/*`)
 
-> Layer 5 **Krewire Libraries** — 15 consolidated Go domain modules structured as `<lang>/<module>/<submodule>/`, `CGO_ENABLED=0`, MIT licensed.
+> Layer 5 **Krewire Libraries** — 17 consolidated Go domain modules structured as `<lang>/<module>/<submodule>/`, `CGO_ENABLED=0`, MIT licensed.
 
 ## Architecture Position
 
@@ -14,17 +14,19 @@ In the **6-Layer Krewire Architecture**:
 
 Modules under `go/` must **never** import `krew/`, `krewire/`, or product repositories.
 
-## Domain Modules (15 `go.mod` files via `go.work`)
+## Domain Modules (17 `go.mod` files via `go.work`)
 
 | Module | Import Root | Key Submodules |
 |---|---|---|
 | `core/` | `pkg.krewire.com/go/core` | `errors`, `model`, `lifecycle`, `env`, `config`, `log`, `app`, `functional`, `plugin`, `resolver`, `version` |
 | `security/` | `pkg.krewire.com/go/security` | `auth`, `crypto`, `http`, `validation` |
 | `data/` | `pkg.krewire.com/go/data` | `cache`, `db`, `file`, `fs`, `mysql`, `orm`, `postgres`, `redis`, `search`, `sqlite`, `storage` |
-| `web/` | `pkg.krewire.com/go/web` | `assets`, `docs`, `http`, `i18n`, `inertia`, `markdown`, `registry`, `router`, `server`, `svelte`, `tailwind`, `vanity`, `vue` |
-| `ui/` | `pkg.krewire.com/go/ui` | `components` (`.kiw`), `core`, `dsl`, `editors`, `form`, `kiw`, `node`, `panel`, `styles` (JIT CSS engine + `PurgeCSS`), `ts`, `widget` |
+| `web/` | `pkg.krewire.com/go/web` | `assets`, `docs`, `http`, `i18n`, `inertia`, `markdown`, `media`, `registry`, `router`, `server`, `svelte`, `tailwind`, `vanity`, `vue` |
+| `ui/` | `pkg.krewire.com/go/ui` | `components` (`.kiw`), `core`, `dsl`, `editors`, `form`, `kiw`, `node`, `pages`, `panel`, `styles` (JIT CSS engine + `PurgeCSS`), `ts`, `widget` |
 | `tui/` | `pkg.krewire.com/go/tui` | `core` (incl. `prompt`), `term` |
-| `devtools/` | `pkg.krewire.com/go/devtools` | `conformance`, `krewtest` (BDD/assertions), `templates`, `testing`, `toolchain` |
+| `testing/` | `pkg.krewire.com/go/testing` | BDD/assertions, `browser`, `gotest`, `http`, `mutate`, `perturb`, `quarantine`, `synctime`, `ui` |
+| `app/` | `pkg.krewire.com/go/app` | `config`, `container`, `data`, `http`, `infra`, `mail`, `scaffold`, `security`, `testkit`, `tui`, `ui`, `worker` |
+| `devtools/` | `pkg.krewire.com/go/devtools` | `conformance`, `templates`, `toolchain` |
 | `ai/` | `pkg.krewire.com/go/ai` | `agent`, `boost`, `conformance`, `core`, `memory`, `persona`, `providers`, `sdlc`, `tools` |
 | `mcp/` | `pkg.krewire.com/go/mcp` | `transport` |
 | `api/` | `pkg.krewire.com/go/api` | `commerce`, `contract` |
@@ -32,7 +34,7 @@ Modules under `go/` must **never** import `krew/`, `krewire/`, or product reposi
 | `messaging/` | `pkg.krewire.com/go/messaging` | `broadcast`, `collab`, `event`, `mail`, `notification`, `sms` |
 | `observability/` | `pkg.krewire.com/go/observability` | `telemetry` |
 | `runtime/` | `pkg.krewire.com/go/runtime` | `wasm` (incl. `wasi` / `tinygo` / gzip), `workgraph` |
-| `cloud/` | `pkg.krewire.com/go/cloud` | `api`, `controlplane`, `runtime` |
+| `cloud/` | `pkg.krewire.com/go/cloud` | `agentruntime`, `api`, `apphost`, `billing`, `builder`, `compliance`, `controlplane`, `deploy`, `gateway`, `infra`, `mtls`, `runner`, `secrets`, `service`, `storage`, `supervisor`, `worker` |
 
 ## Installation
 

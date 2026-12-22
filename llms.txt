@@ -1,16 +1,18 @@
 # Krewire Go Libraries (llms.txt)
 
-> Layer 5 Krewire Libraries: 15 consolidated Go domain modules (`go.work`, `pkg.krewire.com/go/*`, `CGO_ENABLED=0`, MIT).
+> Layer 5 Krewire Libraries: 17 consolidated Go domain modules (`go.work`, `pkg.krewire.com/go/*`, `CGO_ENABLED=0`, MIT).
 > Structure: `go/<module>/<submodule>/` with one `go.mod` per domain module.
 
 ## Domain Modules
 - `core`: errors, model, lifecycle, env, config, log, app, functional, plugin, resolver, version
 - `security`: auth, crypto, http, validation
 - `data`: cache, db, file, fs, mysql, orm, postgres, redis, search, sqlite, storage
-- `web`: assets, docs, http, i18n, inertia, markdown, registry, router, server, svelte, tailwind, vanity, vue
-- `ui`: components (`.kiw`), core, dsl, editors, form, kiw, node, panel, styles (JIT CSS + `PurgeCSS` + `DetectMissingClasses`), ts, widget
+- `web`: assets, docs, http, i18n, inertia, markdown, media, registry, router, server, svelte, tailwind, vanity, vue
+- `ui`: components (`.kiw`), core, dsl, editors, form, kiw, node, pages, panel, styles (JIT CSS + `PurgeCSS` + `DetectMissingClasses`), ts, widget
 - `tui`: core (`prompt`), term
-- `devtools`: conformance, krewtest, templates, testing, toolchain
+- `testing`: BDD/assertions, browser, gotest, http, mutate, perturb, quarantine, synctime, ui
+- `app`: config, container, data, http, infra, mail, scaffold, security, testkit, tui, ui, worker
+- `devtools`: conformance, templates, toolchain
 - `ai`: agent, boost, conformance, core, memory, persona, providers, sdlc, tools
 - `mcp`: transport
 - `api`: commerce, contract
@@ -18,7 +20,7 @@
 - `messaging`: broadcast, collab, event, mail, notification, sms
 - `observability`: telemetry
 - `runtime`: wasm (`wasi`, `tinygo`, gzip), workgraph
-- `cloud`: api, controlplane, runtime
+- `cloud`: agentruntime, api, apphost, billing, builder, compliance, controlplane, deploy, gateway, infra, mtls, runner, secrets, service, storage, supervisor, worker
 
 ## Invariants
 - Never import `krew/`, `krewire/`, or product repositories.

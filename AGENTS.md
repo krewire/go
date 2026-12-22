@@ -1,6 +1,6 @@
 # AGENTS.md — go (`pkg.krewire.com/go/*`)
 
-Pure multi-module Go monorepo (**85 independent modules**, `go.work`, no root `go.mod`, MIT).
+Pure multi-module Go monorepo (**17 domain modules**, `go.work`, no root `go.mod`, MIT).
 Global rules, 7-layer pyramid, and Git invariants live in root `../AGENTS.md` and `../CONVENTIONS.md`. See `llms.txt` and `.mcp.json` for AI tooling.
 
 ## Local Invariants
