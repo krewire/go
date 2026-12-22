@@ -1,6 +1,7 @@
 package identity_test
 
 import (
+	"crypto/pbkdf2"
 	"crypto/sha256"
 	"encoding/base64"
 	"fmt"
@@ -8,7 +9,6 @@ import (
 	"testing"
 	"time"
 
-	"golang.org/x/crypto/pbkdf2"
 	"pkg.krewire.com/go/security/auth/identity"
 )
 
@@ -152,7 +152,10 @@ func TestNeedsRehash(t *testing.T) {
 	// Legacy hash with 100,000 iterations: valid, but needs rehash to 600,000
 	salt := make([]byte, 16)
 	saltB64 := base64.RawStdEncoding.EncodeToString(salt)
-	derived := pbkdf2.Key([]byte(pass), salt, 100000, 32, sha256.New)
+	derived, err := pbkdf2.Key(sha256.New, pass, salt, 100000, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
 	hashB64 := base64.RawStdEncoding.EncodeToString(derived)
 	legacyHash := fmt.Sprintf("$pbkdf2-sha256$i=100000$%s$%s", saltB64, hashB64)
 
@@ -172,5 +175,36 @@ func TestHashPassword_LengthRequirement(t *testing.T) {
 		t.Fatal("expected short password (<8 chars) to fail")
 	} else if !strings.Contains(err.Error(), "at least 8 characters") {
 		t.Fatalf("expected error message mentioning at least 8 characters, got %v", err)
+	}
+}
+
+// TestVerifyPassword_KnownVector pins the stored-hash format to the published
+// PBKDF2-HMAC-SHA256 test vector (RFC 7914 §11: P="passwd", S="salt", c=1,
+// dkLen=64), so a change of PBKDF2 implementation cannot silently alter the
+// derived keys of existing hashes. The iteration count is below MinIterations,
+// so the vector is checked against the KDF directly and against a hash string
+// built with an accepted iteration count that the KDF also produced.
+func TestVerifyPassword_KnownVector(t *testing.T) {
+	const want = "55ac046e56e3089fec1691c22544b605f94185216dde0465e68b9d57c20dacbc" +
+		"49ca9cccf179b645991664b39d77ef317c71b845b1e30bd509112041d3a19783"
+	got, err := pbkdf2.Key(sha256.New, "passwd", []byte("salt"), 1, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if fmt.Sprintf("%x", got) != want {
+		t.Fatalf("PBKDF2-HMAC-SHA256 vector mismatch:\n got %x\nwant %s", got, want)
+	}
+
+	salt := []byte("0123456789abcdef")
+	key, err := pbkdf2.Key(sha256.New, "correct horse", salt, identity.MinIterations, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stored := makeCustomHash(identity.AlgorithmPBKDF2SHA256, identity.MinIterations, salt, key)
+	if ok, err := identity.VerifyPassword("correct horse", stored); err != nil || !ok {
+		t.Fatalf("VerifyPassword(valid) = %v, %v", ok, err)
+	}
+	if ok, err := identity.VerifyPassword("wrong horse", stored); err != nil || ok {
+		t.Fatalf("VerifyPassword(wrong) = %v, %v", ok, err)
 	}
 }
