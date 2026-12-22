@@ -78,8 +78,8 @@ func TestHybridGoInKiw(t *testing.T) {
 		"Period: weekly",
 		"Live Metrics Summary",
 		"Custom body from .kiw",
-		"kiw-card",
-		"kiw-badge-success",
+		"kui-card",
+		"kui-badge-success",
 	} {
 		if !strings.Contains(outStr, expected) {
 			t.Errorf("expected %q in rendered output, got:\n%s", expected, outStr)

@@ -67,7 +67,7 @@ func TestMixedComposition(t *testing.T) {
 		"CPU Utilization",
 		"42.5 %",
 		"Healthy",
-		"kiw-badge-success",
+		"kui-badge-success",
 	} {
 		if !strings.Contains(out, expected) {
 			t.Errorf("expected %q in mixed page output: %s", expected, out)

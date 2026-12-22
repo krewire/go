@@ -15,7 +15,7 @@ func TestDefaultKrewireVanityGoGet(t *testing.T) {
 	})
 
 	// Core module request: pkg.krewire.com/go/data/orm?go-get=1
-	req := httptest.NewRequest(http.MethodGet, "https://pkg.krewire.com/data/orm?go-get=1", nil)
+	req := httptest.NewRequest(http.MethodGet, "https://pkg.krewire.com/go/data/orm?go-get=1", nil)
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, req)
 
@@ -62,7 +62,7 @@ func TestDefaultKrewireVanityGoGet(t *testing.T) {
 	}
 
 	// Browser visit without ?go-get=1 redirects to pkg.go.dev.
-	reqBrowser := httptest.NewRequest(http.MethodGet, "https://pkg.krewire.com/data/orm", nil)
+	reqBrowser := httptest.NewRequest(http.MethodGet, "https://pkg.krewire.com/go/data/orm", nil)
 	recBrowser := httptest.NewRecorder()
 	h.ServeHTTP(recBrowser, reqBrowser)
 	if recBrowser.Code != http.StatusFound {
