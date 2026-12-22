@@ -13,7 +13,7 @@
 
 ## 1. Executive Summary
 
-This specification defines the unified, governed AI engineering model across **Krewire Agent**, **Krewire Boost**, and the **`krew` devtool CLI**.
+This specification defines the unified, governed AI engineering model across **Krewire Boost**, **`go/ai`**, and the **`krew` devtool CLI**.
 
 Autonomous AI coding agents can dramatically accelerate software delivery, but without strict contracts, they risk introducing hallucinated dependencies, violating architectural invariants, and reporting false success.
 

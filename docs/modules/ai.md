@@ -1,8 +1,8 @@
 # `ai`
 
-Import: `github.com/krewire/agent/core`
+Import: `pkg.krewire.com/go/ai`
 
-> Repository: this package moved from Core to [`krewire/agent`](https://github.com/krewire/agent) (module `github.com/krewire/agent/core`, package `ai`). It is not a Core module; this page is kept for cross-reference.
+> Domain module `ai/` in `go/` (`pkg.krewire.com/go/ai/*`).
 
 ## Purpose
 

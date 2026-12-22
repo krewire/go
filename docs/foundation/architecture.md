@@ -21,7 +21,6 @@ The ecosystem spans twelve active repositories (8 public, 4 private). Visibility
 9. **`internal`**: Private documentation hub and credential documents store: Architecture Decision Records (ADRs), roadmaps, contributor guides, and credential documents (`github.com/krewire/internal`).
 10. **`krewire.com`**: Public marketing and documentation website built with the `site` workload (`github.com/krewire/krewire.com`).
 11. **`krewire.github.io`**: Community launchpad, release distribution hub, contributor portal, and sponsorship information hub (`github.com/krewire/krewire.github.io`).
-12. **`agent`**: Autonomous AI agent engine, multi-provider LLM integrations, and SDLC governance runtime (`github.com/krewire/agent`).
 
 ---
 
