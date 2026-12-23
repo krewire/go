@@ -98,7 +98,7 @@ flowchart TD
         Driver["krew"]
     end
 
-    subgraph L3 ["Layer 3: Krewire Framework"]
+    subgraph L3 ["Layer 3: Krewire Docs & App Runtime (krewire/, go/app, ts/app)"]
         Framework["krewire · @krewire/framework"]
     end
 
