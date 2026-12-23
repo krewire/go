@@ -26,11 +26,11 @@ func scopeFragment(name, body string) (template.HTML, error) {
 		return template.HTML(body), nil
 	}
 	for _, a := range target.Attr {
-		if a.Key == "data-kiw-component" {
+		if a.Key == "data-kui-component" {
 			return template.HTML(body), nil
 		}
 	}
-	target.Attr = append(target.Attr, html.Attribute{Key: "data-kiw-component", Val: name})
+	target.Attr = append(target.Attr, html.Attribute{Key: "data-kui-component", Val: name})
 	var buf bytes.Buffer
 	for _, n := range frag {
 		if err := html.Render(&buf, n); err != nil {
@@ -47,7 +47,7 @@ func scopeDocument(name, doc string) (template.HTML, error) {
 	}
 	for n := root.FirstChild; n != nil; n = n.NextSibling {
 		if n.Type == html.ElementNode && n.Data == "html" {
-			n.Attr = append(n.Attr, html.Attribute{Key: "data-kiw-layout", Val: name})
+			n.Attr = append(n.Attr, html.Attribute{Key: "data-kui-layout", Val: name})
 			break
 		}
 	}

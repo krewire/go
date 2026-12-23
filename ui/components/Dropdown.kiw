@@ -3,7 +3,7 @@
     <if={trigger}>
       {trigger}
     <else>
-      <button type="button" class="btn {variant ? 'btn-' + variant : 'btn-outline'} btn-sm">
+      <span class="btn {variant ? 'btn-' + variant : 'btn-outline'} btn-sm">
         <if={icon}>
           <span class="dropdown-icon">{icon}</span>
         </if>
@@ -11,7 +11,7 @@
         <svg class="dropdown-arrow" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 6l4 4 4-4" />
         </svg>
-      </button>
+      </span>
     </if>
   </summary>
   <div class="dropdown-content {align == 'right' ? 'align-right' : 'align-left'}">

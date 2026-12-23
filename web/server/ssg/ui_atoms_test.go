@@ -50,7 +50,7 @@ func atomicProbeSite(t *testing.T, names ...string) string {
 	}
 	write("pages/index.kiw", "<p>atoms</p>")
 	write("layouts/Base.kiw", `<!DOCTYPE html><html><head><title>t</title></head><body>{{.Content}}</body></html>`)
-	write("components/Probe.kiw", `<div data-kiw-component="Probe">{{.Body}}</div>`)
+	write("components/Probe.kiw", `<div data-kui-component="Probe">{{.Body}}</div>`)
 	body := "<p>probed</p>"
 	for _, n := range names {
 		body += "\n<" + n + " Text=\"probe\" />"
@@ -74,8 +74,8 @@ func TestUIAtomicComponentsRender(t *testing.T) {
 		{"Code", `<code class="kiw-code`},
 		{"Kbd", `<kbd class="kiw-kbd`},
 		{"Progress", `role="progressbar"`},
-		{"Avatar", `data-kiw-component="Avatar"`},
-		{"Spinner", `data-kiw-component="Spinner"`},
+		{"Avatar", `data-kui-component="Avatar"`},
+		{"Spinner", `data-kui-component="Spinner"`},
 		{"Tabs", `role="tablist"`},
 		{"Tooltip", `role="tooltip"`},
 		{"Collapse", `<details class="kiw-collapse`},

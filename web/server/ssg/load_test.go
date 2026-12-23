@@ -31,9 +31,9 @@ func TestLoadFromDir_Landing(t *testing.T) {
 	for _, want := range []string{
 		"Krewire — Unified Go Framework",
 		"Unified Go Framework",
-		`data-kiw-component="Badge"`,
-		`data-kiw-layout="Base"`,
-		`data-kiw-component="page:/"`,
+		`data-kui-component="Badge"`,
+		`data-kui-layout="Base"`,
+		`data-kui-component="page:/"`,
 	} {
 		if !strings.Contains(html, want) {
 			t.Errorf("landing html missing %q\n got %q", want, html[:1000])
@@ -44,7 +44,7 @@ func TestLoadFromDir_Landing(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(css), `[data-kiw-component="page:/"]`) {
+	if !strings.Contains(string(css), `[data-kui-component="page:/"]`) {
 		t.Errorf("scoped css missing page component: %s", string(css))
 	}
 }
@@ -164,10 +164,10 @@ layout: Base
 	if !strings.Contains(html, "Brand") {
 		t.Errorf("expected Navbar to be rendered, got %s", html)
 	}
-	if !strings.Contains(html, `<span class="badge" data-kiw-component="Badge">TagBadge</span>`) {
+	if !strings.Contains(html, `<span class="badge" data-kui-component="Badge">TagBadge</span>`) {
 		t.Errorf("expected <Badge Text=\"TagBadge\" /> to render scoped component, got %s", html)
 	}
-	if !strings.Contains(html, `<span class="badge" data-kiw-component="Badge">MustacheBadge</span>`) {
+	if !strings.Contains(html, `<span class="badge" data-kui-component="Badge">MustacheBadge</span>`) {
 		t.Errorf("expected {{component \"Badge\"}} to render scoped component, got %s", html)
 	}
 }

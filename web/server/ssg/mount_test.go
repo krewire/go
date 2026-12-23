@@ -30,7 +30,7 @@ func TestMountTemplateFuncEmitsMarkers(t *testing.T) {
 		`<span class="count">0</span>`,
 		`<button type="button">+1</button>`,
 		// Scoped component CSS contract unchanged.
-		`data-kiw-component="Counter"`,
+		`data-kui-component="Counter"`,
 	} {
 		if !strings.Contains(html, want) {
 			t.Errorf("mount html missing %q\n got %q", want, html[:min(len(html), 800)])
@@ -41,7 +41,7 @@ func TestMountTemplateFuncEmitsMarkers(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(css), `[data-kiw-component="Counter"]`) {
+	if !strings.Contains(string(css), `[data-kui-component="Counter"]`) {
 		t.Errorf("scoped css missing Counter: %s", string(css))
 	}
 }
@@ -120,7 +120,7 @@ layout: Base
 		`data-kiw-hydrate="load"`,
 		`data-kiw-props="`,
 		`&#34;initial&#34;:5`,
-		`data-kiw-component="Counter"`,
+		`data-kui-component="Counter"`,
 		`<span>5</span>`,
 	} {
 		if !strings.Contains(html, want) {

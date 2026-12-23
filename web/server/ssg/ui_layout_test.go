@@ -39,7 +39,7 @@ func TestLayoutFromUIBuildsPage(t *testing.T) {
 		t.Fatal(err)
 	}
 	s.Layout(layout)
-	s.Component(Component{Name: "home", Body: `<section data-kiw-component="home"><h1>Home</h1></section>`})
+	s.Component(Component{Name: "home", Body: `<section data-kui-component="home"><h1>Home</h1></section>`})
 	s.Page(Page{Path: "/", Title: "Home", Layout: "main", Root: "home"})
 
 	out := t.TempDir()
@@ -59,9 +59,9 @@ func TestLayoutFromUIBuildsPage(t *testing.T) {
 		`<a class="nav-brand" href="/">krewire</a>`,
 		`<a class="nav-link" href="/docs">Docs</a>`,
 		"data-theme-toggle",
-		`<section data-kiw-component="home">`,
+		`<section data-kui-component="home">`,
 		"<h1>Home</h1>",
-		`data-kiw-layout="main"`,
+		`data-kui-layout="main"`,
 		`data-ui-component="header"`,
 		`data-ui-component="footer"`,
 		"krewireTheme",
