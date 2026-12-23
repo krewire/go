@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"pkg.krewire.com/go/cloud/storage"
 	"pkg.krewire.com/go/cloud/worker"
+	"pkg.krewire.com/go/data/storage"
 )
 
 type mockEmailJob struct {
@@ -28,7 +28,7 @@ func (m *mockEmailJob) Run(ctx context.Context) error {
 
 func TestKVQueue_BasicFlow(t *testing.T) {
 	ctx := context.Background()
-	kv := storage.NewMemory()
+	kv := storage.NewMemoryKV()
 
 	q, err := worker.NewKVQueue(ctx, kv)
 	if err != nil {
@@ -59,7 +59,7 @@ func TestKVQueue_BasicFlow(t *testing.T) {
 
 func TestKVQueue_PersistenceAcrossRestarts(t *testing.T) {
 	ctx := context.Background()
-	kv := storage.NewMemory()
+	kv := storage.NewMemoryKV()
 
 	reg := worker.NewJobRegistry()
 	reg.Register("email", func() worker.SerializableJob { return &mockEmailJob{} })
@@ -105,7 +105,7 @@ func TestKVQueue_PersistenceAcrossRestarts(t *testing.T) {
 
 func TestKVQueue_RetryAndDLQ(t *testing.T) {
 	ctx := context.Background()
-	kv := storage.NewMemory()
+	kv := storage.NewMemoryKV()
 
 	q, err := worker.NewKVQueue(ctx, kv)
 	if err != nil {
@@ -164,7 +164,7 @@ func TestKVQueue_RunnerIntegration(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
-	kv := storage.NewMemory()
+	kv := storage.NewMemoryKV()
 	q, err := worker.NewKVQueue(ctx, kv)
 	if err != nil {
 		t.Fatal(err)
@@ -202,7 +202,7 @@ func TestKVQueue_MultiWorkerConcurrent(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
-	kv := storage.NewMemory()
+	kv := storage.NewMemoryKV()
 
 	// 3 separate worker nodes with their own KVQueue instances sharing the same KV storage
 	q1, err := worker.NewKVQueue(ctx, kv, worker.WithPollInterval(10*time.Millisecond))

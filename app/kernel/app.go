@@ -128,6 +128,16 @@ func (c *Container) Get(name string) (any, bool) {
 	return value, ok
 }
 
+// Bind registers a named service instance in the container.
+func (c *Container) Bind(key string, instance any) {
+	_ = c.Set(key, instance)
+}
+
+// Resolve retrieves a named service instance from the container.
+func (c *Container) Resolve(key string) (any, bool) {
+	return c.Get(key)
+}
+
 // ResolveNamed returns a typed service by name from the container.
 func ResolveNamed[T any](c *Container, name string) (T, bool) {
 	var zero T

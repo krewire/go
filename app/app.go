@@ -19,10 +19,10 @@ import (
 	"pkg.krewire.com/go/security/license"
 
 	"pkg.krewire.com/go/app/config"
-	"pkg.krewire.com/go/app/container"
 	"pkg.krewire.com/go/app/data"
 	kernel "pkg.krewire.com/go/app/http"
 	"pkg.krewire.com/go/app/infra"
+	appkernel "pkg.krewire.com/go/app/kernel"
 	"pkg.krewire.com/go/app/mail"
 	"pkg.krewire.com/go/app/ui"
 	"pkg.krewire.com/go/app/worker"
@@ -122,7 +122,7 @@ func (a *Application) RegisterRoutes(registrars ...func(r *router.Router)) *Appl
 type Application struct {
 	cfg          config.Config
 	logger       *slog.Logger
-	container    *container.Container
+	container    *appkernel.Container
 	kernel       *kernel.Kernel
 	cache        data.Cache
 	db           *orm.DB
@@ -148,7 +148,7 @@ type Application struct {
 func New(cfg Config) *Application {
 	cfg = cfg.Normalize()
 	logger := log.Setup(cfg.ParsedEnv(), cfg.Debug)
-	cont := container.New(logger)
+	cont := appkernel.New(appkernel.WithLogger(logger))
 	memCache := data.NewMemoryCache()
 	k := kernel.NewKernel(kernel.Options{
 		AppName:     cfg.Name,
@@ -191,7 +191,7 @@ func (a *Application) Config() Config { return a.cfg }
 func (a *Application) Logger() *slog.Logger { return a.logger }
 
 // Container returns the application DI container.
-func (a *Application) Container() *container.Container { return a.container }
+func (a *Application) Container() *appkernel.Container { return a.container }
 
 // Router returns the HTTP router backed by pkg.krewire.com/go/web/router.
 func (a *Application) Router() *router.Router { return a.kernel.Router }

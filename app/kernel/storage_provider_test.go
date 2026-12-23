@@ -4,14 +4,14 @@ import (
 	"context"
 	"testing"
 
-	"pkg.krewire.com/go/cloud/storage"
+	"pkg.krewire.com/go/data/storage"
 )
 
 // The container binding lives here rather than in the storage package because
 // the adapter depends on the app container; keeping it in storage would make
 // `cloud` import `app` while `app` imports `cloud/storage`.
 func TestStorageProvider_BindsIntoContainer(t *testing.T) {
-	c, err := NewApp(StorageProvider(storage.NewMemory())).Build()
+	c, err := NewApp(StorageProvider(storage.NewMemoryKV())).Build()
 	if err != nil {
 		t.Fatal(err)
 	}

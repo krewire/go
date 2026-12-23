@@ -1,7 +1,7 @@
 package app
 
 import (
-	"pkg.krewire.com/go/cloud/storage"
+	"pkg.krewire.com/go/data/storage"
 )
 
 type storageProvider struct {

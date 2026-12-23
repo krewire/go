@@ -15,7 +15,7 @@ func kvBackends(t *testing.T) map[string]KV {
 		t.Fatal(err)
 	}
 	return map[string]KV{
-		"memory": NewMemory(),
+		"memory": NewMemoryKV(),
 		"file":   file,
 	}
 }

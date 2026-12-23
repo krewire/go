@@ -1,10 +1,3 @@
-// Package storage provides app-level key-value storage: a small context-aware
-// contract with in-memory and filesystem backends, plus a Provider that binds
-// the active backend into the app DI container.
-//
-// Keys are "/"-separated paths ("sessions/abc", "uploads/2026/x.bin"). The
-// filesystem backend maps them onto files under its root; path traversal is
-// rejected. Values are raw bytes; encode structs at the call site.
 package storage
 
 import (
@@ -16,26 +9,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
-
-	foundation "pkg.krewire.com/go/data/storage"
 )
-
-// ErrNotFound is re-exported from the foundational storage package for backward compatibility.
-var ErrNotFound = foundation.ErrNotFound
-
-// KV is the canonical key-value storage contract defined in pkg/storage.
-type KV = foundation.KV
-
-// AtomicKV extends KV with atomic conditional operations re-exported from pkg/storage.
-type AtomicKV = foundation.AtomicKV
-
-// MemoryKV is a goroutine-safe in-memory backend re-exported from pkg/storage.
-type MemoryKV = foundation.MemoryKV
-
-// NewMemory returns an empty in-memory store.
-func NewMemory() *MemoryKV {
-	return foundation.NewMemoryKV()
-}
 
 // FileKV persists keys as files beneath root.
 type FileKV struct {
@@ -129,7 +103,7 @@ func (f *FileKV) Delete(_ context.Context, key string) error {
 }
 
 func (f *FileKV) List(_ context.Context, prefix string) ([]string, error) {
-	prefix = cleanKey(prefix)
+	prefix = cleanFileKVKey(prefix)
 	dir := f.root
 	if prefix != "" {
 		dir = filepath.Join(f.root, filepath.FromSlash(prefix))
@@ -165,13 +139,13 @@ func (f *FileKV) path(key string) (string, error) {
 			return "", fmt.Errorf("storage: unsafe key %q", key)
 		}
 	}
-	key = cleanKey(key)
+	key = cleanFileKVKey(key)
 	if key == "" {
 		return "", errors.New("storage: empty key")
 	}
 	return filepath.Join(f.root, filepath.FromSlash(key)), nil
 }
 
-func cleanKey(key string) string {
+func cleanFileKVKey(key string) string {
 	return strings.Trim(path.Clean("/"+strings.ReplaceAll(key, "\\", "/")), "/")
 }
