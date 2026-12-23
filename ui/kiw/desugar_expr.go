@@ -200,8 +200,13 @@ type astCall struct {
 }
 
 func (a astCall) toGo(loopVars map[string]bool) string {
-	parts := make([]string, 0, len(a.args)+1)
+	parts := make([]string, 0, len(a.args)+2)
 	parts = append(parts, a.name)
+	if (a.name == "role" || a.name == "permission") && len(a.args) > 0 {
+		if lit, ok := a.args[0].(astLiteral); ok && lit.kind == tokStrLit {
+			parts = append(parts, ".")
+		}
+	}
 	for _, arg := range a.args {
 		parts = append(parts, arg.toGo(loopVars))
 	}

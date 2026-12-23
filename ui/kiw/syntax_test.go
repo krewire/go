@@ -49,6 +49,9 @@ func TestDesugarTagControlFlow(t *testing.T) {
 <else>
   <a href={url('auth', '/login')}>Sign in</a>
 </if>
+<if={role('superadmin', 'admin')}>
+  <a>Open Admin Panel</a>
+</if>
 <for item, i in={courses}>
   <li>{i}: {item.title}</li>
 </for>`
@@ -64,6 +67,7 @@ func TestDesugarTagControlFlow(t *testing.T) {
 		"{{else if .User.Pending}}",
 		"{{else}}",
 		`{{url "auth" "/login"}}`,
+		`{{if role . "superadmin" "admin"}}`,
 		"{{range $i, $item := .Courses}}",
 		"{{$i}}: {{$item.Title}}",
 		"{{end}}",
