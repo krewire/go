@@ -3,27 +3,27 @@
 }
 
 :root {
-  --kui-glow-primary: 0 0 24px rgba(57, 211, 83, 0.28);
-  --kui-glow-secondary: 0 0 24px rgba(57, 211, 83, 0.24);
-  --kui-glow-accent: 0 0 20px rgba(255, 59, 46, 0.22);
-  --kui-hud-grid: rgba(11, 31, 59, 0.065);
+  --glow-primary: 0 0 24px rgba(57, 211, 83, 0.28);
+  --glow-secondary: 0 0 24px rgba(57, 211, 83, 0.24);
+  --glow-accent: 0 0 20px rgba(255, 59, 46, 0.22);
+  --hud-grid: rgba(11, 31, 59, 0.065);
 }
 
 html[data-theme="dark"],
 .dark {
-  --kui-glow-primary: 0 0 28px rgba(57, 211, 83, 0.36);
-  --kui-glow-secondary: 0 0 28px rgba(57, 211, 83, 0.32);
-  --kui-glow-accent: 0 0 24px rgba(255, 92, 82, 0.28);
-  --kui-hud-grid: rgba(156, 176, 203, 0.08);
+  --glow-primary: 0 0 28px rgba(57, 211, 83, 0.36);
+  --glow-secondary: 0 0 28px rgba(57, 211, 83, 0.32);
+  --glow-accent: 0 0 24px rgba(255, 92, 82, 0.28);
+  --hud-grid: rgba(156, 176, 203, 0.08);
 }
 
-@keyframes kui-gradient-flow {
+@keyframes gradient-flow {
   0% { background-position: 0% 50%; }
   50% { background-position: 100% 50%; }
   100% { background-position: 0% 50%; }
 }
 
-@keyframes kui-pulse-ring {
+@keyframes pulse-ring {
   0% { box-shadow: 0 0 0 0 rgba(57, 211, 83, 0.55); }
   70% { box-shadow: 0 0 0 8px rgba(57, 211, 83, 0); }
   100% { box-shadow: 0 0 0 0 rgba(57, 211, 83, 0); }
@@ -98,7 +98,7 @@ nav.navbar[data-scrolled="true"] {
 .stat-card:hover {
   transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-2px);
   border-color: color-mix(in srgb, var(--secondary, #15803D) 52%, transparent);
-  box-shadow: var(--kui-glow-secondary), var(--shadow-md);
+  box-shadow: var(--glow-secondary), var(--shadow-md);
 }
 
 .card:hover::before,
@@ -146,7 +146,7 @@ h1 span.text-primary {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: kui-gradient-flow 7s ease infinite;
+  animation: gradient-flow 7s ease infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

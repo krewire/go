@@ -178,9 +178,13 @@ func ResolveUtilityWithPrefix(rawClass, scopePrefix string) (*Rule, bool) {
 	}
 	var selector string
 	if isGroupHover {
-		groupSel := ".group:hover ." + escapedSelector + ", .kui-group:hover ." + escapedSelector
+		groupClass := ".group"
+		if scopePrefix != "" {
+			groupClass = "." + scopePrefix + "group"
+		}
+		groupSel := groupClass + ":hover ." + escapedSelector
 		if isDark {
-			selector = fmt.Sprintf("[data-theme=\"dark\"] .group:hover .%s, .dark .group:hover .%s, [data-theme=\"dark\"] .kui-group:hover .%s, .dark .kui-group:hover .%s", escapedSelector, escapedSelector, escapedSelector, escapedSelector)
+			selector = fmt.Sprintf("[data-theme=\"dark\"] %s:hover .%s, .dark %s:hover .%s", groupClass, escapedSelector, groupClass, escapedSelector)
 		} else {
 			selector = groupSel
 		}
@@ -1240,9 +1244,9 @@ func resolveBaseUtility(cls string) string {
 	case "aspect-auto":
 		return "aspect-ratio: auto;"
 	case "animate-pulse":
-		return "animation: kui-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;"
+		return "animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;"
 	case "animate-spin":
-		return "animation: kui-spin 1s linear infinite;"
+		return "animation: spin 1s linear infinite;"
 	}
 
 	if strings.Contains(cls, "/") {

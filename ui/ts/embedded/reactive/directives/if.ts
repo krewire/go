@@ -2,7 +2,7 @@
     var expr = getAttr(el, 'if');
     if (expr === null || el.tagName !== 'TEMPLATE') return;
     var mounted = null;
-    var anchor = root.document.createComment('kui-if');
+    var anchor = root.document.createComment('if');
     el.parentNode.insertBefore(anchor, el.nextSibling);
     createEffect(function () {
       var show = Boolean(evalExpr(expr, scope));

@@ -1,62 +1,62 @@
 :root {
-  --kui-duration-fast: 150ms;
-  --kui-duration-normal: 200ms;
-  --kui-duration-slow: 300ms;
-  --kui-ease-standard: cubic-bezier(0.16, 1, 0.3, 1);
-  --kui-ease-out: cubic-bezier(0, 0, 0.2, 1);
-  --kui-ease-in: cubic-bezier(0.4, 0, 1, 1);
-  --kui-ease-pop: var(--kui-ease-standard);
+  --duration-fast: 150ms;
+  --duration-normal: 200ms;
+  --duration-slow: 300ms;
+  --ease-standard: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-pop: var(--ease-standard);
 }
 
-@keyframes kui-fade-in {
+@keyframes fade-in {
   from { opacity: 0; }
   to { opacity: 1; }
 }
 
-@keyframes kui-fade-out {
+@keyframes fade-out {
   from { opacity: 1; }
   to { opacity: 0; }
 }
 
-@keyframes kui-zoom-in {
+@keyframes zoom-in {
   from { opacity: 0; transform: scale(0.97) translateY(4px); }
   to { opacity: 1; transform: scale(1) translateY(0); }
 }
 
-@keyframes kui-zoom-out {
+@keyframes zoom-out {
   from { opacity: 1; transform: scale(1) translateY(0); }
   to { opacity: 0; transform: scale(0.97) translateY(4px); }
 }
 
-@keyframes kui-pop-in {
+@keyframes pop-in {
   from { opacity: 0; transform: scale(0.97) translateY(4px); }
   to { opacity: 1; transform: scale(1) translateY(0); }
 }
 
-@keyframes kui-pop-out {
+@keyframes pop-out {
   from { opacity: 1; transform: scale(1) translateY(0); }
   to { opacity: 0; transform: scale(0.97) translateY(4px); }
 }
 
-@keyframes kui-pulse {
+@keyframes pulse {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.5; }
 }
 
-@keyframes kui-spin {
+@keyframes spin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
 
 .animate-in {
-  animation-duration: var(--kui-duration-normal);
-  animation-timing-function: var(--kui-ease-standard);
+  animation-duration: var(--duration-normal);
+  animation-timing-function: var(--ease-standard);
   animation-fill-mode: both;
 }
 
 .animate-out {
-  animation-duration: var(--kui-duration-fast);
-  animation-timing-function: var(--kui-ease-in);
+  animation-duration: var(--duration-fast);
+  animation-timing-function: var(--ease-in);
   animation-fill-mode: both;
 }
 

@@ -25,11 +25,11 @@ func (a *Alert) Warning() *Alert { a.Variant = VariantWarning; a.Icon = iconWarn
 // the vocabulary pkg/ui already uses.
 func (a *Alert) Error() *Alert { a.Variant = VariantError; a.Icon = iconError; return a }
 
-// Render produces the alert HTML with canonical kui-alert base + variant classes
+// Render produces the alert HTML with canonical alert base + variant classes
 // alongside ui-alert compatibility aliases.
 func (a *Alert) Render() template.HTML {
-	return template.HTML(`<div class="kui-alert ` + alertClassPrefix + ` ` + modifier("kui-alert", a.Variant) + ` ` + modifier(alertClassPrefix, a.Variant) + `">` +
-		`<span class="kui-alert-icon alert-icon"` + styleAlertIcon + `>` + template.HTMLEscapeString(a.Icon) + `</span>` +
+	return template.HTML(`<div class="alert ` + alertClassPrefix + ` ` + modifier("alert", a.Variant) + ` ` + modifier(alertClassPrefix, a.Variant) + `">` +
+		`<span class="alert-icon alert-icon"` + styleAlertIcon + `>` + template.HTMLEscapeString(a.Icon) + `</span>` +
 		`<span>` + template.HTMLEscapeString(a.Message) + `</span>` +
 		`</div>`)
 }

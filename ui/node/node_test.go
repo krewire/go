@@ -275,7 +275,7 @@ func TestPrimitiveComponents(t *testing.T) {
 	if err != nil {
 		t.Fatalf("button error: %v", err)
 	}
-	if !strings.Contains(bOut, "kui-btn-primary") || !strings.Contains(bOut, `type="submit"`) || !strings.Contains(bOut, "Sign In") {
+	if !strings.Contains(bOut, "btn-primary") || !strings.Contains(bOut, `type="submit"`) || !strings.Contains(bOut, "Sign In") {
 		t.Errorf("unexpected button output: %s", bOut)
 	}
 
@@ -325,7 +325,7 @@ func TestPrimitiveComponents(t *testing.T) {
 	if err != nil {
 		t.Fatalf("badge error: %v", err)
 	}
-	if !strings.Contains(bgOut, "kui-badge-success") || !strings.Contains(bgOut, "Active") {
+	if !strings.Contains(bgOut, "badge-success") || !strings.Contains(bgOut, "Active") {
 		t.Errorf("unexpected badge output: %s", bgOut)
 	}
 
@@ -338,7 +338,7 @@ func TestPrimitiveComponents(t *testing.T) {
 	if err != nil {
 		t.Fatalf("alert error: %v", err)
 	}
-	if !strings.Contains(aOut, "kui-alert-error") || !strings.Contains(aOut, `role="alert"`) || !strings.Contains(aOut, "Validation Failed") {
+	if !strings.Contains(aOut, "alert-error") || !strings.Contains(aOut, `role="alert"`) || !strings.Contains(aOut, "Validation Failed") {
 		t.Errorf("unexpected alert output: %s", aOut)
 	}
 
@@ -365,7 +365,7 @@ func TestPrimitiveComponents(t *testing.T) {
 	if err != nil {
 		t.Fatalf("divider error: %v", err)
 	}
-	if !strings.Contains(dOut, "OR") || !strings.Contains(dOut, "kui-divider-with-label") {
+	if !strings.Contains(dOut, "OR") || !strings.Contains(dOut, "divider-with-label") {
 		t.Errorf("unexpected divider output: %s", dOut)
 	}
 
@@ -443,14 +443,14 @@ func TestKiwAdapter(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unregistered kiw error: %v", err)
 	}
-	if !strings.Contains(out, `data-kui-component="CustomWidget"`) || !strings.Contains(out, "Child Content") {
+	if !strings.Contains(out, `data-component="CustomWidget"`) || !strings.Contains(out, "Child Content") {
 		t.Errorf("unexpected unresolved kiw output: %s", out)
 	}
 
 	// 2. Registered .kiw component executes registered handler
 	node.RegisterKiwComponent("TestCounter", func(ctx context.Context, props map[string]any, children []node.Node, w io.Writer) error {
 		start := props["start"]
-		_, err := fmt.Fprintf(w, `<div class="kui-counter" data-start="%v">`, start)
+		_, err := fmt.Fprintf(w, `<div class="counter" data-start="%v">`, start)
 		if err != nil {
 			return err
 		}
@@ -468,7 +468,7 @@ func TestKiwAdapter(t *testing.T) {
 	if err != nil {
 		t.Fatalf("registered kiw error: %v", err)
 	}
-	if !strings.Contains(regOut, `<div class="kui-counter" data-start="10">Click me</div>`) {
+	if !strings.Contains(regOut, `<div class="counter" data-start="10">Click me</div>`) {
 		t.Errorf("unexpected registered kiw output: %s", regOut)
 	}
 }

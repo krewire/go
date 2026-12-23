@@ -6,7 +6,7 @@
     var itemVar = (m[1] || m[3]).trim();
     var idxVar = m[2] ? m[2].trim() : '$index';
     var listExpr = m[4].trim();
-    var anchor = root.document.createComment('kui-for');
+    var anchor = root.document.createComment('for');
     el.parentNode.insertBefore(anchor, el.nextSibling);
     var nodes = [];
     createEffect(function () {

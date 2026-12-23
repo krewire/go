@@ -1,5 +1,5 @@
 /* ============================================================================
-   Krewire UI Universal Framework Component Styles (kui-*)
+   Krewire UI Universal Framework Component Styles (*)
    Provides batteries-included layouts, auth flows, data tables, command palette,
    log viewer, split panes, status indicators, error states, and toast stacks.
    ============================================================================ */
@@ -117,7 +117,7 @@
 }
 @media (min-width: 64rem) {
   .split-pane {
-    grid-template-columns: var(--kui-split-cols, minmax(0, 1fr) minmax(0, 1fr));
+    grid-template-columns: var(--split-cols, minmax(0, 1fr) minmax(0, 1fr));
   }
 }
 .scroll-area {
@@ -461,7 +461,7 @@ error-code {
   box-shadow: var(--shadow-xl);
   font-size: 0.88rem;
   font-weight: 600;
-  animation: kui-pop-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: pop-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .toast-item-success { border-left: 3px solid var(--success, #39D353); }
 .toast-item-error { border-left: 3px solid var(--error, #FF3B2E); }

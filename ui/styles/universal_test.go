@@ -56,8 +56,8 @@ func TestExtendedAndArbitraryUtilities(t *testing.T) {
 		{"kui-line-clamp-2", "-webkit-line-clamp: 2;"},
 		{"kui-sr-only", "position: absolute;"},
 		{"kui-tabular-nums", "tabular-nums"},
-		{"kui-shadow-glow-primary", "--kui-glow-primary"},
-		{"group-hover:text-primary", ".group:hover"},
+		{"kui-shadow-glow-primary", "--glow-primary"},
+		{"group-hover:text-primary", ".kui-group:hover"},
 	}
 
 	for _, tc := range cases {

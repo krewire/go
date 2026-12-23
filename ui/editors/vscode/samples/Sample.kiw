@@ -31,5 +31,5 @@ Prices are **monthly**.
 </style>
 
 <script lang="ts">
-const plans: number = document.querySelectorAll("[data-kui-component=Card]").length;
+const plans: number = document.querySelectorAll("[data-component=Card]").length;
 </script>

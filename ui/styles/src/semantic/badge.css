@@ -68,6 +68,6 @@
   border-radius: 50%;
   background: currentColor;
   box-shadow: 0 0 8px currentColor;
-  animation: kui-pulse-ring 2.4s infinite;
+  animation: pulse-ring 2.4s infinite;
   display: inline-block;
 }

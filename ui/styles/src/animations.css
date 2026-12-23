@@ -2,134 +2,134 @@
    14. ENTER / LEAVE ANIMATIONS & TRANSITIONS (shadcn-model)
    ========================================================================= */
 :root {
-  --kui-duration-fast: 150ms;
-  --kui-duration-normal: 200ms;
-  --kui-duration-slow: 300ms;
-  --kui-ease-pop: cubic-bezier(0.16, 1, 0.3, 1);
-  --kui-ease-out: cubic-bezier(0, 0, 0.2, 1);
-  --kui-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --duration-fast: 150ms;
+  --duration-normal: 200ms;
+  --duration-slow: 300ms;
+  --ease-pop: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
 }
 
-@keyframes kui-fade-in {
+@keyframes fade-in {
   from { opacity: 0; }
   to { opacity: 1; }
 }
 
-@keyframes kui-fade-out {
+@keyframes fade-out {
   from { opacity: 1; }
   to { opacity: 0; }
 }
 
-@keyframes kui-zoom-in {
+@keyframes zoom-in {
   from { opacity: 0; transform: scale(0.95); }
   to { opacity: 1; transform: scale(1); }
 }
 
-@keyframes kui-zoom-out {
+@keyframes zoom-out {
   from { opacity: 1; transform: scale(1); }
   to { opacity: 0; transform: scale(0.95); }
 }
 
-@keyframes kui-pop-in {
+@keyframes pop-in {
   from { opacity: 0; transform: scale(0.92) translateY(6px); }
   to { opacity: 1; transform: scale(1) translateY(0); }
 }
 
-@keyframes kui-pop-out {
+@keyframes pop-out {
   from { opacity: 1; transform: scale(1) translateY(0); }
   to { opacity: 0; transform: scale(0.95) translateY(4px); }
 }
 
-@keyframes kui-slide-in-right {
+@keyframes slide-in-right {
   from { transform: translateX(100%); }
   to { transform: translateX(0); }
 }
 
-@keyframes kui-slide-out-right {
+@keyframes slide-out-right {
   from { transform: translateX(0); }
   to { transform: translateX(100%); }
 }
 
-@keyframes kui-slide-in-left {
+@keyframes slide-in-left {
   from { transform: translateX(-100%); }
   to { transform: translateX(0); }
 }
 
-@keyframes kui-slide-out-left {
+@keyframes slide-out-left {
   from { transform: translateX(0); }
   to { transform: translateX(-100%); }
 }
 
-@keyframes kui-slide-in-top {
+@keyframes slide-in-top {
   from { transform: translateY(-100%); }
   to { transform: translateY(0); }
 }
 
-@keyframes kui-slide-out-top {
+@keyframes slide-out-top {
   from { transform: translateY(0); }
   to { transform: translateY(-100%); }
 }
 
-@keyframes kui-slide-in-bottom {
+@keyframes slide-in-bottom {
   from { transform: translateY(100%); }
   to { transform: translateY(0); }
 }
 
-@keyframes kui-slide-out-bottom {
+@keyframes slide-out-bottom {
   from { transform: translateY(0); }
   to { transform: translateY(100%); }
 }
 
-@keyframes kui-accordion-down {
+@keyframes accordion-down {
   from { height: 0; opacity: 0; }
-  to { height: var(--kui-accordion-content-height, auto); opacity: 1; }
+  to { height: var(--accordion-content-height, auto); opacity: 1; }
 }
 
-@keyframes kui-accordion-up {
-  from { height: var(--kui-accordion-content-height, auto); opacity: 1; }
+@keyframes accordion-up {
+  from { height: var(--accordion-content-height, auto); opacity: 1; }
   to { height: 0; opacity: 0; }
 }
 
 /* Animation Utilities */
 .animate-in {
-  animation-duration: var(--kui-duration-normal);
-  animation-timing-function: var(--kui-ease-pop);
+  animation-duration: var(--duration-normal);
+  animation-timing-function: var(--ease-pop);
   animation-fill-mode: both;
 }
 
 .animate-out {
-  animation-duration: var(--kui-duration-fast);
-  animation-timing-function: var(--kui-ease-in);
+  animation-duration: var(--duration-fast);
+  animation-timing-function: var(--ease-in);
   animation-fill-mode: both;
 }
 
-.fade-in { animation-name: kui-fade-in; }
-.fade-out { animation-name: kui-fade-out; }
-.zoom-in-95 { animation-name: kui-zoom-in; }
-.zoom-out-95 { animation-name: kui-zoom-out; }
-.pop-in { animation-name: kui-pop-in; }
-.pop-out { animation-name: kui-pop-out; }
-.slide-in-from-right { animation-name: kui-slide-in-right; }
-.slide-out-to-right { animation-name: kui-slide-out-right; }
-.slide-in-from-left { animation-name: kui-slide-in-left; }
-.slide-out-to-left { animation-name: kui-slide-out-left; }
-.slide-in-from-top { animation-name: kui-slide-in-top; }
-.slide-out-to-top { animation-name: kui-slide-out-top; }
-.slide-in-from-bottom { animation-name: kui-slide-in-bottom; }
-.slide-out-to-bottom { animation-name: kui-slide-out-bottom; }
+.fade-in { animation-name: fade-in; }
+.fade-out { animation-name: fade-out; }
+.zoom-in-95 { animation-name: zoom-in; }
+.zoom-out-95 { animation-name: zoom-out; }
+.pop-in { animation-name: pop-in; }
+.pop-out { animation-name: pop-out; }
+.slide-in-from-right { animation-name: slide-in-right; }
+.slide-out-to-right { animation-name: slide-out-right; }
+.slide-in-from-left { animation-name: slide-in-left; }
+.slide-out-to-left { animation-name: slide-out-left; }
+.slide-in-from-top { animation-name: slide-in-top; }
+.slide-out-to-top { animation-name: slide-out-top; }
+.slide-in-from-bottom { animation-name: slide-in-bottom; }
+.slide-out-to-bottom { animation-name: slide-out-bottom; }
 
 /* Interactive State Selectors */
 [data-state="open"].animate-in,
 [data-motion="enter"] {
-  animation-duration: var(--kui-duration-normal);
-  animation-timing-function: var(--kui-ease-pop);
+  animation-duration: var(--duration-normal);
+  animation-timing-function: var(--ease-pop);
   animation-fill-mode: both;
 }
 
 [data-state="closed"].animate-out,
 [data-motion="leave"] {
-  animation-duration: var(--kui-duration-fast);
-  animation-timing-function: var(--kui-ease-in);
+  animation-duration: var(--duration-fast);
+  animation-timing-function: var(--ease-in);
   animation-fill-mode: both;
 }
 

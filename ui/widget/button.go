@@ -118,12 +118,12 @@ func (b *Button) WithClass(class string) *Button {
 	return b
 }
 
-// Render produces the button HTML with canonical kui-btn base + variant classes
+// Render produces the button HTML with canonical btn base + variant classes
 // alongside ui-btn compatibility aliases.
 func (b *Button) Render() template.HTML {
-	cls := "kui-btn " + buttonClassPrefix + " " + modifier("kui-btn", b.Variant) + " " + modifier(buttonClassPrefix, b.Variant)
+	cls := "btn " + buttonClassPrefix + " " + modifier("btn", b.Variant) + " " + modifier(buttonClassPrefix, b.Variant)
 	if b.Size != SizeMedium && b.Size != "" {
-		cls += " " + modifier("kui-btn", b.Size) + " " + modifier(buttonClassPrefix, b.Size)
+		cls += " " + modifier("btn", b.Size) + " " + modifier(buttonClassPrefix, b.Size)
 	}
 	if b.Class != "" {
 		cls += " " + b.Class

@@ -63,21 +63,21 @@ func resolveExtendedUtility(cls string) string {
 	case "auto-cols-fr":
 		return "grid-auto-columns: minmax(0, 1fr);"
 	case "shadow-glow-primary":
-		return "box-shadow: var(--kui-glow-primary, 0 0 24px rgba(57, 211, 83, 0.28));"
+		return "box-shadow: var(--glow-primary, 0 0 24px rgba(57, 211, 83, 0.28));"
 	case "shadow-glow-secondary":
-		return "box-shadow: var(--kui-glow-secondary, 0 0 24px rgba(57, 211, 83, 0.24));"
+		return "box-shadow: var(--glow-secondary, 0 0 24px rgba(57, 211, 83, 0.24));"
 	case "bg-gradient-to-r":
-		return "background-image: linear-gradient(to right, var(--kui-grad-from, var(--primary)), var(--kui-grad-to, var(--secondary)));"
+		return "background-image: linear-gradient(to right, var(--grad-from, var(--primary)), var(--grad-to, var(--secondary)));"
 	case "bg-gradient-to-l":
-		return "background-image: linear-gradient(to left, var(--kui-grad-from, var(--primary)), var(--kui-grad-to, var(--secondary)));"
+		return "background-image: linear-gradient(to left, var(--grad-from, var(--primary)), var(--grad-to, var(--secondary)));"
 	case "bg-gradient-to-b":
-		return "background-image: linear-gradient(to bottom, var(--kui-grad-from, var(--primary)), var(--kui-grad-to, var(--secondary)));"
+		return "background-image: linear-gradient(to bottom, var(--grad-from, var(--primary)), var(--grad-to, var(--secondary)));"
 	case "bg-gradient-to-t":
-		return "background-image: linear-gradient(to top, var(--kui-grad-from, var(--primary)), var(--kui-grad-to, var(--secondary)));"
+		return "background-image: linear-gradient(to top, var(--grad-from, var(--primary)), var(--grad-to, var(--secondary)));"
 	case "bg-gradient-to-br":
-		return "background-image: linear-gradient(to bottom right, var(--kui-grad-from, var(--primary)), var(--kui-grad-to, var(--secondary)));"
+		return "background-image: linear-gradient(to bottom right, var(--grad-from, var(--primary)), var(--grad-to, var(--secondary)));"
 	case "bg-gradient-to-tr":
-		return "background-image: linear-gradient(to top right, var(--kui-grad-from, var(--primary)), var(--kui-grad-to, var(--secondary)));"
+		return "background-image: linear-gradient(to top right, var(--grad-from, var(--primary)), var(--grad-to, var(--secondary)));"
 	case "rounded-l":
 		return "border-top-left-radius: var(--ui-radius, 10px); border-bottom-left-radius: var(--ui-radius, 10px);"
 	case "rounded-r":
@@ -101,9 +101,9 @@ func resolveExtendedUtility(cls string) string {
 	case "overscroll-contain":
 		return "overscroll-behavior: contain;"
 	case "snap-x":
-		return "scroll-snap-type: x var(--kui-snap-strictness, proximity);"
+		return "scroll-snap-type: x var(--snap-strictness, proximity);"
 	case "snap-mandatory":
-		return "--kui-snap-strictness: mandatory;"
+		return "--snap-strictness: mandatory;"
 	case "snap-start":
 		return "scroll-snap-align: start;"
 	case "snap-center":
@@ -111,7 +111,7 @@ func resolveExtendedUtility(cls string) string {
 	}
 
 	// Gradient stop tokens: from-primary, via-secondary, to-accent
-	for _, g := range []struct{ pfx, v string }{{"from-", "--kui-grad-from"}, {"via-", "--kui-grad-via"}, {"to-", "--kui-grad-to"}} {
+	for _, g := range []struct{ pfx, v string }{{"from-", "--grad-from"}, {"via-", "--grad-via"}, {"to-", "--grad-to"}} {
 		if strings.HasPrefix(cls, g.pfx) {
 			tok := strings.TrimPrefix(cls, g.pfx)
 			if expr, ok := colorTokenExprs[tok]; ok {
@@ -137,12 +137,12 @@ func resolveExtendedUtility(cls string) string {
 	// Space / Divide utilities (margin/border between siblings)
 	if strings.HasPrefix(cls, "space-y-") {
 		if val, ok := spacingScale[strings.TrimPrefix(cls, "space-y-")]; ok {
-			return fmt.Sprintf("--kui-space-y: %s;", val)
+			return fmt.Sprintf("--space-y: %s;", val)
 		}
 	}
 	if strings.HasPrefix(cls, "space-x-") {
 		if val, ok := spacingScale[strings.TrimPrefix(cls, "space-x-")]; ok {
-			return fmt.Sprintf("--kui-space-x: %s;", val)
+			return fmt.Sprintf("--space-x: %s;", val)
 		}
 	}
 	if cls == "divide-y" {

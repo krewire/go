@@ -26,31 +26,31 @@ func Button(props ButtonProps, children ...Node) Node {
 		attrs[k] = v
 	}
 
-	classes := []string{"kui-btn"}
+	classes := []string{"btn"}
 	switch props.Variant {
 	case VariantPrimary:
-		classes = append(classes, "kui-btn-primary")
+		classes = append(classes, "btn-primary")
 	case VariantSecondary:
-		classes = append(classes, "kui-btn-secondary")
+		classes = append(classes, "btn-secondary")
 	case VariantOutline:
-		classes = append(classes, "kui-btn-outline")
+		classes = append(classes, "btn-outline")
 	case VariantGhost:
-		classes = append(classes, "kui-btn-ghost")
+		classes = append(classes, "btn-ghost")
 	case VariantError:
-		classes = append(classes, "kui-btn-error")
+		classes = append(classes, "btn-error")
 	case VariantSuccess:
-		classes = append(classes, "kui-btn-success")
+		classes = append(classes, "btn-success")
 	default:
-		classes = append(classes, "kui-btn-default")
+		classes = append(classes, "btn-default")
 	}
 
 	switch props.Size {
 	case SizeSmall:
-		classes = append(classes, "kui-btn-sm")
+		classes = append(classes, "btn-sm")
 	case SizeLarge:
-		classes = append(classes, "kui-btn-lg")
+		classes = append(classes, "btn-lg")
 	default:
-		classes = append(classes, "kui-btn-md")
+		classes = append(classes, "btn-md")
 	}
 
 	if props.Class != "" {
@@ -139,7 +139,7 @@ func Input(props InputProps) Node {
 		attrs["autofocus"] = true
 	}
 
-	classes := []string{"kui-input"}
+	classes := []string{"input"}
 	if props.Class != "" {
 		classes = append(classes, props.Class)
 	}
@@ -168,7 +168,7 @@ func Heading(props HeadingProps, children ...Node) Node {
 		attrs[k] = v
 	}
 
-	classes := []string{fmt.Sprintf("kui-heading-%d", level)}
+	classes := []string{fmt.Sprintf("heading-%d", level)}
 	if props.Class != "" {
 		classes = append(classes, props.Class)
 	}
@@ -230,26 +230,26 @@ func Badge(props BadgeProps, children ...Node) Node {
 		attrs[k] = v
 	}
 
-	classes := []string{"kui-badge"}
+	classes := []string{"badge"}
 	switch props.Variant {
 	case VariantPrimary:
-		classes = append(classes, "kui-badge-primary")
+		classes = append(classes, "badge-primary")
 	case VariantSecondary:
-		classes = append(classes, "kui-badge-secondary")
+		classes = append(classes, "badge-secondary")
 	case VariantSuccess:
-		classes = append(classes, "kui-badge-success")
+		classes = append(classes, "badge-success")
 	case VariantError:
-		classes = append(classes, "kui-badge-error")
+		classes = append(classes, "badge-error")
 	case VariantWarning:
-		classes = append(classes, "kui-badge-warning")
+		classes = append(classes, "badge-warning")
 	default:
-		classes = append(classes, "kui-badge-default")
+		classes = append(classes, "badge-default")
 	}
 
 	if props.Size == SizeSmall {
-		classes = append(classes, "kui-badge-sm")
+		classes = append(classes, "badge-sm")
 	} else if props.Size == SizeLarge {
-		classes = append(classes, "kui-badge-lg")
+		classes = append(classes, "badge-lg")
 	}
 
 	if props.Class != "" {
@@ -277,7 +277,7 @@ func Card(props CardProps, children ...Node) Node {
 		attrs[k] = v
 	}
 
-	classes := []string{"kui-card"}
+	classes := []string{"card"}
 	if props.Class != "" {
 		classes = append(classes, props.Class)
 	}
@@ -295,13 +295,13 @@ func Card(props CardProps, children ...Node) Node {
 		if props.Subtitle != "" {
 			headerNodes = append(headerNodes, Paragraph(TextProps{Muted: true}, Text(props.Subtitle)))
 		}
-		headerSlot = Slot("header", Element("div", Attrs{"class": "kui-card-header"}, headerNodes...))
+		headerSlot = Slot("header", Element("div", Attrs{"class": "card-header"}, headerNodes...))
 	}
 	cardContent = append(cardContent, headerSlot)
 
 	// Body / default slot
 	if len(children) > 0 {
-		cardContent = append(cardContent, Element("div", Attrs{"class": "kui-card-body"}, children...))
+		cardContent = append(cardContent, Element("div", Attrs{"class": "card-body"}, children...))
 	} else {
 		cardContent = append(cardContent, Slot("default"))
 	}
@@ -332,18 +332,18 @@ func Alert(props AlertProps, children ...Node) Node {
 		attrs[k] = v
 	}
 
-	classes := []string{"kui-alert"}
+	classes := []string{"alert"}
 	switch props.Variant {
 	case VariantError:
-		classes = append(classes, "kui-alert-error")
+		classes = append(classes, "alert-error")
 	case VariantWarning:
-		classes = append(classes, "kui-alert-warning")
+		classes = append(classes, "alert-warning")
 	case VariantSuccess:
-		classes = append(classes, "kui-alert-success")
+		classes = append(classes, "alert-success")
 	case VariantInfo:
-		classes = append(classes, "kui-alert-info")
+		classes = append(classes, "alert-info")
 	default:
-		classes = append(classes, "kui-alert-default")
+		classes = append(classes, "alert-default")
 	}
 
 	if props.Class != "" {
@@ -354,7 +354,7 @@ func Alert(props AlertProps, children ...Node) Node {
 
 	var content []Node
 	if props.Title != "" {
-		content = append(content, Element("strong", Attrs{"class": "kui-alert-title"}, Text(props.Title)))
+		content = append(content, Element("strong", Attrs{"class": "alert-title"}, Text(props.Title)))
 	}
 	content = append(content, children...)
 
@@ -377,7 +377,7 @@ func Divider(props DividerProps) Node {
 	}
 
 	if props.Vertical {
-		classes := []string{"kui-divider-v"}
+		classes := []string{"divider-v"}
 		if props.Class != "" {
 			classes = append(classes, props.Class)
 		}
@@ -388,20 +388,20 @@ func Divider(props DividerProps) Node {
 	}
 
 	if props.Label != "" {
-		classes := []string{"kui-divider-with-label"}
+		classes := []string{"divider-with-label"}
 		if props.Class != "" {
 			classes = append(classes, props.Class)
 		}
 		attrs["class"] = ClassNames(classes...)
 		attrs["role"] = "separator"
 		return Element("div", attrs,
-			Element("span", Attrs{"class": "kui-divider-line"}),
-			Element("span", Attrs{"class": "kui-divider-text"}, Text(props.Label)),
-			Element("span", Attrs{"class": "kui-divider-line"}),
+			Element("span", Attrs{"class": "divider-line"}),
+			Element("span", Attrs{"class": "divider-text"}, Text(props.Label)),
+			Element("span", Attrs{"class": "divider-line"}),
 		)
 	}
 
-	classes := []string{"kui-divider"}
+	classes := []string{"divider"}
 	if props.Class != "" {
 		classes = append(classes, props.Class)
 	}
@@ -433,7 +433,7 @@ func Modal(props ModalProps, children ...Node) Node {
 		attrs["open"] = true
 	}
 
-	classes := []string{"kui-modal"}
+	classes := []string{"modal"}
 	if props.Class != "" {
 		classes = append(classes, props.Class)
 	}
@@ -441,20 +441,20 @@ func Modal(props ModalProps, children ...Node) Node {
 
 	var modalBox []Node
 	if props.Title != "" {
-		modalBox = append(modalBox, Element("div", Attrs{"class": "kui-modal-header"},
+		modalBox = append(modalBox, Element("div", Attrs{"class": "modal-header"},
 			Heading(HeadingProps{Level: 3}, Text(props.Title)),
 		))
 	}
 
 	if len(children) > 0 {
-		modalBox = append(modalBox, Element("div", Attrs{"class": "kui-modal-body"}, children...))
+		modalBox = append(modalBox, Element("div", Attrs{"class": "modal-body"}, children...))
 	} else {
 		modalBox = append(modalBox, Slot("default"))
 	}
 
 	modalBox = append(modalBox, Slot("footer"))
 
-	box := Element("div", Attrs{"class": "kui-modal-box"}, modalBox...)
+	box := Element("div", Attrs{"class": "modal-box"}, modalBox...)
 	tree := Element("dialog", attrs, box)
 
 	if len(props.Slots) > 0 {
@@ -480,12 +480,12 @@ func Table(props TableProps) Node {
 		attrs[k] = v
 	}
 
-	classes := []string{"kui-table"}
+	classes := []string{"table"}
 	if props.Striped {
-		classes = append(classes, "kui-table-striped")
+		classes = append(classes, "table-striped")
 	}
 	if props.Hoverable {
-		classes = append(classes, "kui-table-hover")
+		classes = append(classes, "table-hover")
 	}
 	if props.Class != "" {
 		classes = append(classes, props.Class)
