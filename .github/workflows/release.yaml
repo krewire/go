@@ -89,7 +89,7 @@ jobs:
           read_module_base() {
             local mod="$1"
             if [ -z "${mod}" ] || [ "${mod}" = "version" ]; then
-              sed -n 's/^var CurrentVersion = MustParseVersion("\(.*\)")$/\1/p' version/version.go
+              sed -n 's/^var CurrentVersion = MustParseVersion("\(.*\)")$/\1/p' core/version/version.go
             else
               sed -n "s/^[[:space:]]*\"${mod}\":[[:space:]]*MustParseVersion(\"\(.*\)\"),$/\1/p" core/version/modules.go
             fi
