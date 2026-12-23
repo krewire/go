@@ -9,20 +9,14 @@ func TestURLResolverPrecedence(t *testing.T) {
 	}
 	r := URLResolver{
 		EnvLookup: func(k string) string { return envMap[k] },
-		YAML: map[string]string{
-			"docs": "https://yaml-docs.example",
-			"auth": "https://yaml-auth.example",
-		},
 		Config: map[string]string{
-			"docs":  "https://cfg-docs.example",
-			"auth":  "https://cfg-auth.example",
-			"cloud": "https://cfg-cloud.example",
+			"docs": "https://cfg-docs.example",
+			"auth": "https://cfg-auth.example",
 		},
 		Container: map[string]string{
 			"docs":  "https://ctr-docs.example",
 			"auth":  "https://ctr-auth.example",
 			"cloud": "https://ctr-cloud.example",
-			"dash":  "https://ctr-dash.example",
 		},
 	}
 
@@ -32,9 +26,8 @@ func TestURLResolverPrecedence(t *testing.T) {
 		want    string
 	}{
 		{"docs", []string{"/getting-started"}, "https://env-docs.example/getting-started"},
-		{"auth", []string{"login"}, "https://yaml-auth.example/login"},
-		{"cloud", nil, "https://cfg-cloud.example"},
-		{"dash", []string{"/projects/", "/123/"}, "https://ctr-dash.example/projects/123"},
+		{"auth", []string{"login"}, "https://cfg-auth.example/login"},
+		{"cloud", []string{"/projects/", "/123/"}, "https://ctr-cloud.example/projects/123"},
 		{"home", []string{"/"}, "https://staging.krewire.com"},
 		{"course", []string{"courses/go"}, "https://staging.krewire.com/course/courses/go"},
 	}

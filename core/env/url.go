@@ -5,11 +5,11 @@ import (
 	"strings"
 )
 
-// URLResolver resolves service URLs following Krewire's precedence order:
+// URLResolver resolves runtime service URLs following Krewire's precedence order:
 //  1. .env / process environment (<SERVICE>_URL, APP_URL for web/home)
-//  2. krewire.yaml overrides (YAML)
-//  3. Application config overrides (Config)
-//  4. Application container defaults (Container) or built-in environment defaults
+//  2. Application config overrides (Config)
+//  3. Application container defaults (Container)
+//  4. Built-in defaults for TargetEnv / APP_ENV
 type URLResolver struct {
 	// TargetEnv selects built-in defaults (e.g. "staging", "production").
 	// When empty, APP_ENV from EnvLookup is used.
@@ -17,9 +17,6 @@ type URLResolver struct {
 
 	// EnvLookup reads environment variables; defaults to os.Getenv.
 	EnvLookup func(string) string
-
-	// YAML holds base URLs loaded from krewire.yaml keyed by service name.
-	YAML map[string]string
 
 	// Config holds base URLs loaded from application config keyed by service name.
 	Config map[string]string
@@ -35,7 +32,7 @@ func ServiceURL(service string, parts ...string) string {
 }
 
 // ServiceURL resolves the base URL for service using the precedence:
-// .env -> krewire.yaml -> app config -> app container -> built-in default,
+// .env -> app config -> app container -> built-in default,
 // then appends any path segments.
 func (r URLResolver) ServiceURL(service string, parts ...string) string {
 	key := normalizeServiceKey(service)
@@ -72,17 +69,12 @@ func (r URLResolver) resolveBase(key string) string {
 		}
 	}
 
-	// 2. krewire.yaml
-	if v := lookupMap(r.YAML, key); v != "" {
-		return v
-	}
-
-	// 3. app config
+	// 2. app config
 	if v := lookupMap(r.Config, key); v != "" {
 		return v
 	}
 
-	// 4. app container
+	// 3. app container
 	if v := lookupMap(r.Container, key); v != "" {
 		return v
 	}
