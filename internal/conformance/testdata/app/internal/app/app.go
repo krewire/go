@@ -15,7 +15,7 @@ import (
 	"syscall"
 
 	"pkg.krewire.com/go/cloud/worker"
-	kwapp "pkg.krewire.com/go/app/core"
+	kwapp "pkg.krewire.com/go/app/kernel"
 	"pkg.krewire.com/go/core/config"
 	"pkg.krewire.com/go/web/server"
 )

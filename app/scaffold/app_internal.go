@@ -11,7 +11,7 @@ package app
 import (
 	"io/fs"
 
-	rvapp "pkg.krewire.com/go/app/core"
+	rvapp "pkg.krewire.com/go/app/kernel"
 	rvweb "pkg.krewire.com/go/web/server"
 	"%s"
 	"%s"
@@ -90,7 +90,7 @@ func internalAppProviderTemplate(module string) string {
 package providers
 
 import (
-	rvapp "pkg.krewire.com/go/app/core"
+	rvapp "pkg.krewire.com/go/app/kernel"
 	rvweb "pkg.krewire.com/go/web/server"
 	"%s"
 )

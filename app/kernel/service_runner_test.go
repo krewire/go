@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"pkg.krewire.com/go/app/core"
+	"pkg.krewire.com/go/app/kernel"
 	"pkg.krewire.com/go/core/service"
 )
 
