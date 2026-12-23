@@ -130,9 +130,9 @@ func GetSecurityBaseline() SecurityBaseline {
 			Responsibility:  RespFrameworkDefault,
 		},
 		{
-			ID:              "SEC-SUPPLY-PURE-GO",
+			ID:              "SEC-SUPPLY-STATIC-GO",
 			Category:        CategorySupplyChain,
-			Name:            "Zero CGO / Pure-Go Standard",
+			Name:            "Static Go / CGO-Free Standard",
 			Description:     "All core framework packages compile with CGO_ENABLED=0 to prevent C memory corruption and unverified shared library hijacking.",
 			Status:          ControlVerified,
 			DefaultActive:   true,

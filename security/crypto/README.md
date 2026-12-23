@@ -1,6 +1,6 @@
 # crypt
 
-Pure-Go standard library symmetric AEAD encryption (`AES-256-GCM`) and `HMAC-SHA256` payload signing with key rotation and TTL support.
+Go-First standard library symmetric AEAD encryption (`AES-256-GCM`) and `HMAC-SHA256` payload signing with key rotation and TTL support.
 
 ## Usage
 

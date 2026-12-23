@@ -74,7 +74,7 @@ type file struct {
 	body string
 }
 
-// bootstrapBody is the stdlib-only main.go written by `krew new`. init
+// bootstrapBody is the minimal-dependency main.go written by `krew new`. init
 // upgrades it in place for the app variant and removes it for site/book
 // variants.
 const bootstrapBody = `package main

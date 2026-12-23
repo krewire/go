@@ -1,7 +1,7 @@
-// Package postgres bundles a pure-Go PostgreSQL driver for pkg/orm based on pgx.
+// Package postgres bundles a Go-first PostgreSQL driver for pkg/orm based on pgx.
 //
 // Importing this package registers github.com/jackc/pgx/v5/stdlib under the
-// driver name "pgx" (pure Go, CGO_ENABLED=0 compliant) and provides
+// driver name "pgx" (Go-first, CGO_ENABLED=0 compliant) and provides
 // production-ready configuration, connection pooling, and maintenance helpers.
 //
 // The driver is opt-in: pkg/orm itself never imports it, preserving independent

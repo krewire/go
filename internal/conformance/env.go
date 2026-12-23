@@ -82,7 +82,7 @@ func (e *Env) output(name string, args ...string) (string, error) {
 	return strings.TrimSpace(string(out)), err
 }
 
-// buildEnv is the hermetic fixture build environment: no workspace, pure Go,
+// buildEnv is the hermetic fixture build environment: no workspace, Go-first,
 // module graph resolved from the module cache/proxy configured by the caller.
 func (e *Env) buildEnv() []string {
 	return append(os.Environ(), "GOWORK=off", "CGO_ENABLED=0", "GOFLAGS=-mod=mod")

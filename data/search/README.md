@@ -1,3 +1,3 @@
 # search
 
-Minimal, pure-Go full-text search abstraction (`Engine`, `MemoryEngine`) for Krewire.
+Minimal, Go-first full-text search abstraction (`Engine`, `MemoryEngine`) for Krewire.

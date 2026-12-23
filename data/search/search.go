@@ -1,4 +1,4 @@
-// Package search provides a pure-Go full-text search abstraction with
+// Package search provides a Go-first full-text search abstraction with
 // an in-memory engine for local development and testing.
 package search
 
@@ -36,7 +36,7 @@ type Engine interface {
 	Search(ctx context.Context, index, query string, limit int) (Results, error)
 }
 
-// MemoryEngine is a pure-Go in-memory search engine safe for concurrent use.
+// MemoryEngine is a Go-first in-memory search engine safe for concurrent use.
 type MemoryEngine struct {
 	mu      sync.RWMutex
 	indexes map[string]map[string]Document

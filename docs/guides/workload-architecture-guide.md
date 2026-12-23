@@ -34,7 +34,7 @@ To eliminate confusion between language best practices and framework requirement
 │  • Context propagation (ctx context.Context as first parameter)       │
 │  • Goroutine lifecycle ownership & graceful shutdown with sync.WaitGroup│
 │  • Table-driven tests with t.Run and fixtures in testdata/             │
-│  • Pure-Go compilation with CGO_ENABLED=0                             │
+│  • Go-First compilation with CGO_ENABLED=0                             │
 └───────────────────────────────────┬────────────────────────────────────┘
                                     │ foundation for
                                     ▼
@@ -70,7 +70,7 @@ Every workload can be scaffolded using `krew new <project> --<kind>` or equipped
   my-app/
   ├── main.go               # Entry point: initializes app.Container & routes
   ├── internal/
-  │   ├── domain/           # Core domain entities & business rules (pure Go)
+  │   ├── domain/           # Core domain entities & business rules (Go-first)
   │   ├── handlers/         # HTTP request/response adapters
   │   └── store/            # Storage repository interfaces & implementations
   ├── web/

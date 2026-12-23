@@ -8,7 +8,7 @@ This foundational library trio provides structured error categorization, diagnos
 
 Import: `pkg.krewire.com/go/core/errors`
 
-Krewire maps errors deterministically to standard POSIX process exit codes with zero external dependencies:
+Krewire maps errors deterministically to standard POSIX process exit codes with minimal dependencies:
 
 | Exit Code Constant | Value | Purpose | Constructor / Mapping |
 | :--- | :--- | :--- | :--- |

@@ -12,7 +12,7 @@ The foundational modules provide reusable primitives without embedding applicati
 
 | Package | Layer | Responsibilities & Boundary | Stability |
 | :--- | :--- | :--- | :--- |
-| `errs` | Layer 1 | Structured error categories, exit codes (`0`, `1`, `2`), diagnostic attributes, and stack traces. Zero external dependencies. | Stable |
+| `errs` | Layer 1 | Structured error categories, exit codes (`0`, `1`, `2`), diagnostic attributes, and stack traces. Minimal dependencies. | Stable |
 | `model` | Layer 1 | Core ecosystem domain entities, workload kinds, scope hierarchy (`Workspace` → `Unit`), licensing tiers, and validation models. | Stable |
 | `version` | Layer 1 | Semantic versioning, build signatures, and compatibility verification (`IsCompatible`). | Stable |
 | `file` | Layer 1 | Safe file-oriented operations, parent directory creation, and atomic file replacements (`WriteAtomic`). | Stable |
@@ -46,8 +46,8 @@ The foundational modules provide reusable primitives without embedding applicati
 | `markdown` | Layer 3 | Fast Markdown-to-HTML rendering and relative link prefixing. | Stable |
 | `book` | Layer 3 | Technical documentation book compiler, table of contents generator, and search indexing. | Stable |
 | `cache` | Layer 3 | Multi-driver cache (Memory, File, Redis/Valkey, Memcached) with TTL eviction. | Stable |
-| `hub/redis` | Layer 3 | Pure-Go RESP protocol Redis client (Strings, Hashes, Lists, Sets, Pub/Sub). | Stable |
-| `orm` | Layer 3 | Pure-Go multi-driver ORM & SQL query builder (SQLite, PostgreSQL, MySQL) with bounded connection pools. | Stable |
+| `hub/redis` | Layer 3 | Go-First RESP protocol Redis client (Strings, Hashes, Lists, Sets, Pub/Sub). | Stable |
+| `orm` | Layer 3 | Go-First multi-driver ORM & SQL query builder (SQLite, PostgreSQL, MySQL) with bounded connection pools. | Stable |
 | `resilience` | Layer 3 | Concurrency bulkheads, token-bucket rate limiters, exponential backoff retries, and circuit breakers. | Stable |
 | `mail` | Layer 3 | Multi-driver transactional email delivery (SMTP, Resend, SendGrid, Postmark, Memory). | Stable |
 | `commerce` | Layer 3 | Provider-neutral payment contract (integer `Amount`, status-confirmed `Settle`, optional `Refunder`, invoice ID mapping) with a Midtrans adapter and constant-time webhook verification. | Stable |

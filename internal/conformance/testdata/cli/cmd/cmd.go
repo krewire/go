@@ -1,6 +1,6 @@
 // Package cmd is the command tree the cli starter template's main.go
 // (templates/init/cli/main.go.tmpl) executes. In a real project it is
-// equipped by `krew init --cli`; the fixture keeps it stdlib-only.
+// equipped by `krew init --cli`; the fixture keeps it minimal-dependency.
 package cmd
 
 import (

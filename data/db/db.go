@@ -19,7 +19,7 @@ func Open(databaseURL string) (*orm.DB, error) {
 	return orm.OpenURL(databaseURL)
 }
 
-// OpenSQLite opens a pure-Go SQLite database with Krewire's production pragmas.
+// OpenSQLite opens a Go-first SQLite database with Krewire's production pragmas.
 func OpenSQLite(path string) (*orm.DB, error) {
 	return sqlite.Open(path)
 }

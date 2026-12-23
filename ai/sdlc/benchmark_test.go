@@ -284,7 +284,7 @@ Implement resilient database health check with timeout.
 
 ## Constraints
 - SafePath traversal guard
-- CGO_ENABLED=0 pure Go
+- CGO_ENABLED=0 Go-first
 
 ## Acceptance Criteria
 - [ ] HealthCheck handles unreachable database gracefully

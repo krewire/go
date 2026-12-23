@@ -92,7 +92,7 @@ Generated from `devtools/conformance/architecture.json` (contract version 1.2.0)
 | EXC-028 | ARCH-L003 | `data/mysql` | `pkg.krewire.com/go/data/orm` | prod | core-maintainers | 2027-03-31 | #166 analyzer finding | Driver adapters register dialects with data/orm while data/orm references driver adapters. |
 | EXC-029 | ARCH-P001 | `data/mysql` | `github.com/go-sql-driver/mysql` | prod | core-maintainers | 2027-03-31 | #166 analyzer finding | MySQL database driver adapter merged from krewire/hub. |
 | EXC-030 | ARCH-P001 | `data/postgres` | `github.com/jackc/pgx` | prod | core-maintainers | 2027-03-31 | #166 analyzer finding | PostgreSQL database driver adapter (pgx/v5) merged from krewire/hub. |
-| EXC-031 | ARCH-P001 | `data/sqlite` | `modernc.org/sqlite` | prod | core-maintainers | 2027-03-31 | #166 analyzer finding | Pure-Go SQLite database driver adapter merged from krewire/hub. |
+| EXC-031 | ARCH-P001 | `data/sqlite` | `modernc.org/sqlite` | prod | core-maintainers | 2027-03-31 | #166 analyzer finding | Go-First SQLite database driver adapter merged from krewire/hub. |
 <!-- archcontract:exceptions:end -->
 
 ## 5. Layers

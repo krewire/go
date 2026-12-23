@@ -10,7 +10,7 @@
 ## Architectural Position
 
 - **Layer**: Layer 2 (Leaf Terminal Primitive)
-- **Pure-Go Invariant**: Compiles cleanly with `CGO_ENABLED=0`
+- **Go-First Invariant**: Compiles cleanly with `CGO_ENABLED=0`
 - **Dependencies**:
   - Third-party: None
   - Ecosystem: None (strictly Go standard library: `io`, `os`, `strconv`, `strings`, `unicode/utf8`)

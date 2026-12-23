@@ -4,7 +4,7 @@ Import: `pkg.krewire.com/go/data/redis`
 
 ## Purpose
 
-A lightweight, pure-Go Redis client library adhering to the REdis Serialization Protocol (RESP). Supports Redis, KeyDB, Dragonfly, and Valkey without external dependencies. Provides unified APIs for String keys, Hashes, Lists, Sets, and Pub/Sub.
+A lightweight, Go-first Redis client library adhering to the REdis Serialization Protocol (RESP). Supports Redis, KeyDB, Dragonfly, and Valkey without external dependencies. Provides unified APIs for String keys, Hashes, Lists, Sets, and Pub/Sub.
 
 ## Main API
 
@@ -63,5 +63,5 @@ func main() {
 
 ## Security & Architecture Boundaries
 
-- **Pure Go**: No CGO dependencies.
+- **Go-First**: No CGO dependencies.
 - **Downward Dependency Pyramid**: Depends only on Level 1 (`errs`, `model`) and standard library `net`.

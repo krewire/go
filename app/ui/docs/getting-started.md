@@ -19,7 +19,7 @@ In `.kiw` templates, import components directly:
 
 <Card>
   <h2>Welcome to Krewire</h2>
-  <p>Code Garden modern UI components in pure Go.</p>
+  <p>Code Garden modern UI components in Go-first.</p>
   <Button variant="primary">Get Started</Button>
 </Card>
 ```
@@ -43,7 +43,7 @@ Include the clean, modern CSS tokens in your HTML head or layout:
 <link rel="stylesheet" href="/styles/krewire.css">
 ```
 
-Or embed `github.com/krewire/ui/styles` in pure Go binaries via `styles.FS`.
+Or embed `github.com/krewire/ui/styles` in Go-first binaries via `styles.FS`.
 
 ## 4. Running Quality Gates
 

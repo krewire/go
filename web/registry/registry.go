@@ -1,4 +1,4 @@
-// Package registry implements a unified, pure-Go polyglot package registry
+// Package registry implements a unified, Go-first polyglot package registry
 // server for pkg.krewire.com/<lang>/ supporting Go vanity imports, npm metadata,
 // Cargo sparse index, Composer packages.json, PEP 503 Python simple index, a
 // unified /v1/index.json consumed by krew add/publish, and an HTML index at /.

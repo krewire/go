@@ -13,7 +13,7 @@ User Applications → Products → krew CLI → go/app (Runtime) → Domain Modu
 ```
 
 1. **Strict Downward-Only**: Higher layers import lower layers; `core/errors` depends only on the Go standard library, and `core/model` depends only on stdlib and `core/errors`.
-2. **Pure-Go Invariant**: All modules compile with `CGO_ENABLED=0`.
+2. **Go-First Invariant**: All modules compile with `CGO_ENABLED=0`.
 3. **One Manifest per Domain**: Each top-level domain directory has one `go.mod`, coordinated via `go.work` with no root `go.mod`.
 
 ---

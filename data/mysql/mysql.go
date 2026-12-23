@@ -1,7 +1,7 @@
-// Package mysql bundles a pure-Go MySQL and MariaDB driver for pkg/orm.
+// Package mysql bundles a Go-first MySQL and MariaDB driver for pkg/orm.
 //
 // Importing this package registers github.com/go-sql-driver/mysql under the
-// driver name "mysql" (pure Go, CGO_ENABLED=0 compliant) and provides
+// driver name "mysql" (Go-first, CGO_ENABLED=0 compliant) and provides
 // production-ready configuration, connection pooling, and maintenance helpers.
 //
 // The driver is opt-in: pkg/orm itself never imports it, preserving independent

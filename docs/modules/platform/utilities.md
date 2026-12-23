@@ -105,7 +105,7 @@ Import: `pkg.krewire.com/go/data/cache`
 High-performance caching abstraction with driver reversibility and TTL-based eviction:
 
 - **Supported Drivers**:
-  - `NewMemoryCache(cleanupInterval)` — Pure-Go in-memory cache with concurrent TTL cleanup.
+  - `NewMemoryCache(cleanupInterval)` — Go-First in-memory cache with concurrent TTL cleanup.
   - `NewFileCache(cfg)` — Persistent disk-backed cache.
   - `NewRedisCache(cfg)` — Network cache compatible with Redis, Valkey, Dragonfly, and KeyDB.
   - `NewMemcachedCache(cfg)` — Memcached protocol client.
@@ -119,7 +119,7 @@ val, err := c.Remember(ctx, "stats", 5*time.Minute, func() ([]byte, error) {
 
 ---
 
-## 8. Pure-Go Redis Client (`hub/redis`)
+## 8. Go-First Redis Client (`hub/redis`)
 
 Import: `github.com/krewire/hub/redis`
 
@@ -135,14 +135,14 @@ Zero-CGO RESP (REdis Serialization Protocol) client supporting standalone server
 
 Import: `pkg.krewire.com/go/data/orm`
 
-Pure-Go multi-driver ORM, SQL query builder, and migration engine supporting SQLite, PostgreSQL, and MySQL:
+Go-First multi-driver ORM, SQL query builder, and migration engine supporting SQLite, PostgreSQL, and MySQL:
 
 - **Query Builder**: Fluent SQL generation (`Table("users").Where("active = ?", true).Limit(10)`).
 - **Bounded Pools**: Safe connection pooling defaults (max open, max idle, lifetime bounds) adhering to **Pillar 2 (Sustainable / S2)**.
 - **Drivers**:
-  - `orm/sqlite`: Opt-in pure-Go SQLite driver (`modernc.org/sqlite`).
-  - `orm/postgres`: Pure-Go PostgreSQL wire protocol driver.
-  - `orm/mysql`: Pure-Go MySQL driver.
+  - `orm/sqlite`: Opt-in Go-first SQLite driver (`modernc.org/sqlite`).
+  - `orm/postgres`: Go-First PostgreSQL wire protocol driver.
+  - `orm/mysql`: Go-First MySQL driver.
 - **Migrations & Seeds**: Integrated migration engine (`orm/migrate`) and seed factories.
 
 ---

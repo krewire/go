@@ -6,7 +6,7 @@
 //
 // Applier contract — opt-in batteries:
 //
-//   - Importing this package drags nothing else: it is stdlib-only
+//   - Importing this package drags nothing else: it is minimal-dependency
 //     (log/slog included). Applications that never import worker keep their
 //     binary size and startup time unchanged (KWF-L5H2F NFR1).
 //   - Queue is the single extension point. The in-memory backend is the

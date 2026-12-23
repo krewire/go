@@ -8,7 +8,7 @@
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `data/mysql` | `github.com/go-sql-driver/mysql` | MySQL (`database/sql`) | Go-MySQL-Driver | MPL-2.0 | Approved | 2027-03-31 |
 | `data/postgres` | `github.com/jackc/pgx/v5/stdlib` | PostgreSQL (`database/sql`) | Jack Christensen (`jackc`) | MIT | Approved | 2027-03-31 |
-| `data/sqlite` | `modernc.org/sqlite` | Pure-Go SQLite (`database/sql`) | Modernc | BSD-3-Clause | Approved | 2027-03-31 |
+| `data/sqlite` | `modernc.org/sqlite` | Go-First SQLite (`database/sql`) | Modernc | BSD-3-Clause | Approved | 2027-03-31 |
 
 ## 2. Third-Party Packages Pending Remediation (`krewire/go#859`)
 

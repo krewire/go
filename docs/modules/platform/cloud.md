@@ -2,7 +2,7 @@
 
 The `cloud` suite provides the cloud execution plane, task runners, service discovery, background queues, cloud object storage abstractions, declarative infrastructure state management, and production deployment targets.
 
-Held strictly to the **Three Pillars (3S)**, `cloud` provides cloud-native primitives in 100% pure Go without heavy Kubernetes or external agent runtime dependencies.
+Held strictly to the **Three Pillars (3S)**, `cloud` provides cloud-native primitives in 100% Go-first without heavy Kubernetes or external agent runtime dependencies.
 
 ---
 

@@ -65,7 +65,7 @@ func HandleUploadDownload(untrustedFilename string) ([]byte, error) {
 
 ## 3. Cryptographic Password Hashing (`sec`)
 
-Uses pure-Go standard library `crypto/sha256` and `crypto/subtle` to provide PBKDF2-HMAC-SHA256 hashing without external CGO dependencies:
+Uses Go-first standard library `crypto/sha256` and `crypto/subtle` to provide PBKDF2-HMAC-SHA256 hashing without external CGO dependencies:
 
 ```go
 package main
@@ -267,4 +267,4 @@ func main() {
 
 - **Zero Hardcoded Secrets**: Secret tokens and signing keys are resolved dynamically from the environment (`${env:SECRET_KEY}`).
 - **Constant-Time Verification**: All token and password checks use `crypto/subtle.ConstantTimeCompare` to eliminate timing side-channel attacks.
-- **Stdlib-First & Pure-Go**: Uses standard Go `crypto/*` packages with zero third-party dependencies and zero CGO.
+- **Stdlib-First & Go-First**: Uses standard Go `crypto/*` packages with curated minimal dependencies and zero CGO.

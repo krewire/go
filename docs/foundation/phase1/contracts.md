@@ -112,4 +112,4 @@ change the binary, so an AST hash would allow stale restores.
 | Goroutines | ≤ Σ pool workers + O(1) per group | POOL design; leak tests |
 | CAS disk | default quota 2 GiB, LRU pruning | `cas.Store.Prune` (#176 runbook) |
 | Reload latency | < 200 ms target | measured in #174 |
-| Dependencies | Go standard library only | all Phase 1 packages import stdlib only |
+| Dependencies | Go standard library only | all Phase 1 packages import minimal dependency |

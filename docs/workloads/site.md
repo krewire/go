@@ -10,7 +10,7 @@ In production, this workload powers the official [`krewire.com`](https://krewire
 
 ## 1. Architectural Capabilities
 
-- **Pure-Go SSG Compiler**: Generates clean static HTML without requiring Node.js, npm, webpack, or Vite.
+- **Go-First SSG Compiler**: Generates clean static HTML without requiring Node.js, npm, webpack, or Vite.
 - **Scoped CSS Isolation**: `<style>` blocks inside `.kiw` components are automatically isolated via deterministic `data-kui-*` scope attributes, preventing global CSS collisions.
 - **Progressive Hydration Islands**: Static pages can mount interactive reactive islands (Go WASM, Svelte 5, Vue 3) using standard hydration contracts (`load`, `idle`, `visible`).
 - **Live Preview & WebSocket HMR (`krew serve`)**: In-process development server watches files and pushes instantaneous updates to browser clients without full-page reloads.
@@ -99,8 +99,8 @@ title: "Home"
 ---
 
 <section class="hero">
-  <h1>Build Fast with Pure Go</h1>
-  <p>Pure Go efficiency, small memory footprints, and fast process start.</p>
+  <h1>Build Fast with Go-First</h1>
+  <p>Go-First efficiency, small memory footprints, and fast process start.</p>
   <a href="/docs" class="btn btn-primary">Read Documentation</a>
 </section>
 
@@ -137,5 +137,5 @@ krew deploy --target gh-pages
 ## 6. Alignment with the Three Pillars (3S)
 
 - **Secure (S1)**: Produces static HTML/CSS with no server-side attack surface; contextual template auto-escaping prevents XSS.
-- **Sustainable (S2)**: Pure Go runtime; works with or without `go.mod`; builds hundreds of pages in sub-second time on a minimal $5 VPS.
+- **Sustainable (S2)**: Go-First runtime; works with or without `go.mod`; builds hundreds of pages in sub-second time on a minimal $5 VPS.
 - **Scalable (S3)**: Seamlessly enhances from pure static pages into fullstack applications (`app`) or multi-language books (`book`) using the same `.kiw` templates.

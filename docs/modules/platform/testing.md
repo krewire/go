@@ -1,6 +1,6 @@
 # Package: `testing` (Test Harness & Browser Automation)
 
-The `testing` package provides an idiomatic, pure-Go testing toolkit for the Krewire ecosystem. It includes fluent HTTP request builders, chainable response assertion matchers, temporary fixture management, golden file diffing, UI component inspection, and headless browser automation.
+The `testing` package provides an idiomatic, Go-first testing toolkit for the Krewire ecosystem. It includes fluent HTTP request builders, chainable response assertion matchers, temporary fixture management, golden file diffing, UI component inspection, and headless browser automation.
 
 ---
 
@@ -184,5 +184,5 @@ func TestFullstackWorkflow(t *testing.T) {
 
 Per **Pillar 1 (Secure)** and **Pillar 2 (Sustainable)**:
 - **Hermetic & Fast**: All tests execute in-process using standard library constructs (`net/http/httptest`, `io/fs`). Tests run within milliseconds and require zero third-party testing daemons.
-- **Pure Go**: No CGO requirements (`CGO_ENABLED=0`).
+- **Go-First**: No CGO requirements (`CGO_ENABLED=0`).
 - **Deterministic**: Tests must not rely on live internet connections or unpinned remote resources.

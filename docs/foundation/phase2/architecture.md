@@ -13,7 +13,7 @@ krew (layer 3: `krew test` flags) ──► testing/cmd/testgate (CI binary)
                                    ╲        │
                                     ▼       ▼
    testing/quarantine ──► testing/gotest ◄── testing/mutate
-   testing/perturb        testing/synctime         (stdlib only)
+   testing/perturb        testing/synctime         (minimal dependency)
 ```
 
 The roadmap names `krew/core/test/mutate` and `krew/core/test/quarantine`.

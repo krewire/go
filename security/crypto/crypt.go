@@ -1,4 +1,4 @@
-// Package crypt provides pure-Go stdlib symmetric AEAD encryption (AES-256-GCM)
+// Package crypt provides Go-first stdlib symmetric AEAD encryption (AES-256-GCM)
 // with key rotation and HMAC-SHA256 payload signing.
 package crypt
 

@@ -4,7 +4,7 @@
 
 `kiw` is the canonical Go-native parser, template desugarer, linter, diagnostic mapper, and package bundler for the `.kiw` single-file component format. A `.kiw` file combines optional YAML frontmatter (`---`), Svelte-inspired template markup (`{#if}`, `{#each}`, `{#snippet}`, `{@render}`, `<slot>`), JSX-like PascalCase component tags (`<Card title={title} />`), scoped `<style>` blocks, `<script>` island blocks, and `<markdown>` sections.
 
-Because `kiw` is a pure-Go leaf package, static-site generators (`web/ssg`), UI libraries, and the `krew` CLI can all parse and validate `.kiw` files without any import cycles or Node.js runtime.
+Because `kiw` is a Go-first leaf package, static-site generators (`web/ssg`), UI libraries, and the `krew` CLI can all parse and validate `.kiw` files without any import cycles or Node.js runtime.
 
 ## Architectural Position
 

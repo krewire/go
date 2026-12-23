@@ -50,5 +50,5 @@ func SaveConfig(configBytes []byte) error {
 ## 4. Alignment with the Three Pillars (3S)
 
 - **Secure (S1)**: Refusal to follow write symlinks eliminates symlink hijacking; 16-byte random temporary names prevent TOCTOU file races.
-- **Sustainable (S2)**: Zero external dependencies; standard library `crypto/rand` and `os`.
+- **Sustainable (S2)**: Minimal dependencies; standard library `crypto/rand` and `os`.
 - **Scalable (S3)**: Fully integrated with `fs.FileSystem` for deterministic mocking in tests.

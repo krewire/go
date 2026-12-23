@@ -1,4 +1,4 @@
-// Package elasticsearch bundles a high-performance pure-Go Elasticsearch adapter for pkg/orm.
+// Package elasticsearch bundles a high-performance Go-first Elasticsearch adapter for pkg/orm.
 //
 // Offers Open and Config helpers with production-friendly defaults:
 // multi-node round-robin balancing, automatic retries with exponential backoff,

@@ -53,7 +53,7 @@ The Krewire product federation is structured as an architectural battery governe
 │                   LAYER 2: MODULAR DOMAIN LIBRARIES                    │
 │  • Domain Libraries (36 modules) - web, orm, cache, sec, runtime       │
 │  • Krewire UI (ui)         - clean, modern .kiw component catalog      │
-│  • .kiw Engine (ui/kiw)   - Pure-Go contextual template compiler      │
+│  • .kiw Engine (ui/kiw)   - Go-First contextual template compiler      │
 └───────────────────────────────────┬────────────────────────────────────┘
                                     │ depends on
                                     ▼
@@ -68,7 +68,7 @@ The Krewire product federation is structured as an architectural battery governe
                                     ▼
 ┌────────────────────────────────────────────────────────────────────────┐
 │             LAYER 0: GO STANDARD LIBRARY & OS PRIMITIVES               │
-│  net/http, crypto, os, context, sync (CGO_ENABLED=0, Pure-Go Invariant)│
+│  net/http, crypto, os, context, sync (CGO_ENABLED=0, Go-First Invariant)│
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -107,7 +107,7 @@ Every first-party component in Krewire belongs to one of six architectural categ
 - **Krewire UI** (`ui`):
   - **Category**: Component Design System.
   - **Repository**: `github.com/krewire/ui` (Public, MIT License).
-  - **Scope**: 66 clean, modern `.kiw` UI components, CSS styling tokens (`styles/krewire.css`), and pure Go `embed.FS` distribution (Model C package model). Pure-Go & Tailwind CSS.
+  - **Scope**: 66 clean, modern `.kiw` UI components, CSS styling tokens (`styles/krewire.css`), and Go-first `embed.FS` distribution (Model C package model). Go-First & Tailwind CSS.
   - **Maturity**: Production-Ready.
 
 ---

@@ -10,7 +10,7 @@
 ## Architectural Position
 
 - **Layer**: Layer 2 (Core TUI / CLI Framework)
-- **Pure-Go Invariant**: Compiles cleanly with `CGO_ENABLED=0`
+- **Go-First Invariant**: Compiles cleanly with `CGO_ENABLED=0`
 - **Dependencies**:
   - Third-party: None
   - Ecosystem: `github.com/krewire/tui/term`, `github.com/krewire/krewire/errs`

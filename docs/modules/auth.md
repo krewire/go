@@ -74,7 +74,7 @@ func main() {
 ## 4. Alignment with the Three Pillars (3S)
 
 - **Secure (S1)**: Timing-safe token verification; no tokens committed in source code; secrets sourced via environment variables (`${env:AUTH_SECRET}`).
-- **Sustainable (S2)**: Pure Go without heavyweight third-party JWT dependencies; lean RAM footprint.
+- **Sustainable (S2)**: Go-First without heavyweight third-party JWT dependencies; lean RAM footprint.
 - **Scalable (S3)**: Fully compatible with enterprise identity federation (OIDC / public JWKS).
 
 ---

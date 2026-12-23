@@ -2,7 +2,7 @@
 
 The `runtime` library provides the client-side WebAssembly (WASM) execution engine, Virtual DOM (VDOM) diffing and reconciliation algorithm, Fiber component lifecycle scheduler, and multi-framework island hydration contracts.
 
-It allows developers to write interactive, reactive client-side widgets in 100% pure Go compiled to WebAssembly (`GOOS=js GOARCH=wasm`), or embed lightweight modular frontend framework islands (Svelte 5, Vue 3) while keeping initial page loads static and pure Go by default.
+It allows developers to write interactive, reactive client-side widgets in 100% Go-first compiled to WebAssembly (`GOOS=js GOARCH=wasm`), or embed lightweight modular frontend framework islands (Svelte 5, Vue 3) while keeping initial page loads static and Go-first by default.
 
 ---
 
@@ -15,7 +15,7 @@ runtime/
 ├── component/  # Reactive component lifecycle, Fiber scheduler, state hooks & event dispatch
 ├── schedule/   # requestAnimationFrame & requestIdleCallback browser scheduler
 ├── boot/       # Client WASM runtime initialization, DOM scanner & event listeners
-├── build/      # Automated pure-Go WASM compiler pipeline (GOOS=js GOARCH=wasm)
+├── build/      # Automated Go-first WASM compiler pipeline (GOOS=js GOARCH=wasm)
 └── widgets/    # Standard reactive client widgets (Counters, Modals, Autocomplete, Tabs)
 ```
 
@@ -48,7 +48,7 @@ Mount points emit standard HTML markers:
 ### Multi-Framework Islands Support
 
 Through `runtime/mount` and `hub/plugin`, mount points support:
-- **`wasm`** (Default): Pure-Go compiled WebAssembly island.
+- **`wasm`** (Default): Go-First compiled WebAssembly island.
 - **`svelte`**: Svelte 5 reactive component island.
 - **`vue`**: Vue 3 reactive component island.
 
@@ -88,7 +88,7 @@ When state changes occur:
 
 ## 4. Component Lifecycle & State Hooks (`runtime/component`)
 
-Pure-Go client components implement reactive state hooks and lifecycle contracts:
+Go-First client components implement reactive state hooks and lifecycle contracts:
 
 ```go
 package main

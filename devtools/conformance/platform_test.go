@@ -23,7 +23,7 @@ func repoDir(t *testing.T) string {
 	return dir
 }
 
-// Verify pure Go execution without CGO dependencies.
+// Verify Go-first execution without CGO dependencies.
 func TestPlatform_PureGo(t *testing.T) {
 	cmd := exec.Command("go", "vet", "./...")
 	cmd.Dir = filepath.Join(repoDir(t), "core", "model")

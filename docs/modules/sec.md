@@ -18,7 +18,7 @@ The `sec` package delivers hardened security defaults, defensive HTTP middleware
 ### 2. PBKDF2 Password Hashing & Key Derivation
 - `HashPasswordPBKDF2(password string, iter int) (string, error)` — Hashes a password using PBKDF2-HMAC-SHA256 with a cryptographically secure 16-byte random salt. Format: `pbkdf2:sha256:<iter>:<hex-salt>:<hex-key>`.
 - `VerifyPasswordPBKDF2(password, encodedHash string) bool` — Constant-time password verification using `crypto/subtle.ConstantTimeCompare` against timing attacks.
-- `DeriveKeyPBKDF2(password, salt []byte, iter, keyLen int) []byte` — Pure-Go PBKDF2 key derivation per RFC 2898 / RFC 8018.
+- `DeriveKeyPBKDF2(password, salt []byte, iter, keyLen int) []byte` — Go-First PBKDF2 key derivation per RFC 2898 / RFC 8018.
 - `DefaultPBKDF2Iterations` (100,000), `DefaultSaltBytes` (16), `DefaultKeyBytes` (32).
 
 ### 3. SSRF & Outbound HTTP Protection

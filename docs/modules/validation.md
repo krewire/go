@@ -59,5 +59,5 @@ func main() {
 ## 4. Alignment with the Three Pillars (3S)
 
 - **Secure (S1)**: Validates invariants before untrusted user input reaches SQL builders, shell executors, or filesystem storage.
-- **Sustainable (S2)**: Pure Go standard library; no bloated external dependencies.
+- **Sustainable (S2)**: Go-First standard library; no bloated external dependencies.
 - **Scalable (S3)**: Reusable across web APIs, TUI command arguments, and background job payloads.

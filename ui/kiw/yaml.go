@@ -9,7 +9,7 @@ import (
 )
 
 // YAMLUnmarshaler is an optional hook allowing external YAML decoders to be plugged in.
-// If nil, the built-in pure-Go frontmatter parser is used.
+// If nil, the built-in Go-first frontmatter parser is used.
 var YAMLUnmarshaler func(data []byte, v any) error
 
 // unmarshalYAML decodes YAML frontmatter into a destination pointer (typically *map[string]any).
@@ -37,7 +37,7 @@ type yamlLine struct {
 }
 
 // parseYAMLFrontmatter parses standard YAML frontmatter into a map[string]any.
-// It is a zero-dependency, pure-Go parser designed specifically for .kiw frontmatter
+// It is a zero-dependency, Go-first parser designed specifically for .kiw frontmatter
 // (key-value scalars, nested maps, and string lists).
 func parseYAMLFrontmatter(data []byte) (map[string]any, error) {
 	scanner := bufio.NewScanner(bytes.NewReader(data))

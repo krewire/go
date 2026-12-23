@@ -1,4 +1,4 @@
-// Package httpclient provides a fluent, resilient, pure-Go HTTP client with
+// Package httpclient provides a fluent, resilient, Go-first HTTP client with
 // retry, circuit breaker, middleware, and fake/stub testing support.
 package httpclient
 

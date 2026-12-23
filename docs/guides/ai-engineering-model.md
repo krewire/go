@@ -59,7 +59,7 @@ The Krewire AI engineering battery divides responsibilities strictly across thre
 ### 2.1 The `krew` Toolchain (The Truth Provider)
 - **Role**: Deterministic CLI driver, build runner, and project truth provider.
 - **Contract**: `krew` exposes the machine-readable single source of truth via `kiw context --json` and validates integrity via `kiw context --lint`.
-- **Independence**: `krew` is 100% pure Go and operates deterministically without requiring an AI provider, API key, or network connection.
+- **Independence**: `krew` is 100% Go-first and operates deterministically without requiring an AI provider, API key, or network connection.
 
 ### 2.2 Krewire Boost (The Engineering Constitution)
 - **Role**: Declarative multi-agent template, persona catalog, and behavioral constitution.
@@ -96,7 +96,7 @@ Every autonomous agent task must follow an unbroken, auditable 7-phase lifecycle
      1. Formatting: `gofmt -l .` (must return 0 lines).
      2. Static analysis: `go vet ./...` (exit code 0).
      3. Test execution: `go test -v ./...` (all unit and layering tests pass).
-     4. Pure-Go compilation: `CGO_ENABLED=0 go build ./...` (compilation succeeds).
+     4. Go-First compilation: `CGO_ENABLED=0 go build ./...` (compilation succeeds).
 6. **Phase 6: Provenance Audit & Atomic Commit**:
    - Stage and commit changes atomically inside the owning repository using Conventional Commits with issue traceability (`feat(scope): description (ref #123)`).
 7. **Phase 7: Evidence-Backed Completion Reporting**:
@@ -139,7 +139,7 @@ Agents must immediately halt and escalate to the human developer when:
    - Any agent tool operation receiving file paths must validate them against the workspace root. Directory traversal attacks (`../`) are physically rejected.
 2. **Zero Committed Secrets**:
    - Agents are prohibited from generating, hardcoding, or committing API keys, tokens, or private certificates. Secrets must be referenced dynamically via environment variables (`${env:NAME}`).
-3. **Pure-Go Invariant**:
+3. **Go-First Invariant**:
    - Agents must never introduce native C bindings or external runtime dependencies (e.g. Node.js, Python) into Go packages. `CGO_ENABLED=0` compilation must succeed at all times.
 
 ---
@@ -155,7 +155,7 @@ An agent's self-reported claim of success is never considered proof of correctne
   • `gofmt -l .` ──► Passed (0 unformatted lines)
   • `go vet ./...` ──► Passed (exit code 0)
   • `go test -v ./...` ──► Passed (42 tests, 0 failures)
-  • `CGO_ENABLED=0 go build ./...` ──► Passed (pure-Go binary compiled)
+  • `CGO_ENABLED=0 go build ./...` ──► Passed (Go-first binary compiled)
 - **Commits**: `cc6ea95` feat(kiw): establish canonical agent context (ref #108)
 - **Files Modified**:
   • `krewire/model/context.go`

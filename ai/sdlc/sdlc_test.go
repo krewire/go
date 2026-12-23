@@ -87,7 +87,7 @@ Implement TOTP code step deduplication to prevent replay attacks.
 - pkg/webauth
 
 ## Constraints
-- Pure Go with CGO_ENABLED=0
+- Go-First with CGO_ENABLED=0
 - Must not leak secrets
 
 ## Acceptance Criteria
@@ -314,7 +314,7 @@ func TestSDLC_ModelConversions(t *testing.T) {
 		Objective:            "Objective text",
 		Repository:           "krew",
 		Scope:                []string{"pkg/sdlc"},
-		Constraints:          []string{"pure-go"},
+		Constraints:          []string{"go-first"},
 		AcceptanceCriteria:   []string{"tests pass"},
 		VerificationCommands: []string{"go test ./..."},
 		RequirePlan:          true,

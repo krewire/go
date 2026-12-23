@@ -75,8 +75,8 @@ A developer or AI agent never needs to memorize different command verbs for diff
 
 | Workload | `krew init` Flag | `krew dev` Behavior | `krew test` Target | `krew build` Output |
 |---|---|---|---|---|
-| **`app`** | `krew init --app` | Rebuilds & restarts HTTP server, recompiles WASM | Unit tests, HTTP handlers, SSR | Standalone pure-Go binary with embedded assets |
-| **`cli`** | `krew init --cli` | Recompiles and re-executes CLI command with args | Flag parsing, command unit tests | Standalone pure-Go CLI executable in `bin/` |
+| **`app`** | `krew init --app` | Rebuilds & restarts HTTP server, recompiles WASM | Unit tests, HTTP handlers, SSR | Standalone Go-first binary with embedded assets |
+| **`cli`** | `krew init --cli` | Recompiles and re-executes CLI command with args | Flag parsing, command unit tests | Standalone Go-first CLI executable in `bin/` |
 | **`site`** | `krew init --site` | Live SSG file watcher with browser HMR | Template parsing, markdown rendering | HTML/CSS static site in `.krewire/build` |
 | **`book`** | `krew init --book` | Live markdown watcher, search index rebuild | Chapter structure, search indexing | Compiled documentation site with TOC |
 | **`worker`** | `krew init --worker` | Supervised daemon restart on queue logic change | Job execution, queue retry logic | Standalone background queue worker daemon |

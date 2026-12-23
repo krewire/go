@@ -1,5 +1,5 @@
-// Package tui provides a lightweight, pure-Go Terminal User Interface (TUI)
-// and command-line application model with zero external dependencies.
+// Package tui provides a lightweight, Go-first Terminal User Interface (TUI)
+// and command-line application model with minimal dependencies.
 //
 // # Architectural Role & Boundaries
 //

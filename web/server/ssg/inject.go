@@ -60,7 +60,7 @@ type autoAssets struct {
 	// bundle bundles all eligible CSS and JS into assets/krewire.css and
 	// assets/krewire.js.
 	bundle bool
-	// minify applies pure-Go CSS and JS minification to generated bundles.
+	// minify applies Go-first CSS and JS minification to generated bundles.
 	minify bool
 }
 

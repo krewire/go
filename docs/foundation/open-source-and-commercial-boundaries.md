@@ -33,7 +33,7 @@ The Krewire GitHub organization contains **12 active, non-archived repositories*
 | **`krew`** | Public | MIT | Developer toolchain & CLI driver | Public source; CLI releases | [`krew/LICENSE`](https://github.com/krewire/krew/blob/main/LICENSE) |
 | **`agent`** | Public | MIT | AI agent engine & LLM provider runtime | Public source; Go modules | [`agent/LICENSE`](https://github.com/krewire/agent/blob/main/LICENSE) |
 | **`hub`** | Public | MIT | Port & Adapter repository (`hub/*`) | Public source; Go modules | [`hub/LICENSE`](https://github.com/krewire/hub/blob/main/LICENSE) |
-| **`tui`** | Public | MIT | Pure-Go Terminal UI framework | Public source; Go modules | [`tui/LICENSE`](https://github.com/krewire/tui/blob/main/LICENSE) |
+| **`tui`** | Public | MIT | Go-First Terminal UI framework | Public source; Go modules | [`tui/LICENSE`](https://github.com/krewire/tui/blob/main/LICENSE) |
 | **`ui`** | Public | MIT | Design system & `.kiw` components | Public source; Go modules | [`ui/LICENSE`](https://github.com/krewire/ui/blob/main/LICENSE) |
 | **`krewire.com`** | Public | MIT | Official website & documentation portal | Public source; hosted official site | [`krewire.com/LICENSE`](https://github.com/krewire/krewire.com/blob/main/LICENSE) |
 | **`krewire.github.io`** | Public | MIT | Community portal & release distribution hub | Public source; GitHub Pages | [`krewire.github.io/LICENSE`](https://github.com/krewire/krewire.github.io/blob/main/LICENSE) |

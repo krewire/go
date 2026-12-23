@@ -1,4 +1,4 @@
-// Package event provides a pure-Go, type-safe in-process event and listener bus
+// Package event provides a Go-first, type-safe in-process event and listener bus
 // with synchronous/asynchronous dispatch and testing recorders.
 package event
 

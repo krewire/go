@@ -40,4 +40,4 @@ func main() {
 
 ## Design Boundary
 
-Powers `krew add` and `krew remove`. Allows developers to opt in to modern frontend ecosystems (Tailwind, Svelte, Vue) without breaking pure-Go defaults.
+Powers `krew add` and `krew remove`. Allows developers to opt in to modern frontend ecosystems (Tailwind, Svelte, Vue) without breaking Go-first defaults.

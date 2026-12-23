@@ -1,5 +1,5 @@
-// Package broadcast provides a pure-Go RFC 6455 WebSocket server and
-// channel-based event broadcasting hub with zero third-party dependencies.
+// Package broadcast provides a Go-first RFC 6455 WebSocket server and
+// channel-based event broadcasting hub with curated minimal dependencies.
 package broadcast
 
 import (

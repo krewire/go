@@ -1,4 +1,4 @@
-// Package mongodb bundles a pure-Go MongoDB document driver adapter for pkg/orm.
+// Package mongodb bundles a Go-first MongoDB document driver adapter for pkg/orm.
 //
 // Offers Open and Config helpers with production-friendly defaults:
 // connection pooling, query timeouts, and both high-performance in-memory

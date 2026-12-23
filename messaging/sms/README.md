@@ -1,3 +1,3 @@
 # sms
 
-Minimal, pure-Go SMS/OTP abstraction (`Driver`, `Sender`, `MemoryDriver`) for Krewire.
+Minimal, Go-first SMS/OTP abstraction (`Driver`, `Sender`, `MemoryDriver`) for Krewire.

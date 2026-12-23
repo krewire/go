@@ -1,6 +1,6 @@
 # Package: `ui` & `tui` (Web UI Component Toolkit & Terminal UI Engine)
 
-The `ui` and `tui` libraries provide user interface authoring surfaces across two mediums: clean, modern web interfaces with pure Go runtime efficiency, and expressive, interactive terminal UI applications.
+The `ui` and `tui` libraries provide user interface authoring surfaces across two mediums: clean, modern web interfaces with Go-first runtime efficiency, and expressive, interactive terminal UI applications.
 
 ---
 
@@ -207,7 +207,7 @@ Run 'krew --help' for usage.
   - Form widgets automatically include anti-CSRF token fields and enforce strict input escaping.
   - TUI sanitizes ANSI control sequences to prevent terminal escape injection attacks.
 - **Sustainable (S2)**:
-  - Web UI compiles in pure Go; styles and widgets compile in pure Go (`embed.FS`).
-  - Terminal applications require no external ncurses/C libraries, preserving static pure-Go binaries (`CGO_ENABLED=0`).
+  - Web UI compiles in Go-first; styles and widgets compile in Go-first (`embed.FS`).
+  - Terminal applications require no external ncurses/C libraries, preserving static Go-first binaries (`CGO_ENABLED=0`).
 - **Scalable (S3)**:
   - UI widgets and forms share the exact same validation rules and schemas defined in `validation`.

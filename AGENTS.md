@@ -6,7 +6,7 @@ Global rules, 7-layer pyramid, and Git invariants live in root `../AGENTS.md` an
 ## Local Invariants
 
 - **Modular Libraries**: Every module is independently importable (`go get pkg.krewire.com/go/<cat>/<mod>`).
-- **Downward-Only**: `core/errors` = stdlib only; `core/model` = stdlib + `core/errors`; no module imports `krew` or `krewire`.
+- **Downward-Only**: `core/errors` = minimal dependency; `core/model` = stdlib + `core/errors`; no module imports `krew` or `krewire`.
 - **No Hardcoding**: Never copy `krewire.css`, inline `<style>`/`<script>`, or hardcode secrets/URLs/ports in `web/docs`, `web/server`, or templates. Consume `pkg.krewire.com/go/ui/*` and `core/env`.
 - **No `src/`**: Use domain dirs (`core/`, `security/`, `data/`, `web/`, `messaging/`, `async/`, `observability/`, `runtime/`, `api/`, `cloud/`, `ai/`, `mcp/`, `tui/`, `ui/`, `devtools/`, `cmd/`).
 - Never use local filesystem paths in docs; use GitHub URLs or `pkg.krewire.com/go/...`.

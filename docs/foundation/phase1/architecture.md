@@ -167,5 +167,5 @@ new one.
 | Pillar | Review |
 | :--- | :--- |
 | Secure (S1) | CAS entries are checksum-verified and restored read-only; symlinks in inputs are rejected; the readiness channel is a private socketpair, not a filesystem path; inherited fds are named and consumed once, then env vars are cleared. |
-| Sustainable (S2) | stdlib only; bounded goroutines; governor keeps RSS in the 10–30 MB envelope; CAS has a byte quota with LRU pruning. |
+| Sustainable (S2) | minimal dependency; bounded goroutines; governor keeps RSS in the 10–30 MB envelope; CAS has a byte quota with LRU pruning. |
 | Scalable (S3) | pool policies give explicit backpressure; CAS keys are portable across machines (trimpath, no absolute paths); handoff supports both inheritance and SCM_RIGHTS. |

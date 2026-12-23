@@ -56,7 +56,7 @@ const (
 )
 
 // prepare runs the steps every workload shares: scaffold from a starter
-// template into the clean dir, resolve dependencies, vet, pure-Go build, and
+// template into the clean dir, resolve dependencies, vet, Go-first build, and
 // validate the project configuration through the framework.
 func (r *run) prepare(template string) bool {
 	r.gate("scaffold", gateCustom, "render templates/"+template+" plus the maintained fixture into a clean temp dir",
@@ -65,7 +65,7 @@ func (r *run) prepare(template string) bool {
 		"go mod tidy", func() (string, error) { return r.goCmd(3*time.Minute, "mod", "tidy") })
 	r.gate("vet", model.GateTypeStatic, "static analysis of the scaffolded project",
 		"go vet ./...", func() (string, error) { return r.goCmd(3*time.Minute, "vet", "./...") })
-	r.gate("build", gateBuild, "pure-Go build (CGO_ENABLED=0)",
+	r.gate("build", gateBuild, "Go-first build (CGO_ENABLED=0)",
 		"go build -trimpath -o "+fixtureBin+" .", func() (string, error) { return r.build(fixtureBin) })
 	r.gate("validate", gateCustom, "load and validate krewire.yaml through the framework",
 		fixtureBin+" check", func() (string, error) { return r.fixture("check") })

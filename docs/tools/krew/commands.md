@@ -91,7 +91,7 @@ krew init --site
 
 ### `krew add <package[@version] | ui/<component> | ui:<pack>>`
 Installs a Go module or activates an opt-in ecosystem plugin (such as Tailwind CSS, Svelte, or Vue), or copies Krewire UI (kui) components into `./components` (see [`krew ui`](#krew-ui-subcommand)).
-- **Pure Go by Default**: Krewire projects default to pure Go with native CSS design tokens and zero external toolchains.
+- **Go-First by Default**: Krewire projects default to Go-first with native CSS design tokens and zero external toolchains.
 - **Opt-In Technology**: 
   - Adding `twcss` configures the Tailwind plugin and auto-detects runners (standalone binary in `bin/tailwindcss`, Bun, PNPM, or npm/npx).
   - Adding `svelte` installs Svelte 5, configures `svelte.config.js` and `vite.config.js`, and sets up starter components in `components/`.
@@ -173,7 +173,7 @@ krew migrate down                  # roll back the last migration (down 3: the l
 krew migrate redo                  # roll back the last migration and apply it again
 ```
 - **Database**: `--dsn`, `--driver`, and `--dir` win over `APP_DATABASE_DSN`, `APP_DATABASE_DRIVER`, and `APP_DATABASE_MIGRATIONS` (`.env` is loaded), which win over the [`database:` section](./configuration.md#database-database) of zero-configuration conventions. The driver defaults to `sqlite` and the directory to `migrations`; a relative SQLite path is resolved from the project root.
-- **Drivers**: `krew` links only the pure-Go SQLite driver ([`orm/sqlite`](../../modules/orm.md#sqlite-driver-ormsqlite)). For PostgreSQL, import a driver in your app and call `migrate.Up` from it.
+- **Drivers**: `krew` links only the Go-first SQLite driver ([`orm/sqlite`](../../modules/orm.md#sqlite-driver-ormsqlite)). For PostgreSQL, import a driver in your app and call `migrate.Up` from it.
 - **Safety**: each migration runs in a transaction with its `schema_migrations` row; concurrent runners wait for one another (`--lock-timeout`, default 30s); an applied file that was edited stops `up` and `down`, and `status` exits 1 when an applied file was edited (`modified`) or deleted (`missing`).
 
 ### `krew seed [--class <name>] [--dsn <dsn>] [--driver <driver>] [--dir <dir>]`

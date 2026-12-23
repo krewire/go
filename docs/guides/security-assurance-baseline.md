@@ -78,7 +78,7 @@ The Krewire assurance framework classifies every control into one of three statu
 | Control ID | Name | Category | Status | Default Active | Failure Behavior |
 |---|---|---|---|---|---|
 | `SEC-SECRETS-ZERO-CODE` | Zero Hardcoded Secrets | Secrets Management | `VERIFIED` | Yes | `krew vet --sec` fails quality gate if plaintext credential found in config or tree |
-| `SEC-SUPPLY-CHAIN-VERIFY` | Checksum & Version Pinning | Supply Chain | `VERIFIED` | Yes | `go mod verify` failure halts compilation; pure-Go invariant enforced |
+| `SEC-SUPPLY-CHAIN-VERIFY` | Checksum & Version Pinning | Supply Chain | `VERIFIED` | Yes | `go mod verify` failure halts compilation; Go-first invariant enforced |
 | `SEC-SAFEPATH-TRAVERSAL` | Path Traversal Guard | Input Handling | `VERIFIED` | Yes | Returns `sec.ErrPathTraversal` and refuses filesystem operation |
 | `SEC-AI-SANDBOX-BOUNDARIES`| AI Agent Workspace Isolation | AI Governance | `VERIFIED` | Yes | Agent tool call outside workspace boundary is blocked and logged |
 | `SEC-HTTP-DEFENSE-HEADERS` | OWASP Defensive Headers | Transport & Edge | `VERIFIED` | Yes | Middleware injects nosniff, DENY, strict-origin, CSP, and HSTS automatically |
@@ -123,7 +123,7 @@ Krewire release and verification pipelines enforce multi-tier supply chain integ
 
 1. **Cryptographic Checksum Verification (`go mod verify`)**:
    - Every dependency in `go.mod` is checked against `go.sum` hashes to prevent upstream tampering.
-2. **Pure-Go Invariant (`CGO_ENABLED=0`)**:
+2. **Go-First Invariant (`CGO_ENABLED=0`)**:
    - Disallows native dynamic linkages (`.so`, `.dylib`), neutralizing vulnerabilities in unmanaged C libraries.
 3. **Automated AST CVE Auditing (`govulncheck`)**:
    - Runs `govulncheck ./...` during `krew vet --vuln` to identify known CVEs affecting imported symbols.

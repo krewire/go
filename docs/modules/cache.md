@@ -4,7 +4,7 @@ Import: `pkg.krewire.com/go/data/cache`
 
 ## Purpose
 
-High-performance, pure-Go multi-driver caching library. Provides a unified `Cache` interface supporting Memory, File, Redis (and compatible engines such as Valkey, Dragonfly, and KeyDB), and Memcached. Implements standard caching operations, TTL-based eviction, and safe concurrency.
+High-performance, Go-first multi-driver caching library. Provides a unified `Cache` interface supporting Memory, File, Redis (and compatible engines such as Valkey, Dragonfly, and KeyDB), and Memcached. Implements standard caching operations, TTL-based eviction, and safe concurrency.
 
 ## Main API
 
@@ -61,5 +61,5 @@ func main() {
 
 ## Security & Architecture Boundaries
 
-- **Pure Go**: No CGO dependencies. Redis and Memcached drivers use standard TCP and native protocols (RESP and text protocol).
+- **Go-First**: No CGO dependencies. Redis and Memcached drivers use standard TCP and native protocols (RESP and text protocol).
 - **Downward Dependency Pyramid**: Depends only on Level 1 (`errs`, `model`) and the Go standard library.

@@ -53,5 +53,5 @@ func TestHealthCheck(t *testing.T) {
 ## 4. Alignment with the Three Pillars (3S)
 
 - **Secure (S1)**: In-process test execution; prevents accidental external socket exposure during automated test runs.
-- **Sustainable (S2)**: Pure Go without heavyweight third-party test runners or node-based testing tools.
+- **Sustainable (S2)**: Go-First without heavyweight third-party test runners or node-based testing tools.
 - **Scalable (S3)**: Unified test contracts across HTTP APIs, WebAssembly islands, and CLI tools.

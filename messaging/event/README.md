@@ -1,6 +1,6 @@
 # event
 
-Pure-Go, generics-based in-process event and listener bus with synchronous/asynchronous dispatch and `Fake`/`Spy` test recorders.
+Go-First, generics-based in-process event and listener bus with synchronous/asynchronous dispatch and `Fake`/`Spy` test recorders.
 
 ## Usage
 

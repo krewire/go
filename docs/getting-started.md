@@ -48,7 +48,7 @@ go test -v ./model/...
 
 ## First-Project Quickstart (Zero to Shipped in 60 Seconds)
 
-Krewire enables an immediate, reproducible onboarding experience with pure Go toolchain:
+Krewire enables an immediate, reproducible onboarding experience with Go-first toolchain:
 
 Steps 1–3 are executable documentation: CI runs them in a clean temporary
 directory with `GOWORK=off` (see [Executable Documentation](verification/executable-docs.md)).
@@ -114,7 +114,7 @@ See the [command reference](tools/krew/commands.md).
 ### 6. Troubleshooting & FAQ
 - **Error: `krew: command not found`**: Ensure `$(go env GOPATH)/bin` or `./bin` is added to your `$PATH`.
 - **Port Conflict (`bind: address already in use`)**: Specify a custom port via `PORT=8088 krew run` or configure `dev.port: 8088` via directory conventions or CLI flags.
-- **Pure-Go Invariant**: All builds enforce `CGO_ENABLED=0` by default; no host C compilers or native shared libraries are required.
+- **Go-First Invariant**: All builds enforce `CGO_ENABLED=0` by default; no host C compilers or native shared libraries are required.
 
 ---
 

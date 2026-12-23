@@ -4,7 +4,7 @@ Import: `pkg.krewire.com/go/web/router`
 
 ## Purpose
 
-Standalone, stdlib-only HTTP router: method routing with path parameters, route groups, middleware, named routes with URL generation, static file serving, and controller registration. `router.Router` implements `http.Handler`.
+Standalone, minimal-dependency HTTP router: method routing with path parameters, route groups, middleware, named routes with URL generation, static file serving, and controller registration. `router.Router` implements `http.Handler`.
 
 ## Main API
 

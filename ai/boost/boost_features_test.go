@@ -162,7 +162,7 @@ func TestTaskBrief_FormatAndParse(t *testing.T) {
 		Objective:            "Add PKCE OAuth2 flow to auth package",
 		Repository:           "auth",
 		Scope:                []string{"pkg/auth/pkce.go", "pkg/auth/pkce_test.go"},
-		Constraints:          []string{"pure-Go invariant", "zero third-party dependencies"},
+		Constraints:          []string{"Go-first invariant", "curated minimal dependencies"},
 		AcceptanceCriteria:   []string{"Unit tests pass", "CGO_ENABLED=0 builds successfully"},
 		VerificationCommands: []string{"go test -v ./pkg/auth/...", "go vet ./..."},
 	}

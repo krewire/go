@@ -25,8 +25,8 @@
 // 1. Leaf Subsystem Independence: Leaf packages (node, form, widget, styles, kiw)
 // must never import the root ui facade or higher-level consumers.
 //
-// 2. Pure Go Runtime: All rendering, compilation, and styling is
-// 100% pure Go (CGO_ENABLED=0).
+// 2. Go-First Runtime: All rendering, compilation, and styling is
+// 100% Go-first (CGO_ENABLED=0).
 //
 // 3. Ergonomic Facade Stability: The root package provides stable, backward-compatible
 // composition interfaces without breaking downstream consumers across the ecosystem.

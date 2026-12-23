@@ -2,7 +2,7 @@
 
 The `config` and `validation` libraries handle type-safe YAML configuration loading, environment overrides, variable expansion, and struct-level validation rules across the Krewire ecosystem.
 
-Both libraries operate with standard library primitives, zero external framework locks, and pure Go (`CGO_ENABLED=0`).
+Both libraries operate with standard library primitives, zero external framework locks, and Go-first (`CGO_ENABLED=0`).
 
 ---
 

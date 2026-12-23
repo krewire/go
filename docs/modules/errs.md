@@ -4,7 +4,7 @@ Import: `pkg.krewire.com/go/core/errors`
 
 ## Purpose
 
-The `errs` package provides POSIX-compatible exit codes, structured diagnostic attributes, caller stack trace capture, actionable user hints, and diagnostic tree rendering with zero third-party dependencies.
+The `errs` package provides POSIX-compatible exit codes, structured diagnostic attributes, caller stack trace capture, actionable user hints, and diagnostic tree rendering with curated minimal dependencies.
 
 ---
 

@@ -4,7 +4,7 @@ Import: `pkg.krewire.com/go/data/orm`
 
 ## Purpose
 
-A lightweight, pure-Go Object-Relational Mapping (ORM) and SQL Query Builder library with unified multi-driver support. Designed for SQLite, PostgreSQL, and MySQL, `orm` eliminates external CGO dependencies and abstracts dialect differences (quoting, parameter placeholders `$1` vs `?`, data types, DDL statements, and auto-increment conventions) behind a single fluent API.
+A lightweight, Go-first Object-Relational Mapping (ORM) and SQL Query Builder library with unified multi-driver support. Designed for SQLite, PostgreSQL, and MySQL, `orm` eliminates external CGO dependencies and abstracts dialect differences (quoting, parameter placeholders `$1` vs `?`, data types, DDL statements, and auto-increment conventions) behind a single fluent API.
 
 ## Main API
 
@@ -82,7 +82,7 @@ A lightweight, pure-Go Object-Relational Mapping (ORM) and SQL Query Builder lib
   - `orm.BaseModel`, `orm.Timestamps`, `orm.SoftDeletes`
   - Hook interfaces: `BeforeCreate`, `AfterCreate`, `BeforeUpdate`, `AfterUpdate`, `BeforeDelete`, `AfterDelete`, `BeforeSave`, `AfterSave`
 - **Faker & Seeder / Factory Engine**:
-  - Pure-Go Faker: [`orm/faker`](#faker-engine-ormfaker)
+  - Go-First Faker: [`orm/faker`](#faker-engine-ormfaker)
   - Seeders & Model Factories: [`orm/seeder`](#seeder--model-factory-engine-ormseeder)
 - **Generic Repository Pattern**:
   - Type-safe generic DAO: [`orm/repository`](#generic-repository-pattern-ormrepository)
@@ -158,7 +158,7 @@ func main() {
 ## SQLite driver (`orm/sqlite`)
 
 `orm` does not link any driver. Importing `pkg.krewire.com/go/data/sqlite`
-registers the pure-Go `modernc.org/sqlite` driver as `"sqlite"` (no cgo, so
+registers the Go-first `modernc.org/sqlite` driver as `"sqlite"` (no cgo, so
 `CGO_ENABLED=0` cross-compiles work) and opens databases with WAL,
 `foreign_keys=on`, `busy_timeout=5000`, and immediate transactions:
 
@@ -203,7 +203,7 @@ err = sqlite.RetryOnBusy(ctx, 5, 20*time.Millisecond, func() error {
 
 ## PostgreSQL driver (`orm/postgres`)
 
-Importing `pkg.krewire.com/go/data/postgres` registers the pure-Go `pgx` driver
+Importing `pkg.krewire.com/go/data/postgres` registers the Go-first `pgx` driver
 (`github.com/jackc/pgx/v5/stdlib`) under the driver name `"pgx"`. Designed for enterprise
 workloads with connection pooling, transaction isolation, and rich diagnostics:
 
@@ -363,7 +363,7 @@ func init() {
 
 ## Faker Engine (`orm/faker`)
 
-Pure-Go, thread-safe, seedable fake data generator with rich, realistic datasets:
+Go-First, thread-safe, seedable fake data generator with rich, realistic datasets:
 
 ```go
 import "pkg.krewire.com/go/data/orm/faker"
@@ -514,7 +514,7 @@ err = repo.Transaction(ctx, func(txRepo repository.Repository[User]) error {
 
 ## Model Relationships & Associations
 
-`orm` provides first-class model relationships with zero third-party dependencies:
+`orm` provides first-class model relationships with curated minimal dependencies:
 - **`has_one`**: Declares a one-to-one relationship (e.g. User has one Profile).
 - **`has_many`**: Declares a one-to-many relationship (e.g. User has many Posts).
 - **`belongs_to`**: Declares an inverse one-to-one or one-to-many relationship (e.g. Post belongs to User).
@@ -644,5 +644,5 @@ db.SetSlowQueryThreshold(200 * time.Millisecond) // logs WARN if query takes > 2
     - `BusyTimeout`: 5,000 ms (5 seconds wait for locks in SQLite WAL mode)
   - Custom limits can be specified via `orm.Config{MaxOpenConns, MaxIdleConns, ConnMaxLifetime, ConnMaxIdleTime}` passed to `orm.OpenWithConfig`.
 - **Parameterized Queries**: All dynamic criteria pass through dialect-specific placeholders (`$1, $2` for PostgreSQL; `?` for SQLite/MySQL) preventing SQL injection vulnerabilities.
-- **Pure-Go Architecture**: No CGO dependencies required. Fully cross-compilable across Linux, macOS, and Windows.
+- **Go-First Architecture**: No CGO dependencies required. Fully cross-compilable across Linux, macOS, and Windows.
 - **Downward Dependency Pyramid**: Depends only on Level 1 (`errs`, `model`) and standard library `database/sql`. `orm/migrate` adds only `orm`; `orm/sqlite` is the one package that links a driver.

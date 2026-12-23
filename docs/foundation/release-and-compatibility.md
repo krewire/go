@@ -24,7 +24,7 @@ krewire-${VERSION}/
   ui/                     github.com/krewire/ui at the commit recorded in the manifest
 ```
 
-- Only committed content is bundled (`git archive`); entries are normalized (mtime = `SOURCE_DATE_EPOCH`, uid/gid 0), so the same three commits always produce a byte-identical archive. The bundler is [`.github/scripts/go/srcbundle`](../../.github/scripts/go/srcbundle/main.go) (stdlib only, outside the workspace, run with `GOWORK=off`); it refuses to write a bundle when any `go.work` member is missing.
+- Only committed content is bundled (`git archive`); entries are normalized (mtime = `SOURCE_DATE_EPOCH`, uid/gid 0), so the same three commits always produce a byte-identical archive. The bundler is [`.github/scripts/go/srcbundle`](../../.github/scripts/go/srcbundle/main.go) (minimal dependency, outside the workspace, run with `GOWORK=off`); it refuses to write a bundle when any `go.work` member is missing.
 - `release-manifest.json` records `"source_contract": "workspace-complete"` and the three commits under `source_workspace`; they match `SOURCE-WORKSPACE.json` inside the bundle. `SHA256SUMS` covers the bundle.
 - The sibling commits are the `hub`/`ui` checkouts the release build provisioned (default branch `HEAD`, overridable with `HUB_REF`/`UI_REF`), which is the same layout the CI quality gates test.
 - Verification ([`verify-source-bundle.sh`](../../.github/scripts/sh/verify-source-bundle.sh), run by the release smoke test and runnable locally) extracts the bundle into a clean directory and, for every `go.work` member, runs `go mod verify` and `CGO_ENABLED=0 go build ./...`. Third-party modules are fetched from the Go module proxy and checked against `go.sum`; no sibling repository checkout is required.
@@ -102,7 +102,7 @@ Before any tag or release artifact is published, the codebase must pass all 6 ve
    go test ./...
    ```
    *All packages must pass.*
-5. **Pure-Go Compilation Gate**:
+5. **Go-First Compilation Gate**:
    ```bash
    CGO_ENABLED=0 go build ./...
    ```

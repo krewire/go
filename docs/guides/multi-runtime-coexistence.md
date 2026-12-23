@@ -176,7 +176,7 @@ Running `krew boost install <dir>` installs the AI Agent Constitution (`AGENTS.m
 
 ## 9. Modular Frontend Framework Integration (Svelte & Vue)
 
-Krewire provides first-class modular plugins for embedding **Svelte 5** and **Vue 3** reactive components as client-side islands within Krewire SSR or static pages (`site`, `app`, `book`), while keeping Krewire's core 100% pure Go by default.
+Krewire provides first-class modular plugins for embedding **Svelte 5** and **Vue 3** reactive components as client-side islands within Krewire SSR or static pages (`site`, `app`, `book`), while keeping Krewire's core 100% Go-first by default.
 
 ### Adding Modular Svelte or Vue
 
@@ -233,7 +233,7 @@ Both `mountSvelte` and `mountVue` emit the standard Krewire hydration contract:
 ### Client Island Loader Runtime (`assets/kui-islands.js`)
 
 When a page contains framework islands, Krewire automatically generates and injects the client island loader (`<script type="module" src="/assets/kui-islands.js"></script>`):
-- **Automatic & Opt-In**: Only pages with non-WASM islands inject the loader; pure Go WASM or static pages incur zero script overhead.
+- **Automatic & Opt-In**: Only pages with non-WASM islands inject the loader; Go-first WASM or static pages incur zero script overhead.
 - **Built-in Svelte & Vue Hydrators**: Built-in support for Svelte 5 (`hydrate` / `mount`), Svelte 4 class components, and Vue 3 (`createSSRApp` / `createApp`).
 - **Coexistence with Go WASM**: Pages can host both Go WebAssembly components and JavaScript islands simultaneously. The Go WASM boot runtime ignores `data-kui-framework` mounts, while `kui-islands.js` hydrates the JavaScript islands without conflicts.
 - **Extensible Client API (`window.KuiIslands`)**:

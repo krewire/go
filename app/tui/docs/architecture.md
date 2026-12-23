@@ -42,5 +42,5 @@ The TUI repository is structured into two focused packages:
 ## Architectural Invariants
 
 1. **Leaf Independence**: `term` must remain an independent, zero-dependency leaf package. This invariant is enforced by `architecture_test.go`.
-2. **Pure Go (`CGO_ENABLED=0`)**: The framework must compile cleanly without CGO on all supported OS targets.
+2. **Go-First (`CGO_ENABLED=0`)**: The framework must compile cleanly without CGO on all supported OS targets.
 3. **No External Dependencies**: `go.mod` requires zero external third-party dependencies.

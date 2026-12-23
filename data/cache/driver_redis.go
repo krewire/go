@@ -29,7 +29,7 @@ type RedisConfig struct {
 	Timeout  time.Duration
 }
 
-// RedisCache implements Cache over Redis/RESP protocol in pure Go.
+// RedisCache implements Cache over Redis/RESP protocol in Go-first.
 type RedisCache struct {
 	mu      sync.Mutex
 	config  RedisConfig

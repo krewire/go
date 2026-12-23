@@ -2,7 +2,7 @@
 
 This document establishes the canonical verification evidence model, execution sandboxing boundaries, and anti-hallucination guarantees enforced for autonomous AI agents across the Krewire digital SDLC ecosystem per the **Three Pillars (3S)**:
 - **Secure (S1)**: Hard filesystem sandboxes (`SafePath`), blocked destructive commands, mandatory human approval for high-impact actions, and automatic secret redaction.
-- **Sustain (S2)**: Deterministic, pure-Go verification toolchain (`krew verify`) executable locally on any standard machine without proprietary SaaS gateways.
+- **Sustain (S2)**: Deterministic, Go-first verification toolchain (`krew verify`) executable locally on any standard machine without proprietary SaaS gateways.
 - **Scalable (S3)**: Evidence-backed verification records that scale across multi-agent workflows, CI/CD qualification gates, and human peer review.
 
 ---
@@ -28,7 +28,7 @@ Every task evaluated under the verification framework is checked against an expl
 | `fmt` | Code Formatting | `gofmt -l .` | Yes | Exit code 0, zero unformatted files listed |
 | `vet` | Static Analysis | `go vet ./...` | Yes | Exit code 0, zero compiler diagnostics |
 | `test` | Automated Testing | `go test -v ./...` | Yes | Exit code 0, all unit and integration tests pass |
-| `build` | Compilation Check | `CGO_ENABLED=0 go build ./...` | Yes | Exit code 0, successful pure-Go static binary compile |
+| `build` | Compilation Check | `CGO_ENABLED=0 go build ./...` | Yes | Exit code 0, successful Go-first static binary compile |
 | `layering` | Architecture Guard | `go test -v ./layering_test.go` | Yes (when present) | Exit code 0, downward-only dependency invariants upheld |
 | `sec` | Security Assurance | `krew vet --sec` | Conditional | Exit code 0, zero hardcoded secrets or CORS misconfigurations |
 
@@ -145,7 +145,7 @@ Example Output:
       • Command:  go test ./...
       • Exit:     0
       • Hash:     eccbc87e4b5ce2fe28308fd9f2a7baf3...
-    ✓ [PASS] build      (410ms) — Pure-Go static compilation check (go build ./...)
+    ✓ [PASS] build      (410ms) — Go-First static compilation check (go build ./...)
       • Command:  go build ./...
       • Exit:     0
       • Hash:     a87ff679a2f3e71d9181a67b7542122c...

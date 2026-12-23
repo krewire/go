@@ -1,6 +1,6 @@
 // Package mcpclient is a policy-governed Model Context Protocol (MCP) client
 // that lets a Krewire agent discover and call tools on explicitly configured
-// external MCP servers. It is stdlib-only and opt-in: nothing connects unless
+// external MCP servers. It is minimal-dependency and opt-in: nothing connects unless
 // a server is listed and enabled in the configuration, and the configuration
 // is frozen when the Manager is created, so an agent cannot add servers,
 // change credentials, or widen permissions during a run.

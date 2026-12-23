@@ -1,4 +1,4 @@
-// Package vanity provides a pure-Go stdlib HTTP handler for Go vanity import
+// Package vanity provides a Go-first stdlib HTTP handler for Go vanity import
 // paths (go-import and go-source meta tags) and a lightweight package registry
 // index for pkg.krewire.com/go.
 package vanity

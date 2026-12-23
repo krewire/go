@@ -1,5 +1,5 @@
 // Package validation validates structs using rules declared in `validate`
-// struct tags. It is framework-agnostic and stdlib-only, so the web and CLI
+// struct tags. It is framework-agnostic and minimal-dependency, so the web and CLI
 // layers can share one rule model.
 package validation
 

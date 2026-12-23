@@ -14,7 +14,7 @@ Static asset management, bundling, minification, fingerprinting (content hashing
 - `(*Bundler).Bundle(store, cssPaths, jsPaths) (*BundleResult, error)` / `WriteToDir(res, outDir) ([]string, error)`: Produce and write the bundle artifacts.
 - `(*Bundler).BundleCSS(items)` / `BundleJS(items)`: Bundle pre-read `BundleItem` values.
 - `assets.FingerprintName(name, content)`, `assets.ETag(content)`, `assets.ContentType(name)`: Naming, entity tags, and MIME lookup helpers.
-- `assets.MinifyCSS(css)` / `assets.MinifyJS(js)`: Pure-Go minifiers.
+- `assets.MinifyCSS(css)` / `assets.MinifyJS(js)`: Go-First minifiers.
 - `assets.JSON[T](store, name)` / `assets.YAML[T](store, name)`: Typed decode of a mounted asset.
 - Constants `assets.DefaultCSSBundlePath` (`assets/krewire.css`) and `assets.DefaultJSBundlePath` (`assets/krewire.js`).
 

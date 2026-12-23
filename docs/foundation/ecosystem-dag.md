@@ -56,4 +56,4 @@ A critical architectural distinction is maintained between **compile-time depend
 Layering invariants are enforced automatically in CI and local testing:
 - `layering_test.go`: Enforces downward-only imports, foundation rankings, and tooling isolation.
 - `gofmt` & `go vet`: Validates structural hygiene and absence of cyclic dependencies.
-- `CGO_ENABLED=0 go build ./...`: Enforces pure-Go portability without native C runtime dependencies.
+- `CGO_ENABLED=0 go build ./...`: Enforces Go-first portability without native C runtime dependencies.

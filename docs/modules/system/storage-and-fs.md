@@ -173,7 +173,7 @@ func SaveApplicationState(stateJSON []byte) error {
   - Default permissions restrict read/write access to the current process owner (`0600` for files, `0700` for directories).
   - Explicit refusal to follow write symlinks eliminates symlink traversal attacks.
 - **Sustainable (S2)**:
-  - Zero third-party dependencies; uses only standard Go `io/fs`, `os`, and `crypto/rand`.
+  - Curated minimal dependencies; uses only standard Go `io/fs`, `os`, and `crypto/rand`.
   - In-memory mock store and filesystem allow fast, hermetic unit tests with zero disk thrashing.
 - **Scalable (S3)**:
   - Transparent transition from single-node local storage (`storage.Local`) to cloud object storage (`storage.S3`) with zero domain logic rewrites.

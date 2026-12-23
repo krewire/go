@@ -20,7 +20,7 @@ To ensure developers and AI agents can assess implementation readiness accuratel
   - Reproducible benchmark baselines verified against performance regressions (`krew bench`).
   - Active, verified production use (e.g., [`krewire.com`](https://krewire.com) or `krew` CLI binary).
   - Backward compatibility guaranteed under Semantic Versioning (SemVer).
-  - Pure-Go invariant (`CGO_ENABLED=0`) verified without external runtime dependencies.
+  - Go-First invariant (`CGO_ENABLED=0`) verified without external runtime dependencies.
 - **`Usable` (Functional / Single-Node)**:
   - Core execution loop is functional and thoroughly covered by automated test suites.
   - Suitable for single-node deployments, self-hosted VPS environments, and early production use.
@@ -46,7 +46,7 @@ Declared statuses below are checked against the executable conformance evidence 
 | **`site`** | **Stable** | `web/ssg` | Powers [`krewire.com`](https://krewire.com) in production. SSG compilation, assets pipeline, client HMR, and multi-locale i18n. | Dynamic server-side API routes require pairing with an `app` entrypoint or gateway. | `@krewire/team-runtime` |
 | **`book`** | **Stable** | `book` | Powers official ecosystem documentation in English & Indonesian with automated search indexing and TOC. | Manuscript compilation currently focuses on Markdown; AsciiDoc support is planned. | `@krewire/team-runtime` |
 | **`app`** | **Stable** | `app`, `web`, `runtime` | Fullstack SSR + WebAssembly islands compilation. Standard library HTTP router. 18 `.kiw` conformance tests pass. | SSR state hydration for deeply nested reactive loops is under ongoing optimization. | `@krewire/team-runtime` |
-| **`cli`** | **Stable** | `krew`, `tui` (`github.com/krewire/tui`) | The `krew` developer CLI itself is built as a Krewire CLI workload. Bitwise reproducible pure-Go binary compilation verified. | Terminal graphics protocols (Sixel, Kitty) are unbundled and optional. | `@krewire/team-runtime` |
+| **`cli`** | **Stable** | `krew`, `tui` (`github.com/krewire/tui`) | The `krew` developer CLI itself is built as a Krewire CLI workload. Bitwise reproducible Go-first binary compilation verified. | Terminal graphics protocols (Sixel, Kitty) are unbundled and optional. | `@krewire/team-runtime` |
 | **`gateway`** | **Stable** | `web/gateway` | High-throughput reverse proxy ingress routing, token bucket rate limiting, header rewriting, and health check pass-through. | Dynamic service discovery beyond static route tables requires external DNS or consul adapters. | `@krewire/team-runtime` |
 | **`worker`** | **Usable** | `cloud/worker`, `lifecycle` | Priority queue execution, bulkhead concurrency management, exponential backoff retries, and graceful OS signal shutdown. | Redis and PostgreSQL queue backends supported; distributed Kafka/RabbitMQ adapters planned. | `@krewire/team-cloud` |
 | **`service`** | **Usable** | `cloud/service`, `resilience` | Headless REST microservice runtime with correlation request tracing, circuit breakers, and bulkhead limits. | Direct HTTP/REST and SSE supported; gRPC protobuf generation integration is in roadmap. | `@krewire/team-cloud` |
@@ -59,15 +59,15 @@ Declared statuses below are checked against the executable conformance evidence 
 A workload's top-level maturity does not imply that every pluggable provider shares the same readiness:
 
 ### 3.1 Database & ORM Drivers (`orm`)
-- **SQLite**: **Stable** (Pure-Go driver, in-memory & file-based, bounded connection pools, zero CGO).
-- **PostgreSQL**: **Stable** (Pure-Go `pgx` engine, SSL/TLS, schema migrations, pool tuning).
-- **MySQL / MariaDB**: **Usable** (Pure-Go driver, standard SQL schema migrations).
+- **SQLite**: **Stable** (Go-First driver, in-memory & file-based, bounded connection pools, zero CGO).
+- **PostgreSQL**: **Stable** (Go-First `pgx` engine, SSL/TLS, schema migrations, pool tuning).
+- **MySQL / MariaDB**: **Usable** (Go-First driver, standard SQL schema migrations).
 - **MongoDB**: **Usable** (NoSQL document repository driver, BSON serialization).
 - **Elasticsearch**: **Usable** (Search index driver and bulk indexing).
 
 ### 3.2 Cache Drivers (`cache`)
 - **In-Memory**: **Stable** (Thread-safe LRU cache with TTL expiration and zero allocations).
-- **Redis**: **Stable** (Pure-Go RESP protocol client, connection pooling, clustered fallback).
+- **Redis**: **Stable** (Go-First RESP protocol client, connection pooling, clustered fallback).
 - **File Cache**: **Stable** (Atomic filesystem cache with SafePath protection).
 - **Memcached**: **Usable** (ASCII/binary protocol driver for legacy infrastructures).
 

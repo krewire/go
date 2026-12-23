@@ -1,4 +1,4 @@
-// Package schedule provides a pure-Go fluent task scheduler supporting
+// Package schedule provides a Go-first fluent task scheduler supporting
 // fixed intervals and 5-field cron expressions.
 package schedule
 

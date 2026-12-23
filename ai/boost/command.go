@@ -106,7 +106,7 @@ Scan for committed secrets, verify least-privilege permissions, and ensure zero 
 		ArgumentsDesc: "Architectural component or feature to design.",
 		TargetPersona: "designer",
 		Template: `Design architectural specification for: $ARGUMENTS
-Ensure zero peer coupling across Layer 4 platforms and maintain pure-Go stdlib-first boundaries.`,
+Ensure zero peer coupling across Layer 4 platforms and maintain Go-first stdlib-first boundaries.`,
 	},
 	"deploy": {
 		Name:          "deploy",

@@ -26,7 +26,7 @@ Welcome to the internal engineering documentation for **`github.com/krewire/ui`*
 
 ## Core Features
 
-- **Pure Go & .kiw Templates**: 100% CGO-free, standalone runtime with Tailwind CSS.
+- **Go-First & .kiw Templates**: 100% CGO-free, standalone runtime with Tailwind CSS.
 - **Model C Package Distribution**: Distributed as importable Go packages (`pkg.krewire.com/go/ui/components`, `pkg.krewire.com/go/ui/styles`) and TypeScript packages (`@krewire/ui`, `@krewire/ui-styles`, `@krewire/ui-runtime`) with an optional vendor/eject escape hatch.
 - **Accessible & Semantic**: Native HTML primitives, ARIA attributes, keyboard navigation, and high-contrast color tokens.
 - **Acyclic Leaf Subsystems**: `node`, `widget`, `form`, `styles`, and `kiw` are isolated leaf packages verified by `architecture_test.go`.

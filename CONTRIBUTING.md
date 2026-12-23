@@ -19,13 +19,13 @@ Layer 3: krew (CLI Toolchain) ──► Layer 2: <domain-modules> ──► Laye
    - The repository contains 85 independent Go modules (`orm/`, `web/`, `sec/`, etc.); the generated [Core Module Inventory](docs/modules/inventory.md) is the single source for this count.
    - Never add a `go.mod` file to the root of the repository; local resolution is managed via `go.work`.
 2. **Third-Party Isolation Guard (Port & Adapter Invariant)**:
-   - The foundational monorepo is **100% Go Standard Library** (pure Go, CGO-free, zero third-party drivers).
+   - The foundational monorepo is **100% Go Standard Library** (Go-first, CGO-free, zero third-party drivers).
    - Third-party database drivers (`sqlite`, `postgres`, `mysql`, `redis`) and frontend compilers (`svelte`, `tailwind`, `vue`) must enter the ecosystem exclusively via `github.com/krewire/hub/*`.
 3. **Kernel Boundary (`model`, `errs`)**:
    - `model` may depend only on standard library packages and `errs` — never on higher-level packages and never on `krew`.
 4. **Complete Tooling Isolation**:
    - No module or library under `krewire` may ever import the CLI toolchain (`krew`). Enforced via conformance layering tests.
-5. **Pure Go / Zero CGO (`CGO_ENABLED=0`)**:
+5. **Go-First / Zero CGO (`CGO_ENABLED=0`)**:
    - All Go code must compile cleanly with `CGO_ENABLED=0`. Never introduce native C dependencies or shared library linkages.
 6. **Decoupled Peers**:
    - Sibling domain modules are peers, not an arbitrary hierarchy: `web` may use `ui`, but `ui` may not use `web`.
@@ -62,5 +62,5 @@ Before submitting code, all 4 gates must pass:
 gofmt -l .        # Must return 0 lines
 go vet ./...      # Must exit code 0
 go test ./...     # All unit and layering tests pass
-CGO_ENABLED=0 go build ./... # Pure-Go compilation succeeds
+CGO_ENABLED=0 go build ./... # Go-First compilation succeeds
 ```

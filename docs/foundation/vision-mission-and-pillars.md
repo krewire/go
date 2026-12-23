@@ -49,7 +49,7 @@ This document formalizes the strategic hierarchy of **Krewire**, articulating th
                                     ▼
 ┌────────────────────────────────────────────────────────────────────────┐
 │                          ENGINEERING APPROACH                          │
-│  • Go-First & Stdlib-First (pure Go, CGO_ENABLED=0, single static bin) │
+│  • Go-First & Stdlib-First (Go-first, CGO_ENABLED=0, single static bin) │
 │  • Modular Libraries (pay only for what you import; zero god-modules)  │
 │  • Permanent Open Core (Layer 0–3 100% MIT-licensed forever)           │
 │  • AI-Native SDLC (deterministic context SSOT via kiw context & MCP)   │
@@ -96,7 +96,7 @@ The Three Pillars are Krewire's non-negotiable architectural invariants. They si
 
 - **Near-Zero Cost Footprint**: Keep a small RAM footprint and fast process start (minimal services measured at 10–18 MiB RSS and tens of milliseconds to first response; [process baseline](../benchmarks/process-baseline.md)), enabling production workloads to run indefinitely on minimal hardware.
 - **Single Static Binaries**: Package applications as standalone, CGO-free binaries (`CGO_ENABLED=0`, `-ldflags="-s -w"`) with static assets and templates embedded via Go `embed.FS`.
-- **Pure-Go Runtime Discipline**: UI components and server templates compile natively via Go (`.kiw` engine), avoiding fragile `node_modules` ecosystems.
+- **Go-First Runtime Discipline**: UI components and server templates compile natively via Go (`.kiw` engine), avoiding fragile `node_modules` ecosystems.
 - **Independent Modular Libraries**: Code under `krewire/*` is strictly decoupled; importing `web` does not pull in ORM or cloud dependencies. Projects pay only for what they import.
 - **Permanent MIT Open Core**: Core layers (Layers 0 through 3) are 100% MIT-licensed forever. No feature on the free tier is ever crippled, seat-limited, or telemetry-gated.
 
@@ -116,7 +116,7 @@ The Three Pillars are Krewire's non-negotiable architectural invariants. They si
 
 To execute the Mission while honoring the Three Pillars, Krewire enforces four core engineering disciplines:
 
-1. **Go-First & Pure-Go Compilation**:
+1. **Go-First & Go-First Compilation**:
    - Go is chosen for its deterministic garbage collector, instantaneous cold starts, single-binary distribution, and robust standard library.
    - All code compiles cleanly with `CGO_ENABLED=0`.
 2. **Specification-Driven Context (SSOT)**:

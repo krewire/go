@@ -9,7 +9,7 @@ Test-only module that enforces repository-wide invariants. It ships no runtime A
 ## Checks
 
 - **Layering** (`layering_test.go`): foundation packages never import higher layers, no Core package imports the `krew` toolchain, the SQLite driver stays opt-in, `web` does not import `orm`/`cloud`, and `go.mod` files carry no relative `replace` directives.
-- **Platform** (`platform_test.go`): pure-Go (`CGO_ENABLED=0`) and WebAssembly compilation.
+- **Platform** (`platform_test.go`): Go-first (`CGO_ENABLED=0`) and WebAssembly compilation.
 - **Toolchain contract** (`toolchain_contract_test.go`): project-context lint and the toolchain contract specification match the code.
 
 ## Running

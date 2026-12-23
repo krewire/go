@@ -7,5 +7,5 @@
 //   - Zero dependencies on the parent github.com/krewire/tui package.
 //   - Zero external third-party dependencies (strictly Go standard library).
 //   - Respects NO_COLOR, TERM=dumb, and non-TTY file descriptor redirection.
-//   - Pure-Go implementation compatible with CGO_ENABLED=0 across all platforms.
+//   - Go-First implementation compatible with CGO_ENABLED=0 across all platforms.
 package term

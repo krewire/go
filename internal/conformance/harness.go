@@ -103,7 +103,7 @@ func (r *run) scaffold(template string) error {
 	return os.WriteFile(filepath.Join(r.dir, "go.sum"), sum, 0o644)
 }
 
-// goCmd runs the go tool inside the fixture with a hermetic, pure-Go env.
+// goCmd runs the go tool inside the fixture with a hermetic, Go-first env.
 func (r *run) goCmd(timeout time.Duration, args ...string) (string, error) {
 	return r.exec(timeout, nil, r.env.GoBin, args...)
 }

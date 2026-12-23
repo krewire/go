@@ -33,7 +33,7 @@ Before starting, ensure your workstation meets the baseline toolchain requiremen
 ### Mandatory Prerequisites
 - **Go**: Version `1.22` or higher (verified by `go version`).
 - **Git**: Version `2.30+` for version control and module resolution.
-- **Pure-Go Invariant**: `CGO_ENABLED=0` compatible. No C compilers (gcc/clang) or native header libraries required.
+- **Go-First Invariant**: `CGO_ENABLED=0` compatible. No C compilers (gcc/clang) or native header libraries required.
 
 ### Optional / External Tools (Purely Opt-In)
 - **Node.js / npm / pnpm / bun**: Only required if utilizing client-side Svelte/Vue plugins. Not required for core Go workloads.
@@ -51,7 +51,7 @@ Follow these steps to move from a clean machine to a fully verified, running app
 git clone https://github.com/krewire/krewire.git
 cd krewire
 
-# Compile the pure-Go devtool CLI
+# Compile the Go-first devtool CLI
 go build -o bin/krew ./github.com/krewire/krew/cmd/krew
 
 # Optional: Add to PATH
@@ -111,7 +111,7 @@ Expected output:
     ✓ [PASS] fmt        — Go code formatting check (gofmt -l .)
     ✓ [PASS] vet        — Go static analysis and vet checks (go vet ./...)
     ✓ [PASS] test       — Automated unit and integration test suite (go test ./...)
-    ✓ [PASS] build      — Pure-Go static compilation check (go build ./...)
+    ✓ [PASS] build      — Go-First static compilation check (go build ./...)
   Summary: all 4 required verification gates passed successfully
 ```
 

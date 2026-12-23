@@ -1,4 +1,4 @@
-// Package sqlite bundles a pure-Go SQLite driver for pkg/orm.
+// Package sqlite bundles a Go-first SQLite driver for pkg/orm.
 //
 // Importing this package registers modernc.org/sqlite under the driver name
 // "sqlite" (no cgo, so CGO_ENABLED=0 cross-compiles keep working) and offers

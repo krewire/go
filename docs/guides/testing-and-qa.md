@@ -10,7 +10,7 @@ Krewire mandates rigorous, deterministic test coverage across all layers:
 - **Colocated Tests**: Unit tests live directly alongside source files in `*_test.go`.
 - **Zero Third-Party Test Frameworks**: Tests utilize Go's standard `testing` package with optional helpers from `testing`. No complex assertion DSLs or external runner dependencies.
 - **Deterministic & Parallel-Safe**: Tests must not rely on wall-clock timing or external internet connectivity; use `t.Parallel()` wherever state is isolated.
-- **Pure Go Execution**: All tests run under `CGO_ENABLED=0`.
+- **Go-First Execution**: All tests run under `CGO_ENABLED=0`.
 
 ---
 
@@ -131,7 +131,7 @@ failed. No secrets or model-provider credentials are needed.
 | `gofmt` | `gofmt -l .` | Must print nothing. |
 | `mod-tidy` | `go mod verify` in every module | Downloaded dependencies match `go.sum`; `go.work` is unchanged. |
 | `vet` | `go vet ./<module>/...` | Every Core module. |
-| `architecture` | `go test -count=1 -v ./conformance ./errs ./model` | Architecture contract (`archcheck`), pure-Go and wasm platform guards, plus the stdlib-boundary tests. |
+| `architecture` | `go test -count=1 -v ./conformance ./errs ./model` | Architecture contract (`archcheck`), Go-first and wasm platform guards, plus the stdlib-boundary tests. |
 | `ai-native` | `go test -count=1 -v -run 'TestReferenceEngineConforms\|TestSpawnedEngineProcess\|TestEndToEndFlow' ./toolchain/{fakeengine,adapter,workflow}` | AI-native criterion: the toolchain contract conformance suite against the deterministic reference engine in-process, over stdio and as a spawned process, plus the end-to-end workflow, with `KREW_ENGINE` and model API keys empty. |
 | `phase0` | `go run ./conformance/cmd/phase0 -out phase0-report.json` | Contract, AST, manifest, SafeRoot, process, and secret gates; see [Phase 0](../foundation/phase0/handoff.md). |
 | `docs` | `go run ./cmd/krewregistry -krew ../../krew -check` and `go test ./docscheck/...` in `conformance` | Links, inventories, CLI reference, and executable snippets; see [executable docs](../verification/executable-docs.md). |

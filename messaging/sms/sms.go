@@ -1,4 +1,4 @@
-// Package sms provides a pure-Go SMS/OTP messaging abstraction with
+// Package sms provides a Go-first SMS/OTP messaging abstraction with
 // an in-memory driver for local development and unit testing.
 package sms
 

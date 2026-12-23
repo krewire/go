@@ -33,7 +33,7 @@ type Config struct {
 	Timeout  time.Duration
 }
 
-// Client represents a pure-Go Redis client.
+// Client represents a Go-first Redis client.
 type Client struct {
 	mu      sync.Mutex
 	config  Config

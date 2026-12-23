@@ -187,4 +187,4 @@ title: Welcome
 
 ## Design boundary
 
-Pure Go parser. It is imported by `web/ssg` and `krew`; it never imports `krew`.
+Go-First parser. It is imported by `web/ssg` and `krew`; it never imports `krew`.

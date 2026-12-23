@@ -45,7 +45,7 @@ func TestElasticsearch_Operations(t *testing.T) {
 				"_id":    "doc-1",
 				"found":  true,
 				"_source": map[string]interface{}{
-					"title":   "Building Pure-Go ORM",
+					"title":   "Building Go-First ORM",
 					"content": "A guide to multi-driver ORM architecture in Krewire",
 					"author":  "Reasvyn",
 				},
@@ -66,7 +66,7 @@ func TestElasticsearch_Operations(t *testing.T) {
 							"_id":    "doc-1",
 							"_score": 1.5,
 							"_source": map[string]interface{}{
-								"title": "Building Pure-Go ORM",
+								"title": "Building Go-First ORM",
 							},
 						},
 					},
@@ -114,7 +114,7 @@ func TestElasticsearch_Operations(t *testing.T) {
 
 	// Index
 	idxRes, err := adapter.Index(ctx, "articles", "doc-1", ESDoc{
-		Title:   "Building Pure-Go ORM",
+		Title:   "Building Go-First ORM",
 		Content: "A guide to multi-driver ORM architecture in Krewire",
 		Author:  "Reasvyn",
 	})
@@ -131,7 +131,7 @@ func TestElasticsearch_Operations(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Get failed: %v", err)
 	}
-	if doc.Title != "Building Pure-Go ORM" || doc.Author != "Reasvyn" {
+	if doc.Title != "Building Go-First ORM" || doc.Author != "Reasvyn" {
 		t.Errorf("unexpected doc: %+v", doc)
 	}
 
