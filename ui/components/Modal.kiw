@@ -1,4 +1,4 @@
-<dialog class="modal-dialog {class}" id="{id}" data-kiw-component="Modal">
+<dialog class="modal-dialog {class}" id="{id}" data-kui-component="Modal">
   <div class="modal-box">
     <if={header}>
       {header}

@@ -1,4 +1,4 @@
-<div class="kiw-sec kiw-sec-template{spacing ? ' kiw-sp-' + spacing : ''}{background ? ' kiw-bg-' + background : ''}{width ? ' kiw-w-' + width : ''}{visibleOn ? ' kiw-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-kiw-template?={templateId} data-kiw-component="SectionTemplate">
+<div class="kiw-sec kiw-sec-template{spacing ? ' kiw-sp-' + spacing : ''}{background ? ' kiw-bg-' + background : ''}{width ? ' kiw-w-' + width : ''}{visibleOn ? ' kiw-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-kui-template?={templateId} data-kui-component="SectionTemplate">
   <div class="kiw-sec-inner">{body}</div>
 </div>
 

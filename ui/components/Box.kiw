@@ -3,7 +3,7 @@
      class:kiw-box-border={border}
      class:kiw-box-rounded={rounded}
      id?={id}
-     data-kiw-component="Box">
+     data-kui-component="Box">
   {body}
 </div>
 

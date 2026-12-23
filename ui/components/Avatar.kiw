@@ -5,12 +5,12 @@
      id?={id}
      loading="lazy"
      decoding="async"
-     data-kiw-component="Avatar">
+     data-kui-component="Avatar">
 <else>
 <span class="kiw-avatar kiw-avatar-{size ? size : 'md'} kiw-avatar-{shape ? shape : 'circle'} kiw-avatar-initials {class}"
       id?={id}
       {alt ? 'role="img" aria-label="' + alt + '"' : 'aria-hidden="true"'}
-      data-kiw-component="Avatar"><if={body}>{body}<else>{initials}</if></span>
+      data-kui-component="Avatar"><if={body}>{body}<else>{initials}</if></span>
 </if>
 
 <style>

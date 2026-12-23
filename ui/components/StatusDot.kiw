@@ -1,4 +1,4 @@
-<span class="inline-flex items-center gap-2 {class}" id?={id} data-kiw-component="StatusDot">
+<span class="inline-flex items-center gap-2 {class}" id?={id} data-kui-component="StatusDot">
   <span class="status-dot {variant ? 'status-dot-' + variant : ''}" aria-hidden="true"></span>
   <if={label}><span class="text-xs font-semibold">{label}</span><else if={body}><span class="text-xs font-semibold">{body}</span></if>
 </span>

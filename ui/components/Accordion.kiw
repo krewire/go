@@ -1,4 +1,4 @@
-<div class="accordion {class}" data-kiw-component="Accordion">
+<div class="accordion {class}" data-kui-component="Accordion">
   <if={body}>
     {body}
   <else if={items}>

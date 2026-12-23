@@ -149,8 +149,8 @@ func TestLandingSectionsRenderWithoutJavaScript(t *testing.T) {
 			}
 			for _, ex := range examples[name] {
 				out := renderSection(t, name, withSlots(t, name, ex))
-				if !strings.Contains(out, `data-kiw-component="`+name+`"`) {
-					t.Errorf("missing data-kiw-component: %s", out)
+				if !strings.Contains(out, `data-kui-component="`+name+`"`) {
+					t.Errorf("missing data-kui-component: %s", out)
 				}
 				if strings.Contains(out, "<script") {
 					t.Error("section markup must not contain a script")
@@ -343,16 +343,16 @@ func TestSectionEventAttributes(t *testing.T) {
 		map[string]any{"label": "Buy", "href": "/buy", "event": "begin_checkout", "pixelMeta": "123456789012345", "pixelGoogleAds": "AW-1/x\"y"},
 		map[string]any{"label": "Plain", "href": "/plain"},
 	}})
-	for _, want := range []string{`data-kiw-event="begin_checkout"`, `data-kiw-px-meta="123456789012345"`, `data-kiw-px-google-ads="AW-1/x&#34;y"`} {
+	for _, want := range []string{`data-kui-event="begin_checkout"`, `data-kui-px-meta="123456789012345"`, `data-kui-px-google-ads="AW-1/x&#34;y"`} {
 		if !strings.Contains(btn, want) {
 			t.Errorf("buttons lack %s:\n%s", want, btn)
 		}
 	}
-	if strings.Count(btn, "data-kiw-event") != 1 || strings.Contains(btn, "data-kiw-px-tiktok") || strings.Contains(btn, "<script") {
+	if strings.Count(btn, "data-kui-event") != 1 || strings.Contains(btn, "data-kui-px-tiktok") || strings.Contains(btn, "<script") {
 		t.Errorf("unexpected tracking markup:\n%s", btn)
 	}
 	form := renderSection(t, "SectionOrderForm", map[string]any{"action": "/order", "event": "lead", "pixelTiktok": "C4ABCDEFGHIJ12345678"})
-	if !strings.Contains(form, `action="/order" data-kiw-event="lead" data-kiw-px-tiktok="C4ABCDEFGHIJ12345678">`) {
+	if !strings.Contains(form, `action="/order" data-kui-event="lead" data-kui-px-tiktok="C4ABCDEFGHIJ12345678">`) {
 		t.Errorf("form attributes:\n%s", form)
 	}
 }

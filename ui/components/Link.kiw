@@ -2,7 +2,7 @@
    class="{{class "kiw-link" .Variant "default" .Class}}"
    id?={id}
    {external ? 'target="_blank" rel="noopener noreferrer"' : ''}
-   data-kiw-component="Link">
+   data-kui-component="Link">
   <if={body}>{body}<else>{text}</if>
 </a>
 

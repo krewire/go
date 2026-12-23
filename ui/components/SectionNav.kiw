@@ -1,4 +1,4 @@
-<div class="kiw-sec kiw-sec-nav{spacing ? ' kiw-sp-' + spacing : ''}{background ? ' kiw-bg-' + background : ''}{width ? ' kiw-w-' + width : ''}{visibleOn ? ' kiw-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-kiw-component="SectionNav">
+<div class="kiw-sec kiw-sec-nav{spacing ? ' kiw-sp-' + spacing : ''}{background ? ' kiw-bg-' + background : ''}{width ? ' kiw-w-' + width : ''}{visibleOn ? ' kiw-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-kui-component="SectionNav">
   <div class="kiw-sec-inner">
     <nav class="kiw-snav{align ? ' kiw-al-' + align : ''}" aria-label="{label ? label : 'Page'}">
       <ul class="kiw-snav-list" role="list">

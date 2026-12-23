@@ -1,4 +1,4 @@
-<header class="navbar" data-kiw-component="Navbar">
+<header class="navbar" data-kui-component="Navbar">
   <div class="container flex items-center justify-between gap-3 py-3.5">
     <div class="navbar-brand-slot flex items-center gap-3 min-w-0">
       <if={showSidebarToggle}>
@@ -44,7 +44,7 @@
   </div>
 
   <!-- Mobile navigation drawer -->
-  <div id="nav-mobile-menu" class="drawer drawer-right lg:hidden" role="dialog" aria-modal="true" aria-label="Menu" data-kui-drawer="nav-mobile-menu" data-kiw-component="Drawer">
+  <div id="nav-mobile-menu" class="drawer drawer-right lg:hidden" role="dialog" aria-modal="true" aria-label="Menu" data-kui-drawer="nav-mobile-menu" data-kui-component="Drawer">
     <div class="drawer-panel max-w-sm sm:max-w-md w-full">
       <div class="drawer-head">
         <div class="drawer-title-area">

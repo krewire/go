@@ -1,4 +1,4 @@
-<section class="kiw-sec kiw-sec-carousel{spacing ? ' kiw-sp-' + spacing : ''}{background ? ' kiw-bg-' + background : ''}{width ? ' kiw-w-' + width : ''}{visibleOn ? ' kiw-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} aria-roledescription="carousel" aria-label="{label ? label : 'Carousel'}" data-kiw-component="SectionCarousel">
+<section class="kiw-sec kiw-sec-carousel{spacing ? ' kiw-sp-' + spacing : ''}{background ? ' kiw-bg-' + background : ''}{width ? ' kiw-w-' + width : ''}{visibleOn ? ' kiw-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} aria-roledescription="carousel" aria-label="{label ? label : 'Carousel'}" data-kui-component="SectionCarousel">
   <div class="kiw-sec-inner kiw-scar">
     <div class="kiw-scar-track" id="{id}-track" tabindex="0">
       <for item, i in={items}>
@@ -45,8 +45,8 @@
 // aria-current. Motion follows prefers-reduced-motion and nothing autoplays.
 (function () {
   function init(root) {
-    if (root.hasAttribute('data-kiw-ready')) return;
-    root.setAttribute('data-kiw-ready', '');
+    if (root.hasAttribute('data-kui-ready')) return;
+    root.setAttribute('data-kui-ready', '');
     var track = root.querySelector('.kiw-scar-track');
     if (!track) return;
     var slides = Array.prototype.filter.call(track.children, function (el) {
@@ -89,7 +89,7 @@
     });
     track.addEventListener('scroll', function () { mark(current()); }, { passive: true });
   }
-  var roots = document.querySelectorAll('[data-kiw-component="SectionCarousel"]');
+  var roots = document.querySelectorAll('[data-kui-component="SectionCarousel"]');
   for (var i = 0; i < roots.length; i++) init(roots[i]);
 })();
 </script>

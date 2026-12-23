@@ -1,4 +1,4 @@
-<section class="auth-card {class}" id?={id} data-kiw-component="AuthCard">
+<section class="auth-card {class}" id?={id} data-kui-component="AuthCard">
   <if={title}><h1 class="text-2xl font-black tracking-tight m-0">{title}</h1></if>
   <if={subtitle}><p class="text-sm text-muted mt-1.5 mb-5">{subtitle}</p></if>
   <div class="auth-card-body">{body}</div>

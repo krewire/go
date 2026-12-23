@@ -1,4 +1,4 @@
-<dialog class="kiw-confirm {class}" id?={id} role="alertdialog" aria-modal="true" data-kiw-component="Confirm">
+<dialog class="kiw-confirm {class}" id?={id} role="alertdialog" aria-modal="true" data-kui-component="Confirm">
   <div class="kiw-confirm-box">
     <div class="kiw-confirm-head">
       <h3 class="kiw-confirm-title"><if={title}>{title}<else>Confirm Action</if></h3>

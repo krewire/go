@@ -1,13 +1,13 @@
 <if={ordered}>
 <ol class="kiw-list {style ? 'kiw-list-' + style : 'kiw-list-decimal'} {spacing ? 'kiw-list-gap-' + spacing : 'kiw-list-gap-sm'} {class}"
     id?={id}
-    data-kiw-component="List">
+    data-kui-component="List">
   {body}
 </ol>
 <else>
 <ul class="kiw-list {style ? 'kiw-list-' + style : 'kiw-list-disc'} {spacing ? 'kiw-list-gap-' + spacing : 'kiw-list-gap-sm'} {class}"
     id?={id}
-    data-kiw-component="List">
+    data-kui-component="List">
   {body}
 </ul>
 </if>

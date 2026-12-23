@@ -1,4 +1,4 @@
-<section class="kiw-sec kiw-sec-columns{spacing ? ' kiw-sp-' + spacing : ''}{background ? ' kiw-bg-' + background : ''}{width ? ' kiw-w-' + width : ''}{visibleOn ? ' kiw-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-kiw-component="SectionColumns">
+<section class="kiw-sec kiw-sec-columns{spacing ? ' kiw-sp-' + spacing : ''}{background ? ' kiw-bg-' + background : ''}{width ? ' kiw-w-' + width : ''}{visibleOn ? ' kiw-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-kui-component="SectionColumns">
   <div class="kiw-sec-inner kiw-cols kiw-cols-{cols ? cols : '2'}{gap ? ' kiw-scols-gap-' + gap : ''}{align ? ' kiw-scols-al-' + align : ''}">
     <for item in={items}>
       <div class="kiw-scols-col">{item.content}</div>

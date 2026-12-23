@@ -1,4 +1,4 @@
-<label class="kiw-checkbox-label {class}" class:is-disabled={disabled} {id ? 'id="' + id + '-label"' : ''} data-kiw-component="Checkbox">
+<label class="kiw-checkbox-label {class}" class:is-disabled={disabled} {id ? 'id="' + id + '-label"' : ''} data-kui-component="Checkbox">
   <input
     type="checkbox"
     name="{name}"

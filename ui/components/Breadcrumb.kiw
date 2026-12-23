@@ -1,12 +1,12 @@
-<nav class="kiw-breadcrumb {class}" id?={id} aria-label="{label ? label : 'Breadcrumb'}" data-kiw-component="Breadcrumb">
+<nav class="kiw-breadcrumb {class}" id?={id} aria-label="{label ? label : 'Breadcrumb'}" data-kui-component="Breadcrumb">
   <ol class="kiw-breadcrumb-list">
     <if={items}>
       <for item in={items}>
         <li>
           <if={item.href && !item.current}>
-            <a class="kiw-breadcrumb-item" href="{item.href}" data-kiw-component="BreadcrumbItem">{item.label}</a>
+            <a class="kiw-breadcrumb-item" href="{item.href}" data-kui-component="BreadcrumbItem">{item.label}</a>
           <else>
-            <span class="kiw-breadcrumb-item is-current" aria-current="page" data-kiw-component="BreadcrumbItem">{item.label}</span>
+            <span class="kiw-breadcrumb-item is-current" aria-current="page" data-kui-component="BreadcrumbItem">{item.label}</span>
           </if>
         </li>
       </for>

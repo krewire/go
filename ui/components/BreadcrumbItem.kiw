@@ -1,7 +1,7 @@
 <li class="kiw-breadcrumb-entry">
   <if={href}>
-  <a class="kiw-breadcrumb-item {class}" href="{href}" target?={target} rel?={target ? 'noopener' : ''} aria-current?={current ? 'page' : ''} data-kiw-component="BreadcrumbItem">{label}</a>
+  <a class="kiw-breadcrumb-item {class}" href="{href}" target?={target} rel?={target ? 'noopener' : ''} aria-current?={current ? 'page' : ''} data-kui-component="BreadcrumbItem">{label}</a>
   <else>
-  <span class="kiw-breadcrumb-item is-current {class}" aria-current?={current ? 'page' : ''} data-kiw-component="BreadcrumbItem">{label}</span>
+  <span class="kiw-breadcrumb-item is-current {class}" aria-current?={current ? 'page' : ''} data-kui-component="BreadcrumbItem">{label}</span>
   </if>
 </li>

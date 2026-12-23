@@ -1,6 +1,6 @@
 <div class="kiw-vstack {gap ? 'kiw-gap-' + gap : 'kiw-gap-md'} {align ? 'kiw-align-' + align : 'kiw-align-stretch'} {justify ? 'kiw-justify-' + justify : ''} {class}"
      id?={id}
-     data-kiw-component="VStack">
+     data-kui-component="VStack">
   {body}
 </div>
 

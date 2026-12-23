@@ -1,4 +1,4 @@
-<div class="data-table-wrap {class}" id?={id} data-kiw-component="DataTable">
+<div class="data-table-wrap {class}" id?={id} data-kui-component="DataTable">
   <table class="data-table">
     <if={head}><thead>{head}</thead></if>
     <tbody>{body}</tbody>

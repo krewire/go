@@ -1,6 +1,6 @@
 <section class="kiw-section {variant ? 'kiw-section-' + variant : ''} {size ? 'kiw-section-' + size : ''} {class}"
          id?={id}
-         data-kiw-component="Section">
+         data-kui-component="Section">
   <if={header}>
     {header}
   <else if={title || subtitle || desc || badge}>

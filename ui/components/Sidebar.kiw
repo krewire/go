@@ -1,4 +1,4 @@
-<aside class="site-sidebar {class}" id="{id ? id : 'site-sidebar'}" aria-label="{label ? label : 'Sidebar'}" data-kiw-component="Sidebar">
+<aside class="site-sidebar {class}" id="{id ? id : 'site-sidebar'}" aria-label="{label ? label : 'Sidebar'}" data-kui-component="Sidebar">
   <if={head}>
     {head}
   <else if={header}>

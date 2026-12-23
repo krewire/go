@@ -1,4 +1,4 @@
-<div class="search-input-wrap {class}" data-kiw-component="SearchInput">
+<div class="search-input-wrap {class}" data-kui-component="SearchInput">
   <span class="search-icon">🔍</span>
   <input
     type="search"

@@ -443,7 +443,7 @@ func TestKiwAdapter(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unregistered kiw error: %v", err)
 	}
-	if !strings.Contains(out, `data-kiw-component="CustomWidget"`) || !strings.Contains(out, "Child Content") {
+	if !strings.Contains(out, `data-kui-component="CustomWidget"`) || !strings.Contains(out, "Child Content") {
 		t.Errorf("unexpected unresolved kiw output: %s", out)
 	}
 

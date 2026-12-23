@@ -1,4 +1,4 @@
-<div class="otp-group {class}" id?={id} role="group" aria-label="{label ? label : 'One-time verification code'}" data-kiw-component="OTPInput">
+<div class="otp-group {class}" id?={id} role="group" aria-label="{label ? label : 'One-time verification code'}" data-kui-component="OTPInput">
   <input class="otp-digit" type="text" inputmode="numeric" maxlength="1" name="{name ? name + '_1' : 'otp_1'}" aria-label="Digit 1" autocomplete="one-time-code" required>
   <input class="otp-digit" type="text" inputmode="numeric" maxlength="1" name="{name ? name + '_2' : 'otp_2'}" aria-label="Digit 2" required>
   <input class="otp-digit" type="text" inputmode="numeric" maxlength="1" name="{name ? name + '_3' : 'otp_3'}" aria-label="Digit 3" required>

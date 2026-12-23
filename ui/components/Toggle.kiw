@@ -1,5 +1,5 @@
 <if={variant == "switch" || asSwitch}>
-<label class="toggle-switch-label {class}" {id ? 'id="' + id + '-label"' : ''} data-kiw-component="Toggle">
+<label class="toggle-switch-label {class}" {id ? 'id="' + id + '-label"' : ''} data-kui-component="Toggle">
   <input
     type="checkbox"
     role="switch"

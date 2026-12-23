@@ -83,7 +83,7 @@ func (k *kiwComponentNode) Render(ctx context.Context, w io.Writer) error {
 
 	// Graceful fallback for unresolved .kiw components during development / SSG
 	fallbackAttr := Attrs{
-		"data-kiw-component": k.name,
+		"data-kui-component": k.name,
 		"class":              "kiw-component-unresolved",
 	}
 	for pk, pv := range k.props {

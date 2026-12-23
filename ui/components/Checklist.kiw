@@ -1,4 +1,4 @@
-<fieldset class="kiw-checklist {class}" id?={id} data-kiw-component="Checklist">
+<fieldset class="kiw-checklist {class}" id?={id} data-kui-component="Checklist">
   <if={legend}><legend class="kiw-checklist-legend">{legend}</legend></if>
   <if={description}><p class="kiw-checklist-desc">{description}</p></if>
   <div class="kiw-checklist-items">

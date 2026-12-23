@@ -1,9 +1,9 @@
-<details class="dropdown {class}" data-kiw-component="Dropdown">
+<details class="dropdown {class}" data-kui-component="Dropdown">
   <summary class="dropdown-trigger">
     <if={trigger}>
       {trigger}
     <else>
-      <button type="button" class="btn btn-outline btn-sm">
+      <button type="button" class="btn {variant ? 'btn-' + variant : 'btn-outline'} btn-sm">
         <if={icon}>
           <span class="dropdown-icon">{icon}</span>
         </if>

@@ -1,4 +1,4 @@
-<div class="field-group {class}" data-kiw-component="Textarea">
+<div class="field-group {class}" data-kui-component="Textarea">
   <if={label}>
   <label class="field-label" for?={id}>
     {label}

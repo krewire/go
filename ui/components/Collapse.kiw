@@ -4,7 +4,7 @@
          id?={id}
          open?={open}
          name?={name}
-         data-kiw-component="Collapse">
+         data-kui-component="Collapse">
   <summary class="kiw-collapse-summary">
     <if={summary}>
       {summary}

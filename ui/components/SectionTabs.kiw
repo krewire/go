@@ -1,4 +1,4 @@
-<section class="kiw-sec kiw-sec-tabs{spacing ? ' kiw-sp-' + spacing : ''}{background ? ' kiw-bg-' + background : ''}{width ? ' kiw-w-' + width : ''}{visibleOn ? ' kiw-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-kiw-component="SectionTabs">
+<section class="kiw-sec kiw-sec-tabs{spacing ? ' kiw-sp-' + spacing : ''}{background ? ' kiw-bg-' + background : ''}{width ? ' kiw-w-' + width : ''}{visibleOn ? ' kiw-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-kui-component="SectionTabs">
   <div class="kiw-sec-inner kiw-stabs">
     <div class="kiw-stabs-list" role="tablist" aria-label="{label ? label : 'Tabs'}">
       <for item, i in={items}>
@@ -34,8 +34,8 @@
 // ArrowRight, Home and End move between tabs with a roving tabindex.
 (function () {
   function init(root) {
-    if (root.hasAttribute('data-kiw-ready')) return;
-    root.setAttribute('data-kiw-ready', '');
+    if (root.hasAttribute('data-kui-ready')) return;
+    root.setAttribute('data-kui-ready', '');
     var list = root.querySelector('[role="tablist"]');
     if (!list) return;
     var tabs = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
@@ -74,7 +74,7 @@
       activate(next, true);
     });
   }
-  var roots = document.querySelectorAll('[data-kiw-component="SectionTabs"]');
+  var roots = document.querySelectorAll('[data-kui-component="SectionTabs"]');
   for (var i = 0; i < roots.length; i++) init(roots[i]);
 })();
 </script>

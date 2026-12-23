@@ -1,7 +1,7 @@
 <span class="kiw-spinner {size ? 'kiw-spinner-' + size : 'kiw-spinner-md'} {class}"
       id?={id}
       {label ? 'role="status" aria-label="' + label + '"' : 'aria-hidden="true"'}
-      data-kiw-component="Spinner"></span>
+      data-kui-component="Spinner"></span>
 <if={label}>
 <span class="kiw-spinner-label {class}">{label}</span>
 </if>

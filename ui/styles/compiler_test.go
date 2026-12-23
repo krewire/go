@@ -11,7 +11,7 @@ func TestScanner_ExtractClasses(t *testing.T) {
 	sample := `<div class="flex items-center justify-between p-4 bg-surface text-fg">
 		{{class "btn" .Variant "primary" .Size "md"}}
 		<span class="badge badge-green text-xs font-semibold">Active</span>
-		<button class="hover:bg-primary sm:flex-col dark:bg-bg" data-kiw-component="Button">Click</button>
+		<button class="hover:bg-primary sm:flex-col dark:bg-bg" data-kui-component="Button">Click</button>
 	</div>`
 
 	classes := styles.ScanSource(sample)

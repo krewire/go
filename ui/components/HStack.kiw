@@ -1,6 +1,6 @@
 <div class="kiw-hstack {gap ? 'kiw-gap-' + gap : 'kiw-gap-md'} {align ? 'kiw-align-' + align : 'kiw-align-center'} {justify ? 'kiw-justify-' + justify : ''} {noWrap || nowrap ? 'kiw-nowrap' : 'kiw-wrap'} {class}"
      id?={id}
-     data-kiw-component="HStack">
+     data-kui-component="HStack">
   {body}
 </div>
 

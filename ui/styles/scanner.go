@@ -52,8 +52,8 @@ func ScanSource(src string) []string {
 		}
 	}
 
-	// 3. Scan data-kiw-component attributes
-	compRe := regexp.MustCompile(`data-kiw-component\s*=\s*["']([^"']+)["']`)
+	// 3. Scan data-kui-component attributes
+	compRe := regexp.MustCompile(`data-kui-component\s*=\s*["']([^"']+)["']`)
 	for _, m := range compRe.FindAllStringSubmatch(src, -1) {
 		if len(m) > 1 {
 			compName := strings.ToLower(m[1])

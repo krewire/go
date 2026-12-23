@@ -1,6 +1,6 @@
 <div class="kiw-stack {direction ? 'kiw-stack-' + direction : 'kiw-stack-col'} {gap ? 'kiw-stack-gap-' + gap : 'kiw-stack-gap-md'} {align ? 'kiw-stack-align-' + align : ''} {justify ? 'kiw-stack-justify-' + justify : ''} {wrap ? 'kiw-stack-wrap' : ''} {class}"
      id?={id}
-     data-kiw-component="Stack">
+     data-kui-component="Stack">
   {body}
 </div>
 

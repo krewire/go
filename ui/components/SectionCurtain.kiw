@@ -1,4 +1,4 @@
-<section class="kiw-sec kiw-sec-curtain{spacing ? ' kiw-sp-' + spacing : ''}{background ? ' kiw-bg-' + background : ''}{width ? ' kiw-w-' + width : ''}{visibleOn ? ' kiw-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-kiw-component="SectionCurtain">
+<section class="kiw-sec kiw-sec-curtain{spacing ? ' kiw-sp-' + spacing : ''}{background ? ' kiw-bg-' + background : ''}{width ? ' kiw-w-' + width : ''}{visibleOn ? ' kiw-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-kui-component="SectionCurtain">
   <div class="kiw-sec-inner">
     <details class="kiw-scur" open?={open}>
       <summary class="kiw-scur-summary"><if={label}>{label}<else>Show more</if></summary>

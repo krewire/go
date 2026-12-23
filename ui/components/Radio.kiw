@@ -1,4 +1,4 @@
-<label class="kiw-radio-label {class}" class:is-disabled={disabled} {id ? 'id="' + id + '-label"' : ''} data-kiw-component="Radio">
+<label class="kiw-radio-label {class}" class:is-disabled={disabled} {id ? 'id="' + id + '-label"' : ''} data-kui-component="Radio">
   <input
     type="radio"
     name="{name}"

@@ -3,7 +3,7 @@
       enctype?={enctype}
       class="kiw-form {class}"
       id?={id}
-      data-kiw-component="Form">
+      data-kui-component="Form">
   {body}
 </form>
 

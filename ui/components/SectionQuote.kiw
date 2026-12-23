@@ -1,4 +1,4 @@
-<section class="kiw-sec kiw-sec-quote{spacing ? ' kiw-sp-' + spacing : ''}{background ? ' kiw-bg-' + background : ''}{width ? ' kiw-w-' + width : ''}{visibleOn ? ' kiw-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-kiw-component="SectionQuote">
+<section class="kiw-sec kiw-sec-quote{spacing ? ' kiw-sp-' + spacing : ''}{background ? ' kiw-bg-' + background : ''}{width ? ' kiw-w-' + width : ''}{visibleOn ? ' kiw-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-kui-component="SectionQuote">
   <div class="kiw-sec-inner">
     <figure class="kiw-squote{align ? ' kiw-al-' + align : ''}">
       <blockquote class="kiw-squote-text">{quote}</blockquote>

@@ -1,4 +1,4 @@
-<div class="button-group {class}" id?={id} data-kiw-component="ButtonGroup" role="group" aria-label?={ariaLabel}>
+<div class="button-group {class}" id?={id} data-kui-component="ButtonGroup" role="group" aria-label?={ariaLabel}>
   <if={body}>
     {body}
   <else if={items}>

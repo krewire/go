@@ -2,7 +2,7 @@
      id?={id}
      role="separator"
      aria-orientation="{vertical ? 'vertical' : 'horizontal'}"
-     data-kiw-component="Divider">
+     data-kui-component="Divider">
   <if={label || text}>
   <span class="kiw-divider-label"><if={label}>{label}<else>{text}</if></span>
   </if>

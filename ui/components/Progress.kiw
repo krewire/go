@@ -5,7 +5,7 @@
      aria-valuemax="100"
      aria-valuenow="{value ? value : '0'}"
      aria-label?={label}
-     data-kiw-component="Progress">
+     data-kui-component="Progress">
   <div class="kiw-progress-track">
     <div class="kiw-progress-bar" style="width: {value ? value : '0'}%"></div>
   </div>

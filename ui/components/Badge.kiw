@@ -1,4 +1,4 @@
-<span class="{{class "badge" .Variant "neutral" .Size "md" .Class}}" id?={id} data-kiw-component="Badge">
+<span class="{{class "badge" .Variant "neutral" .Size "md" .Class}}" id?={id} data-kui-component="Badge">
   <if={dot}><span class="badge-dot" aria-hidden="true"></span></if>
   <span class="badge-text"><if={body}>{body}<else if={text}>{text}<else>{label}</if></span>
 </span>

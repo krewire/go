@@ -4,7 +4,7 @@
   role="dialog"
   aria-modal="true"
   aria-label="{title ? title : Title ? Title : 'Drawer Navigation'}"
-  data-kiw-component="Drawer">
+  data-kui-component="Drawer">
   
   <div class="drawer-panel">
     <if={header}>

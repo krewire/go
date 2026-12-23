@@ -1,7 +1,7 @@
 <div class="terminal {class}"
      style?={style}
      id?={id}
-     data-kiw-component="Terminal">
+     data-kui-component="Terminal">
   <if={title}>
   <div class="terminal-bar">
     <div class="terminal-dots" aria-hidden="true">

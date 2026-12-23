@@ -1,4 +1,4 @@
-<div class="kiw-tabs {class}" id?={id} data-kiw-component="Tabs">
+<div class="kiw-tabs {class}" id?={id} data-kui-component="Tabs">
   <div class="kiw-tabs-list" role="tablist" aria-label="{label ? label : 'Tabs'}">
     <if={items}>
       <for item in={items}>

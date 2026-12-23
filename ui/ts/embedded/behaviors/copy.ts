@@ -38,7 +38,7 @@
   function resolveCopyValue(btn) {
     var scopedSel = btn.getAttribute('data-' + P + 'copy-target') || btn.getAttribute(P + 'copy-target');
     if (scopedSel) {
-      var host = btn.closest('.code-window, .terminal, [data-kiw-component]') || btn.parentElement;
+      var host = btn.closest('.code-window, .terminal, [data-kui-component]') || btn.parentElement;
       var scopedEl = host ? host.querySelector(scopedSel) : null;
       if (scopedEl) {
         return (scopedEl.innerText || scopedEl.textContent || '').replace(/\n$/, '').trim();

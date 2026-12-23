@@ -1,6 +1,6 @@
 <div class="kiw-container {size ? 'kiw-container-' + size : 'kiw-container-default'} {class}"
      id?={id}
-     data-kiw-component="Container">
+     data-kui-component="Container">
   {body}
 </div>
 

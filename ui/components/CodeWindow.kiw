@@ -1,4 +1,4 @@
-<div class="code-window {class}" id?={id} data-kiw-component="CodeWindow">
+<div class="code-window {class}" id?={id} data-kui-component="CodeWindow">
   <div class="code-window-bar">
     <div class="code-window-dots" aria-hidden="true">
       <span class="code-window-dot dot-red"></span>

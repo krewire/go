@@ -1,4 +1,4 @@
-<details class="action-menu {class}" id?={id} data-kiw-component="ActionMenu">
+<details class="action-menu {class}" id?={id} data-kui-component="ActionMenu">
   <summary class="action-menu-trigger" aria-label="{ariaLabel ? ariaLabel : 'Action options'}">
     <if={trigger}>
       {trigger}

@@ -2,7 +2,7 @@
      id?={id}
      role="status"
      aria-live="polite"
-     data-kiw-component="Preloader"
+     data-kui-component="Preloader"
      data-preloader
      data-preloader-min-ms?={minMs}
      data-preloader-timeout?={timeout}

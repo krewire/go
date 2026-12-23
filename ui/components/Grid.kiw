@@ -1,6 +1,6 @@
 <div class="kiw-grid {cols ? 'kiw-grid-cols-' + cols : 'kiw-grid-cols-1'} {gap ? 'kiw-grid-gap-' + gap : 'kiw-grid-gap-md'} {class}"
      id?={id}
-     data-kiw-component="Grid">
+     data-kui-component="Grid">
   {body}
 </div>
 

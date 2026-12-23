@@ -44,12 +44,12 @@ func TestComponentCatalog_ConformanceCoverage(t *testing.T) {
 			}
 			src := string(data)
 
-			// 3. Mandatory data-kiw-component attribute for introspection (except document-level & composite headers)
+			// 3. Mandatory data-kui-component attribute for introspection (except document-level & composite headers)
 			skipDataAttr := map[string]bool{
 				"Head": true, "Brand": true, "Navbar": true, "NavMenu": true, "SideMenu": true,
 			}
 			if !skipDataAttr[name] {
-				expectedAttr := `data-kiw-component="` + name + `"`
+				expectedAttr := `data-kui-component="` + name + `"`
 				if !strings.Contains(src, expectedAttr) {
 					t.Errorf("component %s missing %s attribute", name, expectedAttr)
 				}

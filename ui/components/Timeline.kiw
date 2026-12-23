@@ -1,4 +1,4 @@
-<div class="timeline {class}" data-kiw-component="Timeline">
+<div class="timeline {class}" data-kui-component="Timeline">
   <if={body}>
     {body}
   <else if={items}>

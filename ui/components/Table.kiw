@@ -1,4 +1,4 @@
-<div class="kiw-table-wrapper {class}" class:is-bordered={bordered} id?={id} data-kiw-component="Table">
+<div class="kiw-table-wrapper {class}" class:is-bordered={bordered} id?={id} data-kui-component="Table">
   <table class="kiw-table" class:is-striped={striped} class:is-hover={hover}>
     <if={headers}>
       <thead>

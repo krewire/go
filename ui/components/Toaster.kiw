@@ -1,4 +1,4 @@
-<div class="kiw-toaster {position ? 'kiw-toaster-' + position : 'kiw-toaster-bottom-right'} {class}" id?={id} role="status" aria-live="polite" data-kui-toaster data-kiw-component="Toaster">
+<div class="kiw-toaster {position ? 'kiw-toaster-' + position : 'kiw-toaster-bottom-right'} {class}" id?={id} role="status" aria-live="polite" data-kui-toaster data-kui-component="Toaster">
   {body}
 </div>
 
