@@ -18,13 +18,13 @@ import (
 	"pkg.krewire.com/go/core/env"
 	"pkg.krewire.com/go/security/license"
 
-	fwcfg "pkg.krewire.com/go/app/config"
+	"pkg.krewire.com/go/app/config"
 	"pkg.krewire.com/go/app/container"
 	"pkg.krewire.com/go/app/data"
-	fwhttp "pkg.krewire.com/go/app/http"
+	kernel "pkg.krewire.com/go/app/http"
 	"pkg.krewire.com/go/app/infra"
-	fwmail "pkg.krewire.com/go/app/mail"
-	fwui "pkg.krewire.com/go/app/ui"
+	"pkg.krewire.com/go/app/mail"
+	"pkg.krewire.com/go/app/ui"
 	"pkg.krewire.com/go/app/worker"
 	"pkg.krewire.com/go/core/log"
 	"pkg.krewire.com/go/data/orm"
@@ -34,7 +34,7 @@ import (
 )
 
 // Config configures a Krewire application.
-type Config = fwcfg.Config
+type Config = config.Config
 
 // Module defines a modular unit with registration, boot, and graceful shutdown hooks.
 type Module interface {
@@ -120,18 +120,18 @@ func (a *Application) RegisterRoutes(registrars ...func(r *router.Router)) *Appl
 
 // Application is the runtime container for a Krewire app.
 type Application struct {
-	cfg          fwcfg.Config
+	cfg          config.Config
 	logger       *slog.Logger
 	container    *container.Container
-	kernel       *fwhttp.Kernel
+	kernel       *kernel.Kernel
 	cache        data.Cache
 	db           *orm.DB
 	migrations   fs.FS
 	views        fs.FS
-	viewEngine   *fwui.ViewEngine
+	viewEngine   *ui.ViewEngine
 	viewRenderer func(name string, data any) (string, error)
 	storage      data.Storage
-	mailer       fwmail.Mailer
+	mailer       mail.Mailer
 	workers      *worker.Manager
 	infraReg     *infra.Registry
 	modules      []Module
@@ -150,7 +150,7 @@ func New(cfg Config) *Application {
 	logger := log.Setup(cfg.ParsedEnv(), cfg.Debug)
 	cont := container.New(logger)
 	memCache := data.NewMemoryCache()
-	kernel := fwhttp.NewKernel(fwhttp.Options{
+	k := kernel.NewKernel(kernel.Options{
 		AppName:     cfg.Name,
 		Environment: cfg.Environment,
 		HealthPath:  cfg.HealthPath,
@@ -165,9 +165,9 @@ func New(cfg Config) *Application {
 		cfg:       cfg,
 		logger:    logger,
 		container: cont,
-		kernel:    kernel,
+		kernel:    k,
 		cache:     memCache,
-		mailer:    fwmail.NewMemory(),
+		mailer:    mail.NewMemory(),
 		workers:   worker.NewManager(logger),
 		infraReg:  infra.NewRegistry(),
 	}
@@ -213,7 +213,7 @@ func (a *Application) WithMigrations(fsys fs.FS) *Application {
 func (a *Application) WithViews(fsys fs.FS) *Application {
 	a.views = fsys
 	if fsys != nil {
-		a.viewEngine = fwui.NewViewEngine(fsys)
+		a.viewEngine = ui.NewViewEngine(fsys)
 		a.viewRenderer = a.viewEngine.Render
 		a.container.Bind("views", fsys)
 		a.container.Bind("view_renderer", a.viewRenderer)
@@ -246,7 +246,7 @@ func (a *Application) View(name string, data any) (string, error) {
 	if a.viewEngine != nil {
 		return a.viewEngine.Render(name, data)
 	}
-	return fwui.NewViewEngine(a.views).Render(name, data)
+	return ui.NewViewEngine(a.views).Render(name, data)
 }
 
 // RenderView renders a named view, automatically injects the CSRF token from
@@ -258,7 +258,7 @@ func (a *Application) RenderView(w http.ResponseWriter, r *http.Request, name st
 		return err
 	}
 	if r != nil {
-		html = fwui.InjectCSRF(html, web.CSRFFrom(r.Context()))
+		html = ui.InjectCSRF(html, web.CSRFFrom(r.Context()))
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(http.StatusOK)

@@ -17,7 +17,7 @@ Starting a new Go project presents developers with critical architectural decisi
 
 Generic software engineering advice often forces unnatural patterns onto Go—such as deep OOP inheritance trees, sprawling dependency injection frameworks, or premature microservice decomposition.
 
-This guide provides concrete, workload-specific architectural blueprints across all eight canonical Krewire workloads. It explicitly separates **Go language idioms**, **Krewire framework invariants**, and **optional project choices**, while explaining when to use a pattern and when to avoid it.
+This guide provides concrete, workload-specific architectural blueprints across all eight canonical Krewire workloads. It explicitly separates **Go language idioms**, **Krewire invariants**, and **optional project choices**, while explaining when to use a pattern and when to avoid it.
 
 ---
 

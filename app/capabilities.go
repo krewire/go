@@ -5,8 +5,8 @@ import (
 
 	"pkg.krewire.com/go/app/data"
 	"pkg.krewire.com/go/app/infra"
-	fwmail "pkg.krewire.com/go/app/mail"
-	fwtui "pkg.krewire.com/go/app/tui"
+	"pkg.krewire.com/go/app/mail"
+	"pkg.krewire.com/go/app/tui"
 	"pkg.krewire.com/go/app/worker"
 	"pkg.krewire.com/go/data/orm"
 	tuicore "pkg.krewire.com/go/tui/core"
@@ -37,10 +37,10 @@ func (a *Application) UseStorage(s data.Storage) *Application {
 }
 
 // Mailer returns the active mailer port (defaults to in-memory driver).
-func (a *Application) Mailer() fwmail.Mailer { return a.mailer }
+func (a *Application) Mailer() mail.Mailer { return a.mailer }
 
 // UseMailer swaps the active mailer driver (memory, SMTP, Resend, Postmark, SendGrid).
-func (a *Application) UseMailer(m fwmail.Mailer) *Application {
+func (a *Application) UseMailer(m mail.Mailer) *Application {
 	if m != nil {
 		a.mailer = m
 		a.container.Bind("mailer", m)
@@ -76,10 +76,10 @@ func (a *Application) DeclareInfra(res infra.Resource, check func(context.Contex
 
 // NewCLI constructs a composable Krewire TUI CLI application.
 func (a *Application) NewCLI(summary string) *tuicore.App {
-	return fwtui.NewCLI(a.cfg.Name, "0.1.0", summary)
+	return tui.NewCLI(a.cfg.Name, "0.1.0", summary)
 }
 
 // RunCLI executes a Krewire TUI CLI application with args and returns its exit code.
 func (a *Application) RunCLI(cliApp *tuicore.App, args []string) int {
-	return fwtui.RunCLI(cliApp, args)
+	return tui.RunCLI(cliApp, args)
 }
