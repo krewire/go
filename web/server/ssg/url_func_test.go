@@ -1,0 +1,41 @@
+package ssg
+
+import (
+	"bytes"
+	"html/template"
+	"testing"
+)
+
+func TestConfigSiteURLFunc(t *testing.T) {
+	t.Setenv("APP_ENV", "staging")
+	t.Setenv("DOCS_URL", "")
+
+	cfg := &Config{Title: "Test"}
+	site, err := cfg.Site()
+	if err != nil {
+		t.Fatalf("cfg.Site() error = %v", err)
+	}
+
+	tmpl, err := template.New("p").Funcs(site.funcs).Parse(`<a href="{{url "docs" "/getting-started"}}">Docs</a>`)
+	if err != nil {
+		t.Fatalf("parse error = %v", err)
+	}
+	var buf bytes.Buffer
+	if err := tmpl.Execute(&buf, nil); err != nil {
+		t.Fatalf("execute error = %v", err)
+	}
+	want := `<a href="https://staging.krewire.com/docs/getting-started">Docs</a>`
+	if got := buf.String(); got != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+
+	t.Setenv("DOCS_URL", "https://custom-docs.example")
+	buf.Reset()
+	if err := tmpl.Execute(&buf, nil); err != nil {
+		t.Fatalf("execute override error = %v", err)
+	}
+	wantOverride := `<a href="https://custom-docs.example/getting-started">Docs</a>`
+	if got := buf.String(); got != wantOverride {
+		t.Errorf("override got %q, want %q", got, wantOverride)
+	}
+}
