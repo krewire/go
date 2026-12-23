@@ -11,7 +11,10 @@ import (
 	"pkg.krewire.com/go/data/orm"
 )
 
-var regTxCtxOnce sync.Once
+var (
+	regTxCtxOnce   sync.Once
+	sharedTxCtxDrv = &txTrackDriver{}
+)
 
 type txTrackDriver struct {
 	mu        sync.Mutex
@@ -58,7 +61,12 @@ func (s *txTrackStmt) Query([]driver.Value) (driver.Rows, error) {
 }
 
 func TestContextCarriedTransaction(t *testing.T) {
-	drv := &txTrackDriver{}
+	drv := sharedTxCtxDrv
+	drv.mu.Lock()
+	drv.commits = 0
+	drv.rollbacks = 0
+	drv.execInTx = 0
+	drv.mu.Unlock()
 	regTxCtxOnce.Do(func() {
 		sql.Register("tx_ctx_mock", drv)
 	})

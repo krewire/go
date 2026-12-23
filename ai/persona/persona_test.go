@@ -1,8 +1,12 @@
 package persona
 
 import (
+	"fmt"
+	"sync/atomic"
 	"testing"
 )
+
+var customPersonaSeq atomic.Int64
 
 func TestBuiltinPersonas_Validation(t *testing.T) {
 	personas := All()
@@ -77,8 +81,9 @@ func TestLookup_BuiltinsAndAliases(t *testing.T) {
 }
 
 func TestRegister_CustomPersona(t *testing.T) {
+	name := fmt.Sprintf("custom-qa-agent-%d", customPersonaSeq.Add(1))
 	custom := Persona{
-		Name:         "custom-qa-agent",
+		Name:         name,
 		Description:  "Specialized QA agent for end-to-end regression validation",
 		Instructions: "Execute end-to-end regression test suites and analyze test reports.",
 		DefaultTools: []string{"run_command", "read_file"},
@@ -90,7 +95,7 @@ func TestRegister_CustomPersona(t *testing.T) {
 	}
 
 	// Lookup should find it
-	found, ok := Lookup("custom-qa-agent")
+	found, ok := Lookup(name)
 	if !ok || found.Name != custom.Name {
 		t.Fatalf("expected custom persona to be found via Lookup, got ok=%v", ok)
 	}

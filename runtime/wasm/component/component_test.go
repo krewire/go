@@ -2,10 +2,14 @@ package component
 
 import (
 	"context"
+	"fmt"
+	"sync/atomic"
 	"testing"
 
 	"pkg.krewire.com/go/runtime/wasm/vdom"
 )
+
+var regTestComponentSeq atomic.Int64
 
 type fakeRenderer struct{ calls int }
 
@@ -232,18 +236,19 @@ func TestHookRules_FewerHooksAndOutsideScopePanics(t *testing.T) {
 }
 
 func TestRegister_LookupDuplicatesUnknownAndNames(t *testing.T) {
+	name := fmt.Sprintf("reg-test-bold-%d", regTestComponentSeq.Add(1))
 	factory := func(p Props) Component {
 		label := p["label"]
 		return &fn{body: func() *vdom.VNode { return vdom.El("b", nil, vdom.Text(label)) }}
 	}
-	if err := Register("reg-test-bold", factory); err != nil {
+	if err := Register(name, factory); err != nil {
 		t.Fatalf("register: %v", err)
 	}
-	if err := Register("reg-test-bold", factory); err == nil {
+	if err := Register(name, factory); err == nil {
 		t.Fatal("duplicate register must fail")
 	}
 
-	got, err := Lookup("reg-test-bold")
+	got, err := Lookup(name)
 	if err != nil {
 		t.Fatalf("lookup: %v", err)
 	}
@@ -256,7 +261,7 @@ func TestRegister_LookupDuplicatesUnknownAndNames(t *testing.T) {
 
 	found := false
 	for _, n := range Names() {
-		if n == "reg-test-bold" {
+		if n == name {
 			found = true
 		}
 	}
@@ -264,7 +269,7 @@ func TestRegister_LookupDuplicatesUnknownAndNames(t *testing.T) {
 		t.Fatal("Names() missing registered component")
 	}
 
-	fiber, err := NewFiber("reg-test-bold", "k1", Props{"label": "yo"})
+	fiber, err := NewFiber(name, "k1", Props{"label": "yo"})
 	if err != nil {
 		t.Fatalf("NewFiber via registry: %v", err)
 	}
