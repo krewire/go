@@ -79,7 +79,7 @@ Rules:
 
 - `settle` is returned only when the status query reports settled. A "settled" notification with a pending status query yields `retry-later` (`status_not_confirmed`).
 - Ordering: pending < expired/failed/cancelled < settled. A payment confirmed after expiry still settles, so paid orders never stay unpaid.
-- Idempotency: the key is `provider:transaction:status` (parts query-escaped). `ProcessedStore.Claim` must be atomic (for SQL, `INSERT ... ON CONFLICT DO NOTHING`); if persisting the decision fails, call `Release` so a replay can settle again. Durable stores belong in `krewire/hub`.
+- Idempotency: the key is `provider:transaction:status` (parts query-escaped). `ProcessedStore.Claim` must be atomic (for SQL, `INSERT ... ON CONFLICT DO NOTHING`); if persisting the decision fails, call `Release` so a replay can settle again. Durable stores belong in `pkg.krewire.com/go/data`.
 - When `GetStatus` fails the decision is `retry-later`. With `AcceptSignedNotificationAsEvidence: true`, a notification whose signature the provider actually verified (`WebhookEvent.SignatureVerified`) is used instead; the decision is marked `status_source: signed_notification` and `recheck_required: true`. Unsigned notifications never qualify.
 - A non-nil error means invalid arguments (no store, no invoice ID, unsupported currency). Every business outcome is a decision.
 
@@ -145,7 +145,7 @@ Errors are `*FeeError` with a `Code`: `invalid_input`, `invalid_schedule`, `chan
 
 ## Catalog and pricing
 
-Catalog types are data plus validation; storage and rendering live elsewhere (`CatalogStore` has an in-memory implementation; database stores belong in `krewire/hub` or the application, checkout pages in `krewire/ui`).
+Catalog types are data plus validation; storage and rendering live elsewhere (`CatalogStore` has an in-memory implementation; database stores belong in `pkg.krewire.com/go/data` or the application, checkout pages in `pkg.krewire.com/go/ui`).
 
 - **Kinds**: a physical product needs `WeightGrams > 0` and an address at checkout; a digital product never needs an address and may carry an https `DeliveryURL`. `RequiredBuyerFields(kinds...)` returns `name`, `phone`, plus `email` for digital and `address` for physical.
 - **Variants** carry their own SKU, stock (`TrackStock`, `Stock`) and optional `Price`; the product price is the fallback.
@@ -183,7 +183,7 @@ Totals (`OrderTotals`): `Subtotal = ItemsTotal + BumpsTotal`, `Total = Subtotal 
 
 History: every order keeps an append-only `History` of `OrderEvent{Seq, At, Actor, Type, From, To, Reason, Data}` (`created`, `status_changed`, `payment_created`, `payment_failed`, `client_total_mismatch`, `follow_up`). `LogFollowUp` appends manual WhatsApp, email or phone follow-ups; `UnpaidOlderThan(age)` lists unpaid orders with their follow-up count, read-only, for agents. `BulkTransition` previews a proposed change, calls the `BulkApprover` and applies nothing without an explicit approval with a named approver (`ErrApprovalRequired`, `ErrNotApproved`); applied events record `approved_by` and `proposed_by`.
 
-Storage: `OrderStore` implementations must keep `ID`, `InvoiceID` and `IdempotencyKey` unique (returning `*ConflictError`), make `Update` atomic (SQL: `SELECT ... FOR UPDATE` in one transaction), refuse changes to identifiers or rewritten history, and return the count for every status tab in one `Counts` call (SQL: one `GROUP BY status`). `MemoryOrderStore` is the reference; database stores belong in `krewire/hub`.
+Storage: `OrderStore` implementations must keep `ID`, `InvoiceID` and `IdempotencyKey` unique (returning `*ConflictError`), make `Update` atomic (SQL: `SELECT ... FOR UPDATE` in one transaction), refuse changes to identifiers or rewritten history, and return the count for every status tab in one `Counts` call (SQL: one `GROUP BY status`). `MemoryOrderStore` is the reference; database stores belong in `pkg.krewire.com/go/data`.
 
 Errors and HTTP (`HTTPStatus`): `ErrValidation` → 422 (with `Fields` details), `ErrConflict` and `ErrInvalidTransition` → 409, `ErrOrderNotFound` → 404, approval errors → 403, `ErrShippingUnavailable` → 502, anything else → 500. A store must translate its unique-index violation (duplicate phone or email at registration, duplicate idempotency key) into `*ConflictError`; `ConflictError` messages never echo the value.
 
