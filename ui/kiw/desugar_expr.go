@@ -61,6 +61,7 @@ const (
 	tokOpNot
 	tokLParen
 	tokRParen
+	tokComma
 )
 
 type exprToken struct {
@@ -150,6 +151,9 @@ func (p *exprParser) lexToken() exprToken {
 	case ')':
 		p.pos++
 		return exprToken{kind: tokRParen, val: ")"}
+	case ',':
+		p.pos++
+		return exprToken{kind: tokComma, val: ","}
 	}
 
 	if unicode.IsDigit(rune(ch)) {
@@ -188,6 +192,20 @@ type astIdent struct{ val string }
 
 func (a astIdent) toGo(loopVars map[string]bool) string {
 	return toGoField(a.val, loopVars)
+}
+
+type astCall struct {
+	name string
+	args []astNode
+}
+
+func (a astCall) toGo(loopVars map[string]bool) string {
+	parts := make([]string, 0, len(a.args)+1)
+	parts = append(parts, a.name)
+	for _, arg := range a.args {
+		parts = append(parts, arg.toGo(loopVars))
+	}
+	return "(" + strings.Join(parts, " ") + ")"
 }
 
 type astLiteral struct {
@@ -296,6 +314,24 @@ func (p *exprParser) parsePrimary() astNode {
 	case tokIdentifier:
 		val := p.cur.val
 		p.next()
+		if p.cur.kind == tokLParen {
+			p.next() // skip '('
+			var args []astNode
+			for p.cur.kind != tokRParen && p.cur.kind != tokEnd {
+				if arg := p.parseOr(); arg != nil {
+					args = append(args, arg)
+				}
+				if p.cur.kind == tokComma {
+					p.next()
+					continue
+				}
+				break
+			}
+			if p.cur.kind == tokRParen {
+				p.next() // skip ')'
+			}
+			return astCall{name: val, args: args}
+		}
 		return astIdent{val: val}
 	case tokStrLit, tokNumLit, tokBoolLit:
 		k := p.cur.kind

@@ -173,7 +173,9 @@ func desugarComponent(name, attrStr, bodyContent, raw string) (string, Component
 			} else if len(sm) > 4 && sm[4] != "" {
 				val = strings.TrimSpace(sm[4])
 				isExpr = true
-				if identPathRe.MatchString(val) && !strings.HasPrefix(val, ".") && !strings.HasPrefix(val, "$") && val != "true" && val != "false" {
+				if funcCallRe.MatchString(val) {
+					val = "(" + desugarInfixExpr(val, nil) + ")"
+				} else if identPathRe.MatchString(val) && !strings.HasPrefix(val, ".") && !strings.HasPrefix(val, "$") && val != "true" && val != "false" {
 					val = toGoField(val, nil)
 				}
 			} else if len(sm) > 5 && sm[5] != "" {
