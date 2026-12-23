@@ -5,7 +5,6 @@ import (
 	"html/template"
 	"reflect"
 
-	"pkg.krewire.com/go/core/env"
 	"pkg.krewire.com/go/ui/core"
 )
 
@@ -114,10 +113,6 @@ func (c *Config) Site() (*Site, error) {
 		},
 		// markdown renders a Markdown string to trusted HTML.
 		"markdown": markdownFunc,
-		// url resolves a service URL using .env -> app config -> container -> APP_ENV defaults.
-		"url": env.ServiceURL,
-		// storage resolves a storage/media URL using STORAGE_URL -> APP_ENV defaults.
-		"storage": env.StorageURL,
 	}).Registry(ui.Default())
 	// The declarative base flows to every injected asset URL so a site
 	// mounted under a sub-path links its own assets. "/" (or empty) is a
