@@ -49,9 +49,12 @@
   list-style: none;
   user-select: none;
 }
-.dropdown-trigger::-webkit-details-marker,
+.dropdown-trigger::-webkit-details-marker {
+  display: none !important;
+}
 .dropdown-trigger::marker {
   display: none !important;
+  content: "";
 }
 
 .dropdown-arrow {
