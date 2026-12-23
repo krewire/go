@@ -152,7 +152,7 @@ func TestPermanentHashedSuperAdminLicense(t *testing.T) {
 
 	appKey := "base64:9xKp3vM8qR2wZ5tY7uN1aB4cD6eF8gH0jK2lM4nP6qS="
 	otherKey := "base64:0zYx8wV6uT4sR2qP0oN8mL6kJ4iH2gF0eD8cB6aZ4yX="
-	plain, hash, err := identity.GeneratePermanentSuperAdminLicense("admin@krewire.com", appKey)
+	plain, hash, err := identity.GenerateLicense("admin@krewire.com", appKey)
 	if err != nil {
 		t.Fatalf("GeneratePermanentSuperAdminLicense: %v", err)
 	}

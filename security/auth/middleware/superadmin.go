@@ -116,7 +116,7 @@ func GlobalSuperAdmin(cfg SuperAdminConfig) func(http.Handler) http.Handler {
 					if loadedUser != nil && loadedUser.Email != "" {
 						em = loadedUser.Email
 					}
-					if !identity.VerifySuperAdminLicense(em, cfg.AppKey, cfg.LicenseKey, expectedHash) {
+					if !identity.VerifyLicense(em, cfg.AppKey, cfg.LicenseKey, expectedHash) {
 						slog.Error("security: superadmin permanent license verification failed", "email", em)
 						if sess != nil {
 							sess.IsSuperAdmin = false
