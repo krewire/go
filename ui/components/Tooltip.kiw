@@ -1,21 +1,21 @@
-<span class="kui-tooltip {placement ? 'kui-tooltip-' + placement : 'kui-tooltip-top'} {class}"
+<span class="tooltip {placement ? 'tooltip-' + placement : 'tooltip-top'} {class}"
       id?={id}
       tabindex="0"
       role="tooltip"
       aria-label="{text ? text : tip ? tip : content ? content : title ? title : ''}"
-      data-kui-component="Tooltip">{body}</span>
+      data-component="Tooltip">{body}</span>
 
 <style>
 /* CSS-only tooltip on hover and :focus-visible, so it is reachable by keyboard
    as well as pointer. The bubble is a pseudo-element: no extra markup travels
    through the render pipeline. */
-.kui-tooltip {
+.tooltip {
   position: relative;
   display: inline-block;
   border-bottom: 2px dotted var(--muted, #57677d);
   cursor: help;
 }
-.kui-tooltip::after {
+.tooltip::after {
   content: attr(aria-label);
   position: absolute;
   left: 50%;
@@ -35,15 +35,15 @@
   transition: opacity 0.12s ease;
   pointer-events: none;
 }
-.kui-tooltip-top::after { bottom: calc(100% + 8px); transform: translateX(-50%); }
-.kui-tooltip-bottom::after { top: calc(100% + 8px); transform: translateX(-50%); }
-.kui-tooltip-left::after { right: calc(100% + 8px); top: 50%; transform: translateY(-50%); }
-.kui-tooltip-right::after { left: calc(100% + 8px); top: 50%; transform: translateY(-50%); }
+.tooltip-top::after { bottom: calc(100% + 8px); transform: translateX(-50%); }
+.tooltip-bottom::after { top: calc(100% + 8px); transform: translateX(-50%); }
+.tooltip-left::after { right: calc(100% + 8px); top: 50%; transform: translateY(-50%); }
+.tooltip-right::after { left: calc(100% + 8px); top: 50%; transform: translateY(-50%); }
 
-.kui-tooltip:hover::after,
-.kui-tooltip:focus-visible::after {
+.tooltip:hover::after,
+.tooltip:focus-visible::after {
   opacity: 1;
   visibility: visible;
 }
-.kui-tooltip:focus-visible { outline: 2px solid var(--primary, #10b981); outline-offset: 3px; }
+.tooltip:focus-visible { outline: 2px solid var(--primary, #10b981); outline-offset: 3px; }
 </style>

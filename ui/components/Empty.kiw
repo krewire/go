@@ -1,4 +1,4 @@
-<div class="empty-state {class}" id?={id} data-kui-component="Empty">
+<div class="empty-state {class}" id?={id} data-component="Empty">
   <div class="empty-icon-wrap">
     <if={icon}>
       <span class="empty-icon">{icon}</span>

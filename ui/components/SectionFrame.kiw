@@ -1,15 +1,15 @@
-<section class="kui-sec kui-sec-frame{spacing ? ' kui-sp-' + spacing : ''}{background ? ' kui-bg-' + background : ''}{width ? ' kui-w-' + width : ''}{visibleOn ? ' kui-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-kui-component="SectionFrame">
-  <div class="kui-sec-inner">
-    <div class="kui-sframe{variant ? ' kui-sframe-' + variant : ''}">
-      <if={heading}><if={level == '1'}><h1 class="kui-sec-heading">{heading}</h1><else if={level == '3'}><h3 class="kui-sec-heading">{heading}</h3><else if={level == '4'}><h4 class="kui-sec-heading">{heading}</h4><else><h2 class="kui-sec-heading">{heading}</h2></if></if>
+<section class="sec sec-frame{spacing ? ' sp-' + spacing : ''}{background ? ' bg-' + background : ''}{width ? ' w-' + width : ''}{visibleOn ? ' vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-component="SectionFrame">
+  <div class="sec-inner">
+    <div class="sframe{variant ? ' sframe-' + variant : ''}">
+      <if={heading}><if={level == '1'}><h1 class="sec-heading">{heading}</h1><else if={level == '3'}><h3 class="sec-heading">{heading}</h3><else if={level == '4'}><h4 class="sec-heading">{heading}</h4><else><h2 class="sec-heading">{heading}</h2></if></if>
       {body}
     </div>
   </div>
 </section>
 
 <style>
-.kui-sframe { padding: 1.5rem; border-radius: var(--radius-lg, 14px); border: 1px solid var(--border-color, #d6cfc2); background: var(--bg, #FAF8F4); }
-.kui-sframe-shadow { box-shadow: var(--shadow-md, 0 4px 6px -1px rgba(11, 31, 59, 0.08)); }
-.kui-sframe-plain { border-color: transparent; background: transparent; padding: 0; }
-.kui-sframe > .kui-sec + .kui-sec { margin-top: 1rem; }
+.sframe { padding: 1.5rem; border-radius: var(--radius-lg, 14px); border: 1px solid var(--border-color, #d6cfc2); background: var(--bg, #FAF8F4); }
+.sframe-shadow { box-shadow: var(--shadow-md, 0 4px 6px -1px rgba(11, 31, 59, 0.08)); }
+.sframe-plain { border-color: transparent; background: transparent; padding: 0; }
+.sframe > .sec + .sec { margin-top: 1rem; }
 </style>

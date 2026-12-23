@@ -1,38 +1,38 @@
-<div class="kui-box {variant ? 'kui-box-' + variant : ''} {class}"
-     class:kui-box-shadow={shadow}
-     class:kui-box-border={border}
-     class:kui-box-rounded={rounded}
+<div class="box {variant ? 'box-' + variant : ''} {class}"
+     class:box-shadow={shadow}
+     class:box-border={border}
+     class:box-rounded={rounded}
      id?={id}
-     data-kui-component="Box">
+     data-component="Box">
   {body}
 </div>
 
 <style>
-.kui-box {
+.box {
   box-sizing: border-box;
 }
-.kui-box-border {
+.box-border {
   border: 1px solid var(--border-subtle, var(--border));
 }
-.kui-box-rounded {
+.box-rounded {
   border-radius: var(--radius, 10px);
 }
-.kui-box-shadow {
+.box-shadow {
   box-shadow: var(--shadow-sm, 0 1px 2px 0 rgba(0, 0, 0, 0.05));
 }
-.kui-box-default {
+.box-default {
   background: var(--bg, #fafaf9);
   color: var(--fg, #1c1917);
 }
-.kui-box-surface {
+.box-surface {
   background: var(--bg-2, #f2ede4);
   color: var(--fg, #1c1917);
 }
-.kui-box-primary {
+.box-primary {
   background: var(--primary, #10b981);
   color: var(--primary-content, #1c1917);
 }
-.kui-box-card {
+.box-card {
   background: var(--bg, #fafaf9);
   color: var(--fg, #1c1917);
   border: 1px solid var(--border-subtle, var(--border));

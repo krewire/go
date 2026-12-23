@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://krewire.com/schemas/kui-components.json",
+  "$id": "https://krewire.com/schemas/components.json",
   "title": "Krewire UI (kui) component manifest",
   "description": "Catalog of the .kiw components shipped by github.com/krewire/ui: metadata, derived props and dependencies, preview markup, and curated starter packs.",
   "type": "object",
@@ -147,13 +147,13 @@
             "visibleOn": {
               "type": "string",
               "enum": ["all", "desktop", "mobile"],
-              "description": "Device visibility, applied as the kui-vis-* CSS class and media queries; nothing detects the device at runtime.",
+              "description": "Device visibility, applied as the vis-* CSS class and media queries; nothing detects the device at runtime.",
               "examples": ["all"]
             },
             "width": {
               "type": "string",
               "enum": ["narrow", "wide", "full"],
-              "description": "Content width. Empty inherits the store default page width token (--kui-landing-width).",
+              "description": "Content width. Empty inherits the store default page width token (--landing-width).",
               "examples": ["narrow"]
             }
           },
@@ -206,10 +206,10 @@
                     "description": "Button style."
                   },
                   "newTab": { "type": "boolean", "description": "Open in a new tab with rel=noopener." },
-                  "event": { "type": "string", "enum": ["view_content", "add_to_cart", "begin_checkout", "lead"], "description": "Neutral tracking event fired on click (data-kui-event); the page maps it to each platform's event name." },
-                  "pixelMeta": { "type": "string", "description": "Resolved Meta Pixel ID (data-kui-px-meta): the element's own, else the page's, else the store's." },
-                  "pixelTiktok": { "type": "string", "description": "Resolved TikTok Pixel ID (data-kui-px-tiktok), with the same fallback." },
-                  "pixelGoogleAds": { "type": "string", "description": "Resolved Google Ads AW-ID/LABEL (data-kui-px-google-ads), with the same fallback." }
+                  "event": { "type": "string", "enum": ["view_content", "add_to_cart", "begin_checkout", "lead"], "description": "Neutral tracking event fired on click (data-event); the page maps it to each platform's event name." },
+                  "pixelMeta": { "type": "string", "description": "Resolved Meta Pixel ID (data-px-meta): the element's own, else the page's, else the store's." },
+                  "pixelTiktok": { "type": "string", "description": "Resolved TikTok Pixel ID (data-px-tiktok), with the same fallback." },
+                  "pixelGoogleAds": { "type": "string", "description": "Resolved Google Ads AW-ID/LABEL (data-px-google-ads), with the same fallback." }
                 }
               },
               "examples": [
@@ -233,13 +233,13 @@
             "visibleOn": {
               "type": "string",
               "enum": ["all", "desktop", "mobile"],
-              "description": "Device visibility, applied as the kui-vis-* CSS class and media queries; nothing detects the device at runtime.",
+              "description": "Device visibility, applied as the vis-* CSS class and media queries; nothing detects the device at runtime.",
               "examples": ["all"]
             },
             "width": {
               "type": "string",
               "enum": ["narrow", "wide", "full"],
-              "description": "Content width. Empty inherits the store default page width token (--kui-landing-width).",
+              "description": "Content width. Empty inherits the store default page width token (--landing-width).",
               "examples": ["narrow"]
             }
           },
@@ -306,13 +306,13 @@
             "visibleOn": {
               "type": "string",
               "enum": ["all", "desktop", "mobile"],
-              "description": "Device visibility, applied as the kui-vis-* CSS class and media queries; nothing detects the device at runtime.",
+              "description": "Device visibility, applied as the vis-* CSS class and media queries; nothing detects the device at runtime.",
               "examples": ["all"]
             },
             "width": {
               "type": "string",
               "enum": ["narrow", "wide", "full"],
-              "description": "Content width. Empty inherits the store default page width token (--kui-landing-width).",
+              "description": "Content width. Empty inherits the store default page width token (--landing-width).",
               "examples": ["narrow"]
             }
           },
@@ -425,22 +425,22 @@
             "event": {
               "type": "string",
               "enum": ["view_content", "add_to_cart", "begin_checkout", "lead"],
-              "description": "Neutral tracking event fired on submit (data-kui-event); the page maps it to each platform's event name.",
+              "description": "Neutral tracking event fired on submit (data-event); the page maps it to each platform's event name.",
               "examples": ["lead"]
             },
             "pixelMeta": {
               "type": "string",
-              "description": "Resolved Meta Pixel ID (data-kui-px-meta): the form's own, else the page's, else the store's.",
+              "description": "Resolved Meta Pixel ID (data-px-meta): the form's own, else the page's, else the store's.",
               "examples": ["123456789012345"]
             },
             "pixelTiktok": {
               "type": "string",
-              "description": "Resolved TikTok Pixel ID (data-kui-px-tiktok), with the same fallback.",
+              "description": "Resolved TikTok Pixel ID (data-px-tiktok), with the same fallback.",
               "examples": ["C4ABCDEFGHIJ12345678"]
             },
             "pixelGoogleAds": {
               "type": "string",
-              "description": "Resolved Google Ads AW-ID/LABEL (data-kui-px-google-ads), with the same fallback.",
+              "description": "Resolved Google Ads AW-ID/LABEL (data-px-google-ads), with the same fallback.",
               "examples": ["AW-123456789/AbC-D_efG"]
             },
             "submitLabel": {
@@ -456,13 +456,13 @@
             "visibleOn": {
               "type": "string",
               "enum": ["all", "desktop", "mobile"],
-              "description": "Device visibility, applied as the kui-vis-* CSS class and media queries; nothing detects the device at runtime.",
+              "description": "Device visibility, applied as the vis-* CSS class and media queries; nothing detects the device at runtime.",
               "examples": ["all"]
             },
             "width": {
               "type": "string",
               "enum": ["narrow", "wide", "full"],
-              "description": "Content width. Empty inherits the store default page width token (--kui-landing-width).",
+              "description": "Content width. Empty inherits the store default page width token (--landing-width).",
               "examples": ["narrow"]
             }
           },
@@ -516,13 +516,13 @@
             "visibleOn": {
               "type": "string",
               "enum": ["all", "desktop", "mobile"],
-              "description": "Device visibility, applied as the kui-vis-* CSS class and media queries; nothing detects the device at runtime.",
+              "description": "Device visibility, applied as the vis-* CSS class and media queries; nothing detects the device at runtime.",
               "examples": ["all"]
             },
             "width": {
               "type": "string",
               "enum": ["narrow", "wide", "full"],
-              "description": "Content width. Empty inherits the store default page width token (--kui-landing-width).",
+              "description": "Content width. Empty inherits the store default page width token (--landing-width).",
               "examples": ["narrow"]
             }
           },
@@ -567,13 +567,13 @@
             "visibleOn": {
               "type": "string",
               "enum": ["all", "desktop", "mobile"],
-              "description": "Device visibility, applied as the kui-vis-* CSS class and media queries; nothing detects the device at runtime.",
+              "description": "Device visibility, applied as the vis-* CSS class and media queries; nothing detects the device at runtime.",
               "examples": ["all"]
             },
             "width": {
               "type": "string",
               "enum": ["narrow", "wide", "full"],
-              "description": "Content width. Empty inherits the store default page width token (--kui-landing-width).",
+              "description": "Content width. Empty inherits the store default page width token (--landing-width).",
               "examples": ["narrow"]
             }
           },
@@ -649,13 +649,13 @@
             "visibleOn": {
               "type": "string",
               "enum": ["all", "desktop", "mobile"],
-              "description": "Device visibility, applied as the kui-vis-* CSS class and media queries; nothing detects the device at runtime.",
+              "description": "Device visibility, applied as the vis-* CSS class and media queries; nothing detects the device at runtime.",
               "examples": ["all"]
             },
             "width": {
               "type": "string",
               "enum": ["narrow", "wide", "full"],
-              "description": "Content width. Empty inherits the store default page width token (--kui-landing-width).",
+              "description": "Content width. Empty inherits the store default page width token (--landing-width).",
               "examples": ["narrow"]
             }
           },
@@ -739,13 +739,13 @@
             "visibleOn": {
               "type": "string",
               "enum": ["all", "desktop", "mobile"],
-              "description": "Device visibility, applied as the kui-vis-* CSS class and media queries; nothing detects the device at runtime.",
+              "description": "Device visibility, applied as the vis-* CSS class and media queries; nothing detects the device at runtime.",
               "examples": ["all"]
             },
             "width": {
               "type": "string",
               "enum": ["narrow", "wide", "full"],
-              "description": "Content width. Empty inherits the store default page width token (--kui-landing-width).",
+              "description": "Content width. Empty inherits the store default page width token (--landing-width).",
               "examples": ["narrow"]
             }
           },
@@ -831,13 +831,13 @@
             "visibleOn": {
               "type": "string",
               "enum": ["all", "desktop", "mobile"],
-              "description": "Device visibility, applied as the kui-vis-* CSS class and media queries; nothing detects the device at runtime.",
+              "description": "Device visibility, applied as the vis-* CSS class and media queries; nothing detects the device at runtime.",
               "examples": ["all"]
             },
             "width": {
               "type": "string",
               "enum": ["narrow", "wide", "full"],
-              "description": "Content width. Empty inherits the store default page width token (--kui-landing-width).",
+              "description": "Content width. Empty inherits the store default page width token (--landing-width).",
               "examples": ["narrow"]
             }
           },
@@ -922,13 +922,13 @@
             "visibleOn": {
               "type": "string",
               "enum": ["all", "desktop", "mobile"],
-              "description": "Device visibility, applied as the kui-vis-* CSS class and media queries; nothing detects the device at runtime.",
+              "description": "Device visibility, applied as the vis-* CSS class and media queries; nothing detects the device at runtime.",
               "examples": ["all"]
             },
             "width": {
               "type": "string",
               "enum": ["narrow", "wide", "full"],
-              "description": "Content width. Empty inherits the store default page width token (--kui-landing-width).",
+              "description": "Content width. Empty inherits the store default page width token (--landing-width).",
               "examples": ["narrow"]
             }
           },
@@ -1015,13 +1015,13 @@
             "visibleOn": {
               "type": "string",
               "enum": ["all", "desktop", "mobile"],
-              "description": "Device visibility, applied as the kui-vis-* CSS class and media queries; nothing detects the device at runtime.",
+              "description": "Device visibility, applied as the vis-* CSS class and media queries; nothing detects the device at runtime.",
               "examples": ["all"]
             },
             "width": {
               "type": "string",
               "enum": ["narrow", "wide", "full"],
-              "description": "Content width. Empty inherits the store default page width token (--kui-landing-width).",
+              "description": "Content width. Empty inherits the store default page width token (--landing-width).",
               "examples": ["narrow"]
             }
           },
@@ -1091,13 +1091,13 @@
             "visibleOn": {
               "type": "string",
               "enum": ["all", "desktop", "mobile"],
-              "description": "Device visibility, applied as the kui-vis-* CSS class and media queries; nothing detects the device at runtime.",
+              "description": "Device visibility, applied as the vis-* CSS class and media queries; nothing detects the device at runtime.",
               "examples": ["all"]
             },
             "width": {
               "type": "string",
               "enum": ["narrow", "wide", "full"],
-              "description": "Content width. Empty inherits the store default page width token (--kui-landing-width).",
+              "description": "Content width. Empty inherits the store default page width token (--landing-width).",
               "examples": ["narrow"]
             }
           },
@@ -1126,7 +1126,7 @@
               "type": "string",
               "description": "Rendered HTML of the nested sections. Only the section renderer produces it; it is never author input.",
               "examples": [
-                "<section class=\"kui-sec kui-sec-text\">…</section>"
+                "<section class=\"sec sec-text\">…</section>"
               ]
             },
             "class": {
@@ -1164,13 +1164,13 @@
             "visibleOn": {
               "type": "string",
               "enum": ["all", "desktop", "mobile"],
-              "description": "Device visibility, applied as the kui-vis-* CSS class and media queries; nothing detects the device at runtime.",
+              "description": "Device visibility, applied as the vis-* CSS class and media queries; nothing detects the device at runtime.",
               "examples": ["all"]
             },
             "width": {
               "type": "string",
               "enum": ["narrow", "wide", "full"],
-              "description": "Content width. Empty inherits the store default page width token (--kui-landing-width).",
+              "description": "Content width. Empty inherits the store default page width token (--landing-width).",
               "examples": ["narrow"]
             }
           },
@@ -1193,7 +1193,7 @@
               "type": "string",
               "description": "Rendered HTML of the nested sections. Only the section renderer produces it; it is never author input.",
               "examples": [
-                "<section class=\"kui-sec kui-sec-text\">…</section>"
+                "<section class=\"sec sec-text\">…</section>"
               ]
             },
             "class": {
@@ -1233,13 +1233,13 @@
             "visibleOn": {
               "type": "string",
               "enum": ["all", "desktop", "mobile"],
-              "description": "Device visibility, applied as the kui-vis-* CSS class and media queries; nothing detects the device at runtime.",
+              "description": "Device visibility, applied as the vis-* CSS class and media queries; nothing detects the device at runtime.",
               "examples": ["all"]
             },
             "width": {
               "type": "string",
               "enum": ["narrow", "wide", "full"],
-              "description": "Content width. Empty inherits the store default page width token (--kui-landing-width).",
+              "description": "Content width. Empty inherits the store default page width token (--landing-width).",
               "examples": ["narrow"]
             }
           },
@@ -1262,7 +1262,7 @@
               "type": "string",
               "description": "Rendered HTML of the nested sections. Only the section renderer produces it; it is never author input.",
               "examples": [
-                "<section class=\"kui-sec kui-sec-text\">…</section>"
+                "<section class=\"sec sec-text\">…</section>"
               ]
             },
             "class": {
@@ -1285,13 +1285,13 @@
             "visibleOn": {
               "type": "string",
               "enum": ["all", "desktop", "mobile"],
-              "description": "Device visibility, applied as the kui-vis-* CSS class and media queries; nothing detects the device at runtime.",
+              "description": "Device visibility, applied as the vis-* CSS class and media queries; nothing detects the device at runtime.",
               "examples": ["all"]
             },
             "width": {
               "type": "string",
               "enum": ["narrow", "wide", "full"],
-              "description": "Content width. Empty inherits the store default page width token (--kui-landing-width).",
+              "description": "Content width. Empty inherits the store default page width token (--landing-width).",
               "examples": ["narrow"]
             }
           },
@@ -1366,13 +1366,13 @@
             "visibleOn": {
               "type": "string",
               "enum": ["all", "desktop", "mobile"],
-              "description": "Device visibility, applied as the kui-vis-* CSS class and media queries; nothing detects the device at runtime.",
+              "description": "Device visibility, applied as the vis-* CSS class and media queries; nothing detects the device at runtime.",
               "examples": ["all"]
             },
             "width": {
               "type": "string",
               "enum": ["narrow", "wide", "full"],
-              "description": "Content width. Empty inherits the store default page width token (--kui-landing-width).",
+              "description": "Content width. Empty inherits the store default page width token (--landing-width).",
               "examples": ["narrow"]
             }
           },
@@ -1435,13 +1435,13 @@
             "visibleOn": {
               "type": "string",
               "enum": ["all", "desktop", "mobile"],
-              "description": "Device visibility, applied as the kui-vis-* CSS class and media queries; nothing detects the device at runtime.",
+              "description": "Device visibility, applied as the vis-* CSS class and media queries; nothing detects the device at runtime.",
               "examples": ["all"]
             },
             "width": {
               "type": "string",
               "enum": ["narrow", "wide", "full"],
-              "description": "Content width. Empty inherits the store default page width token (--kui-landing-width).",
+              "description": "Content width. Empty inherits the store default page width token (--landing-width).",
               "examples": ["narrow"]
             }
           },
@@ -1504,13 +1504,13 @@
             "visibleOn": {
               "type": "string",
               "enum": ["all", "desktop", "mobile"],
-              "description": "Device visibility, applied as the kui-vis-* CSS class and media queries; nothing detects the device at runtime.",
+              "description": "Device visibility, applied as the vis-* CSS class and media queries; nothing detects the device at runtime.",
               "examples": ["all"]
             },
             "width": {
               "type": "string",
               "enum": ["narrow", "wide", "full"],
-              "description": "Content width. Empty inherits the store default page width token (--kui-landing-width).",
+              "description": "Content width. Empty inherits the store default page width token (--landing-width).",
               "examples": ["narrow"]
             }
           },
@@ -1534,7 +1534,7 @@
               "type": "string",
               "description": "Rendered HTML of the nested sections. Only the section renderer produces it; it is never author input.",
               "examples": [
-                "<section class=\"kui-sec kui-sec-text\">…</section>"
+                "<section class=\"sec sec-text\">…</section>"
               ]
             },
             "class": {
@@ -1562,13 +1562,13 @@
             "visibleOn": {
               "type": "string",
               "enum": ["all", "desktop", "mobile"],
-              "description": "Device visibility, applied as the kui-vis-* CSS class and media queries; nothing detects the device at runtime.",
+              "description": "Device visibility, applied as the vis-* CSS class and media queries; nothing detects the device at runtime.",
               "examples": ["all"]
             },
             "width": {
               "type": "string",
               "enum": ["narrow", "wide", "full"],
-              "description": "Content width. Empty inherits the store default page width token (--kui-landing-width).",
+              "description": "Content width. Empty inherits the store default page width token (--landing-width).",
               "examples": ["narrow"]
             }
           },

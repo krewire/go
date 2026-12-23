@@ -1,4 +1,4 @@
-<header class="navbar" data-kui-component="Navbar">
+<header class="navbar" data-component="Navbar">
   <div class="container flex items-center justify-between gap-3 py-3.5">
     <div class="navbar-brand-slot flex items-center gap-3 min-w-0">
       <if={showSidebarToggle}>
@@ -44,13 +44,13 @@
   </div>
 
   <!-- Mobile navigation drawer -->
-  <div id="nav-mobile-menu" class="drawer drawer-right lg:hidden" role="dialog" aria-modal="true" aria-label="Menu" data-kui-drawer="nav-mobile-menu" data-kui-component="Drawer">
+  <div id="nav-mobile-menu" class="drawer drawer-right lg:hidden" role="dialog" aria-modal="true" aria-label="Menu" data-drawer="nav-mobile-menu" data-component="Drawer">
     <div class="drawer-panel max-w-sm sm:max-w-md w-full">
       <div class="drawer-head">
         <div class="drawer-title-area">
           <h3 class="drawer-title">Menu</h3>
         </div>
-        <button type="button" class="drawer-close" aria-label="Close drawer" data-kui-drawer-close="nav-mobile-menu">
+        <button type="button" class="drawer-close" aria-label="Close drawer" data-drawer-close="nav-mobile-menu">
           ✕
         </button>
       </div>
@@ -84,7 +84,7 @@
       </div>
     </div>
   </div>
-  <div id="nav-mobile-menu-backdrop" class="drawer-backdrop lg:hidden" data-kui-drawer-backdrop="nav-mobile-menu" data-kui-drawer-close="nav-mobile-menu" aria-hidden="true"></div>
+  <div id="nav-mobile-menu-backdrop" class="drawer-backdrop lg:hidden" data-drawer-backdrop="nav-mobile-menu" data-drawer-close="nav-mobile-menu" aria-hidden="true"></div>
 </header>
 
 <script>

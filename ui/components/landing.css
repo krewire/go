@@ -1,89 +1,89 @@
 /* Landing-page sections (pack "landing").
    Store-wide defaults are design tokens: a page sets them once on its root
-   (kui-landing plus a kui-pw-* and kui-font-* class) and every section
+   (landing plus a pw-* and font-* class) and every section
    inherits them unless it sets its own width. */
 :root {
-  --kui-landing-width: 72rem;
-  --kui-landing-width-narrow: 48rem;
-  --kui-landing-width-wide: 90rem;
-  --kui-landing-font: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --kui-landing-gap: 1.5rem;
+  --landing-width: 72rem;
+  --landing-width-narrow: 48rem;
+  --landing-width-wide: 90rem;
+  --landing-font: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --landing-gap: 1.5rem;
 }
-.kui-landing { font-family: var(--kui-landing-font); color: var(--fg, #0B1F3B); }
-.kui-landing.kui-pw-narrow { --kui-landing-width: var(--kui-landing-width-narrow); }
-.kui-landing.kui-pw-wide { --kui-landing-width: var(--kui-landing-width-wide); }
-.kui-landing.kui-pw-full { --kui-landing-width: 100%; }
-.kui-landing.kui-font-serif { --kui-landing-font: Georgia, 'Times New Roman', serif; }
-.kui-landing.kui-font-mono { --kui-landing-font: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-.kui-landing.kui-font-display { --kui-landing-font: Outfit, Inter, system-ui, sans-serif; }
+.landing { font-family: var(--landing-font); color: var(--fg, #0B1F3B); }
+.landing.pw-narrow { --landing-width: var(--landing-width-narrow); }
+.landing.pw-wide { --landing-width: var(--landing-width-wide); }
+.landing.pw-full { --landing-width: 100%; }
+.landing.font-serif { --landing-font: Georgia, 'Times New Roman', serif; }
+.landing.font-mono { --landing-font: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+.landing.font-display { --landing-font: Outfit, Inter, system-ui, sans-serif; }
 
-.kui-sec { box-sizing: border-box; width: 100%; padding: 2.5rem 1rem; font-family: var(--kui-landing-font); }
-.kui-sec-inner { box-sizing: border-box; max-width: var(--kui-landing-width); margin: 0 auto; }
+.sec { box-sizing: border-box; width: 100%; padding: 2.5rem 1rem; font-family: var(--landing-font); }
+.sec-inner { box-sizing: border-box; max-width: var(--landing-width); margin: 0 auto; }
 /* A nested section lives inside its container's width. */
-.kui-sec .kui-sec { padding-left: 0; padding-right: 0; }
-.kui-sec .kui-sec-inner { max-width: none; }
+.sec .sec { padding-left: 0; padding-right: 0; }
+.sec .sec-inner { max-width: none; }
 
-.kui-sec.kui-sp-none { padding-top: 0; padding-bottom: 0; }
-.kui-sec.kui-sp-sm { padding-top: 1rem; padding-bottom: 1rem; }
-.kui-sec.kui-sp-md { padding-top: 2.5rem; padding-bottom: 2.5rem; }
-.kui-sec.kui-sp-lg { padding-top: 4rem; padding-bottom: 4rem; }
-.kui-sec.kui-sp-xl { padding-top: 6rem; padding-bottom: 6rem; }
+.sec.sp-none { padding-top: 0; padding-bottom: 0; }
+.sec.sp-sm { padding-top: 1rem; padding-bottom: 1rem; }
+.sec.sp-md { padding-top: 2.5rem; padding-bottom: 2.5rem; }
+.sec.sp-lg { padding-top: 4rem; padding-bottom: 4rem; }
+.sec.sp-xl { padding-top: 6rem; padding-bottom: 6rem; }
 
-.kui-sec.kui-w-narrow > .kui-sec-inner { max-width: var(--kui-landing-width-narrow); }
-.kui-sec.kui-w-wide > .kui-sec-inner { max-width: var(--kui-landing-width-wide); }
-.kui-sec.kui-w-full > .kui-sec-inner { max-width: none; }
+.sec.w-narrow > .sec-inner { max-width: var(--landing-width-narrow); }
+.sec.w-wide > .sec-inner { max-width: var(--landing-width-wide); }
+.sec.w-full > .sec-inner { max-width: none; }
 
-.kui-sec.kui-bg-subtle { background: var(--bg-2, #f2ede4); }
-.kui-sec.kui-bg-muted { background: var(--bg-3, #e8e2d5); }
-.kui-sec.kui-bg-primary { background: var(--primary, #39D353); color: var(--primary-content, #0B1F3B); }
-.kui-sec.kui-bg-dark { background: #0B1F3B; color: #FAF8F4; }
+.sec.bg-subtle { background: var(--bg-2, #f2ede4); }
+.sec.bg-muted { background: var(--bg-3, #e8e2d5); }
+.sec.bg-primary { background: var(--primary, #39D353); color: var(--primary-content, #0B1F3B); }
+.sec.bg-dark { background: #0B1F3B; color: #FAF8F4; }
 
 /* Device visibility: CSS only, never a script. */
 @media (max-width: 767.98px) {
-  .kui-vis-desktop { display: none !important; }
+  .vis-desktop { display: none !important; }
 }
 @media (min-width: 768px) {
-  .kui-vis-mobile { display: none !important; }
+  .vis-mobile { display: none !important; }
 }
 
-.kui-sec-heading { margin: 0 0 1rem; line-height: 1.2; letter-spacing: -0.02em; }
-h1.kui-sec-heading { font-size: clamp(2rem, 5vw, 3rem); }
-h2.kui-sec-heading { font-size: clamp(1.5rem, 3.5vw, 2.25rem); }
-h3.kui-sec-heading { font-size: 1.5rem; }
-h4.kui-sec-heading { font-size: 1.25rem; }
-.kui-al-left { text-align: left; }
-.kui-al-center { text-align: center; }
-.kui-al-right { text-align: right; }
+.sec-heading { margin: 0 0 1rem; line-height: 1.2; letter-spacing: -0.02em; }
+h1.sec-heading { font-size: clamp(2rem, 5vw, 3rem); }
+h2.sec-heading { font-size: clamp(1.5rem, 3.5vw, 2.25rem); }
+h3.sec-heading { font-size: 1.5rem; }
+h4.sec-heading { font-size: 1.25rem; }
+.al-left { text-align: left; }
+.al-center { text-align: center; }
+.al-right { text-align: right; }
 
-.kui-sbtn {
+.sbtn {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
   min-height: 2.75rem; padding: 0.6rem 1.25rem; border-radius: var(--radius, 10px);
   font-weight: 700; text-decoration: none; border: 1px solid transparent;
   transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s ease, border-color 0.16s ease;
 }
-.kui-sbtn:hover { transform: translateY(-1px); }
-.kui-sbtn:focus-visible { outline: 2px solid var(--primary, #39D353); outline-offset: 2px; }
-.kui-sbtn-primary {
+.sbtn:hover { transform: translateY(-1px); }
+.sbtn:focus-visible { outline: 2px solid var(--primary, #39D353); outline-offset: 2px; }
+.sbtn-primary {
   background: linear-gradient(135deg, var(--primary, #39D353), color-mix(in srgb, var(--primary, #39D353) 65%, var(--secondary, #00D1C1)));
   color: var(--primary-content, #0B1F3B);
   box-shadow: 0 6px 20px rgba(57, 211, 83, 0.25);
 }
-.kui-sbtn-primary:hover { box-shadow: 0 10px 28px rgba(0, 209, 193, 0.32); }
-.kui-sbtn-secondary {
+.sbtn-primary:hover { box-shadow: 0 10px 28px rgba(0, 209, 193, 0.32); }
+.sbtn-secondary {
   background: var(--surface-glass, var(--bg-2, #f2ede4));
   backdrop-filter: blur(10px);
   color: var(--fg, #0B1F3B);
   border-color: var(--border-glass, var(--border-color, #d6cfc2));
 }
-.kui-sbtn-ghost { background: transparent; color: inherit; border-color: currentColor; }
+.sbtn-ghost { background: transparent; color: inherit; border-color: currentColor; }
 
-.kui-cols { display: grid; gap: var(--kui-landing-gap); grid-template-columns: 1fr; }
+.cols { display: grid; gap: var(--landing-gap); grid-template-columns: 1fr; }
 @media (min-width: 768px) {
-  .kui-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .kui-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .kui-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
-.kui-sr-only {
+.sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }

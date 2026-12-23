@@ -71,7 +71,7 @@ func newJob(el js.Value, name string) (*job, error) {
 	if err != nil {
 		return nil, err
 	}
-	fiber, err := component.NewFiber(name, attrOr(el, "data-kui-key", ""), props)
+	fiber, err := component.NewFiber(name, attrOr(el, "data-key", ""), props)
 	if err != nil {
 		return nil, err
 	}

@@ -50,7 +50,7 @@ func atomicProbeSite(t *testing.T, names ...string) string {
 	}
 	write("pages/index.kiw", "<p>atoms</p>")
 	write("layouts/Base.kiw", `<!DOCTYPE html><html><head><title>t</title></head><body>{{.Content}}</body></html>`)
-	write("components/Probe.kiw", `<div data-kui-component="Probe">{{.Body}}</div>`)
+	write("components/Probe.kiw", `<div data-component="Probe">{{.Body}}</div>`)
 	body := "<p>probed</p>"
 	for _, n := range names {
 		body += "\n<" + n + " Text=\"probe\" />"
@@ -70,17 +70,17 @@ func TestUIAtomicComponentsRender(t *testing.T) {
 		name string
 		want string
 	}{
-		{"List", `<ul class="kui-list`},
-		{"Code", `<code class="kui-code`},
-		{"Kbd", `<kbd class="kui-kbd`},
+		{"List", `<ul class="list`},
+		{"Code", `<code class="code`},
+		{"Kbd", `<kbd class="kbd`},
 		{"Progress", `role="progressbar"`},
-		{"Avatar", `data-kui-component="Avatar"`},
-		{"Spinner", `data-kui-component="Spinner"`},
+		{"Avatar", `data-component="Avatar"`},
+		{"Spinner", `data-component="Spinner"`},
 		{"Tabs", `role="tablist"`},
 		{"Tooltip", `role="tooltip"`},
-		{"Collapse", `<details class="kui-collapse`},
-		{"Breadcrumb", `<nav class="kui-breadcrumb`},
-		{"BreadcrumbItem", `kui-breadcrumb-item`},
+		{"Collapse", `<details class="collapse`},
+		{"Breadcrumb", `<nav class="breadcrumb`},
+		{"BreadcrumbItem", `breadcrumb-item`},
 	}
 	names := make([]string, 0, len(cases))
 	for _, c := range cases {

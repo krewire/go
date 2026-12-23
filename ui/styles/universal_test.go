@@ -61,7 +61,7 @@ func TestExtendedAndArbitraryUtilities(t *testing.T) {
 	}
 
 	for _, tc := range cases {
-		rule, ok := styles.ResolveUtilityWithPrefix(tc.cls, styles.DefaultPrefix)
+		rule, ok := styles.ResolveUtilityWithPrefix(tc.cls, "kui-")
 		if !ok {
 			t.Errorf("ResolveUtilityWithPrefix(%q) returned ok=false", tc.cls)
 			continue
@@ -72,7 +72,7 @@ func TestExtendedAndArbitraryUtilities(t *testing.T) {
 	}
 
 	// Reject unsafe arbitrary values
-	if _, ok := styles.ResolveUtilityWithPrefix("kui-bg-[url(javascript:alert(1))]", styles.DefaultPrefix); ok {
+	if _, ok := styles.ResolveUtilityWithPrefix("kui-bg-[url(javascript:alert(1))]", "kui-"); ok {
 		t.Error("expected unsafe arbitrary value with url() to be rejected")
 	}
 }

@@ -86,7 +86,7 @@ export function reactive<T extends Record<string, unknown>>(target: T): T {
 
 export type BehaviorName = "toggle" | "tabs" | "modal" | "dropdown" | "toast" | "theme" | "fx";
 
-export function compileRuntimeBanner(prefix = "kui-", behaviors: BehaviorName[] = ["toggle", "tabs", "modal", "theme", "fx"]): string {
+export function compileRuntimeBanner(prefix = "", behaviors: BehaviorName[] = ["toggle", "tabs", "modal", "theme", "fx"]): string {
   const list = [...new Set(behaviors)].sort().join(",");
   return `/* @krewire/ui/runtime prefix=${prefix} behaviors=${list} */`;
 }

@@ -23,14 +23,14 @@ func TestMountTemplateFuncEmitsMarkers(t *testing.T) {
 	html := string(body)
 
 	for _, want := range []string{
-		`data-kui-mount="Counter"`,
-		`data-kui-hydrate="load"`,
-		`data-kui-props="{`,
+		`data-mount="Counter"`,
+		`data-hydrate="load"`,
+		`data-props="{`,
 		// SSR content stays fully rendered inside the mount wrapper.
 		`<span class="count">0</span>`,
 		`<button type="button">+1</button>`,
 		// Scoped component CSS contract unchanged.
-		`data-kui-component="Counter"`,
+		`data-component="Counter"`,
 	} {
 		if !strings.Contains(html, want) {
 			t.Errorf("mount html missing %q\n got %q", want, html[:min(len(html), 800)])
@@ -41,7 +41,7 @@ func TestMountTemplateFuncEmitsMarkers(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(css), `[data-kui-component="Counter"]`) {
+	if !strings.Contains(string(css), `[data-component="Counter"]`) {
 		t.Errorf("scoped css missing Counter: %s", string(css))
 	}
 }
@@ -116,11 +116,11 @@ layout: Base
 	html := string(body)
 
 	for _, want := range []string{
-		`data-kui-mount="Counter"`,
-		`data-kui-hydrate="load"`,
-		`data-kui-props="`,
+		`data-mount="Counter"`,
+		`data-hydrate="load"`,
+		`data-props="`,
 		`&#34;initial&#34;:5`,
-		`data-kui-component="Counter"`,
+		`data-component="Counter"`,
 		`<span>5</span>`,
 	} {
 		if !strings.Contains(html, want) {
@@ -166,10 +166,10 @@ func TestMountSvelteAndVue(t *testing.T) {
 		t.Fatalf("renderMountSvelte failed: %v", err)
 	}
 	s := string(svelteHTML)
-	if !strings.Contains(s, `data-kui-framework="svelte"`) {
+	if !strings.Contains(s, `data-framework="svelte"`) {
 		t.Errorf("expected svelte framework attribute: %s", s)
 	}
-	if !strings.Contains(s, `data-kui-mount="Counter"`) {
+	if !strings.Contains(s, `data-mount="Counter"`) {
 		t.Errorf("expected Counter mount attribute: %s", s)
 	}
 
@@ -178,10 +178,10 @@ func TestMountSvelteAndVue(t *testing.T) {
 		t.Fatalf("renderMountVue failed: %v", err)
 	}
 	v := string(vueHTML)
-	if !strings.Contains(v, `data-kui-framework="vue"`) {
+	if !strings.Contains(v, `data-framework="vue"`) {
 		t.Errorf("expected vue framework attribute: %s", v)
 	}
-	if !strings.Contains(v, `data-kui-mount="VueWidget"`) {
+	if !strings.Contains(v, `data-mount="VueWidget"`) {
 		t.Errorf("expected VueWidget mount attribute: %s", v)
 	}
 }

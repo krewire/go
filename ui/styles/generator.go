@@ -95,8 +95,8 @@ var breakpoints = map[string]string{
 }
 
 // ResolveUtility parses a class name and generates a CSS Rule if it is a valid utility.
-// DefaultPrefix is the default scoped CSS prefix for KrewireCSS utilities.
-const DefaultPrefix = "kui-"
+// DefaultPrefix is the default CSS prefix for KrewireCSS (empty = prefix-free).
+const DefaultPrefix = ""
 
 func ResolveUtility(rawClass string) (*Rule, bool) {
 	return ResolveUtilityWithPrefix(rawClass, "")

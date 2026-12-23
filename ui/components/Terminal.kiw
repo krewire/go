@@ -1,7 +1,7 @@
 <div class="terminal {class}"
      style?={style}
      id?={id}
-     data-kui-component="Terminal">
+     data-component="Terminal">
   <if={title}>
   <div class="terminal-bar">
     <div class="terminal-dots" aria-hidden="true">
@@ -14,8 +14,8 @@
       <button type="button"
               class="terminal-copy-btn"
               aria-label="Copy command to clipboard"
-              data-kui-copy-target=".terminal-code, code"
-              data-kui-copied-text="✓ Copied!">Copy</button>
+              data-copy-target=".terminal-code, code"
+              data-copied-text="✓ Copied!">Copy</button>
     </if>
   </div>
   </if>
@@ -26,8 +26,8 @@
       <button type="button"
               class="terminal-copy-btn shrink-0 ml-auto"
               aria-label="Copy command to clipboard"
-              data-kui-copy-target=".terminal-code, code"
-              data-kui-copied-text="✓ Copied!">Copy</button>
+              data-copy-target=".terminal-code, code"
+              data-copied-text="✓ Copied!">Copy</button>
     <else if={(!title && actions)}>
       {actions}
     </if>

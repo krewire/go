@@ -175,7 +175,7 @@ func TestSSREqualsSSG(t *testing.T) {
 	if string(want) != string(static) {
 		t.Error("output differs from testdata/index.golden.html (run go test -update after reviewing)")
 	}
-	for _, s := range []string{`<main class="kui-landing kui-pw-wide kui-font-serif" data-kui-page="index">`, "Saved footer block"} {
+	for _, s := range []string{`<main class="landing pw-wide font-serif" data-page="index">`, "Saved footer block"} {
 		if !strings.Contains(string(static), s) {
 			t.Errorf("output lacks %q", s)
 		}
@@ -201,7 +201,7 @@ func TestSSRIgnoresUserAgent(t *testing.T) {
 			t.Errorf("output for %q differs from the output without a user agent", ua)
 		}
 	}
-	for _, class := range []string{"kui-vis-desktop", "kui-vis-mobile"} {
+	for _, class := range []string{"vis-desktop", "vis-mobile"} {
 		if !strings.Contains(first, class) {
 			t.Errorf("device visibility class %s missing", class)
 		}
@@ -231,11 +231,11 @@ func TestUnknownSectionType(t *testing.T) {
 	store := testStore(t)
 	page := fixture(t)
 	prod := render(t, newTestRenderer(t, store, false), Request{Tenant: "acme"}, page)
-	if strings.Contains(prod, "hologram") || strings.Contains(prod, "kui-sec-unknown") {
+	if strings.Contains(prod, "hologram") || strings.Contains(prod, "sec-unknown") {
 		t.Error("production must render nothing for an unknown section type")
 	}
 	preview := render(t, newTestRenderer(t, store, true), Request{Tenant: "acme"}, page)
-	if !strings.Contains(preview, `data-kui-unknown-type="hologram"`) {
+	if !strings.Contains(preview, `data-unknown-type="hologram"`) {
 		t.Error("preview must render a placeholder for an unknown section type")
 	}
 	for _, out := range []string{prod, preview} {
@@ -261,7 +261,7 @@ func TestLinks(t *testing.T) {
 			t.Errorf("missing %s", want)
 		}
 	}
-	if !strings.Contains(out, `<a class="kui-snav-link" href="/">Gone</a>`) {
+	if !strings.Contains(out, `<a class="snav-link" href="/">Gone</a>`) {
 		t.Error("a link to a deleted page must fall back to the home page")
 	}
 

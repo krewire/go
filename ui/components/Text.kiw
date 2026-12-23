@@ -1,33 +1,33 @@
 <if={as == "span"}>
-<span class="kui-text {size ? 'kui-text-' + size : ''} {color ? 'kui-text-' + color : ''} {weight ? 'kui-text-' + weight : ''} {class}" id?={id} data-kui-component="Text"><if={body}>{body}<else>{text}</if></span>
+<span class="text {size ? 'text-' + size : ''} {color ? 'text-' + color : ''} {weight ? 'text-' + weight : ''} {class}" id?={id} data-component="Text"><if={body}>{body}<else>{text}</if></span>
 <else if={as == "small"}>
-<small class="kui-text {size ? 'kui-text-' + size : 'kui-text-sm'} {color ? 'kui-text-' + color : ''} {weight ? 'kui-text-' + weight : ''} {class}" id?={id} data-kui-component="Text"><if={body}>{body}<else>{text}</if></small>
+<small class="text {size ? 'text-' + size : 'text-sm'} {color ? 'text-' + color : ''} {weight ? 'text-' + weight : ''} {class}" id?={id} data-component="Text"><if={body}>{body}<else>{text}</if></small>
 <else if={as == "strong"}>
-<strong class="kui-text {size ? 'kui-text-' + size : ''} {color ? 'kui-text-' + color : ''} kui-text-bold {class}" id?={id} data-kui-component="Text"><if={body}>{body}<else>{text}</if></strong>
+<strong class="text {size ? 'text-' + size : ''} {color ? 'text-' + color : ''} text-bold {class}" id?={id} data-component="Text"><if={body}>{body}<else>{text}</if></strong>
 <else>
-<p class="kui-text {size ? 'kui-text-' + size : ''} {color ? 'kui-text-' + color : ''} {weight ? 'kui-text-' + weight : ''} {class}" id?={id} data-kui-component="Text"><if={body}>{body}<else>{text}</if></p>
+<p class="text {size ? 'text-' + size : ''} {color ? 'text-' + color : ''} {weight ? 'text-' + weight : ''} {class}" id?={id} data-component="Text"><if={body}>{body}<else>{text}</if></p>
 </if>
 
 <style>
-.kui-text {
+.text {
   font-family: inherit;
   line-height: 1.6;
   margin-top: 0;
   margin-bottom: 0.5rem;
 }
-.kui-text-xs { font-size: 0.75rem; }
-.kui-text-sm { font-size: 0.875rem; }
-.kui-text-base { font-size: 1rem; }
-.kui-text-lg { font-size: 1.125rem; }
-.kui-text-xl { font-size: 1.25rem; }
+.text-xs { font-size: 0.75rem; }
+.text-sm { font-size: 0.875rem; }
+.text-base { font-size: 1rem; }
+.text-lg { font-size: 1.125rem; }
+.text-xl { font-size: 1.25rem; }
 
-.kui-text-default { color: var(--fg, #1c1917); }
-.kui-text-muted { color: var(--muted, #57677d); }
-.kui-text-primary { color: var(--primary, #10b981); }
-.kui-text-error { color: var(--error, #FF3B2E); }
+.text-default { color: var(--fg, #1c1917); }
+.text-muted { color: var(--muted, #57677d); }
+.text-primary { color: var(--primary, #10b981); }
+.text-error { color: var(--error, #FF3B2E); }
 
-.kui-text-normal { font-weight: 400; }
-.kui-text-medium { font-weight: 500; }
-.kui-text-semibold { font-weight: 600; }
-.kui-text-bold { font-weight: 700; }
+.text-normal { font-weight: 400; }
+.text-medium { font-weight: 500; }
+.text-semibold { font-weight: 600; }
+.text-bold { font-weight: 700; }
 </style>

@@ -1,4 +1,4 @@
-<label class="kui-radio-label {class}" class:is-disabled={disabled} {id ? 'id="' + id + '-label"' : ''} data-kui-component="Radio">
+<label class="radio-label {class}" class:is-disabled={disabled} {id ? 'id="' + id + '-label"' : ''} data-component="Radio">
   <input
     type="radio"
     name="{name}"
@@ -7,16 +7,16 @@
     checked?={checked}
     required?={required}
     disabled?={disabled}
-    class="kui-radio-input"
+    class="radio-input"
   >
-  <span class="kui-radio-circle" aria-hidden="true">
-    <span class="kui-radio-dot"></span>
+  <span class="radio-circle" aria-hidden="true">
+    <span class="radio-dot"></span>
   </span>
-  <span class="kui-radio-text"><if={body}>{body}<else>{label}</if></span>
+  <span class="radio-text"><if={body}>{body}<else>{label}</if></span>
 </label>
 
 <style>
-.kui-radio-label {
+.radio-label {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
@@ -26,18 +26,18 @@
   cursor: pointer;
   user-select: none;
 }
-.kui-radio-label.is-disabled {
+.radio-label.is-disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
-.kui-radio-input {
+.radio-input {
   position: absolute;
   opacity: 0;
   width: 0;
   height: 0;
   margin: 0;
 }
-.kui-radio-circle {
+.radio-circle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -50,20 +50,20 @@
   transition: background-color 0.15s ease;
   flex-shrink: 0;
 }
-.kui-radio-dot {
+.radio-dot {
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;
   background: var(--primary-content, #1c1917);
   display: none;
 }
-.kui-radio-input:checked + .kui-radio-circle {
+.radio-input:checked + .radio-circle {
   background: var(--primary, #10b981);
 }
-.kui-radio-input:checked + .kui-radio-circle .kui-radio-dot {
+.radio-input:checked + .radio-circle .radio-dot {
   display: block;
 }
-.kui-radio-input:focus-visible + .kui-radio-circle {
+.radio-input:focus-visible + .radio-circle {
   outline: 2px solid var(--primary, #10b981);
   outline-offset: 2px;
 }

@@ -1,41 +1,41 @@
 <if={ordered}>
-<ol class="kui-list {style ? 'kui-list-' + style : 'kui-list-decimal'} {spacing ? 'kui-list-gap-' + spacing : 'kui-list-gap-sm'} {class}"
+<ol class="list {style ? 'list-' + style : 'list-decimal'} {spacing ? 'list-gap-' + spacing : 'list-gap-sm'} {class}"
     id?={id}
-    data-kui-component="List">
+    data-component="List">
   {body}
 </ol>
 <else>
-<ul class="kui-list {style ? 'kui-list-' + style : 'kui-list-disc'} {spacing ? 'kui-list-gap-' + spacing : 'kui-list-gap-sm'} {class}"
+<ul class="list {style ? 'list-' + style : 'list-disc'} {spacing ? 'list-gap-' + spacing : 'list-gap-sm'} {class}"
     id?={id}
-    data-kui-component="List">
+    data-component="List">
   {body}
 </ul>
 </if>
 
 <style>
-.kui-list {
+.list {
   box-sizing: border-box;
   color: var(--fg, #1c1917);
   font-size: 0.95rem;
   line-height: 1.6;
 }
 /* Markers: each <li> owns its own so a nested list can restyle independently. */
-.kui-list > li {
+.list > li {
   margin-bottom: 0.25rem;
 }
-.kui-list-disc { list-style: disc; padding-left: 1.5rem; }
-.kui-list-decimal { list-style: decimal; padding-left: 1.5rem; }
-.kui-list-none { list-style: none; padding-left: 0; }
-.kui-list-circle { list-style: circle; padding-left: 1.5rem; }
-.kui-list-square { list-style: square; padding-left: 1.5rem; }
+.list-disc { list-style: disc; padding-left: 1.5rem; }
+.list-decimal { list-style: decimal; padding-left: 1.5rem; }
+.list-none { list-style: none; padding-left: 0; }
+.list-circle { list-style: circle; padding-left: 1.5rem; }
+.list-square { list-style: square; padding-left: 1.5rem; }
 /* A dash reads as secondary to the primary list, so nesting stays legible. */
-.kui-list-dash > li::marker { content: "— "; }
+.list-dash > li::marker { content: "— "; }
 
-.kui-list-gap-none > li { margin-bottom: 0; }
-.kui-list-gap-sm > li { margin-bottom: 0.25rem; }
-.kui-list-gap-md > li { margin-bottom: 0.5rem; }
-.kui-list-gap-lg > li { margin-bottom: 1rem; }
+.list-gap-none > li { margin-bottom: 0; }
+.list-gap-sm > li { margin-bottom: 0.25rem; }
+.list-gap-md > li { margin-bottom: 0.5rem; }
+.list-gap-lg > li { margin-bottom: 1rem; }
 
-.kui-list-muted { color: var(--muted, #57677d); }
-.kui-list-primary > li::marker { color: var(--primary, #10b981); }
+.list-muted { color: var(--muted, #57677d); }
+.list-primary > li::marker { color: var(--primary, #10b981); }
 </style>

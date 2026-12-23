@@ -1,9 +1,9 @@
-<kbd class="kui-kbd {size ? 'kui-kbd-' + size : 'kui-kbd-md'} {class}" id?={id} data-kui-component="Kbd"><if={body}>{body}<else>{text}</if></kbd>
+<kbd class="kbd {size ? 'kbd-' + size : 'kbd-md'} {class}" id?={id} data-component="Kbd"><if={body}>{body}<else>{text}</if></kbd>
 
 <style>
 /* Kbd renders a keycap. It is decoration around an already-readable label, so
    it is never announced on its own — callers put the shortcut in the text. */
-.kui-kbd {
+.kbd {
   font-family: var(--ui-font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
   font-weight: 700;
   line-height: 1;
@@ -15,7 +15,7 @@
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
   white-space: nowrap;
 }
-.kui-kbd-sm { font-size: 0.7rem; padding: 0.2rem 0.35rem; }
-.kui-kbd-md { font-size: 0.78rem; padding: 0.3rem 0.5rem; }
-.kui-kbd-lg { font-size: 0.9rem; padding: 0.4rem 0.65rem; }
+.kbd-sm { font-size: 0.7rem; padding: 0.2rem 0.35rem; }
+.kbd-md { font-size: 0.78rem; padding: 0.3rem 0.5rem; }
+.kbd-lg { font-size: 0.9rem; padding: 0.4rem 0.65rem; }
 </style>

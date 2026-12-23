@@ -1,5 +1,5 @@
-<div class="kui-table-wrapper {class}" class:is-bordered={bordered} id?={id} data-kui-component="Table">
-  <table class="kui-table" class:is-striped={striped} class:is-hover={hover}>
+<div class="table-wrapper {class}" class:is-bordered={bordered} id?={id} data-component="Table">
+  <table class="table" class:is-striped={striped} class:is-hover={hover}>
     <if={headers}>
       <thead>
         <tr>
@@ -26,18 +26,18 @@
 </div>
 
 <style>
-.kui-table-wrapper {
+.table-wrapper {
   width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   border-radius: var(--radius, 10px);
   box-sizing: border-box;
 }
-.kui-table-wrapper.is-bordered {
+.table-wrapper.is-bordered {
   border: 1px solid var(--border-subtle, var(--border));
   box-shadow: var(--shadow-sm, 0 1px 2px 0 rgba(0, 0, 0, 0.05));
 }
-.kui-table {
+.table {
   width: 100%;
   border-collapse: collapse;
   text-align: left;
@@ -46,7 +46,7 @@
   background: var(--surface-glass, var(--surface, #ffffff));
   backdrop-filter: blur(12px);
 }
-.kui-table th {
+.table th {
   padding: 0.6rem 0.85rem;
   font-weight: 800;
   text-transform: uppercase;
@@ -57,37 +57,37 @@
   border-bottom: 1px solid var(--border-glass, var(--border));
   white-space: nowrap;
 }
-.kui-table td {
+.table td {
   padding: 0.65rem 0.85rem;
   border-bottom: 1px solid var(--border-subtle, var(--border));
 }
 @media (min-width: 640px) {
-  .kui-table {
+  .table {
     font-size: 0.9rem;
   }
-  .kui-table th {
+  .table th {
     padding: 0.7rem 1rem;
     font-size: 0.75rem;
   }
-  .kui-table td {
+  .table td {
     padding: 0.75rem 1rem;
   }
 }
 @media (min-width: 1024px) {
-  .kui-table th {
+  .table th {
     padding: 0.85rem 1.25rem;
   }
-  .kui-table td {
+  .table td {
     padding: 0.85rem 1.25rem;
   }
 }
-.kui-table tr:last-child td {
+.table tr:last-child td {
   border-bottom: none;
 }
-.kui-table.is-striped tbody tr:nth-child(even) {
+.table.is-striped tbody tr:nth-child(even) {
   background: var(--bg-2, #f2ede4);
 }
-.kui-table.is-hover tbody tr:hover {
+.table.is-hover tbody tr:hover {
   background: rgba(57, 211, 83, 0.08);
 }
 </style>

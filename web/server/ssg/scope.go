@@ -12,7 +12,8 @@ import (
 	"golang.org/x/net/html/atom"
 )
 
-func scopeFragment(name, body string) (template.HTML, error) {
+func scopeFragment(name, body, prefix string) (template.HTML, error) {
+	attrName := "data-" + prefix + "component"
 	frag, err := html.ParseFragment(strings.NewReader(body), &html.Node{
 		Type:     html.ElementNode,
 		Data:     "body",
@@ -26,11 +27,11 @@ func scopeFragment(name, body string) (template.HTML, error) {
 		return template.HTML(body), nil
 	}
 	for _, a := range target.Attr {
-		if a.Key == "data-kui-component" {
+		if a.Key == attrName {
 			return template.HTML(body), nil
 		}
 	}
-	target.Attr = append(target.Attr, html.Attribute{Key: "data-kui-component", Val: name})
+	target.Attr = append(target.Attr, html.Attribute{Key: attrName, Val: name})
 	var buf bytes.Buffer
 	for _, n := range frag {
 		if err := html.Render(&buf, n); err != nil {
@@ -40,14 +41,15 @@ func scopeFragment(name, body string) (template.HTML, error) {
 	return template.HTML(buf.String()), nil
 }
 
-func scopeDocument(name, doc string) (template.HTML, error) {
+func scopeDocument(name, doc, prefix string) (template.HTML, error) {
+	attrName := "data-" + prefix + "layout"
 	root, err := html.Parse(strings.NewReader(doc))
 	if err != nil {
 		return "", err
 	}
 	for n := root.FirstChild; n != nil; n = n.NextSibling {
 		if n.Type == html.ElementNode && n.Data == "html" {
-			n.Attr = append(n.Attr, html.Attribute{Key: "data-kui-layout", Val: name})
+			n.Attr = append(n.Attr, html.Attribute{Key: attrName, Val: name})
 			break
 		}
 	}

@@ -171,9 +171,9 @@ var DefaultBannerText = BannerText{
 }
 
 // BannerCSS styles the banner; render it inside the page's nonce'd style.
-const BannerCSS = `.kui-consent{position:fixed;inset:auto 1rem 1rem 1rem;z-index:50;display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between;padding:1rem;border-radius:var(--radius,10px);background:var(--bg,#fff);color:inherit;box-shadow:0 4px 24px rgba(0,0,0,.18)}.kui-consent p{margin:0}.kui-consent form{display:flex;gap:.5rem}`
+const BannerCSS = `.consent{position:fixed;inset:auto 1rem 1rem 1rem;z-index:50;display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between;padding:1rem;border-radius:var(--radius,10px);background:var(--bg,#fff);color:inherit;box-shadow:0 4px 24px rgba(0,0,0,.18)}.consent p{margin:0}.consent form{display:flex;gap:.5rem}`
 
-var bannerTemplate = template.Must(template.New("consent").Parse(`<aside class="kui-consent" role="dialog" aria-label="Cookie consent"><p>{{.T.Message}}</p><form method="post" action="{{.Action}}"><input type="hidden" name="return" value="{{.Return}}"><button type="submit" name="choice" value="necessary" class="kui-sbtn kui-sbtn-secondary">{{.T.Decline}}</button><button type="submit" name="choice" value="all" class="kui-sbtn kui-sbtn-primary">{{.T.Accept}}</button></form></aside>`))
+var bannerTemplate = template.Must(template.New("consent").Parse(`<aside class="consent" role="dialog" aria-label="Cookie consent"><p>{{.T.Message}}</p><form method="post" action="{{.Action}}"><input type="hidden" name="return" value="{{.Return}}"><button type="submit" name="choice" value="necessary" class="sbtn sbtn-secondary">{{.T.Decline}}</button><button type="submit" name="choice" value="all" class="sbtn sbtn-primary">{{.T.Accept}}</button></form></aside>`))
 
 // Banner renders a script-free consent banner that posts to action
 // (served by ConsentHandler) and returns to returnTo.

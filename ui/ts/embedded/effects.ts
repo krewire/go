@@ -29,7 +29,7 @@ export function initVisualEffects(
     return () => {};
   }
 
-  const prefix = opts.prefix ?? "kui-";
+  const prefix = opts.prefix ?? "";
   const maxTilt = opts.maxTiltDeg ?? 2.5;
   const respectReduced = opts.respectReducedMotion !== false;
   const win = doc.defaultView ?? globalThis;

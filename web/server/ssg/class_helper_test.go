@@ -217,14 +217,14 @@ func TestClassHelper_FRK_DSL_507_RefactoredComponents(t *testing.T) {
 		{"Alert defaults", "Alert", map[string]any{}, "alert alert-info"},
 		{"Alert custom", "Alert", map[string]any{"Variant": "success", "Class": "extra-alert"}, "alert alert-success extra-alert"},
 		// Progress
-		{"Progress defaults", "Progress", map[string]any{}, "kui-progress kui-progress-primary kui-progress-md"},
-		{"Progress custom", "Progress", map[string]any{"Variant": "accent", "Size": "sm", "Class": "extra-prog"}, "kui-progress kui-progress-accent kui-progress-sm extra-prog"},
+		{"Progress defaults", "Progress", map[string]any{}, "progress progress-primary progress-md"},
+		{"Progress custom", "Progress", map[string]any{"Variant": "accent", "Size": "sm", "Class": "extra-prog"}, "progress progress-accent progress-sm extra-prog"},
 		// Badge
 		{"Badge defaults", "Badge", map[string]any{}, "badge badge-neutral badge-md"},
 		{"Badge custom", "Badge", map[string]any{"Variant": "error", "Size": "sm", "Class": "extra-badge"}, "badge badge-error badge-sm extra-badge"},
 		// Link
-		{"Link defaults", "Link", map[string]any{}, "kui-link kui-link-default"},
-		{"Link custom", "Link", map[string]any{"Variant": "subtle", "Class": "extra-link"}, "kui-link kui-link-subtle extra-link"},
+		{"Link defaults", "Link", map[string]any{}, "link link-default"},
+		{"Link custom", "Link", map[string]any{"Variant": "subtle", "Class": "extra-link"}, "link link-subtle extra-link"},
 	}
 
 	for _, tt := range tests {

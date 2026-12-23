@@ -58,8 +58,8 @@ nav.navbar {
   transition: box-shadow 220ms ease, border-color 220ms ease, background-color 220ms ease;
 }
 
-header[data-kui-scrolled="true"],
-nav.navbar[data-kui-scrolled="true"] {
+header[data-scrolled="true"],
+nav.navbar[data-scrolled="true"] {
   border-bottom-color: color-mix(in srgb, var(--secondary, #15803D) 46%, transparent);
   box-shadow: 0 10px 30px rgba(2, 9, 20, 0.16);
 }
@@ -136,7 +136,7 @@ nav.navbar[data-kui-scrolled="true"] {
   left: 160%;
 }
 
-.btn[data-kui-pulse="1"] {
+.btn[data-pulse="1"] {
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary, #39D353) 35%, transparent);
 }
 
@@ -163,7 +163,7 @@ a {
   text-decoration: none;
 }
 
-[kui-cloak], [data-kui-cloak] {
+[data-cloak] {
   display: none !important;
 }
 

@@ -12,8 +12,8 @@ import (
 )
 
 const (
-	attrOn    = "data-kui-on"
-	jobIDAttr = "data-kui-job"
+	attrOn    = "data-on"
+	jobIDAttr = "data-job"
 )
 
 var (

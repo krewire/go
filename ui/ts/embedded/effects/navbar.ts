@@ -14,7 +14,7 @@ export function initNavbarScroll(
 
   const onScroll = () => {
     const scrolled = (win.scrollY ?? doc.documentElement?.scrollTop ?? 0) > 12;
-    doc.querySelectorAll("header.kui-navbar, header.kui-topbar, header.kui-top-bar, header.navbar, header.top-bar").forEach((el) => {
+    doc.querySelectorAll(`header.${prefix}navbar, header.${prefix}topbar, header.${prefix}top-bar, header.navbar, header.top-bar`).forEach((el) => {
       if (scrolled) {
         el.setAttribute(`data-${prefix}scrolled`, "true");
       } else {

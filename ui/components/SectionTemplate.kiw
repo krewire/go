@@ -1,9 +1,9 @@
-<div class="kui-sec kui-sec-template{spacing ? ' kui-sp-' + spacing : ''}{background ? ' kui-bg-' + background : ''}{width ? ' kui-w-' + width : ''}{visibleOn ? ' kui-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-kui-template?={templateId} data-kui-component="SectionTemplate">
-  <div class="kui-sec-inner">{body}</div>
+<div class="sec sec-template{spacing ? ' sp-' + spacing : ''}{background ? ' bg-' + background : ''}{width ? ' w-' + width : ''}{visibleOn ? ' vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-template?={templateId} data-component="SectionTemplate">
+  <div class="sec-inner">{body}</div>
 </div>
 
 <style>
 /* A saved block: the renderer resolves templateId and passes the block's
    rendered sections as the body. */
-.kui-sec.kui-sec-template { padding-top: 0; padding-bottom: 0; }
+.sec.sec-template { padding-top: 0; padding-bottom: 0; }
 </style>

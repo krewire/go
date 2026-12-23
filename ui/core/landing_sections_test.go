@@ -141,7 +141,7 @@ var hiddenAttrRe = regexp.MustCompile(`<[a-z]+ class="([^"]*)"[^>]*\shidden[\s>]
 // Only controls that need a script to work start hidden.
 func TestLandingSectionsRenderWithoutJavaScript(t *testing.T) {
 	examples := landingExamples(t)
-	enhancementOnly := map[string]bool{"kui-sfaq-search": true, "kui-sfaq-empty": true, "kui-scar-btn kui-scar-prev": true, "kui-scar-btn kui-scar-next": true}
+	enhancementOnly := map[string]bool{"sfaq-search": true, "sfaq-empty": true, "scar-btn scar-prev": true, "scar-btn scar-next": true}
 	for _, name := range landingComponents(t) {
 		t.Run(name, func(t *testing.T) {
 			if len(examples[name]) == 0 {
@@ -149,8 +149,8 @@ func TestLandingSectionsRenderWithoutJavaScript(t *testing.T) {
 			}
 			for _, ex := range examples[name] {
 				out := renderSection(t, name, withSlots(t, name, ex))
-				if !strings.Contains(out, `data-kui-component="`+name+`"`) {
-					t.Errorf("missing data-kui-component: %s", out)
+				if !strings.Contains(out, `data-component="`+name+`"`) {
+					t.Errorf("missing data-component: %s", out)
 				}
 				if strings.Contains(out, "<script") {
 					t.Error("section markup must not contain a script")
@@ -183,7 +183,7 @@ func TestLandingSectionsRenderWithoutJavaScript(t *testing.T) {
 		}
 	}
 	order := renderSection(t, "SectionOrderForm", withSlots(t, "SectionOrderForm", examples["SectionOrderForm"][0]))
-	for _, want := range []string{`<form class="kui-sorder-form" method="post" action="/order">`, `type="submit"`, `name="phone"`, `type="tel"`} {
+	for _, want := range []string{`<form class="sorder-form" method="post" action="/order">`, `type="submit"`, `name="phone"`, `type="tel"`} {
 		if !strings.Contains(order, want) {
 			t.Errorf("order form must post without JavaScript; %q missing", want)
 		}
@@ -204,10 +204,10 @@ func TestLandingVisibleOnIsDeterministicCSS(t *testing.T) {
 			if first != second {
 				t.Errorf("%s: rendering is not deterministic", name)
 			}
-			if !strings.Contains(first, "kui-vis-"+device) {
-				t.Errorf("%s: visibleOn=%s does not add kui-vis-%s", name, device, device)
+			if !strings.Contains(first, "vis-"+device) {
+				t.Errorf("%s: visibleOn=%s does not add vis-%s", name, device, device)
 			}
-			if strings.Replace(first, "kui-vis-"+device, "kui-vis-all", 1) != all {
+			if strings.Replace(first, "vis-"+device, "vis-all", 1) != all {
 				t.Errorf("%s: visibleOn=%s changes more than one class", name, device)
 			}
 		}
@@ -244,7 +244,7 @@ func TestLandingContainersNestInOrder(t *testing.T) {
 		}
 		pos += 1 + i
 	}
-	if strings.Count(page, `<h3 class="kui-sec-heading">L4 frame</h3>`) != 1 {
+	if strings.Count(page, `<h3 class="sec-heading">L4 frame</h3>`) != 1 {
 		t.Error("nested heading level was not honoured")
 	}
 }
@@ -343,16 +343,16 @@ func TestSectionEventAttributes(t *testing.T) {
 		map[string]any{"label": "Buy", "href": "/buy", "event": "begin_checkout", "pixelMeta": "123456789012345", "pixelGoogleAds": "AW-1/x\"y"},
 		map[string]any{"label": "Plain", "href": "/plain"},
 	}})
-	for _, want := range []string{`data-kui-event="begin_checkout"`, `data-kui-px-meta="123456789012345"`, `data-kui-px-google-ads="AW-1/x&#34;y"`} {
+	for _, want := range []string{`data-event="begin_checkout"`, `data-px-meta="123456789012345"`, `data-px-google-ads="AW-1/x&#34;y"`} {
 		if !strings.Contains(btn, want) {
 			t.Errorf("buttons lack %s:\n%s", want, btn)
 		}
 	}
-	if strings.Count(btn, "data-kui-event") != 1 || strings.Contains(btn, "data-kui-px-tiktok") || strings.Contains(btn, "<script") {
+	if strings.Count(btn, "data-event") != 1 || strings.Contains(btn, "data-px-tiktok") || strings.Contains(btn, "<script") {
 		t.Errorf("unexpected tracking markup:\n%s", btn)
 	}
 	form := renderSection(t, "SectionOrderForm", map[string]any{"action": "/order", "event": "lead", "pixelTiktok": "C4ABCDEFGHIJ12345678"})
-	if !strings.Contains(form, `action="/order" data-kui-event="lead" data-kui-px-tiktok="C4ABCDEFGHIJ12345678">`) {
+	if !strings.Contains(form, `action="/order" data-event="lead" data-px-tiktok="C4ABCDEFGHIJ12345678">`) {
 		t.Errorf("form attributes:\n%s", form)
 	}
 }

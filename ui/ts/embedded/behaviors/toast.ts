@@ -1,8 +1,8 @@
   function ensureToaster() {
-    var box = root.document.querySelector('[data-' + P + 'toaster], .kui-toaster');
+    var box = root.document.querySelector('[data-' + P + 'toaster], .' + P + 'toaster');
     if (!box) {
       box = root.document.createElement('div');
-      box.className = 'kui-toaster';
+      box.className = P + 'toaster';
       box.setAttribute('role', 'status');
       box.setAttribute('aria-live', 'polite');
       root.document.body.appendChild(box);
@@ -15,14 +15,14 @@
     var duration = typeof opts.duration === 'number' ? opts.duration : 3600;
     var box = ensureToaster();
     var item = root.document.createElement('div');
-    item.className = 'kui-toast-item kui-toast-item-' + variant;
+    item.className = P + 'toast-item ' + P + 'toast-item-' + variant;
     var text = root.document.createElement('span');
     text.textContent = String(message);
     item.appendChild(text);
     var closeBtn = root.document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.setAttribute('aria-label', 'Dismiss notification');
-    closeBtn.className = 'kui-copy-btn';
+    closeBtn.className = P + 'copy-btn';
     closeBtn.textContent = '×';
     closeBtn.addEventListener('click', function () { item.remove(); });
     item.appendChild(closeBtn);

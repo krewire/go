@@ -1,9 +1,9 @@
-<div class="kui-toaster {position ? 'kui-toaster-' + position : 'kui-toaster-bottom-right'} {class}" id?={id} role="status" aria-live="polite" data-kui-toaster data-kui-component="Toaster">
+<div class="toaster {position ? 'toaster-' + position : 'toaster-bottom-right'} {class}" id?={id} role="status" aria-live="polite" data-toaster data-component="Toaster">
   {body}
 </div>
 
 <style>
-.kui-toaster {
+.toaster {
   position: fixed;
   z-index: 60;
   display: flex;
@@ -13,22 +13,22 @@
   width: 100%;
   pointer-events: none;
 }
-.kui-toaster > * {
+.toaster > * {
   pointer-events: auto;
 }
-.kui-toaster-bottom-right {
+.toaster-bottom-right {
   right: 1.25rem;
   bottom: 1.25rem;
 }
-.kui-toaster-top-right {
+.toaster-top-right {
   right: 1.25rem;
   top: 1.25rem;
 }
-.kui-toaster-bottom-left {
+.toaster-bottom-left {
   left: 1.25rem;
   bottom: 1.25rem;
 }
-.kui-toaster-top-left {
+.toaster-top-left {
   left: 1.25rem;
   top: 1.25rem;
 }

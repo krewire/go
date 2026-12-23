@@ -95,7 +95,7 @@ func Button(label string, onPress component.Handler) component.Component {
 		return vdom.El("button", map[string]string{
 			"type":        "button",
 			"class":       "kui-btn",
-			"data-kui-on": "click:press",
+			"data-on": "click:press",
 		}, vdom.Text(label))
 	})
 }
@@ -110,7 +110,7 @@ func Input(value string, onInput func(string)) component.Component {
 		return vdom.El("input", map[string]string{
 			"class":       "kui-input",
 			"value":       value,
-			"data-kui-on": "input:change",
+			"data-on": "input:change",
 		})
 	})
 }
@@ -124,7 +124,7 @@ func Checkbox(checked bool, label string, onToggle func(bool)) component.Compone
 		box := vdom.El("input", map[string]string{
 			"type":        "checkbox",
 			"class":       "kui-checkbox",
-			"data-kui-on": "change:toggle",
+			"data-on": "change:toggle",
 		})
 		if checked {
 			box.Props["checked"] = ""
@@ -148,7 +148,7 @@ func Switch(on bool, onChange func(bool)) component.Component {
 			"class":       "kui-switch",
 			"role":        "switch",
 			"data-state":  state,
-			"data-kui-on": "change:flip",
+			"data-on": "change:flip",
 		})
 		if on {
 			box.Props["checked"] = ""

@@ -1,42 +1,42 @@
-<span class="kui-spinner {size ? 'kui-spinner-' + size : 'kui-spinner-md'} {class}"
+<span class="spinner {size ? 'spinner-' + size : 'spinner-md'} {class}"
       id?={id}
       {label ? 'role="status" aria-label="' + label + '"' : 'aria-hidden="true"'}
-      data-kui-component="Spinner"></span>
+      data-component="Spinner"></span>
 <if={label}>
-<span class="kui-spinner-label {class}">{label}</span>
+<span class="spinner-label {class}">{label}</span>
 </if>
 
 <style>
 /* Pure CSS spinner: no keyframes asset and no JS, so it costs nothing on a page
    that only needs an indeterminate busy state. */
-.kui-spinner {
+.spinner {
   display: inline-block;
   box-sizing: border-box;
   border-radius: 50%;
   border-style: solid;
   border-color: var(--border, #1c1917);
   border-top-color: transparent;
-  animation: kui-spin 0.7s linear infinite;
+  animation: spin 0.7s linear infinite;
   vertical-align: middle;
 }
-.kui-spinner-xs { width: 0.75rem; height: 0.75rem; border-width: 1px; }
-.kui-spinner-sm { width: 1rem; height: 1rem; border-width: 2px; }
-.kui-spinner-md { width: 1.5rem; height: 1.5rem; border-width: 2.5px; }
-.kui-spinner-lg { width: 2.25rem; height: 2.25rem; border-width: 3px; }
+.spinner-xs { width: 0.75rem; height: 0.75rem; border-width: 1px; }
+.spinner-sm { width: 1rem; height: 1rem; border-width: 2px; }
+.spinner-md { width: 1.5rem; height: 1.5rem; border-width: 2.5px; }
+.spinner-lg { width: 2.25rem; height: 2.25rem; border-width: 3px; }
 
-.kui-spinner-label {
+.spinner-label {
   margin-left: 0.5rem;
   font-size: 0.85rem;
   color: var(--muted, #57677d);
 }
 
-@keyframes kui-spin {
+@keyframes spin {
   to { transform: rotate(360deg); }
 }
 
 /* Respect a reduced-motion preference: the spinner still communicates "busy",
    it simply stops spinning. */
 @media (prefers-reduced-motion: reduce) {
-  .kui-spinner { animation-duration: 2.4s; }
+  .spinner { animation-duration: 2.4s; }
 }
 </style>

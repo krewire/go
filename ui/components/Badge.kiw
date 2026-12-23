@@ -1,4 +1,4 @@
-<span class="{{class "badge" .Variant "neutral" .Size "md" .Class}}" id?={id} data-kui-component="Badge">
+<span class="{{class "badge" .Variant "neutral" .Size "md" .Class}}" id?={id} data-component="Badge">
   <if={dot}><span class="badge-dot" aria-hidden="true"></span></if>
   <span class="badge-text"><if={body}>{body}<else if={text}>{text}<else>{label}</if></span>
 </span>
@@ -55,7 +55,7 @@
   border-radius: 50%;
   background: currentColor;
   box-shadow: 0 0 8px currentColor;
-  animation: kui-pulse-ring 2.4s infinite;
+  animation: pulse-ring 2.4s infinite;
   display: inline-block;
 }
 </style>

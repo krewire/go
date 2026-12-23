@@ -5,8 +5,8 @@
   aria-label="{label ? label : Label ? Label : 'Toggle navigation'}"
   aria-expanded="{expanded ? expanded : Expanded ? Expanded : 'false'}"
   aria-controls?={controls ? controls : Controls}
-  data-kui-drawer-toggle?={dataDrawerToggle ? dataDrawerToggle : DataDrawerToggle ? DataDrawerToggle : controls ? controls : Controls}
-  data-kui-component="Hamburger">
+  data-drawer-toggle?={dataDrawerToggle ? dataDrawerToggle : DataDrawerToggle ? DataDrawerToggle : controls ? controls : Controls}
+  data-component="Hamburger">
   <span class="hamburger-box" aria-hidden="true">
     <span class="hamburger-line line-1"></span>
     <span class="hamburger-line line-2"></span>

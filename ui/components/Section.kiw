@@ -1,63 +1,63 @@
-<section class="kui-section {variant ? 'kui-section-' + variant : ''} {size ? 'kui-section-' + size : ''} {class}"
+<section class="section {variant ? 'section-' + variant : ''} {size ? 'section-' + size : ''} {class}"
          id?={id}
-         data-kui-component="Section">
+         data-component="Section">
   <if={header}>
     {header}
   <else if={title || subtitle || desc || badge}>
-    <div class="kui-section-head {align ? 'text-' + align : ''}">
+    <div class="section-head {align ? 'text-' + align : ''}">
       <if={badge}><span class="badge badge-primary mb-2.5">{badge}</span></if>
-      <if={title}><h2 class="kui-section-title">{title}</h2></if>
-      <if={subtitle || desc}><p class="kui-section-desc"><if={subtitle}>{subtitle}<else>{desc}</if></p></if>
+      <if={title}><h2 class="section-title">{title}</h2></if>
+      <if={subtitle || desc}><p class="section-desc"><if={subtitle}>{subtitle}<else>{desc}</if></p></if>
     </div>
   </if>
-  <div class="kui-section-body">
+  <div class="section-body">
     <if={body}>{body}<else>{content}</if>
   </div>
 </section>
 
 <style>
-.kui-section {
+.section {
   width: 100%;
   padding: 2.25rem 0;
   box-sizing: border-box;
 }
-.kui-section-head {
+.section-head {
   max-width: 48rem;
   margin: 0 0 1.25rem;
 }
-.kui-section-title {
+.section-title {
   font-size: clamp(1.45rem, 3.5vw, 2.35rem);
   font-weight: 900;
   letter-spacing: -0.03em;
   margin: 0 0 0.5rem;
   color: var(--fg, #1c1917);
 }
-.kui-section-desc {
+.section-desc {
   font-size: clamp(0.92rem, 1.5vw, 1.05rem);
   color: var(--muted, #57677d);
   line-height: 1.6;
   margin: 0;
 }
-.kui-section-sm { padding: 1.25rem 0; }
-.kui-section-md { padding: 2.25rem 0; }
-.kui-section-lg { padding: 3.25rem 0; }
-.kui-section-xl { padding: 4.5rem 0; }
+.section-sm { padding: 1.25rem 0; }
+.section-md { padding: 2.25rem 0; }
+.section-lg { padding: 3.25rem 0; }
+.section-xl { padding: 4.5rem 0; }
 
 @media (min-width: 768px) {
-  .kui-section { padding: 3.5rem 0; }
-  .kui-section-head { margin: 0 0 1.75rem; }
-  .kui-section-sm { padding: 2rem 0; }
-  .kui-section-md { padding: 3.5rem 0; }
-  .kui-section-lg { padding: 5rem 0; }
-  .kui-section-xl { padding: 6.5rem 0; }
+  .section { padding: 3.5rem 0; }
+  .section-head { margin: 0 0 1.75rem; }
+  .section-sm { padding: 2rem 0; }
+  .section-md { padding: 3.5rem 0; }
+  .section-lg { padding: 5rem 0; }
+  .section-xl { padding: 6.5rem 0; }
 }
 
 @media (min-width: 1024px) {
-  .kui-section { padding: 4.75rem 0; }
-  .kui-section-head { margin: 0 0 2.25rem; }
-  .kui-section-sm { padding: 2.5rem 0; }
-  .kui-section-md { padding: 4.75rem 0; }
-  .kui-section-lg { padding: 6.5rem 0; }
-  .kui-section-xl { padding: 8rem 0; }
+  .section { padding: 4.75rem 0; }
+  .section-head { margin: 0 0 2.25rem; }
+  .section-sm { padding: 2.5rem 0; }
+  .section-md { padding: 4.75rem 0; }
+  .section-lg { padding: 6.5rem 0; }
+  .section-xl { padding: 8rem 0; }
 }
 </style>

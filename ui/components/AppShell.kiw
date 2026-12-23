@@ -1,4 +1,4 @@
-<div class="app-shell-v2 {class}" id?={id} data-kui-component="AppShell">
+<div class="app-shell-v2 {class}" id?={id} data-component="AppShell">
   <if={header}>
   <div class="app-shell-header">{header}</div>
   </if>

@@ -1,4 +1,4 @@
-<details class="dropdown {class}" data-kui-component="Dropdown">
+<details class="dropdown {class}" data-component="Dropdown">
   <summary class="dropdown-trigger">
     <if={trigger}>
       {trigger}

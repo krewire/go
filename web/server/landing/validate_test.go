@@ -160,7 +160,7 @@ func TestValidateStructure(t *testing.T) {
 // TestContainersNestAndKeepOrder renders containers three levels deep.
 func TestContainersNestAndKeepOrder(t *testing.T) {
 	out := render(t, mustRenderer(t), Request{}, fixture(t))
-	markers := []string{`data-kui-component="SectionFrame"`, `data-kui-component="SectionTabs"`, `data-kui-component="SectionColumns"`, "Sourdough", "Sourdough loaf", "Best cake in town."}
+	markers := []string{`data-component="SectionFrame"`, `data-component="SectionTabs"`, `data-component="SectionColumns"`, "Sourdough", "Sourdough loaf", "Best cake in town."}
 	pos := 0
 	for _, m := range markers {
 		i := strings.Index(out[pos:], m)
@@ -202,7 +202,7 @@ func TestMigrateFromPreviousSchemaVersion(t *testing.T) {
 		t.Error("migrated page renders differently from its current-version equivalent")
 	}
 	out := render(t, r, Request{}, got)
-	if !strings.Contains(out, `href="https://example.com"`) || !strings.Contains(out, "kui-vis-mobile") || strings.Contains(out, "secret") {
+	if !strings.Contains(out, `href="https://example.com"`) || !strings.Contains(out, "vis-mobile") || strings.Contains(out, "secret") {
 		t.Error("migrated page does not render correctly")
 	}
 	noVersion, err := Decode([]byte(`{"title": "x", "sections": []}`))

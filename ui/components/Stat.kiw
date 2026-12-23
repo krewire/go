@@ -1,4 +1,4 @@
-<div class="stat-card {class}" id?={id} data-kui-component="Stat">
+<div class="stat-card {class}" id?={id} data-component="Stat">
   <div class="stat-head">
     <span class="stat-label">{label}</span>
     <if={icon}><span class="stat-icon">{icon}</span></if>
@@ -65,7 +65,7 @@
 .stat-card:hover {
   transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-2px);
   border-color: color-mix(in srgb, var(--secondary, #00D1C1) 52%, transparent);
-  box-shadow: var(--kui-glow-secondary, 0 8px 24px rgba(0, 209, 193, 0.16)), var(--ui-shadow-md, 0 6px 16px -4px rgba(11, 31, 59, 0.06));
+  box-shadow: var(--glow-secondary, 0 8px 24px rgba(0, 209, 193, 0.16)), var(--ui-shadow-md, 0 6px 16px -4px rgba(11, 31, 59, 0.06));
 }
 .stat-card:hover::before {
   opacity: 1;

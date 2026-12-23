@@ -26,7 +26,7 @@ func TestScanner_ExtractTokensAndDirectives(t *testing.T) {
 
 func TestCompiler_TreeShaking_OnDemand(t *testing.T) {
 	c := ts.NewCompiler()
-	out := c.GenerateJS([]string{"kui-data", "kui-show", "kui-toggle"})
+	out := c.GenerateJS([]string{"data", "show", "toggle"})
 
 	for _, want := range []string{"initReactiveScope", "directive: show", "behaviors.toggle"} {
 		if !strings.Contains(out, want) {
@@ -54,12 +54,12 @@ func TestCompiler_ScopedPrefix(t *testing.T) {
 		t.Error("expected root.kui alias not to be bound when custom prefix is used")
 	}
 
-	drawerOut := ts.NewCompiler().GenerateJS([]string{"kui-drawer-toggle"})
+	drawerOut := ts.NewCompiler().GenerateJS([]string{"drawer-toggle"})
 	if !strings.Contains(drawerOut, "behaviors.drawer") || !strings.Contains(drawerOut, "drawer-open") {
-		t.Error("expected drawer behavior with drawer-open class toggle for kui-drawer-toggle")
+		t.Error("expected drawer behavior with drawer-open class toggle for drawer-toggle")
 	}
 
-	animOut := ts.NewCompiler().GenerateJS([]string{"kui-reveal", "kui-enter", "kui-leave"})
+	animOut := ts.NewCompiler().GenerateJS([]string{"reveal", "enter", "leave"})
 	for _, want := range []string{"behaviors.transition", "api.enter", "api.leave", "behaviors.reveal", "IntersectionObserver"} {
 		if !strings.Contains(animOut, want) {
 			t.Errorf("expected %q in transition/reveal output", want)

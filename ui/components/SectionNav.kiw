@@ -1,9 +1,9 @@
-<div class="kui-sec kui-sec-nav{spacing ? ' kui-sp-' + spacing : ''}{background ? ' kui-bg-' + background : ''}{width ? ' kui-w-' + width : ''}{visibleOn ? ' kui-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-kui-component="SectionNav">
-  <div class="kui-sec-inner">
-    <nav class="kui-snav{align ? ' kui-al-' + align : ''}" aria-label="{label ? label : 'Page'}">
-      <ul class="kui-snav-list" role="list">
+<div class="sec sec-nav{spacing ? ' sp-' + spacing : ''}{background ? ' bg-' + background : ''}{width ? ' w-' + width : ''}{visibleOn ? ' vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-component="SectionNav">
+  <div class="sec-inner">
+    <nav class="snav{align ? ' al-' + align : ''}" aria-label="{label ? label : 'Page'}">
+      <ul class="snav-list" role="list">
         <for item in={items}>
-          <li><a class="kui-snav-link" href="{item.href}"aria-current?={item.current ? 'page' : ''}>{item.label}</a></li>
+          <li><a class="snav-link" href="{item.href}"aria-current?={item.current ? 'page' : ''}>{item.label}</a></li>
         </for>
       </ul>
     </nav>
@@ -12,11 +12,11 @@
 
 <style>
 /* The list scrolls sideways on narrow screens: no menu script is needed. */
-.kui-snav-list { display: flex; gap: 0.25rem; margin: 0; padding: 0; list-style: none; overflow-x: auto; }
-.kui-snav.kui-al-center .kui-snav-list { justify-content: center; }
-.kui-snav.kui-al-right .kui-snav-list { justify-content: flex-end; }
-.kui-snav-link { display: inline-block; padding: 0.5rem 0.85rem; border-radius: var(--radius, 10px); color: inherit; text-decoration: none; font-weight: 600; white-space: nowrap; }
-.kui-snav-link:hover { background: var(--bg-2, #f2ede4); }
-.kui-snav-link:focus-visible { outline: 2px solid var(--primary, #39D353); outline-offset: 2px; }
-.kui-snav-link[aria-current="page"] { text-decoration: underline; text-underline-offset: 4px; }
+.snav-list { display: flex; gap: 0.25rem; margin: 0; padding: 0; list-style: none; overflow-x: auto; }
+.snav.al-center .snav-list { justify-content: center; }
+.snav.al-right .snav-list { justify-content: flex-end; }
+.snav-link { display: inline-block; padding: 0.5rem 0.85rem; border-radius: var(--radius, 10px); color: inherit; text-decoration: none; font-weight: 600; white-space: nowrap; }
+.snav-link:hover { background: var(--bg-2, #f2ede4); }
+.snav-link:focus-visible { outline: 2px solid var(--primary, #39D353); outline-offset: 2px; }
+.snav-link[aria-current="page"] { text-decoration: underline; text-underline-offset: 4px; }
 </style>

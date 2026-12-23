@@ -88,7 +88,7 @@ func TestListAndGet(t *testing.T) {
 }
 
 func TestComponentDataAttributes(t *testing.T) {
-	// Components that are expected to carry data-kui-component for debugging, testing, and accessibility inspection
+	// Components that are expected to carry data-component for debugging, testing, and accessibility inspection
 	probed := []string{
 		"Button", "Card", "Alert", "Callout", "Section", "Container",
 		"Box", "Flex", "Grid", "HStack", "VStack", "Stack", "Modal",
@@ -102,7 +102,7 @@ func TestComponentDataAttributes(t *testing.T) {
 		if err != nil {
 			t.Fatalf("Get(%s) failed: %v", name, err)
 		}
-		expectedAttr := `data-kui-component="` + name + `"`
+		expectedAttr := `data-component="` + name + `"`
 		if !strings.Contains(string(data), expectedAttr) {
 			t.Errorf("expected %s.kiw to contain %s", name, expectedAttr)
 		}

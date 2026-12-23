@@ -88,7 +88,7 @@ func (s *Site) renderComponent(name string, data ...any) (template.HTML, error) 
 		if err := s.set.ExecuteTemplate(&buf, resolvedName, d); err != nil {
 			return "", explain(c.Source, resolvedName, c.Raw, s.templateFns, err)
 		}
-		return scopeFragment(resolvedName, buf.String())
+		return scopeFragment(resolvedName, buf.String(), s.prefix)
 	}
 	if s.reg != nil {
 		if out, err := s.reg.Render(name, componentProps(d)); err == nil {
@@ -161,8 +161,8 @@ func (s *Site) renderPage(p *Page) (string, error) {
 		return "", explain(layout.Source, p.Layout, layout.Raw, s.templateFns, err)
 	}
 	// Inject the layout scope attribute onto the document root so layout
-	// styles can be scoped under [data-kui-layout="name"].
-	scoped, err := scopeDocument(p.Layout, buf.String())
+	// styles can be scoped under [data-layout="name"] (or [data-<prefix>layout="name"]).
+	scoped, err := scopeDocument(p.Layout, buf.String(), s.prefix)
 	if err != nil {
 		return "", err
 	}
@@ -233,13 +233,13 @@ func (s *Site) collectedCSS() string {
 	for _, name := range names {
 		if c, ok := s.comps[name]; ok && strings.TrimSpace(c.Style) != "" {
 			out.WriteString("/* " + name + " */\n")
-			out.WriteString(scopeCSS(`[data-kui-component="`+name+`"]`, c.Style, true))
+			out.WriteString(scopeCSS(`[data-`+s.prefix+`component="`+name+`"]`, c.Style, true))
 			out.WriteString("\n")
 			continue
 		}
 		if l, ok := s.layouts[name]; ok && strings.TrimSpace(l.Style) != "" {
 			out.WriteString("/* " + name + " */\n")
-			out.WriteString(scopeCSS(`[data-kui-layout="`+name+`"]`, l.Style, false))
+			out.WriteString(scopeCSS(`[data-`+s.prefix+`layout="`+name+`"]`, l.Style, false))
 			out.WriteString("\n")
 		}
 	}

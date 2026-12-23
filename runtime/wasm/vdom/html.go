@@ -34,7 +34,7 @@ func renderNode(b *strings.Builder, n *VNode) {
 		b.WriteString(html.EscapeString(n.ComponentName))
 		b.WriteString(`"`)
 		if n.Key != "" {
-			b.WriteString(` data-kui-key="`)
+			b.WriteString(` data-key="`)
 			b.WriteString(html.EscapeString(n.Key))
 			b.WriteString(`"`)
 		}

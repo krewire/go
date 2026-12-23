@@ -1,4 +1,4 @@
-<div class="{{class "banner" .Variant "primary" .Class}}" data-kui-component="Banner" role="region" aria-label="Announcement" id?={id}>
+<div class="{{class "banner" .Variant "primary" .Class}}" data-component="Banner" role="region" aria-label="Announcement" id?={id}>
   <div class="banner-container">
     <div class="banner-content">
       <if={icon}><span class="banner-icon">{icon}</span></if>

@@ -63,10 +63,10 @@ func TestScopeInjectedAndStylesCollected(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, want := range []string{
-		`data-kui-component="hero"`,
-		`data-kui-component="nav"`,
-		`data-kui-component="badge"`,
-		`data-kui-layout="base"`,
+		`data-component="hero"`,
+		`data-component="nav"`,
+		`data-component="badge"`,
+		`data-layout="base"`,
 		"<!DOCTYPE html>",
 	} {
 		if !strings.Contains(string(page), want) {
@@ -78,12 +78,12 @@ func TestScopeInjectedAndStylesCollected(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, want := range []string{
-		`[data-kui-component="badge"] .badge, [data-kui-component="badge"].badge{ color: #0b58a1; }`,
-		`[data-kui-component="nav"] nav a{ color: #333; }`,
-		`@media (max-width: 48rem) {[data-kui-component="nav"] nav a{ color: #000; }}`,
-		`[data-kui-component="hero"] h1, [data-kui-component="hero"]h1{ font-size: 2rem; }`,
+		`[data-component="badge"] .badge, [data-component="badge"].badge{ color: #0b58a1; }`,
+		`[data-component="nav"] nav a{ color: #333; }`,
+		`@media (max-width: 48rem) {[data-component="nav"] nav a{ color: #000; }}`,
+		`[data-component="hero"] h1, [data-component="hero"]h1{ font-size: 2rem; }`,
 		`.hero :root{ color: red; }`, // :root stays global
-		`[data-kui-layout="base"] body{ margin: 0; font: 16px/1.6 sans-serif; }`,
+		`[data-layout="base"] body{ margin: 0; font: 16px/1.6 sans-serif; }`,
 	} {
 		if !strings.Contains(string(css), want) {
 			t.Errorf("style.css missing %q", want)
@@ -156,7 +156,7 @@ func TestHandlerRendersSameAsBuild(t *testing.T) {
 		t.Fatal(err)
 	}
 	// ServeContent vs build order of attributes may differ; compare a core fragment.
-	for _, want := range []string{`data-kui-component="hero"`, "Welcome", `data-kui-layout="base"`} {
+	for _, want := range []string{`data-component="hero"`, "Welcome", `data-layout="base"`} {
 		if !strings.Contains(string(served), want) {
 			t.Errorf("served page missing %q", want)
 		}
@@ -179,7 +179,7 @@ func TestTemplateFuncs(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(page), `<em data-kui-component="c">HEY</em>`) {
+	if !strings.Contains(string(page), `<em data-component="c">HEY</em>`) {
 		t.Errorf("custom func not applied: %s", page)
 	}
 }

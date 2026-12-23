@@ -88,6 +88,7 @@ type Site struct {
 	assets    map[string]string
 	reg       *ui.Registry
 	emitProps bool
+	prefix    string
 
 	// pipeline holds the asset transform rules (KWF-DR5YU).
 	pipeline []PipelineRule
@@ -192,8 +193,16 @@ func (s *Site) Pipeline(rules []PipelineRule) *Site {
 // Injected asset URLs and the asset helpers are prefixed accordingly, so a
 // site can be mounted under a sub-path. Empty or "/" keeps the historical
 // root-absolute "/assets/..." URLs unchanged.
+// WithBasePath sets the base path prefix for generated URLs.
 func (s *Site) WithBasePath(base string) *Site {
 	s.BasePath = normalizeSiteBase(base)
+	return s
+}
+
+// WithPrefix sets an optional attribute prefix (e.g. "kui-") for SSG-emitted
+// data attributes (default: "" — prefix-free).
+func (s *Site) WithPrefix(prefix string) *Site {
+	s.prefix = prefix
 	return s
 }
 

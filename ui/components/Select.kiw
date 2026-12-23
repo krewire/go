@@ -1,4 +1,4 @@
-<div class="field-group {class}" data-kui-component="Select">
+<div class="field-group {class}" data-component="Select">
   <if={label}>
   <label class="field-label" for?={id}>
     {label}

@@ -19,7 +19,7 @@ export function initPreloader(
     return () => {};
   }
 
-  const prefix = opts.prefix ?? "kui-";
+  const prefix = opts.prefix ?? "";
   const win = doc.defaultView ?? globalThis;
   const reduced =
     opts.reduced ??

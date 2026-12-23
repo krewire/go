@@ -1,4 +1,4 @@
-<div class="accordion {class}" data-kui-component="Accordion">
+<div class="accordion {class}" data-component="Accordion">
   <if={body}>
     {body}
   <else if={items}>
@@ -39,7 +39,7 @@
 }
 .accordion-item[open] {
   border-color: color-mix(in srgb, var(--secondary, #00D1C1) 42%, transparent);
-  box-shadow: var(--kui-glow-secondary, 0 8px 24px rgba(0, 209, 193, 0.14));
+  box-shadow: var(--glow-secondary, 0 8px 24px rgba(0, 209, 193, 0.14));
 }
 
 .accordion-header {
@@ -81,11 +81,11 @@
   border-top: 1px solid var(--border-subtle, rgba(11, 31, 59, 0.15));
 }
 .accordion-item[open] .accordion-body {
-  animation: kui-accordion-down 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: accordion-down 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 .accordion-item.closing .accordion-body,
 .accordion-item[data-state="closed"] .accordion-body {
-  animation: kui-accordion-up 0.15s cubic-bezier(0.4, 0, 1, 1) forwards;
+  animation: accordion-up 0.15s cubic-bezier(0.4, 0, 1, 1) forwards;
 }
 
 .accordion-content {

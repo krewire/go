@@ -1,4 +1,4 @@
-<section id="ecosystem" class="w-full bg-bg-2 dark:bg-bg-dark-2 py-10 sm:py-12 md:py-14 lg:py-16 {class}" style="border-top:1px solid var(--border); border-bottom:1px solid var(--border)" data-kui-component="Ecosystem">
+<section id="ecosystem" class="w-full bg-bg-2 dark:bg-bg-dark-2 py-10 sm:py-12 md:py-14 lg:py-16 {class}" style="border-top:1px solid var(--border); border-bottom:1px solid var(--border)" data-component="Ecosystem">
   <div class="container">
     <if={header}>
       {header}

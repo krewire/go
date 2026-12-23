@@ -55,7 +55,7 @@ var baseCSS = strings.Join([]string{
 // Cascade Layers (@layer base, components, utilities;) so Tailwind CSS v3/v4
 // utilities override Krewire components automatically without !important.
 var CSS = "@layer base, components, utilities;\n@layer components {\n" +
-	pairKuiSelectors(baseCSS) +
+	baseCSS +
 	"\n}\n"
 
 // Compile processes a directory and generates a tree-shaken, purged KrewireCSS stylesheet.

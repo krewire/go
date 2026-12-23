@@ -1,5 +1,5 @@
 <if={href}>
-<a href="{href}" class="{{class "btn" .Variant "primary" .Size "md" .Class}}" target?={target} rel?={target ? 'noopener' : ''} {disabled ? 'aria-disabled="true" tabindex="-1"' : ''} data-i18n?={dataI18n} data-kui-component="Button">
+<a href="{href}" class="{{class "btn" .Variant "primary" .Size "md" .Class}}" target?={target} rel?={target ? 'noopener' : ''} {disabled ? 'aria-disabled="true" tabindex="-1"' : ''} data-i18n?={dataI18n} data-component="Button">
   <if={body}>
     {body}
   <else>
@@ -9,7 +9,7 @@
   </if>
 </a>
 <else>
-<button type="{type ? type : 'button'}" class="{{class "btn" .Variant "primary" .Size "md" .Class}}" disabled?={disabled} onclick?={onClick} id?={id} aria-label?={ariaLabel} aria-controls?={ariaControls} aria-expanded?={ariaExpanded} aria-pressed?={ariaPressed} data-i18n?={dataI18n} data-kui-component="Button">
+<button type="{type ? type : 'button'}" class="{{class "btn" .Variant "primary" .Size "md" .Class}}" disabled?={disabled} onclick?={onClick} id?={id} aria-label?={ariaLabel} aria-controls?={ariaControls} aria-expanded?={ariaExpanded} aria-pressed?={ariaPressed} data-i18n?={dataI18n} data-component="Button">
   <if={body}>
     {body}
   <else>

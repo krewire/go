@@ -1,4 +1,4 @@
-<header class="page-header {class}" id?={id} data-kui-component="PageHeader">
+<header class="page-header {class}" id?={id} data-component="PageHeader">
   <div>
     <if={breadcrumb}><div class="mb-2">{breadcrumb}</div></if>
     <if={title}><h1 class="page-header-title">{title}</h1></if>

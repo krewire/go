@@ -1,13 +1,13 @@
 <a href="{href ? href : '#'}"
-   class="{{class "kui-link" .Variant "default" .Class}}"
+   class="{{class "link" .Variant "default" .Class}}"
    id?={id}
    {external ? 'target="_blank" rel="noopener noreferrer"' : ''}
-   data-kui-component="Link">
+   data-component="Link">
   <if={body}>{body}<else>{text}</if>
 </a>
 
 <style>
-.kui-link {
+.link {
   color: var(--primary, #10b981);
   font-weight: 600;
   text-decoration: underline;
@@ -15,21 +15,21 @@
   text-underline-offset: 3px;
   transition: opacity 0.15s ease, text-decoration-color 0.15s ease;
 }
-.kui-link:hover {
+.link:hover {
   opacity: 0.85;
 }
-.kui-link-subtle {
+.link-subtle {
   color: var(--fg, #1c1917);
   text-decoration: none;
 }
-.kui-link-subtle:hover {
+.link-subtle:hover {
   text-decoration: underline;
 }
-.kui-link-muted {
+.link-muted {
   color: var(--muted, #57677d);
   text-decoration: none;
 }
-.kui-link-muted:hover {
+.link-muted:hover {
   color: var(--fg, #1c1917);
   text-decoration: underline;
 }

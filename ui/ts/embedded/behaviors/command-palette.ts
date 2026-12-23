@@ -1,6 +1,6 @@
   behaviors['command-palette'] = function (scope) {
     var doc = root.document;
-    var palette = doc.querySelector('[data-' + P + 'command-palette], .kui-command-backdrop');
+    var palette = doc.querySelector('[data-' + P + 'command-palette], .' + P + 'command-backdrop');
     if (!palette) return;
     function setPalette(open) {
       palette.hidden = !open;
@@ -23,7 +23,7 @@
       if (inp) {
         inp.addEventListener('input', function () {
           var q = inp.value.trim().toLowerCase();
-          qsa(palette, '.kui-command-item').forEach(function (item) {
+          qsa(palette, '.' + P + 'command-item').forEach(function (item) {
             var match = !q || (item.textContent || '').toLowerCase().indexOf(q) !== -1;
             item.style.display = match ? '' : 'none';
           });

@@ -57,12 +57,10 @@ func tsEffectsInline() string {
 type Option func(*Compiler)
 
 // WithPrefix sets the scoped directive/attribute prefix (e.g. "kui-" or "acme-").
-// Defaults to DefaultPrefix ("kui-").
+// Defaults to DefaultPrefix ("" — prefix-free).
 func WithPrefix(prefix string) Option {
 	return func(c *Compiler) {
-		if prefix != "" {
-			c.prefix = prefix
-		}
+		c.prefix = prefix
 	}
 }
 

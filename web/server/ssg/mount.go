@@ -34,7 +34,7 @@ func (s *Site) renderMount(name, hydrate string, data any) (template.HTML, error
 		}
 		propsJSON = string(b)
 	}
-	return template.HTML(mount.Wrap(name, h, propsJSON, string(inner))), nil
+	return template.HTML(mount.WrapWithPrefix(name, "", h, propsJSON, string(inner), s.prefix)), nil
 }
 
 // renderMountSvelte renders a Svelte island component mount point with hydration markers.
@@ -58,7 +58,7 @@ func (s *Site) renderMountSvelte(name, hydrate string, data any) (template.HTML,
 		}
 		propsJSON = string(b)
 	}
-	return template.HTML(mount.WrapWithFramework(name, "svelte", h, propsJSON, string(inner))), nil
+	return template.HTML(mount.WrapWithPrefix(name, "svelte", h, propsJSON, string(inner), s.prefix)), nil
 }
 
 // renderMountVue renders a Vue island component mount point with hydration markers.
@@ -82,5 +82,5 @@ func (s *Site) renderMountVue(name, hydrate string, data any) (template.HTML, er
 		}
 		propsJSON = string(b)
 	}
-	return template.HTML(mount.WrapWithFramework(name, "vue", h, propsJSON, string(inner))), nil
+	return template.HTML(mount.WrapWithPrefix(name, "vue", h, propsJSON, string(inner), s.prefix)), nil
 }

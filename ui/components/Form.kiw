@@ -1,14 +1,14 @@
 <form action="{action ? action : '#'}"
       method="{method ? method : 'POST'}"
       enctype?={enctype}
-      class="kui-form {class}"
+      class="form {class}"
       id?={id}
-      data-kui-component="Form">
+      data-component="Form">
   {body}
 </form>
 
 <style>
-.kui-form {
+.form {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;

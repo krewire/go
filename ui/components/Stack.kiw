@@ -1,33 +1,33 @@
-<div class="kui-stack {direction ? 'kui-stack-' + direction : 'kui-stack-col'} {gap ? 'kui-stack-gap-' + gap : 'kui-stack-gap-md'} {align ? 'kui-stack-align-' + align : ''} {justify ? 'kui-stack-justify-' + justify : ''} {wrap ? 'kui-stack-wrap' : ''} {class}"
+<div class="stack {direction ? 'stack-' + direction : 'stack-col'} {gap ? 'stack-gap-' + gap : 'stack-gap-md'} {align ? 'stack-align-' + align : ''} {justify ? 'stack-justify-' + justify : ''} {wrap ? 'stack-wrap' : ''} {class}"
      id?={id}
-     data-kui-component="Stack">
+     data-component="Stack">
   {body}
 </div>
 
 <style>
-.kui-stack {
+.stack {
   display: flex;
   box-sizing: border-box;
 }
-.kui-stack-col { flex-direction: column; }
-.kui-stack-row { flex-direction: row; }
+.stack-col { flex-direction: column; }
+.stack-row { flex-direction: row; }
 
-.kui-stack-wrap { flex-wrap: wrap; }
+.stack-wrap { flex-wrap: wrap; }
 
-.kui-stack-gap-none { gap: 0; }
-.kui-stack-gap-xs { gap: 0.25rem; }
-.kui-stack-gap-sm { gap: 0.5rem; }
-.kui-stack-gap-md { gap: 1rem; }
-.kui-stack-gap-lg { gap: 1.5rem; }
-.kui-stack-gap-xl { gap: 2rem; }
+.stack-gap-none { gap: 0; }
+.stack-gap-xs { gap: 0.25rem; }
+.stack-gap-sm { gap: 0.5rem; }
+.stack-gap-md { gap: 1rem; }
+.stack-gap-lg { gap: 1.5rem; }
+.stack-gap-xl { gap: 2rem; }
 
-.kui-stack-align-start { align-items: flex-start; }
-.kui-stack-align-center { align-items: center; }
-.kui-stack-align-end { align-items: flex-end; }
-.kui-stack-align-stretch { align-items: stretch; }
+.stack-align-start { align-items: flex-start; }
+.stack-align-center { align-items: center; }
+.stack-align-end { align-items: flex-end; }
+.stack-align-stretch { align-items: stretch; }
 
-.kui-stack-justify-start { justify-content: flex-start; }
-.kui-stack-justify-center { justify-content: center; }
-.kui-stack-justify-end { justify-content: flex-end; }
-.kui-stack-justify-between { justify-content: space-between; }
+.stack-justify-start { justify-content: flex-start; }
+.stack-justify-center { justify-content: center; }
+.stack-justify-end { justify-content: flex-end; }
+.stack-justify-between { justify-content: space-between; }
 </style>

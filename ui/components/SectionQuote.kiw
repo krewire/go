@@ -1,17 +1,17 @@
-<section class="kui-sec kui-sec-quote{spacing ? ' kui-sp-' + spacing : ''}{background ? ' kui-bg-' + background : ''}{width ? ' kui-w-' + width : ''}{visibleOn ? ' kui-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-kui-component="SectionQuote">
-  <div class="kui-sec-inner">
-    <figure class="kui-squote{align ? ' kui-al-' + align : ''}">
-      <blockquote class="kui-squote-text">{quote}</blockquote>
-      <if={author}><figcaption class="kui-squote-cite"><cite>{author}</cite><if={source}><span class="kui-squote-source">{source}</span></if></figcaption></if>
+<section class="sec sec-quote{spacing ? ' sp-' + spacing : ''}{background ? ' bg-' + background : ''}{width ? ' w-' + width : ''}{visibleOn ? ' vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-component="SectionQuote">
+  <div class="sec-inner">
+    <figure class="squote{align ? ' al-' + align : ''}">
+      <blockquote class="squote-text">{quote}</blockquote>
+      <if={author}><figcaption class="squote-cite"><cite>{author}</cite><if={source}><span class="squote-source">{source}</span></if></figcaption></if>
     </figure>
   </div>
 </section>
 
 <style>
-.kui-squote { margin: 0; padding-left: 1.25rem; border-left: 4px solid var(--primary, #39D353); }
-.kui-squote.kui-al-center { border-left: 0; padding-left: 0; }
-.kui-squote-text { margin: 0 0 0.75rem; font-size: clamp(1.15rem, 2.5vw, 1.5rem); line-height: 1.5; font-style: italic; }
-.kui-squote-cite { font-weight: 700; }
-.kui-squote-cite cite { font-style: normal; }
-.kui-squote-source { display: block; font-weight: 400; color: var(--fg-muted, #57677d); }
+.squote { margin: 0; padding-left: 1.25rem; border-left: 4px solid var(--primary, #39D353); }
+.squote.al-center { border-left: 0; padding-left: 0; }
+.squote-text { margin: 0 0 0.75rem; font-size: clamp(1.15rem, 2.5vw, 1.5rem); line-height: 1.5; font-style: italic; }
+.squote-cite { font-weight: 700; }
+.squote-cite cite { font-style: normal; }
+.squote-source { display: block; font-weight: 400; color: var(--fg-muted, #57677d); }
 </style>

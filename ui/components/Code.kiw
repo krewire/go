@@ -1,9 +1,9 @@
-<code class="kui-code {variant ? 'kui-code-' + variant : ''} {class}" id?={id} data-kui-component="Code"><if={body}>{body}<else>{text}</if></code>
+<code class="code {variant ? 'code-' + variant : ''} {class}" id?={id} data-component="Code"><if={body}>{body}<else>{text}</if></code>
 
 <style>
 /* Inline code: a clean modern inset chip. Padded without a margin so it sits
    inside running text without breaking the line rhythm. */
-.kui-code {
+.code {
   font-family: var(--ui-font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
   font-size: 0.875em;
   background: var(--bg-2, #f2ede4);
@@ -13,10 +13,10 @@
   padding: 0.1em 0.35em;
   white-space: nowrap;
 }
-.kui-code-primary { color: var(--primary, #10b981); }
-.kui-code-error { color: var(--error, #FF3B2E); }
-.kui-code-muted { color: var(--muted, #57677d); }
-.kui-code-plain {
+.code-primary { color: var(--primary, #10b981); }
+.code-error { color: var(--error, #FF3B2E); }
+.code-muted { color: var(--muted, #57677d); }
+.code-plain {
   background: transparent;
   border: none;
   padding: 0;

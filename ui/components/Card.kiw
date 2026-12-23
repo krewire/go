@@ -1,5 +1,5 @@
 <if={href}>
-<a href="{href}" class="{{class "card" .Variant "default" .Class}} card-clickable" id?={id} target?={target} rel?={target ? 'noopener' : ''} data-kui-component="Card">
+<a href="{href}" class="{{class "card" .Variant "default" .Class}} card-clickable" id?={id} target?={target} rel?={target ? 'noopener' : ''} data-component="Card">
   <if={media}>
   <div class="card-media">{media}</div>
   <else if={image}>
@@ -31,7 +31,7 @@
   </if>
 </a>
 <else>
-<div class="{{class "card" .Variant "default" .Class}}" id?={id} data-kui-component="Card">
+<div class="{{class "card" .Variant "default" .Class}}" id?={id} data-component="Card">
   <if={media}>
   <div class="card-media">{media}</div>
   <else if={image}>
@@ -114,7 +114,7 @@
 }
 .card:hover {
   transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-2px);
-  box-shadow: var(--kui-glow-secondary, 0 12px 32px rgba(0, 209, 193, 0.16)), var(--shadow-lg, 0 12px 28px -4px rgba(11, 31, 59, 0.12));
+  box-shadow: var(--glow-secondary, 0 12px 32px rgba(0, 209, 193, 0.16)), var(--shadow-lg, 0 12px 28px -4px rgba(11, 31, 59, 0.12));
   border-color: color-mix(in srgb, var(--secondary, #00D1C1) 52%, transparent);
 }
 .card:hover::before {

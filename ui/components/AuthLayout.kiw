@@ -1,4 +1,4 @@
-<main class="auth-layout {class}" id?={id} data-kui-component="AuthLayout">
+<main class="auth-layout {class}" id?={id} data-component="AuthLayout">
   <if={brand}><div class="mb-6">{brand}</div></if>
   {body}
   <if={footer}><div class="mt-6 text-sm text-muted">{footer}</div></if>

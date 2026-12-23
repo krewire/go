@@ -1,9 +1,9 @@
-<div class="kui-sec kui-sec-spacer kui-ssp-{size ? size : 'md'}{spacing ? ' kui-sp-' + spacing : ''}{background ? ' kui-bg-' + background : ''}{width ? ' kui-w-' + width : ''}{visibleOn ? ' kui-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} aria-hidden="true" data-kui-component="SectionSpacer"></div>
+<div class="sec sec-spacer ssp-{size ? size : 'md'}{spacing ? ' sp-' + spacing : ''}{background ? ' bg-' + background : ''}{width ? ' w-' + width : ''}{visibleOn ? ' vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} aria-hidden="true" data-component="SectionSpacer"></div>
 
 <style>
-.kui-sec.kui-sec-spacer { padding: 0; }
-.kui-ssp-sm { height: 1rem; }
-.kui-ssp-md { height: 2.5rem; }
-.kui-ssp-lg { height: 4rem; }
-.kui-ssp-xl { height: 6rem; }
+.sec.sec-spacer { padding: 0; }
+.ssp-sm { height: 1rem; }
+.ssp-md { height: 2.5rem; }
+.ssp-lg { height: 4rem; }
+.ssp-xl { height: 6rem; }
 </style>

@@ -50,11 +50,11 @@ layout: Base
 	html := string(body)
 
 	// Must contain Svelte mount marker
-	if !strings.Contains(html, `data-kui-framework="svelte"`) {
-		t.Errorf("expected data-kui-framework=\"svelte\", got:\n%s", html)
+	if !strings.Contains(html, `data-framework="svelte"`) {
+		t.Errorf("expected data-framework=\"svelte\", got:\n%s", html)
 	}
-	if !strings.Contains(html, `data-kui-mount="Counter"`) {
-		t.Errorf("expected data-kui-mount=\"Counter\", got:\n%s", html)
+	if !strings.Contains(html, `data-mount="Counter"`) {
+		t.Errorf("expected data-mount=\"Counter\", got:\n%s", html)
 	}
 
 	// Must inject client island loader
@@ -159,7 +159,7 @@ func TestIslands_OpenServesDefaultScript(t *testing.T) {
 func TestIslands_CustomLoaderURL(t *testing.T) {
 	site := New().Islands(IslandsConfig{
 		Enabled:   true,
-		LoaderURL: "/static/custom-islands.js",
+		LoaderURL: "/static/custom-kui-islands.js",
 	})
 	site.Page(Page{
 		Path:   "/",
@@ -186,7 +186,7 @@ func TestIslands_CustomLoaderURL(t *testing.T) {
 	}
 	html := string(body)
 
-	if !strings.Contains(html, `<script type="module" src="/static/custom-islands.js"></script>`) {
+	if !strings.Contains(html, `<script type="module" src="/static/custom-kui-islands.js"></script>`) {
 		t.Errorf("expected custom loader URL, got:\n%s", html)
 	}
 }
@@ -233,10 +233,10 @@ layout: Base
 	}
 	html := string(body)
 
-	if !strings.Contains(html, `data-kui-framework="svelte"`) {
+	if !strings.Contains(html, `data-framework="svelte"`) {
 		t.Errorf("expected svelte framework marker in HTML: %s", html)
 	}
-	if !strings.Contains(html, `data-kui-framework="vue"`) {
+	if !strings.Contains(html, `data-framework="vue"`) {
 		t.Errorf("expected vue framework marker in HTML: %s", html)
 	}
 	if !strings.Contains(html, `/assets/kui-islands.js`) {

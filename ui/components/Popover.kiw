@@ -1,4 +1,4 @@
-<details class="popover-container {class}" data-kui-component="Popover">
+<details class="popover-container {class}" data-component="Popover">
   <summary class="popover-trigger">
     <if={trigger}>
       {trigger}

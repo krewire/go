@@ -1,21 +1,21 @@
-<dialog class="kui-dialog {class}" id?={id} aria-modal="true" data-kui-component="Dialog">
-  <div class="kui-dialog-box">
+<dialog class="dialog {class}" id?={id} aria-modal="true" data-component="Dialog">
+  <div class="dialog-box">
     <if={title || !hideClose}>
-    <div class="kui-dialog-head">
+    <div class="dialog-head">
       <div>
-        <if={title}><h3 class="kui-dialog-title">{title}</h3></if>
-        <if={subtitle}><p class="kui-dialog-sub">{subtitle}</p></if>
+        <if={title}><h3 class="dialog-title">{title}</h3></if>
+        <if={subtitle}><p class="dialog-sub">{subtitle}</p></if>
       </div>
       <if={!hideClose}>
-      <button type="button" class="kui-dialog-close" aria-label="Close dialog" onclick="this.closest('dialog').close()">✕</button>
+      <button type="button" class="dialog-close" aria-label="Close dialog" onclick="this.closest('dialog').close()">✕</button>
       </if>
     </div>
     </if>
-    <div class="kui-dialog-body">
+    <div class="dialog-body">
       <if={body}>{body}</if>
     </div>
     <if={footer}>
-    <div class="kui-dialog-footer">
+    <div class="dialog-footer">
       {footer}
     </div>
     </if>
@@ -23,18 +23,18 @@
 </dialog>
 
 <style>
-.kui-dialog {
+.dialog {
   border: none;
   background: transparent;
   padding: 1rem;
   max-width: min(calc(100vw - 2rem), 560px);
   width: 100%;
 }
-.kui-dialog::backdrop {
+.dialog::backdrop {
   background: rgba(15, 23, 42, 0.55);
   backdrop-filter: blur(4px);
 }
-.kui-dialog-box {
+.dialog-box {
   background: var(--surface, #ffffff);
   color: var(--fg, #1c1917);
   border: 1px solid var(--border-subtle, #e7e5e4);
@@ -42,7 +42,7 @@
   box-shadow: var(--shadow-lg, 0 20px 40px rgba(0, 0, 0, 0.22));
   overflow: hidden;
 }
-.kui-dialog-head {
+.dialog-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -50,17 +50,17 @@
   padding: 1rem 1.25rem;
   border-bottom: 1px solid var(--border-subtle, #e7e5e4);
 }
-.kui-dialog-title {
+.dialog-title {
   margin: 0;
   font-size: 1.05rem;
   font-weight: 700;
 }
-.kui-dialog-sub {
+.dialog-sub {
   margin: 0.25rem 0 0;
   font-size: 0.825rem;
   color: var(--muted, #78716c);
 }
-.kui-dialog-close {
+.dialog-close {
   border: none;
   background: transparent;
   color: var(--muted, #78716c);
@@ -69,12 +69,12 @@
   line-height: 1;
   padding: 0.25rem;
 }
-.kui-dialog-body {
+.dialog-body {
   padding: 1.25rem;
   font-size: 0.925rem;
   line-height: 1.55;
 }
-.kui-dialog-footer {
+.dialog-footer {
   display: flex;
   justify-content: flex-end;
   gap: 0.65rem;

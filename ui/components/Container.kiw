@@ -1,11 +1,11 @@
-<div class="kui-container {size ? 'kui-container-' + size : 'kui-container-default'} {class}"
+<div class="container {size ? 'container-' + size : 'container-default'} {class}"
      id?={id}
-     data-kui-component="Container">
+     data-component="Container">
   {body}
 </div>
 
 <style>
-.kui-container {
+.container {
   width: 100%;
   margin-left: auto;
   margin-right: auto;
@@ -14,33 +14,33 @@
   box-sizing: border-box;
 }
 @media (min-width: 640px) {
-  .kui-container {
+  .container {
     padding-left: 1.5rem;
     padding-right: 1.5rem;
   }
 }
 @media (min-width: 768px) {
-  .kui-container {
+  .container {
     padding-left: 2rem;
     padding-right: 2rem;
   }
 }
 @media (min-width: 1024px) {
-  .kui-container {
+  .container {
     padding-left: 2.5rem;
     padding-right: 2.5rem;
   }
 }
 @media (min-width: 1280px) {
-  .kui-container {
+  .container {
     padding-left: 3rem;
     padding-right: 3rem;
   }
 }
-.kui-container-sm { max-width: 640px; }
-.kui-container-md { max-width: 768px; }
-.kui-container-lg { max-width: 1024px; }
-.kui-container-xl { max-width: 1280px; }
-.kui-container-full { max-width: 100%; }
-.kui-container-default { max-width: 80rem; }
+.container-sm { max-width: 640px; }
+.container-md { max-width: 768px; }
+.container-lg { max-width: 1024px; }
+.container-xl { max-width: 1280px; }
+.container-full { max-width: 100%; }
+.container-default { max-width: 80rem; }
 </style>

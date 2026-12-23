@@ -1,11 +1,11 @@
-<div class="kui-vstack {gap ? 'kui-gap-' + gap : 'kui-gap-md'} {align ? 'kui-align-' + align : 'kui-align-stretch'} {justify ? 'kui-justify-' + justify : ''} {class}"
+<div class="vstack {gap ? 'gap-' + gap : 'gap-md'} {align ? 'align-' + align : 'align-stretch'} {justify ? 'justify-' + justify : ''} {class}"
      id?={id}
-     data-kui-component="VStack">
+     data-component="VStack">
   {body}
 </div>
 
 <style>
-.kui-vstack {
+.vstack {
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -14,21 +14,21 @@
   width: 100%;
 }
 
-.kui-gap-none { gap: 0; }
-.kui-gap-xs { gap: 0.25rem; }
-.kui-gap-sm { gap: 0.5rem; }
-.kui-gap-md { gap: 1rem; }
-.kui-gap-lg { gap: 1.5rem; }
-.kui-gap-xl { gap: 2rem; }
-.kui-gap-2xl { gap: 3rem; }
+.gap-none { gap: 0; }
+.gap-xs { gap: 0.25rem; }
+.gap-sm { gap: 0.5rem; }
+.gap-md { gap: 1rem; }
+.gap-lg { gap: 1.5rem; }
+.gap-xl { gap: 2rem; }
+.gap-2xl { gap: 3rem; }
 
-.kui-align-start { align-items: flex-start; }
-.kui-align-center { align-items: center; }
-.kui-align-end { align-items: flex-end; }
-.kui-align-stretch { align-items: stretch; }
+.align-start { align-items: flex-start; }
+.align-center { align-items: center; }
+.align-end { align-items: flex-end; }
+.align-stretch { align-items: stretch; }
 
-.kui-justify-start { justify-content: flex-start; }
-.kui-justify-center { justify-content: center; }
-.kui-justify-end { justify-content: flex-end; }
-.kui-justify-between { justify-content: space-between; }
+.justify-start { justify-content: flex-start; }
+.justify-center { justify-content: center; }
+.justify-end { justify-content: flex-end; }
+.justify-between { justify-content: space-between; }
 </style>

@@ -79,7 +79,7 @@ func (c *Compiler) GenerateCSS(classes []string) string {
 	// 2. Base Resets (skipped in Tailwind compatibility mode)
 	if !c.tailwindCompat {
 		sb.WriteString("@layer base {\n")
-		sb.WriteString(pairKuiSelectors(c.renderResets()))
+		sb.WriteString(applyPrefixSelectors(c.renderResets(), c.prefix))
 		sb.WriteString("\n}\n")
 	}
 
@@ -91,12 +91,6 @@ func (c *Compiler) GenerateCSS(classes []string) string {
 		if c.prefix != "" && strings.HasPrefix(low, c.prefix) {
 			usedMap[strings.TrimPrefix(low, c.prefix)] = true
 		}
-		if strings.HasPrefix(low, "kui-") {
-			usedMap[strings.TrimPrefix(low, "kui-")] = true
-		}
-		if strings.HasPrefix(low, "kui-") {
-			usedMap[strings.TrimPrefix(low, "kui-")] = true
-		}
 	}
 	if c.includeAll {
 		for _, comp := range SemanticComponents {
@@ -107,14 +101,14 @@ func (c *Compiler) GenerateCSS(classes []string) string {
 	semanticCSS := RenderSemanticCSS(usedMap)
 	if semanticCSS != "" {
 		compBuf.WriteString("/* --- Semantic Components --- */\n")
-		compBuf.WriteString(pairKuiSelectors(semanticCSS))
+		compBuf.WriteString(applyPrefixSelectors(semanticCSS, c.prefix))
 	}
 	if c.includeAll {
 		compBuf.WriteString("\n/* --- Core Krewire Components & Reader Layout --- */\n")
-		compBuf.WriteString(pairKuiSelectors(baseCSS))
+		compBuf.WriteString(applyPrefixSelectors(baseCSS, c.prefix))
 		compBuf.WriteString("\n")
 	} else {
-		if purgedBase := strings.TrimSpace(PurgeCSS(pairKuiSelectors(baseCSS), usedMap)); purgedBase != "" {
+		if purgedBase := strings.TrimSpace(PurgeCSS(applyPrefixSelectors(baseCSS, c.prefix), usedMap)); purgedBase != "" {
 			compBuf.WriteString("\n/* --- Core Krewire Components (Purged) --- */\n")
 			compBuf.WriteString(purgedBase)
 			compBuf.WriteString("\n")

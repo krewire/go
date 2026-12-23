@@ -1,18 +1,18 @@
-<section class="kui-sec kui-sec-carousel{spacing ? ' kui-sp-' + spacing : ''}{background ? ' kui-bg-' + background : ''}{width ? ' kui-w-' + width : ''}{visibleOn ? ' kui-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} aria-roledescription="carousel" aria-label="{label ? label : 'Carousel'}" data-kui-component="SectionCarousel">
-  <div class="kui-sec-inner kui-scar">
-    <div class="kui-scar-track" id="{id}-track" tabindex="0">
+<section class="sec sec-carousel{spacing ? ' sp-' + spacing : ''}{background ? ' bg-' + background : ''}{width ? ' w-' + width : ''}{visibleOn ? ' vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} aria-roledescription="carousel" aria-label="{label ? label : 'Carousel'}" data-component="SectionCarousel">
+  <div class="sec-inner scar">
+    <div class="scar-track" id="{id}-track" tabindex="0">
       <for item, i in={items}>
-        <div class="kui-scar-slide" id="{id}-slide-{i}" role="group" aria-roledescription="slide" aria-label="{item.label}">{item.content}</div>
+        <div class="scar-slide" id="{id}-slide-{i}" role="group" aria-roledescription="slide" aria-label="{item.label}">{item.content}</div>
       </for>
     </div>
-    <div class="kui-scar-controls">
-      <button type="button" class="kui-scar-btn kui-scar-prev" aria-controls="{id}-track" aria-label="Previous slide" hidden>&#8249;</button>
-      <ol class="kui-scar-pager">
+    <div class="scar-controls">
+      <button type="button" class="scar-btn scar-prev" aria-controls="{id}-track" aria-label="Previous slide" hidden>&#8249;</button>
+      <ol class="scar-pager">
         <for item, i in={items}>
-          <li><a class="kui-scar-dot" href="#{id}-slide-{i}" aria-label="{item.label}"aria-current?={i == 0 ? 'true' : ''}></a></li>
+          <li><a class="scar-dot" href="#{id}-slide-{i}" aria-label="{item.label}"aria-current?={i == 0 ? 'true' : ''}></a></li>
         </for>
       </ol>
-      <button type="button" class="kui-scar-btn kui-scar-next" aria-controls="{id}-track" aria-label="Next slide" hidden>&#8250;</button>
+      <button type="button" class="scar-btn scar-next" aria-controls="{id}-track" aria-label="Next slide" hidden>&#8250;</button>
     </div>
   </div>
 </section>
@@ -21,21 +21,21 @@
 /* A scroll-snap strip: swipe, scroll, the pager links and the arrow keys on
    the focused track all work without JavaScript. Nothing auto-advances, and
    smooth scrolling is only used when the visitor allows motion. */
-.kui-scar-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 1rem; overscroll-behavior-x: contain; }
-.kui-scar-track:focus-visible { outline: 2px solid var(--primary, #39D353); outline-offset: 2px; }
-.kui-scar-slide { flex: 0 0 100%; scroll-snap-align: start; min-width: 0; }
-.kui-scar-controls { display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin-top: 0.75rem; }
-.kui-scar-pager { display: flex; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
-.kui-scar-dot { display: block; width: 0.75rem; height: 0.75rem; border-radius: 9999px; background: var(--bg-3, #e8e2d5); }
-.kui-scar-dot[aria-current="true"] { background: var(--primary, #39D353); }
-.kui-scar-dot:focus-visible, .kui-scar-btn:focus-visible { outline: 2px solid var(--primary, #39D353); outline-offset: 2px; }
-.kui-scar-btn { font: inherit; font-size: 1.25rem; width: 2.5rem; height: 2.5rem; border-radius: 9999px; border: 1px solid var(--border-color, #d6cfc2); background: var(--bg, #FAF8F4); color: inherit; cursor: pointer; }
-.kui-scar-btn[hidden] { display: none; }
+.scar-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 1rem; overscroll-behavior-x: contain; }
+.scar-track:focus-visible { outline: 2px solid var(--primary, #39D353); outline-offset: 2px; }
+.scar-slide { flex: 0 0 100%; scroll-snap-align: start; min-width: 0; }
+.scar-controls { display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin-top: 0.75rem; }
+.scar-pager { display: flex; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.scar-dot { display: block; width: 0.75rem; height: 0.75rem; border-radius: 9999px; background: var(--bg-3, #e8e2d5); }
+.scar-dot[aria-current="true"] { background: var(--primary, #39D353); }
+.scar-dot:focus-visible, .scar-btn:focus-visible { outline: 2px solid var(--primary, #39D353); outline-offset: 2px; }
+.scar-btn { font: inherit; font-size: 1.25rem; width: 2.5rem; height: 2.5rem; border-radius: 9999px; border: 1px solid var(--border-color, #d6cfc2); background: var(--bg, #FAF8F4); color: inherit; cursor: pointer; }
+.scar-btn[hidden] { display: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .kui-scar-track { scroll-behavior: smooth; }
+  .scar-track { scroll-behavior: smooth; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .kui-scar-track { scroll-behavior: auto; }
+  .scar-track { scroll-behavior: auto; }
 }
 </style>
 
@@ -45,16 +45,16 @@
 // aria-current. Motion follows prefers-reduced-motion and nothing autoplays.
 (function () {
   function init(root) {
-    if (root.hasAttribute('data-kui-ready')) return;
-    root.setAttribute('data-kui-ready', '');
-    var track = root.querySelector('.kui-scar-track');
+    if (root.hasAttribute('data-ready')) return;
+    root.setAttribute('data-ready', '');
+    var track = root.querySelector('.scar-track');
     if (!track) return;
     var slides = Array.prototype.filter.call(track.children, function (el) {
-      return el.classList.contains('kui-scar-slide');
+      return el.classList.contains('scar-slide');
     });
-    var dots = Array.prototype.slice.call(root.querySelectorAll('.kui-scar-pager .kui-scar-dot'));
-    var prev = root.querySelector('.kui-scar-prev');
-    var next = root.querySelector('.kui-scar-next');
+    var dots = Array.prototype.slice.call(root.querySelectorAll('.scar-pager .scar-dot'));
+    var prev = root.querySelector('.scar-prev');
+    var next = root.querySelector('.scar-next');
     if (slides.length === 0) return;
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     function current() {
@@ -89,7 +89,7 @@
     });
     track.addEventListener('scroll', function () { mark(current()); }, { passive: true });
   }
-  var roots = document.querySelectorAll('[data-kui-component="SectionCarousel"]');
+  var roots = document.querySelectorAll('[data-component="SectionCarousel"]');
   for (var i = 0; i < roots.length; i++) init(roots[i]);
 })();
 </script>

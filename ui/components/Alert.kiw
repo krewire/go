@@ -1,4 +1,4 @@
-<div class="{{class "alert" .Variant "info" .Class}}" role="alert" id?={id} data-kui-component="Alert">
+<div class="{{class "alert" .Variant "info" .Class}}" role="alert" id?={id} data-component="Alert">
   <div class="alert-icon">
     <if={icon}>
       {icon}

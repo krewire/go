@@ -1,4 +1,4 @@
-<div class="slider-wrap {class}" data-kui-component="Slider">
+<div class="slider-wrap {class}" data-component="Slider">
   <if={label}>
   <div class="slider-head">
     <label class="slider-label" for?={id}>{label}</label>

@@ -53,6 +53,12 @@ type Config struct {
 	I18n *I18nConfig `yaml:"i18n"`
 	// Islands configures client island hydration for multi-framework components.
 	Islands *IslandsConfig `yaml:"islands"`
+	Styles  *StylesConfig  `yaml:"styles"`
+}
+
+// StylesConfig configures optional CSS/attribute prefixing for a declarative site.
+type StylesConfig struct {
+	Prefix string `yaml:"prefix"`
 }
 
 // I18nConfig configures internationalization for declarative sites.
@@ -119,6 +125,9 @@ func (c *Config) Site() (*Site, error) {
 	// no-op for historical root sites.
 	if c.Base != "" {
 		s.WithBasePath(c.Base)
+	}
+	if c.Styles != nil && c.Styles.Prefix != "" {
+		s.WithPrefix(c.Styles.Prefix)
 	}
 	if c.Theme != nil {
 		s.Asset("assets/theme.css", ui.ThemeModeVarsCSS+"\n"+ui.ThemeToggleCSS)

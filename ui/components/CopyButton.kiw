@@ -1,3 +1,3 @@
-<button type="button" class="copy-btn {class}" id?={id} data-kui-copy="{text}" aria-label="{label ? label : 'Copy to clipboard'}" data-kui-component="CopyButton">
+<button type="button" class="copy-btn {class}" id?={id} data-copy="{text}" aria-label="{label ? label : 'Copy to clipboard'}" data-component="CopyButton">
   <if={label}>{label}<else if={body}>{body}<else>Copy</if>
 </button>

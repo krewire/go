@@ -97,17 +97,31 @@ func TestCompiler_SemanticComponents(t *testing.T) {
 }
 
 func TestCompiler_ScopedPrefix(t *testing.T) {
-	// Default prefix "kui-"
+	// Default prefix-free ("")
 	c := styles.NewCompiler()
-	out := c.GenerateCSS([]string{"kui-flex", "md:kui-grid-cols-2", "hover:kui-bg-subtle", "kui-md:text-lg"})
+	out := c.GenerateCSS([]string{"flex", "md:grid-cols-2", "hover:bg-subtle", "md:text-lg"})
+	for _, want := range []string{
+		".flex { display: flex; }",
+		".md\\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }",
+		".hover\\:bg-subtle:hover { background-color: var(--surface-subtle, var(--bg-2)); }",
+		".md\\:text-lg {",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("default prefix-free: expected %q in CSS output", want)
+		}
+	}
+
+	// Opt-in prefix "kui-"
+	kui := styles.NewCompiler(styles.WithPrefix("kui-"))
+	outKui := kui.GenerateCSS([]string{"kui-flex", "md:kui-grid-cols-2", "hover:kui-bg-subtle", "kui-md:text-lg"})
 	for _, want := range []string{
 		".kui-flex { display: flex; }",
 		".md\\:kui-grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }",
 		".hover\\:kui-bg-subtle:hover { background-color: var(--surface-subtle, var(--bg-2)); }",
 		".kui-md\\:text-lg {",
 	} {
-		if !strings.Contains(out, want) {
-			t.Errorf("default kui- prefix: expected %q in CSS output", want)
+		if !strings.Contains(outKui, want) {
+			t.Errorf("opt-in kui- prefix: expected %q in CSS output", want)
 		}
 	}
 
@@ -127,32 +141,32 @@ func TestCompiler_ScopedPrefix(t *testing.T) {
 func TestCompiler_CompletedUtilities(t *testing.T) {
 	c := styles.NewCompiler()
 	out := c.GenerateCSS([]string{
-		"kui-gap-x-4",
-		"kui-gap-y-2",
-		"kui-gap-y-3",
+		"gap-x-4",
+		"gap-y-2",
+		"gap-y-3",
 		"code-inline",
-		"kui-bg-bg-2",
-		"kui-bg-card",
-		"kui-border-border-subtle",
-		"kui-animate-pulse",
-		"kui-animate-spin",
-		"kui-bg-primary/20",
-		"kui-bg-success/20",
+		"bg-bg-2",
+		"bg-card",
+		"border-border-subtle",
+		"animate-pulse",
+		"animate-spin",
+		"bg-primary/20",
+		"bg-success/20",
 	})
 	for _, want := range []string{
-		".kui-gap-x-4 { column-gap: 1rem; }",
-		".kui-gap-y-2 { row-gap: 0.5rem; }",
-		".kui-gap-y-3 { row-gap: 0.75rem; }",
+		".gap-x-4 { column-gap: 1rem; }",
+		".gap-y-2 { row-gap: 0.5rem; }",
+		".gap-y-3 { row-gap: 0.75rem; }",
 		".code-inline {",
-		".kui-bg-bg-2 { background-color: var(--bg-2); }",
-		".kui-bg-card { background-color: var(--card, var(--surface)); }",
-		".kui-border-border-subtle { border-color: var(--border-subtle, var(--border)); }",
-		".kui-animate-pulse { animation: kui-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }",
-		".kui-animate-spin { animation: kui-spin 1s linear infinite; }",
+		".bg-bg-2 { background-color: var(--bg-2); }",
+		".bg-card { background-color: var(--card, var(--surface)); }",
+		".border-border-subtle { border-color: var(--border-subtle, var(--border)); }",
+		".animate-pulse { animation: kui-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }",
+		".animate-spin { animation: kui-spin 1s linear infinite; }",
 		"@keyframes kui-pulse {",
 		"@keyframes kui-spin {",
-		".kui-bg-primary\\/20 { background-color: color-mix(in srgb, var(--primary) 20%, transparent); }",
-		".kui-bg-success\\/20 { background-color: color-mix(in srgb, var(--success, #10b981) 20%, transparent); }",
+		".bg-primary\\/20 { background-color: color-mix(in srgb, var(--primary) 20%, transparent); }",
+		".bg-success\\/20 { background-color: color-mix(in srgb, var(--success, #10b981) 20%, transparent); }",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("expected %q in CSS output", want)

@@ -50,12 +50,11 @@ func EmbeddedTSEffects() string {
 	return strings.Join(embeddedTSEffectsModules, "\n")
 }
 
-// DefaultPrefix is the default scoped prefix used for KrewireTS data attributes
-// and storage keys (e.g. data-kui-toggle, data-kui-modal, kui-theme).
-const DefaultPrefix = "kui-"
+// DefaultPrefix is the default prefix for KrewireTS data attributes (empty = prefix-free).
+const DefaultPrefix = ""
 
 // Runtime returns the complete standalone KrewireTS runtime containing all
-// interactive behaviors using the default "kui-" scope prefix.
+// interactive behaviors using DefaultPrefix (prefix-free unless WithPrefix is set).
 // Any web project (plain HTML, Go, Node, Python, etc.) can embed or serve this
 // script directly without any build step.
 func Runtime(opts ...Option) string {

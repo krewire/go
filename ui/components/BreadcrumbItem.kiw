@@ -1,7 +1,7 @@
-<li class="kui-breadcrumb-entry">
+<li class="breadcrumb-entry">
   <if={href}>
-  <a class="kui-breadcrumb-item {class}" href="{href}" target?={target} rel?={target ? 'noopener' : ''} aria-current?={current ? 'page' : ''} data-kui-component="BreadcrumbItem">{label}</a>
+  <a class="breadcrumb-item {class}" href="{href}" target?={target} rel?={target ? 'noopener' : ''} aria-current?={current ? 'page' : ''} data-component="BreadcrumbItem">{label}</a>
   <else>
-  <span class="kui-breadcrumb-item is-current {class}" aria-current?={current ? 'page' : ''} data-kui-component="BreadcrumbItem">{label}</span>
+  <span class="breadcrumb-item is-current {class}" aria-current?={current ? 'page' : ''} data-component="BreadcrumbItem">{label}</span>
   </if>
 </li>

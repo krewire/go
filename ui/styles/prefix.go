@@ -17,7 +17,10 @@ var (
 //
 // Safe on nested @media/@keyframes/@supports blocks; preserves strings and
 // comments verbatim.
-func pairKuiSelectors(css string) string {
+func applyPrefixSelectors(css, prefix string) string {
+	if prefix == "" {
+		return css
+	}
 	var out strings.Builder
 	out.Grow(len(css) + len(css)/3)
 
@@ -96,7 +99,7 @@ func pairKuiSelectors(css string) string {
 		selText := strings.TrimSpace(prelude[leadEnd:])
 
 		out.WriteString(lead)
-		out.WriteString(selText)
+		out.WriteString(expandSelectorListWithPrefix(selText, prefix))
 		out.WriteString(" {")
 		i = openIdx + 1
 	}
@@ -133,7 +136,7 @@ func isKeyframeSelector(s string) bool {
 	return true
 }
 
-func expandSelectorListWithKui(selText string) string {
+func expandSelectorListWithPrefix(selText, prefix string) string {
 	parts := splitTopLevelCommas(selText)
 	seen := make(map[string]bool, len(parts)*2)
 	var result []string
@@ -156,11 +159,7 @@ func expandSelectorListWithKui(selText string) string {
 			add(sel)
 			continue
 		}
-		kuiSel := prefixClassesWithKui(sel)
-		if kuiSel != sel {
-			add(kuiSel)
-		}
-		add(sel)
+		add(prefixClasses(sel, prefix))
 	}
 	return strings.Join(result, ", ")
 }
@@ -195,7 +194,7 @@ func splitTopLevelCommas(s string) []string {
 	return out
 }
 
-func prefixClassesWithKui(sel string) string {
+func prefixClasses(sel, prefix string) string {
 	// Protect attribute selectors `[...]` and strings `"..."` from class replacement
 	var b strings.Builder
 	b.Grow(len(sel) + 16)
@@ -229,7 +228,7 @@ func prefixClassesWithKui(sel string) string {
 			if loc != nil && loc[0] == 0 {
 				name := sel[i+loc[2] : i+loc[3]]
 				// Keep state/dark markers unprefixed so `[data-theme="dark"]` / `.dark` continue matching cleanly.
-				if strings.HasPrefix(name, "kui-") || name == "dark" || name == "open" || name == "active" ||
+				if strings.HasPrefix(name, prefix) || name == "dark" || name == "open" || name == "active" ||
 					name == "hidden" || name == "is-active" || name == "is-open" || name == "is-completed" ||
 					name == "is-read" || name == "is-leaving" || name == "is-hidden" || name == "completed" || name == "copied" || name == "has-active" ||
 					name == "sidebar-open" || name == "drawer-open" || name == "drawer-active" ||
@@ -237,12 +236,9 @@ func prefixClassesWithKui(sel string) string {
 					name == "current" || name == "prev" || name == "next" || name == "icon-sun" || name == "icon-moon" {
 					b.WriteByte('.')
 					b.WriteString(name)
-				} else if strings.HasPrefix(name, "kui-") {
-					// Map legacy kui-* classes directly to canonical kui-*
-					b.WriteString(".kui-")
-					b.WriteString(strings.TrimPrefix(name, "kui-"))
 				} else {
-					b.WriteString(".kui-")
+					b.WriteByte('.')
+					b.WriteString(prefix)
 					b.WriteString(name)
 				}
 				i += loc[1]

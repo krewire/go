@@ -289,7 +289,7 @@ func TestStoreDefaultsFeedRenderer(t *testing.T) {
 	r := mustRenderer(t)
 	h := r.Handler(HandlerOptions{Store: e, Tenant: func(*http.Request) (string, error) { return "acme", nil }})
 	body := serve(t, h, "/", "", "").Body.String()
-	if !strings.Contains(body, `class="kui-landing kui-pw-wide kui-font-serif"`) {
+	if !strings.Contains(body, `class="landing pw-wide font-serif"`) {
 		t.Errorf("store theme not applied: %.300s", body)
 	}
 }

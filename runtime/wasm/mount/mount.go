@@ -23,12 +23,12 @@ import (
 	nethtml "golang.org/x/net/html"
 )
 
-// Marker attribute names emitted by Wrap and consumed by Scan.
+// Marker attribute names emitted by Wrap and consumed by Scan (prefix-free by default).
 const (
-	AttrMount     = "data-kui-mount"
-	AttrHydrate   = "data-kui-hydrate"
-	AttrProps     = "data-kui-props"
-	AttrFramework = "data-kui-framework"
+	AttrMount     = "data-mount"
+	AttrHydrate   = "data-hydrate"
+	AttrProps     = "data-props"
+	AttrFramework = "data-framework"
 )
 
 // Hydrate says when a mount point attaches client behavior. Values follow
@@ -77,27 +77,38 @@ func Wrap(name string, h Hydrate, propsJSON, innerHTML string) string {
 // WrapWithFramework embeds SSR output in a marked container div annotated with
 // a specific framework island runtime (e.g., "svelte", "vue", or "" for default WASM).
 func WrapWithFramework(name, framework string, h Hydrate, propsJSON, innerHTML string) string {
+	return WrapWithPrefix(name, framework, h, propsJSON, innerHTML, "")
+}
+
+// WrapWithPrefix embeds SSR output in a marked container div using an optional
+// attribute prefix (e.g., "" -> data-mount, "kui-" -> data-kui-mount).
+func WrapWithPrefix(name, framework string, h Hydrate, propsJSON, innerHTML, prefix string) string {
+	attrMount := "data-" + prefix + "mount"
+	attrFramework := "data-" + prefix + "framework"
+	attrHydrate := "data-" + prefix + "hydrate"
+	attrProps := "data-" + prefix + "props"
+
 	var b strings.Builder
 	b.WriteString(`<div `)
-	b.WriteString(AttrMount)
+	b.WriteString(attrMount)
 	b.WriteString(`="`)
 	b.WriteString(html.EscapeString(name))
 	b.WriteString(`"`)
 	if fw := strings.TrimSpace(framework); fw != "" {
 		b.WriteString(` `)
-		b.WriteString(AttrFramework)
+		b.WriteString(attrFramework)
 		b.WriteString(`="`)
 		b.WriteString(html.EscapeString(fw))
 		b.WriteString(`"`)
 	}
 	b.WriteString(` `)
-	b.WriteString(AttrHydrate)
+	b.WriteString(attrHydrate)
 	b.WriteString(`="`)
 	b.WriteString(string(h))
 	b.WriteString(`"`)
 	if p := strings.TrimSpace(propsJSON); p != "" && p != "null" {
 		b.WriteString(` `)
-		b.WriteString(AttrProps)
+		b.WriteString(attrProps)
 		b.WriteString(`="`)
 		b.WriteString(html.EscapeString(p))
 		b.WriteString(`"`)

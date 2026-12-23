@@ -1,28 +1,28 @@
-<div class="{{class "kui-progress" .Variant "primary" .Size "md" .Class}}"
+<div class="{{class "progress" .Variant "primary" .Size "md" .Class}}"
      id?={id}
      role="progressbar"
      aria-valuemin="0"
      aria-valuemax="100"
      aria-valuenow="{value ? value : '0'}"
      aria-label?={label}
-     data-kui-component="Progress">
-  <div class="kui-progress-track">
-    <div class="kui-progress-bar" style="width: {value ? value : '0'}%"></div>
+     data-component="Progress">
+  <div class="progress-track">
+    <div class="progress-bar" style="width: {value ? value : '0'}%"></div>
   </div>
   <if={showValue}>
-  <span class="kui-progress-value"><if={value}>{value}<else>0</if>%</span>
+  <span class="progress-value"><if={value}>{value}<else>0</if>%</span>
   </if>
 </div>
 
 <style>
-.kui-progress {
+.progress {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   box-sizing: border-box;
   width: 100%;
 }
-.kui-progress-track {
+.progress-track {
   flex: 1;
   overflow: hidden;
   background: var(--bg-2, #f2ede4);
@@ -30,30 +30,30 @@
   border-radius: 999px;
   box-sizing: border-box;
 }
-.kui-progress-sm { height: 0.5rem; }
-.kui-progress-md { height: 0.85rem; }
-.kui-progress-lg { height: 1.2rem; }
+.progress-sm { height: 0.5rem; }
+.progress-md { height: 0.85rem; }
+.progress-lg { height: 1.2rem; }
 
-.kui-progress-bar {
+.progress-bar {
   height: 100%;
   border-radius: 999px;
   transition: width 0.25s ease;
 }
-.kui-progress-primary .kui-progress-bar { background: var(--primary, #10b981); }
-.kui-progress-success .kui-progress-bar { background: var(--success, #10b981); }
-.kui-progress-warning .kui-progress-bar { background: var(--warning, #ffb703); }
-.kui-progress-error .kui-progress-bar { background: var(--error, #FF3B2E); }
+.progress-primary .progress-bar { background: var(--primary, #10b981); }
+.progress-success .progress-bar { background: var(--success, #10b981); }
+.progress-warning .progress-bar { background: var(--warning, #ffb703); }
+.progress-error .progress-bar { background: var(--error, #FF3B2E); }
 
-.kui-progress-indeterminate .kui-progress-bar {
+.progress-indeterminate .progress-bar {
   width: 40% !important;
-  animation: kui-progress-indeterminate 1.4s infinite ease-in-out;
+  animation: progress-indeterminate 1.4s infinite ease-in-out;
 }
-@keyframes kui-progress-indeterminate {
+@keyframes progress-indeterminate {
   0% { transform: translateX(-100%); }
   100% { transform: translateX(250%); }
 }
 
-.kui-progress-value {
+.progress-value {
   font-family: var(--ui-font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
   font-size: 0.75rem;
   font-weight: 700;

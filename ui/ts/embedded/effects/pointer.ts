@@ -17,8 +17,8 @@ export function initPointerEffects(
   const { prefix, maxTilt, reduced } = opts;
   const win = doc.defaultView ?? globalThis;
 
-  const cardSelector = `.kui-card, .kui-metric-card, .kui-stat, .kui-stat-card, .kui-chapter-card, .kui-learning-guide, .card, .metric-card, .stat-card, .chapter-card, .learning-guide, .${prefix}glow-card, [data-${prefix}fx="spotlight"]`;
-  const magneticSelector = `.kui-btn-primary, .kui-btn-secondary, .kui-btn-sso, .btn-primary, .btn-secondary, .btn-sso, .${prefix}btn-cyber, [data-${prefix}fx="magnetic"]`;
+  const cardSelector = `.${prefix}card, .${prefix}metric-card, .${prefix}stat, .${prefix}stat-card, .${prefix}chapter-card, .${prefix}learning-guide, .${prefix}glow-card, [data-${prefix}fx="spotlight"]`;
+  const magneticSelector = `.${prefix}btn-primary, .${prefix}btn-secondary, .${prefix}btn-sso, .${prefix}btn-cyber, [data-${prefix}fx="magnetic"]`;
 
   let rafId = 0;
   let lastCard: HTMLElement | null = null;
@@ -95,7 +95,7 @@ export function initPointerEffects(
     if (reduced) return;
     const target = e.target as HTMLElement | null;
     if (!target || typeof target.closest !== "function") return;
-    const btn = target.closest(`.kui-btn, .btn, .${prefix}btn-cyber`) as HTMLElement | null;
+    const btn = target.closest(`.${prefix}btn, .${prefix}btn-cyber`) as HTMLElement | null;
     if (!btn) return;
     btn.setAttribute(`data-${prefix}pulse`, "1");
     win.setTimeout?.(() => btn.removeAttribute(`data-${prefix}pulse`), 320);

@@ -1,11 +1,11 @@
-<div class="kui-hstack {gap ? 'kui-gap-' + gap : 'kui-gap-md'} {align ? 'kui-align-' + align : 'kui-align-center'} {justify ? 'kui-justify-' + justify : ''} {noWrap || nowrap ? 'kui-nowrap' : 'kui-wrap'} {class}"
+<div class="hstack {gap ? 'gap-' + gap : 'gap-md'} {align ? 'align-' + align : 'align-center'} {justify ? 'justify-' + justify : ''} {noWrap || nowrap ? 'nowrap' : 'wrap'} {class}"
      id?={id}
-     data-kui-component="HStack">
+     data-component="HStack">
   {body}
 </div>
 
 <style>
-.kui-hstack {
+.hstack {
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -13,27 +13,27 @@
   min-width: 0;
 }
 
-.kui-wrap { flex-wrap: wrap; }
-.kui-nowrap { flex-wrap: nowrap; }
+.wrap { flex-wrap: wrap; }
+.nowrap { flex-wrap: nowrap; }
 
-.kui-gap-none { gap: 0; }
-.kui-gap-xs { gap: 0.25rem; }
-.kui-gap-sm { gap: 0.5rem; }
-.kui-gap-md { gap: 0.75rem; }
-.kui-gap-lg { gap: 1.25rem; }
-.kui-gap-xl { gap: 2rem; }
-.kui-gap-2xl { gap: 3rem; }
+.gap-none { gap: 0; }
+.gap-xs { gap: 0.25rem; }
+.gap-sm { gap: 0.5rem; }
+.gap-md { gap: 0.75rem; }
+.gap-lg { gap: 1.25rem; }
+.gap-xl { gap: 2rem; }
+.gap-2xl { gap: 3rem; }
 
-.kui-align-start { align-items: flex-start; }
-.kui-align-center { align-items: center; }
-.kui-align-end { align-items: flex-end; }
-.kui-align-stretch { align-items: stretch; }
-.kui-align-baseline { align-items: baseline; }
+.align-start { align-items: flex-start; }
+.align-center { align-items: center; }
+.align-end { align-items: flex-end; }
+.align-stretch { align-items: stretch; }
+.align-baseline { align-items: baseline; }
 
-.kui-justify-start { justify-content: flex-start; }
-.kui-justify-center { justify-content: center; }
-.kui-justify-end { justify-content: flex-end; }
-.kui-justify-between { justify-content: space-between; }
-.kui-justify-around { justify-content: space-around; }
-.kui-justify-evenly { justify-content: space-evenly; }
+.justify-start { justify-content: flex-start; }
+.justify-center { justify-content: center; }
+.justify-end { justify-content: flex-end; }
+.justify-between { justify-content: space-between; }
+.justify-around { justify-content: space-around; }
+.justify-evenly { justify-content: space-evenly; }
 </style>
