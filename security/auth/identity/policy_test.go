@@ -73,4 +73,31 @@ func TestImmutableSuperadminPolicy(t *testing.T) {
 	if err := store.DeleteUser(ctx, regular.ID); err != nil {
 		t.Fatalf("DeleteUser regular user failed: %v", err)
 	}
+
+	// 4. Creating or promoting a second superadmin must be blocked.
+	second := &identity.User{
+		TenantID:     "default",
+		Email:        "rogue@krewire.com",
+		Name:         "Rogue Admin",
+		IsSuperAdmin: true,
+		Status:       "active",
+	}
+	if err := store.CreateUser(ctx, second); !errors.Is(err, identity.ErrMultipleSuperadmins) {
+		t.Fatalf("CreateUser second superadmin err=%v, want ErrMultipleSuperadmins", err)
+	}
+	other := &identity.User{
+		TenantID: "default",
+		Email:    "other@krewire.com",
+		Name:     "Other",
+		Roles:    []string{"developer"},
+		Status:   "active",
+	}
+	if err := store.CreateUser(ctx, other); err != nil {
+		t.Fatalf("CreateUser other: %v", err)
+	}
+	promote := *other
+	promote.Roles = []string{"superadmin"}
+	if err := store.UpdateUser(ctx, &promote); !errors.Is(err, identity.ErrMultipleSuperadmins) {
+		t.Fatalf("promoting second superadmin err=%v, want ErrMultipleSuperadmins", err)
+	}
 }

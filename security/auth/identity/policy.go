@@ -11,6 +11,10 @@ import (
 // deletion of a protected superadmin account.
 var ErrImmutablePrincipal = errors.New("identity: immutable superadmin account cannot be modified or deleted")
 
+// ErrMultipleSuperadmins is returned when an operation attempts to assign
+// superadmin privileges to an account other than the single designated superadmin.
+var ErrMultipleSuperadmins = errors.New("identity: only one superadmin account is permitted in the system")
+
 // UserMutationOp identifies the mutation operation evaluated by a UserPolicy.
 type UserMutationOp string
 
@@ -47,18 +51,34 @@ func (p *ImmutableSuperadminPolicy) isProtected(u *User) bool {
 	if u == nil {
 		return false
 	}
+	if u.IsSuperAdmin {
+		return true
+	}
 	if p.ProtectedEmail != "" && strings.EqualFold(strings.TrimSpace(u.Email), p.ProtectedEmail) {
 		return true
 	}
 	return slices.Contains(u.Roles, "superadmin")
 }
 
+func (p *ImmutableSuperadminPolicy) grantsSuperAdmin(u *User) bool {
+	if u == nil {
+		return false
+	}
+	return u.IsSuperAdmin || slices.Contains(u.Roles, "superadmin")
+}
+
 // BeforeMutation evaluates whether the requested user mutation is allowed.
 func (p *ImmutableSuperadminPolicy) BeforeMutation(_ context.Context, op UserMutationOp, existing *User, next *User) error {
 	if op == OpCreate {
+		if p.ProtectedEmail != "" && p.grantsSuperAdmin(next) && !strings.EqualFold(strings.TrimSpace(next.Email), p.ProtectedEmail) {
+			return ErrMultipleSuperadmins
+		}
 		return nil
 	}
 	if !p.isProtected(existing) {
+		if op == OpUpdate && p.ProtectedEmail != "" && p.grantsSuperAdmin(next) && !strings.EqualFold(strings.TrimSpace(next.Email), p.ProtectedEmail) {
+			return ErrMultipleSuperadmins
+		}
 		return nil
 	}
 
@@ -78,7 +98,7 @@ func (p *ImmutableSuperadminPolicy) BeforeMutation(_ context.Context, op UserMut
 		if next.Status != "" && next.Status != "active" {
 			return ErrImmutablePrincipal
 		}
-		if !slices.Contains(next.Roles, "superadmin") {
+		if !next.IsSuperAdmin && !slices.Contains(next.Roles, "superadmin") {
 			return ErrImmutablePrincipal
 		}
 		return nil

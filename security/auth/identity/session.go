@@ -22,19 +22,21 @@ type User struct {
 	MFAEnabled   bool      `json:"mfa_enabled"`
 	MFASecret    string    `json:"-"`
 	Roles        []string  `json:"roles"`
+	IsSuperAdmin bool      `json:"is_superadmin,omitempty"`
 	Status       string    `json:"status"` // "active", "suspended", "pending"
 	CreatedAt    time.Time `json:"created_at"`
 }
 
 // Session represents an active login session.
 type Session struct {
-	ID        string    `json:"id"`
-	UserID    string    `json:"user_id"`
-	TenantID  string    `json:"tenant_id"`
-	Roles     []string  `json:"roles"`
-	ExpiresAt time.Time `json:"expires_at"`
-	IPAddress string    `json:"ip_address,omitempty"`
-	UserAgent string    `json:"user_agent,omitempty"`
+	ID           string    `json:"id"`
+	UserID       string    `json:"user_id"`
+	TenantID     string    `json:"tenant_id"`
+	Roles        []string  `json:"roles"`
+	IsSuperAdmin bool      `json:"is_superadmin,omitempty"`
+	ExpiresAt    time.Time `json:"expires_at"`
+	IPAddress    string    `json:"ip_address,omitempty"`
+	UserAgent    string    `json:"user_agent,omitempty"`
 }
 
 // IsExpired reports whether the session has passed its expiration time.
