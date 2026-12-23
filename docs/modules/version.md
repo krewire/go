@@ -34,6 +34,11 @@ type Version struct {
   - For pre-1.0.0 versions (`0.y.z`): Requires matching `Major` and `Minor` versions ($0.2.x \approx 0.2.y$).
   - For post-1.0.0 versions (`x.y.z`): Requires matching `Major` version and $actual \ge required$.
 - **`CheckCompatibility(actual map[string]Version, requirements map[string]Version) []Incompatibility`**: Evaluates multi-module dependency requirements across workspace repositories.
+- **`CheckCompatibilityReport(actual map[string]Version, reqs map[string]map[string]Version, now time.Time) []CompatIssue`**: Produces structured compatibility, deprecation, and End-of-Life (EOL) diagnostics with upgrade hints.
+- **`EvaluateLifecycle(v Version, now time.Time) LifecycleReport`**: Computes support status (`active`, `maintenance`, `deprecated`, `eol`), days until EOL, and recommended replacement line.
+- **`AllDeprecations() []DeprecationNotice`**: Returns active API and template deprecation notices with removal targets and replacements.
+- **`(Version).CompatibleRange() string` / `(Version).NextBreakingVersion() Version`**: Computes the semver-compatible range and next breaking version boundary.
+- **`CheckGoToolchain(goVer, minVer string) error`**: Validates that the active Go toolchain satisfies `MinGoVersion`.
 - **`BuildSignature() string`**: Returns the compile-time ecosystem build signature watermark (default: `"build with krewire"`).
 
 ---
