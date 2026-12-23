@@ -153,6 +153,9 @@ func TestCompiler_CompletedUtilities(t *testing.T) {
 		"bg-primary/20",
 		"bg-success/20",
 	})
+	if strings.Contains(out, "`") || strings.Contains(out, "c.prefix") {
+		t.Fatalf("generated CSS contains unexpanded Go template syntax")
+	}
 	for _, want := range []string{
 		".gap-x-4 { column-gap: 1rem; }",
 		".gap-y-2 { row-gap: 0.5rem; }",

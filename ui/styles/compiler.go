@@ -217,7 +217,12 @@ func (c *Compiler) renderResets() string {
 }
 
 func (c *Compiler) renderAnimations() string {
-	return keyframesCSS
+	css := applyPrefixSelectors(keyframesCSS, c.prefix)
+	if c.prefix != "" {
+		css = strings.ReplaceAll(css, "[data-reveal", "[data-"+c.prefix+"reveal")
+		css = strings.ReplaceAll(css, "[reveal", "["+c.prefix+"reveal")
+	}
+	return css
 }
 
 func hasAnyTrigger(used map[string]bool, keys ...string) bool {
