@@ -51,13 +51,10 @@ func (p *ImmutableSuperadminPolicy) isProtected(u *User) bool {
 	if u == nil {
 		return false
 	}
-	if u.IsSuperAdmin {
-		return true
+	if p.ProtectedEmail != "" {
+		return strings.EqualFold(strings.TrimSpace(u.Email), p.ProtectedEmail)
 	}
-	if p.ProtectedEmail != "" && strings.EqualFold(strings.TrimSpace(u.Email), p.ProtectedEmail) {
-		return true
-	}
-	return slices.Contains(u.Roles, "superadmin")
+	return u.IsSuperAdmin || slices.Contains(u.Roles, "superadmin")
 }
 
 func (p *ImmutableSuperadminPolicy) grantsSuperAdmin(u *User) bool {

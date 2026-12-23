@@ -59,12 +59,16 @@ func TestGlobalSuperAdminSingleToggle(t *testing.T) {
 	_ = sessions.Create(ctx, adminSess)
 	_ = sessions.Create(ctx, rogueSess)
 
+	var events []middleware.RogueSuperAdminEvent
 	inspect := func(enabled bool) http.Handler {
 		return middleware.GlobalSuperAdmin(middleware.SuperAdminConfig{
 			Enabled:         enabled,
 			SuperAdminEmail: "admin@krewire.com",
 			Users:           users,
 			Sessions:        sessions,
+			OnRogueDetected: func(ev middleware.RogueSuperAdminEvent) {
+				events = append(events, ev)
+			},
 		})(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			if middleware.IsSuperAdmin(r.Context()) {
 				w.WriteHeader(http.StatusOK)
@@ -83,7 +87,7 @@ func TestGlobalSuperAdminSingleToggle(t *testing.T) {
 		t.Fatalf("designated superadmin got %d, want 200", recAdmin.Code)
 	}
 
-	// 2. Second/rogue account with DB superadmin role is stripped and denied IsSuperAdmin.
+	// 2. Rogue account with DB superadmin role is stripped, suspended, session revoked, and rejected.
 	reqRogue := httptest.NewRequest(http.MethodGet, "/", nil)
 	reqRogue.AddCookie(&http.Cookie{Name: "krewire_session", Value: "sess_rogue"})
 	recRogue := httptest.NewRecorder()
@@ -91,8 +95,15 @@ func TestGlobalSuperAdminSingleToggle(t *testing.T) {
 	if recRogue.Code != http.StatusForbidden {
 		t.Fatalf("rogue superadmin got %d, want 403", recRogue.Code)
 	}
-	if rogueSess.IsSuperAdmin || slices.Contains(rogueSess.Roles, "superadmin") {
-		t.Fatalf("expected rogue superadmin privileges stripped, got IsSuperAdmin=%v Roles=%v", rogueSess.IsSuperAdmin, rogueSess.Roles)
+	if len(events) != 1 || events[0].Email != "rogue@krewire.com" {
+		t.Fatalf("expected 1 rogue event for rogue@krewire.com, got %+v", events)
+	}
+	updatedRogue, _ := users.GetUserByID(ctx, rogueUser.ID)
+	if updatedRogue.Status != "suspended" || updatedRogue.IsSuperAdmin || slices.Contains(updatedRogue.Roles, "superadmin") {
+		t.Fatalf("rogue user not quarantined: %+v", updatedRogue)
+	}
+	if _, err := sessions.Get(ctx, "sess_rogue"); err == nil {
+		t.Fatal("expected rogue session to be revoked")
 	}
 
 	// 3. When toggle Enabled=false, even the designated superadmin has IsSuperAdmin=false.
@@ -100,5 +111,36 @@ func TestGlobalSuperAdminSingleToggle(t *testing.T) {
 	inspect(false).ServeHTTP(recOff, reqAdmin)
 	if recOff.Code != http.StatusForbidden {
 		t.Fatalf("superadmin with toggle disabled got %d, want 403", recOff.Code)
+	}
+}
+
+func TestQuarantineRogueSuperAdminsScan(t *testing.T) {
+	ctx := context.Background()
+	users := identity.NewMemoryUserStore()
+	sessions := identity.NewMemorySessionStore()
+
+	legit := &identity.User{TenantID: "default", Email: "admin@krewire.com", IsSuperAdmin: true, Roles: []string{"superadmin"}, Status: "active"}
+	rogue := &identity.User{TenantID: "t2", Email: "intruder@krewire.com", IsSuperAdmin: true, Roles: []string{"superadmin", "developer"}, Status: "active"}
+	_ = users.CreateUser(ctx, legit)
+	_ = users.CreateUser(ctx, rogue)
+	_ = sessions.Create(ctx, &identity.Session{ID: "s_rogue", UserID: rogue.ID, ExpiresAt: time.Now().Add(time.Hour)})
+
+	events, err := middleware.QuarantineRogueSuperAdmins(ctx, users, sessions, "admin@krewire.com", nil)
+	if err != nil {
+		t.Fatalf("QuarantineRogueSuperAdmins: %v", err)
+	}
+	if len(events) != 1 || events[0].Email != "intruder@krewire.com" {
+		t.Fatalf("events = %+v, want 1 event for intruder@krewire.com", events)
+	}
+	gotLegit, _ := users.GetUserByID(ctx, legit.ID)
+	if gotLegit.Status != "active" || !gotLegit.IsSuperAdmin {
+		t.Fatalf("legit superadmin altered: %+v", gotLegit)
+	}
+	gotRogue, _ := users.GetUserByID(ctx, rogue.ID)
+	if gotRogue.Status != "suspended" || gotRogue.IsSuperAdmin || slices.Contains(gotRogue.Roles, "superadmin") {
+		t.Fatalf("rogue superadmin not quarantined: %+v", gotRogue)
+	}
+	if _, err := sessions.Get(ctx, "s_rogue"); err == nil {
+		t.Fatal("expected rogue session revoked by startup scan")
 	}
 }

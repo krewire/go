@@ -27,7 +27,8 @@ For full details on defensive security, SSRF guards, and password hashing, see [
 - **`auth.BasicAuthMiddleware(validator func(user, pass string) bool) func(http.Handler) http.Handler`**: Enforces RFC 7617 Basic Authentication.
 - **`auth.JWTMiddleware(secret []byte) func(http.Handler) http.Handler`**: Extracts and validates bearer tokens from `Authorization: Bearer <token>` or cookies, injecting verified claims into `r.Context()`.
 - **`auth.UserFromContext(ctx context.Context) (*Claims, bool)`**: Retrieves verified identity claims from request context.
-- **`middleware.GlobalSuperAdmin(cfg SuperAdminConfig)`** (`pkg.krewire.com/go/security/auth/middleware`): Global HTTP middleware enforcing the single-superadmin invariant via the runtime `is_superadmin` toggle (`SuperAdminConfig.Enabled` + `SuperAdminConfig.SuperAdminEmail`) rather than trusting database-stored `superadmin` roles; strips forged `superadmin` roles from non-designated accounts.
+- **`middleware.GlobalSuperAdmin(cfg SuperAdminConfig)`** (`pkg.krewire.com/go/security/auth/middleware`): Global HTTP middleware enforcing the single-superadmin invariant via the runtime `is_superadmin` toggle (`SuperAdminConfig.Enabled` + `SuperAdminConfig.SuperAdminEmail`) rather than trusting database-stored `superadmin` roles; automatically strips privileges, suspends (`status="suspended"`), revokes active sessions, and returns `403` for any rogue account.
+- **`middleware.QuarantineRogueSuperAdmins(ctx, users, sessions, designatedEmail, onDetected)`**: Startup/on-demand scanner that detects and quarantines any unauthorized superadmin accounts created via manual database tampering.
 - **`middleware.IsSuperAdmin(ctx context.Context) bool`**: Returns whether the current request caller is the single designated superadmin verified by `GlobalSuperAdmin`.
 
 ---
