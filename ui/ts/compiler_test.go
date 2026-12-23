@@ -65,6 +65,11 @@ func TestCompiler_ScopedPrefix(t *testing.T) {
 			t.Errorf("expected %q in transition/reveal output", want)
 		}
 	}
+
+	ddOut := ts.NewCompiler().GenerateJS([]string{"dropdown"})
+	if !strings.Contains(ddOut, "details.dropdown[open]") || !strings.Contains(ddOut, "removeAttribute('open')") {
+		t.Error("expected dropdown behavior to close open <details class=\"dropdown\"> on outside click and Escape")
+	}
 }
 
 func TestRuntime_IncludesAllDirectivesAndBehaviors(t *testing.T) {

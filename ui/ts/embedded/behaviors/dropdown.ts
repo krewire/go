@@ -27,10 +27,15 @@
     });
     if (!root.__krwDropdownDoc) {
       root.__krwDropdownDoc = true;
-      root.document.addEventListener('click', function () {
+      root.document.addEventListener('click', function (e) {
         qsa(root.document, '[data-' + P + 'dropdown-menu][data-state="open"], [' + P + 'dropdown-menu][data-state="open"]').forEach(function (m) {
           m.setAttribute('data-state', 'closed');
           m.classList.add(P + 'hidden');
+        });
+        qsa(root.document, 'details.dropdown[open], details[data-' + P + 'component="Dropdown"][open]').forEach(function (d) {
+          if (!e || !e.target || !d.contains(e.target)) {
+            d.removeAttribute('open');
+          }
         });
       });
       root.document.addEventListener('keydown', function (e) {
@@ -38,6 +43,9 @@
           qsa(root.document, '[data-' + P + 'dropdown-menu][data-state="open"], [' + P + 'dropdown-menu][data-state="open"]').forEach(function (m) {
             m.setAttribute('data-state', 'closed');
             m.classList.add(P + 'hidden');
+          });
+          qsa(root.document, 'details.dropdown[open], details[data-' + P + 'component="Dropdown"][open]').forEach(function (d) {
+            d.removeAttribute('open');
           });
         }
       });
