@@ -8,7 +8,7 @@ In the **6-Layer Krewire Architecture**:
 1. User Applications
 2. Krewire Products / Platforms (`auth`, `cloud`, `dash`, `course`, `agent`, `krewire.com`, `krewire.github.io`)
 3. Krew (DevTools) (`krew/`)
-4. Krewire Framework (`krewire/`)
+4. Krewire Docs & Registry (`krewire/`) & App Runtime (`go/app`, `ts/app`)
 5. **Krewire Libraries (`go/`, `ts/`, `rs/`, `php/`, `py/`)** ← this repository
 6. Standard Libraries & Runtimes
 
