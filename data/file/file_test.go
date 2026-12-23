@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"pkg.krewire.com/go/data/fs"
+	"pkg.krewire.com/go/core/fs"
 )
 
 // TestWriteAtomicReplacesContents verifies an atomic write replaces prior

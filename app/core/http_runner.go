@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"time"
 
-	"pkg.krewire.com/go/cloud/runner"
-	"pkg.krewire.com/go/cloud/service"
+	"pkg.krewire.com/go/core/runner"
+	"pkg.krewire.com/go/core/service"
 )
 
 // Default HTTP server timeout and header limits (ADR-D1F3N).

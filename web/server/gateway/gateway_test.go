@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"pkg.krewire.com/go/cloud/service/registry"
-	"pkg.krewire.com/go/cloud/service/resilience"
+	"pkg.krewire.com/go/core/service/registry"
+	"pkg.krewire.com/go/core/service/resilience"
 )
 
 func TestGateway_NoRoute_Returns404(t *testing.T) {

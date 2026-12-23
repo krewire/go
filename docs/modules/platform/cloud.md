@@ -33,7 +33,7 @@ package runner
 
 import (
     "context"
-    "pkg.krewire.com/go/cloud/service"
+    "pkg.krewire.com/go/core/service"
 )
 
 // Runner executes one application runtime after services have been registered and started.
@@ -60,8 +60,8 @@ package main
 import (
     "context"
     "fmt"
-    "pkg.krewire.com/go/cloud/runner"
-    "pkg.krewire.com/go/cloud/service"
+    "pkg.krewire.com/go/core/runner"
+    "pkg.krewire.com/go/core/service"
 )
 
 func main() {

@@ -119,6 +119,10 @@ func TestEquipApp(t *testing.T) {
 	for _, path := range []string{
 		"internal/config/config.go",
 		"internal/http/http.go",
+		"internal/providers/app_provider.go",
+		"routes/web.go",
+		"routes/api.go",
+		"routes/mcp.go",
 		"web/layouts/shell.go",
 		"web/pages/pages.go",
 		"web/theme/theme.go",
@@ -529,7 +533,7 @@ func TestEquip_Service(t *testing.T) {
 		t.Fatal("expected files created")
 	}
 
-	assertFileContains(t, filepath.Join(dir, "main.go"), "cloud/service/registry")
+	assertFileContains(t, filepath.Join(dir, "main.go"), "core/service/registry")
 	assertFileContains(t, filepath.Join(dir, "internal", "handler", "handler.go"), "func Health")
 }
 

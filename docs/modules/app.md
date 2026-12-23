@@ -1,6 +1,6 @@
 # `app`
 
-Import: `pkg.krewire.com/go/core/app`
+Import: `pkg.krewire.com/go/app/core`
 
 ## Purpose
 
@@ -28,7 +28,7 @@ import (
 	"context"
 	"log"
 
-	"pkg.krewire.com/go/core/app"
+	"pkg.krewire.com/go/app/core"
 )
 
 type DatabaseProvider struct{}

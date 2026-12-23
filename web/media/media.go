@@ -387,7 +387,16 @@ func (s *LocalStore) SaveFromURL(ctx context.Context, rawURL string, maxBytes in
 		return FileInfo{}, err
 	}
 	if client == nil {
-		client = &http.Client{Timeout: 15 * time.Second}
+		client = &http.Client{
+			Timeout: 15 * time.Second,
+			CheckRedirect: func(req *http.Request, via []*http.Request) error {
+				if len(via) >= 5 {
+					return ErrBlockedURL
+				}
+				_, err := validateRemoteURL(req.URL.String(), allowPrivate)
+				return err
+			},
+		}
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u.String(), nil)
 	if err != nil {

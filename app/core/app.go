@@ -16,7 +16,7 @@ import (
 	"sync"
 	"time"
 
-	"pkg.krewire.com/go/cloud/service"
+	"pkg.krewire.com/go/core/service"
 )
 
 // Container is the composition root. Bindings are registered with Provide or

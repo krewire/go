@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
+	"pkg.krewire.com/go/app/core"
 	"pkg.krewire.com/go/cloud/worker"
-	"pkg.krewire.com/go/core/app"
 	"pkg.krewire.com/go/web/server"
 )
 

@@ -1,6 +1,6 @@
 # Package Reference: `fs`
 
-Import: `pkg.krewire.com/go/data/fs`
+Import: `pkg.krewire.com/go/core/fs`
 
 ## 1. Purpose & Architecture
 
@@ -51,7 +51,7 @@ package main_test
 
 import (
     "testing"
-    "pkg.krewire.com/go/data/fs"
+    "pkg.krewire.com/go/core/fs"
 )
 
 func TestFileWriter(t *testing.T) {

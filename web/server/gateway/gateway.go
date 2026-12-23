@@ -17,7 +17,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"pkg.krewire.com/go/cloud/service/registry"
+	"pkg.krewire.com/go/core/service/registry"
 )
 
 // Route maps a path/method pair to a target service (FRK-SVC-020).

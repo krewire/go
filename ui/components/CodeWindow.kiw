@@ -9,7 +9,7 @@
     <if={actions}>
       {actions}
     <else if={!hideCopy}>
-      <button type="button" class="btn-copy-code" aria-label="Copy code to clipboard" onclick="copyCodeWindow(this)">Copy</button>
+      <button type="button" class="btn-copy-code" aria-label="Copy code to clipboard" data-kui-copy-target="code" data-kui-copied-text="✓ Copied!">Copy</button>
     </if>
   </div>
   <pre class="code-window-pre"><code class="code-window-code"><if={body}>{body}<else if={code}>{code}<else if={showDefaultSample}><span class="c"># Terminal Shell</span>
@@ -167,42 +167,3 @@ html[data-theme="dark"] .code-window-bar,
   border-color: var(--primary, #10b981) !important;
 }
 </style>
-
-<script>
-function copyCodeWindow(btn) {
-  var win = btn.closest('.code-window');
-  var code = win ? win.querySelector('code') : null;
-  var text = (code ? code.innerText : '').replace(/\n$/, '');
-  var orig = btn.innerText;
-  function showCopied() {
-    btn.innerText = '✓ Copied!';
-    btn.classList.add('copied');
-    setTimeout(function() {
-      btn.innerText = orig;
-      btn.classList.remove('copied');
-    }, 2000);
-  }
-  if (navigator.clipboard && window.isSecureContext) {
-    navigator.clipboard.writeText(text).then(showCopied).catch(function() {
-      fallbackCopyText(text, showCopied);
-    });
-  } else {
-    fallbackCopyText(text, showCopied);
-  }
-}
-function fallbackCopyText(text, cb) {
-  try {
-    var ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.position = 'fixed';
-    ta.style.left = '-9999px';
-    document.body.appendChild(ta);
-    ta.focus();
-    ta.select();
-    document.execCommand('copy');
-    document.body.removeChild(ta);
-    if (cb) cb();
-  } catch (err) {}
-}
-window.copyCodeWindow = copyCodeWindow;
-</script>

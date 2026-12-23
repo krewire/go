@@ -1,6 +1,6 @@
 // Package http provides the production HTTP kernel for pkg.krewire.com/go/app,
 // composing pkg.krewire.com/go/web/router, pkg.krewire.com/go/security/http,
-// pkg.krewire.com/go/core/app (hardened http.Server), and pkg.krewire.com/go/observability/telemetry.
+// pkg.krewire.com/go/app/core (hardened http.Server), and pkg.krewire.com/go/observability/telemetry.
 package http
 
 import (
@@ -12,7 +12,7 @@ import (
 	"runtime/debug"
 	"time"
 
-	"pkg.krewire.com/go/core/app"
+	"pkg.krewire.com/go/app/core"
 	observe "pkg.krewire.com/go/observability/telemetry"
 	sec "pkg.krewire.com/go/security/http"
 	"pkg.krewire.com/go/web/router"
@@ -161,7 +161,7 @@ func NewKernel(opts Options) *Kernel {
 	}
 }
 
-// NewServer constructs a Slowloris-hardened *http.Server using pkg.krewire.com/go/core/app.
+// NewServer constructs a Slowloris-hardened *http.Server using pkg.krewire.com/go/app/core.
 func (k *Kernel) NewServer(addr string) *http.Server {
 	return app.NewHttpServer(k.Router, addr)
 }

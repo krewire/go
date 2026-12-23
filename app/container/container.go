@@ -1,20 +1,20 @@
-// Package container composes pkg.krewire.com/go/core/app into the Krewire App runtime
+// Package container composes pkg.krewire.com/go/app/core into the Krewire App runtime
 // dependency injection container with both typed and named service resolution.
 package container
 
 import (
 	"log/slog"
 
-	"pkg.krewire.com/go/core/app"
+	"pkg.krewire.com/go/app/core"
 )
 
-// Container wraps Krewire's typed DI container (pkg.krewire.com/go/core/app)
+// Container wraps Krewire's typed DI container (pkg.krewire.com/go/app/core)
 // so framework modules and applications share a single composition root.
 type Container struct {
 	raw *app.Container
 }
 
-// New creates a new Framework DI container backed by pkg.krewire.com/go/core/app.
+// New creates a new Framework DI container backed by pkg.krewire.com/go/app/core.
 func New(logger *slog.Logger) *Container {
 	var opts []app.Option
 	if logger != nil {
@@ -23,7 +23,7 @@ func New(logger *slog.Logger) *Container {
 	return &Container{raw: app.NewContainer(opts...)}
 }
 
-// Raw returns the underlying pkg.krewire.com/go/core/app Container.
+// Raw returns the underlying pkg.krewire.com/go/app/core Container.
 func (c *Container) Raw() *app.Container { return c.raw }
 
 // Bind registers a named service instance in the container.
@@ -36,12 +36,12 @@ func (c *Container) Resolve(key string) (any, bool) {
 	return c.raw.Get(key)
 }
 
-// Provide registers a transient typed factory using pkg.krewire.com/go/core/app.
+// Provide registers a transient typed factory using pkg.krewire.com/go/app/core.
 func Provide[T any](c *Container, factory any) error {
 	return app.Provide[T](c.raw, factory)
 }
 
-// Singleton registers a singleton typed factory using pkg.krewire.com/go/core/app.
+// Singleton registers a singleton typed factory using pkg.krewire.com/go/app/core.
 func Singleton[T any](c *Container, factory any) error {
 	return app.Singleton[T](c.raw, factory)
 }

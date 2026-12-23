@@ -13,8 +13,8 @@ import (
 	"os/signal"
 	"syscall"
 
-	"pkg.krewire.com/go/cloud/service"
-	"pkg.krewire.com/go/core/app"
+	"pkg.krewire.com/go/core/service"
+	"pkg.krewire.com/go/app/core"
 	"pkg.krewire.com/go/core/config"
 	"pkg.krewire.com/go/web/server"
 )

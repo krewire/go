@@ -73,7 +73,7 @@ import (
 	"syscall"
 	"time"
 
-	"pkg.krewire.com/go/cloud/service/registry"
+	"pkg.krewire.com/go/core/service/registry"
 	"pkg.krewire.com/go/web/server/gateway"
 	"%s/internal/config"
 )

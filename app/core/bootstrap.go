@@ -10,8 +10,8 @@ import (
 	"syscall"
 	"time"
 
-	"pkg.krewire.com/go/cloud/runner"
-	"pkg.krewire.com/go/cloud/service"
+	"pkg.krewire.com/go/core/runner"
+	"pkg.krewire.com/go/core/service"
 )
 
 const DefaultStopTimeout = 10 * time.Second

@@ -4,7 +4,7 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"pkg.krewire.com/go/core/app"
+	"pkg.krewire.com/go/app/core"
 	"pkg.krewire.com/go/web/i18n"
 )
 

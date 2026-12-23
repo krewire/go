@@ -10,22 +10,24 @@
       <span class="terminal-dot dot-green"></span>
     </div>
     <span class="terminal-title font-mono">{title}</span>
-    <if={command && !hideCopy}>
+    <if={(command || body) && !hideCopy}>
       <button type="button"
               class="terminal-copy-btn"
               aria-label="Copy command to clipboard"
-              onclick="copyTerminal(this)">Copy</button>
+              data-kui-copy-target=".terminal-code, code"
+              data-kui-copied-text="✓ Copied!">Copy</button>
     </if>
   </div>
   </if>
   <div class="terminal-body flex items-center gap-2 sm:gap-2.5 px-3 py-2 sm:px-3.5 sm:py-2.5 lg:px-4 lg:py-3 overflow-x-auto min-w-0">
     <span class="terminal-prompt font-mono font-black {promptColor == 'muted' ? 'text-[#8fa2bc]' : 'text-[#10b981]'} text-sm shrink-0 select-none"><if={prompt}>{prompt}<else>$</if></span>
     <code class="terminal-code font-mono text-xs sm:text-[13px] font-bold text-[#fafaf9] whitespace-nowrap overflow-x-auto flex-1 min-w-0"><if={command}>{command}<else if={body}>{body}</if></code>
-    <if={(!title && command && !hideCopy)}>
+    <if={(!title && (command || body) && !hideCopy)}>
       <button type="button"
               class="terminal-copy-btn shrink-0 ml-auto"
               aria-label="Copy command to clipboard"
-              onclick="copyTerminal(this)">Copy</button>
+              data-kui-copy-target=".terminal-code, code"
+              data-kui-copied-text="✓ Copied!">Copy</button>
     <else if={(!title && actions)}>
       {actions}
     </if>
@@ -155,45 +157,3 @@ html[data-theme="dark"] .terminal-bar,
   border-color: var(--primary, #10b981) !important;
 }
 </style>
-
-<script>
-function copyTerminal(btn) {
-  var term = btn.closest('.terminal');
-  var code = term ? term.querySelector('.terminal-code, code') : null;
-  var text = (code ? code.innerText : '').trim();
-  if (!text) return;
-  var orig = btn.innerText;
-  function showCopied() {
-    btn.innerText = '✓ Copied!';
-    btn.classList.add('copied');
-    setTimeout(function() {
-      btn.innerText = orig;
-      btn.classList.remove('copied');
-    }, 2000);
-  }
-  if (navigator.clipboard && window.isSecureContext) {
-    navigator.clipboard.writeText(text).then(showCopied).catch(function() {
-      fallbackCopyTerminal(text, showCopied);
-    });
-  } else {
-    fallbackCopyTerminal(text, showCopied);
-  }
-}
-function fallbackCopyTerminal(text, cb) {
-  try {
-    var ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.position = 'fixed';
-    ta.style.left = '-9999px';
-    ta.style.top = '-9999px';
-    document.body.appendChild(ta);
-    ta.focus();
-    ta.select();
-    document.execCommand('copy');
-    document.body.removeChild(ta);
-    if (cb) cb();
-  } catch (err) {}
-}
-window.copyTerminal = copyTerminal;
-window.copyCmd = copyTerminal;
-</script>

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	kfs "pkg.krewire.com/go/data/fs"
+	kfs "pkg.krewire.com/go/core/fs"
 )
 
 // TestDefaultAndExplicitPerms verifies a zero perm resolves to the

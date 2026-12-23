@@ -16,6 +16,7 @@ import (
 	"syscall"
 
 	"pkg.krewire.com/go/core/env"
+	"pkg.krewire.com/go/security/license"
 
 	fwcfg "pkg.krewire.com/go/app/config"
 	"pkg.krewire.com/go/app/container"
@@ -65,6 +66,56 @@ type ProviderFunc struct {
 func (p ProviderFunc) Name() string                    { return p.ProviderName }
 func (p ProviderFunc) Register(app *Application) error { return p.Fn(app) }
 
+// AppProvider is a composable BootableProvider for application-level service
+// registration, route mounting, and startup boot hooks.
+type AppProvider struct {
+	ProviderName string
+	OnRegister   func(app *Application) error
+	OnBoot       func(ctx context.Context, app *Application) error
+	Routes       []func(r *router.Router)
+}
+
+// Name returns the provider's identifier (defaults to "app").
+func (p AppProvider) Name() string {
+	if p.ProviderName != "" {
+		return p.ProviderName
+	}
+	return "app"
+}
+
+// Register runs OnRegister (if set) and mounts any configured route registrars.
+func (p AppProvider) Register(app *Application) error {
+	if p.OnRegister != nil {
+		if err := p.OnRegister(app); err != nil {
+			return err
+		}
+	}
+	if len(p.Routes) > 0 {
+		app.RegisterRoutes(p.Routes...)
+	}
+	return nil
+}
+
+// Boot runs OnBoot (if set) after all providers have completed Register.
+func (p AppProvider) Boot(ctx context.Context, app *Application) error {
+	if p.OnBoot != nil {
+		return p.OnBoot(ctx, app)
+	}
+	return nil
+}
+
+// RegisterRoutes mounts modular route registrars (e.g. routes.Web, routes.API,
+// routes.MCP) onto the Application's HTTP router.
+func (a *Application) RegisterRoutes(registrars ...func(r *router.Router)) *Application {
+	r := a.Router()
+	for _, reg := range registrars {
+		if reg != nil {
+			reg(r)
+		}
+	}
+	return a
+}
+
 // Application is the runtime container for a Krewire app.
 type Application struct {
 	cfg          fwcfg.Config
@@ -87,6 +138,7 @@ type Application struct {
 	onStop       []func(context.Context) error
 	mu           sync.RWMutex
 	booted       bool
+	license      license.Posture
 }
 
 // New creates a Krewire Application with normalized configuration, structured
@@ -292,6 +344,9 @@ func (a *Application) Boot(ctx context.Context) error {
 	if a.booted {
 		return nil
 	}
+	a.license = license.EvaluateFromEnv()
+	a.container.Bind("license", a.license)
+	a.logger.Info("license posture", "licensed", a.license.Licensed, "official", a.license.Official, "tier", a.license.Tier, "advanced_security", a.license.AdvancedSecurity)
 	if a.db == nil && a.cfg.DatabaseURL != "" {
 		db, err := data.OpenDatabase(a.cfg.DatabaseURL)
 		if err != nil {
@@ -336,6 +391,14 @@ func (a *Application) Boot(ctx context.Context) error {
 	a.kernel.Health.MarkStarted()
 	a.booted = true
 	return nil
+}
+
+// License returns the offline-evaluated license posture of this application.
+// Unlicensed applications run normally on license.TierFree.
+func (a *Application) License() license.Posture {
+	a.mu.RLock()
+	defer a.mu.RUnlock()
+	return a.license
 }
 
 // Shutdown runs all registered stop hooks, drains workers, and shuts down modules in reverse order.

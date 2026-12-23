@@ -11,8 +11,9 @@ package app
 import (
 	"io/fs"
 
-	rvapp "pkg.krewire.com/go/core/app"
+	rvapp "pkg.krewire.com/go/app/core"
 	rvweb "pkg.krewire.com/go/web/server"
+	"%s"
 	"%s"
 	"%s"
 	"%s"
@@ -60,6 +61,7 @@ func New(meta *config.Metadata) (*rvweb.App, error) {
 		&configProvider{meta: meta},
 		&webProvider{},
 		&http.Provider{},
+		&providers.AppProvider{},
 	).Build()
 	if err != nil {
 		return nil, err
@@ -80,7 +82,99 @@ func (p *configProvider) Register(c *rvapp.Container) error {
 
 // Boot does nothing for config.
 func (p *configProvider) Boot(c *rvapp.Container) error { return nil }
-`, module+"/internal/config", module+"/internal/http", module+"/assets", module+"/web/layouts", module+"/web/pages", module+"/web/theme", module+"/web/components")
+`, module+"/internal/config", module+"/internal/http", module+"/internal/providers", module+"/assets", module+"/web/layouts", module+"/web/pages", module+"/web/theme", module+"/web/components")
+}
+
+func internalAppProviderTemplate(module string) string {
+	return fmt.Sprintf(`// Package providers houses application-level service and route providers.
+package providers
+
+import (
+	rvapp "pkg.krewire.com/go/app/core"
+	rvweb "pkg.krewire.com/go/web/server"
+	"%s"
+)
+
+// AppProvider registers application bindings and modular route groups (web, api, mcp).
+type AppProvider struct{}
+
+// Register binds application services before Boot runs.
+func (p *AppProvider) Register(_ *rvapp.Container) error {
+	return nil
+}
+
+// Boot mounts modular routes onto the resolved *web.App.
+func (p *AppProvider) Boot(c *rvapp.Container) error {
+	a, err := rvapp.Resolve[*rvweb.App](c)
+	if err != nil {
+		return err
+	}
+	routes.RegisterWeb(a)
+	routes.RegisterAPI(a)
+	routes.RegisterMCP(a)
+	return nil
+}
+`, module+"/routes")
+}
+
+func routesWebTemplate() string {
+	return `// Package routes organizes HTTP endpoints by domain (web, api, mcp).
+package routes
+
+import (
+	"net/http"
+
+	rvweb "pkg.krewire.com/go/web/server"
+)
+
+// RegisterWeb mounts browser-facing SSR and static web routes.
+func RegisterWeb(a *rvweb.App) {
+	a.Get("/ping", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte("pong"))
+	})
+}
+`
+}
+
+func routesAPITemplate() string {
+	return `package routes
+
+import (
+	"net/http"
+
+	rvweb "pkg.krewire.com/go/web/server"
+)
+
+// RegisterAPI mounts JSON API routes.
+func RegisterAPI(a *rvweb.App) {
+	a.Get("/api/health", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte("{\"status\":\"ok\"}"))
+	})
+}
+`
+}
+
+func routesMCPTemplate() string {
+	return `package routes
+
+import (
+	"net/http"
+
+	rvweb "pkg.krewire.com/go/web/server"
+)
+
+// RegisterMCP mounts Model Context Protocol endpoints.
+func RegisterMCP(a *rvweb.App) {
+	a.Get("/mcp/health", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte("{\"protocol\":\"mcp\",\"status\":\"ready\"}"))
+	})
+}
+`
 }
 
 func internalConfigTemplate() string {

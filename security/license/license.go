@@ -1,6 +1,6 @@
 // Package license provides Ed25519 asymmetric licensing, offline posture
 // evaluation (zero SPOF), graceful free-tier fallback, root key rotation, and
-// M-of-N XOR share splitting for the Krewire ecosystem.
+// N-of-N XOR share splitting for the Krewire ecosystem.
 package license
 
 import (
@@ -35,6 +35,7 @@ var OfficialPublicKeys = []string{
 const (
 	TierFree       = "free"
 	TierPro        = "pro"
+	TierTeam       = "team"
 	TierEnterprise = "enterprise"
 	TierPlatform   = "platform"
 )
@@ -42,26 +43,43 @@ const (
 var tierRank = map[string]int{
 	TierFree:       0,
 	TierPro:        1,
-	TierEnterprise: 2,
-	TierPlatform:   3,
+	TierTeam:       2,
+	TierEnterprise: 3,
+	TierPlatform:   4,
 }
 
 // Claims represents the verified payload inside a signed KREWIRE_LICENSE_KEY.
 type Claims struct {
-	Subject  string `json:"sub"`
-	Tier     string `json:"tier"`
-	IssuedAt int64  `json:"iat"`
+	ID        string   `json:"jti,omitempty"`
+	Subject   string   `json:"sub"`
+	Tier      string   `json:"tier"`
+	IssuedAt  int64    `json:"iat"`
+	ExpiresAt int64    `json:"exp,omitempty"`
+	Features  []string `json:"features,omitempty"`
+}
+
+// SignOptions configures optional claims when issuing a signed license key.
+type SignOptions struct {
+	ID        string
+	Subject   string
+	Tier      string
+	ExpiresAt int64
+	Features  []string
 }
 
 // Posture summarizes the runtime license and security posture of an application.
-// Unlicensed applications continue running on TierFree without advanced security guarantees.
+// Unlicensed or expired applications continue running on TierFree without advanced security guarantees.
 type Posture struct {
-	Licensed         bool   `json:"licensed"`
-	Official         bool   `json:"official"`
-	Tier             string `json:"tier"`
-	Subject          string `json:"subject,omitempty"`
-	AdvancedSecurity bool   `json:"advanced_security"`
-	IssuedAt         int64  `json:"issued_at,omitempty"`
+	Licensed         bool     `json:"licensed"`
+	Official         bool     `json:"official"`
+	Expired          bool     `json:"expired,omitempty"`
+	Tier             string   `json:"tier"`
+	Subject          string   `json:"subject,omitempty"`
+	ID               string   `json:"id,omitempty"`
+	Features         []string `json:"features,omitempty"`
+	AdvancedSecurity bool     `json:"advanced_security"`
+	IssuedAt         int64    `json:"issued_at,omitempty"`
+	ExpiresAt        int64    `json:"expires_at,omitempty"`
 }
 
 // GenerateKeyPair generates an Ed25519 asymmetric keypair:
@@ -79,22 +97,43 @@ func GenerateKeyPair() (appKey, signingKey string, err error) {
 
 // Sign creates a self-contained Ed25519-signed KREWIRE_LICENSE_KEY for subject and tier.
 func Sign(subject, tier, signingKey string) (string, error) {
+	return SignWithOptions(SignOptions{
+		Subject: subject,
+		Tier:    tier,
+	}, signingKey)
+}
+
+// SignWithOptions creates a self-contained Ed25519-signed KREWIRE_LICENSE_KEY
+// with optional expiration, token ID, and feature entitlements.
+func SignWithOptions(opts SignOptions, signingKey string) (string, error) {
 	priv, err := parseSigningKey(signingKey)
 	if err != nil {
 		return "", err
 	}
-	sub := strings.ToLower(strings.TrimSpace(subject))
+	sub := strings.ToLower(strings.TrimSpace(opts.Subject))
 	if sub == "" {
 		return "", fmt.Errorf("license subject is required")
 	}
-	t := strings.ToLower(strings.TrimSpace(tier))
+	t := strings.ToLower(strings.TrimSpace(opts.Tier))
 	if t == "" {
 		t = TierPlatform
 	}
+	if _, ok := tierRank[t]; !ok {
+		return "", fmt.Errorf("invalid license tier %q", opts.Tier)
+	}
+	var features []string
+	for _, f := range opts.Features {
+		if trimmed := strings.ToLower(strings.TrimSpace(f)); trimmed != "" {
+			features = append(features, trimmed)
+		}
+	}
 	claims := Claims{
-		Subject:  sub,
-		Tier:     t,
-		IssuedAt: time.Now().UTC().Unix(),
+		ID:        strings.TrimSpace(opts.ID),
+		Subject:   sub,
+		Tier:      t,
+		IssuedAt:  time.Now().UTC().Unix(),
+		ExpiresAt: opts.ExpiresAt,
+		Features:  features,
 	}
 	rawPayload, err := json.Marshal(claims)
 	if err != nil {
@@ -155,51 +194,99 @@ func VerifyOfficial(subject, licenseKey string) (*Claims, bool) {
 }
 
 // Evaluate computes runtime license posture offline (zero SPOF).
-// Unlicensed applications continue running on TierFree without advanced security.
+// Unlicensed or expired applications continue running on TierFree without advanced security.
 func Evaluate(subject, appKey, licenseKey string) Posture {
 	tok := strings.TrimSpace(licenseKey)
 	if tok == "" {
 		return Posture{Tier: TierFree}
 	}
+	now := time.Now().UTC().Unix()
 	if claims, ok := VerifyOfficial(subject, tok); ok {
-		return Posture{
-			Licensed:         true,
-			Official:         true,
-			Tier:             claims.Tier,
-			Subject:          claims.Subject,
-			AdvancedSecurity: claims.Tier != TierFree,
-			IssuedAt:         claims.IssuedAt,
-		}
+		return postureFromClaims(claims, true, now)
 	}
 	if strings.TrimSpace(appKey) != "" {
 		if claims, ok := Verify(subject, appKey, tok); ok {
-			return Posture{
-				Licensed:         true,
-				Official:         false,
-				Tier:             claims.Tier,
-				Subject:          claims.Subject,
-				AdvancedSecurity: false,
-				IssuedAt:         claims.IssuedAt,
-			}
+			return postureFromClaims(claims, false, now)
 		}
 	}
 	return Posture{Tier: TierFree}
 }
 
-// EvaluateFromEnv reads APP_KEY and KREWIRE_LICENSE_KEY from environment
-// variables and returns the active Posture.
+func postureFromClaims(claims *Claims, official bool, now int64) Posture {
+	if claims.ExpiresAt > 0 && now > claims.ExpiresAt {
+		return Posture{
+			Licensed:  false,
+			Official:  official,
+			Expired:   true,
+			Tier:      TierFree,
+			Subject:   claims.Subject,
+			ID:        claims.ID,
+			IssuedAt:  claims.IssuedAt,
+			ExpiresAt: claims.ExpiresAt,
+		}
+	}
+	tier := strings.ToLower(strings.TrimSpace(claims.Tier))
+	if _, ok := tierRank[tier]; !ok {
+		tier = TierFree
+	}
+	return Posture{
+		Licensed:         true,
+		Official:         official,
+		Tier:             tier,
+		Subject:          claims.Subject,
+		ID:               claims.ID,
+		Features:         claims.Features,
+		AdvancedSecurity: official && tier != TierFree,
+		IssuedAt:         claims.IssuedAt,
+		ExpiresAt:        claims.ExpiresAt,
+	}
+}
+
+// EvaluateFromEnv reads APP_KEY, KREWIRE_LICENSE_KEY, and optional
+// KREWIRE_LICENSE_SUBJECT from environment variables and returns the active Posture.
 func EvaluateFromEnv() Posture {
 	appKey := strings.TrimSpace(os.Getenv("APP_KEY"))
 	lic := strings.TrimSpace(os.Getenv("KREWIRE_LICENSE_KEY"))
 	if lic == "" {
 		lic = strings.TrimSpace(os.Getenv("KREWIRE_LISENCE_KEY"))
 	}
-	return Evaluate("", appKey, lic)
+	subject := strings.TrimSpace(os.Getenv("KREWIRE_LICENSE_SUBJECT"))
+	return Evaluate(subject, appKey, lic)
 }
 
 // Allows reports whether posture meets or exceeds minTier.
+// Unknown tiers always return false to prevent privilege bypass.
 func (p Posture) Allows(minTier string) bool {
-	return tierRank[strings.ToLower(p.Tier)] >= tierRank[strings.ToLower(minTier)]
+	minRank, ok := tierRank[strings.ToLower(strings.TrimSpace(minTier))]
+	if !ok {
+		return false
+	}
+	if p.Expired {
+		return minRank == tierRank[TierFree]
+	}
+	curRank, ok := tierRank[strings.ToLower(strings.TrimSpace(p.Tier))]
+	if !ok {
+		curRank = tierRank[TierFree]
+	}
+	return curRank >= minRank
+}
+
+// HasFeature reports whether the active, non-expired license includes feature
+// (or wildcard "*").
+func (p Posture) HasFeature(feature string) bool {
+	if !p.Licensed || p.Expired {
+		return false
+	}
+	target := strings.ToLower(strings.TrimSpace(feature))
+	if target == "" {
+		return false
+	}
+	for _, f := range p.Features {
+		if f == "*" || strings.EqualFold(f, target) {
+			return true
+		}
+	}
+	return false
 }
 
 // RequireTier returns HTTP middleware that gates advanced/enterprise routes
@@ -211,6 +298,22 @@ func RequireTier(p Posture, minTier string) func(http.Handler) http.Handler {
 				w.Header().Set("Content-Type", "application/json")
 				w.WriteHeader(http.StatusPaymentRequired)
 				_, _ = w.Write([]byte(fmt.Sprintf(`{"code":"license_required","message":"tier %s or higher is required for this feature"}`, minTier)))
+				return
+			}
+			next.ServeHTTP(w, r)
+		})
+	}
+}
+
+// RequireFeature returns HTTP middleware that gates routes behind a specific
+// licensed feature entitlement.
+func RequireFeature(p Posture, feature string) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if !p.HasFeature(feature) {
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(http.StatusPaymentRequired)
+				_, _ = w.Write([]byte(fmt.Sprintf(`{"code":"feature_required","message":"feature %q is required in active license"}`, feature)))
 				return
 			}
 			next.ServeHTTP(w, r)
