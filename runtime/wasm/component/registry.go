@@ -12,7 +12,7 @@ var (
 )
 
 // Register adds a component factory under the given name — the same key the
-// SSG emits as data-kiw-component and hydration uses to instantiate client
+// SSG emits as data-kui-component and hydration uses to instantiate client
 // components. Re-registering an existing name is an error.
 func Register(name string, f Factory) error {
 	regMu.Lock()

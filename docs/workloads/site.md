@@ -11,7 +11,7 @@ In production, this workload powers the official [`krewire.com`](https://krewire
 ## 1. Architectural Capabilities
 
 - **Pure-Go SSG Compiler**: Generates clean static HTML without requiring Node.js, npm, webpack, or Vite.
-- **Scoped CSS Isolation**: `<style>` blocks inside `.kiw` components are automatically isolated via deterministic `data-kiw-*` scope attributes, preventing global CSS collisions.
+- **Scoped CSS Isolation**: `<style>` blocks inside `.kiw` components are automatically isolated via deterministic `data-kui-*` scope attributes, preventing global CSS collisions.
 - **Progressive Hydration Islands**: Static pages can mount interactive reactive islands (Go WASM, Svelte 5, Vue 3) using standard hydration contracts (`load`, `idle`, `visible`).
 - **Live Preview & WebSocket HMR (`krew serve`)**: In-process development server watches files and pushes instantaneous updates to browser clients without full-page reloads.
 - **Asset Pipeline & Cache Busting**: Scans `public/assets/`, bundles CSS/JS, minifies output, and injects fingerprint queries (`?v=0.2.3`).

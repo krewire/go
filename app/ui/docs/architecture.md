@@ -186,9 +186,9 @@ A renderer that wants to render kui components must provide:
    component of the same name (`web/ssg/load.go` loads kui first, then the
    project directory).
 4. Style handling: each component's `<style>` is emitted only when the component
-   is used, scoped under `[data-kiw-component="Name"]`; rules on `:root`,
+   is used, scoped under `[data-kui-component="Name"]`; rules on `:root`,
    `@keyframes` and `@font-face` stay global (`web/ssg/css.go`). The
-   renderer adds `data-kiw-component="Name"` to the component's first element
+   renderer adds `data-kui-component="Name"` to the component's first element
    when the markup does not already carry it (`web/ssg/scope.go`).
 
 The minimum toolchain packages for rendering are therefore

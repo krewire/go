@@ -60,7 +60,7 @@ func TestRenderHTML_VoidElementsAndDeterministicOrder(t *testing.T) {
 
 func TestRenderHTML_ComponentPlaceholderCarriesNameAndProps(t *testing.T) {
 	out := RenderHTML(Component("Counter", "c1", map[string]string{"start": "0"}))
-	want := `<kiw-component name="Counter" data-kiw-key="c1" start="0"></kiw-component>`
+	want := `<kiw-component name="Counter" data-kui-key="c1" start="0"></kiw-component>`
 	if out != want {
 		t.Fatalf("component placeholder = %q, want %q", out, want)
 	}

@@ -37,7 +37,7 @@ Security and composability are built into the core primitives: text nodes are HT
 
 ### Named Slots & Go ↔ `.kiw` Interop (`slot.go`, `kiw_adapter.go`)
 - `SlotMap` (`map[string]Node`), `Slot(name string, fallback ...Node) Node`, `WithSlots(child Node, slots SlotMap) Node`, `ContextWithSlots`, `SlotsFromContext`: Context-propagated named slot outlets with fallback content.
-- `Kiw(name string, props map[string]any, children ...Node) Node`: Embeds a `.kiw` component inside a Go `Node` tree, resolved via `RegisterKiwComponent` or `SetKiwFallbackResolver` (falling back gracefully to a `data-kiw-component` placeholder if unregistered).
+- `Kiw(name string, props map[string]any, children ...Node) Node`: Embeds a `.kiw` component inside a Go `Node` tree, resolved via `RegisterKiwComponent` or `SetKiwFallbackResolver` (falling back gracefully to a `data-kui-component` placeholder if unregistered).
 
 ## Realistic Usage Examples
 

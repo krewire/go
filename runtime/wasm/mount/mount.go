@@ -6,8 +6,8 @@
 // A mount point is a server-rendered fragment wrapped in a container carrying
 // three attributes:
 //
-//	<div data-kiw-mount="Counter" data-kiw-hydrate="load"
-//	     data-kiw-props='{"initial":0}'>…SSR HTML…</div>
+//	<div data-kui-mount="Counter" data-kui-hydrate="load"
+//	     data-kui-props='{"initial":0}'>…SSR HTML…</div>
 //
 // The client runtime scans for these markers, instantiates the registered
 // component by name, and attaches behavior without re-rendering SSR text —
@@ -25,10 +25,10 @@ import (
 
 // Marker attribute names emitted by Wrap and consumed by Scan.
 const (
-	AttrMount     = "data-kiw-mount"
-	AttrHydrate   = "data-kiw-hydrate"
-	AttrProps     = "data-kiw-props"
-	AttrFramework = "data-kiw-framework"
+	AttrMount     = "data-kui-mount"
+	AttrHydrate   = "data-kui-hydrate"
+	AttrProps     = "data-kui-props"
+	AttrFramework = "data-kui-framework"
 )
 
 // Hydrate says when a mount point attaches client behavior. Values follow
@@ -58,7 +58,7 @@ func ParseHydrate(s string) (Hydrate, error) {
 }
 
 // Mount is one scanned mount point. Props carries the raw JSON payload from
-// data-kiw-props; decoding belongs to the component's typed schema.
+// data-kui-props; decoding belongs to the component's typed schema.
 // Framework specifies the client island runtime (e.g., "svelte", "vue", or ""/ "wasm").
 type Mount struct {
 	Name      string

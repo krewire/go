@@ -72,7 +72,7 @@ func TestButton_ClickDispatchesHandler(t *testing.T) {
 	b := Button("+1", func(context.Context, component.Event) { pressed++ })
 	f := component.NewFiberWith("btn", b)
 	html := vdom.RenderHTML(f.Render())
-	if !strings.Contains(html, `data-kiw-on="click:press"`) || !strings.Contains(html, "+1") {
+	if !strings.Contains(html, `data-kui-on="click:press"`) || !strings.Contains(html, "+1") {
 		t.Fatalf("button html = %q", html)
 	}
 	h := f.Handler("click", "press")
@@ -91,7 +91,7 @@ func TestInput_EmitsValueAndDeliversPayload(t *testing.T) {
 	in := Input("USD", func(v string) { got = v })
 	f := component.NewFiberWith("in", in)
 	html := vdom.RenderHTML(f.Render())
-	if !strings.Contains(html, `value="USD"`) || !strings.Contains(html, `data-kiw-on="input:change"`) {
+	if !strings.Contains(html, `value="USD"`) || !strings.Contains(html, `data-kui-on="input:change"`) {
 		t.Fatalf("input html = %q", html)
 	}
 	f.Handler("input", "change")(context.Background(), component.Event{Value: "IDR"})
@@ -106,7 +106,7 @@ func TestCheckboxAndSwitch_CheckedStateAndPayload(t *testing.T) {
 	f := component.NewFiberWith("cb", cb)
 	html := vdom.RenderHTML(f.Render())
 	if !strings.Contains(html, `type="checkbox"`) || !strings.Contains(html, "<input checked") ||
-		!strings.Contains(html, `data-kiw-on="change:toggle"`) || !strings.Contains(html, "Subscribe") {
+		!strings.Contains(html, `data-kui-on="change:toggle"`) || !strings.Contains(html, "Subscribe") {
 		t.Fatalf("checkbox html = %q", html)
 	}
 	f.Handler("change", "toggle")(context.Background(), component.Event{Checked: false})

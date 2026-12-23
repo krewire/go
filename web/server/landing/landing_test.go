@@ -175,7 +175,7 @@ func TestSSREqualsSSG(t *testing.T) {
 	if string(want) != string(static) {
 		t.Error("output differs from testdata/index.golden.html (run go test -update after reviewing)")
 	}
-	for _, s := range []string{`<main class="kiw-landing kiw-pw-wide kiw-font-serif" data-kiw-page="index">`, "Saved footer block"} {
+	for _, s := range []string{`<main class="kiw-landing kiw-pw-wide kiw-font-serif" data-kui-page="index">`, "Saved footer block"} {
 		if !strings.Contains(string(static), s) {
 			t.Errorf("output lacks %q", s)
 		}
@@ -235,7 +235,7 @@ func TestUnknownSectionType(t *testing.T) {
 		t.Error("production must render nothing for an unknown section type")
 	}
 	preview := render(t, newTestRenderer(t, store, true), Request{Tenant: "acme"}, page)
-	if !strings.Contains(preview, `data-kiw-unknown-type="hologram"`) {
+	if !strings.Contains(preview, `data-kui-unknown-type="hologram"`) {
 		t.Error("preview must render a placeholder for an unknown section type")
 	}
 	for _, out := range []string{prod, preview} {

@@ -18,7 +18,7 @@ type Handler func(ctx context.Context, ev Event)
 
 // UseEvent registers fn as the handler identified by event and name for the
 // fiber currently rendering — the client counterpart of authoring markup
-// like @click="inc", which compiles to data-kiw-on="click:inc". Handlers
+// like @click="inc", which compiles to data-kui-on="click:inc". Handlers
 // are re-registered on every render (closures stay fresh, mirroring the
 // React/Svelte model); the boot layer looks them up after commit via
 // Fiber.Handler. Calling outside a render panics with *HookRuleError like
@@ -37,7 +37,7 @@ func UseEvent(event, name string, fn Handler) {
 
 // Handler returns the live handler for event and name, or nil when this
 // render did not register one. Used by the client boot layer to pair
-// data-kiw-on attributes with fibers.
+// data-kui-on attributes with fibers.
 func (f *Fiber) Handler(event, name string) Handler {
 	return f.events[event+" "+name]
 }

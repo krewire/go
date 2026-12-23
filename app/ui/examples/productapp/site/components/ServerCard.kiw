@@ -1,4 +1,4 @@
-<div class="kui-max-w-sm" data-kiw-component="ServerCard">
+<div class="kui-max-w-sm" data-kui-component="ServerCard">
   <Card title={name} subtitle={region}>
     <HStack gap="sm" align="center">
       <Badge variant="success" dot=true>{status}</Badge>

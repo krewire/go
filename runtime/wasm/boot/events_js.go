@@ -12,8 +12,8 @@ import (
 )
 
 const (
-	attrOn    = "data-kiw-on"
-	jobIDAttr = "data-kiw-job"
+	attrOn    = "data-kui-on"
+	jobIDAttr = "data-kui-job"
 )
 
 var (
@@ -22,7 +22,7 @@ var (
 	listened = map[string]bool{}
 )
 
-// bindEvents pairs every data-kiw-on="type:name" marker inside the mount
+// bindEvents pairs every data-kui-on="type:name" marker inside the mount
 // with the handler its fiber registered this render. One delegated listener
 // per event type serves the whole document; dispatch resolves through
 // closest(), so nodes added by later renders work without rebinding.
@@ -88,7 +88,7 @@ func installListener(eventType string) {
 	js.Global().Get("document").Call("addEventListener", eventType, cb)
 }
 
-// dispatch resolves event.target → nearest [data-kiw-on] marker → its mount
+// dispatch resolves event.target → nearest [data-kui-on] marker → its mount
 // owner, then invokes the matching handler. Unknown pairings are ignored:
 // one stray click must never break other mounts.
 func dispatch(eventType string, ev js.Value) {

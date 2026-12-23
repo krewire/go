@@ -170,7 +170,7 @@ func main() {
 The `web/ssg` engine powers Krewire's `site` and `book` workloads:
 
 - **Template Compilation**: Parses `.kiw` component files and Markdown content files.
-- **Scoped CSS Isolation**: Generates deterministic scoped class identifiers (`data-kiw-*`).
+- **Scoped CSS Isolation**: Generates deterministic scoped class identifiers (`data-kui-*`).
 - **Asset Optimization**: Inlines critical CSS, minifies HTML, and fingerprints asset URLs with version tags (`?v=0.2.3`).
 - **Hot Module Replacement (`web/ssg/hmr`)**: Embeds a zero-dependency WebSocket client in development (`krew serve`) to hot-reload templates and styles without full page refreshes.
 

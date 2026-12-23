@@ -3,22 +3,22 @@
    (kiw-landing plus a kiw-pw-* and kiw-font-* class) and every section
    inherits them unless it sets its own width. */
 :root {
-  --kiw-landing-width: 72rem;
-  --kiw-landing-width-narrow: 48rem;
-  --kiw-landing-width-wide: 90rem;
-  --kiw-landing-font: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --kiw-landing-gap: 1.5rem;
+  --kui-landing-width: 72rem;
+  --kui-landing-width-narrow: 48rem;
+  --kui-landing-width-wide: 90rem;
+  --kui-landing-font: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --kui-landing-gap: 1.5rem;
 }
-.kiw-landing { font-family: var(--kiw-landing-font); color: var(--fg, #0B1F3B); }
-.kiw-landing.kiw-pw-narrow { --kiw-landing-width: var(--kiw-landing-width-narrow); }
-.kiw-landing.kiw-pw-wide { --kiw-landing-width: var(--kiw-landing-width-wide); }
-.kiw-landing.kiw-pw-full { --kiw-landing-width: 100%; }
-.kiw-landing.kiw-font-serif { --kiw-landing-font: Georgia, 'Times New Roman', serif; }
-.kiw-landing.kiw-font-mono { --kiw-landing-font: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-.kiw-landing.kiw-font-display { --kiw-landing-font: Outfit, Inter, system-ui, sans-serif; }
+.kiw-landing { font-family: var(--kui-landing-font); color: var(--fg, #0B1F3B); }
+.kiw-landing.kiw-pw-narrow { --kui-landing-width: var(--kui-landing-width-narrow); }
+.kiw-landing.kiw-pw-wide { --kui-landing-width: var(--kui-landing-width-wide); }
+.kiw-landing.kiw-pw-full { --kui-landing-width: 100%; }
+.kiw-landing.kiw-font-serif { --kui-landing-font: Georgia, 'Times New Roman', serif; }
+.kiw-landing.kiw-font-mono { --kui-landing-font: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+.kiw-landing.kiw-font-display { --kui-landing-font: Outfit, Inter, system-ui, sans-serif; }
 
-.kiw-sec { box-sizing: border-box; width: 100%; padding: 2.5rem 1rem; font-family: var(--kiw-landing-font); }
-.kiw-sec-inner { box-sizing: border-box; max-width: var(--kiw-landing-width); margin: 0 auto; }
+.kiw-sec { box-sizing: border-box; width: 100%; padding: 2.5rem 1rem; font-family: var(--kui-landing-font); }
+.kiw-sec-inner { box-sizing: border-box; max-width: var(--kui-landing-width); margin: 0 auto; }
 /* A nested section lives inside its container's width. */
 .kiw-sec .kiw-sec { padding-left: 0; padding-right: 0; }
 .kiw-sec .kiw-sec-inner { max-width: none; }
@@ -29,8 +29,8 @@
 .kiw-sec.kiw-sp-lg { padding-top: 4rem; padding-bottom: 4rem; }
 .kiw-sec.kiw-sp-xl { padding-top: 6rem; padding-bottom: 6rem; }
 
-.kiw-sec.kiw-w-narrow > .kiw-sec-inner { max-width: var(--kiw-landing-width-narrow); }
-.kiw-sec.kiw-w-wide > .kiw-sec-inner { max-width: var(--kiw-landing-width-wide); }
+.kiw-sec.kiw-w-narrow > .kiw-sec-inner { max-width: var(--kui-landing-width-narrow); }
+.kiw-sec.kiw-w-wide > .kiw-sec-inner { max-width: var(--kui-landing-width-wide); }
 .kiw-sec.kiw-w-full > .kiw-sec-inner { max-width: none; }
 
 .kiw-sec.kiw-bg-subtle { background: var(--bg-2, #f2ede4); }
@@ -77,7 +77,7 @@ h4.kiw-sec-heading { font-size: 1.25rem; }
 }
 .kiw-sbtn-ghost { background: transparent; color: inherit; border-color: currentColor; }
 
-.kiw-cols { display: grid; gap: var(--kiw-landing-gap); grid-template-columns: 1fr; }
+.kiw-cols { display: grid; gap: var(--kui-landing-gap); grid-template-columns: 1fr; }
 @media (min-width: 768px) {
   .kiw-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .kiw-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }

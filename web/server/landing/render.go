@@ -279,7 +279,7 @@ var documentTemplate = template.Must(template.New("landing").Parse(`<!DOCTYPE ht
 {{end}}{{end}}<style{{.Nonce}}>{{.CSS}}</style>
 {{.Pixels}}</head>
 <body>
-<main class="{{.Main}}" data-kiw-page="{{.Slug}}">
+<main class="{{.Main}}" data-kui-page="{{.Slug}}">
 {{.Body}}
 </main>
 {{with .Banner}}{{.}}
@@ -289,7 +289,7 @@ var documentTemplate = template.Must(template.New("landing").Parse(`<!DOCTYPE ht
 `))
 
 var placeholderTemplate = template.Must(template.New("unknown").Parse(
-	`<div class="kiw-sec kiw-sec-unknown" role="note" data-kiw-unknown-type="{{.}}"><div class="kiw-sec-inner"><p>Unknown section type “{{.}}” is not rendered.</p></div></div>`))
+	`<div class="kiw-sec kiw-sec-unknown" role="note" data-kui-unknown-type="{{.}}"><div class="kiw-sec-inner"><p>Unknown section type “{{.}}” is not rendered.</p></div></div>`))
 
 func (r *Renderer) list(st *renderState, secs []Section, prefix string) (template.HTML, error) {
 	var b strings.Builder
@@ -464,7 +464,7 @@ func (r *Renderer) href(st *renderState, m map[string]any) string {
 
 // tracking resolves the pixel IDs of buttons and forms that fire an event
 // (element, then page, then store) into their pixel props, which the ui
-// components render as data-kiw-px-* attributes, and records the element
+// components render as data-kui-px-* attributes, and records the element
 // for the pixel plan.
 func (r *Renderer) tracking(st *renderState, t *SectionType, s Section, data map[string]any, id string) {
 	apply := func(raw, out map[string]any, ref, trigger string) {

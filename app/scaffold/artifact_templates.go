@@ -32,7 +32,7 @@ func componentTemplate(pascal, slug string) string {
      Props are read lower-camel ({title}, {variant}); callers may write
      title= or Title=, aria-label= or ariaLabel= (lenient prop casing).
      {body} is the child content of a paired tag. */}}
-<div class="{{class "kui-card" .Variant "default" .Class}} kui-%[2]s" data-kiw-component="%[1]s">
+<div class="{{class "kui-card" .Variant "default" .Class}} kui-%[2]s" data-kui-component="%[1]s">
   {#if title}<h3 class="kui-card-title">{title}</h3>{/if}
   {#if body}<div class="kui-card-body">{body}</div>{/if}
 </div>

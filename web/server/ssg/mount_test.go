@@ -23,9 +23,9 @@ func TestMountTemplateFuncEmitsMarkers(t *testing.T) {
 	html := string(body)
 
 	for _, want := range []string{
-		`data-kiw-mount="Counter"`,
-		`data-kiw-hydrate="load"`,
-		`data-kiw-props="{`,
+		`data-kui-mount="Counter"`,
+		`data-kui-hydrate="load"`,
+		`data-kui-props="{`,
 		// SSR content stays fully rendered inside the mount wrapper.
 		`<span class="count">0</span>`,
 		`<button type="button">+1</button>`,
@@ -116,9 +116,9 @@ layout: Base
 	html := string(body)
 
 	for _, want := range []string{
-		`data-kiw-mount="Counter"`,
-		`data-kiw-hydrate="load"`,
-		`data-kiw-props="`,
+		`data-kui-mount="Counter"`,
+		`data-kui-hydrate="load"`,
+		`data-kui-props="`,
 		`&#34;initial&#34;:5`,
 		`data-kui-component="Counter"`,
 		`<span>5</span>`,
@@ -166,10 +166,10 @@ func TestMountSvelteAndVue(t *testing.T) {
 		t.Fatalf("renderMountSvelte failed: %v", err)
 	}
 	s := string(svelteHTML)
-	if !strings.Contains(s, `data-kiw-framework="svelte"`) {
+	if !strings.Contains(s, `data-kui-framework="svelte"`) {
 		t.Errorf("expected svelte framework attribute: %s", s)
 	}
-	if !strings.Contains(s, `data-kiw-mount="Counter"`) {
+	if !strings.Contains(s, `data-kui-mount="Counter"`) {
 		t.Errorf("expected Counter mount attribute: %s", s)
 	}
 
@@ -178,10 +178,10 @@ func TestMountSvelteAndVue(t *testing.T) {
 		t.Fatalf("renderMountVue failed: %v", err)
 	}
 	v := string(vueHTML)
-	if !strings.Contains(v, `data-kiw-framework="vue"`) {
+	if !strings.Contains(v, `data-kui-framework="vue"`) {
 		t.Errorf("expected vue framework attribute: %s", v)
 	}
-	if !strings.Contains(v, `data-kiw-mount="VueWidget"`) {
+	if !strings.Contains(v, `data-kui-mount="VueWidget"`) {
 		t.Errorf("expected VueWidget mount attribute: %s", v)
 	}
 }

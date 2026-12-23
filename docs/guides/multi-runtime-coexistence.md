@@ -221,21 +221,21 @@ You can declare Svelte and Vue islands using either native template functions (`
 ### Progressive Hydration Contract
 Both `mountSvelte` and `mountVue` emit the standard Krewire hydration contract:
 ```html
-<div data-kiw-mount="Counter" data-kiw-framework="svelte" data-kiw-hydrate="load" data-kiw-props='{"initial":5}'>
+<div data-kui-mount="Counter" data-kui-framework="svelte" data-kui-hydrate="load" data-kui-props='{"initial":5}'>
   <!-- SSR initial paint content -->
 </div>
 ```
 - **`hydrate="load"`**: Hydrates immediately as soon as the client bundle loads.
 - **`hydrate="idle"`**: Hydrates during the browser's first `requestIdleCallback` (with 2000ms timeout fallback).
 - **`hydrate="visible"`**: Hydrates via `IntersectionObserver` only when the island scrolls into the viewport.
-- **`hydrate="media"`**: Hydrates when `data-kiw-media` query matches `window.matchMedia(query)`.
+- **`hydrate="media"`**: Hydrates when `data-kui-media` query matches `window.matchMedia(query)`.
 
 ### Client Island Loader Runtime (`assets/kiw-islands.js`)
 
 When a page contains framework islands, Krewire automatically generates and injects the client island loader (`<script type="module" src="/assets/kiw-islands.js"></script>`):
 - **Automatic & Opt-In**: Only pages with non-WASM islands inject the loader; pure Go WASM or static pages incur zero script overhead.
 - **Built-in Svelte & Vue Hydrators**: Built-in support for Svelte 5 (`hydrate` / `mount`), Svelte 4 class components, and Vue 3 (`createSSRApp` / `createApp`).
-- **Coexistence with Go WASM**: Pages can host both Go WebAssembly components and JavaScript islands simultaneously. The Go WASM boot runtime ignores `data-kiw-framework` mounts, while `kiw-islands.js` hydrates the JavaScript islands without conflicts.
+- **Coexistence with Go WASM**: Pages can host both Go WebAssembly components and JavaScript islands simultaneously. The Go WASM boot runtime ignores `data-kui-framework` mounts, while `kiw-islands.js` hydrates the JavaScript islands without conflicts.
 - **Extensible Client API (`window.KiwIslands`)**:
   ```javascript
   import KiwIslands from '/assets/kiw-islands.js';

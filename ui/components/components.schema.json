@@ -153,7 +153,7 @@
             "width": {
               "type": "string",
               "enum": ["narrow", "wide", "full"],
-              "description": "Content width. Empty inherits the store default page width token (--kiw-landing-width).",
+              "description": "Content width. Empty inherits the store default page width token (--kui-landing-width).",
               "examples": ["narrow"]
             }
           },
@@ -206,10 +206,10 @@
                     "description": "Button style."
                   },
                   "newTab": { "type": "boolean", "description": "Open in a new tab with rel=noopener." },
-                  "event": { "type": "string", "enum": ["view_content", "add_to_cart", "begin_checkout", "lead"], "description": "Neutral tracking event fired on click (data-kiw-event); the page maps it to each platform's event name." },
-                  "pixelMeta": { "type": "string", "description": "Resolved Meta Pixel ID (data-kiw-px-meta): the element's own, else the page's, else the store's." },
-                  "pixelTiktok": { "type": "string", "description": "Resolved TikTok Pixel ID (data-kiw-px-tiktok), with the same fallback." },
-                  "pixelGoogleAds": { "type": "string", "description": "Resolved Google Ads AW-ID/LABEL (data-kiw-px-google-ads), with the same fallback." }
+                  "event": { "type": "string", "enum": ["view_content", "add_to_cart", "begin_checkout", "lead"], "description": "Neutral tracking event fired on click (data-kui-event); the page maps it to each platform's event name." },
+                  "pixelMeta": { "type": "string", "description": "Resolved Meta Pixel ID (data-kui-px-meta): the element's own, else the page's, else the store's." },
+                  "pixelTiktok": { "type": "string", "description": "Resolved TikTok Pixel ID (data-kui-px-tiktok), with the same fallback." },
+                  "pixelGoogleAds": { "type": "string", "description": "Resolved Google Ads AW-ID/LABEL (data-kui-px-google-ads), with the same fallback." }
                 }
               },
               "examples": [
@@ -239,7 +239,7 @@
             "width": {
               "type": "string",
               "enum": ["narrow", "wide", "full"],
-              "description": "Content width. Empty inherits the store default page width token (--kiw-landing-width).",
+              "description": "Content width. Empty inherits the store default page width token (--kui-landing-width).",
               "examples": ["narrow"]
             }
           },
@@ -312,7 +312,7 @@
             "width": {
               "type": "string",
               "enum": ["narrow", "wide", "full"],
-              "description": "Content width. Empty inherits the store default page width token (--kiw-landing-width).",
+              "description": "Content width. Empty inherits the store default page width token (--kui-landing-width).",
               "examples": ["narrow"]
             }
           },
@@ -425,22 +425,22 @@
             "event": {
               "type": "string",
               "enum": ["view_content", "add_to_cart", "begin_checkout", "lead"],
-              "description": "Neutral tracking event fired on submit (data-kiw-event); the page maps it to each platform's event name.",
+              "description": "Neutral tracking event fired on submit (data-kui-event); the page maps it to each platform's event name.",
               "examples": ["lead"]
             },
             "pixelMeta": {
               "type": "string",
-              "description": "Resolved Meta Pixel ID (data-kiw-px-meta): the form's own, else the page's, else the store's.",
+              "description": "Resolved Meta Pixel ID (data-kui-px-meta): the form's own, else the page's, else the store's.",
               "examples": ["123456789012345"]
             },
             "pixelTiktok": {
               "type": "string",
-              "description": "Resolved TikTok Pixel ID (data-kiw-px-tiktok), with the same fallback.",
+              "description": "Resolved TikTok Pixel ID (data-kui-px-tiktok), with the same fallback.",
               "examples": ["C4ABCDEFGHIJ12345678"]
             },
             "pixelGoogleAds": {
               "type": "string",
-              "description": "Resolved Google Ads AW-ID/LABEL (data-kiw-px-google-ads), with the same fallback.",
+              "description": "Resolved Google Ads AW-ID/LABEL (data-kui-px-google-ads), with the same fallback.",
               "examples": ["AW-123456789/AbC-D_efG"]
             },
             "submitLabel": {
@@ -462,7 +462,7 @@
             "width": {
               "type": "string",
               "enum": ["narrow", "wide", "full"],
-              "description": "Content width. Empty inherits the store default page width token (--kiw-landing-width).",
+              "description": "Content width. Empty inherits the store default page width token (--kui-landing-width).",
               "examples": ["narrow"]
             }
           },
@@ -522,7 +522,7 @@
             "width": {
               "type": "string",
               "enum": ["narrow", "wide", "full"],
-              "description": "Content width. Empty inherits the store default page width token (--kiw-landing-width).",
+              "description": "Content width. Empty inherits the store default page width token (--kui-landing-width).",
               "examples": ["narrow"]
             }
           },
@@ -573,7 +573,7 @@
             "width": {
               "type": "string",
               "enum": ["narrow", "wide", "full"],
-              "description": "Content width. Empty inherits the store default page width token (--kiw-landing-width).",
+              "description": "Content width. Empty inherits the store default page width token (--kui-landing-width).",
               "examples": ["narrow"]
             }
           },
@@ -655,7 +655,7 @@
             "width": {
               "type": "string",
               "enum": ["narrow", "wide", "full"],
-              "description": "Content width. Empty inherits the store default page width token (--kiw-landing-width).",
+              "description": "Content width. Empty inherits the store default page width token (--kui-landing-width).",
               "examples": ["narrow"]
             }
           },
@@ -745,7 +745,7 @@
             "width": {
               "type": "string",
               "enum": ["narrow", "wide", "full"],
-              "description": "Content width. Empty inherits the store default page width token (--kiw-landing-width).",
+              "description": "Content width. Empty inherits the store default page width token (--kui-landing-width).",
               "examples": ["narrow"]
             }
           },
@@ -837,7 +837,7 @@
             "width": {
               "type": "string",
               "enum": ["narrow", "wide", "full"],
-              "description": "Content width. Empty inherits the store default page width token (--kiw-landing-width).",
+              "description": "Content width. Empty inherits the store default page width token (--kui-landing-width).",
               "examples": ["narrow"]
             }
           },
@@ -928,7 +928,7 @@
             "width": {
               "type": "string",
               "enum": ["narrow", "wide", "full"],
-              "description": "Content width. Empty inherits the store default page width token (--kiw-landing-width).",
+              "description": "Content width. Empty inherits the store default page width token (--kui-landing-width).",
               "examples": ["narrow"]
             }
           },
@@ -1021,7 +1021,7 @@
             "width": {
               "type": "string",
               "enum": ["narrow", "wide", "full"],
-              "description": "Content width. Empty inherits the store default page width token (--kiw-landing-width).",
+              "description": "Content width. Empty inherits the store default page width token (--kui-landing-width).",
               "examples": ["narrow"]
             }
           },
@@ -1097,7 +1097,7 @@
             "width": {
               "type": "string",
               "enum": ["narrow", "wide", "full"],
-              "description": "Content width. Empty inherits the store default page width token (--kiw-landing-width).",
+              "description": "Content width. Empty inherits the store default page width token (--kui-landing-width).",
               "examples": ["narrow"]
             }
           },
@@ -1170,7 +1170,7 @@
             "width": {
               "type": "string",
               "enum": ["narrow", "wide", "full"],
-              "description": "Content width. Empty inherits the store default page width token (--kiw-landing-width).",
+              "description": "Content width. Empty inherits the store default page width token (--kui-landing-width).",
               "examples": ["narrow"]
             }
           },
@@ -1239,7 +1239,7 @@
             "width": {
               "type": "string",
               "enum": ["narrow", "wide", "full"],
-              "description": "Content width. Empty inherits the store default page width token (--kiw-landing-width).",
+              "description": "Content width. Empty inherits the store default page width token (--kui-landing-width).",
               "examples": ["narrow"]
             }
           },
@@ -1291,7 +1291,7 @@
             "width": {
               "type": "string",
               "enum": ["narrow", "wide", "full"],
-              "description": "Content width. Empty inherits the store default page width token (--kiw-landing-width).",
+              "description": "Content width. Empty inherits the store default page width token (--kui-landing-width).",
               "examples": ["narrow"]
             }
           },
@@ -1372,7 +1372,7 @@
             "width": {
               "type": "string",
               "enum": ["narrow", "wide", "full"],
-              "description": "Content width. Empty inherits the store default page width token (--kiw-landing-width).",
+              "description": "Content width. Empty inherits the store default page width token (--kui-landing-width).",
               "examples": ["narrow"]
             }
           },
@@ -1441,7 +1441,7 @@
             "width": {
               "type": "string",
               "enum": ["narrow", "wide", "full"],
-              "description": "Content width. Empty inherits the store default page width token (--kiw-landing-width).",
+              "description": "Content width. Empty inherits the store default page width token (--kui-landing-width).",
               "examples": ["narrow"]
             }
           },
@@ -1510,7 +1510,7 @@
             "width": {
               "type": "string",
               "enum": ["narrow", "wide", "full"],
-              "description": "Content width. Empty inherits the store default page width token (--kiw-landing-width).",
+              "description": "Content width. Empty inherits the store default page width token (--kui-landing-width).",
               "examples": ["narrow"]
             }
           },
@@ -1568,7 +1568,7 @@
             "width": {
               "type": "string",
               "enum": ["narrow", "wide", "full"],
-              "description": "Content width. Empty inherits the store default page width token (--kiw-landing-width).",
+              "description": "Content width. Empty inherits the store default page width token (--kui-landing-width).",
               "examples": ["narrow"]
             }
           },

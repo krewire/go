@@ -10,7 +10,7 @@ It allows developers to write interactive, reactive client-side widgets in 100% 
 
 ```text
 runtime/
-├── mount/      # Progressive island hydration contracts (data-kiw-mount, load, idle, visible)
+├── mount/      # Progressive island hydration contracts (data-kui-mount, load, idle, visible)
 ├── vdom/       # Virtual DOM tree representation, diffing engine & browser DOM patcher
 ├── component/  # Reactive component lifecycle, Fiber scheduler, state hooks & event dispatch
 ├── schedule/   # requestAnimationFrame & requestIdleCallback browser scheduler
@@ -30,10 +30,10 @@ Krewire implements the **Islands Architecture**: pages are rendered statically o
 Mount points emit standard HTML markers:
 
 ```html
-<div data-kiw-mount="Counter"
-     data-kiw-framework="wasm"
-     data-kiw-hydrate="visible"
-     data-kiw-props='{"initial":10}'>
+<div data-kui-mount="Counter"
+     data-kui-framework="wasm"
+     data-kui-hydrate="visible"
+     data-kui-props='{"initial":10}'>
   <!-- Server-rendered fallback HTML -->
   <button class="btn">Count: 10</button>
 </div>
@@ -145,7 +145,7 @@ func main() {
         return &CounterWidget{}
     })
 
-    // 2. Scan DOM for [data-kiw-mount] markers and mount islands
+    // 2. Scan DOM for [data-kui-mount] markers and mount islands
     boot.Run()
 }
 ```
@@ -161,4 +161,4 @@ func main() {
   - Zero JavaScript dependencies for Go WASM workloads; ships with standard Go WASM exec runtime (`wasm_exec.js`).
   - Modular island hydration ensures users download interactive code only for parts of the page that actually require interactivity.
 - **Scalable (S3)**:
-  - Unifies Go WASM, Svelte 5, and Vue 3 under a single progressive hydration contract (`data-kiw-hydrate`).
+  - Unifies Go WASM, Svelte 5, and Vue 3 under a single progressive hydration contract (`data-kui-hydrate`).

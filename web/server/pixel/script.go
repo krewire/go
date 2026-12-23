@@ -33,14 +33,14 @@ const metaBaseCode = `!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(
 const tiktokBaseCode = `!function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"],ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e},ttq.load=function(e,n){var r=%s;ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=r,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};n=d.createElement("script");n.type="text/javascript",n.async=!0,n.src=r+"?sdkid="+e+"&lib="+t;e=d.getElementsByTagName("script")[0];e.parentNode.insertBefore(n,e)}}(window,document,"ttq");`
 
 // elementListener fires element events from data attributes rendered by
-// the krewire/ui landing components (data-kiw-event, data-kiw-px-*). M maps
+// the krewire/ui landing components (data-kui-event, data-kui-px-*). M maps
 // neutral events to platform event names.
-const elementListener = `function fire(el){var m=M[el.getAttribute("data-kiw-event")],id;if(!m)return;` +
-	`if(m.meta&&w.fbq&&(id=el.getAttribute("data-kiw-px-meta")))w.fbq("trackSingle",id,m.meta);` +
-	`if(m.tiktok&&w.ttq&&(id=el.getAttribute("data-kiw-px-tiktok")))w.ttq.instance(id).track(m.tiktok);` +
-	`if(w.gtag&&(id=el.getAttribute("data-kiw-px-google-ads"))&&id.indexOf("/")>0)w.gtag("event","conversion",{send_to:id});}` +
-	`d.addEventListener("click",function(e){var el=e.target.closest&&e.target.closest("a[data-kiw-event],button[data-kiw-event]");if(el)fire(el)},true);` +
-	`d.addEventListener("submit",function(e){var f=e.target;if(f.getAttribute&&f.getAttribute("data-kiw-event"))fire(f)},true);`
+const elementListener = `function fire(el){var m=M[el.getAttribute("data-kui-event")],id;if(!m)return;` +
+	`if(m.meta&&w.fbq&&(id=el.getAttribute("data-kui-px-meta")))w.fbq("trackSingle",id,m.meta);` +
+	`if(m.tiktok&&w.ttq&&(id=el.getAttribute("data-kui-px-tiktok")))w.ttq.instance(id).track(m.tiktok);` +
+	`if(w.gtag&&(id=el.getAttribute("data-kui-px-google-ads"))&&id.indexOf("/")>0)w.gtag("event","conversion",{send_to:id});}` +
+	`d.addEventListener("click",function(e){var el=e.target.closest&&e.target.closest("a[data-kui-event],button[data-kui-event]");if(el)fire(el)},true);` +
+	`d.addEventListener("submit",function(e){var f=e.target;if(f.getAttribute&&f.getAttribute("data-kui-event"))fire(f)},true);`
 
 // js marshals v as a JavaScript literal. encoding/json escapes <, > and &,
 // so the result cannot close the script element.

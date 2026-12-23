@@ -104,7 +104,7 @@ func TestButtonComponent(t *testing.T) {
 
     html := btn.Render()
 
-    ftest.Contains(t, html, "data-kiw-component=\"button\"")
+    ftest.Contains(t, html, "data-kui-component=\"button\"")
     ftest.Contains(t, html, "class=\"btn btn-primary btn-lg\"")
     ftest.Contains(t, html, "Submit")
 }

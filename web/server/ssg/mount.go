@@ -15,7 +15,7 @@ import (
 //
 // The inner HTML is the fully scoped component output, so CSS and semantics
 // are identical to a plain {{component}} call; the wrapper only adds the
-// data-kiw-mount contract the client runtime scans. Props JSON strips
+// data-kui-mount contract the client runtime scans. Props JSON strips
 // framework control keys via componentProps, matching registry decoding.
 func (s *Site) renderMount(name, hydrate string, data any) (template.HTML, error) {
 	h, err := mount.ParseHydrate(hydrate)

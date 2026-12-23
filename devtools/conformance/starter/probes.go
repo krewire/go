@@ -35,7 +35,7 @@ func (r *run) probes() []probe {
 	return []probe{
 		{"home", "the home page is a rendered landing page", func(c *shopClient) error {
 			res, err := c.expect("GET", store, "/", "", nil, 200, "Hand-drawn batik")
-			if err == nil && !bytes.Contains(res.body, []byte(`data-kiw-component="SectionOrderForm"`)) {
+			if err == nil && !bytes.Contains(res.body, []byte(`data-kui-component="SectionOrderForm"`)) {
 				err = errors.New("the home page has no landing section")
 			}
 			return err

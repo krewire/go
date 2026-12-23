@@ -7,17 +7,17 @@ import (
 
 func TestWrap_EmitsMarkersPropsAndEscaping(t *testing.T) {
 	got := Wrap("Counter", Load, `{"initial":0}`, `<p>hi</p>`)
-	want := `<div data-kiw-mount="Counter" data-kiw-hydrate="load" data-kiw-props="{&#34;initial&#34;:0}"><p>hi</p></div>`
+	want := `<div data-kui-mount="Counter" data-kui-hydrate="load" data-kui-props="{&#34;initial&#34;:0}"><p>hi</p></div>`
 	if got != want {
 		t.Fatalf("Wrap = %q, want %q", got, want)
 	}
 
 	noProps := Wrap("Badge", Visible, "", `<b>x</b>`)
-	if strings.Contains(noProps, "data-kiw-props") {
+	if strings.Contains(noProps, "data-kui-props") {
 		t.Fatalf("empty props must omit attribute: %q", noProps)
 	}
 	nullProps := Wrap("Badge", Idle, "null", "")
-	if strings.Contains(nullProps, "data-kiw-props") {
+	if strings.Contains(nullProps, "data-kui-props") {
 		t.Fatalf("null props must omit attribute: %q", nullProps)
 	}
 }
@@ -75,7 +75,7 @@ func TestScan_NoMountsAndPartialMarkers(t *testing.T) {
 		t.Fatalf("plain page: mounts=%v err=%v", got, err)
 	}
 
-	partial, err := Scan(`<div data-kiw-mount="">x</div>`)
+	partial, err := Scan(`<div data-kui-mount="">x</div>`)
 	if err != nil || len(partial) != 0 {
 		t.Fatalf("nameless marker must be skipped gracefully: %v %v", partial, err)
 	}
@@ -87,12 +87,12 @@ func TestScan_NoMountsAndPartialMarkers(t *testing.T) {
 
 func TestWrapWithFramework_SvelteAndVue(t *testing.T) {
 	svelteHTML := WrapWithFramework("SvelteCounter", "svelte", Load, `{"count":5}`, `<button>5</button>`)
-	if !strings.Contains(svelteHTML, `data-kiw-framework="svelte"`) {
+	if !strings.Contains(svelteHTML, `data-kui-framework="svelte"`) {
 		t.Fatalf("expected svelte framework attribute: %s", svelteHTML)
 	}
 
 	vueHTML := WrapWithFramework("VueWidget", "vue", Visible, `{"mode":"dark"}`, `<div>widget</div>`)
-	if !strings.Contains(vueHTML, `data-kiw-framework="vue"`) {
+	if !strings.Contains(vueHTML, `data-kui-framework="vue"`) {
 		t.Fatalf("expected vue framework attribute: %s", vueHTML)
 	}
 

@@ -160,7 +160,7 @@ func TestValidateStructure(t *testing.T) {
 // TestContainersNestAndKeepOrder renders containers three levels deep.
 func TestContainersNestAndKeepOrder(t *testing.T) {
 	out := render(t, mustRenderer(t), Request{}, fixture(t))
-	markers := []string{`data-kiw-component="SectionFrame"`, `data-kiw-component="SectionTabs"`, `data-kiw-component="SectionColumns"`, "Sourdough", "Sourdough loaf", "Best cake in town."}
+	markers := []string{`data-kui-component="SectionFrame"`, `data-kui-component="SectionTabs"`, `data-kui-component="SectionColumns"`, "Sourdough", "Sourdough loaf", "Best cake in town."}
 	pos := 0
 	for _, m := range markers {
 		i := strings.Index(out[pos:], m)

@@ -35,10 +35,10 @@ func (s *Site) hasFrameworkMounts() bool {
 		return true
 	}
 	for _, p := range s.pages {
-		if l, ok := s.layouts[p.Layout]; ok && strings.Contains(l.Body, "data-kiw-framework") {
+		if l, ok := s.layouts[p.Layout]; ok && strings.Contains(l.Body, "data-kui-framework") {
 			return true
 		}
-		if c, ok := s.comps[p.Root]; ok && strings.Contains(c.Body, "data-kiw-framework") {
+		if c, ok := s.comps[p.Root]; ok && strings.Contains(c.Body, "data-kui-framework") {
 			return true
 		}
 	}
@@ -90,12 +90,12 @@ const DefaultIslandsScript = `/**
  * Supports progressive hydration (load, idle, visible, media) for modular frontend frameworks (Svelte, Vue, custom).
  */
 
-const ATTR_MOUNT = 'data-kiw-mount';
-const ATTR_FRAMEWORK = 'data-kiw-framework';
-const ATTR_HYDRATE = 'data-kiw-hydrate';
-const ATTR_PROPS = 'data-kiw-props';
-const ATTR_HYDRATED = 'data-kiw-hydrated';
-const ATTR_HYDRATING = 'data-kiw-hydrating';
+const ATTR_MOUNT = 'data-kui-mount';
+const ATTR_FRAMEWORK = 'data-kui-framework';
+const ATTR_HYDRATE = 'data-kui-hydrate';
+const ATTR_PROPS = 'data-kui-props';
+const ATTR_HYDRATED = 'data-kui-hydrated';
+const ATTR_HYDRATING = 'data-kui-hydrating';
 
 const registry = new Map();
 const componentRegistry = new Map();
@@ -289,7 +289,7 @@ function scheduleHydration(el) {
       break;
 
     case 'media': {
-      const query = el.getAttribute('data-kiw-media');
+      const query = el.getAttribute('data-kui-media');
       if (query && 'matchMedia' in window) {
         const mql = window.matchMedia(query);
         if (mql.matches) {

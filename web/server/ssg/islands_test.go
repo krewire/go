@@ -50,11 +50,11 @@ layout: Base
 	html := string(body)
 
 	// Must contain Svelte mount marker
-	if !strings.Contains(html, `data-kiw-framework="svelte"`) {
-		t.Errorf("expected data-kiw-framework=\"svelte\", got:\n%s", html)
+	if !strings.Contains(html, `data-kui-framework="svelte"`) {
+		t.Errorf("expected data-kui-framework=\"svelte\", got:\n%s", html)
 	}
-	if !strings.Contains(html, `data-kiw-mount="Counter"`) {
-		t.Errorf("expected data-kiw-mount=\"Counter\", got:\n%s", html)
+	if !strings.Contains(html, `data-kui-mount="Counter"`) {
+		t.Errorf("expected data-kui-mount=\"Counter\", got:\n%s", html)
 	}
 
 	// Must inject client island loader
@@ -233,10 +233,10 @@ layout: Base
 	}
 	html := string(body)
 
-	if !strings.Contains(html, `data-kiw-framework="svelte"`) {
+	if !strings.Contains(html, `data-kui-framework="svelte"`) {
 		t.Errorf("expected svelte framework marker in HTML: %s", html)
 	}
-	if !strings.Contains(html, `data-kiw-framework="vue"`) {
+	if !strings.Contains(html, `data-kui-framework="vue"`) {
 		t.Errorf("expected vue framework marker in HTML: %s", html)
 	}
 	if !strings.Contains(html, `/assets/kiw-islands.js`) {

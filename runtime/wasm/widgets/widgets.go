@@ -3,7 +3,7 @@
 // wired through component hooks. Static widgets return plain *vdom.VNode;
 // stateful ones return component.Component so hooks run inside a fiber.
 //
-// All interactive markers follow the boot contract: data-kiw-on="event:name"
+// All interactive markers follow the boot contract: data-kui-on="event:name"
 // pairs with UseEvent registrations of the same event and name.
 package widgets
 
@@ -95,7 +95,7 @@ func Button(label string, onPress component.Handler) component.Component {
 		return vdom.El("button", map[string]string{
 			"type":        "button",
 			"class":       "kiw-btn",
-			"data-kiw-on": "click:press",
+			"data-kui-on": "click:press",
 		}, vdom.Text(label))
 	})
 }
@@ -110,7 +110,7 @@ func Input(value string, onInput func(string)) component.Component {
 		return vdom.El("input", map[string]string{
 			"class":       "kiw-input",
 			"value":       value,
-			"data-kiw-on": "input:change",
+			"data-kui-on": "input:change",
 		})
 	})
 }
@@ -124,7 +124,7 @@ func Checkbox(checked bool, label string, onToggle func(bool)) component.Compone
 		box := vdom.El("input", map[string]string{
 			"type":        "checkbox",
 			"class":       "kiw-checkbox",
-			"data-kiw-on": "change:toggle",
+			"data-kui-on": "change:toggle",
 		})
 		if checked {
 			box.Props["checked"] = ""
@@ -148,7 +148,7 @@ func Switch(on bool, onChange func(bool)) component.Component {
 			"class":       "kiw-switch",
 			"role":        "switch",
 			"data-state":  state,
-			"data-kiw-on": "change:flip",
+			"data-kui-on": "change:flip",
 		})
 		if on {
 			box.Props["checked"] = ""

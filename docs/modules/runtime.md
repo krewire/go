@@ -12,7 +12,7 @@ For full details on client WASM architecture and hydration contracts, see [Clien
 
 ## 2. Main API Reference
 
-- **`mount.Scan(doc)`**: Discovers server-rendered mount points (`data-kiw-mount`) and extracts JSON props.
+- **`mount.Scan(doc)`**: Discovers server-rendered mount points (`data-kui-mount`) and extracts JSON props.
 - **`mount.Hydrate`**: Progressive hydration strategies (`Load`, `Idle`, `Visible`).
 - **`vdom.H(tag, props, children...)`**: Constructs virtual DOM nodes.
 - **`vdom.Diff(oldTree, newTree)`**: Computes the minimal DOM patch set.
