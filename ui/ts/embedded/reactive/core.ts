@@ -38,12 +38,12 @@
 
   function reactive(obj, onMutate) {
     if (!obj || typeof obj !== 'object') return obj;
-    if (obj.__kuiProxy) return obj;
+    if (obj.__krwProxy) return obj;
     var deps = new Map();
     var proxy = new Proxy(obj, {
       get: function (target, key, receiver) {
-        if (key === '__kuiProxy') return true;
-        if (key === '__kuiRaw') return target;
+        if (key === '__krwProxy') return true;
+        if (key === '__krwRaw') return target;
         if (activeEffect) {
           var set = deps.get(key);
           if (!set) { set = new Set(); deps.set(key, set); }
@@ -109,7 +109,7 @@
 
   function walkScope(el, scope) {
     if (!el || el.nodeType !== 1) return;
-    if (el !== scope.__kuiRoot && hasAttr(el, 'data')) return; // nested scope handled separately
+    if (el !== scope.__krwRoot && hasAttr(el, 'data')) return; // nested scope handled separately
     if (hasAttr(el, 'cloak')) {
       el.removeAttribute(P + 'cloak');
       el.removeAttribute('data-' + P + 'cloak');
@@ -136,7 +136,7 @@
     var scope = reactive(baseObj, function (k, nv, ov) {
       if (watchers[k]) watchers[k].forEach(function (cb) { cb(nv, ov); });
     });
-    scope.__kuiRoot = el;
+    scope.__krwRoot = el;
     scope.$el = el;
     scope.$store = stores;
     scope.$refs = collectRefs(el);
@@ -148,7 +148,7 @@
       if (!watchers[prop]) watchers[prop] = [];
       watchers[prop].push(cb);
     };
-    el.__kuiScope = scope;
+    el.__krwScope = scope;
 
     var initExpr = getAttr(el, 'init');
     if (initExpr) evalExpr(initExpr, scope);

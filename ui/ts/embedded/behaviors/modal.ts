@@ -22,8 +22,8 @@
       if (bound(m, 'modal')) return;
       m.addEventListener('click', function (e) { if (e.target === m) setModal(m, false); });
     });
-    if (!root.__kuiEscModal) {
-      root.__kuiEscModal = true;
+    if (!root.__krwEscModal) {
+      root.__krwEscModal = true;
       root.document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
           qsa(root.document, '[data-' + P + 'modal][data-state="open"], [' + P + 'modal][data-state="open"]').forEach(function (m) { setModal(m, false); });

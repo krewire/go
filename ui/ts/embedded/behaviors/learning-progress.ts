@@ -178,8 +178,8 @@
     }
 
     var sectionLinks = qsa(doc, '.lg-section-link[data-section-id]');
-    if (sectionLinks.length > 0 && !doc._kuiSectionsBound) {
-      doc._kuiSectionsBound = true;
+    if (sectionLinks.length > 0 && !doc._krwSectionsBound) {
+      doc._krwSectionsBound = true;
       var readMap = {};
       var secCounter = doc.querySelector('[data-' + P + 'section-counter], #lg-section-counter');
       function updateActiveSection() {

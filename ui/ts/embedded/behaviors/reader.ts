@@ -23,8 +23,8 @@
     if (overlay && !bound(overlay, 'reader-overlay')) {
       overlay.addEventListener('click', function (e) { e.preventDefault(); setSidebarOpen(false); });
     }
-    if (!doc._kuiReaderEscBound) {
-      doc._kuiReaderEscBound = true;
+    if (!doc._krwReaderEscBound) {
+      doc._krwReaderEscBound = true;
       doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') setSidebarOpen(false); });
     }
 
@@ -84,8 +84,8 @@
       });
     });
 
-    if (!doc._kuiTocRestored) {
-      doc._kuiTocRestored = true;
+    if (!doc._krwTocRestored) {
+      doc._krwTocRestored = true;
       try {
         qsa(doc, '[data-group], [data-subgroup]').forEach(function (g) {
           if (g.querySelector('.active')) {
@@ -176,8 +176,8 @@
           searchInput.focus();
         });
       }
-      if (!doc._kuiSearchHotkeyBound) {
-        doc._kuiSearchHotkeyBound = true;
+      if (!doc._krwSearchHotkeyBound) {
+        doc._krwSearchHotkeyBound = true;
         doc.addEventListener('keydown', function (e) {
           var tag = (e.target && e.target.tagName) || '';
           if (tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable)) return;

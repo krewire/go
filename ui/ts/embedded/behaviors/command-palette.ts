@@ -30,8 +30,8 @@
         });
       }
     }
-    if (!doc.__kuiCmdKBound) {
-      doc.__kuiCmdKBound = true;
+    if (!doc.__krwCmdKBound) {
+      doc.__krwCmdKBound = true;
       doc.addEventListener('keydown', function (e) {
         if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
           e.preventDefault();

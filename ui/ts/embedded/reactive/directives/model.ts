@@ -20,7 +20,7 @@
         var v = isCheckbox ? el.checked : el.value;
         if (mods.indexOf('trim') !== -1 && typeof v === 'string') v = v.trim();
         if (mods.indexOf('number') !== -1 && v !== '') v = Number(v);
-        evalExpr(prop + ' = __kuiV', scope, { __kuiV: v });
+        evalExpr(prop + ' = __krwV', scope, { __krwV: v });
       });
     });
   });

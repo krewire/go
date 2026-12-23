@@ -25,8 +25,8 @@
         }
       });
     });
-    if (!root.__kuiDropdownDoc) {
-      root.__kuiDropdownDoc = true;
+    if (!root.__krwDropdownDoc) {
+      root.__krwDropdownDoc = true;
       root.document.addEventListener('click', function () {
         qsa(root.document, '[data-' + P + 'dropdown-menu][data-state="open"], [' + P + 'dropdown-menu][data-state="open"]').forEach(function (m) {
           m.setAttribute('data-state', 'closed');

@@ -42,8 +42,8 @@
         if (d) setDrawer(d, false);
       });
     });
-    if (!root.__kuiEscDrawer) {
-      root.__kuiEscDrawer = true;
+    if (!root.__krwEscDrawer) {
+      root.__krwEscDrawer = true;
       root.document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
           qsa(root.document, '[data-' + P + 'drawer].drawer-open, .drawer.drawer-open').forEach(function (d) { setDrawer(d, false); });

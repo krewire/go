@@ -190,8 +190,8 @@ func (c *Compiler) GenerateJS(usedTokens []string) string {
 
 	sb.WriteString("  function boot() {\n")
 	sb.WriteString("    api.init(root.document);\n")
-	sb.WriteString("    if (root.MutationObserver && root.document.body && !root.__kuiObserver) {\n")
-	sb.WriteString("      root.__kuiObserver = true;\n")
+	sb.WriteString("    if (root.MutationObserver && root.document.body && !root.__krwObserver) {\n")
+	sb.WriteString("      root.__krwObserver = true;\n")
 	sb.WriteString("      new root.MutationObserver(function (muts) {\n")
 	sb.WriteString("        muts.forEach(function (m) {\n")
 	sb.WriteString("          m.addedNodes.forEach(function (n) {\n")
@@ -203,7 +203,7 @@ func (c *Compiler) GenerateJS(usedTokens []string) string {
 	sb.WriteString("  }\n\n")
 
 	sb.WriteString("  root.KrewireUI = Object.assign(root.KrewireUI || {}, api);\n")
-	if c.prefix == DefaultPrefix {
+	if c.prefix == "kui-" {
 		sb.WriteString("  root.kui = root.KrewireUI;\n")
 	}
 	sb.WriteString("  if (root.document.readyState === 'loading') {\n")

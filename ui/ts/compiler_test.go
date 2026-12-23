@@ -95,7 +95,6 @@ func TestRuntime_IncludesAllDirectivesAndBehaviors(t *testing.T) {
 		"initVisualEffects",
 		"MutationObserver",
 		"root.KrewireUI",
-		"root.kui = root.KrewireUI",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("expected %q in standalone Runtime()", want)

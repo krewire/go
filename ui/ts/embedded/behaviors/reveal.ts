@@ -21,14 +21,14 @@
       items.forEach(showEl);
       return;
     }
-    if (!root.__kuiRevealObs) {
-      root.__kuiRevealObs = new root.IntersectionObserver(function (entries) {
+    if (!root.__krwRevealObs) {
+      root.__krwRevealObs = new root.IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
           var el = entry.target;
           var once = (el.getAttribute('data-' + P + 'once') || el.getAttribute(P + 'once') || 'true') !== 'false';
           if (entry.isIntersecting) {
             showEl(el);
-            if (once) root.__kuiRevealObs.unobserve(el);
+            if (once) root.__krwRevealObs.unobserve(el);
           } else if (!once && el.getAttribute('data-state') === 'entered') {
             hideEl(el);
           }
@@ -41,9 +41,9 @@
       if (rect.top < (root.innerHeight || 800) * 0.96 && rect.bottom > 0) {
         showEl(el);
         var once = (el.getAttribute('data-' + P + 'once') || el.getAttribute(P + 'once') || 'true') !== 'false';
-        if (!once) root.__kuiRevealObs.observe(el);
+        if (!once) root.__krwRevealObs.observe(el);
       } else {
-        root.__kuiRevealObs.observe(el);
+        root.__krwRevealObs.observe(el);
       }
     });
   };
