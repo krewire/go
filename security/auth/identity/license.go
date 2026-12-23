@@ -128,10 +128,21 @@ func VerifyLicense(subject, appKey, licenseKey string) (*LicenseClaims, bool) {
 	return &claims, true
 }
 
-// VerifyOfficialLicense verifies licenseKey strictly against Krewire's single
-// global OfficialPublicKey. Self-generated APP_KEY pairs cannot forge this.
+// OfficialPublicKeys lists all trusted Ed25519 root public keys (primary +
+// optional standby rotation key for zero-downtime root key rotation).
+var OfficialPublicKeys = []string{
+	OfficialPublicKey,
+}
+
+// VerifyOfficialLicense verifies licenseKey strictly against Krewire's trusted
+// OfficialPublicKeys. Self-generated APP_KEY pairs cannot forge this.
 func VerifyOfficialLicense(subject, licenseKey string) (*LicenseClaims, bool) {
-	return VerifyLicense(subject, OfficialPublicKey, licenseKey)
+	for _, pub := range OfficialPublicKeys {
+		if claims, ok := VerifyLicense(subject, pub, licenseKey); ok {
+			return claims, true
+		}
+	}
+	return nil, false
 }
 
 // EvaluateLicensePosture evaluates KREWIRE_LICENSE_KEY offline (zero SPOF).
@@ -191,4 +202,58 @@ func parseSigningKey(signingKey string) (ed25519.PrivateKey, error) {
 		return nil, fmt.Errorf("invalid Ed25519 signing private key")
 	}
 	return ed25519.PrivateKey(b), nil
+}
+
+const sharePrefix = "krw_share_"
+
+// SplitSigningKey splits an Ed25519 signing private key into n cryptographic
+// XOR shares so no single backup location reveals the root key. All n shares
+// are required to reconstruct the key via CombineSigningKeyShares.
+func SplitSigningKey(signingKey string, n int) ([]string, error) {
+	if n < 2 || n > 10 {
+		return nil, fmt.Errorf("split shares must be between 2 and 10")
+	}
+	priv, err := parseSigningKey(signingKey)
+	if err != nil {
+		return nil, err
+	}
+	acc := make([]byte, len(priv))
+	copy(acc, priv)
+
+	out := make([]string, n)
+	for i := 0; i < n-1; i++ {
+		pad := make([]byte, len(priv))
+		if _, err := rand.Read(pad); err != nil {
+			return nil, fmt.Errorf("generate share entropy: %w", err)
+		}
+		for j := range acc {
+			acc[j] ^= pad[j]
+		}
+		out[i] = sharePrefix + base64.RawURLEncoding.EncodeToString(pad)
+	}
+	out[n-1] = sharePrefix + base64.RawURLEncoding.EncodeToString(acc)
+	return out, nil
+}
+
+// CombineSigningKeyShares reconstructs an Ed25519 signing private key from all
+// shares produced by SplitSigningKey.
+func CombineSigningKeyShares(shares []string) (string, error) {
+	if len(shares) < 2 {
+		return "", fmt.Errorf("at least 2 shares are required to reconstruct signing key")
+	}
+	combined := make([]byte, ed25519.PrivateKeySize)
+	for _, s := range shares {
+		trimmed := strings.TrimSpace(s)
+		if !strings.HasPrefix(trimmed, sharePrefix) {
+			return "", fmt.Errorf("invalid signing key share format")
+		}
+		b, err := base64.RawURLEncoding.DecodeString(strings.TrimPrefix(trimmed, sharePrefix))
+		if err != nil || len(b) != ed25519.PrivateKeySize {
+			return "", fmt.Errorf("invalid signing key share length")
+		}
+		for j := range combined {
+			combined[j] ^= b[j]
+		}
+	}
+	return privateKeyPrefix + base64.RawURLEncoding.EncodeToString(combined), nil
 }
