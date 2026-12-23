@@ -8,11 +8,33 @@ import (
 )
 
 var (
-	blockTokRe   = regexp.MustCompile(`\{(#if|#each|#snippet|:else\s+if|:else|/if|/each|/snippet)\b[^}]*\}`)
-	compStartRe  = regexp.MustCompile(`<` + compNamePattern)
-	rawBlockRe   = regexp.MustCompile(`(?is)<(style|script)[^>]*>.*?</(?:style|script)>`)
-	yamlLineErrR = regexp.MustCompile(`line (\d+): (.*)`)
+	blockTokRe      = regexp.MustCompile(`\{(#if|#each|#snippet|:else\s+if|:else|/if|/each|/snippet)\b[^}]*\}`)
+	compStartRe     = regexp.MustCompile(`<` + compNamePattern)
+	rawBlockRe      = regexp.MustCompile(`(?is)<(style|script)[^>]*>.*?</(?:style|script)>`)
+	yamlLineErrR    = regexp.MustCompile(`line (\d+): (.*)`)
+	deprecatedTokRe = regexp.MustCompile(`(\{\{-?\s*(?:if|else|range|end)\b|\{#if\b|\{:else\b|\{/if\b|\{#each\b|\{/each\b)`)
 )
+
+// LintDeprecations reports legacy .kiw template syntax ({{if}}, {{range}},
+// {#if}, {#each}) that is deprecated in favor of tag-style <if={...}>,
+// <else if={...}>, <else>, </if> and <for item in={...}>...</for>.
+func LintDeprecations(file, src string) []Diagnostic {
+	var out []Diagnostic
+	markup := rawBlockRe.ReplaceAllStringFunc(src, func(m string) string { return strings.Repeat(" ", len(m)) })
+	for _, loc := range deprecatedTokRe.FindAllStringIndex(markup, -1) {
+		tok := markup[loc[0]:loc[1]]
+		line := strings.Count(src[:loc[0]], "\n") + 1
+		start := strings.LastIndexByte(src[:loc[0]], '\n') + 1
+		out = append(out, Diagnostic{
+			File:    file,
+			Line:    line,
+			Col:     utf8.RuneCountInString(src[start:loc[0]]) + 1,
+			Message: fmt.Sprintf("deprecated syntax %q", tok),
+			Hint:    "use <if={...}>/<else if={...}>/<else>/</if> or <for item in={...}>...</for>",
+		})
+	}
+	return out
+}
 
 // Lint reports .kiw mistakes that desugaring cannot recover from, positioned in
 // src: invalid YAML frontmatter, control blocks inside component tag

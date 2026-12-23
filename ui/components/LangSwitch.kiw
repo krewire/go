@@ -5,8 +5,8 @@
         aria-label="{#if label}{label}{:else}Toggle language{/if}"
 
         data-kiw-component="LangSwitch">
-  <span class="lang-icon" aria-hidden="true">{#if icon}{icon}{:else}🌐{/if}</span>
-  <span class="lang-code font-bold">{#if code}{code}{:else}EN{/if}</span>
+  <span class="lang-icon" aria-hidden="true"><if={icon}>{icon}<else>🌐</if></span>
+  <span class="lang-code font-bold"><if={code}>{code}<else>EN</if></span>
 </button>
 
 <style>

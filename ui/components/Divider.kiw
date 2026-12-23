@@ -3,9 +3,9 @@
      role="separator"
      aria-orientation="{#if vertical}vertical{:else}horizontal{/if}"
      data-kiw-component="Divider">
-  {#if label || text}
-  <span class="kiw-divider-label">{#if label}{label}{:else}{text}{/if}</span>
-  {/if}
+  <if={label || text}>
+  <span class="kiw-divider-label"><if={label}>{label}<else>{text}</if></span>
+  </if>
 </div>
 
 <style>

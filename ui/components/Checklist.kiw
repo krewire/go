@@ -1,6 +1,6 @@
 <fieldset class="kiw-checklist {class}" {#if id}id="{id}"{/if} data-kiw-component="Checklist">
-  {#if legend}<legend class="kiw-checklist-legend">{legend}</legend>{/if}
-  {#if description}<p class="kiw-checklist-desc">{description}</p>{/if}
+  <if={legend}><legend class="kiw-checklist-legend">{legend}</legend></if>
+  <if={description}><p class="kiw-checklist-desc">{description}</p></if>
   <div class="kiw-checklist-items">
     {#for item in items}
     <label class="kiw-checklist-item">
@@ -14,11 +14,11 @@
       >
       <span class="kiw-checklist-content">
         <span class="kiw-checklist-label">{item.label}</span>
-        {#if item.description}<span class="kiw-checklist-hint">{item.description}</span>{/if}
+        <if={item.description}><span class="kiw-checklist-hint">{item.description}</span></if>
       </span>
     </label>
     {/for}
-    {#if body}{body}{/if}
+    <if={body}>{body}</if>
   </div>
 </fieldset>
 

@@ -1,22 +1,22 @@
 <div class="empty-state {class}" {#if id}id="{id}"{/if} data-kiw-component="Empty">
   <div class="empty-icon-wrap">
-    {#if icon}
+    <if={icon}>
       <span class="empty-icon">{icon}</span>
-    {:else}
+    <else>
       <span class="empty-icon">📭</span>
-    {/if}
+    </if>
   </div>
-  <h3 class="empty-title">{#if title}{title}{:else}No data found{/if}</h3>
-  <p class="empty-description">{#if description}{description}{:else if body}{body}{:else}There are no items to display at this time.{/if}</p>
-  {#if action}
+  <h3 class="empty-title"><if={title}>{title}<else>No data found</if></h3>
+  <p class="empty-description"><if={description}>{description}<else if={body}>{body}<else>There are no items to display at this time.</if></p>
+  <if={action}>
   <div class="empty-action">{action}</div>
-  {:else if href}
+  <else if={href}>
   <div class="empty-action">
     <a href="{href}" class="btn btn-primary btn-sm">
-      {#if actionText}{actionText}{:else}Get Started{/if}
+      <if={actionText}>{actionText}<else>Get Started</if>
     </a>
   </div>
-  {/if}
+  </if>
 </div>
 
 <style>

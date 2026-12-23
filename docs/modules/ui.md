@@ -52,3 +52,4 @@ func RenderUserProfileCard(username string) string {
 - **Sustainable (S2)**: Pure Go runtime dependencies; components compile via pure Go `embed.FS`.
 - **Scalable (S3)**: Components follow the "Copy & Own" model or direct Go module imports.
 - **Complete Interactive Catalog**: Includes `Alert`, `Form`, `Input`, `Select`, `Radio`, `Checkbox`, `Checklist`, `Toast`, `Toaster`, `Confirm`, `Dialog`, `Modal`, `Drawer`, `Navbar`, `Sidebar`, and `Footer`.
+- **Canonical `.kiw` Syntax**: Use tag-style `<if={...}>`, `<else if={...}>`, `<else>`, `</if>` and `<for item in={...}>...</for>` (legacy `{{if}}`, `{{range}}`, `{#if}`, `{#each}` syntax is deprecated; `kiw.LintDeprecations` reports remaining uses).

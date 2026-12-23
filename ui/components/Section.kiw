@@ -1,17 +1,17 @@
 <section class="kiw-section {#if variant}kiw-section-{variant}{/if} {#if size}kiw-section-{size}{/if} {class}"
          {#if id}id="{id}"{/if}
          data-kiw-component="Section">
-  {#if header}
+  <if={header}>
     {header}
-  {:else if title || subtitle || desc || badge}
+  <else if={title || subtitle || desc || badge}>
     <div class="kiw-section-head {#if align}text-{align}{/if}">
-      {#if badge}<span class="badge badge-primary mb-2.5">{badge}</span>{/if}
-      {#if title}<h2 class="kiw-section-title">{title}</h2>{/if}
-      {#if subtitle || desc}<p class="kiw-section-desc">{#if subtitle}{subtitle}{:else}{desc}{/if}</p>{/if}
+      <if={badge}><span class="badge badge-primary mb-2.5">{badge}</span></if>
+      <if={title}><h2 class="kiw-section-title">{title}</h2></if>
+      <if={subtitle || desc}><p class="kiw-section-desc"><if={subtitle}>{subtitle}<else>{desc}</if></p></if>
     </div>
-  {/if}
+  </if>
   <div class="kiw-section-body">
-    {#if body}{body}{:else}{content}{/if}
+    <if={body}>{body}<else>{content}</if>
   </div>
 </section>
 

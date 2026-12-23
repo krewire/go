@@ -1,18 +1,18 @@
 <a href="{#if href}{href}{:else}/{/if}"
    class="brand flex items-center gap-2 font-black tracking-tight text-fg dark:text-fg-dark shrink-0 no-underline hover:no-underline hover:text-fg dark:hover:text-fg-dark {class}">
-  {#if body}
+  <if={body}>
     {body}
-  {:else}
+  <else>
     <span class="brand-icon inline-flex items-center justify-center shrink-0 text-primary">
-      {#if icon}
+      <if={icon}>
         {icon}
-      {:else}
+      <else>
         <img src="/assets/images/krewire-logo.svg" alt="" width="26" height="18" class="h-[18px] w-auto" aria-hidden="true">
-      {/if}
+      </if>
     </span>
-    <span class="brand-name text-base font-black tracking-tighter">{#if name}{name}{:else if title}{title}{:else}Krewire{/if}</span>
-    {#if !hideBadge && (badge || version)}
-      <span class="brand-badge badge badge-secondary font-mono text-2xs" {#if badgeI18n}data-i18n="{badgeI18n}"{/if}>{#if badge}{badge}{:else}{version}{/if}</span>
-    {/if}
-  {/if}
+    <span class="brand-name text-base font-black tracking-tighter"><if={name}>{name}<else if={title}>{title}<else>Krewire</if></span>
+    <if={!hideBadge && (badge || version)}>
+      <span class="brand-badge badge badge-secondary font-mono text-2xs" {#if badgeI18n}data-i18n="{badgeI18n}"{/if}><if={badge}>{badge}<else>{version}</if></span>
+    </if>
+  </if>
 </a>

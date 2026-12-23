@@ -1,37 +1,37 @@
 <details class="dropdown {class}" data-kiw-component="Dropdown">
   <summary class="dropdown-trigger">
-    {#if trigger}
+    <if={trigger}>
       {trigger}
-    {:else}
+    <else>
       <button type="button" class="btn btn-outline btn-sm">
-        {#if icon}
+        <if={icon}>
           <span class="dropdown-icon">{icon}</span>
-        {/if}
-        <span>{#if label}{label}{:else}Menu{/if}</span>
+        </if>
+        <span><if={label}>{label}<else>Menu</if></span>
         <svg class="dropdown-arrow" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 6l4 4 4-4" />
         </svg>
       </button>
-    {/if}
+    </if>
   </summary>
   <div class="dropdown-content {#if align == 'right'}align-right{:else}align-left{/if}">
     <div class="dropdown-box">
-      {#if body}
+      <if={body}>
         {body}
-      {:else if items}
-        {#each items as item}
-          {#if item.divider}
+      <else if={items}>
+        <for item in={items}>
+          <if={item.divider}>
             <div class="dropdown-divider"></div>
-          {:else}
+          <else>
             <a href="{item.href}" class="dropdown-item {#if item.error}item-error{/if}" {#if item.target}target="{item.target}" rel="noopener"{/if}>
-              {#if item.icon}<span class="item-icon">{item.icon}</span>{/if}
+              <if={item.icon}><span class="item-icon">{item.icon}</span></if>
               <span class="item-label">{item.label}</span>
-              {#if item.badge}<span class="badge badge-muted item-badge">{item.badge}</span>{/if}
-              {#if item.shortcut}<kbd class="item-shortcut">{item.shortcut}</kbd>{/if}
+              <if={item.badge}><span class="badge badge-muted item-badge">{item.badge}</span></if>
+              <if={item.shortcut}><kbd class="item-shortcut">{item.shortcut}</kbd></if>
             </a>
-          {/if}
-        {/each}
-      {/if}
+          </if>
+        </for>
+      </if>
     </div>
   </div>
 </details>

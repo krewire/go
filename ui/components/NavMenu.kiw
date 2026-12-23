@@ -1,18 +1,18 @@
 <nav class="hidden md:flex items-center gap-1 ml-auto nav-menu {class}" aria-label="Main Navigation">
-  {#if body}
+  <if={body}>
     {body}
-  {:else}
-    {#if dropdown}
+  <else>
+    <if={dropdown}>
       {dropdown}
-    {/if}
-    {#if items}
-      {#each items as item}
+    </if>
+    <if={items}>
+      <for item in={items}>
         <a href="{item.url}" class="text-sm font-bold text-fg px-3 py-1.5 rounded-md hover:bg-bg-2 hover:text-accent transition-all duration-150 {#if item.active}text-accent bg-bg-2{/if}">{item.text}</a>
-      {/each}
-    {:else if links}
+      </for>
+    <else if={links}>
       {links}
-    {/if}
-  {/if}
+    </if>
+  </if>
 </nav>
 
 <style>

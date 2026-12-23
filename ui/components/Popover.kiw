@@ -1,21 +1,21 @@
 <details class="popover-container {class}" data-kiw-component="Popover">
   <summary class="popover-trigger">
-    {#if trigger}
+    <if={trigger}>
       {trigger}
-    {:else}
+    <else>
       <button type="button" class="btn btn-outline btn-sm">
-        {#if triggerText}{triggerText}{:else}Open Popover{/if}
+        <if={triggerText}>{triggerText}<else>Open Popover</if>
       </button>
-    {/if}
+    </if>
   </summary>
   <div class="popover-panel">
-    {#if title}
+    <if={title}>
       <div class="popover-head">
         <span class="popover-title">{title}</span>
       </div>
-    {/if}
+    </if>
     <div class="popover-body">
-      {#if content}{content}{:else if body}{body}{/if}
+      <if={content}>{content}<else if={body}>{body}</if>
     </div>
   </div>
 </details>

@@ -1,29 +1,29 @@
 <dialog class="kiw-confirm {class}" {#if id}id="{id}"{/if} role="alertdialog" aria-modal="true" data-kiw-component="Confirm">
   <div class="kiw-confirm-box">
     <div class="kiw-confirm-head">
-      <h3 class="kiw-confirm-title">{#if title}{title}{:else}Confirm Action{/if}</h3>
+      <h3 class="kiw-confirm-title"><if={title}>{title}<else>Confirm Action</if></h3>
       <button type="button" class="kiw-confirm-close" aria-label="Close confirmation" onclick="this.closest('dialog').close()">✕</button>
     </div>
     <div class="kiw-confirm-body">
-      {#if message}<p class="kiw-confirm-msg">{message}</p>{/if}
-      {#if body}{body}{/if}
+      <if={message}><p class="kiw-confirm-msg">{message}</p></if>
+      <if={body}>{body}</if>
     </div>
     <div class="kiw-confirm-actions">
       <button type="button" class="btn btn-outline btn-sm" onclick="this.closest('dialog').close()">
-        {#if cancelLabel}{cancelLabel}{:else}Cancel{/if}
+        <if={cancelLabel}>{cancelLabel}<else>Cancel</if>
       </button>
-      {#if action}
+      <if={action}>
       <form method="{#if method}{method}{:else}POST{/if}" action="{action}" class="m-0">
-        {#if inputName}<input type="hidden" name="{inputName}" value="{inputValue}">{/if}
+        <if={inputName}><input type="hidden" name="{inputName}" value="{inputValue}"></if>
         <button type="submit" class="btn btn-sm {#if variant == 'danger'}btn-danger{:else}btn-primary{/if}">
-          {#if confirmLabel}{confirmLabel}{:else}Confirm{/if}
+          <if={confirmLabel}>{confirmLabel}<else>Confirm</if>
         </button>
       </form>
-      {:else}
+      <else>
       <button type="button" class="btn btn-sm {#if variant == 'danger'}btn-danger{:else}btn-primary{/if}" {#if onConfirm}onclick="{onConfirm}"{/if}>
-        {#if confirmLabel}{confirmLabel}{:else}Confirm{/if}
+        <if={confirmLabel}>{confirmLabel}<else>Confirm</if>
       </button>
-      {/if}
+      </if>
     </div>
   </div>
 </dialog>

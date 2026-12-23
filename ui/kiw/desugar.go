@@ -363,8 +363,8 @@ func keepLines(orig, repl string, pad bool) string {
 	return repl
 }
 
-// desugarConditionals converts {#if expr}, {:else if expr}, {:else}, {/if}
-// and tag-style <if={expr}>, <else if={expr}>, <else>, </if>.
+// desugarConditionals converts tag-style <if={expr}>, <else if={expr}>,
+// <else>, </if> and deprecated {#if expr}, {:else if expr}, {:else}, {/if}.
 func desugarConditionals(src string, loopVars map[string]bool, pad bool) string {
 	res := ifTagRe.ReplaceAllStringFunc(src, func(match string) string {
 		sub := ifTagRe.FindStringSubmatch(match)

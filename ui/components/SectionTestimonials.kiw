@@ -1,19 +1,19 @@
 <section class="kiw-sec kiw-sec-testimonials{#if spacing} kiw-sp-{spacing}{/if}{#if background} kiw-bg-{background}{/if}{#if width} kiw-w-{width}{/if}{#if visibleOn} kiw-vis-{visibleOn}{/if}{#if class} {class}{/if}" {#if id}id="{id}"{/if} data-kiw-component="SectionTestimonials">
   <div class="kiw-sec-inner">
-    {#if heading}{#if level == '1'}<h1 class="kiw-sec-heading">{heading}</h1>{:else if level == '3'}<h3 class="kiw-sec-heading">{heading}</h3>{:else if level == '4'}<h4 class="kiw-sec-heading">{heading}</h4>{:else}<h2 class="kiw-sec-heading">{heading}</h2>{/if}{/if}
+    <if={heading}><if={level == '1'}><h1 class="kiw-sec-heading">{heading}</h1><else if={level == '3'}><h3 class="kiw-sec-heading">{heading}</h3><else if={level == '4'}><h4 class="kiw-sec-heading">{heading}</h4><else><h2 class="kiw-sec-heading">{heading}</h2></if></if>
     <ul class="kiw-stest kiw-cols kiw-cols-{#if cols}{cols}{:else}3{/if}" role="list">
-      {#each items as item}
+      <for item in={items}>
         <li class="kiw-stest-item">
           <figure class="kiw-stest-card">
             <blockquote class="kiw-stest-quote">{item.quote}</blockquote>
             <figcaption class="kiw-stest-author">
-              {#if item.avatar}<img class="kiw-stest-avatar" src="{item.avatar}" alt="{item.avatarAlt}" width="40" height="40" loading="lazy">{/if}
+              <if={item.avatar}><img class="kiw-stest-avatar" src="{item.avatar}" alt="{item.avatarAlt}" width="40" height="40" loading="lazy"></if>
               <span class="kiw-stest-name">{item.name}</span>
-              {#if item.role}<span class="kiw-stest-role">{item.role}</span>{/if}
+              <if={item.role}><span class="kiw-stest-role">{item.role}</span></if>
             </figcaption>
           </figure>
         </li>
-      {/each}
+      </for>
     </ul>
   </div>
 </section>

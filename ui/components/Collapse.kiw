@@ -6,15 +6,15 @@
          {#if name}name="{name}"{/if}
          data-kiw-component="Collapse">
   <summary class="kiw-collapse-summary">
-    {#if summary}
+    <if={summary}>
       {summary}
-    {:else if header}
+    <else if={header}>
       {header}
-    {:else}
-      {#if icon}<span class="kiw-collapse-icon" aria-hidden="true">{icon}</span>{/if}
+    <else>
+      <if={icon}><span class="kiw-collapse-icon" aria-hidden="true">{icon}</span></if>
       <span class="kiw-collapse-title">{title}</span>
-      {#if badge}<span class="kiw-collapse-badge">{badge}</span>{/if}
-    {/if}
+      <if={badge}><span class="kiw-collapse-badge">{badge}</span></if>
+    </if>
   </summary>
   <div class="kiw-collapse-body">
     {body}

@@ -1,8 +1,8 @@
 <section class="kiw-sec kiw-sec-columns{#if spacing} kiw-sp-{spacing}{/if}{#if background} kiw-bg-{background}{/if}{#if width} kiw-w-{width}{/if}{#if visibleOn} kiw-vis-{visibleOn}{/if}{#if class} {class}{/if}" {#if id}id="{id}"{/if} data-kiw-component="SectionColumns">
   <div class="kiw-sec-inner kiw-cols kiw-cols-{#if cols}{cols}{:else}2{/if}{#if gap} kiw-scols-gap-{gap}{/if}{#if align} kiw-scols-al-{align}{/if}">
-    {#each items as item}
+    <for item in={items}>
       <div class="kiw-scols-col">{item.content}</div>
-    {/each}
+    </for>
   </div>
 </section>
 

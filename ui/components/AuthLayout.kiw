@@ -1,5 +1,5 @@
 <main class="auth-layout {#if class}{class}{/if}" {#if id}id="{id}"{/if} data-kiw-component="AuthLayout">
-  {#if brand}<div class="mb-6">{brand}</div>{/if}
+  <if={brand}><div class="mb-6">{brand}</div></if>
   {body}
-  {#if footer}<div class="mt-6 text-sm text-muted">{footer}</div>{/if}
+  <if={footer}><div class="mt-6 text-sm text-muted">{footer}</div></if>
 </main>

@@ -1,42 +1,42 @@
 <nav class="pagination {class}" {#if id}id="{id}"{/if} data-kiw-component="Pagination" aria-label="Pagination Navigation">
-  {#if hasPrev || currentPage > 1}
+  <if={hasPrev || currentPage > 1}>
     <a href="{#if prevUrl}{prevUrl}{:else}?page={currentPage - 1}{/if}" class="page-btn page-prev" aria-label="Previous Page">
       ← <span class="page-btn-text">Previous</span>
     </a>
-  {:else}
+  <else>
     <span class="page-btn page-disabled" aria-disabled="true">
       ← <span class="page-btn-text">Previous</span>
     </span>
-  {/if}
+  </if>
 
   <div class="page-numbers">
-    {#if pages}
-      {#each pages as p}
-        {#if p.ellipsis}
+    <if={pages}>
+      <for p in={pages}>
+        <if={p.ellipsis}>
           <span class="page-ellipsis">…</span>
-        {:else if p.current || p.number == currentPage}
+        <else if={p.current || p.number == currentPage}>
           <span class="page-number page-current" aria-current="page">{p.number}</span>
-        {:else}
+        <else>
           <a href="{p.url}" class="page-number">{p.number}</a>
-        {/if}
-      {/each}
-    {:else}
-      <span class="page-number page-current" aria-current="page">{#if currentPage}{currentPage}{:else}1{/if}</span>
-      {#if totalPages && totalPages > 1}
+        </if>
+      </for>
+    <else>
+      <span class="page-number page-current" aria-current="page"><if={currentPage}>{currentPage}<else>1</if></span>
+      <if={totalPages && totalPages > 1}>
         <span class="page-info">of {totalPages}</span>
-      {/if}
-    {/if}
+      </if>
+    </if>
   </div>
 
-  {#if hasNext || (totalPages && currentPage < totalPages)}
+  <if={hasNext || (totalPages && currentPage < totalPages)}>
     <a href="{#if nextUrl}{nextUrl}{:else}?page={currentPage + 1}{/if}" class="page-btn page-next" aria-label="Next Page">
       <span class="page-btn-text">Next</span> →
     </a>
-  {:else}
+  <else>
     <span class="page-btn page-disabled" aria-disabled="true">
       <span class="page-btn-text">Next</span> →
     </span>
-  {/if}
+  </if>
 </nav>
 
 <style>

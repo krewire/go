@@ -1,30 +1,30 @@
 <div class="kiw-tabs {class}" {#if id}id="{id}"{/if} data-kiw-component="Tabs">
   <div class="kiw-tabs-list" role="tablist" aria-label="{#if label}{label}{:else}Tabs{/if}">
-    {#if items}
-      {#each items as item}
-        {#if item.href}
+    <if={items}>
+      <for item in={items}>
+        <if={item.href}>
           <a href="{item.href}" class="kiw-tab {#if item.active}is-active{/if}" role="tab" {#if item.active}aria-selected="true"{:else}aria-selected="false"{/if}>
-            {#if item.icon}<span class="kiw-tab-icon">{item.icon}</span>{/if}
+            <if={item.icon}><span class="kiw-tab-icon">{item.icon}</span></if>
             <span class="kiw-tab-text">{item.label}</span>
           </a>
-        {:else}
+        <else>
           <button type="button" class="kiw-tab {#if item.active}is-active{/if}" role="tab" {#if item.active}aria-selected="true"{:else}aria-selected="false"{/if} {#if item.onClick}onclick="{item.onClick}"{/if}>
-            {#if item.icon}<span class="kiw-tab-icon">{item.icon}</span>{/if}
+            <if={item.icon}><span class="kiw-tab-icon">{item.icon}</span></if>
             <span class="kiw-tab-text">{item.label}</span>
           </button>
-        {/if}
-      {/each}
-    {:else if tabs}
+        </if>
+      </for>
+    <else if={tabs}>
       {tabs}
-    {:else}
+    <else>
       {body}
-    {/if}
+    </if>
   </div>
-  {#if panels}
+  <if={panels}>
     <div class="kiw-tabs-panels">
       {panels}
     </div>
-  {/if}
+  </if>
 </div>
 
 <style>

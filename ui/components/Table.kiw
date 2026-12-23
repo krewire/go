@@ -1,27 +1,27 @@
 <div class="kiw-table-wrapper {class}" class:is-bordered={bordered} {#if id}id="{id}"{/if} data-kiw-component="Table">
   <table class="kiw-table" class:is-striped={striped} class:is-hover={hover}>
-    {#if headers}
+    <if={headers}>
       <thead>
         <tr>
-          {#each headers as h}
+          <for h in={headers}>
             <th>{h}</th>
-          {/each}
+          </for>
         </tr>
       </thead>
-    {/if}
-    {#if rows}
+    </if>
+    <if={rows}>
       <tbody>
-        {#each rows as row}
+        <for row in={rows}>
           <tr>
-            {#each row as cell}
+            <for cell in={row}>
               <td>{cell}</td>
-            {/each}
+            </for>
           </tr>
-        {/each}
+        </for>
       </tbody>
-    {:else}
+    <else>
       {body}
-    {/if}
+    </if>
   </table>
 </div>
 

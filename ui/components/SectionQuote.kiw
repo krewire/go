@@ -2,7 +2,7 @@
   <div class="kiw-sec-inner">
     <figure class="kiw-squote{#if align} kiw-al-{align}{/if}">
       <blockquote class="kiw-squote-text">{quote}</blockquote>
-      {#if author}<figcaption class="kiw-squote-cite"><cite>{author}</cite>{#if source}<span class="kiw-squote-source">{source}</span>{/if}</figcaption>{/if}
+      <if={author}><figcaption class="kiw-squote-cite"><cite>{author}</cite><if={source}><span class="kiw-squote-source">{source}</span></if></figcaption></if>
     </figure>
   </div>
 </section>

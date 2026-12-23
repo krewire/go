@@ -1,8 +1,8 @@
 <details class="action-menu {class}" {#if id}id="{id}"{/if} data-kiw-component="ActionMenu">
   <summary class="action-menu-trigger" aria-label="{#if ariaLabel}{ariaLabel}{:else}Action options{/if}">
-    {#if trigger}
+    <if={trigger}>
       {trigger}
-    {:else}
+    <else>
       <button type="button" class="action-menu-btn" aria-label="Options">
         <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
           <circle cx="8" cy="3" r="1.5" />
@@ -10,29 +10,29 @@
           <circle cx="8" cy="13" r="1.5" />
         </svg>
       </button>
-    {/if}
+    </if>
   </summary>
   <div class="action-menu-content {#if align == 'left'}align-left{:else}align-right{/if}">
     <div class="action-menu-box">
-      {#if body}
+      <if={body}>
         {body}
-      {:else if items}
-        {#each items as item}
-          {#if item.divider}
+      <else if={items}>
+        <for item in={items}>
+          <if={item.divider}>
             <div class="action-menu-divider"></div>
-          {:else if item.onClick || item.onclick}
+          <else if={item.onClick || item.onclick}>
             <button type="button" class="action-menu-item action-menu-action {#if item.error}item-error{/if}" onclick="{#if item.onClick}{item.onClick}{:else}{item.onclick}{/if}">
-              {#if item.icon}<span class="item-icon">{item.icon}</span>{/if}
+              <if={item.icon}><span class="item-icon">{item.icon}</span></if>
               <span class="item-label">{item.label}</span>
             </button>
-          {:else}
+          <else>
             <a href="{item.href}" class="action-menu-item {#if item.error}item-error{/if}" {#if item.target}target="{item.target}" rel="noopener"{/if}>
-              {#if item.icon}<span class="item-icon">{item.icon}</span>{/if}
+              <if={item.icon}><span class="item-icon">{item.icon}</span></if>
               <span class="item-label">{item.label}</span>
             </a>
-          {/if}
-        {/each}
-      {/if}
+          </if>
+        </for>
+      </if>
     </div>
   </div>
 </details>

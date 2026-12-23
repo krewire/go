@@ -7,18 +7,18 @@
   data-kiw-component="Drawer">
   
   <div class="drawer-panel">
-    {#if header}
+    <if={header}>
       {header}
-    {:else if head}
+    <else if={head}>
       {head}
-    {:else if title || Title || !noClose && !NoClose}
+    <else if={title || Title || !noClose && !NoClose}>
     <div class="drawer-head">
       <div class="drawer-title-area">
-        {#if title}
+        <if={title}>
         <h3 class="drawer-title">{title}</h3>
-        {:else if Title}
+        <else if={Title}>
         <h3 class="drawer-title">{Title}</h3>
-        {/if}
+        </if>
       </div>
       <button
         type="button"
@@ -29,31 +29,31 @@
         ✕
       </button>
     </div>
-    {/if}
+    </if>
 
     <div class="drawer-body">
-      {#if body}{body}{:else if Body}{Body}{/if}
+      <if={body}>{body}<else if={Body}>{Body}</if>
     </div>
 
-    {#if footer || Footer}
+    <if={footer || Footer}>
     <div class="drawer-footer">
-      {#if footer}{footer}{:else if Footer}{Footer}{/if}
+      <if={footer}>{footer}<else if={Footer}>{Footer}</if>
     </div>
-    {:else if actions}
+    <else if={actions}>
     <div class="drawer-footer drawer-actions">
       {actions}
     </div>
-    {/if}
+    </if>
   </div>
 </div>
 
-{#if !noBackdrop && !NoBackdrop}
+<if={!noBackdrop && !NoBackdrop}>
 <div
   id="{#if id}{id}{:else if ID}{ID}{:else}drawer{/if}-backdrop"
   class="drawer-backdrop {#if class}{class}{:else if Class}{Class}{/if}"
   data-drawer-backdrop="{#if id}{id}{:else if ID}{ID}{:else}drawer{/if}"
   aria-hidden="true"></div>
-{/if}
+</if>
 
 <style>
 .drawer {

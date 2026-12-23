@@ -32,14 +32,20 @@ var (
 	fieldRe       = regexp.MustCompile(`(?:^|[^\w$.])\.([A-Za-z_]\w*)`)
 	stringLitRe   = regexp.MustCompile(`"(?:[^"\\]|\\.)*"|'[^']*'|` + "`[^`]*`")
 	blockRe       = regexp.MustCompile(`\{(?:#if|:else\s+if)\s+([^}]*)\}`)
+	elemBlockRe   = regexp.MustCompile(`<(?:if|else\s+if)=\{([^}]*)\}>`)
 	eachRe        = regexp.MustCompile(`\{#each\s+([\w$.]+)\s+as\s+([\w$]+)(?:\s*,\s*([\w$]+))?\s*\}`)
+	forTagRe      = regexp.MustCompile(`<for\s+([A-Za-z_$][\w$]*)(?:\s*,\s*([A-Za-z_$][\w$]*))?\s+in=\{([\w$.]+)\}\s*>`)
 	interpRe      = regexp.MustCompile(`\{\s*([A-Za-z_][\w$]*(?:\.[\w$]+)*)\s*\}`)
 	identRe       = regexp.MustCompile(`[A-Za-z_$][\w$]*(?:\.[\w$]+)*`)
 	classCallRe   = regexp.MustCompile(`\{\{-?\s*class\s+"[^"]*"((?:\s+\.[A-Za-z_]\w*\s+"[^"]*")*)`)
 	classPairRe   = regexp.MustCompile(`\.([A-Za-z_]\w*)\s+"([^"]*)"`)
 )
 
-var literals = map[string]bool{"true": true, "false": true, "nil": true, "null": true}
+var literals = map[string]bool{
+	"true": true, "false": true, "nil": true, "null": true,
+	"eq": true, "ne": true, "lt": true, "le": true, "gt": true, "ge": true,
+	"and": true, "or": true, "not": true, "printf": true, "len": true, "index": true,
+}
 
 // Markup returns the template part of a component: the source without its
 // <style> and <script> blocks and HTML comments.
@@ -106,10 +112,24 @@ func Analyze(name, src string) Facts {
 			loopVars[m[3]] = true
 		}
 	}
+	for _, m := range forTagRe.FindAllStringSubmatch(mk, -1) {
+		loopVars[m[1]] = true
+		if m[2] != "" {
+			loopVars[m[2]] = true
+		}
+	}
 	for _, m := range eachRe.FindAllStringSubmatch(mk, -1) {
 		add(m[1])
 	}
+	for _, m := range forTagRe.FindAllStringSubmatch(mk, -1) {
+		add(m[3])
+	}
 	for _, m := range blockRe.FindAllStringSubmatch(mk, -1) {
+		for _, id := range identRe.FindAllString(stringLitRe.ReplaceAllString(m[1], ""), -1) {
+			add(id)
+		}
+	}
+	for _, m := range elemBlockRe.FindAllStringSubmatch(mk, -1) {
 		for _, id := range identRe.FindAllString(stringLitRe.ReplaceAllString(m[1], ""), -1) {
 			add(id)
 		}

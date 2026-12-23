@@ -1,4 +1,4 @@
-<code class="kiw-code {#if variant}kiw-code-{variant}{/if} {class}" {#if id}id="{id}"{/if} data-kiw-component="Code">{#if body}{body}{:else}{text}{/if}</code>
+<code class="kiw-code {#if variant}kiw-code-{variant}{/if} {class}" {#if id}id="{id}"{/if} data-kiw-component="Code"><if={body}>{body}<else>{text}</if></code>
 
 <style>
 /* Inline code: a clean modern inset chip. Padded without a margin so it sits

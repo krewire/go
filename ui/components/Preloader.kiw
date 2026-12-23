@@ -14,18 +14,18 @@
       <span class="preloader-ring preloader-ring-outer"></span>
       <span class="preloader-ring preloader-ring-mid"></span>
       <span class="preloader-ring preloader-ring-inner"></span>
-      <span class="preloader-emblem">{#if emblem}{emblem}{:else}◈{/if}</span>
+      <span class="preloader-emblem"><if={emblem}>{emblem}<else>◈</if></span>
     </div>
     <div class="preloader-brand">
-      <p class="preloader-title">{#if brand}{brand}{:else}Krewire{/if}</p>
-      {#if subtitle}<p class="preloader-subtitle">{subtitle}</p>{/if}
+      <p class="preloader-title"><if={brand}>{brand}<else>Krewire</if></p>
+      <if={subtitle}><p class="preloader-subtitle">{subtitle}</p></if>
     </div>
     <div class="preloader-progress">
       <div class="preloader-bar">
         <div class="preloader-bar-fill"></div>
       </div>
       <div class="preloader-meta">
-        <span class="preloader-status" data-preloader-status>{#if status}{status}{:else}INITIALIZING{/if}</span>
+        <span class="preloader-status" data-preloader-status><if={status}>{status}<else>INITIALIZING</if></span>
         <span class="preloader-pct" data-preloader-pct>18%</span>
       </div>
     </div>

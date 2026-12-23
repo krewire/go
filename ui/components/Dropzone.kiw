@@ -1,6 +1,6 @@
 <label class="dropzone {#if class}{class}{/if}" {#if id}id="{id}"{/if} data-kiw-component="Dropzone">
   <input type="file" class="sr-only" {#if name}name="{name}"{/if} {#if accept}accept="{accept}"{/if} {#if multiple}multiple{/if}>
-  <span class="font-bold text-sm text-fg">{#if title}{title}{:else}Drop files here or click to browse{/if}</span>
-  {#if description}<span class="text-xs text-muted">{description}</span>{/if}
+  <span class="font-bold text-sm text-fg"><if={title}>{title}<else>Drop files here or click to browse</if></span>
+  <if={description}><span class="text-xs text-muted">{description}</span></if>
   {body}
 </label>

@@ -1,14 +1,14 @@
 <div class="app-shell-v2 {#if class}{class}{/if}" {#if id}id="{id}"{/if} data-kiw-component="AppShell">
-  {#if header}
+  <if={header}>
   <div class="app-shell-header">{header}</div>
-  {/if}
+  </if>
   <div class="app-body {#if sidebar}app-body-sidebar{/if}">
-    {#if sidebar}
+    <if={sidebar}>
     <aside class="sidebar" aria-label="Sidebar navigation">{sidebar}</aside>
-    {/if}
+    </if>
     <main class="app-main">{body}</main>
   </div>
-  {#if footer}
+  <if={footer}>
   <div class="app-shell-footer">{footer}</div>
-  {/if}
+  </if>
 </div>

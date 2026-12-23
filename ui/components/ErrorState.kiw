@@ -1,6 +1,6 @@
 <section class="error-state {#if class}{class}{/if}" {#if id}id="{id}"{/if} role="alert" data-kiw-component="ErrorState">
-  {#if code}<div class="error-code">{code}</div>{/if}
-  {#if title}<h1 class="text-xl font-black mt-3 mb-2">{title}</h1>{/if}
-  {#if description}<p class="text-sm text-muted mb-5">{description}</p>{/if}
-  {#if actionHref}<a href="{actionHref}" class="btn btn-primary">{#if actionLabel}{actionLabel}{:else}Back home{/if}</a>{:else if body}{body}{/if}
+  <if={code}><div class="error-code">{code}</div></if>
+  <if={title}><h1 class="text-xl font-black mt-3 mb-2">{title}</h1></if>
+  <if={description}><p class="text-sm text-muted mb-5">{description}</p></if>
+  <if={actionHref}><a href="{actionHref}" class="btn btn-primary"><if={actionLabel}>{actionLabel}<else>Back home</if></a><else if={body}>{body}</if>
 </section>

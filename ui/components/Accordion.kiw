@@ -1,8 +1,8 @@
 <div class="accordion {class}" data-kiw-component="Accordion">
-  {#if body}
+  <if={body}>
     {body}
-  {:else if items}
-    {#each items as item}
+  <else if={items}>
+    <for item in={items}>
       <details class="accordion-item" {#if item.open}open{/if}>
         <summary class="accordion-header">
           <span class="accordion-title">{item.title}</span>
@@ -14,8 +14,8 @@
           <div class="accordion-content">{item.content}</div>
         </div>
       </details>
-    {/each}
-  {/if}
+    </for>
+  </if>
 </div>
 
 <style>

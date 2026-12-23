@@ -1,18 +1,18 @@
 <nav class="kiw-breadcrumb {class}" {#if id}id="{id}"{/if} aria-label="{#if label}{label}{:else}Breadcrumb{/if}" data-kiw-component="Breadcrumb">
   <ol class="kiw-breadcrumb-list">
-    {#if items}
-      {#each items as item}
+    <if={items}>
+      <for item in={items}>
         <li>
-          {#if item.href && !item.current}
+          <if={item.href && !item.current}>
             <a class="kiw-breadcrumb-item" href="{item.href}" data-kiw-component="BreadcrumbItem">{item.label}</a>
-          {:else}
+          <else>
             <span class="kiw-breadcrumb-item is-current" aria-current="page" data-kiw-component="BreadcrumbItem">{item.label}</span>
-          {/if}
+          </if>
         </li>
-      {/each}
-    {:else}
+      </for>
+    <else>
       {body}
-    {/if}
+    </if>
   </ol>
 </nav>
 

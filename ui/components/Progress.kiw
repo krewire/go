@@ -9,9 +9,9 @@
   <div class="kiw-progress-track">
     <div class="kiw-progress-bar" style="width: {#if value}{value}{:else}0{/if}%"></div>
   </div>
-  {#if showValue}
-  <span class="kiw-progress-value">{#if value}{value}{:else}0{/if}%</span>
-  {/if}
+  <if={showValue}>
+  <span class="kiw-progress-value"><if={value}>{value}<else>0</if>%</span>
+  </if>
 </div>
 
 <style>

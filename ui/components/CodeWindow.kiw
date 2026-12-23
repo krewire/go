@@ -5,15 +5,15 @@
       <span class="code-window-dot dot-yellow"></span>
       <span class="code-window-dot dot-green"></span>
     </div>
-    <span class="code-window-title font-mono">{#if title}{title}{:else}terminal{/if}</span>
-    {#if actions}
+    <span class="code-window-title font-mono"><if={title}>{title}<else>terminal</if></span>
+    <if={actions}>
       {actions}
-    {:else if !hideCopy}
+    <else if={!hideCopy}>
       <button type="button" class="btn-copy-code" aria-label="Copy code to clipboard" onclick="copyCodeWindow(this)">Copy</button>
-    {/if}
+    </if>
   </div>
-  <pre class="code-window-pre"><code class="code-window-code">{#if body}{body}{:else if code}{code}{:else if showDefaultSample}<span class="c"># Terminal Shell</span>
-<span class="p">$ </span><span>echo "Hello, world!"</span>{:else}<span class="c">// Application Entry Point</span>
+  <pre class="code-window-pre"><code class="code-window-code"><if={body}>{body}<else if={code}>{code}<else if={showDefaultSample}><span class="c"># Terminal Shell</span>
+<span class="p">$ </span><span>echo "Hello, world!"</span><else><span class="c">// Application Entry Point</span>
 <span class="k">package</span> main
 
 <span class="k">import</span> (
@@ -22,7 +22,7 @@
 
 <span class="k">func</span> <span class="f">main</span>() {
     fmt.Println(<span class="s">"Hello, World!"</span>)
-}{/if}</code></pre>
+}</if></code></pre>
 </div>
 
 <style>

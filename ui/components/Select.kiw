@@ -1,10 +1,10 @@
 <div class="field-group {class}" data-kiw-component="Select">
-  {#if label}
+  <if={label}>
   <label class="field-label" {#if id}for="{id}"{/if}>
     {label}
-    {#if required}<span class="field-required" aria-hidden="true">*</span>{/if}
+    <if={required}><span class="field-required" aria-hidden="true">*</span></if>
   </label>
-  {/if}
+  </if>
   <div class="select-wrapper">
     <select
       name="{name}"
@@ -14,22 +14,22 @@
       class="field-input field-select {#if error}has-error{/if}"
       {#if help}aria-describedby="{id}-help"{/if}
     >
-      {#if options}
-        {#each options as opt}
+      <if={options}>
+        <for opt in={options}>
           <option value="{opt.value}" {#if opt.selected || opt.value == value}selected{/if} {#if opt.disabled}disabled{/if}>{opt.label}</option>
-        {/each}
-      {:else}
+        </for>
+      <else>
         {body}
-      {/if}
+      </if>
     </select>
     <div class="select-arrow" aria-hidden="true">▼</div>
   </div>
-  {#if help}
+  <if={help}>
   <span class="field-help" {#if id}id="{id}-help"{/if}>{help}</span>
-  {/if}
-  {#if error}
+  </if>
+  <if={error}>
   <span class="field-error">{error}</span>
-  {/if}
+  </if>
 </div>
 
 <style>

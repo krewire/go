@@ -1,37 +1,37 @@
-{#if body}
+<if={body}>
 <footer class="bg-bg-2 dark:bg-bg-dark-2 {class}" style="border-top:1px solid var(--border)" data-kiw-component="Footer">
   <div class="container pt-8 pb-6 sm:pt-10 sm:pb-8 lg:pt-12 lg:pb-10">
     {body}
   </div>
 </footer>
-{:else if variant == "simple"}
+<else if={variant == "simple"}>
 <footer class="bg-bg-2 dark:bg-bg-dark-2 py-5 sm:py-6 text-xs text-muted dark:text-muted-dark {class}" style="border-top:1px solid var(--border)" data-kiw-component="Footer">
   <div class="container flex flex-wrap items-center justify-between gap-3">
-    <span>{#if copyrightText}{copyrightText}{:else}© 2026 {#if brandName}{brandName}{:else}Team{/if}{/if}</span>
-    {#if bottom}
+    <span><if={copyrightText}>{copyrightText}<else>© 2026 <if={brandName}>{brandName}<else>Team</if></if></span>
+    <if={bottom}>
       {bottom}
-    {:else if gitHubURL}
+    <else if={gitHubURL}>
       <span><a href="{gitHubURL}" target="_blank" rel="noopener" class="hover:text-primary transition-colors">{gitHubURL}</a></span>
-    {/if}
+    </if>
   </div>
 </footer>
-{:else if variant == "contributors"}
+<else if={variant == "contributors"}>
 <footer class="bg-bg-2 dark:bg-bg-dark-2 footer {class}" style="border-top:1px solid var(--border)" data-kiw-component="Footer">
   <div class="container pt-8 pb-6 sm:pt-10 sm:pb-8 lg:pt-12 lg:pb-10 footer-inner">
     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 lg:gap-10 pb-6 sm:pb-8 footer-grid" style="border-bottom:1px solid var(--border-subtle, var(--border))">
       <!-- Brand col -->
       <div class="sm:col-span-2 md:col-span-1">
-        {#if brand}
+        <if={brand}>
           {brand}
-        {:else}
+        <else>
           <div class="flex items-center gap-2 font-black text-lg mb-3 footer-brand">
-            <span class="icon-box bg-primary text-primary-content w-7 h-7 text-sm flex items-center justify-center brand-mark">{#if brandIcon}{brandIcon}{:else}◈{/if}</span>
-            <span data-i18n="footer.brand_title">{#if brandName}{brandName}{:else}Team{/if}</span>
+            <span class="icon-box bg-primary text-primary-content w-7 h-7 text-sm flex items-center justify-center brand-mark"><if={brandIcon}>{brandIcon}<else>◈</if></span>
+            <span data-i18n="footer.brand_title"><if={brandName}>{brandName}<else>Team</if></span>
           </div>
           <p class="text-sm text-muted dark:text-muted-dark leading-relaxed mb-4 footer-desc" data-i18n-html="footer.desc_html">
-            {#if brandTagline}{brandTagline}{:else}Crafting sustainable, high-performance, and scalable software.{/if}
+            <if={brandTagline}>{brandTagline}<else>Crafting sustainable, high-performance, and scalable software.</if>
           </p>
-        {/if}
+        </if>
       </div>
 
       <!-- Repositories & Products col -->
@@ -70,54 +70,54 @@
 
     <!-- Footer bottom -->
     <div class="pt-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-2 text-xs font-semibold text-muted dark:text-muted-dark footer-bottom">
-      {#if bottom}
+      <if={bottom}>
         {bottom}
-      {:else}
-        <span data-i18n-html="footer.bottom_rights_html">© 2026 {#if brandName}{brandName}{:else}Krewire Team{/if} — Built 100% with Krewire <code class="code-inline">site</code> workload.</span>
+      <else>
+        <span data-i18n-html="footer.bottom_rights_html">© 2026 <if={brandName}>{brandName}<else>Krewire Team</if> — Built 100% with Krewire <code class="code-inline">site</code> workload.</span>
         <a href="https://github.com/krewire" target="_blank" rel="noopener" class="hover:text-primary transition-colors">github.com/krewire</a>
-      {/if}
+      </if>
     </div>
   </div>
 </footer>
-{:else}
+<else>
 <footer class="bg-bg-2 dark:bg-bg-dark-2 {class}" style="border-top:1px solid var(--border)" data-kiw-component="Footer">
   <div class="container pt-8 pb-6 sm:pt-10 sm:pb-8 lg:pt-12 lg:pb-10">
-    {#if columns}
+    <if={columns}>
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 lg:gap-10 pb-6 sm:pb-8" style="border-bottom:1px solid var(--border-subtle, var(--border))">
-        {#if brand}
+        <if={brand}>
           <div class="sm:col-span-2 md:col-span-1">
             {brand}
           </div>
-        {:else if brandName}
+        <else if={brandName}>
           <div class="sm:col-span-2 md:col-span-1">
             <div class="flex items-center gap-2 font-black text-lg mb-3">
-              <span class="icon-box bg-primary text-primary-content w-7 h-7 text-sm flex items-center justify-center">{#if brandIcon}{brandIcon}{:else}◈{/if}</span>
+              <span class="icon-box bg-primary text-primary-content w-7 h-7 text-sm flex items-center justify-center"><if={brandIcon}>{brandIcon}<else>◈</if></span>
               <span>{brandName}</span>
             </div>
-            {#if brandTagline}
+            <if={brandTagline}>
               <p class="text-sm text-muted dark:text-muted-dark leading-relaxed mb-4">{brandTagline}</p>
-            {/if}
-            {#if brandBadge}
+            </if>
+            <if={brandBadge}>
               <span class="badge badge-secondary text-2xs">{brandBadge}</span>
-            {/if}
+            </if>
           </div>
-        {/if}
+        </if>
         {columns}
       </div>
-    {:else}
+    <else>
       <!-- Standard Footer grid -->
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 lg:gap-10 pb-6 sm:pb-8" style="border-bottom:1px solid var(--border-subtle, var(--border))">
         <!-- Brand col -->
         <div class="sm:col-span-2 md:col-span-1">
-          {#if brand}
+          <if={brand}>
             {brand}
-          {:else}
+          <else>
             <div class="flex items-center gap-2 font-black text-lg mb-3">
-              <span class="icon-box bg-primary text-primary-content w-7 h-7 text-sm flex items-center justify-center">{#if brandIcon}{brandIcon}{:else}◈{/if}</span>
-              <span>{#if brandName}{brandName}{:else}Krewire{/if}</span>
+              <span class="icon-box bg-primary text-primary-content w-7 h-7 text-sm flex items-center justify-center"><if={brandIcon}>{brandIcon}<else>◈</if></span>
+              <span><if={brandName}>{brandName}<else>Krewire</if></span>
             </div>
             <p class="text-sm text-muted dark:text-muted-dark leading-relaxed mb-4" data-i18n-html="footer.tagline_html">
-              {#if brandTagline}{brandTagline}{:else}The Complete Go SDLC Platform.<br><span class="text-fg dark:text-fg-dark font-bold">One Ecosystem. Every Workload.</span>{/if}
+              <if={brandTagline}>{brandTagline}<else>The Complete Go SDLC Platform.<br><span class="text-fg dark:text-fg-dark font-bold">One Ecosystem. Every Workload.</span></if>
             </p>
             <div class="flex items-center gap-2 mb-3">
               <a href="mailto:hello@krewire.com" class="flex items-center justify-center w-7 h-7 rounded-lg border border-border-subtle bg-surface text-fg hover:border-primary hover:bg-primary hover:text-primary-content transition-all shadow-sm" title="Email" aria-label="Email">
@@ -130,13 +130,13 @@
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
               </a>
             </div>
-            {#if !hideBadge}
-              <span class="badge badge-secondary text-2xs" data-i18n="footer.badge">{#if brandBadge}{brandBadge}{:else}Compiled Go · Zero Bloat{/if}</span>
-            {/if}
-          {/if}
+            <if={!hideBadge}>
+              <span class="badge badge-secondary text-2xs" data-i18n="footer.badge"><if={brandBadge}>{brandBadge}<else>Compiled Go · Zero Bloat</if></span>
+            </if>
+          </if>
         </div>
 
-        {#if showEcosystemFooter || variant == "full"}
+        <if={showEcosystemFooter || variant == "full"}>
           <!-- Workloads col -->
           <div class="flex flex-col gap-2">
             <strong class="text-2xs font-black tracking-widest uppercase text-fg dark:text-fg-dark mb-1" data-i18n="footer.workloads_title">8 Workloads</strong>
@@ -174,21 +174,21 @@
             <a href="https://github.com/krewire/krewire.com" target="_blank" rel="noopener" class="text-sm font-semibold text-muted dark:text-muted-dark hover:text-primary transition-colors">krewire.com (portal)</a>
             <a href="https://github.com/krewire/krewire.github.io" target="_blank" rel="noopener" class="text-sm font-semibold text-muted dark:text-muted-dark hover:text-primary transition-colors">krewire.github.io (community)</a>
           </div>
-        {/if}
+        </if>
       </div>
-    {/if}
+    </if>
 
     <!-- Footer bottom -->
     <div class="pt-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-2 text-xs font-semibold text-muted dark:text-muted-dark">
-      {#if bottom}
+      <if={bottom}>
         {bottom}
-      {:else}
-        <span data-i18n-html="footer.copyright_html">© 2026 {#if brandName}{brandName}{:else}Krewire Team{/if} — Built with Krewire <code class="code-inline">site</code> workload.</span>
-        {#if !hideGitHub}
+      <else>
+        <span data-i18n-html="footer.copyright_html">© 2026 <if={brandName}>{brandName}<else>Krewire Team</if> — Built with Krewire <code class="code-inline">site</code> workload.</span>
+        <if={!hideGitHub}>
           <a href="{#if gitHubURL}{gitHubURL}{:else}https://github.com/krewire{/if}" target="_blank" rel="noopener" class="hover:text-primary transition-colors">github.com/krewire</a>
-        {/if}
-      {/if}
+        </if>
+      </if>
     </div>
   </div>
 </footer>
-{/if}
+</if>

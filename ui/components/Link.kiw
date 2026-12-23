@@ -3,7 +3,7 @@
    {#if id}id="{id}"{/if}
    {#if external}target="_blank" rel="noopener noreferrer"{/if}
    data-kiw-component="Link">
-  {#if body}{body}{:else}{text}{/if}
+  <if={body}>{body}<else>{text}</if>
 </a>
 
 <style>

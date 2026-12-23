@@ -1,23 +1,23 @@
 <div class="{{class "banner" .Variant "primary" .Class}}" data-kiw-component="Banner" role="region" aria-label="Announcement" {#if id}id="{id}"{/if}>
   <div class="banner-container">
     <div class="banner-content">
-      {#if icon}<span class="banner-icon">{icon}</span>{/if}
-      {#if badge}<span class="badge badge-primary banner-badge">{badge}</span>{/if}
+      <if={icon}><span class="banner-icon">{icon}</span></if>
+      <if={badge}><span class="badge badge-primary banner-badge">{badge}</span></if>
       <div class="banner-text">
-        {#if title}<strong class="banner-title">{title}</strong>{/if}
-        <span class="banner-message">{#if message}{message}{:else if body}{body}{/if}</span>
+        <if={title}><strong class="banner-title">{title}</strong></if>
+        <span class="banner-message"><if={message}>{message}<else if={body}>{body}</if></span>
       </div>
-      {#if action}
+      <if={action}>
         <div class="banner-action">{action}</div>
-      {:else if href}
+      <else if={href}>
         <a href="{href}" class="banner-link" {#if target}target="{target}" rel="noopener"{/if}>
-          {#if cta}{cta}{:else}Learn more →{/if}
+          <if={cta}>{cta}<else>Learn more →</if>
         </a>
-      {/if}
+      </if>
     </div>
-    {#if dismissible != false}
+    <if={dismissible != false}>
     <button type="button" class="banner-close" aria-label="Dismiss banner" onclick="this.closest('.banner').remove()">✕</button>
-    {/if}
+    </if>
   </div>
 </div>
 

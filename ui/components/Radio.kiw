@@ -12,7 +12,7 @@
   <span class="kiw-radio-circle" aria-hidden="true">
     <span class="kiw-radio-dot"></span>
   </span>
-  <span class="kiw-radio-text">{#if body}{body}{:else}{label}{/if}</span>
+  <span class="kiw-radio-text"><if={body}>{body}<else>{label}</if></span>
 </label>
 
 <style>

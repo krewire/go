@@ -1,43 +1,43 @@
 <header class="navbar" data-kiw-component="Navbar">
   <div class="container flex items-center justify-between gap-3 py-3.5">
     <div class="navbar-brand-slot flex items-center gap-3 min-w-0">
-      {#if showSidebarToggle}
+      <if={showSidebarToggle}>
       <Hamburger id="site-sidebar-toggle" label="Open navigation" controls="site-sidebar" data-drawer-toggle="site-sidebar" class="lg:hidden sidebar-toggle shrink-0" />
-      {/if}
-      {#if brand}
+      </if>
+      <if={brand}>
         {brand}
-      {:else}
+      <else>
         <Brand name={brandName} href={brandHref} icon={brandIcon} {version} badge={brandBadge} badge-i18n={brandBadgeI18n} />
-      {/if}
+      </if>
     </div>
 
     <!-- Main / Desktop navigation slot -->
     <div class="ml-auto hidden lg:flex items-center gap-1 nav-menu">
-      {#if body}
+      <if={body}>
         {body}
-      {:else if navLinks}
-        {#each navLinks as link}
+      <else if={navLinks}>
+        <for link in={navLinks}>
           <a href="{link.url}" class="text-sm font-bold text-fg dark:text-fg-dark px-3 py-1.5 rounded-md hover:bg-bg-2 dark:hover:bg-bg-dark-2 hover:text-primary transition-all duration-150">{link.text}</a>
-        {/each}
-      {:else if items}
-        {#each items as link}
+        </for>
+      <else if={items}>
+        <for link in={items}>
           <a href="{link.url}" class="text-sm font-bold text-fg dark:text-fg-dark px-3 py-1.5 rounded-md hover:bg-bg-2 dark:hover:bg-bg-dark-2 hover:text-primary transition-all duration-150">{link.text}</a>
-        {/each}
-      {/if}
-      {#if !hideGitHub && gitHubURL}
+        </for>
+      </if>
+      <if={!hideGitHub && gitHubURL}>
         <a href="{gitHubURL}" target="_blank" rel="noopener" class="text-sm font-semibold text-fg px-3 py-1.5 rounded-md hover:bg-subtle hover:text-primary">GitHub</a>
-      {/if}
+      </if>
     </div>
 
     <div class="navbar-actions flex items-center gap-2 shrink-0">
-      {#if actions}
+      <if={actions}>
         {actions}
-      {:else if actionHref}
-        <a href="{actionHref}" class="btn btn-primary text-xs px-3.5 py-1.5 min-h-0 font-bold shadow-sm">{#if actionLabel}{actionLabel}{:else}Sign In{/if}</a>
-      {/if}
-      {#if showLangToggle}
+      <else if={actionHref}>
+        <a href="{actionHref}" class="btn btn-primary text-xs px-3.5 py-1.5 min-h-0 font-bold shadow-sm"><if={actionLabel}>{actionLabel}<else>Sign In</if></a>
+      </if>
+      <if={showLangToggle}>
       <LangSwitch />
-      {/if}
+      </if>
       <ThemeSwitch />
       <Hamburger id="nav-toggler" label="Toggle menu" controls="nav-mobile-menu" data-drawer-toggle="nav-mobile-menu" class="navbar-hamburger lg:hidden shrink-0" />
     </div>
@@ -57,29 +57,29 @@
 
       <div class="drawer-body">
         <div class="flex flex-col gap-1.5 mobile-nav-items">
-          {#if actionHref}
+          <if={actionHref}>
             <div class="px-1 pt-1 pb-2">
-              <a href="{actionHref}" class="btn btn-primary w-full justify-center min-h-[42px] text-sm font-bold shadow-sm">{#if actionLabel}{actionLabel}{:else}Sign In{/if}</a>
+              <a href="{actionHref}" class="btn btn-primary w-full justify-center min-h-[42px] text-sm font-bold shadow-sm"><if={actionLabel}>{actionLabel}<else>Sign In</if></a>
             </div>
             <hr class="my-2" style="border-color:var(--border-subtle, var(--border)); border-width: 1px">
-          {/if}
-          {#if drawer}
+          </if>
+          <if={drawer}>
             {drawer}
-          {:else if drawerBody}
+          <else if={drawerBody}>
             {drawerBody}
-          {:else}
-            {#if body}
+          <else>
+            <if={body}>
               {body}
-            {:else if navLinks}
-              {#each navLinks as link}
+            <else if={navLinks}>
+              <for link in={navLinks}>
                 <a href="{link.url}" class="mobile-link flex items-center gap-2 px-3 py-2.5 rounded-lg font-bold text-sm text-fg dark:text-fg-dark min-h-[44px] hover:bg-bg-2 dark:hover:bg-bg-dark-2 transition-all">{link.text}</a>
-              {/each}
-            {:else if items}
-              {#each items as link}
+              </for>
+            <else if={items}>
+              <for link in={items}>
                 <a href="{link.url}" class="mobile-link flex items-center gap-2 px-3 py-2.5 rounded-lg font-bold text-sm text-fg dark:text-fg-dark min-h-[44px] hover:bg-bg-2 dark:hover:bg-bg-dark-2 transition-all">{link.text}</a>
-              {/each}
-            {/if}
-          {/if}
+              </for>
+            </if>
+          </if>
         </div>
       </div>
     </div>

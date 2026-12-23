@@ -1,22 +1,22 @@
 <aside class="site-sidebar {class}" id="{#if id}{id}{:else}site-sidebar{/if}" aria-label="{#if label}{label}{:else}Sidebar{/if}" data-kiw-component="Sidebar">
-  {#if head}
+  <if={head}>
     {head}
-  {:else if header}
+  <else if={header}>
     {header}
-  {:else}
+  <else>
     <div class="sidebar-head flex items-center justify-between mb-3">
-      <span class="sidebar-title text-xs font-black tracking-wider uppercase text-muted dark:text-muted-dark">{#if title}{title}{:else}Navigate{/if}</span>
+      <span class="sidebar-title text-xs font-black tracking-wider uppercase text-muted dark:text-muted-dark"><if={title}>{title}<else>Navigate</if></span>
       <button class="md:hidden btn w-8 h-8 p-0 min-h-0 flex items-center justify-center text-lg sidebar-close" id="{#if id}{id}{:else}site-sidebar{/if}-close" aria-label="Close navigation">×</button>
     </div>
-  {/if}
+  </if>
 
-  {#if body}
+  <if={body}>
     {body}
-  {:else if menu}
+  <else if={menu}>
     {menu}
-  {:else if showDocMenu}
+  <else if={showDocMenu}>
     <SideMenu showDocMenu=true />
-  {/if}
+  </if>
 </aside>
 <div class="sidebar-overlay" id="{#if id}{id}{:else}site-sidebar{/if}-overlay" aria-hidden="true"></div>
 

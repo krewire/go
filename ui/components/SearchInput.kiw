@@ -10,9 +10,9 @@
     autocomplete="off"
     spellcheck="false"
   />
-  {#if shortcut != "none"}
-  <kbd class="search-kbd">{#if shortcut}{shortcut}{:else}⌘K{/if}</kbd>
-  {/if}
+  <if={shortcut != "none"}>
+  <kbd class="search-kbd"><if={shortcut}>{shortcut}<else>⌘K</if></kbd>
+  </if>
 </div>
 
 <style>

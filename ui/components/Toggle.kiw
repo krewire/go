@@ -1,4 +1,4 @@
-{#if variant == "switch" || asSwitch}
+<if={variant == "switch" || asSwitch}>
 <label class="toggle-switch-label {class}" {#if id}id="{id}-label"{/if} data-kiw-component="Toggle">
   <input
     type="checkbox"
@@ -14,11 +14,11 @@
   <span class="toggle-switch-track" aria-hidden="true">
     <span class="toggle-switch-thumb"></span>
   </span>
-  {#if label || text}
-  <span class="toggle-switch-text">{#if label}{label}{:else}{text}{/if}</span>
-  {/if}
+  <if={label || text}>
+  <span class="toggle-switch-text"><if={label}>{label}<else>{text}</if></span>
+  </if>
 </label>
-{:else}
+<else>
 <Button {id}
         {class}
         {variant}
@@ -27,15 +27,15 @@
         {onClick}
         AriaLabel={label}
         AriaPressed={pressed}>
-  {#if body}
+  <if={body}>
     {body}
-  {:else}
-    {#if activeIcon}<span class="toggle-icon-active">{activeIcon}</span>{/if}
-    {#if inactiveIcon}<span class="toggle-icon-inactive">{inactiveIcon}</span>{/if}
-    {#if text}<span class="toggle-text">{text}</span>{/if}
-  {/if}
+  <else>
+    <if={activeIcon}><span class="toggle-icon-active">{activeIcon}</span></if>
+    <if={inactiveIcon}><span class="toggle-icon-inactive">{inactiveIcon}</span></if>
+    <if={text}><span class="toggle-text">{text}</span></if>
+  </if>
 </Button>
-{/if}
+</if>
 
 <style>
 .toggle[aria-pressed="true"] .toggle-icon-inactive {

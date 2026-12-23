@@ -1,29 +1,29 @@
 <dialog class="modal-dialog {class}" id="{id}" data-kiw-component="Modal">
   <div class="modal-box">
-    {#if header}
+    <if={header}>
       {header}
-    {:else if head}
+    <else if={head}>
       {head}
-    {:else if title || !hideClose}
+    <else if={title || !hideClose}>
     <div class="modal-head">
-      {#if title}<h3 class="modal-title">{title}</h3>{/if}
-      {#if !hideClose}
+      <if={title}><h3 class="modal-title">{title}</h3></if>
+      <if={!hideClose}>
       <button type="button" class="modal-close" aria-label="Close dialog" onclick="this.closest('dialog').close()">✕</button>
-      {/if}
+      </if>
     </div>
-    {/if}
+    </if>
     <div class="modal-body">
-      {#if body}{body}{/if}
+      <if={body}>{body}</if>
     </div>
-    {#if footer}
+    <if={footer}>
     <div class="modal-footer">
       {footer}
     </div>
-    {:else if actions}
+    <else if={actions}>
     <div class="modal-footer modal-actions">
       {actions}
     </div>
-    {/if}
+    </if>
   </div>
 </dialog>
 

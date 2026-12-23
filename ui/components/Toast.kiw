@@ -1,22 +1,22 @@
 <div class="{{class "toast" .Variant "info" .Position "bottom-right" .Class}}" data-kiw-component="Toast" role="status" aria-live="polite" {#if id}id="{id}"{/if}>
   <div class="toast-indicator"></div>
   <div class="toast-icon">
-    {#if icon}
+    <if={icon}>
       {icon}
-    {:else}
-      {#if variant == "success"}✓
-      {:else if variant == "warning"}⚠
-      {:else if variant == "error"}✕
-      {:else}ℹ{/if}
-    {/if}
+    <else>
+      <if={variant == "success"}>✓
+      <else if={variant == "warning"}>⚠
+      <else if={variant == "error"}>✕
+      <else>ℹ</if>
+    </if>
   </div>
   <div class="toast-body">
-    {#if title}<div class="toast-title">{title}</div>{/if}
-    <div class="toast-message">{#if message}{message}{:else if body}{body}{/if}</div>
+    <if={title}><div class="toast-title">{title}</div></if>
+    <div class="toast-message"><if={message}>{message}<else if={body}>{body}</if></div>
   </div>
-  {#if dismissible != false}
+  <if={dismissible != false}>
   <button type="button" class="toast-close" aria-label="Close notification" onclick="const t=this.closest('.toast'); t.classList.add('toast-leaving'); setTimeout(()=>t.remove(), 200);">✕</button>
-  {/if}
+  </if>
 </div>
 
 <style>

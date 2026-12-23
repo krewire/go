@@ -1,26 +1,26 @@
 <div class="{{class "alert" .Variant "info" .Class}}" role="alert" {#if id}id="{id}"{/if} data-kiw-component="Alert">
   <div class="alert-icon">
-    {#if icon}
+    <if={icon}>
       {icon}
-    {:else}
-      {#if variant == "success"}✓
-      {:else if variant == "warning"}⚠
-      {:else if variant == "error"}✕
-      {:else}ℹ{/if}
-    {/if}
+    <else>
+      <if={variant == "success"}>✓
+      <else if={variant == "warning"}>⚠
+      <else if={variant == "error"}>✕
+      <else>ℹ</if>
+    </if>
   </div>
   <div class="alert-content">
-    {#if title}<strong class="alert-title">{title}</strong>{/if}
-    <div class="alert-message">{#if message}{message}{:else if body}{body}{/if}</div>
-    {#if actions}
+    <if={title}><strong class="alert-title">{title}</strong></if>
+    <div class="alert-message"><if={message}>{message}<else if={body}>{body}</if></div>
+    <if={actions}>
     <div class="alert-actions mt-2">{actions}</div>
-    {:else if action}
+    <else if={action}>
     <div class="alert-actions mt-2">{action}</div>
-    {/if}
+    </if>
   </div>
-  {#if dismissible}
+  <if={dismissible}>
   <button type="button" class="alert-close" aria-label="Dismiss alert" onclick="const a=this.closest('.alert'); a.classList.add('animate-out', 'fade-out'); setTimeout(()=>a.remove(), 150);">×</button>
-  {/if}
+  </if>
 </div>
 
 <style>

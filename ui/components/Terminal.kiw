@@ -2,7 +2,7 @@
      {#if style}style="{style}"{/if}
      {#if id}id="{id}"{/if}
      data-kiw-component="Terminal">
-  {#if title}
+  <if={title}>
   <div class="terminal-bar">
     <div class="terminal-dots" aria-hidden="true">
       <span class="terminal-dot dot-red"></span>
@@ -10,25 +10,25 @@
       <span class="terminal-dot dot-green"></span>
     </div>
     <span class="terminal-title font-mono">{title}</span>
-    {#if command && !hideCopy}
+    <if={command && !hideCopy}>
       <button type="button"
               class="terminal-copy-btn"
               aria-label="Copy command to clipboard"
               onclick="copyTerminal(this)">Copy</button>
-    {/if}
+    </if>
   </div>
-  {/if}
+  </if>
   <div class="terminal-body flex items-center gap-2 sm:gap-2.5 px-3 py-2 sm:px-3.5 sm:py-2.5 lg:px-4 lg:py-3 overflow-x-auto min-w-0">
-    <span class="terminal-prompt font-mono font-black {#if promptColor == 'muted'}text-[#8fa2bc]{:else}text-[#10b981]{/if} text-sm shrink-0 select-none">{#if prompt}{prompt}{:else}${/if}</span>
-    <code class="terminal-code font-mono text-xs sm:text-[13px] font-bold text-[#fafaf9] whitespace-nowrap overflow-x-auto flex-1 min-w-0">{#if command}{command}{:else if body}{body}{/if}</code>
-    {#if (!title && command && !hideCopy)}
+    <span class="terminal-prompt font-mono font-black {#if promptColor == 'muted'}text-[#8fa2bc]{:else}text-[#10b981]{/if} text-sm shrink-0 select-none"><if={prompt}>{prompt}<else>$</if></span>
+    <code class="terminal-code font-mono text-xs sm:text-[13px] font-bold text-[#fafaf9] whitespace-nowrap overflow-x-auto flex-1 min-w-0"><if={command}>{command}<else if={body}>{body}</if></code>
+    <if={(!title && command && !hideCopy)}>
       <button type="button"
               class="terminal-copy-btn shrink-0 ml-auto"
               aria-label="Copy command to clipboard"
               onclick="copyTerminal(this)">Copy</button>
-    {:else if (!title && actions)}
+    <else if={(!title && actions)}>
       {actions}
-    {/if}
+    </if>
   </div>
 </div>
 

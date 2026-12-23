@@ -1,24 +1,24 @@
 <dialog class="kiw-dialog {class}" {#if id}id="{id}"{/if} aria-modal="true" data-kiw-component="Dialog">
   <div class="kiw-dialog-box">
-    {#if title || !hideClose}
+    <if={title || !hideClose}>
     <div class="kiw-dialog-head">
       <div>
-        {#if title}<h3 class="kiw-dialog-title">{title}</h3>{/if}
-        {#if subtitle}<p class="kiw-dialog-sub">{subtitle}</p>{/if}
+        <if={title}><h3 class="kiw-dialog-title">{title}</h3></if>
+        <if={subtitle}><p class="kiw-dialog-sub">{subtitle}</p></if>
       </div>
-      {#if !hideClose}
+      <if={!hideClose}>
       <button type="button" class="kiw-dialog-close" aria-label="Close dialog" onclick="this.closest('dialog').close()">✕</button>
-      {/if}
+      </if>
     </div>
-    {/if}
+    </if>
     <div class="kiw-dialog-body">
-      {#if body}{body}{/if}
+      <if={body}>{body}</if>
     </div>
-    {#if footer}
+    <if={footer}>
     <div class="kiw-dialog-footer">
       {footer}
     </div>
-    {/if}
+    </if>
   </div>
 </dialog>
 

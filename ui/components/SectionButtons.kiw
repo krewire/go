@@ -1,8 +1,8 @@
 <div class="kiw-sec kiw-sec-buttons{#if spacing} kiw-sp-{spacing}{/if}{#if background} kiw-bg-{background}{/if}{#if width} kiw-w-{width}{/if}{#if visibleOn} kiw-vis-{visibleOn}{/if}{#if class} {class}{/if}" {#if id}id="{id}"{/if} data-kiw-component="SectionButtons">
   <div class="kiw-sec-inner kiw-sbtns{#if align} kiw-al-{align}{/if}" role="group" aria-label="{#if label}{label}{:else}Actions{/if}">
-    {#each items as item}
+    <for item in={items}>
       <a class="kiw-sbtn kiw-sbtn-{#if item.variant}{item.variant}{:else}primary{/if}" href="{item.href}"{#if item.newTab} target="_blank" rel="noopener noreferrer"{/if}{#if item.event} data-kiw-event="{item.event}"{/if}{#if item.pixelMeta} data-kiw-px-meta="{item.pixelMeta}"{/if}{#if item.pixelTiktok} data-kiw-px-tiktok="{item.pixelTiktok}"{/if}{#if item.pixelGoogleAds} data-kiw-px-google-ads="{item.pixelGoogleAds}"{/if}>{item.label}</a>
-    {/each}
+    </for>
   </div>
 </div>
 

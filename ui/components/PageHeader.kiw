@@ -1,12 +1,12 @@
 <header class="page-header {#if class}{class}{/if}" {#if id}id="{id}"{/if} data-kiw-component="PageHeader">
   <div>
-    {#if breadcrumb}<div class="mb-2">{breadcrumb}</div>{/if}
-    {#if title}<h1 class="page-header-title">{title}</h1>{/if}
-    {#if subtitle}<p class="page-header-subtitle">{subtitle}</p>{/if}
+    <if={breadcrumb}><div class="mb-2">{breadcrumb}</div></if>
+    <if={title}><h1 class="page-header-title">{title}</h1></if>
+    <if={subtitle}><p class="page-header-subtitle">{subtitle}</p></if>
   </div>
-  {#if actions}
+  <if={actions}>
   <div class="page-header-actions">{actions}</div>
-  {:else if body}
+  <else if={body}>
   <div class="page-header-actions">{body}</div>
-  {/if}
+  </if>
 </header>

@@ -1,8 +1,8 @@
 <section class="kiw-sec kiw-sec-curtain{#if spacing} kiw-sp-{spacing}{/if}{#if background} kiw-bg-{background}{/if}{#if width} kiw-w-{width}{/if}{#if visibleOn} kiw-vis-{visibleOn}{/if}{#if class} {class}{/if}" {#if id}id="{id}"{/if} data-kiw-component="SectionCurtain">
   <div class="kiw-sec-inner">
     <details class="kiw-scur"{#if open} open{/if}>
-      <summary class="kiw-scur-summary">{#if label}{label}{:else}Show more{/if}</summary>
-      <div class="kiw-scur-body">{#if body}{body}{:else}{text}{/if}</div>
+      <summary class="kiw-scur-summary"><if={label}>{label}<else>Show more</if></summary>
+      <div class="kiw-scur-body"><if={body}>{body}<else>{text}</if></div>
     </details>
   </div>
 </section>

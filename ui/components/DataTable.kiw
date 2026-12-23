@@ -1,7 +1,7 @@
 <div class="data-table-wrap {#if class}{class}{/if}" {#if id}id="{id}"{/if} data-kiw-component="DataTable">
   <table class="data-table">
-    {#if head}<thead>{head}</thead>{/if}
+    <if={head}><thead>{head}</thead></if>
     <tbody>{body}</tbody>
-    {#if footer}<tfoot>{footer}</tfoot>{/if}
+    <if={footer}><tfoot>{footer}</tfoot></if>
   </table>
 </div>

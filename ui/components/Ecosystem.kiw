@@ -1,38 +1,38 @@
 <section id="ecosystem" class="w-full bg-bg-2 dark:bg-bg-dark-2 py-10 sm:py-12 md:py-14 lg:py-16 {class}" style="border-top:1px solid var(--border); border-bottom:1px solid var(--border)" data-kiw-component="Ecosystem">
   <div class="container">
-    {#if header}
+    <if={header}>
       {header}
-    {:else}
+    <else>
       <div class="section-head mb-6 sm:mb-8">
-        <span class="badge badge-primary mb-3" data-i18n="ecosystem.badge">{#if badge}{badge}{:else}Official Ecosystem{/if}</span>
-        <h2 class="w-full max-w-3xl mx-auto text-center font-black tracking-tight mb-2 text-fg dark:text-fg-dark" data-i18n="ecosystem.title">{#if title}{title}{:else}Unified Multi-Repo Architecture{/if}</h2>
-        <p class="w-full max-w-2xl mx-auto text-center text-sm md:text-base text-muted dark:text-muted-dark" data-i18n="ecosystem.lead">{#if lead}{lead}{:else}The Krewire digital SDLC platform is organized into focused, independent repositories that compose cleanly.{/if}</p>
+        <span class="badge badge-primary mb-3" data-i18n="ecosystem.badge"><if={badge}>{badge}<else>Official Ecosystem</if></span>
+        <h2 class="w-full max-w-3xl mx-auto text-center font-black tracking-tight mb-2 text-fg dark:text-fg-dark" data-i18n="ecosystem.title"><if={title}>{title}<else>Unified Multi-Repo Architecture</if></h2>
+        <p class="w-full max-w-2xl mx-auto text-center text-sm md:text-base text-muted dark:text-muted-dark" data-i18n="ecosystem.lead"><if={lead}>{lead}<else>The Krewire digital SDLC platform is organized into focused, independent repositories that compose cleanly.</if></p>
       </div>
-    {/if}
+    </if>
 
-    {#if body}
+    <if={body}>
       {body}
-    {:else if items}
+    <else if={items}>
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4 md:gap-4 lg:gap-5">
-        {#each items as item}
+        <for item in={items}>
           <a href="{item.href}" target="_blank" rel="noopener"
              class="eco-card flex flex-col p-5 rounded-xl no-underline transition-all duration-150 word-break-all bg-bg dark:bg-bg-dark"
              style="border:1px solid var(--border); box-shadow:var(--shadow, 0 1px 3px 0 rgba(0, 0, 0, 0.08))">
             <div class="flex items-center justify-between gap-2 mb-3">
-              {#if item.badge}<span class="badge badge-primary text-2xs font-mono">{item.badge}</span>{/if}
+              <if={item.badge}><span class="badge badge-primary text-2xs font-mono">{item.badge}</span></if>
               <span class="eco-arrow text-base font-black text-muted dark:text-muted-dark transition-all duration-150">↗</span>
             </div>
             <h3 class="text-lg font-black tracking-tight mb-2 text-fg dark:text-fg-dark">{item.title}</h3>
             <p class="text-sm text-muted dark:text-muted-dark leading-relaxed flex-1 mb-3">{item.description}</p>
-            {#if item.repo}
+            <if={item.repo}>
             <div class="mt-auto px-2 py-1 rounded-md font-mono text-xs font-bold text-muted dark:text-muted-dark bg-bg-2 dark:bg-bg-dark-2 w-fit" style="border: 1px solid var(--border)">
               <code>{item.repo}</code>
             </div>
-            {/if}
+            </if>
           </a>
-        {/each}
+        </for>
       </div>
-    {:else}
+    <else>
       <!-- Grid: 1 col on mobile → 2 col on sm → 3 col on lg -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4 md:gap-4 lg:gap-5">
 
@@ -172,7 +172,7 @@
         </a>
 
       </div>
-    {/if}
+    </if>
   </div>
 </section>
 

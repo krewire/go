@@ -3,22 +3,22 @@
        role="{#if role}{role}{:else if variant == "error"}alert{:else}note{/if}"
        data-kiw-component="Callout">
   <div class="kiw-callout-icon" aria-hidden="true">
-    {#if icon}
+    <if={icon}>
       {icon}
-    {:else if variant == "success"}
+    <else if={variant == "success"}>
       ✓
-    {:else if variant == "warning"}
+    <else if={variant == "warning"}>
       ⚠
-    {:else if variant == "error"}
+    <else if={variant == "error"}>
       ✕
-    {:else}
+    <else>
       ℹ
-    {/if}
+    </if>
   </div>
   <div class="kiw-callout-content">
-    {#if title}<h4 class="kiw-callout-title">{title}</h4>{/if}
+    <if={title}><h4 class="kiw-callout-title">{title}</h4></if>
     <div class="kiw-callout-body">
-      {#if body}{body}{:else if message}{message}{/if}
+      <if={body}>{body}<else if={message}>{message}</if>
     </div>
   </div>
 </aside>

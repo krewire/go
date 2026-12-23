@@ -2,9 +2,9 @@
       {#if id}id="{id}"{/if}
       {#if label}role="status" aria-label="{label}"{:else}aria-hidden="true"{/if}
       data-kiw-component="Spinner"></span>
-{#if label}
+<if={label}>
 <span class="kiw-spinner-label {class}">{label}</span>
-{/if}
+</if>
 
 <style>
 /* Pure CSS spinner: no keyframes asset and no JS, so it costs nothing on a page
