@@ -34,15 +34,15 @@ func TestEveryEmbeddedComponentIsReadable(t *testing.T) {
 		}
 	}
 
-	if count != 102 {
-		t.Fatalf("expected 102 .kiw components, got %d", count)
+	if count != 105 {
+		t.Fatalf("expected 105 .kiw components, got %d", count)
 	}
 }
 
 func TestListAndGet(t *testing.T) {
 	list := components.List()
-	if len(list) != 102 {
-		t.Fatalf("expected 102 components in List(), got %d", len(list))
+	if len(list) != 105 {
+		t.Fatalf("expected 105 components in List(), got %d", len(list))
 	}
 
 	body, err := components.Get("Button")

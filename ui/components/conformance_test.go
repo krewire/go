@@ -14,8 +14,8 @@ import (
 // in the embedded catalog satisfies the authoritative quality, semantic, and
 // accessibility contracts defined in ADR-K7P9L and issue #10.
 func TestComponentCatalog_ConformanceCoverage(t *testing.T) {
-	if len(components.Registry) != 102 {
-		t.Fatalf("expected 102 components in Registry, got %d", len(components.Registry))
+	if len(components.Registry) != 105 {
+		t.Fatalf("expected 105 components in Registry, got %d", len(components.Registry))
 	}
 
 	for name, meta := range components.Registry {

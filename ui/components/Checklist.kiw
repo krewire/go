@@ -1,0 +1,76 @@
+<fieldset class="kiw-checklist {class}" {#if id}id="{id}"{/if} data-kiw-component="Checklist">
+  {#if legend}<legend class="kiw-checklist-legend">{legend}</legend>{/if}
+  {#if description}<p class="kiw-checklist-desc">{description}</p>{/if}
+  <div class="kiw-checklist-items">
+    {#for item in items}
+    <label class="kiw-checklist-item">
+      <input
+        type="checkbox"
+        name="{#if name}{name}{:else}items{/if}"
+        value="{item.value}"
+        {#if item.checked}checked{/if}
+        {#if item.disabled}disabled{/if}
+        class="kiw-checklist-input"
+      >
+      <span class="kiw-checklist-content">
+        <span class="kiw-checklist-label">{item.label}</span>
+        {#if item.description}<span class="kiw-checklist-hint">{item.description}</span>{/if}
+      </span>
+    </label>
+    {/for}
+    {#if body}{body}{/if}
+  </div>
+</fieldset>
+
+<style>
+.kiw-checklist {
+  border: 1px solid var(--border-subtle, #e7e5e4);
+  border-radius: var(--radius-md, 8px);
+  padding: 1rem;
+  margin: 0;
+  background: var(--surface, transparent);
+}
+.kiw-checklist-legend {
+  padding: 0 0.4rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--fg, #1c1917);
+}
+.kiw-checklist-desc {
+  margin: 0 0 0.75rem;
+  font-size: 0.8rem;
+  color: var(--muted, #78716c);
+}
+.kiw-checklist-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.kiw-checklist-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: var(--radius-sm, 6px);
+  border: 1px solid var(--border-subtle, #e7e5e4);
+  cursor: pointer;
+}
+.kiw-checklist-input {
+  margin-top: 0.2rem;
+  accent-color: var(--primary, #2563eb);
+}
+.kiw-checklist-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.kiw-checklist-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--fg, #1c1917);
+}
+.kiw-checklist-hint {
+  font-size: 0.775rem;
+  color: var(--muted, #78716c);
+}
+</style>

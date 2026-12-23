@@ -51,3 +51,4 @@ func RenderUserProfileCard(username string) string {
 - **Secure (S1)**: Automatic CSRF token injection in forms; strict contextual HTML escaping on all text widgets.
 - **Sustainable (S2)**: Pure Go runtime dependencies; components compile via pure Go `embed.FS`.
 - **Scalable (S3)**: Components follow the "Copy & Own" model or direct Go module imports.
+- **Complete Interactive Catalog**: Includes `Alert`, `Form`, `Input`, `Select`, `Radio`, `Checkbox`, `Checklist`, `Toast`, `Toaster`, `Confirm`, `Dialog`, `Modal`, `Drawer`, `Navbar`, `Sidebar`, and `Footer`.
