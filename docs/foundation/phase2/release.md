@@ -8,9 +8,7 @@ Status: core side delivered on branch `fino-p2` (krewire/krewire#182). The
 | Artifact | Path |
 |---|---|
 | Engines | `testing/synctime`, `testing/perturb`, `testing/quarantine`, `testing/mutate`, `testing/gotest` |
-| CI binary | `testing/cmd/testgate` |
-| Composite action | `.github/actions/test-gate/action.yml` |
-| Workflow | `.github/workflows/test-gate.yml`: `test-gate` (called by `ci.yaml`, required by `ci-ok`: lanes on every PR/push), `mutation-diff` (diff-scoped 80% mutation gate for `sec`,`model` on PRs, a separate check outside `ci-ok`), `mutation-full` (weekly full run, report-only minimum, drop alerts against the baseline, report artifact), `cross-compile` (6-target matrix) |
+| Gate binary | `testing/cmd/testgate` |
 | Mutation baseline | `.krew/mutation-baseline.json` (pruned scores measured 2026-12-11) |
 
 `testgate` commands:
@@ -24,35 +22,25 @@ testgate quarantine detect [-C dir] [-runs N] [-list FILE] [-write] [packages]
 testgate quarantine rehab  [-C dir] [-runs N] [-list FILE] [-write] [packages]
 ```
 
-Exit status: 0 pass, 1 gate failed, 2 usage or infrastructure error. In
-GitHub Actions, score failures and drops become `::error`/`::warning`
-annotations and a Markdown table is appended to `$GITHUB_STEP_SUMMARY`.
+Exit status: 0 pass, 1 gate failed, 2 usage or infrastructure error.
 
-## 2. The action
+## 2. Running testgate locally
 
-`krewire/actions/test-gate` is the roadmap name. Until that repository
-exists, the action lives in this repository and is referenced as
-`krewire/krewire/.github/actions/test-gate@<ref>`; it builds `testgate` from
-the checked-out action source with `GOWORK=off CGO_ENABLED=0`, so it needs no
-release binary and no network beyond the Go module proxy for `testing`'s
-`go.sum`. Moving it to `krewire/actions` is a copy of `action.yml` plus a
-`go install github.com/krewire/krewire/testing/cmd/testgate@<tag>` build
-step once the `testing` module is tagged.
+Build `testgate` from the checked-out source with `GOWORK=off CGO_ENABLED=0`,
+so it needs no release binary and no network beyond the Go module proxy for
+`testing`'s `go.sum`:
 
-```yaml
-- uses: krewire/krewire/.github/actions/test-gate@main
-  with:
-    packages: ./...
-    virtual-time: "true"
-    mutate: ./internal/billing
-    mutation-baseline: .krew/mutation-baseline.json
+```bash
+GOWORK=off CGO_ENABLED=0 go build -o /usr/local/bin/testgate ./testing/cmd/testgate
+testgate test -virtual-time -mutate ./internal/billing \
+  -baseline .krew/mutation-baseline.json ./...
 ```
 
 ## 3. Cross-compilation
 
-The `cross-compile` job builds `testgate` for linux, darwin and windows on
-amd64 and arm64 with `CGO_ENABLED=0 -trimpath -ldflags "-s -w"` and fails if
-the Linux binary is not reported as statically linked. Local results are in
+Build `testgate` for linux, darwin and windows on amd64 and arm64 with
+`CGO_ENABLED=0 -trimpath -ldflags "-s -w"` and verify that the Linux binary
+is reported as statically linked. Local results are in
 [verification.md](verification.md#5-release-checks). Platform limits, stated
 plainly: Linux binaries have no dynamic linker dependency; macOS binaries
 always link `/usr/lib/libSystem.B.dylib`, because Darwin offers no stable

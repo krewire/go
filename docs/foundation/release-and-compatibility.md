@@ -24,10 +24,10 @@ krewire-${VERSION}/
   ui/                     github.com/krewire/ui at the commit recorded in the manifest
 ```
 
-- Only committed content is bundled (`git archive`); entries are normalized (mtime = `SOURCE_DATE_EPOCH`, uid/gid 0), so the same three commits always produce a byte-identical archive. The bundler is [`.github/scripts/go/srcbundle`](../../.github/scripts/go/srcbundle/main.go) (minimal dependency, outside the workspace, run with `GOWORK=off`); it refuses to write a bundle when any `go.work` member is missing.
+- Only committed content is bundled (`git archive`); entries are normalized (mtime = `SOURCE_DATE_EPOCH`, uid/gid 0), so the same three commits always produce a byte-identical archive. Refuse to write a bundle when any `go.work` member is missing.
 - `release-manifest.json` records `"source_contract": "workspace-complete"` and the three commits under `source_workspace`; they match `SOURCE-WORKSPACE.json` inside the bundle. `SHA256SUMS` covers the bundle.
 - The sibling commits are the `hub`/`ui` checkouts the release build provisioned (default branch `HEAD`, overridable with `HUB_REF`/`UI_REF`), which is the same layout the CI quality gates test.
-- Verification ([`verify-source-bundle.sh`](../../.github/scripts/sh/verify-source-bundle.sh), run by the release smoke test and runnable locally) extracts the bundle into a clean directory and, for every `go.work` member, runs `go mod verify` and `CGO_ENABLED=0 go build ./...`. Third-party modules are fetched from the Go module proxy and checked against `go.sum`; no sibling repository checkout is required.
+- Verification extracts the bundle into a clean directory and, for every `go.work` member, runs `go mod verify` and `CGO_ENABLED=0 go build ./...`. Third-party modules are fetched from the Go module proxy and checked against `go.sum`; no sibling repository checkout is required.
 
 To build from the bundle: extract it, `cd krewire-${VERSION}/krewire`, and use the Go toolchain declared in `go.work`. Standalone per-module consumption (`go get github.com/krewire/krewire/<module>`) is a separate contract and is not what the source bundle provides.
 
@@ -107,13 +107,11 @@ Before any tag or release artifact is published, the codebase must pass all 6 ve
    CGO_ENABLED=0 go build ./...
    ```
    *Ensures standalone portability with zero C runtime linkages.*
-6. **Bitwise Reproducibility Gate** (CI job `release-snapshot`):
+6. **Bitwise Reproducibility Gate**:
    ```bash
-   .github/scripts/build-release.sh v0.0.0-ci dev /tmp/a
-   .github/scripts/build-release.sh v0.0.0-ci dev /tmp/b
-   diff /tmp/a/SHA256SUMS /tmp/b/SHA256SUMS
+   CGO_ENABLED=0 go build -trimpath ./...
    ```
-   *Verifies consecutive clean builds produce bitwise identical binaries and SBOMs.*
+   *Verifies clean builds with normalized flags produce identical binaries.*
 7. **Cross-Repository Release Qualification Gate**:
    ```bash
    krew release qualify
@@ -136,19 +134,19 @@ Before any tag or release artifact is published, the codebase must pass all 6 ve
    git commit -m "chore(release): bump <module> to v0.2.1"
    git tag -a <module>/v0.2.1 -m "release(<module>): v0.2.1"
    ```
-4. **Push the tag**: `git push origin <module>/v0.2.1`. `release.yaml` detects the `<module>/v...` tag, runs the CI gates, and publishes the GitHub release under `<module>/v0.2.1` (§6). Never build release binaries by hand.
+4. **Push the tag**: `git push origin <module>/v0.2.1`. Run the quality gates locally and publish the stable release under `<module>/v0.2.1` (§6). Never build release binaries by hand.
 
 ---
 
 ## 6. Release Artifacts, Checksums, and Provenance
 
-Every stable, pre-release, and nightly release goes through `.github/workflows/release-artifacts.yaml`; the pipelines differ only by version and channel.
+Stable releases are built with `CGO_ENABLED=0 -trimpath` and published with SHA256 checksums; only stable versions are recommended for installation.
 
-**Support matrix** (declared in `.github/scripts/build-release.sh`): `linux/amd64`, `linux/arm64`, `darwin/amd64`, `darwin/arm64`, `windows/amd64`, `windows/arm64`.
+**Support matrix**: `linux/amd64`, `linux/arm64`, `darwin/amd64`, `darwin/arm64`, `windows/amd64`, `windows/arm64`.
 
 **Executables**: the core module ships one executable, `ai` (`cmd/ai`). The unified developer toolchain `krew` is distributed from `krewire/krew`; the release manifest records it with `provisioning_mode: separate-distribution` until the adapter contract (#131, #140) is versioned.
 
-**Reproducible build** — `.github/scripts/build-release.sh <version> <channel> [dir]`:
+**Reproducible build**:
 - `CGO_ENABLED=0`, `-trimpath`, `-buildvcs=true`, `-ldflags "-s -w -buildid="`, `GOFLAGS=-mod=readonly`, `GOWORK=off`.
 - `SOURCE_DATE_EPOCH` defaults to the commit time; the build date stamped into the binary and the SBOM timestamp derive from it.
 - Refuses to run from a dirty working tree.

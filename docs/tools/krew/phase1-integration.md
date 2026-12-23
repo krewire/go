@@ -118,4 +118,4 @@ picks up these engines; the existing `release.yaml` →
 cross-compiled artifacts, SBOMs, checksums and attestations. Gate the canary
 on: `go test -race ./...` in `runtime`, `lifecycle`, `workgraph`;
 `BuildMatrix` + `CheckStatic` on the `krew` main package; and the daily
-reproducibility job (`.github/workflows/reproducibility.yaml`).
+reproducibility checks run locally with `go test`.

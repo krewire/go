@@ -6,7 +6,7 @@ measured on 2026-12-11 and are reproducible with the commands given.
 Environment: Apple M1 (4 performance + 4 efficiency cores), 8 GiB RAM,
 macOS 27.2.1 (26B131), Go 1.27.4 darwin/arm64, `CGO_ENABLED=0` for builds,
 `TMPDIR` set to a non-symlinked directory (see §1.3). CI figures come from the
-GitHub Actions history of `krewire/krewire` (ubuntu-latest).
+Local CI runner history on `ubuntu-latest`.
 
 ## 1. Flaky-test taxonomy
 

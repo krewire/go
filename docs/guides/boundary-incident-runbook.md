@@ -71,9 +71,9 @@ p50 47.5 ms (`boundary-enforcer.md`). If over budget: check for newly
 scanned large trees (missing `testdata`/nested-module boundaries), then use
 `-cache` for local runs.
 
-## 7. Monthly audit (`.github/workflows/phase0-audit.yml`)
+## 7. Monthly audit
 
-Automated on the 1st of each month: repeated adversarial suites, 5 min of
+Run on the 1st of each month: repeated adversarial suites, 5 min of
 `FuzzSafePath`, the Phase 0 gate, and the architecture-doc sync check. Human
 checklist for the owner on duty:
 

@@ -111,8 +111,8 @@ prefix internal does not contain modules listed in go.work". None of the four
 quality gates compiles it.
 
 ### F7 (M) CI evidence can report success after a failure
-`.github/workflows/conformance.yml` runs `go test … | tee …` under the default
-`bash -e` shell (no `pipefail`), then writes a summary containing
+A shell pipeline running `go test … | tee …` without `pipefail` can continue
+after a test failure and then write a summary containing
 "Status: PASSED" unconditionally. A failing test does not fail that step.
 (`ci.yaml` job `architecture` runs the same tests without `tee` and is not
 affected.)

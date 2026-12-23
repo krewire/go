@@ -26,8 +26,7 @@ X3 a local process races the host on the workspace filesystem (symlink
 swap). Out of scope: a host already compromised, kernel exploits.
 
 **Execution contexts.** C1 local developer (`krew` commands), C2 CI runners
-(GitHub Actions, ephemeral VM), C3 agent workflow (`toolchain/workflow.Run`
-driving an engine).
+(ephemeral VM), C3 agent workflow (`toolchain/workflow.Run` driving an engine).
 
 ## 2. Inventory
 

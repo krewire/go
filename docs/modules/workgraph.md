@@ -65,7 +65,6 @@ version: 1
 modules: ["../krew"]               # extra module roots (cross-repo)
 exclude: ["examples/**"]           # directory globs that are not packages
 global_inputs:                     # any change affects every node
-  - .github/workflows/*.yml
   - "**/schemas/*.json"
 inputs:                            # extra files owned by a directory's node
   ".": ["*/**/*.go"]               # root guard tests read all module sources

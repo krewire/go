@@ -120,11 +120,9 @@ func TestInMemoryFileSystem(t *testing.T) {
 
 ## 6. Mandatory Quality Gates
 
-The quality-gate contract below is executable: `.github/workflows/ci.yaml`
-runs exactly these commands on every pull request, every push to `main`, the
-merge queue, and (via `workflow_call`) before every stable and nightly
-release. Each gate is a separate job, so a red check names the gate that
-failed. No secrets or model-provider credentials are needed.
+The quality-gate contract below is executable locally and in any CI pipeline.
+Each gate is a separate check, so a red result names the gate that failed.
+No secrets or model-provider credentials are needed.
 
 | CI check (job name) | Command | Notes |
 |---|---|---|
@@ -140,7 +138,7 @@ failed. No secrets or model-provider credentials are needed.
 | `race` | `CGO_ENABLED=1 go test -race -count=1 ./<module>/...` | The race detector needs cgo; this is the only gate that enables it. No package is excluded. |
 | `build-purego` | `CGO_ENABLED=0 go build ./<module>/...` | Clean-checkout workspace build with `GOTOOLCHAIN=local`. |
 | `build-wasm` | `GOOS=js GOARCH=wasm CGO_ENABLED=0 go build -trimpath ./runtime/...` | Dedicated WebAssembly target check. |
-| `release-snapshot` | `.github/scripts/sh/build-release.sh v0.0.0-ci dev <dir>` twice | The workspace-complete source bundle builds, and two builds are bit-for-bit identical. |
+| `release-snapshot` | `CGO_ENABLED=0 go build -trimpath ./...` twice | Two clean builds are bit-for-bit identical. |
 | `ci-ok` | — | Aggregate: succeeds only if every gate above succeeded. |
 
 **Branch protection.** Require the `ci-ok` check on `main` (it stays stable

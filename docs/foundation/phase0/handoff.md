@@ -2,8 +2,7 @@
 
 Status: gate implemented (krewire/krewire#167); handoff pending maintainer
 sign-off. Complements the workload qualification report of #141
-(`.github/workflows/conformance.yml`, `internal/conformance`), which remains
-separate evidence about the eight workloads.
+(`internal/conformance`), which remains separate evidence about the eight workloads.
 
 ## Run
 
@@ -11,8 +10,7 @@ separate evidence about the eight workloads.
 go run ./conformance/cmd/phase0 [-out phase0-report.json]
 ```
 
-CI runs the same command in the `phase0` job of `.github/workflows/ci.yaml`
-(required by `ci-ok`) and uploads the JSON report. No LLM provider or model
+Run the same command through the Phase 0 quality gate and upload the JSON report. No LLM provider or model
 credential is used: component tests run under the sandbox's allowlisted
 environment. `krew conformance phase0` should call `phase0.Run`; that wiring
 belongs to the krew repository and is not part of this change.

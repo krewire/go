@@ -43,7 +43,7 @@ go run ./internal/conformance/cmd/qualify -out out -strict   # also requires eve
 go run ./internal/conformance/cmd/qualify -update-baseline   # deliberately raise the floor
 ```
 
-Fixtures run in parallel (`min(4, NumCPU)`) with a per-workload timeout (default 5 minutes). A warm run of all eight takes roughly 10–20 seconds. CI runs it in `.github/workflows/ci.yaml`, which uploads the evidence as a build artifact and can be called by the release pipeline with `strict: true`.
+Fixtures run in parallel (`min(4, NumCPU)`) with a per-workload timeout (default 5 minutes). A warm run of all eight takes roughly 10–20 seconds. Run the suite locally and upload its evidence from your own CI pipeline; release qualification can invoke it with `strict: true`.
 
 ---
 

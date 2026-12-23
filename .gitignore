@@ -1,6 +1,5 @@
 # Binaries and build artifacts
 /bin/
-.github/scripts/go/srcbundle/srcbundle
 /dist/
 .krewire/
 *.exe

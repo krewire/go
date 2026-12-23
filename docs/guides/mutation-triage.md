@@ -1,7 +1,7 @@
 # Guide: Mutation Score Drop Triage
 
 Policy: [contracts.md §4](../foundation/phase2/contracts.md#4-mutation-score-testingmutate).
-Gate: `.github/workflows/test-gate.yml` (`mutation-diff`: `testgate mutate -diff <base> sec model`).
+Gate: `testgate mutate -diff <base> sec model` (`mutation-diff`).
 
 ## Alert thresholds
 
