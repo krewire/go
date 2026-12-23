@@ -47,9 +47,9 @@ func resolveErrorLogDir() string {
 func newLogID() string {
 	var b [8]byte
 	if _, err := rand.Read(b[:]); err != nil {
-		return fmt.Sprintf("log_%x", time.Now().UnixNano())
+		return fmt.Sprintf("%x", time.Now().UnixNano())
 	}
-	return "log_" + hex.EncodeToString(b[:])
+	return hex.EncodeToString(b[:])
 }
 
 func ensureLogID(r *http.Request) string {
@@ -216,7 +216,7 @@ func writeServerLogFile(dir, logID, level string, status int, code, message, met
 		return
 	}
 	now := time.Now().UTC()
-	filename := fmt.Sprintf("krewire_%s_%s.log", now.Format("20060102T150405Z"), sanitizeLogToken(logID))
+	filename := fmt.Sprintf("krewire_%s_%s.log", now.Format("20060102T150405Z"), sanitizeLogToken(strings.TrimPrefix(logID, "log_")))
 	fullPath := filepath.Join(dir, filename)
 
 	var sb strings.Builder

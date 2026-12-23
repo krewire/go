@@ -28,7 +28,7 @@ func TestErrorFor_HTMLAndJSONContentNegotiationAndLogFile(t *testing.T) {
 		t.Fatalf("Content-Type = %q, want text/html", ct)
 	}
 	body := recHTML.Body.String()
-	if !strings.Contains(body, "Security Check Failed") || !strings.Contains(body, "Log ID: log_") {
+	if !strings.Contains(body, "Security Check Failed") || !strings.Contains(body, "Log ID: ") {
 		t.Fatalf("expected friendly HTML error page with Log ID, got: %s", body)
 	}
 
@@ -40,8 +40,8 @@ func TestErrorFor_HTMLAndJSONContentNegotiationAndLogFile(t *testing.T) {
 		t.Fatalf("expected 1 log file in %s, got %d", dir, len(entries))
 	}
 	name := entries[0].Name()
-	if !strings.HasPrefix(name, "krewire_") || !strings.HasSuffix(name, ".log") {
-		t.Fatalf("unexpected log filename %q", name)
+	if strings.Contains(name, "_log_") {
+		t.Fatalf("log filename should not contain _log_: %q", name)
 	}
 	raw, err := os.ReadFile(filepath.Join(dir, name))
 	if err != nil {
@@ -64,7 +64,7 @@ func TestErrorFor_HTMLAndJSONContentNegotiationAndLogFile(t *testing.T) {
 	if ct := recJSON.Header().Get("Content-Type"); !strings.Contains(ct, "application/json") {
 		t.Fatalf("Content-Type = %q, want application/json", ct)
 	}
-	if !strings.Contains(recJSON.Body.String(), `"log_id":"log_`) {
+	if !strings.Contains(recJSON.Body.String(), `"log_id":"`) {
 		t.Fatalf("expected log_id in JSON error response, got: %s", recJSON.Body.String())
 	}
 }

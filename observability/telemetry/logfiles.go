@@ -20,13 +20,13 @@ func DefaultLogDir() string {
 	return filepath.Join("storage", "logs")
 }
 
-// NewLogID generates a short, unique log identifier prefixed with "log_".
+// NewLogID generates a short, unique hexadecimal log identifier.
 func NewLogID() string {
 	var b [8]byte
 	if _, err := rand.Read(b[:]); err != nil {
-		return fmt.Sprintf("log_%x", time.Now().UnixNano())
+		return fmt.Sprintf("%x", time.Now().UnixNano())
 	}
-	return "log_" + hex.EncodeToString(b[:])
+	return hex.EncodeToString(b[:])
 }
 
 // FormatLogFilename builds the canonical log filename:
@@ -35,7 +35,7 @@ func FormatLogFilename(ts time.Time, logID string) string {
 	if ts.IsZero() {
 		ts = time.Now().UTC()
 	}
-	return fmt.Sprintf("krewire_%s_%s.log", ts.UTC().Format("20060102T150405Z"), sanitizeLogToken(logID))
+	return fmt.Sprintf("krewire_%s_%s.log", ts.UTC().Format("20060102T150405Z"), sanitizeLogToken(strings.TrimPrefix(logID, "log_")))
 }
 
 // LogFileEntry describes a persisted server log file in storage/logs.

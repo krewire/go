@@ -11,7 +11,7 @@ import (
 
 func TestWriteListAndReadLogFile(t *testing.T) {
 	dir := t.TempDir()
-	path, err := observe.WriteLogFile(dir, "log_abc123", "auth", "error", "token validation failed", map[string]any{
+	path, err := observe.WriteLogFile(dir, "abc123", "auth", "error", "token validation failed", map[string]any{
 		"status": 403,
 		"path":   "/login",
 	})
@@ -19,7 +19,7 @@ func TestWriteListAndReadLogFile(t *testing.T) {
 		t.Fatalf("WriteLogFile: %v", err)
 	}
 	base := filepath.Base(path)
-	if !strings.HasPrefix(base, "krewire_") || !strings.HasSuffix(base, "_log_abc123.log") {
+	if !strings.HasPrefix(base, "krewire_") || !strings.HasSuffix(base, "_abc123.log") {
 		t.Fatalf("unexpected filename %q", base)
 	}
 
@@ -27,7 +27,7 @@ func TestWriteListAndReadLogFile(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ListLogFiles: %v", err)
 	}
-	if len(list) != 1 || list[0].LogID != "log_abc123" {
+	if len(list) != 1 || list[0].LogID != "abc123" {
 		t.Fatalf("unexpected list: %+v", list)
 	}
 
@@ -35,7 +35,7 @@ func TestWriteListAndReadLogFile(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ReadLogFile: %v", err)
 	}
-	if !strings.Contains(body, "log_id=log_abc123") || !strings.Contains(body, "status=403") {
+	if !strings.Contains(body, "log_id=abc123") || !strings.Contains(body, "status=403") {
 		t.Fatalf("unexpected body: %s", body)
 	}
 
