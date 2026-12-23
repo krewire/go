@@ -24,7 +24,7 @@ The following non-driver third-party imports remain in `go/` and are tracked for
 
 ## 3. Layer & Cycle Audit Baseline
 
-Running `pkg.krewire.com/go/devtools/conformance/archcheck` across all 17 modules in `go.work` reports:
+Auditing all 17 modules in `go.work` reports:
 - **0 peer-product imports** (`ARCH-L002`)
 - **0 production-only cycles** (`ARCH-L003`)
 - **Pending upward imports (`ARCH-L001`)**: `core/app` (`cloud/{runner,service,storage,worker}`, `web/{i18n,server}`) and `core/resolver` (`web/{svelte,tailwind,vue}`), tracked for layer realignment.

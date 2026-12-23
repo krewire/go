@@ -43,4 +43,4 @@ Driver-specific types must never leak across the adapter package boundary; gener
 
 ## 4. Enforcement
 
-Automated validation is provided by `pkg.krewire.com/go/devtools/conformance/archcheck` (and its test suite), which parses production and test imports across `go.work` and checks `ARCH-L001`, `ARCH-L002`, `ARCH-L003`, `ARCH-L006`, and `ARCH-P001`.
+Automated validation in CI checks `ARCH-L001`, `ARCH-L002`, `ARCH-L003`, `ARCH-L006`, and `ARCH-P001` across `go.work` modules, alongside `gofmt`, `go vet`, `go test`, and `CGO_ENABLED=0 go build`.
