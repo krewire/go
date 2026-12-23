@@ -150,7 +150,9 @@ func TestPermanentHashedSuperAdminLicense(t *testing.T) {
 	users := identity.NewMemoryUserStore()
 	sessions := identity.NewMemorySessionStore()
 
-	plain, hash, err := identity.GeneratePermanentSuperAdminLicense("admin@krewire.com", "sys-prod-01")
+	appKey := "base64:9xKp3vM8qR2wZ5tY7uN1aB4cD6eF8gH0jK2lM4nP6qS="
+	otherKey := "base64:0zYx8wV6uT4sR2qP0oN8mL6kJ4iH2gF0eD8cB6aZ4yX="
+	plain, hash, err := identity.GeneratePermanentSuperAdminLicense("admin@krewire.com", appKey)
 	if err != nil {
 		t.Fatalf("GeneratePermanentSuperAdminLicense: %v", err)
 	}
@@ -164,11 +166,11 @@ func TestPermanentHashedSuperAdminLicense(t *testing.T) {
 	_ = users.CreateUser(ctx, adminUser)
 	_ = sessions.Create(ctx, &identity.Session{ID: "s_admin", UserID: adminUser.ID, ExpiresAt: time.Now().Add(time.Hour)})
 
-	makeHandler := func(sysID, key string) http.Handler {
+	makeHandler := func(appKey, key string) http.Handler {
 		return middleware.GlobalSuperAdmin(middleware.SuperAdminConfig{
 			Enabled:         true,
 			SuperAdminEmail: "admin@krewire.com",
-			SystemID:        sysID,
+			AppKey:          appKey,
 			LicenseKey:      key,
 			RequireLicense:  true,
 			Users:           users,
@@ -185,23 +187,23 @@ func TestPermanentHashedSuperAdminLicense(t *testing.T) {
 	req := httptest.NewRequest(http.MethodGet, "/", nil)
 	req.AddCookie(&http.Cookie{Name: "krewire_session", Value: "s_admin"})
 
-	// 1. Valid permanent license for matching system succeeds.
+	// 1. Valid permanent license for matching APP_KEY succeeds.
 	recOK := httptest.NewRecorder()
-	makeHandler("sys-prod-01", plain).ServeHTTP(recOK, req)
+	makeHandler(appKey, plain).ServeHTTP(recOK, req)
 	if recOK.Code != http.StatusOK {
 		t.Fatalf("valid permanent license got %d, want 200", recOK.Code)
 	}
 
-	// 2. Wrong system ID rejects even with the same license key.
+	// 2. Wrong APP_KEY rejects even with the same license key.
 	recWrongSys := httptest.NewRecorder()
-	makeHandler("sys-other-99", plain).ServeHTTP(recWrongSys, req)
+	makeHandler(otherKey, plain).ServeHTTP(recWrongSys, req)
 	if recWrongSys.Code != http.StatusForbidden {
-		t.Fatalf("wrong system id got %d, want 403", recWrongSys.Code)
+		t.Fatalf("wrong APP_KEY got %d, want 403", recWrongSys.Code)
 	}
 
 	// 3. Forged/wrong license key rejects.
 	recForged := httptest.NewRecorder()
-	makeHandler("sys-prod-01", "krw_lic_forged").ServeHTTP(recForged, req)
+	makeHandler(appKey, "krw_lic_forged").ServeHTTP(recForged, req)
 	if recForged.Code != http.StatusForbidden {
 		t.Fatalf("forged license got %d, want 403", recForged.Code)
 	}

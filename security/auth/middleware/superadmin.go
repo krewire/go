@@ -44,8 +44,8 @@ type SuperAdminConfig struct {
 	Enabled bool
 	// SuperAdminEmail is the single designated superadmin email (case-insensitive).
 	SuperAdminEmail string
-	// SystemID binds the permanent superadmin license hash to this specific system.
-	SystemID string
+	// AppKey (APP_KEY) binds the permanent superadmin license hash to this system.
+	AppKey string
 	// LicenseKey is the runtime permanent license key presented by this system.
 	LicenseKey string
 	// LicenseHash is the expected SHA-256 hash of the permanent superadmin license.
@@ -116,8 +116,8 @@ func GlobalSuperAdmin(cfg SuperAdminConfig) func(http.Handler) http.Handler {
 					if loadedUser != nil && loadedUser.Email != "" {
 						em = loadedUser.Email
 					}
-					if !identity.VerifySuperAdminLicense(em, cfg.SystemID, cfg.LicenseKey, expectedHash) {
-						slog.Error("security: superadmin permanent license verification failed", "email", em, "system_id", cfg.SystemID)
+					if !identity.VerifySuperAdminLicense(em, cfg.AppKey, cfg.LicenseKey, expectedHash) {
+						slog.Error("security: superadmin permanent license verification failed", "email", em)
 						if sess != nil {
 							sess.IsSuperAdmin = false
 							sess.Roles = stripSuperAdminRole(sess.Roles)
