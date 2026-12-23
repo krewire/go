@@ -1,5 +1,5 @@
-<div class="kiw-container {#if size}kiw-container-{size}{:else}kiw-container-default{/if} {class}"
-     {#if id}id="{id}"{/if}
+<div class="kiw-container {size ? 'kiw-container-' + size : 'kiw-container-default'} {class}"
+     id?={id}
      data-kiw-component="Container">
   {body}
 </div>

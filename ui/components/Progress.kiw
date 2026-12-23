@@ -1,13 +1,13 @@
 <div class="{{class "kiw-progress" .Variant "primary" .Size "md" .Class}}"
-     {#if id}id="{id}"{/if}
+     id?={id}
      role="progressbar"
      aria-valuemin="0"
      aria-valuemax="100"
-     aria-valuenow="{#if value}{value}{:else}0{/if}"
-     {#if label}aria-label="{label}"{/if}
+     aria-valuenow="{value ? value : '0'}"
+     aria-label?={label}
      data-kiw-component="Progress">
   <div class="kiw-progress-track">
-    <div class="kiw-progress-bar" style="width: {#if value}{value}{:else}0{/if}%"></div>
+    <div class="kiw-progress-bar" style="width: {value ? value : '0'}%"></div>
   </div>
   <if={showValue}>
   <span class="kiw-progress-value"><if={value}>{value}<else>0</if>%</span>

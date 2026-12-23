@@ -1,4 +1,4 @@
-<nav class="kiw-breadcrumb {class}" {#if id}id="{id}"{/if} aria-label="{#if label}{label}{:else}Breadcrumb{/if}" data-kiw-component="Breadcrumb">
+<nav class="kiw-breadcrumb {class}" id?={id} aria-label="{label ? label : 'Breadcrumb'}" data-kiw-component="Breadcrumb">
   <ol class="kiw-breadcrumb-list">
     <if={items}>
       <for item in={items}>

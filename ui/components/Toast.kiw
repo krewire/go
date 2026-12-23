@@ -1,4 +1,4 @@
-<div class="{{class "toast" .Variant "info" .Position "bottom-right" .Class}}" data-kiw-component="Toast" role="status" aria-live="polite" {#if id}id="{id}"{/if}>
+<div class="{{class "toast" .Variant "info" .Position "bottom-right" .Class}}" data-kiw-component="Toast" role="status" aria-live="polite" id?={id}>
   <div class="toast-indicator"></div>
   <div class="toast-icon">
     <if={icon}>

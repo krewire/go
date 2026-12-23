@@ -1,5 +1,5 @@
-<div class="kiw-vstack {#if gap}kiw-gap-{gap}{:else}kiw-gap-md{/if} {#if align}kiw-align-{align}{:else}kiw-align-stretch{/if} {#if justify}kiw-justify-{justify}{/if} {class}"
-     {#if id}id="{id}"{/if}
+<div class="kiw-vstack {gap ? 'kiw-gap-' + gap : 'kiw-gap-md'} {align ? 'kiw-align-' + align : 'kiw-align-stretch'} {justify ? 'kiw-justify-' + justify : ''} {class}"
+     id?={id}
      data-kiw-component="VStack">
   {body}
 </div>

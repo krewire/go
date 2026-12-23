@@ -1,12 +1,12 @@
-<label class="kiw-checkbox-label {class}" class:is-disabled={disabled} {#if id}id="{id}-label"{/if} data-kiw-component="Checkbox">
+<label class="kiw-checkbox-label {class}" class:is-disabled={disabled} {id ? 'id="' + id + '-label"' : ''} data-kiw-component="Checkbox">
   <input
     type="checkbox"
     name="{name}"
-    {#if id}id="{id}"{/if}
-    {#if value}value="{value}"{/if}
-    {#if checked}checked{/if}
-    {#if required}required{/if}
-    {#if disabled}disabled{/if}
+    id?={id}
+    value?={value}
+    checked?={checked}
+    required?={required}
+    disabled?={disabled}
     class="kiw-checkbox-input"
   >
   <span class="kiw-checkbox-box" aria-hidden="true">

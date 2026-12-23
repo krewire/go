@@ -8,12 +8,12 @@ description: "Universal authentication layout and branding chrome for Krewire ID
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{ .Title }} — {{ if .BrandName }}{{ .BrandName }}{{ else }}Krewire ID{{ end }}</title>
+  <title>{{ .Title }} — <if={brandName}>{{ .BrandName }}<else>Krewire ID</if></title>
   <link rel="stylesheet" href="/assets/krewire.css">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="alternate icon" href="/favicon.ico">
 </head>
-{{end}}
+</if>
 
 {{define "brand"}}
 <div class="brand-wrapper">
@@ -27,11 +27,11 @@ description: "Universal authentication layout and branding chrome for Krewire ID
     </svg>
   </span>
   <div class="brand-identity">
-    <a href="/" class="brand-name" style="text-decoration:none;">{{ if .BrandName }}{{ .BrandName }}{{ else }}Krewire{{ end }}</a>
+    <a href="/" class="brand-name" style="text-decoration:none;"><if={brandName}>{{ .BrandName }}<else>Krewire</if></a>
     <span class="brand-badge">ID</span>
   </div>
 </div>
-{{end}}
+</if>
 
 {{define "footer"}}
 <div class="security-badge">
@@ -43,4 +43,4 @@ description: "Universal authentication layout and branding chrome for Krewire ID
 <div class="login-footer">
   &copy; 2026 Krewire. All rights reserved.
 </div>
-{{end}}
+</if>

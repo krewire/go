@@ -1,12 +1,12 @@
 <if={ordered}>
-<ol class="kiw-list {#if style}kiw-list-{style}{:else}kiw-list-decimal{/if} {#if spacing}kiw-list-gap-{spacing}{:else}kiw-list-gap-sm{/if} {class}"
-    {#if id}id="{id}"{/if}
+<ol class="kiw-list {style ? 'kiw-list-' + style : 'kiw-list-decimal'} {spacing ? 'kiw-list-gap-' + spacing : 'kiw-list-gap-sm'} {class}"
+    id?={id}
     data-kiw-component="List">
   {body}
 </ol>
 <else>
-<ul class="kiw-list {#if style}kiw-list-{style}{:else}kiw-list-disc{/if} {#if spacing}kiw-list-gap-{spacing}{:else}kiw-list-gap-sm{/if} {class}"
-    {#if id}id="{id}"{/if}
+<ul class="kiw-list {style ? 'kiw-list-' + style : 'kiw-list-disc'} {spacing ? 'kiw-list-gap-' + spacing : 'kiw-list-gap-sm'} {class}"
+    id?={id}
     data-kiw-component="List">
   {body}
 </ul>

@@ -1,4 +1,4 @@
-<kbd class="kiw-kbd {#if size}kiw-kbd-{size}{:else}kiw-kbd-md{/if} {class}" {#if id}id="{id}"{/if} data-kiw-component="Kbd"><if={body}>{body}<else>{text}</if></kbd>
+<kbd class="kiw-kbd {size ? 'kiw-kbd-' + size : 'kiw-kbd-md'} {class}" id?={id} data-kiw-component="Kbd"><if={body}>{body}<else>{text}</if></kbd>
 
 <style>
 /* Kbd renders a keycap. It is decoration around an already-readable label, so

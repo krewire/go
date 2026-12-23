@@ -5,21 +5,21 @@ layout: Base
 <!-- Every .kiw construct the grammar highlights. -->
 <Container size="lg">
   <Heading level="2">{title}</Heading>
-  {#if plans}
+  <if={plans}>
     <Grid cols="3" gap="md">
-      {#each plans as plan, i}
+      <for plan, i in={plans}>
         <Card title="{plan.name}" variant={plan.variant} client:visible>
           <p class:featured={plan.featured}>{plan.price}</p>
           <slot name="footer"><Button href="/signup">Choose</Button></slot>
         </Card>
-      {/each}
+      </for>
     </Grid>
-  {:else if loading}
+  <else if={loading}>
     <Spinner label="Loading" />
-  {:else}
+  <else>
     <Empty title="No plans" />
-  {/if}
-  {{ if .Note }}<small>{{ printf "%s" .Note }}</small>{{ end }}
+  </if>
+  <if={note}><small>{note}</small></if>
 </Container>
 
 <markdown>

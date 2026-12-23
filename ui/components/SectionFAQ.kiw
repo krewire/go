@@ -1,4 +1,4 @@
-<section class="kiw-sec kiw-sec-faq{#if spacing} kiw-sp-{spacing}{/if}{#if background} kiw-bg-{background}{/if}{#if width} kiw-w-{width}{/if}{#if visibleOn} kiw-vis-{visibleOn}{/if}{#if class} {class}{/if}" {#if id}id="{id}"{/if} data-kiw-component="SectionFAQ">
+<section class="kiw-sec kiw-sec-faq{spacing ? ' kiw-sp-' + spacing : ''}{background ? ' kiw-bg-' + background : ''}{width ? ' kiw-w-' + width : ''}{visibleOn ? ' kiw-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-kiw-component="SectionFAQ">
   <div class="kiw-sec-inner kiw-sfaq">
     <if={heading}><if={level == '1'}><h1 class="kiw-sec-heading">{heading}</h1><else if={level == '3'}><h3 class="kiw-sec-heading">{heading}</h3><else if={level == '4'}><h4 class="kiw-sec-heading">{heading}</h4><else><h2 class="kiw-sec-heading">{heading}</h2></if></if>
     <div class="kiw-sfaq-search" hidden>
@@ -8,7 +8,7 @@
     <p class="kiw-sfaq-status kiw-sr-only" role="status" aria-live="polite"></p>
     <div class="kiw-sfaq-list" id="{id}-list">
       <for item, i in={items}>
-        <details class="kiw-sfaq-item" id="{id}-item-{i}"{#if item.open} open{/if}>
+        <details class="kiw-sfaq-item" id="{id}-item-{i}"open?={item.open}>
           <summary class="kiw-sfaq-question">{item.question}</summary>
           <div class="kiw-sfaq-answer">{item.answer}</div>
         </details>

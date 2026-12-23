@@ -207,7 +207,7 @@ func TestLandingVisibilityIsPureCSS(t *testing.T) {
 	}
 	for _, name := range landingPack(t) {
 		src := readComponent(t, name)
-		if !strings.Contains(src, "{#if visibleOn} kiw-vis-{visibleOn}{/if}") {
+		if !strings.Contains(src, "{visibleOn ? ' kiw-vis-' + visibleOn : ''}") {
 			t.Errorf("%s: visibleOn is not applied as a CSS class", name)
 		}
 		for _, m := range scriptBlockRe.FindAllString(src, -1) {
@@ -224,7 +224,7 @@ func TestLandingVisibilityIsPureCSS(t *testing.T) {
 func TestLandingInteractiveSectionsKeyboardAndARIA(t *testing.T) {
 	tabs := readComponent(t, "SectionTabs")
 	for _, want := range []string{
-		`role="tablist"`, `role="tab"`, `role="tabpanel"`, `aria-selected="{#if i == 0}true{:else}false{/if}"`,
+		`role="tablist"`, `role="tab"`, `role="tabpanel"`, `aria-selected="{i == 0 ? 'true' : 'false'}"`,
 		`aria-controls="{id}-panel-{i}"`, `aria-labelledby="{id}-tab-{i}"`, `href="#{id}-panel-{i}"`,
 		`'ArrowRight'`, `'ArrowLeft'`, `'Home'`, `'End'`, `setAttribute('tabindex'`, `setAttribute('aria-selected'`,
 		`.kiw-stabs > .kiw-stabs-panel:target`, `@media (scripting: none)`,
@@ -253,7 +253,7 @@ func TestLandingInteractiveSectionsKeyboardAndARIA(t *testing.T) {
 	}
 
 	cur := readComponent(t, "SectionCurtain")
-	for _, want := range []string{`<details class="kiw-scur"{#if open} open{/if}>`, `<summary class="kiw-scur-summary">`, `:focus-visible`} {
+	for _, want := range []string{`<details class="kiw-scur" open?={open}>`, `<summary class="kiw-scur-summary">`, `:focus-visible`} {
 		if !strings.Contains(cur, want) {
 			t.Errorf("SectionCurtain lacks %s", want)
 		}

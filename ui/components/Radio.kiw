@@ -1,12 +1,12 @@
-<label class="kiw-radio-label {class}" class:is-disabled={disabled} {#if id}id="{id}-label"{/if} data-kiw-component="Radio">
+<label class="kiw-radio-label {class}" class:is-disabled={disabled} {id ? 'id="' + id + '-label"' : ''} data-kiw-component="Radio">
   <input
     type="radio"
     name="{name}"
-    {#if id}id="{id}"{/if}
-    {#if value}value="{value}"{/if}
-    {#if checked}checked{/if}
-    {#if required}required{/if}
-    {#if disabled}disabled{/if}
+    id?={id}
+    value?={value}
+    checked?={checked}
+    required?={required}
+    disabled?={disabled}
     class="kiw-radio-input"
   >
   <span class="kiw-radio-circle" aria-hidden="true">

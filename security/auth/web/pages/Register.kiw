@@ -12,11 +12,11 @@ description: "User registration page for Krewire ID"
       <p class="auth-subtitle">Mulai bangun proyek dengan platform Krewire</p>
     </div>
 
-    {{ if .ErrorMessage }}
+    <if={errorMessage}>
       <div class="alert alert-danger">{{ .ErrorMessage }}</div>
-    {{ end }}
+    </if>
 
-    {{ if not .SignupDisabled }}
+    <if={!signupDisabled}>
     <form method="POST" action="/register">
       <input type="hidden" name="csrf_token" value="{{ .CSRFToken }}">
       <div class="form-group">
@@ -37,7 +37,7 @@ description: "User registration page for Krewire ID"
       </div>
       <button type="submit" class="btn btn-primary" style="width: 100%;">Daftar Akun</button>
     </form>
-    {{ end }}
+    </if>
 
     <div class="auth-footer">
       Sudah memiliki akun? <a href="/login">Masuk</a>

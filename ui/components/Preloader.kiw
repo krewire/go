@@ -1,12 +1,12 @@
 <div class="preloader {class}"
-     {#if id}id="{id}"{/if}
+     id?={id}
      role="status"
      aria-live="polite"
      data-kiw-component="Preloader"
      data-preloader
-     {#if minMs}data-preloader-min-ms="{minMs}"{/if}
-     {#if timeout}data-preloader-timeout="{timeout}"{/if}
-     {#if once}data-preloader-once="{once}"{/if}>
+     data-preloader-min-ms?={minMs}
+     data-preloader-timeout?={timeout}
+     data-preloader-once?={once}>
   <div class="preloader-grid" aria-hidden="true"></div>
   <div class="preloader-scanline" aria-hidden="true"></div>
   <div class="preloader-core">

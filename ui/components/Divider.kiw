@@ -1,7 +1,7 @@
-<div class="kiw-divider {#if vertical}kiw-divider-vertical{:else}kiw-divider-horizontal{/if} {class}"
-     {#if id}id="{id}"{/if}
+<div class="kiw-divider {vertical ? 'kiw-divider-vertical' : 'kiw-divider-horizontal'} {class}"
+     id?={id}
      role="separator"
-     aria-orientation="{#if vertical}vertical{:else}horizontal{/if}"
+     aria-orientation="{vertical ? 'vertical' : 'horizontal'}"
      data-kiw-component="Divider">
   <if={label || text}>
   <span class="kiw-divider-label"><if={label}>{label}<else>{text}</if></span>

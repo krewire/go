@@ -14,7 +14,7 @@
       </button>
     </if>
   </summary>
-  <div class="dropdown-content {#if align == 'right'}align-right{:else}align-left{/if}">
+  <div class="dropdown-content {align == 'right' ? 'align-right' : 'align-left'}">
     <div class="dropdown-box">
       <if={body}>
         {body}
@@ -23,7 +23,7 @@
           <if={item.divider}>
             <div class="dropdown-divider"></div>
           <else>
-            <a href="{item.href}" class="dropdown-item {#if item.error}item-error{/if}" {#if item.target}target="{item.target}" rel="noopener"{/if}>
+            <a href="{item.href}" class="dropdown-item {item.error ? 'item-error' : ''}" target?={item.target} rel?={item.target ? 'noopener' : ''}>
               <if={item.icon}><span class="item-icon">{item.icon}</span></if>
               <span class="item-label">{item.label}</span>
               <if={item.badge}><span class="badge badge-muted item-badge">{item.badge}</span></if>

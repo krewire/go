@@ -1,6 +1,6 @@
-<nav class="pagination {class}" {#if id}id="{id}"{/if} data-kiw-component="Pagination" aria-label="Pagination Navigation">
+<nav class="pagination {class}" id?={id} data-kiw-component="Pagination" aria-label="Pagination Navigation">
   <if={hasPrev || currentPage > 1}>
-    <a href="{#if prevUrl}{prevUrl}{:else}?page={currentPage - 1}{/if}" class="page-btn page-prev" aria-label="Previous Page">
+    <a href="<if={prevUrl}>{prevUrl}<else>?page={currentPage - 1}</if>" class="page-btn page-prev" aria-label="Previous Page">
       ← <span class="page-btn-text">Previous</span>
     </a>
   <else>
@@ -29,7 +29,7 @@
   </div>
 
   <if={hasNext || (totalPages && currentPage < totalPages)}>
-    <a href="{#if nextUrl}{nextUrl}{:else}?page={currentPage + 1}{/if}" class="page-btn page-next" aria-label="Next Page">
+    <a href="<if={nextUrl}>{nextUrl}<else>?page={currentPage + 1}</if>" class="page-btn page-next" aria-label="Next Page">
       <span class="page-btn-text">Next</span> →
     </a>
   <else>

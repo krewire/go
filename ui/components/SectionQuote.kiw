@@ -1,6 +1,6 @@
-<section class="kiw-sec kiw-sec-quote{#if spacing} kiw-sp-{spacing}{/if}{#if background} kiw-bg-{background}{/if}{#if width} kiw-w-{width}{/if}{#if visibleOn} kiw-vis-{visibleOn}{/if}{#if class} {class}{/if}" {#if id}id="{id}"{/if} data-kiw-component="SectionQuote">
+<section class="kiw-sec kiw-sec-quote{spacing ? ' kiw-sp-' + spacing : ''}{background ? ' kiw-bg-' + background : ''}{width ? ' kiw-w-' + width : ''}{visibleOn ? ' kiw-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-kiw-component="SectionQuote">
   <div class="kiw-sec-inner">
-    <figure class="kiw-squote{#if align} kiw-al-{align}{/if}">
+    <figure class="kiw-squote{align ? ' kiw-al-' + align : ''}">
       <blockquote class="kiw-squote-text">{quote}</blockquote>
       <if={author}><figcaption class="kiw-squote-cite"><cite>{author}</cite><if={source}><span class="kiw-squote-source">{source}</span></if></figcaption></if>
     </figure>

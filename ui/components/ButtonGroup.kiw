@@ -1,4 +1,4 @@
-<div class="button-group {class}" {#if id}id="{id}"{/if} data-kiw-component="ButtonGroup" role="group" {#if ariaLabel}aria-label="{ariaLabel}"{/if}>
+<div class="button-group {class}" id?={id} data-kiw-component="ButtonGroup" role="group" aria-label?={ariaLabel}>
   <if={body}>
     {body}
   <else if={items}>
@@ -6,8 +6,8 @@
       <if={item.href}>
         <a
           href="{item.href}"
-          class="btn btn-group-item {#if item.active}btn-active{/if}"
-          {#if item.target}target="{item.target}" rel="noopener"{/if}
+          class="btn btn-group-item {item.active ? 'btn-active' : ''}"
+          target?={item.target} rel?={item.target ? 'noopener' : ''}
         >
           <if={item.icon}><span class="btn-group-icon">{item.icon}</span></if>
           <span class="btn-group-text">{item.label}</span>
@@ -15,9 +15,9 @@
       <else>
         <button
           type="button"
-          class="btn btn-group-item {#if item.active}btn-active{/if}"
-          {#if item.onClick}onclick="{item.onClick}"{/if}
-          {#if item.disabled}disabled{/if}
+          class="btn btn-group-item {item.active ? 'btn-active' : ''}"
+          onclick?={item.onClick}
+          disabled?={item.disabled}
         >
           <if={item.icon}><span class="btn-group-icon">{item.icon}</span></if>
           <span class="btn-group-text">{item.label}</span>

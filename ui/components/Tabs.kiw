@@ -1,14 +1,14 @@
-<div class="kiw-tabs {class}" {#if id}id="{id}"{/if} data-kiw-component="Tabs">
-  <div class="kiw-tabs-list" role="tablist" aria-label="{#if label}{label}{:else}Tabs{/if}">
+<div class="kiw-tabs {class}" id?={id} data-kiw-component="Tabs">
+  <div class="kiw-tabs-list" role="tablist" aria-label="{label ? label : 'Tabs'}">
     <if={items}>
       <for item in={items}>
         <if={item.href}>
-          <a href="{item.href}" class="kiw-tab {#if item.active}is-active{/if}" role="tab" {#if item.active}aria-selected="true"{:else}aria-selected="false"{/if}>
+          <a href="{item.href}" class="kiw-tab {item.active ? 'is-active' : ''}" role="tab" {item.active ? 'aria-selected="true"' : 'aria-selected="false"'}>
             <if={item.icon}><span class="kiw-tab-icon">{item.icon}</span></if>
             <span class="kiw-tab-text">{item.label}</span>
           </a>
         <else>
-          <button type="button" class="kiw-tab {#if item.active}is-active{/if}" role="tab" {#if item.active}aria-selected="true"{:else}aria-selected="false"{/if} {#if item.onClick}onclick="{item.onClick}"{/if}>
+          <button type="button" class="kiw-tab {item.active ? 'is-active' : ''}" role="tab" {item.active ? 'aria-selected="true"' : 'aria-selected="false"'} onclick?={item.onClick}>
             <if={item.icon}><span class="kiw-tab-icon">{item.icon}</span></if>
             <span class="kiw-tab-text">{item.label}</span>
           </button>

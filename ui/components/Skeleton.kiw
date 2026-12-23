@@ -1,4 +1,10 @@
-<div class="{{class "skeleton" .Variant "text" .Class}}" {#if id}id="{id}"{/if} data-kiw-component="Skeleton" {#if width}style="width:{width};{#if height}height:{height};{/if}"{:else if height}style="height:{height};"{/if} aria-hidden="true"></div>
+<if={width}>
+<div class="{{class "skeleton" .Variant "text" .Class}}" id?={id} data-kiw-component="Skeleton" style="width:{width};{height ? 'height:' + height + ';' : ''}" aria-hidden="true"></div>
+<else if={height}>
+<div class="{{class "skeleton" .Variant "text" .Class}}" id?={id} data-kiw-component="Skeleton" style="height:{height};" aria-hidden="true"></div>
+<else>
+<div class="{{class "skeleton" .Variant "text" .Class}}" id?={id} data-kiw-component="Skeleton" aria-hidden="true"></div>
+</if>
 
 <style>
 .skeleton {

@@ -1,15 +1,15 @@
 <if={src}>
-<img class="kiw-avatar {#if size}kiw-avatar-{size}{:else}kiw-avatar-md{/if} {#if shape}kiw-avatar-{shape}{:else}kiw-avatar-circle{/if} {class}"
+<img class="kiw-avatar {size ? 'kiw-avatar-' + size : 'kiw-avatar-md'} {shape ? 'kiw-avatar-' + shape : 'kiw-avatar-circle'} {class}"
      src="{src}"
      alt="{alt}"
-     {#if id}id="{id}"{/if}
+     id?={id}
      loading="lazy"
      decoding="async"
      data-kiw-component="Avatar">
 <else>
-<span class="kiw-avatar kiw-avatar-{#if size}{size}{:else}md{/if} kiw-avatar-{#if shape}{shape}{:else}circle{/if} kiw-avatar-initials {class}"
-      {#if id}id="{id}"{/if}
-      {#if alt}role="img" aria-label="{alt}"{:else}aria-hidden="true"{/if}
+<span class="kiw-avatar kiw-avatar-{size ? size : 'md'} kiw-avatar-{shape ? shape : 'circle'} kiw-avatar-initials {class}"
+      id?={id}
+      {alt ? 'role="img" aria-label="' + alt + '"' : 'aria-hidden="true"'}
       data-kiw-component="Avatar"><if={body}>{body}<else>{initials}</if></span>
 </if>
 

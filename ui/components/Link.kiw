@@ -1,7 +1,7 @@
-<a href="{#if href}{href}{:else}#{/if}"
+<a href="{href ? href : '#'}"
    class="{{class "kiw-link" .Variant "default" .Class}}"
-   {#if id}id="{id}"{/if}
-   {#if external}target="_blank" rel="noopener noreferrer"{/if}
+   id?={id}
+   {external ? 'target="_blank" rel="noopener noreferrer"' : ''}
    data-kiw-component="Link">
   <if={body}>{body}<else>{text}</if>
 </a>

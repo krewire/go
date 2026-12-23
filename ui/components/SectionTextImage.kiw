@@ -1,5 +1,5 @@
-<section class="kiw-sec kiw-sec-textimage{#if spacing} kiw-sp-{spacing}{/if}{#if background} kiw-bg-{background}{/if}{#if width} kiw-w-{width}{/if}{#if visibleOn} kiw-vis-{visibleOn}{/if}{#if class} {class}{/if}" {#if id}id="{id}"{/if} data-kiw-component="SectionTextImage">
-  <div class="kiw-sec-inner kiw-sti{#if imagePosition} kiw-sti-img-{imagePosition}{/if}">
+<section class="kiw-sec kiw-sec-textimage{spacing ? ' kiw-sp-' + spacing : ''}{background ? ' kiw-bg-' + background : ''}{width ? ' kiw-w-' + width : ''}{visibleOn ? ' kiw-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-kiw-component="SectionTextImage">
+  <div class="kiw-sec-inner kiw-sti{imagePosition ? ' kiw-sti-img-' + imagePosition : ''}">
     <div class="kiw-sti-text">
       <if={heading}><if={level == '1'}><h1 class="kiw-sec-heading">{heading}</h1><else if={level == '3'}><h3 class="kiw-sec-heading">{heading}</h3><else if={level == '4'}><h4 class="kiw-sec-heading">{heading}</h4><else><h2 class="kiw-sec-heading">{heading}</h2></if></if>
       <if={text}><div class="kiw-stext-body">{text}</div></if>

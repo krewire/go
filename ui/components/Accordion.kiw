@@ -3,7 +3,7 @@
     {body}
   <else if={items}>
     <for item in={items}>
-      <details class="accordion-item" {#if item.open}open{/if}>
+      <details class="accordion-item" open?={item.open}>
         <summary class="accordion-header">
           <span class="accordion-title">{item.title}</span>
           <svg class="accordion-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5">

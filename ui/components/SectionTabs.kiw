@@ -1,12 +1,12 @@
-<section class="kiw-sec kiw-sec-tabs{#if spacing} kiw-sp-{spacing}{/if}{#if background} kiw-bg-{background}{/if}{#if width} kiw-w-{width}{/if}{#if visibleOn} kiw-vis-{visibleOn}{/if}{#if class} {class}{/if}" {#if id}id="{id}"{/if} data-kiw-component="SectionTabs">
+<section class="kiw-sec kiw-sec-tabs{spacing ? ' kiw-sp-' + spacing : ''}{background ? ' kiw-bg-' + background : ''}{width ? ' kiw-w-' + width : ''}{visibleOn ? ' kiw-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-kiw-component="SectionTabs">
   <div class="kiw-sec-inner kiw-stabs">
-    <div class="kiw-stabs-list" role="tablist" aria-label="{#if label}{label}{:else}Tabs{/if}">
+    <div class="kiw-stabs-list" role="tablist" aria-label="{label ? label : 'Tabs'}">
       <for item, i in={items}>
-        <a class="kiw-stabs-tab{#if i == 0} is-active{/if}" role="tab" id="{id}-tab-{i}" href="#{id}-panel-{i}" aria-controls="{id}-panel-{i}" aria-selected="{#if i == 0}true{:else}false{/if}">{item.label}</a>
+        <a class="kiw-stabs-tab{i == 0 ? 'is-active' : ''}" role="tab" id="{id}-tab-{i}" href="#{id}-panel-{i}" aria-controls="{id}-panel-{i}" aria-selected="{i == 0 ? 'true' : 'false'}">{item.label}</a>
       </for>
     </div>
     <for item, i in={items}>
-      <div class="kiw-stabs-panel{#if i == 0} is-active{/if}" role="tabpanel" id="{id}-panel-{i}" aria-labelledby="{id}-tab-{i}" tabindex="0">{item.content}</div>
+      <div class="kiw-stabs-panel{i == 0 ? 'is-active' : ''}" role="tabpanel" id="{id}-panel-{i}" aria-labelledby="{id}-tab-{i}" tabindex="0">{item.content}</div>
     </for>
   </div>
 </section>

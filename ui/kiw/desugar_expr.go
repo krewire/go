@@ -10,6 +10,12 @@ import (
 // (e.g., `count > 0 && active`) into nested Go html/template prefix function calls
 // (e.g., `and (gt .Count 0) .Active`).
 func desugarInfixExpr(expr string, loopVars map[string]bool) string {
+	trimmed := strings.TrimSpace(expr)
+	for _, prefix := range []string{"index ", "len ", "not ", "and ", "or ", "eq ", "ne ", "lt ", "le ", "gt ", "ge "} {
+		if strings.HasPrefix(trimmed, prefix) {
+			return trimmed
+		}
+	}
 	p := newExprParser(expr, loopVars)
 	node := p.parse()
 	if node == nil {

@@ -1,4 +1,4 @@
-<div class="{{class "banner" .Variant "primary" .Class}}" data-kiw-component="Banner" role="region" aria-label="Announcement" {#if id}id="{id}"{/if}>
+<div class="{{class "banner" .Variant "primary" .Class}}" data-kiw-component="Banner" role="region" aria-label="Announcement" id?={id}>
   <div class="banner-container">
     <div class="banner-content">
       <if={icon}><span class="banner-icon">{icon}</span></if>
@@ -10,7 +10,7 @@
       <if={action}>
         <div class="banner-action">{action}</div>
       <else if={href}>
-        <a href="{href}" class="banner-link" {#if target}target="{target}" rel="noopener"{/if}>
+        <a href="{href}" class="banner-link" target?={target} rel?={target ? 'noopener' : ''}>
           <if={cta}>{cta}<else>Learn more →</if>
         </a>
       </if>

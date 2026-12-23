@@ -1,23 +1,23 @@
 <div class="field-group {class}" data-kiw-component="Input">
   <if={label}>
-  <label class="field-label" {#if id}for="{id}"{/if}>
+  <label class="field-label" for?={id}>
     {label}
     <if={required}><span class="field-required" aria-hidden="true">*</span></if>
   </label>
   </if>
   <input
-    type="{#if type}{type}{:else}text{/if}"
+    type="{type ? type : 'text'}"
     name="{name}"
-    {#if id}id="{id}"{/if}
-    {#if placeholder}placeholder="{placeholder}"{/if}
-    {#if value}value="{value}"{/if}
-    {#if required}required{/if}
-    {#if disabled}disabled{/if}
-    class="field-input {#if error}has-error{/if}"
-    {#if help}aria-describedby="{id}-help"{/if}
+    id?={id}
+    placeholder?={placeholder}
+    value?={value}
+    required?={required}
+    disabled?={disabled}
+    class="field-input {error ? 'has-error' : ''}"
+    {help ? 'aria-describedby="' + id + '-help"' : ''}
   >
   <if={help}>
-  <span class="field-help" {#if id}id="{id}-help"{/if}>{help}</span>
+  <span class="field-help" {id ? 'id="' + id + '-help"' : ''}>{help}</span>
   </if>
   <if={error}>
   <span class="field-error">{error}</span>

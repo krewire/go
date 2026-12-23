@@ -7,7 +7,7 @@
     </if>
     <if={items}>
       <for item in={items}>
-        <a href="{item.url}" class="text-sm font-bold text-fg px-3 py-1.5 rounded-md hover:bg-bg-2 hover:text-accent transition-all duration-150 {#if item.active}text-accent bg-bg-2{/if}">{item.text}</a>
+        <a href="{item.url}" class="text-sm font-bold text-fg px-3 py-1.5 rounded-md hover:bg-bg-2 hover:text-accent transition-all duration-150 {item.active ? 'text-accent bg-bg-2' : ''}">{item.text}</a>
       </for>
     <else if={links}>
       {links}

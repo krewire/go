@@ -1,6 +1,6 @@
 <aside class="{{class "kiw-callout" .Variant "info" .Class}}"
-       {#if id}id="{id}"{/if}
-       role="{#if role}{role}{:else if variant == "error"}alert{:else}note{/if}"
+       id?={id}
+       role="{role ? role : variant == 'error' ? 'alert' : 'note'}"
        data-kiw-component="Callout">
   <div class="kiw-callout-icon" aria-hidden="true">
     <if={icon}>

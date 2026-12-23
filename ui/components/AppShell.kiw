@@ -1,8 +1,8 @@
-<div class="app-shell-v2 {#if class}{class}{/if}" {#if id}id="{id}"{/if} data-kiw-component="AppShell">
+<div class="app-shell-v2 {class}" id?={id} data-kiw-component="AppShell">
   <if={header}>
   <div class="app-shell-header">{header}</div>
   </if>
-  <div class="app-body {#if sidebar}app-body-sidebar{/if}">
+  <div class="app-body {sidebar ? 'app-body-sidebar' : ''}">
     <if={sidebar}>
     <aside class="sidebar" aria-label="Sidebar navigation">{sidebar}</aside>
     </if>

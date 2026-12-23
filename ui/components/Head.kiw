@@ -2,13 +2,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <if={title}>
 <title>{title}</title>
-<meta property="og:title" content="{#if ogTitle}{ogTitle}{:else}{title}{/if}">
-<meta name="twitter:title" content="{#if ogTitle}{ogTitle}{:else}{title}{/if}">
+<meta property="og:title" content="{ogTitle ? ogTitle : title}">
+<meta name="twitter:title" content="{ogTitle ? ogTitle : title}">
 </if>
 <if={description}>
 <meta name="description" content="{description}">
-<meta property="og:description" content="{#if ogDescription}{ogDescription}{:else}{description}{/if}">
-<meta name="twitter:description" content="{#if ogDescription}{ogDescription}{:else}{description}{/if}">
+<meta property="og:description" content="{ogDescription ? ogDescription : description}">
+<meta name="twitter:description" content="{ogDescription ? ogDescription : description}">
 </if>
 <if={canonical}>
 <link rel="canonical" href="{canonical}">

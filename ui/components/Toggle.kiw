@@ -1,15 +1,15 @@
 <if={variant == "switch" || asSwitch}>
-<label class="toggle-switch-label {class}" {#if id}id="{id}-label"{/if} data-kiw-component="Toggle">
+<label class="toggle-switch-label {class}" {id ? 'id="' + id + '-label"' : ''} data-kiw-component="Toggle">
   <input
     type="checkbox"
     role="switch"
-    {#if id}id="{id}"{/if}
-    {#if name}name="{name}"{/if}
-    {#if checked || pressed}checked{/if}
-    {#if disabled}disabled{/if}
-    {#if onChange}onchange="{onChange}"{/if}
+    id?={id}
+    name?={name}
+    {checked || pressed ? 'checked' : ''}
+    disabled?={disabled}
+    onchange?={onChange}
     class="toggle-switch-input"
-    aria-label="{#if label}{label}{:else}Toggle switch{/if}"
+    aria-label="{label ? label : 'Toggle switch'}"
   />
   <span class="toggle-switch-track" aria-hidden="true">
     <span class="toggle-switch-thumb"></span>

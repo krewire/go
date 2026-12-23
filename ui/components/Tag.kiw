@@ -1,5 +1,5 @@
 <if={href}>
-<a href="{href}" class="{{class "tag" .Variant "default" .Size "md" .Class}} {#if selected}tag-selected{/if}" data-kiw-component="Tag" {#if id}id="{id}"{/if} {#if target}target="{target}" rel="noopener"{/if}>
+<a href="{href}" class="{{class "tag" .Variant "default" .Size "md" .Class}} {selected ? 'tag-selected' : ''}" data-kiw-component="Tag" id?={id} target?={target} rel?={target ? 'noopener' : ''}>
   <if={icon}><span class="tag-icon">{icon}</span></if>
   <span class="tag-text"><if={text}>{text}<else if={label}>{label}<else if={body}>{body}</if></span>
   <if={removable}>
@@ -7,7 +7,7 @@
   </if>
 </a>
 <else>
-<span class="{{class "tag" .Variant "default" .Size "md" .Class}} {#if selected}tag-selected{/if}" data-kiw-component="Tag" {#if id}id="{id}"{/if}>
+<span class="{{class "tag" .Variant "default" .Size "md" .Class}} {selected ? 'tag-selected' : ''}" data-kiw-component="Tag" id?={id}>
   <if={icon}><span class="tag-icon">{icon}</span></if>
   <span class="tag-text"><if={text}>{text}<else if={label}>{label}<else if={body}>{body}</if></span>
   <if={removable}>

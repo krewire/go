@@ -1,9 +1,9 @@
 <div
-  id="{#if id}{id}{:else if ID}{ID}{:else}drawer{/if}"
-  class="drawer drawer-{#if side}{side}{:else if Side}{Side}{:else}right{/if} {#if class}{class}{:else if Class}{Class}{/if}"
+  id="{id ? id : ID ? ID : 'drawer'}"
+  class="drawer drawer-{side ? side : Side ? Side : 'right'} {class ? class : Class ? Class : ''}"
   role="dialog"
   aria-modal="true"
-  aria-label="{#if title}{title}{:else if Title}{Title}{:else}Drawer Navigation{/if}"
+  aria-label="{title ? title : Title ? Title : 'Drawer Navigation'}"
   data-kiw-component="Drawer">
   
   <div class="drawer-panel">
@@ -24,7 +24,7 @@
         type="button"
         class="drawer-close"
         aria-label="Close drawer"
-        data-drawer-close="{#if id}{id}{:else if ID}{ID}{:else}drawer{/if}"
+        data-drawer-close="{id ? id : ID ? ID : 'drawer'}"
 >
         ✕
       </button>
@@ -49,9 +49,9 @@
 
 <if={!noBackdrop && !NoBackdrop}>
 <div
-  id="{#if id}{id}{:else if ID}{ID}{:else}drawer{/if}-backdrop"
-  class="drawer-backdrop {#if class}{class}{:else if Class}{Class}{/if}"
-  data-drawer-backdrop="{#if id}{id}{:else if ID}{ID}{:else}drawer{/if}"
+  id="{id ? id : ID ? ID : 'drawer'}-backdrop"
+  class="drawer-backdrop {class ? class : Class ? Class : ''}"
+  data-drawer-backdrop="{id ? id : ID ? ID : 'drawer'}"
   aria-hidden="true"></div>
 </if>
 

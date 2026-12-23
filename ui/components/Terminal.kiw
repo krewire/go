@@ -1,6 +1,6 @@
 <div class="terminal {class}"
-     {#if style}style="{style}"{/if}
-     {#if id}id="{id}"{/if}
+     style?={style}
+     id?={id}
      data-kiw-component="Terminal">
   <if={title}>
   <div class="terminal-bar">
@@ -19,7 +19,7 @@
   </div>
   </if>
   <div class="terminal-body flex items-center gap-2 sm:gap-2.5 px-3 py-2 sm:px-3.5 sm:py-2.5 lg:px-4 lg:py-3 overflow-x-auto min-w-0">
-    <span class="terminal-prompt font-mono font-black {#if promptColor == 'muted'}text-[#8fa2bc]{:else}text-[#10b981]{/if} text-sm shrink-0 select-none"><if={prompt}>{prompt}<else>$</if></span>
+    <span class="terminal-prompt font-mono font-black {promptColor == 'muted' ? 'text-[#8fa2bc]' : 'text-[#10b981]'} text-sm shrink-0 select-none"><if={prompt}>{prompt}<else>$</if></span>
     <code class="terminal-code font-mono text-xs sm:text-[13px] font-bold text-[#fafaf9] whitespace-nowrap overflow-x-auto flex-1 min-w-0"><if={command}>{command}<else if={body}>{body}</if></code>
     <if={(!title && command && !hideCopy)}>
       <button type="button"

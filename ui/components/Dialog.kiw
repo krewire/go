@@ -1,4 +1,4 @@
-<dialog class="kiw-dialog {class}" {#if id}id="{id}"{/if} aria-modal="true" data-kiw-component="Dialog">
+<dialog class="kiw-dialog {class}" id?={id} aria-modal="true" data-kiw-component="Dialog">
   <div class="kiw-dialog-box">
     <if={title || !hideClose}>
     <div class="kiw-dialog-head">

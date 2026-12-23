@@ -1,5 +1,5 @@
-<div class="kiw-hstack {#if gap}kiw-gap-{gap}{:else}kiw-gap-md{/if} {#if align}kiw-align-{align}{:else}kiw-align-center{/if} {#if justify}kiw-justify-{justify}{/if} {#if noWrap || nowrap}kiw-nowrap{:else}kiw-wrap{/if} {class}"
-     {#if id}id="{id}"{/if}
+<div class="kiw-hstack {gap ? 'kiw-gap-' + gap : 'kiw-gap-md'} {align ? 'kiw-align-' + align : 'kiw-align-center'} {justify ? 'kiw-justify-' + justify : ''} {noWrap || nowrap ? 'kiw-nowrap' : 'kiw-wrap'} {class}"
+     id?={id}
      data-kiw-component="HStack">
   {body}
 </div>

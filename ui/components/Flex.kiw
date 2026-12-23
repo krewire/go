@@ -1,5 +1,5 @@
-<div class="kiw-flex {#if direction}kiw-flex-{direction}{:else}kiw-flex-row{/if} {#if gap}kiw-flex-gap-{gap}{:else}kiw-flex-gap-md{/if} {#if align}kiw-flex-align-{align}{:else}kiw-flex-align-center{/if} {#if justify}kiw-flex-justify-{justify}{/if} {#if wrap}kiw-flex-wrap{/if} {class}"
-     {#if id}id="{id}"{/if}
+<div class="kiw-flex {direction ? 'kiw-flex-' + direction : 'kiw-flex-row'} {gap ? 'kiw-flex-gap-' + gap : 'kiw-flex-gap-md'} {align ? 'kiw-flex-align-' + align : 'kiw-flex-align-center'} {justify ? 'kiw-flex-justify-' + justify : ''} {wrap ? 'kiw-flex-wrap' : ''} {class}"
+     id?={id}
      data-kiw-component="Flex">
   {body}
 </div>

@@ -1,3 +1,3 @@
-<div class="split-pane {#if class}{class}{/if}" {#if id}id="{id}"{/if} data-kiw-component="SplitPane">
+<div class="split-pane {class}" id?={id} data-kiw-component="SplitPane">
   {body}
 </div>

@@ -1,4 +1,4 @@
-<fieldset class="kiw-checklist {class}" {#if id}id="{id}"{/if} data-kiw-component="Checklist">
+<fieldset class="kiw-checklist {class}" id?={id} data-kiw-component="Checklist">
   <if={legend}><legend class="kiw-checklist-legend">{legend}</legend></if>
   <if={description}><p class="kiw-checklist-desc">{description}</p></if>
   <div class="kiw-checklist-items">
@@ -6,10 +6,10 @@
     <label class="kiw-checklist-item">
       <input
         type="checkbox"
-        name="{#if name}{name}{:else}items{/if}"
+        name="{name ? name : 'items'}"
         value="{item.value}"
-        {#if item.checked}checked{/if}
-        {#if item.disabled}disabled{/if}
+        checked?={item.checked}
+        disabled?={item.disabled}
         class="kiw-checklist-input"
       >
       <span class="kiw-checklist-content">

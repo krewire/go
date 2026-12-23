@@ -1,6 +1,6 @@
-<div class="kiw-sec kiw-sec-divider{#if spacing} kiw-sp-{spacing}{/if}{#if background} kiw-bg-{background}{/if}{#if width} kiw-w-{width}{/if}{#if visibleOn} kiw-vis-{visibleOn}{/if}{#if class} {class}{/if}" {#if id}id="{id}"{/if} data-kiw-component="SectionDivider">
+<div class="kiw-sec kiw-sec-divider{spacing ? ' kiw-sp-' + spacing : ''}{background ? ' kiw-bg-' + background : ''}{width ? ' kiw-w-' + width : ''}{visibleOn ? ' kiw-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-kiw-component="SectionDivider">
   <div class="kiw-sec-inner">
-    <hr class="kiw-sdiv kiw-sdiv-{#if variant}{variant}{:else}solid{/if}">
+    <hr class="kiw-sdiv kiw-sdiv-{variant ? variant : 'solid'}">
   </div>
 </div>
 

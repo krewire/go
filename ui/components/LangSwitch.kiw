@@ -1,8 +1,8 @@
 <button type="button"
         class="lang-switch btn btn-outline {class}"
-        {#if id}id="{id}"{/if}
+        id?={id}
         data-lang-toggle=""
-        aria-label="{#if label}{label}{:else}Toggle language{/if}"
+        aria-label="{label ? label : 'Toggle language'}"
 
         data-kiw-component="LangSwitch">
   <span class="lang-icon" aria-hidden="true"><if={icon}>{icon}<else>🌐</if></span>

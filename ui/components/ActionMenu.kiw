@@ -1,5 +1,5 @@
-<details class="action-menu {class}" {#if id}id="{id}"{/if} data-kiw-component="ActionMenu">
-  <summary class="action-menu-trigger" aria-label="{#if ariaLabel}{ariaLabel}{:else}Action options{/if}">
+<details class="action-menu {class}" id?={id} data-kiw-component="ActionMenu">
+  <summary class="action-menu-trigger" aria-label="{ariaLabel ? ariaLabel : 'Action options'}">
     <if={trigger}>
       {trigger}
     <else>
@@ -12,7 +12,7 @@
       </button>
     </if>
   </summary>
-  <div class="action-menu-content {#if align == 'left'}align-left{:else}align-right{/if}">
+  <div class="action-menu-content {align == 'left' ? 'align-left' : 'align-right'}">
     <div class="action-menu-box">
       <if={body}>
         {body}
@@ -21,12 +21,12 @@
           <if={item.divider}>
             <div class="action-menu-divider"></div>
           <else if={item.onClick || item.onclick}>
-            <button type="button" class="action-menu-item action-menu-action {#if item.error}item-error{/if}" onclick="{#if item.onClick}{item.onClick}{:else}{item.onclick}{/if}">
+            <button type="button" class="action-menu-item action-menu-action {item.error ? 'item-error' : ''}" onclick="{item.onClick ? item.onClick : item.onclick}">
               <if={item.icon}><span class="item-icon">{item.icon}</span></if>
               <span class="item-label">{item.label}</span>
             </button>
           <else>
-            <a href="{item.href}" class="action-menu-item {#if item.error}item-error{/if}" {#if item.target}target="{item.target}" rel="noopener"{/if}>
+            <a href="{item.href}" class="action-menu-item {item.error ? 'item-error' : ''}" target?={item.target} rel?={item.target ? 'noopener' : ''}>
               <if={item.icon}><span class="item-icon">{item.icon}</span></if>
               <span class="item-label">{item.label}</span>
             </a>

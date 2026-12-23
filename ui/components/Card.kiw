@@ -1,5 +1,5 @@
 <if={href}>
-<a href="{href}" class="{{class "card" .Variant "default" .Class}} card-clickable" {#if id}id="{id}"{/if} {#if target}target="{target}" rel="noopener"{/if} data-kiw-component="Card">
+<a href="{href}" class="{{class "card" .Variant "default" .Class}} card-clickable" id?={id} target?={target} rel?={target ? 'noopener' : ''} data-kiw-component="Card">
   <if={media}>
   <div class="card-media">{media}</div>
   <else if={image}>
@@ -31,7 +31,7 @@
   </if>
 </a>
 <else>
-<div class="{{class "card" .Variant "default" .Class}}" {#if id}id="{id}"{/if} data-kiw-component="Card">
+<div class="{{class "card" .Variant "default" .Class}}" id?={id} data-kiw-component="Card">
   <if={media}>
   <div class="card-media">{media}</div>
   <else if={image}>

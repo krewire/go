@@ -1,11 +1,11 @@
 <if={as == "span"}>
-<span class="kiw-text {#if size}kiw-text-{size}{/if} {#if color}kiw-text-{color}{/if} {#if weight}kiw-text-{weight}{/if} {class}" {#if id}id="{id}"{/if} data-kiw-component="Text"><if={body}>{body}<else>{text}</if></span>
+<span class="kiw-text {size ? 'kiw-text-' + size : ''} {color ? 'kiw-text-' + color : ''} {weight ? 'kiw-text-' + weight : ''} {class}" id?={id} data-kiw-component="Text"><if={body}>{body}<else>{text}</if></span>
 <else if={as == "small"}>
-<small class="kiw-text {#if size}kiw-text-{size}{:else}kiw-text-sm{/if} {#if color}kiw-text-{color}{/if} {#if weight}kiw-text-{weight}{/if} {class}" {#if id}id="{id}"{/if} data-kiw-component="Text"><if={body}>{body}<else>{text}</if></small>
+<small class="kiw-text {size ? 'kiw-text-' + size : 'kiw-text-sm'} {color ? 'kiw-text-' + color : ''} {weight ? 'kiw-text-' + weight : ''} {class}" id?={id} data-kiw-component="Text"><if={body}>{body}<else>{text}</if></small>
 <else if={as == "strong"}>
-<strong class="kiw-text {#if size}kiw-text-{size}{/if} {#if color}kiw-text-{color}{/if} kiw-text-bold {class}" {#if id}id="{id}"{/if} data-kiw-component="Text"><if={body}>{body}<else>{text}</if></strong>
+<strong class="kiw-text {size ? 'kiw-text-' + size : ''} {color ? 'kiw-text-' + color : ''} kiw-text-bold {class}" id?={id} data-kiw-component="Text"><if={body}>{body}<else>{text}</if></strong>
 <else>
-<p class="kiw-text {#if size}kiw-text-{size}{/if} {#if color}kiw-text-{color}{/if} {#if weight}kiw-text-{weight}{/if} {class}" {#if id}id="{id}"{/if} data-kiw-component="Text"><if={body}>{body}<else>{text}</if></p>
+<p class="kiw-text {size ? 'kiw-text-' + size : ''} {color ? 'kiw-text-' + color : ''} {weight ? 'kiw-text-' + weight : ''} {class}" id?={id} data-kiw-component="Text"><if={body}>{body}<else>{text}</if></p>
 </if>
 
 <style>

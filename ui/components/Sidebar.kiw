@@ -1,4 +1,4 @@
-<aside class="site-sidebar {class}" id="{#if id}{id}{:else}site-sidebar{/if}" aria-label="{#if label}{label}{:else}Sidebar{/if}" data-kiw-component="Sidebar">
+<aside class="site-sidebar {class}" id="{id ? id : 'site-sidebar'}" aria-label="{label ? label : 'Sidebar'}" data-kiw-component="Sidebar">
   <if={head}>
     {head}
   <else if={header}>
@@ -6,7 +6,7 @@
   <else>
     <div class="sidebar-head flex items-center justify-between mb-3">
       <span class="sidebar-title text-xs font-black tracking-wider uppercase text-muted dark:text-muted-dark"><if={title}>{title}<else>Navigate</if></span>
-      <button class="md:hidden btn w-8 h-8 p-0 min-h-0 flex items-center justify-center text-lg sidebar-close" id="{#if id}{id}{:else}site-sidebar{/if}-close" aria-label="Close navigation">×</button>
+      <button class="md:hidden btn w-8 h-8 p-0 min-h-0 flex items-center justify-center text-lg sidebar-close" id="{id ? id : 'site-sidebar'}-close" aria-label="Close navigation">×</button>
     </div>
   </if>
 
@@ -18,7 +18,7 @@
     <SideMenu showDocMenu=true />
   </if>
 </aside>
-<div class="sidebar-overlay" id="{#if id}{id}{:else}site-sidebar{/if}-overlay" aria-hidden="true"></div>
+<div class="sidebar-overlay" id="{id ? id : 'site-sidebar'}-overlay" aria-hidden="true"></div>
 
 <style>
 .site-sidebar {

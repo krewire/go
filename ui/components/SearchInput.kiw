@@ -4,9 +4,9 @@
     type="search"
     name="{name}"
     class="search-field"
-    placeholder="{#if placeholder}{placeholder}{:else}Search documentation, components...{/if}"
-    {#if id}id="{id}"{/if}
-    {#if value}value="{value}"{/if}
+    placeholder="{placeholder ? placeholder : 'Search documentation, components...'}"
+    id?={id}
+    value?={value}
     autocomplete="off"
     spellcheck="false"
   />

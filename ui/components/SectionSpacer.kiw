@@ -1,4 +1,4 @@
-<div class="kiw-sec kiw-sec-spacer kiw-ssp-{#if size}{size}{:else}md{/if}{#if spacing} kiw-sp-{spacing}{/if}{#if background} kiw-bg-{background}{/if}{#if width} kiw-w-{width}{/if}{#if visibleOn} kiw-vis-{visibleOn}{/if}{#if class} {class}{/if}" {#if id}id="{id}"{/if} aria-hidden="true" data-kiw-component="SectionSpacer"></div>
+<div class="kiw-sec kiw-sec-spacer kiw-ssp-{size ? size : 'md'}{spacing ? ' kiw-sp-' + spacing : ''}{background ? ' kiw-bg-' + background : ''}{width ? ' kiw-w-' + width : ''}{visibleOn ? ' kiw-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} aria-hidden="true" data-kiw-component="SectionSpacer"></div>
 
 <style>
 .kiw-sec.kiw-sec-spacer { padding: 0; }

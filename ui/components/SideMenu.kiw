@@ -1,4 +1,4 @@
-<nav class="side-menu {class}" id="{#if id}{id}{:else}site-toc{/if}" aria-label="{#if label}{label}{:else}Documentation Table of Contents{/if}">
+<nav class="side-menu {class}" id="{id ? id : 'site-toc'}" aria-label="{label ? label : 'Documentation Table of Contents'}">
   <if={body}>
     {body}
   <else if={groups}>

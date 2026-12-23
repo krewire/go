@@ -1,4 +1,4 @@
-<section class="kiw-sec kiw-sec-carousel{#if spacing} kiw-sp-{spacing}{/if}{#if background} kiw-bg-{background}{/if}{#if width} kiw-w-{width}{/if}{#if visibleOn} kiw-vis-{visibleOn}{/if}{#if class} {class}{/if}" {#if id}id="{id}"{/if} aria-roledescription="carousel" aria-label="{#if label}{label}{:else}Carousel{/if}" data-kiw-component="SectionCarousel">
+<section class="kiw-sec kiw-sec-carousel{spacing ? ' kiw-sp-' + spacing : ''}{background ? ' kiw-bg-' + background : ''}{width ? ' kiw-w-' + width : ''}{visibleOn ? ' kiw-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} aria-roledescription="carousel" aria-label="{label ? label : 'Carousel'}" data-kiw-component="SectionCarousel">
   <div class="kiw-sec-inner kiw-scar">
     <div class="kiw-scar-track" id="{id}-track" tabindex="0">
       <for item, i in={items}>
@@ -9,7 +9,7 @@
       <button type="button" class="kiw-scar-btn kiw-scar-prev" aria-controls="{id}-track" aria-label="Previous slide" hidden>&#8249;</button>
       <ol class="kiw-scar-pager">
         <for item, i in={items}>
-          <li><a class="kiw-scar-dot" href="#{id}-slide-{i}" aria-label="{item.label}"{#if i == 0} aria-current="true"{/if}></a></li>
+          <li><a class="kiw-scar-dot" href="#{id}-slide-{i}" aria-label="{item.label}"aria-current?={i == 0 ? 'true' : ''}></a></li>
         </for>
       </ol>
       <button type="button" class="kiw-scar-btn kiw-scar-next" aria-controls="{id}-track" aria-label="Next slide" hidden>&#8250;</button>

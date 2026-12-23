@@ -12,9 +12,9 @@ description: "Two-Factor authentication challenge page for Krewire ID"
       <p class="auth-subtitle">Masukkan 6 digit kode dari aplikasi Google Authenticator atau kode cadangan Anda.</p>
     </div>
 
-    {{ if .ErrorMessage }}
+    <if={errorMessage}>
       <div class="alert alert-danger">{{ .ErrorMessage }}</div>
-    {{ end }}
+    </if>
 
     <form method="POST" action="/2fa/challenge">
       <input type="hidden" name="csrf_token" value="{{ .CSRFToken }}">

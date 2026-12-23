@@ -1,8 +1,8 @@
-<div class="kiw-box {#if variant}kiw-box-{variant}{/if} {class}"
+<div class="kiw-box {variant ? 'kiw-box-' + variant : ''} {class}"
      class:kiw-box-shadow={shadow}
      class:kiw-box-border={border}
      class:kiw-box-rounded={rounded}
-     {#if id}id="{id}"{/if}
+     id?={id}
      data-kiw-component="Box">
   {body}
 </div>

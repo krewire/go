@@ -78,3 +78,27 @@ func TestDesugarTagControlFlow(t *testing.T) {
 		}
 	}
 }
+
+func TestDesugarNestedTernary(t *testing.T) {
+	in := `<aside role="{role ? role : variant == 'error' ? 'alert' : 'note'}"></aside>`
+	got, err := DesugarTemplate(in)
+	if err != nil {
+		t.Fatalf("DesugarTemplate error = %v", err)
+	}
+	want := `<aside role="{{if .Role}}{{.Role}}{{else}}{{if eq .Variant "error"}}alert{{else}}note{{end}}{{end}}"></aside>`
+	if strings.TrimSpace(got) != want {
+		t.Errorf("got %q, want %q", strings.TrimSpace(got), want)
+	}
+}
+
+func TestDesugarGoTemplatePrefixExpr(t *testing.T) {
+	in := `<if={index $.Content.Stale $c.Slug}><for item in={index $.Content.Stale $c.Slug}><li>{item}</li></for></if>`
+	got, err := DesugarTemplate(in)
+	if err != nil {
+		t.Fatalf("DesugarTemplate error = %v", err)
+	}
+	want := `{{if index $.Content.Stale $c.Slug}}{{range $item := index $.Content.Stale $c.Slug}}<li>{{$item}}</li>{{end}}{{end}}`
+	if strings.TrimSpace(got) != want {
+		t.Errorf("got %q, want %q", strings.TrimSpace(got), want)
+	}
+}

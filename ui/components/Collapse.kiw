@@ -1,9 +1,9 @@
 <!-- Built on <details> so disclosure works with no JavaScript and stays
      keyboard- and screen-reader-accessible for free. Open is the initial state. -->
-<details class="kiw-collapse {#if variant}kiw-collapse-{variant}{/if} {class}"
-         {#if id}id="{id}"{/if}
-         {#if open}open{/if}
-         {#if name}name="{name}"{/if}
+<details class="kiw-collapse {variant ? 'kiw-collapse-' + variant : ''} {class}"
+         id?={id}
+         open?={open}
+         name?={name}
          data-kiw-component="Collapse">
   <summary class="kiw-collapse-summary">
     <if={summary}>

@@ -1,8 +1,8 @@
-<span class="kiw-tooltip {#if placement}kiw-tooltip-{placement}{:else}kiw-tooltip-top{/if} {class}"
-      {#if id}id="{id}"{/if}
+<span class="kiw-tooltip {placement ? 'kiw-tooltip-' + placement : 'kiw-tooltip-top'} {class}"
+      id?={id}
       tabindex="0"
       role="tooltip"
-      aria-label="{#if text}{text}{:else if tip}{tip}{:else if content}{content}{:else if title}{title}{/if}"
+      aria-label="{text ? text : tip ? tip : content ? content : title ? title : ''}"
       data-kiw-component="Tooltip">{body}</span>
 
 <style>

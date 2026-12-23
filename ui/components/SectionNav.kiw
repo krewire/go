@@ -1,9 +1,9 @@
-<div class="kiw-sec kiw-sec-nav{#if spacing} kiw-sp-{spacing}{/if}{#if background} kiw-bg-{background}{/if}{#if width} kiw-w-{width}{/if}{#if visibleOn} kiw-vis-{visibleOn}{/if}{#if class} {class}{/if}" {#if id}id="{id}"{/if} data-kiw-component="SectionNav">
+<div class="kiw-sec kiw-sec-nav{spacing ? ' kiw-sp-' + spacing : ''}{background ? ' kiw-bg-' + background : ''}{width ? ' kiw-w-' + width : ''}{visibleOn ? ' kiw-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-kiw-component="SectionNav">
   <div class="kiw-sec-inner">
-    <nav class="kiw-snav{#if align} kiw-al-{align}{/if}" aria-label="{#if label}{label}{:else}Page{/if}">
+    <nav class="kiw-snav{align ? ' kiw-al-' + align : ''}" aria-label="{label ? label : 'Page'}">
       <ul class="kiw-snav-list" role="list">
         <for item in={items}>
-          <li><a class="kiw-snav-link" href="{item.href}"{#if item.current} aria-current="page"{/if}>{item.label}</a></li>
+          <li><a class="kiw-snav-link" href="{item.href}"aria-current?={item.current ? 'page' : ''}>{item.label}</a></li>
         </for>
       </ul>
     </nav>

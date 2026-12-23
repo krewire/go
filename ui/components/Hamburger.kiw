@@ -1,11 +1,11 @@
 <button
   type="button"
-  class="hamburger {#if class}{class}{:else if Class}{Class}{/if}"
-  {#if id}id="{id}"{:else if ID}id="{ID}"{/if}
-  aria-label="{#if label}{label}{:else if Label}{Label}{:else}Toggle navigation{/if}"
-  aria-expanded="{#if expanded}{expanded}{:else if Expanded}{Expanded}{:else}false{/if}"
-  {#if controls}aria-controls="{controls}"{:else if Controls}aria-controls="{Controls}"{/if}
-  {#if dataDrawerToggle}data-kui-drawer-toggle="{dataDrawerToggle}"{:else if DataDrawerToggle}data-kui-drawer-toggle="{DataDrawerToggle}"{:else if controls}data-kui-drawer-toggle="{controls}"{:else if Controls}data-kui-drawer-toggle="{Controls}"{/if}
+  class="hamburger {class ? class : Class ? Class : ''}"
+  id?={id ? id : ID}
+  aria-label="{label ? label : Label ? Label : 'Toggle navigation'}"
+  aria-expanded="{expanded ? expanded : Expanded ? Expanded : 'false'}"
+  aria-controls?={controls ? controls : Controls}
+  data-kui-drawer-toggle?={dataDrawerToggle ? dataDrawerToggle : DataDrawerToggle ? DataDrawerToggle : controls ? controls : Controls}
   data-kiw-component="Hamburger">
   <span class="hamburger-box" aria-hidden="true">
     <span class="hamburger-line line-1"></span>

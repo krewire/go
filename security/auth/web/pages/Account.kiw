@@ -20,11 +20,11 @@ description: "Signed-in account overview and session management page for Krewire
       <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; font-size: 0.9rem; font-weight: 700; padding: 0.75rem 0; border-bottom: 1.5px solid rgba(11,31,59,0.12);">
         <span style="color: var(--fg-muted, #57677d);">Verifikasi dua langkah</span>
         <span>
-          {{ if .MFAEnabled }}
+          <if={mFAEnabled}>
             <span class="badge badge-green" style="padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 800; border: 1.5px solid var(--border, #0B1F3B);">Aktif</span>
-          {{ else }}
+          <else>
             <a href="/2fa/setup" class="form-link">Aktifkan</a>
-          {{ end }}
+          </if>
         </span>
       </div>
     </div>

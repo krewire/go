@@ -34,6 +34,8 @@ var (
 	blockRe       = regexp.MustCompile(`\{(?:#if|:else\s+if)\s+([^}]*)\}`)
 	elemBlockRe   = regexp.MustCompile(`<(?:if|else\s+if)=\{([^}]*)\}>`)
 	eachRe        = regexp.MustCompile(`\{#each\s+([\w$.]+)\s+as\s+([\w$]+)(?:\s*,\s*([\w$]+))?\s*\}`)
+	optAttrRe     = regexp.MustCompile(`[a-zA-Z0-9_:-]+\?=\{([^}]*)\}`)
+	ternaryExprRe = regexp.MustCompile(`\{([^}]*\?[^}]*:[^}]*)\}`)
 	forTagRe      = regexp.MustCompile(`<for\s+([A-Za-z_$][\w$]*)(?:\s*,\s*([A-Za-z_$][\w$]*))?\s+in=\{([\w$.]+)\}\s*>`)
 	interpRe      = regexp.MustCompile(`\{\s*([A-Za-z_][\w$]*(?:\.[\w$]+)*)\s*\}`)
 	identRe       = regexp.MustCompile(`[A-Za-z_$][\w$]*(?:\.[\w$]+)*`)
@@ -130,6 +132,16 @@ func Analyze(name, src string) Facts {
 		}
 	}
 	for _, m := range elemBlockRe.FindAllStringSubmatch(mk, -1) {
+		for _, id := range identRe.FindAllString(stringLitRe.ReplaceAllString(m[1], ""), -1) {
+			add(id)
+		}
+	}
+	for _, m := range optAttrRe.FindAllStringSubmatch(mk, -1) {
+		for _, id := range identRe.FindAllString(stringLitRe.ReplaceAllString(m[1], ""), -1) {
+			add(id)
+		}
+	}
+	for _, m := range ternaryExprRe.FindAllStringSubmatch(mk, -1) {
 		for _, id := range identRe.FindAllString(stringLitRe.ReplaceAllString(m[1], ""), -1) {
 			add(id)
 		}

@@ -1,5 +1,5 @@
-<div class="kiw-stack {#if direction}kiw-stack-{direction}{:else}kiw-stack-col{/if} {#if gap}kiw-stack-gap-{gap}{:else}kiw-stack-gap-md{/if} {#if align}kiw-stack-align-{align}{/if} {#if justify}kiw-stack-justify-{justify}{/if} {#if wrap}kiw-stack-wrap{/if} {class}"
-     {#if id}id="{id}"{/if}
+<div class="kiw-stack {direction ? 'kiw-stack-' + direction : 'kiw-stack-col'} {gap ? 'kiw-stack-gap-' + gap : 'kiw-stack-gap-md'} {align ? 'kiw-stack-align-' + align : ''} {justify ? 'kiw-stack-justify-' + justify : ''} {wrap ? 'kiw-stack-wrap' : ''} {class}"
+     id?={id}
      data-kiw-component="Stack">
   {body}
 </div>
