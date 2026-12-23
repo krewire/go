@@ -14,18 +14,17 @@ import (
 
 // User represents an authenticated identity in Krewire Auth.
 type User struct {
-	ID                    string    `json:"id"`
-	TenantID              string    `json:"tenant_id"`
-	Email                 string    `json:"email"`
-	Name                  string    `json:"name"`
-	PasswordHash          string    `json:"-"`
-	MFAEnabled            bool      `json:"mfa_enabled"`
-	MFASecret             string    `json:"-"`
-	Roles                 []string  `json:"roles"`
-	IsSuperAdmin          bool      `json:"is_superadmin,omitempty"`
-	SuperAdminLicenseHash string    `json:"-"`
-	Status                string    `json:"status"` // "active", "suspended", "pending"
-	CreatedAt             time.Time `json:"created_at"`
+	ID           string    `json:"id"`
+	TenantID     string    `json:"tenant_id"`
+	Email        string    `json:"email"`
+	Name         string    `json:"name"`
+	PasswordHash string    `json:"-"`
+	MFAEnabled   bool      `json:"mfa_enabled"`
+	MFASecret    string    `json:"-"`
+	Roles        []string  `json:"roles"`
+	IsSuperAdmin bool      `json:"is_superadmin,omitempty"`
+	Status       string    `json:"status"` // "active", "suspended", "pending"
+	CreatedAt    time.Time `json:"created_at"`
 }
 
 // Session represents an active login session.

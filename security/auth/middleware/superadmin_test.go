@@ -150,18 +150,23 @@ func TestPermanentHashedSuperAdminLicense(t *testing.T) {
 	users := identity.NewMemoryUserStore()
 	sessions := identity.NewMemorySessionStore()
 
-	appKey := "base64:9xKp3vM8qR2wZ5tY7uN1aB4cD6eF8gH0jK2lM4nP6qS="
-	otherKey := "base64:0zYx8wV6uT4sR2qP0oN8mL6kJ4iH2gF0eD8cB6aZ4yX="
-	plain, hash, err := identity.GenerateLicense("admin@krewire.com", appKey)
+	appKey, signingKey, err := identity.GenerateLicenseKeyPair()
 	if err != nil {
-		t.Fatalf("GeneratePermanentSuperAdminLicense: %v", err)
+		t.Fatalf("GenerateLicenseKeyPair: %v", err)
+	}
+	otherKey, _, err := identity.GenerateLicenseKeyPair()
+	if err != nil {
+		t.Fatalf("GenerateLicenseKeyPair: %v", err)
+	}
+	plain, err := identity.SignLicense("admin@krewire.com", identity.TierPlatform, signingKey)
+	if err != nil {
+		t.Fatalf("SignLicense: %v", err)
 	}
 	adminUser := &identity.User{
-		TenantID:              "default",
-		Email:                 "admin@krewire.com",
-		IsSuperAdmin:          true,
-		SuperAdminLicenseHash: hash,
-		Status:                "active",
+		TenantID:     "default",
+		Email:        "admin@krewire.com",
+		IsSuperAdmin: true,
+		Status:       "active",
 	}
 	_ = users.CreateUser(ctx, adminUser)
 	_ = sessions.Create(ctx, &identity.Session{ID: "s_admin", UserID: adminUser.ID, ExpiresAt: time.Now().Add(time.Hour)})

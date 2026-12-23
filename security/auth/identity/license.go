@@ -1,15 +1,20 @@
 package identity
 
 import (
+	"crypto/ed25519"
 	"crypto/rand"
-	"crypto/sha256"
-	"crypto/subtle"
-	"encoding/hex"
+	"encoding/base64"
+	"encoding/json"
 	"fmt"
 	"strings"
+	"time"
 )
 
-const licensePrefix = "krw_lic_"
+const (
+	licensePrefix    = "krw_lic_"
+	privateKeyPrefix = "krw_priv_"
+	appKeyPrefix     = "base64:"
+)
 
 // Canonical license tiers supported by KREWIRE_LICENSE_KEY.
 const (
@@ -19,40 +24,117 @@ const (
 	TierPlatform   = "platform"
 )
 
-// HashLicense derives an APP_KEY- and subject-bound SHA-256 digest for a
-// unified KREWIRE_LICENSE_KEY. Only the returned hash should be persisted.
-func HashLicense(subject, appKey, plaintext string) string {
+// LicenseClaims represents the verified payload inside a signed KREWIRE_LICENSE_KEY.
+type LicenseClaims struct {
+	Subject  string `json:"sub"`
+	Tier     string `json:"tier"`
+	IssuedAt int64  `json:"iat"`
+}
+
+// GenerateLicenseKeyPair generates an Ed25519 asymmetric keypair:
+//   - appKey ("base64:..."): the public verification key stored as APP_KEY on the server.
+//   - signingKey ("krw_priv_..."): the private signing key kept offline by the issuer.
+func GenerateLicenseKeyPair() (appKey, signingKey string, err error) {
+	pub, priv, err := ed25519.GenerateKey(rand.Reader)
+	if err != nil {
+		return "", "", fmt.Errorf("generate ed25519 keypair: %w", err)
+	}
+	appKey = appKeyPrefix + base64.StdEncoding.EncodeToString(pub)
+	signingKey = privateKeyPrefix + base64.RawURLEncoding.EncodeToString(priv)
+	return appKey, signingKey, nil
+}
+
+// SignLicense creates a self-contained Ed25519-signed KREWIRE_LICENSE_KEY for
+// subject and tier using the offline signingKey. No separate hash is required.
+func SignLicense(subject, tier, signingKey string) (string, error) {
+	priv, err := parseSigningKey(signingKey)
+	if err != nil {
+		return "", err
+	}
 	sub := strings.ToLower(strings.TrimSpace(subject))
-	key := strings.TrimSpace(appKey)
-	if key == "" {
-		key = "default"
+	if sub == "" {
+		return "", fmt.Errorf("license subject is required")
 	}
-	payload := "krewire-license:v1:" + sub + ":" + key + ":" + strings.TrimSpace(plaintext)
-	sum := sha256.Sum256([]byte(payload))
-	return hex.EncodeToString(sum[:])
+	t := strings.ToLower(strings.TrimSpace(tier))
+	if t == "" {
+		t = TierPlatform
+	}
+	claims := LicenseClaims{
+		Subject:  sub,
+		Tier:     t,
+		IssuedAt: time.Now().UTC().Unix(),
+	}
+	rawPayload, err := json.Marshal(claims)
+	if err != nil {
+		return "", err
+	}
+	encodedPayload := base64.RawURLEncoding.EncodeToString(rawPayload)
+	sig := ed25519.Sign(priv, []byte(encodedPayload))
+	return licensePrefix + encodedPayload + "." + base64.RawURLEncoding.EncodeToString(sig), nil
 }
 
-// GenerateLicense creates a new random KREWIRE_LICENSE_KEY bound to subject
-// and appKey, returning both the plaintext key and its SHA-256 hash.
-func GenerateLicense(subject, appKey string) (plaintext, hash string, err error) {
-	buf := make([]byte, 24)
-	if _, err := rand.Read(buf); err != nil {
-		return "", "", fmt.Errorf("generate license: %w", err)
+// VerifyLicense verifies licenseKey directly against the server's public APP_KEY
+// (just like SSH public key verification) and ensures the signed subject matches.
+func VerifyLicense(subject, appKey, licenseKey string) (*LicenseClaims, bool) {
+	pub, err := parseAppPublicKey(appKey)
+	if err != nil {
+		return nil, false
 	}
-	plaintext = licensePrefix + hex.EncodeToString(buf)
-	hash = HashLicense(subject, appKey, plaintext)
-	return plaintext, hash, nil
+	tok := strings.TrimSpace(licenseKey)
+	if !strings.HasPrefix(tok, licensePrefix) {
+		return nil, false
+	}
+	body := strings.TrimPrefix(tok, licensePrefix)
+	dot := strings.IndexByte(body, '.')
+	if dot <= 0 || dot >= len(body)-1 {
+		return nil, false
+	}
+	encodedPayload := body[:dot]
+	encodedSig := body[dot+1:]
+
+	sig, err := base64.RawURLEncoding.DecodeString(encodedSig)
+	if err != nil || len(sig) != ed25519.SignatureSize {
+		return nil, false
+	}
+	if !ed25519.Verify(pub, []byte(encodedPayload), sig) {
+		return nil, false
+	}
+	rawPayload, err := base64.RawURLEncoding.DecodeString(encodedPayload)
+	if err != nil {
+		return nil, false
+	}
+	var claims LicenseClaims
+	if err := json.Unmarshal(rawPayload, &claims); err != nil {
+		return nil, false
+	}
+	if sub := strings.ToLower(strings.TrimSpace(subject)); sub != "" && !strings.EqualFold(claims.Subject, sub) {
+		return nil, false
+	}
+	return &claims, true
 }
 
-// VerifyLicense checks in constant time whether plaintext matches expectedHash
-// for the given subject and appKey.
-func VerifyLicense(subject, appKey, plaintext, expectedHash string) bool {
-	if strings.TrimSpace(plaintext) == "" || strings.TrimSpace(expectedHash) == "" {
-		return false
+func parseAppPublicKey(appKey string) (ed25519.PublicKey, error) {
+	s := strings.TrimSpace(appKey)
+	s = strings.TrimPrefix(s, appKeyPrefix)
+	b, err := base64.StdEncoding.DecodeString(s)
+	if err != nil {
+		b, err = base64.RawURLEncoding.DecodeString(s)
 	}
-	actual := HashLicense(subject, appKey, plaintext)
-	if len(actual) != len(expectedHash) {
-		return false
+	if err != nil || len(b) != ed25519.PublicKeySize {
+		return nil, fmt.Errorf("invalid Ed25519 APP_KEY public key")
 	}
-	return subtle.ConstantTimeCompare([]byte(actual), []byte(strings.ToLower(strings.TrimSpace(expectedHash)))) == 1
+	return ed25519.PublicKey(b), nil
+}
+
+func parseSigningKey(signingKey string) (ed25519.PrivateKey, error) {
+	s := strings.TrimSpace(signingKey)
+	s = strings.TrimPrefix(s, privateKeyPrefix)
+	b, err := base64.RawURLEncoding.DecodeString(s)
+	if err != nil {
+		b, err = base64.StdEncoding.DecodeString(s)
+	}
+	if err != nil || len(b) != ed25519.PrivateKeySize {
+		return nil, fmt.Errorf("invalid Ed25519 signing private key")
+	}
+	return ed25519.PrivateKey(b), nil
 }

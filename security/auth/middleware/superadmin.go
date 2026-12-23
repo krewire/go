@@ -44,13 +44,11 @@ type SuperAdminConfig struct {
 	Enabled bool
 	// SuperAdminEmail is the single designated superadmin email (case-insensitive).
 	SuperAdminEmail string
-	// AppKey (APP_KEY) binds the permanent superadmin license hash to this system.
+	// AppKey (APP_KEY) is the Ed25519 public key verifying KREWIRE_LICENSE_KEY.
 	AppKey string
-	// LicenseKey is the runtime permanent license key presented by this system.
+	// LicenseKey is the signed KREWIRE_LICENSE_KEY credential.
 	LicenseKey string
-	// LicenseHash is the expected SHA-256 hash of the permanent superadmin license.
-	LicenseHash string
-	// RequireLicense enforces permanent license verification even if LicenseHash is unset.
+	// RequireLicense enforces signed KREWIRE_LICENSE_KEY verification against AppKey.
 	RequireLicense bool
 	Users          identity.UserStore
 	Sessions       identity.SessionStore
@@ -105,32 +103,26 @@ func GlobalSuperAdmin(cfg SuperAdminConfig) func(http.Handler) http.Handler {
 				}
 			}
 
-			// Verify permanent hashed superadmin license when configured or required.
-			if isSuper {
-				expectedHash := strings.TrimSpace(cfg.LicenseHash)
-				if expectedHash == "" && loadedUser != nil {
-					expectedHash = strings.TrimSpace(loadedUser.SuperAdminLicenseHash)
+			// Verify signed KREWIRE_LICENSE_KEY directly against public APP_KEY.
+			if isSuper && (cfg.RequireLicense || strings.TrimSpace(cfg.LicenseKey) != "") {
+				em := targetEmail
+				if loadedUser != nil && loadedUser.Email != "" {
+					em = loadedUser.Email
 				}
-				if cfg.RequireLicense || expectedHash != "" {
-					em := targetEmail
-					if loadedUser != nil && loadedUser.Email != "" {
-						em = loadedUser.Email
+				if _, ok := identity.VerifyLicense(em, cfg.AppKey, cfg.LicenseKey); !ok {
+					slog.Error("security: superadmin license verification failed", "email", em)
+					if sess != nil {
+						sess.IsSuperAdmin = false
+						sess.Roles = stripSuperAdminRole(sess.Roles)
 					}
-					if !identity.VerifyLicense(em, cfg.AppKey, cfg.LicenseKey, expectedHash) {
-						slog.Error("security: superadmin permanent license verification failed", "email", em)
-						if sess != nil {
-							sess.IsSuperAdmin = false
-							sess.Roles = stripSuperAdminRole(sess.Roles)
-						}
-						if id != nil {
-							id.IsSuperAdmin = false
-							id.Roles = stripSuperAdminRole(id.Roles)
-						}
-						w.Header().Set("Content-Type", "application/json")
-						w.WriteHeader(http.StatusForbidden)
-						_, _ = w.Write([]byte(`{"code":"forbidden","message":"invalid or missing permanent superadmin license"}`))
-						return
+					if id != nil {
+						id.IsSuperAdmin = false
+						id.Roles = stripSuperAdminRole(id.Roles)
 					}
+					w.Header().Set("Content-Type", "application/json")
+					w.WriteHeader(http.StatusForbidden)
+					_, _ = w.Write([]byte(`{"code":"forbidden","message":"invalid or missing KREWIRE_LICENSE_KEY"}`))
+					return
 				}
 			}
 
