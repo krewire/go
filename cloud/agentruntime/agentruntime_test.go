@@ -200,7 +200,7 @@ func TestAgentRuntime_SecretsScrubbedFromEnvironmentAndLogs(t *testing.T) {
 			"SAFE_VAR":          "regular_value",
 			"CLOUD_DB_SECRET":   "super_secret_db_pass",
 			"OIDC_CLIENT_KEY":   "private_token_abc",
-			"AUTH_BEARER_TOKEN": "kwp_secret_token",
+			"AUTH_BEARER_TOKEN": "krw_secret_token",
 		},
 	}
 
