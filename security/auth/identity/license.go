@@ -14,7 +14,22 @@ const (
 	licensePrefix    = "krw_lic_"
 	privateKeyPrefix = "krw_priv_"
 	appKeyPrefix     = "base64:"
+
+	// OfficialPublicKey is the single global Ed25519 root public key for Krewire
+	// official licenses. Only Krewire's issuer holds the matching KREWIRE_SIGNING_KEY.
+	OfficialPublicKey = "base64:sbAfyFzxbLvmNazBIc/tUtJSJGbaKocI3V17R5V9IHE="
 )
+
+// LicensePosture summarizes the runtime license and security posture of an application.
+// Unlicensed applications continue running on TierFree without advanced security guarantees.
+type LicensePosture struct {
+	Licensed         bool   `json:"licensed"`
+	Official         bool   `json:"official"`
+	Tier             string `json:"tier"`
+	Subject          string `json:"subject,omitempty"`
+	AdvancedSecurity bool   `json:"advanced_security"`
+	IssuedAt         int64  `json:"issued_at,omitempty"`
+}
 
 // Canonical license tiers supported by KREWIRE_LICENSE_KEY.
 const (
@@ -111,6 +126,45 @@ func VerifyLicense(subject, appKey, licenseKey string) (*LicenseClaims, bool) {
 		return nil, false
 	}
 	return &claims, true
+}
+
+// VerifyOfficialLicense verifies licenseKey strictly against Krewire's single
+// global OfficialPublicKey. Self-generated APP_KEY pairs cannot forge this.
+func VerifyOfficialLicense(subject, licenseKey string) (*LicenseClaims, bool) {
+	return VerifyLicense(subject, OfficialPublicKey, licenseKey)
+}
+
+// EvaluateLicensePosture evaluates KREWIRE_LICENSE_KEY offline (zero SPOF).
+// Applications without a license gracefully run on TierFree without advanced
+// security guarantees; official Krewire licenses enable AdvancedSecurity.
+func EvaluateLicensePosture(subject, appKey, licenseKey string) LicensePosture {
+	tok := strings.TrimSpace(licenseKey)
+	if tok == "" {
+		return LicensePosture{Tier: TierFree}
+	}
+	if claims, ok := VerifyOfficialLicense(subject, tok); ok {
+		return LicensePosture{
+			Licensed:         true,
+			Official:         true,
+			Tier:             claims.Tier,
+			Subject:          claims.Subject,
+			AdvancedSecurity: claims.Tier != TierFree,
+			IssuedAt:         claims.IssuedAt,
+		}
+	}
+	if strings.TrimSpace(appKey) != "" {
+		if claims, ok := VerifyLicense(subject, appKey, tok); ok {
+			return LicensePosture{
+				Licensed:         true,
+				Official:         false,
+				Tier:             claims.Tier,
+				Subject:          claims.Subject,
+				AdvancedSecurity: false,
+				IssuedAt:         claims.IssuedAt,
+			}
+		}
+	}
+	return LicensePosture{Tier: TierFree}
 }
 
 func parseAppPublicKey(appKey string) (ed25519.PublicKey, error) {
