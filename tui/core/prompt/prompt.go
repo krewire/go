@@ -121,13 +121,22 @@ func (p *IO) Info(message string) {
 // Warning prints a futuristic warning status line.
 func (p *IO) Warning(message string) {
 	_, out, t := p.normalize()
-	fmt.Fprintf(out, " %s %s\n", t.Paint("▲", term.ColorYellow, []term.Style{term.StyleBold}), term.Sanitize(message))
+	fmt.Fprintf(out, " %s %s\n", t.Paint("▲", term.ColorYellow, []term.Style{term.StyleBold}), t.Paint(term.Sanitize(message), term.ColorYellow, nil))
+}
+
+// Warn is a concise alias for Warning.
+func (p *IO) Warn(message string) { p.Warning(message) }
+
+// Success prints a futuristic success status line.
+func (p *IO) Success(message string) {
+	_, out, t := p.normalize()
+	fmt.Fprintf(out, " %s %s\n", t.Paint("✓", term.ColorGreen, []term.Style{term.StyleBold}), t.Paint(term.Sanitize(message), term.ColorGreen, nil))
 }
 
 // Error prints a futuristic error status line.
 func (p *IO) Error(message string) {
 	_, out, t := p.normalize()
-	fmt.Fprintf(out, " %s %s\n", t.Paint("✖", term.ColorRed, []term.Style{term.StyleBold}), term.Sanitize(message))
+	fmt.Fprintf(out, " %s %s\n", t.Paint("✖", term.ColorRed, []term.Style{term.StyleBold}), t.Paint(term.Sanitize(message), term.ColorRed, nil))
 }
 
 // TextOptions configures a Text or Password prompt.
