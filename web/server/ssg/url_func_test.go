@@ -38,4 +38,18 @@ func TestConfigSiteURLFunc(t *testing.T) {
 	if got := buf.String(); got != wantOverride {
 		t.Errorf("override got %q, want %q", got, wantOverride)
 	}
+
+	t.Setenv("STORAGE_URL", "")
+	sTmpl, err := template.New("s").Funcs(site.funcs).Parse(`<img src="{{storage "avatars/u1.png"}}">`)
+	if err != nil {
+		t.Fatalf("storage parse error = %v", err)
+	}
+	buf.Reset()
+	if err := sTmpl.Execute(&buf, nil); err != nil {
+		t.Fatalf("storage execute error = %v", err)
+	}
+	wantStorage := `<img src="https://staging.krewire.com/storage/avatars/u1.png">`
+	if got := buf.String(); got != wantStorage {
+		t.Errorf("storage got %q, want %q", got, wantStorage)
+	}
 }

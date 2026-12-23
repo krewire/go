@@ -31,6 +31,28 @@ func ServiceURL(service string, parts ...string) string {
 	return (URLResolver{}).ServiceURL(service, parts...)
 }
 
+// AssetURL resolves a static asset URL using ASSET_URL (or ASSETS_URL) first,
+// then built-in defaults for APP_ENV.
+func AssetURL(parts ...string) string {
+	return (URLResolver{}).AssetURL(parts...)
+}
+
+// StorageURL resolves a storage/media URL using STORAGE_URL first,
+// then built-in defaults for APP_ENV.
+func StorageURL(parts ...string) string {
+	return (URLResolver{}).StorageURL(parts...)
+}
+
+// AssetURL resolves a static asset URL using the URLResolver precedence order.
+func (r URLResolver) AssetURL(parts ...string) string {
+	return r.ServiceURL("asset", parts...)
+}
+
+// StorageURL resolves a storage/media URL using the URLResolver precedence order.
+func (r URLResolver) StorageURL(parts ...string) string {
+	return r.ServiceURL("storage", parts...)
+}
+
 // ServiceURL resolves the base URL for service using the precedence:
 // .env -> app config -> app container -> built-in default,
 // then appends any path segments.
@@ -65,6 +87,11 @@ func (r URLResolver) resolveBase(key string) string {
 	}
 	if key == "web" {
 		if v := r.lookupEnv("APP_URL"); v != "" {
+			return v
+		}
+	}
+	if key == "asset" {
+		if v := r.lookupEnv("ASSETS_URL"); v != "" {
 			return v
 		}
 	}
@@ -104,10 +131,14 @@ func lookupMap(m map[string]string, key string) string {
 
 func normalizeServiceKey(service string) string {
 	k := strings.ToLower(strings.TrimSpace(service))
-	if k == "home" || k == "site" {
+	switch k {
+	case "home", "site":
 		return "web"
+	case "assets":
+		return "asset"
+	default:
+		return k
 	}
-	return k
 }
 
 // DefaultServiceBase returns the canonical base URL for a Krewire service
@@ -118,6 +149,10 @@ func DefaultServiceBase(targetEnv, service string) string {
 		switch key {
 		case "web":
 			return "https://staging.krewire.com"
+		case "asset":
+			return "https://staging.krewire.com/assets"
+		case "storage":
+			return "https://staging.krewire.com/storage"
 		case "docs", "auth", "cloud", "dash", "course", "pkg", "open":
 			return "https://staging.krewire.com/" + key
 		default:
@@ -128,6 +163,10 @@ func DefaultServiceBase(targetEnv, service string) string {
 	switch key {
 	case "web":
 		return "https://krewire.com"
+	case "asset":
+		return "https://krewire.com/assets"
+	case "storage":
+		return "https://krewire.com/storage"
 	case "docs", "auth", "cloud", "dash", "course", "pkg", "open":
 		return "https://" + key + ".krewire.com"
 	default:

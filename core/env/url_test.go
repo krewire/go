@@ -51,4 +51,39 @@ func TestDefaultServiceBase(t *testing.T) {
 	if got := DefaultServiceBase("", "home"); got != "https://krewire.com" {
 		t.Errorf("default home = %q", got)
 	}
+	if got := DefaultServiceBase("staging", "asset"); got != "https://staging.krewire.com/assets" {
+		t.Errorf("staging asset = %q", got)
+	}
+	if got := DefaultServiceBase("production", "asset"); got != "https://krewire.com/assets" {
+		t.Errorf("production asset = %q", got)
+	}
+	if got := DefaultServiceBase("staging", "storage"); got != "https://staging.krewire.com/storage" {
+		t.Errorf("staging storage = %q", got)
+	}
+	if got := DefaultServiceBase("production", "storage"); got != "https://krewire.com/storage" {
+		t.Errorf("production storage = %q", got)
+	}
+}
+
+func TestAssetAndStorageHelpers(t *testing.T) {
+	t.Setenv("APP_ENV", "staging")
+	t.Setenv("ASSET_URL", "")
+	t.Setenv("ASSETS_URL", "")
+	t.Setenv("STORAGE_URL", "")
+
+	if got := AssetURL("images/logo.png"); got != "https://staging.krewire.com/assets/images/logo.png" {
+		t.Errorf("AssetURL staging = %q", got)
+	}
+	if got := StorageURL("uploads/avatar.png"); got != "https://staging.krewire.com/storage/uploads/avatar.png" {
+		t.Errorf("StorageURL staging = %q", got)
+	}
+
+	t.Setenv("ASSETS_URL", "https://cdn.example/assets")
+	t.Setenv("STORAGE_URL", "https://media.example")
+	if got := AssetURL("/logo.png"); got != "https://cdn.example/assets/logo.png" {
+		t.Errorf("AssetURL override = %q", got)
+	}
+	if got := StorageURL("/u/1.png"); got != "https://media.example/u/1.png" {
+		t.Errorf("StorageURL override = %q", got)
+	}
 }
