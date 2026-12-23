@@ -15,6 +15,8 @@ import (
 	"sync"
 	"syscall"
 
+	"pkg.krewire.com/go/core/env"
+
 	fwcfg "pkg.krewire.com/go/app/config"
 	"pkg.krewire.com/go/app/container"
 	"pkg.krewire.com/go/app/data"
@@ -367,6 +369,9 @@ func (a *Application) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 // Run boots the application, listens for OS signals if ctx has none, and serves
 // hardened HTTP until canceled.
 func (a *Application) Run(ctx context.Context) error {
+	if _, err := env.RequireAppKey(); err != nil {
+		return err
+	}
 	if ctx == nil {
 		var stop context.CancelFunc
 		ctx, stop = signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
