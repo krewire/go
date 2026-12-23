@@ -14,29 +14,31 @@ import (
 
 // User represents an authenticated identity in Krewire Auth.
 type User struct {
-	ID           string    `json:"id"`
-	TenantID     string    `json:"tenant_id"`
-	Email        string    `json:"email"`
-	Name         string    `json:"name"`
-	PasswordHash string    `json:"-"`
-	MFAEnabled   bool      `json:"mfa_enabled"`
-	MFASecret    string    `json:"-"`
-	Roles        []string  `json:"roles"`
-	IsSuperAdmin bool      `json:"is_superadmin,omitempty"`
-	Status       string    `json:"status"` // "active", "suspended", "pending"
-	CreatedAt    time.Time `json:"created_at"`
+	ID                    string    `json:"id"`
+	TenantID              string    `json:"tenant_id"`
+	Email                 string    `json:"email"`
+	Name                  string    `json:"name"`
+	PasswordHash          string    `json:"-"`
+	MFAEnabled            bool      `json:"mfa_enabled"`
+	MFASecret             string    `json:"-"`
+	Roles                 []string  `json:"roles"`
+	IsSuperAdmin          bool      `json:"is_superadmin,omitempty"`
+	SuperAdminLicenseHash string    `json:"-"`
+	Status                string    `json:"status"` // "active", "suspended", "pending"
+	CreatedAt             time.Time `json:"created_at"`
 }
 
 // Session represents an active login session.
 type Session struct {
-	ID           string    `json:"id"`
-	UserID       string    `json:"user_id"`
-	TenantID     string    `json:"tenant_id"`
-	Roles        []string  `json:"roles"`
-	IsSuperAdmin bool      `json:"is_superadmin,omitempty"`
-	ExpiresAt    time.Time `json:"expires_at"`
-	IPAddress    string    `json:"ip_address,omitempty"`
-	UserAgent    string    `json:"user_agent,omitempty"`
+	ID                    string    `json:"id"`
+	UserID                string    `json:"user_id"`
+	TenantID              string    `json:"tenant_id"`
+	Roles                 []string  `json:"roles"`
+	IsSuperAdmin          bool      `json:"is_superadmin,omitempty"`
+	SuperAdminLicenseHash string    `json:"-"`
+	ExpiresAt             time.Time `json:"expires_at"`
+	IPAddress             string    `json:"ip_address,omitempty"`
+	UserAgent             string    `json:"user_agent,omitempty"`
 }
 
 // IsExpired reports whether the session has passed its expiration time.

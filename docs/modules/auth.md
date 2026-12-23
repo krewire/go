@@ -29,6 +29,7 @@ For full details on defensive security, SSRF guards, and password hashing, see [
 - **`auth.UserFromContext(ctx context.Context) (*Claims, bool)`**: Retrieves verified identity claims from request context.
 - **`middleware.GlobalSuperAdmin(cfg SuperAdminConfig)`** (`pkg.krewire.com/go/security/auth/middleware`): Global HTTP middleware enforcing the single-superadmin invariant via the runtime `is_superadmin` toggle (`SuperAdminConfig.Enabled` + `SuperAdminConfig.SuperAdminEmail`) rather than trusting database-stored `superadmin` roles; automatically strips privileges, suspends (`status="suspended"`), revokes active sessions, and returns `403` for any rogue account.
 - **`middleware.QuarantineRogueSuperAdmins(ctx, users, sessions, designatedEmail, onDetected)`**: Startup/on-demand scanner that detects and quarantines any unauthorized superadmin accounts created via manual database tampering.
+- **`identity.GeneratePermanentSuperAdminLicense(email, systemID string)` / `HashSuperAdminLicense` / `VerifySuperAdminLicense`** (`pkg.krewire.com/go/security/auth/identity`): Generates and constant-time verifies permanent per-system, per-email SHA-256 hashed superadmin licenses (`krw_lic_...`) so only one authentic superadmin exists per system.
 - **`middleware.IsSuperAdmin(ctx context.Context) bool`**: Returns whether the current request caller is the single designated superadmin verified by `GlobalSuperAdmin`.
 
 ---

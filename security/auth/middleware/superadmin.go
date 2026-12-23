@@ -44,9 +44,17 @@ type SuperAdminConfig struct {
 	Enabled bool
 	// SuperAdminEmail is the single designated superadmin email (case-insensitive).
 	SuperAdminEmail string
-	Users           identity.UserStore
-	Sessions        identity.SessionStore
-	CookieName      string
+	// SystemID binds the permanent superadmin license hash to this specific system.
+	SystemID string
+	// LicenseKey is the runtime permanent license key presented by this system.
+	LicenseKey string
+	// LicenseHash is the expected SHA-256 hash of the permanent superadmin license.
+	LicenseHash string
+	// RequireLicense enforces permanent license verification even if LicenseHash is unset.
+	RequireLicense bool
+	Users          identity.UserStore
+	Sessions       identity.SessionStore
+	CookieName     string
 	// QuarantineOnTamper suspends rogue superadmin accounts and revokes their
 	// sessions when manual DB tampering is detected (defaults to true).
 	QuarantineOnTamper *bool
@@ -94,6 +102,35 @@ func GlobalSuperAdmin(cfg SuperAdminConfig) func(http.Handler) http.Handler {
 			} else if cfg.Enabled && targetEmail != "" && id != nil && id.Claims != nil {
 				if em, _ := id.Claims["email"].(string); strings.EqualFold(strings.TrimSpace(em), targetEmail) {
 					isSuper = true
+				}
+			}
+
+			// Verify permanent hashed superadmin license when configured or required.
+			if isSuper {
+				expectedHash := strings.TrimSpace(cfg.LicenseHash)
+				if expectedHash == "" && loadedUser != nil {
+					expectedHash = strings.TrimSpace(loadedUser.SuperAdminLicenseHash)
+				}
+				if cfg.RequireLicense || expectedHash != "" {
+					em := targetEmail
+					if loadedUser != nil && loadedUser.Email != "" {
+						em = loadedUser.Email
+					}
+					if !identity.VerifySuperAdminLicense(em, cfg.SystemID, cfg.LicenseKey, expectedHash) {
+						slog.Error("security: superadmin permanent license verification failed", "email", em, "system_id", cfg.SystemID)
+						if sess != nil {
+							sess.IsSuperAdmin = false
+							sess.Roles = stripSuperAdminRole(sess.Roles)
+						}
+						if id != nil {
+							id.IsSuperAdmin = false
+							id.Roles = stripSuperAdminRole(id.Roles)
+						}
+						w.Header().Set("Content-Type", "application/json")
+						w.WriteHeader(http.StatusForbidden)
+						_, _ = w.Write([]byte(`{"code":"forbidden","message":"invalid or missing permanent superadmin license"}`))
+						return
+					}
 				}
 			}
 
