@@ -86,8 +86,8 @@ if err != nil {
     return err
 }
 
-// Canonical list of all environments
-validEnvs := env.Envs() // []Env{EnvLocal, EnvProduction, EnvTesting}
+// Canonical list of built-in environments (custom user environments are also supported)
+validEnvs := env.Envs() // []Env{EnvLocal, EnvStaging, EnvTesting, EnvProduction}
 ```
 
 ---

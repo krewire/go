@@ -13,8 +13,9 @@ The `env` package defines canonical target execution environments across the Kre
 | Environment Constant | String Value | Purpose |
 | :--- | :--- | :--- |
 | **`env.EnvLocal`** | `"local"` | Local development machines (`krew dev`, local debug) |
-| **`env.EnvProduction`** | `"production"` | Production hosting, containers, and live traffic |
+| **`env.EnvStaging`** | `"staging"` | Pre-production staging verification |
 | **`env.EnvTesting`** | `"testing"` | Automated testing (`go test`, CI test pipelines) |
+| **`env.EnvProduction`** | `"production"` | Production hosting, containers, and live traffic |
 
 The default fallback when no environment is declared is `EnvLocal`.
 
@@ -22,9 +23,10 @@ The default fallback when no environment is declared is `EnvLocal`.
 
 ## Main API
 
-- **`Envs() []Env`**: Returns all canonical environments in standard order (`[EnvLocal, EnvProduction, EnvTesting]`).
-- **`ParseEnv(s string) (Env, error)`**: Resolves a string into a valid `Env`. Trims whitespace and evaluates case-insensitively. Returns `errs.UsageError` if unrecognized.
+- **`Envs() []Env`**: Returns all built-in environments in standard order (`[EnvLocal, EnvStaging, EnvTesting, EnvProduction]`).
+- **`ParseEnv(s string) (Env, error)`**: Resolves a string into an `Env`. Trims whitespace, evaluates case-insensitively, and accepts both built-in and custom environment identifiers (`[a-z0-9][a-z0-9_-]*`). Returns `errs.UsageError` on invalid characters.
 - **`(*Env).String() string`**: Returns the canonical lowercase string identifier.
+- **`(Env).IsBuiltin() bool`**: Reports whether the environment is one of the built-in targets.
 
 ---
 

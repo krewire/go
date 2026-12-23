@@ -4,10 +4,10 @@ import "testing"
 
 func TestEnvs(t *testing.T) {
 	envs := Envs()
-	if len(envs) != 3 {
-		t.Fatalf("Envs len = %d, want 3", len(envs))
+	if len(envs) != 4 {
+		t.Fatalf("Envs len = %d, want 4", len(envs))
 	}
-	if envs[0] != EnvLocal || envs[1] != EnvProduction || envs[2] != EnvTesting {
+	if envs[0] != EnvLocal || envs[1] != EnvStaging || envs[2] != EnvTesting || envs[3] != EnvProduction {
 		t.Errorf("Envs = %v", envs)
 	}
 }
@@ -21,10 +21,14 @@ func TestParseEnv(t *testing.T) {
 		{"", EnvLocal, false},
 		{"local", EnvLocal, false},
 		{"LOCAL", EnvLocal, false},
+		{"staging", EnvStaging, false},
+		{"testing", EnvTesting, false},
 		{"production", EnvProduction, false},
 		{"PRODUCTION", EnvProduction, false},
-		{"testing", EnvTesting, false},
-		{"staging", "", true},
+		{"qa", Env("qa"), false},
+		{"Preview-1", Env("preview-1"), false},
+		{"../prod", "", true},
+		{"bad env", "", true},
 	}
 	for _, c := range cases {
 		got, err := ParseEnv(c.in)
