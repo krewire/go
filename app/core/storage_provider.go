@@ -4,14 +4,19 @@ import (
 	"pkg.krewire.com/go/cloud/storage"
 )
 
+type storageProvider struct {
+	kv storage.KV
+}
+
+func (p *storageProvider) Register(c *Container) error {
+	kv := p.kv
+	return Singleton[*storage.KV](c, func() *storage.KV { return &kv })
+}
+
+func (p *storageProvider) Boot(_ *Container) error { return nil }
+
 // StorageProvider returns an app.Provider registering kv as the container-wide
 // KV singleton so application modules resolve storage.KV during assembly.
-//
-// The adapter lives in app rather than in the storage package itself: the
-// storage package is a runtime primitive and must not depend on the container,
-// or `cloud` would end up importing `app` while `app` imports `cloud`.
 func StorageProvider(kv storage.KV) Provider {
-	return ProviderFunc(func(c *Container) error {
-		return Singleton[*storage.KV](c, func() *storage.KV { return &kv })
-	})
+	return &storageProvider{kv: kv}
 }
