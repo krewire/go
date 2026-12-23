@@ -1,4 +1,4 @@
-// Package http provides the production HTTP kernel for Krewire Framework,
+// Package http provides the production HTTP kernel for pkg.krewire.com/go/app,
 // composing pkg.krewire.com/go/web/router, pkg.krewire.com/go/security/http,
 // pkg.krewire.com/go/core/app (hardened http.Server), and pkg.krewire.com/go/observability/telemetry.
 package http

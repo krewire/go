@@ -1,5 +1,5 @@
 // Package tui composes pkg.krewire.com/go/tui/core/prompt and pkg.krewire.com/go/tui/term
-// into the Krewire Framework TUI runtime.
+// into the Krewire App TUI runtime.
 package tui
 
 import (

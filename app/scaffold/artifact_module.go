@@ -53,7 +53,7 @@ import (
 	"pkg.krewire.com/go/app"
 )
 
-// Module wires the %s domain vertical slice into a Krewire Framework application.
+// Module wires the %s domain vertical slice into a Krewire App application.
 type Module struct {
 	store   Store
 	service *Service
@@ -195,7 +195,7 @@ func NewHandler(service *Service) *Handler {
 	return &Handler{service: service}
 }
 
-// RegisterRoutes mounts the module's routes onto the Krewire Framework application.
+// RegisterRoutes mounts the module's routes onto the Krewire App application.
 func (h *Handler) RegisterRoutes(app *krewire.Application) {
 	app.Router().Get("/api/%s", func(w http.ResponseWriter, r *http.Request, _ router.Params) {
 		items, err := h.service.List(r.Context())

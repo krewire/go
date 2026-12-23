@@ -1,6 +1,6 @@
 // Package security composes pkg.krewire.com/go/security/auth and
 // pkg.krewire.com/go/security/validation into ready-to-use guards and request validators
-// for Krewire Framework applications.
+// for Krewire App applications.
 package security
 
 import (

@@ -1,5 +1,5 @@
 // Package infra provides composable infrastructure resource declaration and
-// dependency readiness checks for Krewire Framework applications.
+// dependency readiness checks for Krewire App applications.
 package infra
 
 import (

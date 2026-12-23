@@ -13,7 +13,7 @@ import (
 	test "pkg.krewire.com/go/testing"
 )
 
-// Client wraps a booted Krewire Framework Application for testing with Krewire Test.
+// Client wraps a booted Krewire Application for testing with Krewire Test.
 type Client struct {
 	t       *testing.T
 	app     *krewire.Application

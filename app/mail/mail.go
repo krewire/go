@@ -1,4 +1,4 @@
-// Package mail composes pkg.krewire.com/go/messaging/mail into the Krewire Framework
+// Package mail composes pkg.krewire.com/go/messaging/mail into the Krewire App runtime
 // mailer port with swappable memory and SMTP drivers.
 package mail
 

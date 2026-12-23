@@ -1,4 +1,4 @@
-// Package container composes pkg.krewire.com/go/core/app into the Krewire Framework
+// Package container composes pkg.krewire.com/go/core/app into the Krewire App runtime
 // dependency injection container with both typed and named service resolution.
 package container
 
