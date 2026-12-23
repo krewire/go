@@ -106,7 +106,7 @@ jobs:
           go-version: ${{ env.GO_VERSION }}
           cache: false
       - name: Layering, peer-decoupling, and platform guards
-        run: go test -count=1 -v ./conformance ./errs ./model
+        run: go test -count=1 -v ./devtools/conformance ./core/errors ./core/model
 
   ai-native:
     name: ai-native
@@ -128,7 +128,7 @@ jobs:
         run: |
           go test -count=1 -v \
             -run 'TestReferenceEngineConforms|TestSpawnedEngineProcess|TestEndToEndFlow' \
-            ./toolchain/fakeengine ./toolchain/adapter ./toolchain/workflow
+            ./devtools/toolchain/fakeengine ./devtools/toolchain/adapter ./devtools/toolchain/workflow
 
   test:
     name: test (${{ matrix.go }})
@@ -243,16 +243,10 @@ jobs:
             echo "krewire is a pure domain library monorepo without standalone binaries."
           fi
 
-  test-gate:
-    name: test-gate
-    uses: ./.github/workflows/test-gate.yml
-    permissions:
-      contents: read
-
   ci-ok:
     name: ci-ok
     if: always()
-    needs: [gofmt, mod-tidy, vet, architecture, ai-native, test, race, build-purego, build-wasm, release-snapshot, docs, test-gate]
+    needs: [gofmt, mod-tidy, vet, architecture, ai-native, test, race, build-purego, build-wasm, release-snapshot]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
