@@ -119,6 +119,24 @@ var EcosystemDeprecations = []DeprecationNotice{
 		Replacement: "<if={...}>, <else if={...}>, <else>, </if>, <for item in={...}>",
 		Note:        "Legacy brace control blocks in .kiw files; run `krew lint --strict` to locate.",
 	},
+	{
+		ID:          "APP-001",
+		Symbol:      "app.ProviderFunc",
+		Package:     "pkg.krewire.com/go/app",
+		Since:       "0.4.4",
+		RemovedIn:   "0.5.0",
+		Replacement: "app.AppProvider (with Register, Boot, and Routes)",
+		Note:        "Register-only provider adapter; migrate to AppProvider for two-phase Register/Boot lifecycle.",
+	},
+	{
+		ID:          "APP-002",
+		Symbol:      "(*app.Application).Route(...)",
+		Package:     "pkg.krewire.com/go/app",
+		Since:       "0.4.4",
+		RemovedIn:   "0.5.0",
+		Replacement: "routes/{web,api,mcp}.go + (*app.Application).RegisterRoutes(...) or AppProvider.Routes",
+		Note:        "Inline routing in main.go; extract into dedicated routes/*.go files.",
+	},
 }
 
 // Line returns the MAJOR.MINOR release line string for v (e.g. "0.4").

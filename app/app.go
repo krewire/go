@@ -58,6 +58,8 @@ type BootableProvider interface {
 }
 
 // ProviderFunc adapts a function to a Provider.
+//
+// Deprecated: Use AppProvider (implementing Register, Boot, and Routes) instead.
 type ProviderFunc struct {
 	ProviderName string
 	Fn           func(app *Application) error
@@ -299,6 +301,9 @@ func (a *Application) Resolve(key string) (any, bool) {
 }
 
 // Route registers HTTP routes using the underlying Krewire router.
+//
+// Deprecated: Organize endpoints in routes/{web,api,mcp}.go and mount them via
+// (*Application).RegisterRoutes(...) or AppProvider.Routes instead.
 func (a *Application) Route(fn func(r *router.Router)) *Application {
 	if fn != nil {
 		fn(a.kernel.Router)

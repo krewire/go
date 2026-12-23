@@ -21,6 +21,8 @@ type Registerer interface {
 }
 
 // ProviderFunc adapts a Register-only function into a Provider.
+//
+// Deprecated: Implement Provider (Register + Boot) or internal/providers.AppProvider instead.
 func ProviderFunc(fn func(c *Container) error) Provider {
 	return providerFunc(fn)
 }
