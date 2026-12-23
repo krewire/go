@@ -36,38 +36,38 @@ func joinClass(a, b string) string {
 
 // Text renders a text span (FRK-WASM-051).
 func Text(s string, opts ...any) *vdom.VNode {
-	return vdom.El("span", applyClass(map[string]string{"class": "kiw-text"}, opts), vdom.Text(s))
+	return vdom.El("span", applyClass(map[string]string{"class": "kui-text"}, opts), vdom.Text(s))
 }
 
 // Container is a block-level box (FRK-WASM-050).
 func Container(children ...*vdom.VNode) *vdom.VNode {
-	return vdom.El("div", map[string]string{"class": "kiw-container"}, children...)
+	return vdom.El("div", map[string]string{"class": "kui-container"}, children...)
 }
 
 // Row lays children out horizontally (FRK-WASM-050).
 func Row(children ...*vdom.VNode) *vdom.VNode {
-	return vdom.El("div", map[string]string{"class": "kiw-row"}, children...)
+	return vdom.El("div", map[string]string{"class": "kui-row"}, children...)
 }
 
 // Column lays children out vertically (FRK-WASM-050).
 func Column(children ...*vdom.VNode) *vdom.VNode {
-	return vdom.El("div", map[string]string{"class": "kiw-column"}, children...)
+	return vdom.El("div", map[string]string{"class": "kui-column"}, children...)
 }
 
 // SizedBox reserves fixed space in CSS pixels (FRK-WASM-050).
 func SizedBox(w, h int) *vdom.VNode {
 	style := "width:" + strconv.Itoa(w) + "px;height:" + strconv.Itoa(h) + "px"
-	return vdom.El("div", map[string]string{"class": "kiw-sized-box", "style": style})
+	return vdom.El("div", map[string]string{"class": "kui-sized-box", "style": style})
 }
 
 // Stack layers children on top of each other (FRK-WASM-050).
 func Stack(children ...*vdom.VNode) *vdom.VNode {
-	return vdom.El("div", map[string]string{"class": "kiw-stack"}, children...)
+	return vdom.El("div", map[string]string{"class": "kui-stack"}, children...)
 }
 
 // Expanded fills remaining space in a Row or Column (FRK-WASM-050).
 func Expanded(child *vdom.VNode) *vdom.VNode {
-	return vdom.El("div", map[string]string{"class": "kiw-expanded"}, child)
+	return vdom.El("div", map[string]string{"class": "kui-expanded"}, child)
 }
 
 // Image renders a picture (FRK-WASM-051).
@@ -81,7 +81,7 @@ func Image(src, alt string, opts ...any) *vdom.VNode {
 // Icon renders a symbolic glyph (FRK-WASM-051).
 func Icon(name string, opts ...any) *vdom.VNode {
 	return vdom.El("span", applyClass(map[string]string{
-		"class":     "kiw-icon",
+		"class":     "kui-icon",
 		"data-icon": name,
 	}, opts), vdom.Text(name))
 }
@@ -94,7 +94,7 @@ func Button(label string, onPress component.Handler) component.Component {
 		component.UseEvent("click", "press", onPress)
 		return vdom.El("button", map[string]string{
 			"type":        "button",
-			"class":       "kiw-btn",
+			"class":       "kui-btn",
 			"data-kui-on": "click:press",
 		}, vdom.Text(label))
 	})
@@ -108,7 +108,7 @@ func Input(value string, onInput func(string)) component.Component {
 			onInput(ev.Value)
 		})
 		return vdom.El("input", map[string]string{
-			"class":       "kiw-input",
+			"class":       "kui-input",
 			"value":       value,
 			"data-kui-on": "input:change",
 		})
@@ -123,7 +123,7 @@ func Checkbox(checked bool, label string, onToggle func(bool)) component.Compone
 		})
 		box := vdom.El("input", map[string]string{
 			"type":        "checkbox",
-			"class":       "kiw-checkbox",
+			"class":       "kui-checkbox",
 			"data-kui-on": "change:toggle",
 		})
 		if checked {
@@ -145,7 +145,7 @@ func Switch(on bool, onChange func(bool)) component.Component {
 		}
 		box := vdom.El("input", map[string]string{
 			"type":        "checkbox",
-			"class":       "kiw-switch",
+			"class":       "kui-switch",
 			"role":        "switch",
 			"data-state":  state,
 			"data-kui-on": "change:flip",
@@ -169,15 +169,15 @@ func ListView(items []Item) *vdom.VNode {
 	for i, it := range items {
 		row := it.Node
 		row.Key = it.Key // keyed reconciliation (vdom.Diff)
-		row.Props["class"] = joinClass(row.Props["class"], "kiw-list-item")
+		row.Props["class"] = joinClass(row.Props["class"], "kui-list-item")
 		kids[i] = row
 	}
-	return vdom.El("ul", map[string]string{"class": "kiw-list-view"}, kids...)
+	return vdom.El("ul", map[string]string{"class": "kui-list-view"}, kids...)
 }
 
 // ListTile is the standard ListView row: leading, title, trailing.
 func ListTile(title string, leading, trailing *vdom.VNode) *vdom.VNode {
-	row := vdom.El("li", map[string]string{"class": "kiw-list-tile"}, vdom.Text(title))
+	row := vdom.El("li", map[string]string{"class": "kui-list-tile"}, vdom.Text(title))
 	if leading != nil {
 		row.Children = append([]*vdom.VNode{leading}, row.Children...)
 	}
@@ -194,6 +194,6 @@ func (f componentFunc) Render() *vdom.VNode { return f() }
 var _ component.Component = componentFunc(nil)
 
 func wrapLabel(control *vdom.VNode, label string) *vdom.VNode {
-	return vdom.El("label", map[string]string{"class": "kiw-field"},
+	return vdom.El("label", map[string]string{"class": "kui-field"},
 		control, vdom.Text(label))
 }

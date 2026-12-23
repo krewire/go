@@ -194,7 +194,7 @@ func TestStaticExportHasNoPixels(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if thirdParty.Match(b) || strings.Contains(string(b), "kiw-consent") {
+	if thirdParty.Match(b) || strings.Contains(string(b), "kui-consent") {
 		t.Error("static export carries pixels or the consent banner")
 	}
 }

@@ -147,7 +147,7 @@
             "visibleOn": {
               "type": "string",
               "enum": ["all", "desktop", "mobile"],
-              "description": "Device visibility, applied as the kiw-vis-* CSS class and media queries; nothing detects the device at runtime.",
+              "description": "Device visibility, applied as the kui-vis-* CSS class and media queries; nothing detects the device at runtime.",
               "examples": ["all"]
             },
             "width": {
@@ -233,7 +233,7 @@
             "visibleOn": {
               "type": "string",
               "enum": ["all", "desktop", "mobile"],
-              "description": "Device visibility, applied as the kiw-vis-* CSS class and media queries; nothing detects the device at runtime.",
+              "description": "Device visibility, applied as the kui-vis-* CSS class and media queries; nothing detects the device at runtime.",
               "examples": ["all"]
             },
             "width": {
@@ -306,7 +306,7 @@
             "visibleOn": {
               "type": "string",
               "enum": ["all", "desktop", "mobile"],
-              "description": "Device visibility, applied as the kiw-vis-* CSS class and media queries; nothing detects the device at runtime.",
+              "description": "Device visibility, applied as the kui-vis-* CSS class and media queries; nothing detects the device at runtime.",
               "examples": ["all"]
             },
             "width": {
@@ -456,7 +456,7 @@
             "visibleOn": {
               "type": "string",
               "enum": ["all", "desktop", "mobile"],
-              "description": "Device visibility, applied as the kiw-vis-* CSS class and media queries; nothing detects the device at runtime.",
+              "description": "Device visibility, applied as the kui-vis-* CSS class and media queries; nothing detects the device at runtime.",
               "examples": ["all"]
             },
             "width": {
@@ -516,7 +516,7 @@
             "visibleOn": {
               "type": "string",
               "enum": ["all", "desktop", "mobile"],
-              "description": "Device visibility, applied as the kiw-vis-* CSS class and media queries; nothing detects the device at runtime.",
+              "description": "Device visibility, applied as the kui-vis-* CSS class and media queries; nothing detects the device at runtime.",
               "examples": ["all"]
             },
             "width": {
@@ -567,7 +567,7 @@
             "visibleOn": {
               "type": "string",
               "enum": ["all", "desktop", "mobile"],
-              "description": "Device visibility, applied as the kiw-vis-* CSS class and media queries; nothing detects the device at runtime.",
+              "description": "Device visibility, applied as the kui-vis-* CSS class and media queries; nothing detects the device at runtime.",
               "examples": ["all"]
             },
             "width": {
@@ -649,7 +649,7 @@
             "visibleOn": {
               "type": "string",
               "enum": ["all", "desktop", "mobile"],
-              "description": "Device visibility, applied as the kiw-vis-* CSS class and media queries; nothing detects the device at runtime.",
+              "description": "Device visibility, applied as the kui-vis-* CSS class and media queries; nothing detects the device at runtime.",
               "examples": ["all"]
             },
             "width": {
@@ -739,7 +739,7 @@
             "visibleOn": {
               "type": "string",
               "enum": ["all", "desktop", "mobile"],
-              "description": "Device visibility, applied as the kiw-vis-* CSS class and media queries; nothing detects the device at runtime.",
+              "description": "Device visibility, applied as the kui-vis-* CSS class and media queries; nothing detects the device at runtime.",
               "examples": ["all"]
             },
             "width": {
@@ -831,7 +831,7 @@
             "visibleOn": {
               "type": "string",
               "enum": ["all", "desktop", "mobile"],
-              "description": "Device visibility, applied as the kiw-vis-* CSS class and media queries; nothing detects the device at runtime.",
+              "description": "Device visibility, applied as the kui-vis-* CSS class and media queries; nothing detects the device at runtime.",
               "examples": ["all"]
             },
             "width": {
@@ -922,7 +922,7 @@
             "visibleOn": {
               "type": "string",
               "enum": ["all", "desktop", "mobile"],
-              "description": "Device visibility, applied as the kiw-vis-* CSS class and media queries; nothing detects the device at runtime.",
+              "description": "Device visibility, applied as the kui-vis-* CSS class and media queries; nothing detects the device at runtime.",
               "examples": ["all"]
             },
             "width": {
@@ -1015,7 +1015,7 @@
             "visibleOn": {
               "type": "string",
               "enum": ["all", "desktop", "mobile"],
-              "description": "Device visibility, applied as the kiw-vis-* CSS class and media queries; nothing detects the device at runtime.",
+              "description": "Device visibility, applied as the kui-vis-* CSS class and media queries; nothing detects the device at runtime.",
               "examples": ["all"]
             },
             "width": {
@@ -1091,7 +1091,7 @@
             "visibleOn": {
               "type": "string",
               "enum": ["all", "desktop", "mobile"],
-              "description": "Device visibility, applied as the kiw-vis-* CSS class and media queries; nothing detects the device at runtime.",
+              "description": "Device visibility, applied as the kui-vis-* CSS class and media queries; nothing detects the device at runtime.",
               "examples": ["all"]
             },
             "width": {
@@ -1126,7 +1126,7 @@
               "type": "string",
               "description": "Rendered HTML of the nested sections. Only the section renderer produces it; it is never author input.",
               "examples": [
-                "<section class=\"kiw-sec kiw-sec-text\">…</section>"
+                "<section class=\"kui-sec kui-sec-text\">…</section>"
               ]
             },
             "class": {
@@ -1164,7 +1164,7 @@
             "visibleOn": {
               "type": "string",
               "enum": ["all", "desktop", "mobile"],
-              "description": "Device visibility, applied as the kiw-vis-* CSS class and media queries; nothing detects the device at runtime.",
+              "description": "Device visibility, applied as the kui-vis-* CSS class and media queries; nothing detects the device at runtime.",
               "examples": ["all"]
             },
             "width": {
@@ -1193,7 +1193,7 @@
               "type": "string",
               "description": "Rendered HTML of the nested sections. Only the section renderer produces it; it is never author input.",
               "examples": [
-                "<section class=\"kiw-sec kiw-sec-text\">…</section>"
+                "<section class=\"kui-sec kui-sec-text\">…</section>"
               ]
             },
             "class": {
@@ -1233,7 +1233,7 @@
             "visibleOn": {
               "type": "string",
               "enum": ["all", "desktop", "mobile"],
-              "description": "Device visibility, applied as the kiw-vis-* CSS class and media queries; nothing detects the device at runtime.",
+              "description": "Device visibility, applied as the kui-vis-* CSS class and media queries; nothing detects the device at runtime.",
               "examples": ["all"]
             },
             "width": {
@@ -1262,7 +1262,7 @@
               "type": "string",
               "description": "Rendered HTML of the nested sections. Only the section renderer produces it; it is never author input.",
               "examples": [
-                "<section class=\"kiw-sec kiw-sec-text\">…</section>"
+                "<section class=\"kui-sec kui-sec-text\">…</section>"
               ]
             },
             "class": {
@@ -1285,7 +1285,7 @@
             "visibleOn": {
               "type": "string",
               "enum": ["all", "desktop", "mobile"],
-              "description": "Device visibility, applied as the kiw-vis-* CSS class and media queries; nothing detects the device at runtime.",
+              "description": "Device visibility, applied as the kui-vis-* CSS class and media queries; nothing detects the device at runtime.",
               "examples": ["all"]
             },
             "width": {
@@ -1366,7 +1366,7 @@
             "visibleOn": {
               "type": "string",
               "enum": ["all", "desktop", "mobile"],
-              "description": "Device visibility, applied as the kiw-vis-* CSS class and media queries; nothing detects the device at runtime.",
+              "description": "Device visibility, applied as the kui-vis-* CSS class and media queries; nothing detects the device at runtime.",
               "examples": ["all"]
             },
             "width": {
@@ -1435,7 +1435,7 @@
             "visibleOn": {
               "type": "string",
               "enum": ["all", "desktop", "mobile"],
-              "description": "Device visibility, applied as the kiw-vis-* CSS class and media queries; nothing detects the device at runtime.",
+              "description": "Device visibility, applied as the kui-vis-* CSS class and media queries; nothing detects the device at runtime.",
               "examples": ["all"]
             },
             "width": {
@@ -1504,7 +1504,7 @@
             "visibleOn": {
               "type": "string",
               "enum": ["all", "desktop", "mobile"],
-              "description": "Device visibility, applied as the kiw-vis-* CSS class and media queries; nothing detects the device at runtime.",
+              "description": "Device visibility, applied as the kui-vis-* CSS class and media queries; nothing detects the device at runtime.",
               "examples": ["all"]
             },
             "width": {
@@ -1534,7 +1534,7 @@
               "type": "string",
               "description": "Rendered HTML of the nested sections. Only the section renderer produces it; it is never author input.",
               "examples": [
-                "<section class=\"kiw-sec kiw-sec-text\">…</section>"
+                "<section class=\"kui-sec kui-sec-text\">…</section>"
               ]
             },
             "class": {
@@ -1562,7 +1562,7 @@
             "visibleOn": {
               "type": "string",
               "enum": ["all", "desktop", "mobile"],
-              "description": "Device visibility, applied as the kiw-vis-* CSS class and media queries; nothing detects the device at runtime.",
+              "description": "Device visibility, applied as the kui-vis-* CSS class and media queries; nothing detects the device at runtime.",
               "examples": ["all"]
             },
             "width": {

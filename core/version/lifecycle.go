@@ -102,7 +102,7 @@ var EcosystemLifecycle = []ReleasePolicy{
 // EcosystemDeprecations lists active API and syntax deprecations across Krewire.
 var EcosystemDeprecations = []DeprecationNotice{
 	{
-		ID:          "KIW-001",
+		ID:          "KRW-001",
 		Symbol:      "{{if}} / {{else}} / {{range}} / {{end}}",
 		Package:     "pkg.krewire.com/go/ui/kiw",
 		Since:       "0.4.3",
@@ -111,7 +111,7 @@ var EcosystemDeprecations = []DeprecationNotice{
 		Note:        "Legacy Go-template control blocks in .kiw files; run `krew lint --strict` to locate.",
 	},
 	{
-		ID:          "KIW-002",
+		ID:          "KRW-002",
 		Symbol:      "{#if} / {:else} / {/if} / {#each} / {/each}",
 		Package:     "pkg.krewire.com/go/ui/kiw",
 		Since:       "0.4.3",

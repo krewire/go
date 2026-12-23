@@ -70,17 +70,17 @@ func TestUIAtomicComponentsRender(t *testing.T) {
 		name string
 		want string
 	}{
-		{"List", `<ul class="kiw-list`},
-		{"Code", `<code class="kiw-code`},
-		{"Kbd", `<kbd class="kiw-kbd`},
+		{"List", `<ul class="kui-list`},
+		{"Code", `<code class="kui-code`},
+		{"Kbd", `<kbd class="kui-kbd`},
 		{"Progress", `role="progressbar"`},
 		{"Avatar", `data-kui-component="Avatar"`},
 		{"Spinner", `data-kui-component="Spinner"`},
 		{"Tabs", `role="tablist"`},
 		{"Tooltip", `role="tooltip"`},
-		{"Collapse", `<details class="kiw-collapse`},
-		{"Breadcrumb", `<nav class="kiw-breadcrumb`},
-		{"BreadcrumbItem", `kiw-breadcrumb-item`},
+		{"Collapse", `<details class="kui-collapse`},
+		{"Breadcrumb", `<nav class="kui-breadcrumb`},
+		{"BreadcrumbItem", `kui-breadcrumb-item`},
 	}
 	names := make([]string, 0, len(cases))
 	for _, c := range cases {

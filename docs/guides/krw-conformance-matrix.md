@@ -16,23 +16,23 @@ The automated conformance suite runs in CI quality gates (`ui/kiw`).
 
 | Feature ID | Category | Feature Name | Automated Test Target | Support Tier |
 | :--- | :--- | :--- | :--- | :--- |
-| `KIW-GRM-001` | Grammar | YAML Frontmatter Extraction | `TestConformance_Grammar_Frontmatter` | **Supported** |
-| `KIW-GRM-002` | Grammar | Type-Safe Props & Defaults | `TestConformance_Grammar_PropsAndDefaults` | **Supported** |
-| `KIW-GRM-003` | Grammar | Slot Outlets & Named Slots | `TestConformance_Grammar_Slots` | **Supported** |
-| `KIW-GRM-004` | Grammar | Conditionals (`{#if ...}`) | `TestConformance_Grammar_Conditionals` | **Supported** |
-| `KIW-GRM-005` | Grammar | Loops (`{#each ...}`) | `TestConformance_Grammar_Loops` | **Supported** |
-| `KIW-GRM-006` | Grammar | Scoped Styles & Class Directives | `TestConformance_Grammar_StylesAndClasses` | **Supported** |
-| `KIW-GRM-007` | Grammar | Compound & Namespaced Components | `TestConformance_Grammar_CompoundAndNamespaced` | **Supported** |
-| `KIW-DIA-001` | Diagnostics | 1-Based Line & Column Accuracy | `TestConformance_Diagnostics_LineColAccurate` | **Supported** |
-| `KIW-DIA-002` | Diagnostics | Malformed Block Recovery | `TestConformance_Diagnostics_MalformedBlocks` | **Supported** |
-| `KIW-SSR-001` | SSR/SSG | Contextual Auto-Escaping (XSS Defense) | `TestConformance_SSR_ContextualEscaping` | **Supported** |
-| `KIW-SSR-002` | SSR/SSG | Deterministic Idempotent Rendering | `TestConformance_SSR_DeterministicRendering` | **Supported** |
-| `KIW-HYD-001` | Hydration | Directives (`load`, `idle`, `visible`) | `TestConformance_Hydration_Directives` | **Supported** |
-| `KIW-HYD-002` | Hydration | Multi-Framework Markers (`svelte`, `vue`, `wasm`) | `TestConformance_Hydration_FrameworkMarkers` | **Supported** |
-| `KIW-HYD-003` | Hydration | Loader Injection (`kiw-islands.js`) | `TestConformance_Hydration_LoaderInjection` | **Supported** |
-| `KIW-PRG-001` | Progressive | Semantic HTML Fallback | `TestConformance_Progressive_SemanticFallback` | **Supported** |
-| `KIW-PRG-002` | Progressive | Fault-Tolerant Hydration | `TestConformance_Progressive_FaultTolerance` | **Supported** |
-| `KIW-BRW-001` | Browser | Headless DOM & Marker Simulation | `TestConformance_Browser_HeadlessSimulation` | **Supported** |
+| `KRW-GRM-001` | Grammar | YAML Frontmatter Extraction | `TestConformance_Grammar_Frontmatter` | **Supported** |
+| `KRW-GRM-002` | Grammar | Type-Safe Props & Defaults | `TestConformance_Grammar_PropsAndDefaults` | **Supported** |
+| `KRW-GRM-003` | Grammar | Slot Outlets & Named Slots | `TestConformance_Grammar_Slots` | **Supported** |
+| `KRW-GRM-004` | Grammar | Conditionals (`{#if ...}`) | `TestConformance_Grammar_Conditionals` | **Supported** |
+| `KRW-GRM-005` | Grammar | Loops (`{#each ...}`) | `TestConformance_Grammar_Loops` | **Supported** |
+| `KRW-GRM-006` | Grammar | Scoped Styles & Class Directives | `TestConformance_Grammar_StylesAndClasses` | **Supported** |
+| `KRW-GRM-007` | Grammar | Compound & Namespaced Components | `TestConformance_Grammar_CompoundAndNamespaced` | **Supported** |
+| `KRW-DIA-001` | Diagnostics | 1-Based Line & Column Accuracy | `TestConformance_Diagnostics_LineColAccurate` | **Supported** |
+| `KRW-DIA-002` | Diagnostics | Malformed Block Recovery | `TestConformance_Diagnostics_MalformedBlocks` | **Supported** |
+| `KRW-SSR-001` | SSR/SSG | Contextual Auto-Escaping (XSS Defense) | `TestConformance_SSR_ContextualEscaping` | **Supported** |
+| `KRW-SSR-002` | SSR/SSG | Deterministic Idempotent Rendering | `TestConformance_SSR_DeterministicRendering` | **Supported** |
+| `KRW-HYD-001` | Hydration | Directives (`load`, `idle`, `visible`) | `TestConformance_Hydration_Directives` | **Supported** |
+| `KRW-HYD-002` | Hydration | Multi-Framework Markers (`svelte`, `vue`, `wasm`) | `TestConformance_Hydration_FrameworkMarkers` | **Supported** |
+| `KRW-HYD-003` | Hydration | Loader Injection (`kui-islands.js`) | `TestConformance_Hydration_LoaderInjection` | **Supported** |
+| `KRW-PRG-001` | Progressive | Semantic HTML Fallback | `TestConformance_Progressive_SemanticFallback` | **Supported** |
+| `KRW-PRG-002` | Progressive | Fault-Tolerant Hydration | `TestConformance_Progressive_FaultTolerance` | **Supported** |
+| `KRW-BRW-001` | Browser | Headless DOM & Marker Simulation | `TestConformance_Browser_HeadlessSimulation` | **Supported** |
 
 ---
 

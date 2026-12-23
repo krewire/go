@@ -1,4 +1,4 @@
-<div class="{{class "kiw-progress" .Variant "primary" .Size "md" .Class}}"
+<div class="{{class "kui-progress" .Variant "primary" .Size "md" .Class}}"
      id?={id}
      role="progressbar"
      aria-valuemin="0"
@@ -6,23 +6,23 @@
      aria-valuenow="{value ? value : '0'}"
      aria-label?={label}
      data-kui-component="Progress">
-  <div class="kiw-progress-track">
-    <div class="kiw-progress-bar" style="width: {value ? value : '0'}%"></div>
+  <div class="kui-progress-track">
+    <div class="kui-progress-bar" style="width: {value ? value : '0'}%"></div>
   </div>
   <if={showValue}>
-  <span class="kiw-progress-value"><if={value}>{value}<else>0</if>%</span>
+  <span class="kui-progress-value"><if={value}>{value}<else>0</if>%</span>
   </if>
 </div>
 
 <style>
-.kiw-progress {
+.kui-progress {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   box-sizing: border-box;
   width: 100%;
 }
-.kiw-progress-track {
+.kui-progress-track {
   flex: 1;
   overflow: hidden;
   background: var(--bg-2, #f2ede4);
@@ -30,30 +30,30 @@
   border-radius: 999px;
   box-sizing: border-box;
 }
-.kiw-progress-sm { height: 0.5rem; }
-.kiw-progress-md { height: 0.85rem; }
-.kiw-progress-lg { height: 1.2rem; }
+.kui-progress-sm { height: 0.5rem; }
+.kui-progress-md { height: 0.85rem; }
+.kui-progress-lg { height: 1.2rem; }
 
-.kiw-progress-bar {
+.kui-progress-bar {
   height: 100%;
   border-radius: 999px;
   transition: width 0.25s ease;
 }
-.kiw-progress-primary .kiw-progress-bar { background: var(--primary, #10b981); }
-.kiw-progress-success .kiw-progress-bar { background: var(--success, #10b981); }
-.kiw-progress-warning .kiw-progress-bar { background: var(--warning, #ffb703); }
-.kiw-progress-error .kiw-progress-bar { background: var(--error, #FF3B2E); }
+.kui-progress-primary .kui-progress-bar { background: var(--primary, #10b981); }
+.kui-progress-success .kui-progress-bar { background: var(--success, #10b981); }
+.kui-progress-warning .kui-progress-bar { background: var(--warning, #ffb703); }
+.kui-progress-error .kui-progress-bar { background: var(--error, #FF3B2E); }
 
-.kiw-progress-indeterminate .kiw-progress-bar {
+.kui-progress-indeterminate .kui-progress-bar {
   width: 40% !important;
-  animation: kiw-progress-indeterminate 1.4s infinite ease-in-out;
+  animation: kui-progress-indeterminate 1.4s infinite ease-in-out;
 }
-@keyframes kiw-progress-indeterminate {
+@keyframes kui-progress-indeterminate {
   0% { transform: translateX(-100%); }
   100% { transform: translateX(250%); }
 }
 
-.kiw-progress-value {
+.kui-progress-value {
   font-family: var(--ui-font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
   font-size: 0.75rem;
   font-weight: 700;

@@ -93,7 +93,7 @@ func TestHybridKiwInGo(t *testing.T) {
 	// Register a template component
 	site.Component(ssg.Component{
 		Name: "KiwNotification",
-		Body: `<div class="kiw-notification" data-status="{{.Status}}">
+		Body: `<div class="kui-notification" data-status="{{.Status}}">
   <span class="msg">{{.Message}}</span>
   <div class="content">{{.Body}}</div>
 </div>`,
@@ -119,7 +119,7 @@ func TestHybridKiwInGo(t *testing.T) {
 	htmlStr := string(html)
 	for _, expected := range []string{
 		"System Status",
-		"kiw-notification",
+		"kui-notification",
 		`data-status="online"`,
 		"All systems operational",
 		"Additional diagnostics detail.",

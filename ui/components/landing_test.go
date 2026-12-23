@@ -195,8 +195,8 @@ var deviceDetection = regexp.MustCompile(`(?i)userAgent|navigator\.platform|maxT
 func TestLandingVisibilityIsPureCSS(t *testing.T) {
 	css := components.LandingCSS
 	for _, rule := range []string{
-		"@media (max-width: 767.98px) {\n  .kiw-vis-desktop { display: none !important; }",
-		"@media (min-width: 768px) {\n  .kiw-vis-mobile { display: none !important; }",
+		"@media (max-width: 767.98px) {\n  .kui-vis-desktop { display: none !important; }",
+		"@media (min-width: 768px) {\n  .kui-vis-mobile { display: none !important; }",
 	} {
 		if !strings.Contains(css, rule) {
 			t.Errorf("LandingCSS lacks visibility rule %q", rule)
@@ -207,14 +207,14 @@ func TestLandingVisibilityIsPureCSS(t *testing.T) {
 	}
 	for _, name := range landingPack(t) {
 		src := readComponent(t, name)
-		if !strings.Contains(src, "{visibleOn ? ' kiw-vis-' + visibleOn : ''}") {
+		if !strings.Contains(src, "{visibleOn ? ' kui-vis-' + visibleOn : ''}") {
 			t.Errorf("%s: visibleOn is not applied as a CSS class", name)
 		}
 		for _, m := range scriptBlockRe.FindAllString(src, -1) {
 			if loc := deviceDetection.FindString(m); loc != "" {
 				t.Errorf("%s: script detects the device (%q)", name, loc)
 			}
-			if strings.Contains(m, "kiw-vis-") {
+			if strings.Contains(m, "kui-vis-") {
 				t.Errorf("%s: script touches visibility classes", name)
 			}
 		}
@@ -227,7 +227,7 @@ func TestLandingInteractiveSectionsKeyboardAndARIA(t *testing.T) {
 		`role="tablist"`, `role="tab"`, `role="tabpanel"`, `aria-selected="{i == 0 ? 'true' : 'false'}"`,
 		`aria-controls="{id}-panel-{i}"`, `aria-labelledby="{id}-tab-{i}"`, `href="#{id}-panel-{i}"`,
 		`'ArrowRight'`, `'ArrowLeft'`, `'Home'`, `'End'`, `setAttribute('tabindex'`, `setAttribute('aria-selected'`,
-		`.kiw-stabs > .kiw-stabs-panel:target`, `@media (scripting: none)`,
+		`.kui-stabs > .kui-stabs-panel:target`, `@media (scripting: none)`,
 	} {
 		if !strings.Contains(tabs, want) {
 			t.Errorf("SectionTabs lacks %s", want)
@@ -253,7 +253,7 @@ func TestLandingInteractiveSectionsKeyboardAndARIA(t *testing.T) {
 	}
 
 	cur := readComponent(t, "SectionCurtain")
-	for _, want := range []string{`<details class="kiw-scur" open?={open}>`, `<summary class="kiw-scur-summary">`, `:focus-visible`} {
+	for _, want := range []string{`<details class="kui-scur" open?={open}>`, `<summary class="kui-scur-summary">`, `:focus-visible`} {
 		if !strings.Contains(cur, want) {
 			t.Errorf("SectionCurtain lacks %s", want)
 		}
@@ -261,9 +261,9 @@ func TestLandingInteractiveSectionsKeyboardAndARIA(t *testing.T) {
 
 	faq := readComponent(t, "SectionFAQ")
 	for _, want := range []string{
-		`<div class="kiw-sfaq-search" hidden>`, `<label class="kiw-sfaq-label" for="{id}-search">`,
+		`<div class="kui-sfaq-search" hidden>`, `<label class="kui-sfaq-label" for="{id}-search">`,
 		`type="search" id="{id}-search" aria-controls="{id}-list"`, `role="status" aria-live="polite"`,
-		`<details class="kiw-sfaq-item"`, `<summary class="kiw-sfaq-question">`,
+		`<details class="kui-sfaq-item"`, `<summary class="kui-sfaq-question">`,
 		`box.hidden = false`, `item.hidden = !match`, `addEventListener('input'`, `'Escape'`,
 	} {
 		if !strings.Contains(faq, want) {

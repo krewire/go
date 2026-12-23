@@ -1,12 +1,12 @@
-<section class="kiw-sec kiw-sec-tabs{spacing ? ' kiw-sp-' + spacing : ''}{background ? ' kiw-bg-' + background : ''}{width ? ' kiw-w-' + width : ''}{visibleOn ? ' kiw-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-kui-component="SectionTabs">
-  <div class="kiw-sec-inner kiw-stabs">
-    <div class="kiw-stabs-list" role="tablist" aria-label="{label ? label : 'Tabs'}">
+<section class="kui-sec kui-sec-tabs{spacing ? ' kui-sp-' + spacing : ''}{background ? ' kui-bg-' + background : ''}{width ? ' kui-w-' + width : ''}{visibleOn ? ' kui-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-kui-component="SectionTabs">
+  <div class="kui-sec-inner kui-stabs">
+    <div class="kui-stabs-list" role="tablist" aria-label="{label ? label : 'Tabs'}">
       <for item, i in={items}>
-        <a class="kiw-stabs-tab{i == 0 ? 'is-active' : ''}" role="tab" id="{id}-tab-{i}" href="#{id}-panel-{i}" aria-controls="{id}-panel-{i}" aria-selected="{i == 0 ? 'true' : 'false'}">{item.label}</a>
+        <a class="kui-stabs-tab{i == 0 ? 'is-active' : ''}" role="tab" id="{id}-tab-{i}" href="#{id}-panel-{i}" aria-controls="{id}-panel-{i}" aria-selected="{i == 0 ? 'true' : 'false'}">{item.label}</a>
       </for>
     </div>
     <for item, i in={items}>
-      <div class="kiw-stabs-panel{i == 0 ? 'is-active' : ''}" role="tabpanel" id="{id}-panel-{i}" aria-labelledby="{id}-tab-{i}" tabindex="0">{item.content}</div>
+      <div class="kui-stabs-panel{i == 0 ? 'is-active' : ''}" role="tabpanel" id="{id}-panel-{i}" aria-labelledby="{id}-tab-{i}" tabindex="0">{item.content}</div>
     </for>
   </div>
 </section>
@@ -15,17 +15,17 @@
 /* Tabs work without JavaScript: each tab is a link to its panel and :target
    shows that panel; with scripting off every panel is shown. The script adds
    arrow-key, Home and End navigation with a roving tabindex. */
-.kiw-stabs-list { display: flex; flex-wrap: wrap; gap: 0.25rem; border-bottom: 1px solid var(--border-color, #d6cfc2); margin-bottom: 1rem; }
-.kiw-stabs-tab { padding: 0.55rem 1rem; color: var(--fg-muted, #57677d); font-weight: 700; text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
-.kiw-stabs-tab:focus-visible { outline: 2px solid var(--primary, #39D353); outline-offset: 2px; }
-.kiw-stabs-tab[aria-selected="true"] { color: var(--fg, #0B1F3B); border-bottom-color: var(--primary, #39D353); }
-.kiw-stabs-panel { display: none; }
-.kiw-stabs-panel.is-active { display: block; }
-.kiw-stabs:has(> .kiw-stabs-panel:target) > .kiw-stabs-panel { display: none; }
-.kiw-stabs > .kiw-stabs-panel:target { display: block; }
-.kiw-stabs-panel[hidden] { display: none; }
+.kui-stabs-list { display: flex; flex-wrap: wrap; gap: 0.25rem; border-bottom: 1px solid var(--border-color, #d6cfc2); margin-bottom: 1rem; }
+.kui-stabs-tab { padding: 0.55rem 1rem; color: var(--fg-muted, #57677d); font-weight: 700; text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.kui-stabs-tab:focus-visible { outline: 2px solid var(--primary, #39D353); outline-offset: 2px; }
+.kui-stabs-tab[aria-selected="true"] { color: var(--fg, #0B1F3B); border-bottom-color: var(--primary, #39D353); }
+.kui-stabs-panel { display: none; }
+.kui-stabs-panel.is-active { display: block; }
+.kui-stabs:has(> .kui-stabs-panel:target) > .kui-stabs-panel { display: none; }
+.kui-stabs > .kui-stabs-panel:target { display: block; }
+.kui-stabs-panel[hidden] { display: none; }
 @media (scripting: none) {
-  .kiw-stabs > .kiw-stabs-panel { display: block; }
+  .kui-stabs > .kui-stabs-panel { display: block; }
 }
 </style>
 

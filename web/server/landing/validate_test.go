@@ -202,7 +202,7 @@ func TestMigrateFromPreviousSchemaVersion(t *testing.T) {
 		t.Error("migrated page renders differently from its current-version equivalent")
 	}
 	out := render(t, r, Request{}, got)
-	if !strings.Contains(out, `href="https://example.com"`) || !strings.Contains(out, "kiw-vis-mobile") || strings.Contains(out, "secret") {
+	if !strings.Contains(out, `href="https://example.com"`) || !strings.Contains(out, "kui-vis-mobile") || strings.Contains(out, "secret") {
 		t.Error("migrated page does not render correctly")
 	}
 	noVersion, err := Decode([]byte(`{"title": "x", "sections": []}`))

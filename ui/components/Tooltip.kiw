@@ -1,4 +1,4 @@
-<span class="kiw-tooltip {placement ? 'kiw-tooltip-' + placement : 'kiw-tooltip-top'} {class}"
+<span class="kui-tooltip {placement ? 'kui-tooltip-' + placement : 'kui-tooltip-top'} {class}"
       id?={id}
       tabindex="0"
       role="tooltip"
@@ -9,13 +9,13 @@
 /* CSS-only tooltip on hover and :focus-visible, so it is reachable by keyboard
    as well as pointer. The bubble is a pseudo-element: no extra markup travels
    through the render pipeline. */
-.kiw-tooltip {
+.kui-tooltip {
   position: relative;
   display: inline-block;
   border-bottom: 2px dotted var(--muted, #57677d);
   cursor: help;
 }
-.kiw-tooltip::after {
+.kui-tooltip::after {
   content: attr(aria-label);
   position: absolute;
   left: 50%;
@@ -35,15 +35,15 @@
   transition: opacity 0.12s ease;
   pointer-events: none;
 }
-.kiw-tooltip-top::after { bottom: calc(100% + 8px); transform: translateX(-50%); }
-.kiw-tooltip-bottom::after { top: calc(100% + 8px); transform: translateX(-50%); }
-.kiw-tooltip-left::after { right: calc(100% + 8px); top: 50%; transform: translateY(-50%); }
-.kiw-tooltip-right::after { left: calc(100% + 8px); top: 50%; transform: translateY(-50%); }
+.kui-tooltip-top::after { bottom: calc(100% + 8px); transform: translateX(-50%); }
+.kui-tooltip-bottom::after { top: calc(100% + 8px); transform: translateX(-50%); }
+.kui-tooltip-left::after { right: calc(100% + 8px); top: 50%; transform: translateY(-50%); }
+.kui-tooltip-right::after { left: calc(100% + 8px); top: 50%; transform: translateY(-50%); }
 
-.kiw-tooltip:hover::after,
-.kiw-tooltip:focus-visible::after {
+.kui-tooltip:hover::after,
+.kui-tooltip:focus-visible::after {
   opacity: 1;
   visibility: visible;
 }
-.kiw-tooltip:focus-visible { outline: 2px solid var(--primary, #10b981); outline-offset: 3px; }
+.kui-tooltip:focus-visible { outline: 2px solid var(--primary, #10b981); outline-offset: 3px; }
 </style>

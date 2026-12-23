@@ -217,7 +217,7 @@ func dropNil(nodes []*VNode) []*VNode {
 
 func displayTag(n *VNode) string {
 	if n.Kind == KindComponent {
-		return "kiw-component:" + n.ComponentName
+		return "kui-component:" + n.ComponentName
 	}
 	return n.Tag
 }

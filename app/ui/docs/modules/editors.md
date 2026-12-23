@@ -34,7 +34,7 @@ Because TextMate grammars are editor-agnostic JSON, `kiw.tmLanguage.json` can al
 Installing the extension into VS Code via symlink for local development:
 
 ```bash
-ln -s https://github.com/krewire/ui/tree/main/editors/vscode ~/.vscode/extensions/krewire.kiw-0.1.0
+ln -s https://github.com/krewire/ui/tree/main/editors/vscode ~/.vscode/extensions/krewire.kui-dsl-0.1.0
 ```
 
 Or packaging a `.vsix` archive:
@@ -42,7 +42,7 @@ Or packaging a `.vsix` archive:
 ```bash
 cd https://github.com/krewire/ui/tree/main/editors/vscode
 npx @vscode/vsce package
-code --install-extension kiw-0.1.0.vsix
+code --install-extension kui-dsl-0.1.0.vsix
 ```
 
 ## Verification

@@ -18,7 +18,7 @@ This document records the official, reproducible performance baseline for Krewir
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `CORE-CFG-001` | Core | Project Config Loading | zero-configuration conventions (standard site) | < 500 µs, < 50 KB | Dispatched on every CLI command to determine root config & active plugins. |
 | `CORE-MOD-001` | Core | Model & Kind Resolution | Multi-workload dependency graph | < 1 ms, < 100 KB | Validates project graph topology, downward rules, and battery opt-ins. |
-| `CORE-KIW-001` | Core | `.kiw` Component Parsing | Landing SFC (frontmatter, styles, script) | < 350 µs, < 40 KB | High-frequency leaf concern executed on every build, dev edit, and test. |
+| `CORE-KRW-001` | Core | `.kiw` Component Parsing | Landing SFC (frontmatter, styles, script) | < 350 µs, < 40 KB | High-frequency leaf concern executed on every build, dev edit, and test. |
 | `CORE-DSG-001` | Core | Template Desugaring | Nested loops, conditionals, slots & props | < 200 µs, < 30 KB | Converts authoring DSL into pure Go `html/template` trees with 0 npm. |
 | `CORE-MDN-001` | Core | Markdown Rendering | 10 KB technical document with code blocks | < 800 µs, < 150 KB | Powers documentation portals and books across thousands of markdown pages. |
 | `CLI-LAT-001` | CLI | `krew version` Cold-Start | Bare process spawn from disk | < 30 ms | Measures bare process spawn and Go runtime startup overhead. |
@@ -37,7 +37,7 @@ This document records the official, reproducible performance baseline for Krewir
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `CORE-CFG-001` | Project Configuration Loading | Core | **31.04 µs** | 10.2 KB | 82 allocs | < 500 µs | ✅ PASS |
 | `CORE-MOD-001` | Model & Kind Dependency Resolution | Core | **1.47 µs** | 48 B | 1 alloc | < 1.00 ms | ✅ PASS |
-| `CORE-KIW-001` | Single-File Component Parsing (.kiw) | Core | **185.49 µs** | 23.4 KB | 290 allocs | < 350 µs | ✅ PASS |
+| `CORE-KRW-001` | Single-File Component Parsing (.kiw) | Core | **185.49 µs** | 23.4 KB | 290 allocs | < 350 µs | ✅ PASS |
 | `CORE-DSG-001` | Template Desugaring & Clean Interpolation | Core | **24.84 µs** | 11.8 KB | 120 allocs | < 200 µs | ✅ PASS |
 | `CORE-MDN-001` | Documentation Markdown Rendering | Core | **33.83 µs** | 4.3 KB | 40 allocs | < 800 µs | ✅ PASS |
 | `CLI-LAT-001` | `krew version` Cold-Start Latency | CLI | **5.64 ms** | N/A | N/A | < 30 ms | ✅ PASS |

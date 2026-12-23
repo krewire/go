@@ -1,8 +1,8 @@
-<aside class="{{class "kiw-callout" .Variant "info" .Class}}"
+<aside class="{{class "kui-callout" .Variant "info" .Class}}"
        id?={id}
        role="{role ? role : variant == 'error' ? 'alert' : 'note'}"
        data-kui-component="Callout">
-  <div class="kiw-callout-icon" aria-hidden="true">
+  <div class="kui-callout-icon" aria-hidden="true">
     <if={icon}>
       {icon}
     <else if={variant == "success"}>
@@ -15,16 +15,16 @@
       ℹ
     </if>
   </div>
-  <div class="kiw-callout-content">
-    <if={title}><h4 class="kiw-callout-title">{title}</h4></if>
-    <div class="kiw-callout-body">
+  <div class="kui-callout-content">
+    <if={title}><h4 class="kui-callout-title">{title}</h4></if>
+    <div class="kui-callout-body">
       <if={body}>{body}<else if={message}>{message}</if>
     </div>
   </div>
 </aside>
 
 <style>
-.kiw-callout {
+.kui-callout {
   display: flex;
   align-items: flex-start;
   gap: 0.75rem;
@@ -39,64 +39,64 @@
   box-sizing: border-box;
 }
 @media (min-width: 640px) {
-  .kiw-callout {
+  .kui-callout {
     gap: 0.9rem;
     padding: 1rem 1.25rem;
     margin: 1.25rem 0;
   }
 }
 @media (min-width: 1024px) {
-  .kiw-callout {
+  .kui-callout {
     gap: 1rem;
     padding: 1.2rem 1.5rem;
     margin: 1.5rem 0;
   }
 }
-.kiw-callout-icon {
+.kui-callout-icon {
   font-size: 1.15rem;
   font-weight: 900;
   line-height: 1.2;
   flex-shrink: 0;
 }
-.kiw-callout-content {
+.kui-callout-content {
   flex: 1;
   min-width: 0;
 }
-.kiw-callout-title {
+.kui-callout-title {
   font-size: 0.95rem;
   font-weight: 800;
   margin: 0 0 0.35rem;
   color: var(--fg, #1c1917);
 }
-.kiw-callout-body {
+.kui-callout-body {
   font-size: 0.88rem;
   line-height: 1.55;
   color: var(--fg, #1c1917);
 }
-.kiw-callout-body p {
+.kui-callout-body p {
   margin: 0;
 }
-.kiw-callout-info { border-left: 3.5px solid var(--primary, #39D353); }
-.kiw-callout-success { border-left: 3.5px solid #22c55e; }
-.kiw-callout-warning { border-left: 3.5px solid #f59e0b; }
-.kiw-callout-error { border-left: 3.5px solid var(--error, #FF3B2E); }
-.kiw-callout-neutral { border-left: 3.5px solid var(--muted, #57677d); }
+.kui-callout-info { border-left: 3.5px solid var(--primary, #39D353); }
+.kui-callout-success { border-left: 3.5px solid #22c55e; }
+.kui-callout-warning { border-left: 3.5px solid #f59e0b; }
+.kui-callout-error { border-left: 3.5px solid var(--error, #FF3B2E); }
+.kui-callout-neutral { border-left: 3.5px solid var(--muted, #57677d); }
 
-html[data-theme="dark"] .kiw-callout,
-[data-theme="dark"] .kiw-callout,
-.dark .kiw-callout {
+html[data-theme="dark"] .kui-callout,
+[data-theme="dark"] .kui-callout,
+.dark .kui-callout {
   background: rgba(17, 38, 70, 0.6);
   border-color: var(--border-glass, rgba(255, 255, 255, 0.08));
   box-shadow: var(--shadow-sm, 0 1px 2px 0 rgba(0, 0, 0, 0.2));
 }
-html[data-theme="dark"] .kiw-callout-title,
-[data-theme="dark"] .kiw-callout-title,
-.dark .kiw-callout-title {
+html[data-theme="dark"] .kui-callout-title,
+[data-theme="dark"] .kui-callout-title,
+.dark .kui-callout-title {
   color: var(--fg, #fafaf9);
 }
-html[data-theme="dark"] .kiw-callout-body,
-[data-theme="dark"] .kiw-callout-body,
-.dark .kiw-callout-body {
+html[data-theme="dark"] .kui-callout-body,
+[data-theme="dark"] .kui-callout-body,
+.dark .kui-callout-body {
   color: var(--fg, #fafaf9);
 }
 </style>

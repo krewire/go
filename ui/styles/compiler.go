@@ -94,8 +94,8 @@ func (c *Compiler) GenerateCSS(classes []string) string {
 		if strings.HasPrefix(low, "kui-") {
 			usedMap[strings.TrimPrefix(low, "kui-")] = true
 		}
-		if strings.HasPrefix(low, "kiw-") {
-			usedMap[strings.TrimPrefix(low, "kiw-")] = true
+		if strings.HasPrefix(low, "kui-") {
+			usedMap[strings.TrimPrefix(low, "kui-")] = true
 		}
 	}
 	if c.includeAll {

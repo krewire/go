@@ -1,12 +1,12 @@
-<section class="kiw-sec kiw-sec-order{spacing ? ' kiw-sp-' + spacing : ''}{background ? ' kiw-bg-' + background : ''}{width ? ' kiw-w-' + width : ''}{visibleOn ? ' kiw-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-kui-component="SectionOrderForm">
-  <div class="kiw-sec-inner kiw-sorder">
-    <if={heading}><if={level == '1'}><h1 class="kiw-sec-heading">{heading}</h1><else if={level == '3'}><h3 class="kiw-sec-heading">{heading}</h3><else if={level == '4'}><h4 class="kiw-sec-heading">{heading}</h4><else><h2 class="kiw-sec-heading">{heading}</h2></if></if>
-    <if={text}><p class="kiw-sorder-text">{text}</p></if>
-    <form class="kiw-sorder-form" method="post" action="{action}" data-kui-event?={event} data-kui-px-meta?={pixelMeta} data-kui-px-tiktok?={pixelTiktok} data-kui-px-google-ads?={pixelGoogleAds}>
+<section class="kui-sec kui-sec-order{spacing ? ' kui-sp-' + spacing : ''}{background ? ' kui-bg-' + background : ''}{width ? ' kui-w-' + width : ''}{visibleOn ? ' kui-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-kui-component="SectionOrderForm">
+  <div class="kui-sec-inner kui-sorder">
+    <if={heading}><if={level == '1'}><h1 class="kui-sec-heading">{heading}</h1><else if={level == '3'}><h3 class="kui-sec-heading">{heading}</h3><else if={level == '4'}><h4 class="kui-sec-heading">{heading}</h4><else><h2 class="kui-sec-heading">{heading}</h2></if></if>
+    <if={text}><p class="kui-sorder-text">{text}</p></if>
+    <form class="kui-sorder-form" method="post" action="{action}" data-kui-event?={event} data-kui-px-meta?={pixelMeta} data-kui-px-tiktok?={pixelTiktok} data-kui-px-google-ads?={pixelGoogleAds}>
       <if={csrfToken}><input type="hidden" name="csrf_token" value="{csrfToken}"></if>
       <if={product}><input type="hidden" name="product" value="{product}"></if>
       <if={products}>
-        <label class="kiw-sorder-field"><span><if={productLabel}>{productLabel}<else>Product</if></span>
+        <label class="kui-sorder-field"><span><if={productLabel}>{productLabel}<else>Product</if></span>
           <select name="product" required>
             <for option in={products}><option value="{option.value}">{option.label}</option></for>
           </select>
@@ -14,7 +14,7 @@
       </if>
       <if={fields}>
         <for field in={fields}>
-          <label class="kiw-sorder-field"><span>{field.label}<if={field.required}> <abbr title="required" aria-hidden="true">*</abbr></if></span>
+          <label class="kui-sorder-field"><span>{field.label}<if={field.required}> <abbr title="required" aria-hidden="true">*</abbr></if></span>
             <if={field.name == 'address'}><textarea name="address" rows="3" autocomplete="street-address"required?={field.required}></textarea>
             <else if={field.name == 'note'}><textarea name="note" rows="3"required?={field.required}></textarea>
             <else if={field.name == 'quantity'}><input type="number" name="quantity" min="1" value="1" inputmode="numeric"required?={field.required}>
@@ -24,21 +24,21 @@
           </label>
         </for>
       <else>
-        <label class="kiw-sorder-field"><span>Name</span><input type="text" name="name" autocomplete="name" required></label>
+        <label class="kui-sorder-field"><span>Name</span><input type="text" name="name" autocomplete="name" required></label>
       </if>
-      <button type="submit" class="kiw-sbtn kiw-sbtn-primary"><if={submitLabel}>{submitLabel}<else>Order now</if></button>
+      <button type="submit" class="kui-sbtn kui-sbtn-primary"><if={submitLabel}>{submitLabel}<else>Order now</if></button>
     </form>
   </div>
 </section>
 
 <style>
-.kiw-sorder-text { margin: 0 0 1.25rem; color: var(--fg-muted, #57677d); }
-.kiw-sorder-form { display: grid; gap: 1rem; max-width: 36rem; }
-.kiw-sorder-field { display: grid; gap: 0.35rem; font-weight: 600; }
-.kiw-sorder-field input, .kiw-sorder-field select, .kiw-sorder-field textarea {
+.kui-sorder-text { margin: 0 0 1.25rem; color: var(--fg-muted, #57677d); }
+.kui-sorder-form { display: grid; gap: 1rem; max-width: 36rem; }
+.kui-sorder-field { display: grid; gap: 0.35rem; font-weight: 600; }
+.kui-sorder-field input, .kui-sorder-field select, .kui-sorder-field textarea {
   font: inherit; padding: 0.6rem 0.75rem; border-radius: var(--radius, 10px);
   border: 1px solid var(--border-color, #d6cfc2); background: var(--bg, #FAF8F4); color: inherit;
 }
-.kiw-sorder-field :focus-visible { outline: 2px solid var(--primary, #39D353); outline-offset: 2px; }
-.kiw-sorder-form button { justify-self: start; cursor: pointer; }
+.kui-sorder-field :focus-visible { outline: 2px solid var(--primary, #39D353); outline-offset: 2px; }
+.kui-sorder-form button { justify-self: start; cursor: pointer; }
 </style>

@@ -82,7 +82,7 @@ func loadBuiltinUIComponents(site *Site) {
 }
 
 func loadInstalledPackages(site *Site, root string) {
-	for _, pkgDir := range []string{filepath.Join(root, ".krewire", "pkg"), filepath.Join(root, "kiw_modules")} {
+	for _, pkgDir := range []string{filepath.Join(root, ".krewire", "pkg"), filepath.Join(root, "krw_modules")} {
 		if st, err := os.Stat(pkgDir); err == nil && st.IsDir() {
 			loadKiwPackages(site, root, pkgDir)
 		}

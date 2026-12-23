@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| ID | KIW-LIFE-001 |
+| ID | KRW-LIFE-001 |
 | Title | Unified Project Lifecycle, Toolchain Contracts, and Usability Baseline |
 | Status | Approved (Canonical Toolchain Specification) |
 | Date | 2026-11-21 |

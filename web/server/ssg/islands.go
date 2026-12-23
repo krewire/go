@@ -11,7 +11,7 @@ import (
 
 // DefaultIslandsAssetPath is the logical asset path where the client island loader
 // is served and written.
-const DefaultIslandsAssetPath = "assets/kiw-islands.js"
+const DefaultIslandsAssetPath = "assets/kui-islands.js"
 
 // IslandsConfig configures client island hydration for modular frontend frameworks
 // (Svelte, Vue, React, etc.).
@@ -62,7 +62,7 @@ func (s *Site) injectIslandsLoader(doc string) string {
 	}
 	referenced := referencedAssets(root)
 
-	// Inject kiw-islands.js if not already present
+	// Inject kui-islands.js if not already present
 	if !referenced[loaderURL] && !referenced[path.Base(loaderURL)] {
 		bodyNode.AppendChild(&html.Node{
 			Type:     html.ElementNode,
@@ -86,7 +86,7 @@ func (s *Site) injectIslandsLoader(doc string) string {
 // supporting Svelte 5/4, Vue 3, and custom framework adapters with progressive
 // hydration schedules (load, idle, visible, media).
 const DefaultIslandsScript = `/**
- * KiwIslands - Client Island Hydration Runtime for Krewire
+ * KuiIslands - Client Island Hydration Runtime for Krewire
  * Supports progressive hydration (load, idle, visible, media) for modular frontend frameworks (Svelte, Vue, custom).
  */
 
@@ -166,7 +166,7 @@ function parseProps(el) {
   try {
     return JSON.parse(raw);
   } catch (e) {
-    console.warn('[kiw-islands] Malformed props JSON on ' + el.getAttribute(ATTR_MOUNT), e);
+    console.warn('[kui-islands] Malformed props JSON on ' + el.getAttribute(ATTR_MOUNT), e);
     return {};
   }
 }
@@ -199,7 +199,7 @@ async function resolveComponent(name, framework, el) {
       const mod = await import(/* @vite-ignore */ jsPath);
       return mod.default || mod[name] || mod;
     } catch (_) {
-      throw new Error('[kiw-islands] Unable to resolve component "' + name + '" (' + framework + '): ' + err.message);
+      throw new Error('[kui-islands] Unable to resolve component "' + name + '" (' + framework + '): ' + err.message);
     }
   }
 }
@@ -242,7 +242,7 @@ async function hydrateElement(el) {
     }));
   } catch (err) {
     el.removeAttribute(ATTR_HYDRATING);
-    console.error('[kiw-islands] Failed to hydrate island "' + name + '":', err);
+    console.error('[kui-islands] Failed to hydrate island "' + name + '":', err);
     el.dispatchEvent(new CustomEvent('kiw:island:error', {
       bubbles: true,
       detail: { name, framework, error: err }
@@ -336,7 +336,7 @@ function init(root) {
   }
 }
 
-const KiwIslands = {
+const KuiIslands = {
   register: function (framework, adapter) {
     registry.set(framework.toLowerCase(), adapter);
   },
@@ -362,16 +362,16 @@ const KiwIslands = {
 };
 
 if (typeof window !== 'undefined') {
-  window.KiwIslands = KiwIslands;
+  window.KuiIslands = KuiIslands;
   init();
 }
 
-export default KiwIslands;
-export const register = KiwIslands.register;
-export const component = KiwIslands.component;
-export const components = KiwIslands.components;
-export const resolve = KiwIslands.resolve;
-export const config = KiwIslands.config;
-export const hydrate = KiwIslands.hydrate;
-export const scan = KiwIslands.scan;
+export default KuiIslands;
+export const register = KuiIslands.register;
+export const component = KuiIslands.component;
+export const components = KuiIslands.components;
+export const resolve = KuiIslands.resolve;
+export const config = KuiIslands.config;
+export const hydrate = KuiIslands.hydrate;
+export const scan = KuiIslands.scan;
 `

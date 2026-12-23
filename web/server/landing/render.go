@@ -225,12 +225,12 @@ func (r *Renderer) RenderPage(ctx context.Context, req Request, p Page) (Result,
 	if page.Theme.Font != "" {
 		theme.Font = page.Theme.Font
 	}
-	main := "kiw-landing"
+	main := "kui-landing"
 	if theme.Width != "" && theme.Width != "default" {
-		main += " kiw-pw-" + theme.Width
+		main += " kui-pw-" + theme.Width
 	}
 	if theme.Font != "" && theme.Font != "sans" {
-		main += " kiw-font-" + theme.Font
+		main += " kui-font-" + theme.Font
 	}
 	lang := page.Lang
 	if lang == "" {
@@ -289,7 +289,7 @@ var documentTemplate = template.Must(template.New("landing").Parse(`<!DOCTYPE ht
 `))
 
 var placeholderTemplate = template.Must(template.New("unknown").Parse(
-	`<div class="kiw-sec kiw-sec-unknown" role="note" data-kui-unknown-type="{{.}}"><div class="kiw-sec-inner"><p>Unknown section type “{{.}}” is not rendered.</p></div></div>`))
+	`<div class="kui-sec kui-sec-unknown" role="note" data-kui-unknown-type="{{.}}"><div class="kui-sec-inner"><p>Unknown section type “{{.}}” is not rendered.</p></div></div>`))
 
 func (r *Renderer) list(st *renderState, secs []Section, prefix string) (template.HTML, error) {
 	var b strings.Builder

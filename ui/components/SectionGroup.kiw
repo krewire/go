@@ -1,8 +1,8 @@
-<div class="kiw-sec kiw-sec-group{spacing ? ' kiw-sp-' + spacing : ''}{background ? ' kiw-bg-' + background : ''}{width ? ' kiw-w-' + width : ''}{visibleOn ? ' kiw-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-kui-component="SectionGroup">
-  <div class="kiw-sec-inner kiw-sgroup">{body}</div>
+<div class="kui-sec kui-sec-group{spacing ? ' kui-sp-' + spacing : ''}{background ? ' kui-bg-' + background : ''}{width ? ' kui-w-' + width : ''}{visibleOn ? ' kui-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-kui-component="SectionGroup">
+  <div class="kui-sec-inner kui-sgroup">{body}</div>
 </div>
 
 <style>
-.kiw-sec.kiw-sec-group { padding-top: 0; padding-bottom: 0; }
-.kiw-sgroup > .kiw-sec { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+.kui-sec.kui-sec-group { padding-top: 0; padding-bottom: 0; }
+.kui-sgroup > .kui-sec { padding-top: 0.75rem; padding-bottom: 0.75rem; }
 </style>

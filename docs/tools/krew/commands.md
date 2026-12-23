@@ -454,7 +454,7 @@ krew mcp --port 4000 --host 127.0.0.1 # Run standalone over HTTP/SSE
 
 **Supported Resources & Tools:**
 - **Resources**: `krewire://project/info`, `krewire://project/routes`, `krewire://runtime/metrics`, `krewire://runtime/health`.
-- **Tools**: `kiw_inspect_project`, `kiw_list_routes`, `kiw_make_scaffold`, `kiw_get_metrics`, `kiw_run_tests`.
+- **Tools**: `krew_inspect_project`, `krew_list_routes`, `krew_make_scaffold`, `krew_get_metrics`, `krew_run_tests`.
 - **Dash Integration**: `kiw dash` (or `kiw dashboard`) also mounts the unified MCP endpoint at `http://127.0.0.1:4000/mcp` (POST JSON-RPC, GET SSE), with legacy aliases at `http://127.0.0.1:4000/mcp/sse` and `http://127.0.0.1:4000/mcp/message`.
 
 ### `krew verify [flags]`

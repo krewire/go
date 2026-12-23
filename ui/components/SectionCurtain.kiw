@@ -1,8 +1,8 @@
-<section class="kiw-sec kiw-sec-curtain{spacing ? ' kiw-sp-' + spacing : ''}{background ? ' kiw-bg-' + background : ''}{width ? ' kiw-w-' + width : ''}{visibleOn ? ' kiw-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-kui-component="SectionCurtain">
-  <div class="kiw-sec-inner">
-    <details class="kiw-scur" open?={open}>
-      <summary class="kiw-scur-summary"><if={label}>{label}<else>Show more</if></summary>
-      <div class="kiw-scur-body"><if={body}>{body}<else>{text}</if></div>
+<section class="kui-sec kui-sec-curtain{spacing ? ' kui-sp-' + spacing : ''}{background ? ' kui-bg-' + background : ''}{width ? ' kui-w-' + width : ''}{visibleOn ? ' kui-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-kui-component="SectionCurtain">
+  <div class="kui-sec-inner">
+    <details class="kui-scur" open?={open}>
+      <summary class="kui-scur-summary"><if={label}>{label}<else>Show more</if></summary>
+      <div class="kui-scur-body"><if={body}>{body}<else>{text}</if></div>
     </details>
   </div>
 </section>
@@ -10,8 +10,8 @@
 <style>
 /* A native <details> disclosure: Enter and Space toggle it and the browser
    reports the expanded state, with or without JavaScript. */
-.kiw-scur { border-top: 1px solid var(--border-color, #d6cfc2); border-bottom: 1px solid var(--border-color, #d6cfc2); }
-.kiw-scur-summary { cursor: pointer; padding: 0.9rem 0; font-weight: 800; list-style-position: inside; }
-.kiw-scur-summary:focus-visible { outline: 2px solid var(--primary, #39D353); outline-offset: 2px; }
-.kiw-scur-body { padding: 0 0 1rem; }
+.kui-scur { border-top: 1px solid var(--border-color, #d6cfc2); border-bottom: 1px solid var(--border-color, #d6cfc2); }
+.kui-scur-summary { cursor: pointer; padding: 0.9rem 0; font-weight: 800; list-style-position: inside; }
+.kui-scur-summary:focus-visible { outline: 2px solid var(--primary, #39D353); outline-offset: 2px; }
+.kui-scur-body { padding: 0 0 1rem; }
 </style>

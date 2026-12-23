@@ -1,12 +1,12 @@
-<nav class="kiw-breadcrumb {class}" id?={id} aria-label="{label ? label : 'Breadcrumb'}" data-kui-component="Breadcrumb">
-  <ol class="kiw-breadcrumb-list">
+<nav class="kui-breadcrumb {class}" id?={id} aria-label="{label ? label : 'Breadcrumb'}" data-kui-component="Breadcrumb">
+  <ol class="kui-breadcrumb-list">
     <if={items}>
       <for item in={items}>
         <li>
           <if={item.href && !item.current}>
-            <a class="kiw-breadcrumb-item" href="{item.href}" data-kui-component="BreadcrumbItem">{item.label}</a>
+            <a class="kui-breadcrumb-item" href="{item.href}" data-kui-component="BreadcrumbItem">{item.label}</a>
           <else>
-            <span class="kiw-breadcrumb-item is-current" aria-current="page" data-kui-component="BreadcrumbItem">{item.label}</span>
+            <span class="kui-breadcrumb-item is-current" aria-current="page" data-kui-component="BreadcrumbItem">{item.label}</span>
           </if>
         </li>
       </for>
@@ -19,7 +19,7 @@
 <style>
 /* Breadcrumb is a hierarchy, so the list is an ordered list and separators come
    from CSS ::after rather than markup — one source, no stray glyph to remove. */
-.kiw-breadcrumb-list {
+.kui-breadcrumb-list {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -29,27 +29,27 @@
   padding: 0;
   font-size: 0.85rem;
 }
-.kiw-breadcrumb-item {
+.kui-breadcrumb-item {
   color: var(--muted, #57677d);
   text-decoration: none;
   padding: 0.15rem 0.25rem;
   border-radius: calc(var(--radius, 10px) * 0.4);
 }
-a.kiw-breadcrumb-item:hover {
+a.kui-breadcrumb-item:hover {
   color: var(--fg, #1c1917);
   background: var(--bg-2, #f2ede4);
 }
-.kiw-breadcrumb-item:focus-visible { outline: 2px solid var(--primary, #10b981); outline-offset: 2px; }
+.kui-breadcrumb-item:focus-visible { outline: 2px solid var(--primary, #10b981); outline-offset: 2px; }
 /* The last item is the current page: it is not a link and reads at full weight. */
-.kiw-breadcrumb-item.is-current,
-.kiw-breadcrumb-item[aria-current="page"] {
+.kui-breadcrumb-item.is-current,
+.kui-breadcrumb-item[aria-current="page"] {
   color: var(--fg, #1c1917);
   font-weight: 700;
   cursor: default;
 }
-.kiw-breadcrumb-item[aria-current="page"]::after,
-.kiw-breadcrumb-item.is-current::after { content: none; }
-.kiw-breadcrumb-list > li:not(:last-child) > .kiw-breadcrumb-item::after {
+.kui-breadcrumb-item[aria-current="page"]::after,
+.kui-breadcrumb-item.is-current::after { content: none; }
+.kui-breadcrumb-list > li:not(:last-child) > .kui-breadcrumb-item::after {
   content: "/";
   margin-left: 0.35rem;
   color: var(--border, #1c1917);

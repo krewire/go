@@ -125,11 +125,11 @@ Krewire projects feature native bidirectional Model Context Protocol (MCP) suppo
 - `krewire://runtime/health` — Continuous uptime and health status probe.
 
 ### MCP Tools
-- `kiw_inspect_project` — Read project configuration and ecosystem topology.
-- `kiw_list_routes` — Inspect full routing table.
-- `kiw_make_scaffold` — Execute verified Krewire generators for components, pages, handlers, models, middleware, and services.
-- `kiw_get_metrics` — Retrieve runtime memory telemetry.
-- `kiw_run_tests` — Run test suite (`go test ./...`) with structured outcome.
+- `krew_inspect_project` — Read project configuration and ecosystem topology.
+- `krew_list_routes` — Inspect full routing table.
+- `krew_make_scaffold` — Execute verified Krewire generators for components, pages, handlers, models, middleware, and services.
+- `krew_get_metrics` — Retrieve runtime memory telemetry.
+- `krew_run_tests` — Run test suite (`go test ./...`) with structured outcome.
 
 ## Quality Gates
 

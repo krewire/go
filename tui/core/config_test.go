@@ -6,9 +6,9 @@ import (
 
 func TestEnv_PrefixSanitizesName(t *testing.T) {
 	cases := map[string]string{
-		"greet":   "GREET_",
-		"my-app":  "MY_APP_",
-		"kiw.dev": "KIW_DEV_",
+		"greet":    "GREET_",
+		"my-app":   "MY_APP_",
+		"ktui.dev": "KTUI_DEV_",
 	}
 	for name, want := range cases {
 		if got := NewEnv(name).Prefix(); got != want {

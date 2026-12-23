@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-func TestParseKiw_FrontmatterAndTemplate(t *testing.T) {
+func TestParseKiwDSL_FrontmatterAndTemplate(t *testing.T) {
 	src := "---\ntitle: Landing\nlayout: Base\n---\n<h1>{{.Title}}</h1>\n<style>h1{color:red}</style>\n<script>console.log(1)</script>"
 	mod, err := ParseKiw(src)
 	if err != nil {
@@ -29,7 +29,7 @@ func TestParseKiw_FrontmatterAndTemplate(t *testing.T) {
 	}
 }
 
-func TestParseKiw_NoFrontmatter(t *testing.T) {
+func TestParseKiwDSL_NoFrontmatter(t *testing.T) {
 	src := "<p>hello</p>"
 	mod, err := ParseKiw(src)
 	if err != nil {
@@ -40,7 +40,7 @@ func TestParseKiw_NoFrontmatter(t *testing.T) {
 	}
 }
 
-func TestParseKiw_JSParseable(t *testing.T) {
+func TestParseKiwDSL_JSParseable(t *testing.T) {
 	src := "---\ntitle: Landing\n---\n<div>{{title}}</div>"
 	mod, err := ParseKiw(src)
 	if err != nil {
@@ -97,7 +97,7 @@ func TestStyleScoped(t *testing.T) {
 	}
 }
 
-func TestParseKiw_ComponentMustacheAndJSXEquivalence(t *testing.T) {
+func TestParseKiwDSL_ComponentMustacheAndJSXEquivalence(t *testing.T) {
 	// Case 1: Simple {{component "Navbar"}} vs <Navbar />
 	srcMustache := `<div>{{component "Navbar"}}</div>`
 	srcJSX := `<div><Navbar /></div>`
@@ -123,7 +123,7 @@ func TestParseKiw_ComponentMustacheAndJSXEquivalence(t *testing.T) {
 	}
 }
 
-func TestParseKiw_ComponentWithProps(t *testing.T) {
+func TestParseKiwDSL_ComponentWithProps(t *testing.T) {
 	src := `
 <Navbar ShowSidebarToggle=true Version=.Version />
 <ThemeSwitch />
@@ -223,7 +223,7 @@ func TestDesugarTemplate_DeeplyNestedComponentInBody(t *testing.T) {
 	}
 }
 
-func TestParseKiw_PreservesExternalScriptTags(t *testing.T) {
+func TestParseKiwDSL_PreservesExternalScriptTags(t *testing.T) {
 	src := `<div>content</div><script src="/assets/app.js" defer></script>`
 	mod, err := ParseKiw(src)
 	if err != nil {
@@ -359,7 +359,7 @@ func TestDesugar_PropPunning(t *testing.T) {
 	}
 }
 
-func TestParseKiw_FullModernSFC(t *testing.T) {
+func TestParseKiwDSL_FullModernSFC(t *testing.T) {
 	src := `---
 title: Modern Dashboard
 ---

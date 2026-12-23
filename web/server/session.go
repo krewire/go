@@ -143,7 +143,7 @@ func (k *KVSessionStore) Delete(id string) error {
 
 // SessionOptions tunes the sessions middleware.
 type SessionOptions struct {
-	// CookieName defaults to "kiw_session".
+	// CookieName defaults to "krw_session".
 	CookieName string
 	// IdleTTL is the sliding lifetime; default 24h.
 	IdleTTL time.Duration
@@ -163,7 +163,7 @@ func Sessions(store SessionStore, opts ...func(*SessionOptions)) Middleware {
 		f(o)
 	}
 	if o.CookieName == "" {
-		o.CookieName = "kiw_session"
+		o.CookieName = "krw_session"
 	}
 	if o.IdleTTL <= 0 {
 		o.IdleTTL = 24 * time.Hour

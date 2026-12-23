@@ -10,7 +10,7 @@ var (
 )
 
 // pairKuiSelectors transforms any CSS stylesheet so every non-prefixed class
-// selector (e.g. `.btn-primary`, `.card`, `.topbar`, `.kiw-table`) is paired
+// selector (e.g. `.btn-primary`, `.card`, `.topbar`, `.kui-table`) is paired
 // with its canonical `.kui-*` equivalent on the exact same ruleset (e.g.
 // `.kui-btn-primary, .btn-primary`), keeping legacy v0.x selectors working as
 // deprecated aliases with zero CSS body duplication.
@@ -237,10 +237,10 @@ func prefixClassesWithKui(sel string) string {
 					name == "current" || name == "prev" || name == "next" || name == "icon-sun" || name == "icon-moon" {
 					b.WriteByte('.')
 					b.WriteString(name)
-				} else if strings.HasPrefix(name, "kiw-") {
-					// Map legacy kiw-* classes directly to canonical kui-*
+				} else if strings.HasPrefix(name, "kui-") {
+					// Map legacy kui-* classes directly to canonical kui-*
 					b.WriteString(".kui-")
-					b.WriteString(strings.TrimPrefix(name, "kiw-"))
+					b.WriteString(strings.TrimPrefix(name, "kui-"))
 				} else {
 					b.WriteString(".kui-")
 					b.WriteString(name)

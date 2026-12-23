@@ -1,16 +1,16 @@
-<div class="kiw-tabs {class}" id?={id} data-kui-component="Tabs">
-  <div class="kiw-tabs-list" role="tablist" aria-label="{label ? label : 'Tabs'}">
+<div class="kui-tabs {class}" id?={id} data-kui-component="Tabs">
+  <div class="kui-tabs-list" role="tablist" aria-label="{label ? label : 'Tabs'}">
     <if={items}>
       <for item in={items}>
         <if={item.href}>
-          <a href="{item.href}" class="kiw-tab {item.active ? 'is-active' : ''}" role="tab" {item.active ? 'aria-selected="true"' : 'aria-selected="false"'}>
-            <if={item.icon}><span class="kiw-tab-icon">{item.icon}</span></if>
-            <span class="kiw-tab-text">{item.label}</span>
+          <a href="{item.href}" class="kui-tab {item.active ? 'is-active' : ''}" role="tab" {item.active ? 'aria-selected="true"' : 'aria-selected="false"'}>
+            <if={item.icon}><span class="kui-tab-icon">{item.icon}</span></if>
+            <span class="kui-tab-text">{item.label}</span>
           </a>
         <else>
-          <button type="button" class="kiw-tab {item.active ? 'is-active' : ''}" role="tab" {item.active ? 'aria-selected="true"' : 'aria-selected="false"'} onclick?={item.onClick}>
-            <if={item.icon}><span class="kiw-tab-icon">{item.icon}</span></if>
-            <span class="kiw-tab-text">{item.label}</span>
+          <button type="button" class="kui-tab {item.active ? 'is-active' : ''}" role="tab" {item.active ? 'aria-selected="true"' : 'aria-selected="false"'} onclick?={item.onClick}>
+            <if={item.icon}><span class="kui-tab-icon">{item.icon}</span></if>
+            <span class="kui-tab-text">{item.label}</span>
           </button>
         </if>
       </for>
@@ -21,7 +21,7 @@
     </if>
   </div>
   <if={panels}>
-    <div class="kiw-tabs-panels">
+    <div class="kui-tabs-panels">
       {panels}
     </div>
   </if>
@@ -32,14 +32,14 @@
    JavaScript. The list is a tablist so an assistive technology announces the
    relationship; the host adds role="tab"/role="tabpanel" and the aria wiring
    when it drives the panel itself. */
-.kiw-tabs-list {
+.kui-tabs-list {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem;
   border-bottom: 1px solid var(--border-subtle, var(--border));
   margin-bottom: 0.75rem;
 }
-.kiw-tab {
+.kui-tab {
   appearance: none;
   background: transparent;
   border: none;
@@ -57,31 +57,31 @@
   white-space: nowrap;
 }
 @media (min-width: 640px) {
-  .kiw-tabs-list {
+  .kui-tabs-list {
     gap: 0.35rem;
     margin-bottom: 1rem;
   }
-  .kiw-tab {
+  .kui-tab {
     font-size: 0.9rem;
     padding: 0.5rem 0.95rem;
   }
 }
 @media (min-width: 1024px) {
-  .kiw-tabs-list {
+  .kui-tabs-list {
     gap: 0.5rem;
     margin-bottom: 1.25rem;
   }
-  .kiw-tab {
+  .kui-tab {
     font-size: 0.92rem;
     padding: 0.55rem 1.15rem;
   }
 }
-.kiw-tab:hover { color: var(--fg, #0B1F3B); background: color-mix(in srgb, var(--secondary, #00D1C1) 10%, transparent); }
-.kiw-tab:focus-visible { outline: 2px solid var(--primary, #39D353); outline-offset: 2px; }
+.kui-tab:hover { color: var(--fg, #0B1F3B); background: color-mix(in srgb, var(--secondary, #00D1C1) 10%, transparent); }
+.kui-tab:focus-visible { outline: 2px solid var(--primary, #39D353); outline-offset: 2px; }
 /* The active tab is marked by the host (aria-selected) so styling never
    contradicts what assistive technology reports. */
-.kiw-tab[aria-selected="true"],
-.kiw-tab.is-active {
+.kui-tab[aria-selected="true"],
+.kui-tab.is-active {
   color: var(--primary, #39D353);
   background: color-mix(in srgb, var(--primary, #39D353) 12%, transparent);
   border-bottom-color: var(--primary, #39D353);

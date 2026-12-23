@@ -1,5 +1,5 @@
 <if={src}>
-<img class="kiw-avatar {size ? 'kiw-avatar-' + size : 'kiw-avatar-md'} {shape ? 'kiw-avatar-' + shape : 'kiw-avatar-circle'} {class}"
+<img class="kui-avatar {size ? 'kui-avatar-' + size : 'kui-avatar-md'} {shape ? 'kui-avatar-' + shape : 'kui-avatar-circle'} {class}"
      src="{src}"
      alt="{alt}"
      id?={id}
@@ -7,14 +7,14 @@
      decoding="async"
      data-kui-component="Avatar">
 <else>
-<span class="kiw-avatar kiw-avatar-{size ? size : 'md'} kiw-avatar-{shape ? shape : 'circle'} kiw-avatar-initials {class}"
+<span class="kui-avatar kui-avatar-{size ? size : 'md'} kui-avatar-{shape ? shape : 'circle'} kui-avatar-initials {class}"
       id?={id}
       {alt ? 'role="img" aria-label="' + alt + '"' : 'aria-hidden="true"'}
       data-kui-component="Avatar"><if={body}>{body}<else>{initials}</if></span>
 </if>
 
 <style>
-.kiw-avatar {
+.kui-avatar {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -29,17 +29,17 @@
   text-transform: uppercase;
   user-select: none;
 }
-.kiw-avatar-circle { border-radius: 50%; }
-.kiw-avatar-square { border-radius: var(--radius, 10px); }
-.kiw-avatar-xs { width: 1.5rem; height: 1.5rem; font-size: 0.6rem; }
-.kiw-avatar-sm { width: 2rem; height: 2rem; font-size: 0.75rem; }
-.kiw-avatar-md { width: 2.75rem; height: 2.75rem; font-size: 0.95rem; }
-.kiw-avatar-lg { width: 3.5rem; height: 3.5rem; font-size: 1.2rem; }
-.kiw-avatar-xl { width: 5rem; height: 5rem; font-size: 1.75rem; }
+.kui-avatar-circle { border-radius: 50%; }
+.kui-avatar-square { border-radius: var(--radius, 10px); }
+.kui-avatar-xs { width: 1.5rem; height: 1.5rem; font-size: 0.6rem; }
+.kui-avatar-sm { width: 2rem; height: 2rem; font-size: 0.75rem; }
+.kui-avatar-md { width: 2.75rem; height: 2.75rem; font-size: 0.95rem; }
+.kui-avatar-lg { width: 3.5rem; height: 3.5rem; font-size: 1.2rem; }
+.kui-avatar-xl { width: 5rem; height: 5rem; font-size: 1.75rem; }
 
 /* An initials avatar with no image needs a border to match the design system; an
    <img> carries its own, and a border would double up on the source. */
-.kiw-avatar-initials {
+.kui-avatar-initials {
   border: 1px solid var(--border-subtle, var(--border));
   box-shadow: var(--shadow-sm, 0 1px 2px 0 rgba(0, 0, 0, 0.05));
 }

@@ -54,7 +54,7 @@ type BrowserTier struct {
 var ConformanceMatrix = []FeatureSpec{
 	// ── 1. Grammar & Parsing ────────────────────────────────────────────────
 	{
-		ID:          "KIW-GRM-001",
+		ID:          "KRW-GRM-001",
 		Category:    CategoryGrammar,
 		Name:        "YAML Frontmatter Extraction",
 		Description: "Parses leading YAML frontmatter delimited by --- fences into structured metadata and props.",
@@ -63,7 +63,7 @@ var ConformanceMatrix = []FeatureSpec{
 		Tier:        TierSupported,
 	},
 	{
-		ID:          "KIW-GRM-002",
+		ID:          "KRW-GRM-002",
 		Category:    CategoryGrammar,
 		Name:        "Type-Safe Props and Defaults",
 		Description: "Validates declared props with types (string, number, boolean), default values, and required constraints.",
@@ -72,7 +72,7 @@ var ConformanceMatrix = []FeatureSpec{
 		Tier:        TierSupported,
 	},
 	{
-		ID:          "KIW-GRM-003",
+		ID:          "KRW-GRM-003",
 		Category:    CategoryGrammar,
 		Name:        "Slot Declarations and Named Slots",
 		Description: "Supports default slot (<slot />) and named slots (<slot name=\"...\" />, <slot:name>, <template slot=\"...\">).",
@@ -81,7 +81,7 @@ var ConformanceMatrix = []FeatureSpec{
 		Tier:        TierSupported,
 	},
 	{
-		ID:          "KIW-GRM-004",
+		ID:          "KRW-GRM-004",
 		Category:    CategoryGrammar,
 		Name:        "Conditional Rendering Blocks",
 		Description: "Desugars {#if condition}, {:else if condition}, and {:else} into standard Go html/template conditionals.",
@@ -90,7 +90,7 @@ var ConformanceMatrix = []FeatureSpec{
 		Tier:        TierSupported,
 	},
 	{
-		ID:          "KIW-GRM-005",
+		ID:          "KRW-GRM-005",
 		Category:    CategoryGrammar,
 		Name:        "Iteration and Loop Blocks",
 		Description: "Desugars {#each items as item, index} into Go template range loops with loop variable preservation.",
@@ -99,7 +99,7 @@ var ConformanceMatrix = []FeatureSpec{
 		Tier:        TierSupported,
 	},
 	{
-		ID:          "KIW-GRM-006",
+		ID:          "KRW-GRM-006",
 		Category:    CategoryGrammar,
 		Name:        "Scoped Styles and Class Directives",
 		Description: "Extracts <style scoped> blocks and transforms class:active={true} directives into dynamic HTML classes.",
@@ -108,7 +108,7 @@ var ConformanceMatrix = []FeatureSpec{
 		Tier:        TierSupported,
 	},
 	{
-		ID:          "KIW-GRM-007",
+		ID:          "KRW-GRM-007",
 		Category:    CategoryGrammar,
 		Name:        "Compound and Namespaced Components",
 		Description: "Resolves compound tags (<Card.Header>) and namespaced components (<ui:Button>) into uniform component calls.",
@@ -119,7 +119,7 @@ var ConformanceMatrix = []FeatureSpec{
 
 	// ── 2. Diagnostics & Error Handling ─────────────────────────────────────
 	{
-		ID:          "KIW-DIA-001",
+		ID:          "KRW-DIA-001",
 		Category:    CategoryDiagnostics,
 		Name:        "Line and Column Accurate Source Diagnostics",
 		Description: "Maps parse and template errors back to 1-based line and column offsets in original .kiw source files.",
@@ -127,7 +127,7 @@ var ConformanceMatrix = []FeatureSpec{
 		Tier:        TierSupported,
 	},
 	{
-		ID:          "KIW-DIA-002",
+		ID:          "KRW-DIA-002",
 		Category:    CategoryDiagnostics,
 		Name:        "Graceful Diagnostics for Malformed Blocks",
 		Description: "Provides actionable hints when encountering unclosed conditional or loop tags without compiler panic.",
@@ -137,7 +137,7 @@ var ConformanceMatrix = []FeatureSpec{
 
 	// ── 3. SSR / SSG Rendering ──────────────────────────────────────────────
 	{
-		ID:          "KIW-SSR-001",
+		ID:          "KRW-SSR-001",
 		Category:    CategorySSR,
 		Name:        "Contextual HTML Auto-Escaping",
 		Description: "Prevents XSS by contextually escaping untrusted data in text, attributes, URIs, and embedded script payloads.",
@@ -145,7 +145,7 @@ var ConformanceMatrix = []FeatureSpec{
 		Tier:        TierSupported,
 	},
 	{
-		ID:          "KIW-SSR-002",
+		ID:          "KRW-SSR-002",
 		Category:    CategorySSR,
 		Name:        "Deterministic Idempotent Output",
 		Description: "Guarantees byte-for-byte identical rendered HTML across repeated compilations of identical templates and props.",
@@ -155,7 +155,7 @@ var ConformanceMatrix = []FeatureSpec{
 
 	// ── 4. Client Island Hydration ──────────────────────────────────────────
 	{
-		ID:          "KIW-HYD-001",
+		ID:          "KRW-HYD-001",
 		Category:    CategoryHydration,
 		Name:        "Progressive Hydration Directives (load, idle, visible)",
 		Description: "Emits data-kui-hydrate attributes governing when client behavior attaches: immediately, on idle, or in viewport.",
@@ -164,7 +164,7 @@ var ConformanceMatrix = []FeatureSpec{
 		Tier:        TierSupported,
 	},
 	{
-		ID:          "KIW-HYD-002",
+		ID:          "KRW-HYD-002",
 		Category:    CategoryHydration,
 		Name:        "Multi-Framework Island Markers",
 		Description: "Emits data-kui-framework markers and serializes component props into HTML-escaped JSON data-kui-props.",
@@ -173,18 +173,18 @@ var ConformanceMatrix = []FeatureSpec{
 		Tier:        TierSupported,
 	},
 	{
-		ID:          "KIW-HYD-003",
+		ID:          "KRW-HYD-003",
 		Category:    CategoryHydration,
 		Name:        "Client Island Loader Injection and Asset Deduping",
-		Description: "Injects kiw-islands.js module script before </body> on pages with islands and avoids duplicate injections.",
-		Directives:  []string{"assets/kiw-islands.js"},
+		Description: "Injects kui-islands.js module script before </body> on pages with islands and avoids duplicate injections.",
+		Directives:  []string{"assets/kui-islands.js"},
 		TestFunc:    "TestConformance_Hydration_LoaderInjection",
 		Tier:        TierSupported,
 	},
 
 	// ── 5. Progressive Enhancement & Fallback ───────────────────────────────
 	{
-		ID:          "KIW-PRG-001",
+		ID:          "KRW-PRG-001",
 		Category:    CategoryProgressive,
 		Name:        "Semantic HTML Fallback",
 		Description: "Ensures complete server-rendered semantic HTML and accessible content is displayed when JavaScript is disabled.",
@@ -192,7 +192,7 @@ var ConformanceMatrix = []FeatureSpec{
 		Tier:        TierSupported,
 	},
 	{
-		ID:          "KIW-PRG-002",
+		ID:          "KRW-PRG-002",
 		Category:    CategoryProgressive,
 		Name:        "Graceful Island Hydration Failure Recovery",
 		Description: "Ensures client island instantiation failure leaves server-rendered markup interactive-fallback ready without blanking.",
@@ -202,7 +202,7 @@ var ConformanceMatrix = []FeatureSpec{
 
 	// ── 6. Browser Baseline ─────────────────────────────────────────────────
 	{
-		ID:          "KIW-BRW-001",
+		ID:          "KRW-BRW-001",
 		Category:    CategoryBrowserTarget,
 		Name:        "Modern Browser Baseline (Tier 1)",
 		Description: "Automated headless browser simulation verifying DOM structure, hydration markers, and text visibility.",

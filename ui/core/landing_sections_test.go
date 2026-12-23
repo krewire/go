@@ -141,7 +141,7 @@ var hiddenAttrRe = regexp.MustCompile(`<[a-z]+ class="([^"]*)"[^>]*\shidden[\s>]
 // Only controls that need a script to work start hidden.
 func TestLandingSectionsRenderWithoutJavaScript(t *testing.T) {
 	examples := landingExamples(t)
-	enhancementOnly := map[string]bool{"kiw-sfaq-search": true, "kiw-sfaq-empty": true, "kiw-scar-btn kiw-scar-prev": true, "kiw-scar-btn kiw-scar-next": true}
+	enhancementOnly := map[string]bool{"kui-sfaq-search": true, "kui-sfaq-empty": true, "kui-scar-btn kui-scar-prev": true, "kui-scar-btn kui-scar-next": true}
 	for _, name := range landingComponents(t) {
 		t.Run(name, func(t *testing.T) {
 			if len(examples[name]) == 0 {
@@ -183,7 +183,7 @@ func TestLandingSectionsRenderWithoutJavaScript(t *testing.T) {
 		}
 	}
 	order := renderSection(t, "SectionOrderForm", withSlots(t, "SectionOrderForm", examples["SectionOrderForm"][0]))
-	for _, want := range []string{`<form class="kiw-sorder-form" method="post" action="/order">`, `type="submit"`, `name="phone"`, `type="tel"`} {
+	for _, want := range []string{`<form class="kui-sorder-form" method="post" action="/order">`, `type="submit"`, `name="phone"`, `type="tel"`} {
 		if !strings.Contains(order, want) {
 			t.Errorf("order form must post without JavaScript; %q missing", want)
 		}
@@ -204,10 +204,10 @@ func TestLandingVisibleOnIsDeterministicCSS(t *testing.T) {
 			if first != second {
 				t.Errorf("%s: rendering is not deterministic", name)
 			}
-			if !strings.Contains(first, "kiw-vis-"+device) {
-				t.Errorf("%s: visibleOn=%s does not add kiw-vis-%s", name, device, device)
+			if !strings.Contains(first, "kui-vis-"+device) {
+				t.Errorf("%s: visibleOn=%s does not add kui-vis-%s", name, device, device)
 			}
-			if strings.Replace(first, "kiw-vis-"+device, "kiw-vis-all", 1) != all {
+			if strings.Replace(first, "kui-vis-"+device, "kui-vis-all", 1) != all {
 				t.Errorf("%s: visibleOn=%s changes more than one class", name, device)
 			}
 		}
@@ -244,7 +244,7 @@ func TestLandingContainersNestInOrder(t *testing.T) {
 		}
 		pos += 1 + i
 	}
-	if strings.Count(page, `<h3 class="kiw-sec-heading">L4 frame</h3>`) != 1 {
+	if strings.Count(page, `<h3 class="kui-sec-heading">L4 frame</h3>`) != 1 {
 		t.Error("nested heading level was not honoured")
 	}
 }

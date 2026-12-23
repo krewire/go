@@ -75,7 +75,7 @@ Operational and quality assurance playbooks:
 - **[Workload Architecture Guide](./guides/workload-architecture-guide.md)** — Idiomatic Go blueprints, convention tiers, and anti-pattern avoidance for all 8 workloads.
 - **[AI-Native Engineering Model](./guides/ai-engineering-model.md)** — Governed AI development model across Krew, Boost, and the `krew` toolchain.
 - [Project Context Model & Precedence](./guides/project-context-model.md) — Authoritative machine-readable context discovery and source precedence hierarchy.
-- [Conformance & Quality Matrices](./guides/kiw-conformance-matrix.md) — Browser compatibility and template rendering conformance.
+- [Conformance & Quality Matrices](./guides/krw-conformance-matrix.md) — Browser compatibility and template rendering conformance.
 - [Multi-Runtime Coexistence (Node.js & Laravel)](./guides/multi-runtime-coexistence.md)
 - [Interoperability & Incremental Adoption](./guides/interoperability-and-migration.md)
 - [Security Best Practices](./guides/security-best-practices.md)

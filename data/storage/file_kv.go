@@ -47,7 +47,7 @@ func (f *FileKV) Put(_ context.Context, key string, val []byte) error {
 	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 		return fmt.Errorf("storage: mkdir for %s: %w", key, err)
 	}
-	tmp, err := os.CreateTemp(filepath.Dir(p), ".kiw-tmp-*")
+	tmp, err := os.CreateTemp(filepath.Dir(p), ".krw-tmp-*")
 	if err != nil {
 		return fmt.Errorf("storage: temp for %s: %w", key, err)
 	}

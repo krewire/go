@@ -1,11 +1,11 @@
-<div class="kiw-sec kiw-sec-divider{spacing ? ' kiw-sp-' + spacing : ''}{background ? ' kiw-bg-' + background : ''}{width ? ' kiw-w-' + width : ''}{visibleOn ? ' kiw-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-kui-component="SectionDivider">
-  <div class="kiw-sec-inner">
-    <hr class="kiw-sdiv kiw-sdiv-{variant ? variant : 'solid'}">
+<div class="kui-sec kui-sec-divider{spacing ? ' kui-sp-' + spacing : ''}{background ? ' kui-bg-' + background : ''}{width ? ' kui-w-' + width : ''}{visibleOn ? ' kui-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-kui-component="SectionDivider">
+  <div class="kui-sec-inner">
+    <hr class="kui-sdiv kui-sdiv-{variant ? variant : 'solid'}">
   </div>
 </div>
 
 <style>
-.kiw-sdiv { border: 0; border-top: 1px solid var(--border-color, #d6cfc2); margin: 0; }
-.kiw-sdiv-dashed { border-top-style: dashed; }
-.kiw-sdiv-dotted { border-top-style: dotted; }
+.kui-sdiv { border: 0; border-top: 1px solid var(--border-color, #d6cfc2); margin: 0; }
+.kui-sdiv-dashed { border-top-style: dashed; }
+.kui-sdiv-dotted { border-top-style: dotted; }
 </style>

@@ -1,20 +1,20 @@
-<fieldset class="kiw-checklist {class}" id?={id} data-kui-component="Checklist">
-  <if={legend}><legend class="kiw-checklist-legend">{legend}</legend></if>
-  <if={description}><p class="kiw-checklist-desc">{description}</p></if>
-  <div class="kiw-checklist-items">
+<fieldset class="kui-checklist {class}" id?={id} data-kui-component="Checklist">
+  <if={legend}><legend class="kui-checklist-legend">{legend}</legend></if>
+  <if={description}><p class="kui-checklist-desc">{description}</p></if>
+  <div class="kui-checklist-items">
     {#for item in items}
-    <label class="kiw-checklist-item">
+    <label class="kui-checklist-item">
       <input
         type="checkbox"
         name="{name ? name : 'items'}"
         value="{item.value}"
         checked?={item.checked}
         disabled?={item.disabled}
-        class="kiw-checklist-input"
+        class="kui-checklist-input"
       >
-      <span class="kiw-checklist-content">
-        <span class="kiw-checklist-label">{item.label}</span>
-        <if={item.description}><span class="kiw-checklist-hint">{item.description}</span></if>
+      <span class="kui-checklist-content">
+        <span class="kui-checklist-label">{item.label}</span>
+        <if={item.description}><span class="kui-checklist-hint">{item.description}</span></if>
       </span>
     </label>
     {/for}
@@ -23,30 +23,30 @@
 </fieldset>
 
 <style>
-.kiw-checklist {
+.kui-checklist {
   border: 1px solid var(--border-subtle, #e7e5e4);
   border-radius: var(--radius-md, 8px);
   padding: 1rem;
   margin: 0;
   background: var(--surface, transparent);
 }
-.kiw-checklist-legend {
+.kui-checklist-legend {
   padding: 0 0.4rem;
   font-size: 0.875rem;
   font-weight: 700;
   color: var(--fg, #1c1917);
 }
-.kiw-checklist-desc {
+.kui-checklist-desc {
   margin: 0 0 0.75rem;
   font-size: 0.8rem;
   color: var(--muted, #78716c);
 }
-.kiw-checklist-items {
+.kui-checklist-items {
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
 }
-.kiw-checklist-item {
+.kui-checklist-item {
   display: flex;
   align-items: flex-start;
   gap: 0.65rem;
@@ -55,21 +55,21 @@
   border: 1px solid var(--border-subtle, #e7e5e4);
   cursor: pointer;
 }
-.kiw-checklist-input {
+.kui-checklist-input {
   margin-top: 0.2rem;
   accent-color: var(--primary, #2563eb);
 }
-.kiw-checklist-content {
+.kui-checklist-content {
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
 }
-.kiw-checklist-label {
+.kui-checklist-label {
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--fg, #1c1917);
 }
-.kiw-checklist-hint {
+.kui-checklist-hint {
   font-size: 0.775rem;
   color: var(--muted, #78716c);
 }

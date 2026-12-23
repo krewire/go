@@ -18,15 +18,15 @@ folding for `{#if}…{/if}` and `{#each}…{/each}`.
 
 ```bash
 # from this directory
-npx @vscode/vsce package          # builds kiw-0.1.0.vsix
-code --install-extension kiw-0.1.0.vsix
+npx @vscode/vsce package          # builds kui-dsl-0.1.0.vsix
+code --install-extension kui-dsl-0.1.0.vsix
 ```
 
 Or, without packaging, symlink the folder into your extensions directory and
 reload the window:
 
 ```bash
-ln -s "$PWD" ~/.vscode/extensions/krewire.kiw-0.1.0
+ln -s "$PWD" ~/.vscode/extensions/krewire.kui-dsl-0.1.0
 ```
 
 ## Other editors

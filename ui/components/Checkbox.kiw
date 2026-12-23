@@ -1,4 +1,4 @@
-<label class="kiw-checkbox-label {class}" class:is-disabled={disabled} {id ? 'id="' + id + '-label"' : ''} data-kui-component="Checkbox">
+<label class="kui-checkbox-label {class}" class:is-disabled={disabled} {id ? 'id="' + id + '-label"' : ''} data-kui-component="Checkbox">
   <input
     type="checkbox"
     name="{name}"
@@ -7,18 +7,18 @@
     checked?={checked}
     required?={required}
     disabled?={disabled}
-    class="kiw-checkbox-input"
+    class="kui-checkbox-input"
   >
-  <span class="kiw-checkbox-box" aria-hidden="true">
-    <svg class="kiw-checkbox-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+  <span class="kui-checkbox-box" aria-hidden="true">
+    <svg class="kui-checkbox-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
       <polyline points="3.5 8.5 6.5 11.5 12.5 4.5"></polyline>
     </svg>
   </span>
-  <span class="kiw-checkbox-text"><if={body}>{body}<else>{label}</if></span>
+  <span class="kui-checkbox-text"><if={body}>{body}<else>{label}</if></span>
 </label>
 
 <style>
-.kiw-checkbox-label {
+.kui-checkbox-label {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
@@ -28,18 +28,18 @@
   cursor: pointer;
   user-select: none;
 }
-.kiw-checkbox-label.is-disabled {
+.kui-checkbox-label.is-disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
-.kiw-checkbox-input {
+.kui-checkbox-input {
   position: absolute;
   opacity: 0;
   width: 0;
   height: 0;
   margin: 0;
 }
-.kiw-checkbox-box {
+.kui-checkbox-box {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -52,19 +52,19 @@
   transition: background-color 0.15s ease, transform 0.1s ease;
   flex-shrink: 0;
 }
-.kiw-checkbox-icon {
+.kui-checkbox-icon {
   width: 0.85rem;
   height: 0.85rem;
   color: var(--primary-content, #1c1917);
   display: none;
 }
-.kiw-checkbox-input:checked + .kiw-checkbox-box {
+.kui-checkbox-input:checked + .kui-checkbox-box {
   background: var(--primary, #10b981);
 }
-.kiw-checkbox-input:checked + .kiw-checkbox-box .kiw-checkbox-icon {
+.kui-checkbox-input:checked + .kui-checkbox-box .kui-checkbox-icon {
   display: block;
 }
-.kiw-checkbox-input:focus-visible + .kiw-checkbox-box {
+.kui-checkbox-input:focus-visible + .kui-checkbox-box {
   outline: 2px solid var(--primary, #10b981);
   outline-offset: 2px;
 }

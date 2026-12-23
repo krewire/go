@@ -1,14 +1,14 @@
-<dialog class="kiw-confirm {class}" id?={id} role="alertdialog" aria-modal="true" data-kui-component="Confirm">
-  <div class="kiw-confirm-box">
-    <div class="kiw-confirm-head">
-      <h3 class="kiw-confirm-title"><if={title}>{title}<else>Confirm Action</if></h3>
-      <button type="button" class="kiw-confirm-close" aria-label="Close confirmation" onclick="this.closest('dialog').close()">✕</button>
+<dialog class="kui-confirm {class}" id?={id} role="alertdialog" aria-modal="true" data-kui-component="Confirm">
+  <div class="kui-confirm-box">
+    <div class="kui-confirm-head">
+      <h3 class="kui-confirm-title"><if={title}>{title}<else>Confirm Action</if></h3>
+      <button type="button" class="kui-confirm-close" aria-label="Close confirmation" onclick="this.closest('dialog').close()">✕</button>
     </div>
-    <div class="kiw-confirm-body">
-      <if={message}><p class="kiw-confirm-msg">{message}</p></if>
+    <div class="kui-confirm-body">
+      <if={message}><p class="kui-confirm-msg">{message}</p></if>
       <if={body}>{body}</if>
     </div>
-    <div class="kiw-confirm-actions">
+    <div class="kui-confirm-actions">
       <button type="button" class="btn btn-outline btn-sm" onclick="this.closest('dialog').close()">
         <if={cancelLabel}>{cancelLabel}<else>Cancel</if>
       </button>
@@ -29,18 +29,18 @@
 </dialog>
 
 <style>
-.kiw-confirm {
+.kui-confirm {
   border: none;
   background: transparent;
   padding: 1rem;
   max-width: min(calc(100vw - 2rem), 440px);
   width: 100%;
 }
-.kiw-confirm::backdrop {
+.kui-confirm::backdrop {
   background: rgba(15, 23, 42, 0.6);
   backdrop-filter: blur(4px);
 }
-.kiw-confirm-box {
+.kui-confirm-box {
   background: var(--surface, #ffffff);
   color: var(--fg, #1c1917);
   border: 1px solid var(--border-subtle, #e7e5e4);
@@ -48,7 +48,7 @@
   box-shadow: var(--shadow-lg, 0 20px 40px rgba(0, 0, 0, 0.25));
   overflow: hidden;
 }
-.kiw-confirm-head {
+.kui-confirm-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -56,12 +56,12 @@
   padding: 1rem 1.25rem;
   border-bottom: 1px solid var(--border-subtle, #e7e5e4);
 }
-.kiw-confirm-title {
+.kui-confirm-title {
   margin: 0;
   font-size: 1rem;
   font-weight: 700;
 }
-.kiw-confirm-close {
+.kui-confirm-close {
   border: none;
   background: transparent;
   color: var(--muted, #78716c);
@@ -70,16 +70,16 @@
   line-height: 1;
   padding: 0.25rem;
 }
-.kiw-confirm-body {
+.kui-confirm-body {
   padding: 1.15rem 1.25rem;
   font-size: 0.9rem;
   line-height: 1.55;
 }
-.kiw-confirm-msg {
+.kui-confirm-msg {
   margin: 0;
   color: var(--muted, #57534e);
 }
-.kiw-confirm-actions {
+.kui-confirm-actions {
   display: flex;
   justify-content: flex-end;
   gap: 0.65rem;

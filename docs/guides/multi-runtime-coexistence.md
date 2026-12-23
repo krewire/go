@@ -230,30 +230,30 @@ Both `mountSvelte` and `mountVue` emit the standard Krewire hydration contract:
 - **`hydrate="visible"`**: Hydrates via `IntersectionObserver` only when the island scrolls into the viewport.
 - **`hydrate="media"`**: Hydrates when `data-kui-media` query matches `window.matchMedia(query)`.
 
-### Client Island Loader Runtime (`assets/kiw-islands.js`)
+### Client Island Loader Runtime (`assets/kui-islands.js`)
 
-When a page contains framework islands, Krewire automatically generates and injects the client island loader (`<script type="module" src="/assets/kiw-islands.js"></script>`):
+When a page contains framework islands, Krewire automatically generates and injects the client island loader (`<script type="module" src="/assets/kui-islands.js"></script>`):
 - **Automatic & Opt-In**: Only pages with non-WASM islands inject the loader; pure Go WASM or static pages incur zero script overhead.
 - **Built-in Svelte & Vue Hydrators**: Built-in support for Svelte 5 (`hydrate` / `mount`), Svelte 4 class components, and Vue 3 (`createSSRApp` / `createApp`).
-- **Coexistence with Go WASM**: Pages can host both Go WebAssembly components and JavaScript islands simultaneously. The Go WASM boot runtime ignores `data-kui-framework` mounts, while `kiw-islands.js` hydrates the JavaScript islands without conflicts.
-- **Extensible Client API (`window.KiwIslands`)**:
+- **Coexistence with Go WASM**: Pages can host both Go WebAssembly components and JavaScript islands simultaneously. The Go WASM boot runtime ignores `data-kui-framework` mounts, while `kui-islands.js` hydrates the JavaScript islands without conflicts.
+- **Extensible Client API (`window.KuiIslands`)**:
   ```javascript
-  import KiwIslands from '/assets/kiw-islands.js';
+  import KuiIslands from '/assets/kui-islands.js';
 
   // Register custom framework adapter (e.g. React, Preact, Solid)
-  KiwIslands.register('react', async (el, Component, props) => {
+  KuiIslands.register('react', async (el, Component, props) => {
     const { hydrateRoot } = await import('react-dom/client');
     const React = await import('react');
     return hydrateRoot(el, React.createElement(Component, props));
   });
 
   // Explicit component registration
-  KiwIslands.components({
+  KuiIslands.components({
     Counter: MyCounterComponent,
   });
 
   // Custom component resolver
-  KiwIslands.resolve(async (name, framework, el) => {
+  KuiIslands.resolve(async (name, framework, el) => {
     return import(`/components/${name}.js`);
   });
   ```

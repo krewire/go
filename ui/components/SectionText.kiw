@@ -1,13 +1,13 @@
-<section class="kiw-sec kiw-sec-text{spacing ? ' kiw-sp-' + spacing : ''}{background ? ' kiw-bg-' + background : ''}{width ? ' kiw-w-' + width : ''}{visibleOn ? ' kiw-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-kui-component="SectionText">
-  <div class="kiw-sec-inner kiw-stext{align ? ' kiw-al-' + align : ''}">
-    <if={heading}><if={level == '1'}><h1 class="kiw-sec-heading">{heading}</h1><else if={level == '3'}><h3 class="kiw-sec-heading">{heading}</h3><else if={level == '4'}><h4 class="kiw-sec-heading">{heading}</h4><else><h2 class="kiw-sec-heading">{heading}</h2></if></if>
-    <if={text}><div class="kiw-stext-body">{text}</div></if>
+<section class="kui-sec kui-sec-text{spacing ? ' kui-sp-' + spacing : ''}{background ? ' kui-bg-' + background : ''}{width ? ' kui-w-' + width : ''}{visibleOn ? ' kui-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-kui-component="SectionText">
+  <div class="kui-sec-inner kui-stext{align ? ' kui-al-' + align : ''}">
+    <if={heading}><if={level == '1'}><h1 class="kui-sec-heading">{heading}</h1><else if={level == '3'}><h3 class="kui-sec-heading">{heading}</h3><else if={level == '4'}><h4 class="kui-sec-heading">{heading}</h4><else><h2 class="kui-sec-heading">{heading}</h2></if></if>
+    <if={text}><div class="kui-stext-body">{text}</div></if>
   </div>
 </section>
 
 <style>
-.kiw-stext-body { font-size: 1.0625rem; line-height: 1.7; color: inherit; }
-.kiw-stext-body > :first-child { margin-top: 0; }
-.kiw-stext-body > :last-child { margin-bottom: 0; }
-.kiw-stext-body a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.kui-stext-body { font-size: 1.0625rem; line-height: 1.7; color: inherit; }
+.kui-stext-body > :first-child { margin-top: 0; }
+.kui-stext-body > :last-child { margin-bottom: 0; }
+.kui-stext-body a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 </style>

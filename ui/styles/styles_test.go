@@ -52,7 +52,7 @@ func TestStylesheetContainsCoreTokens(t *testing.T) {
 		".btn-primary",
 		".btn-sso",
 		".table-wrapper",
-		".kiw-table",
+		".kui-table",
 		".alert",
 		".alert-error",
 		".metric-card",

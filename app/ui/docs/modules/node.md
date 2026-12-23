@@ -35,7 +35,7 @@ Security and composability are built into the core primitives: text nodes are HT
 - Layout nodes: `Container(ContainerProps, ...Node)`, `Stack(StackProps, ...Node)`, `VStack`, `HStack`, `Flex`, `Grid(GridProps, ...Node)`, `Section(SectionProps, ...Node)`, `Box(BoxProps, ...Node)`.
 - UI primitives: `Button(ButtonProps, ...Node)`, `Input(InputProps)`, `Heading(HeadingProps, ...Node)`, `Paragraph(TextProps, ...Node)`, `Badge(BadgeProps, ...Node)`, `Card(CardProps, ...Node)`, `Alert(AlertProps, ...Node)`, `Divider(DividerProps)`, `Modal(ModalProps, ...Node)`, `Table(TableProps)`.
 
-### Named Slots & Go ↔ `.kiw` Interop (`slot.go`, `kiw_adapter.go`)
+### Named Slots & Go ↔ `.kiw` Interop (`slot.go`, `dsl_adapter.go`)
 - `SlotMap` (`map[string]Node`), `Slot(name string, fallback ...Node) Node`, `WithSlots(child Node, slots SlotMap) Node`, `ContextWithSlots`, `SlotsFromContext`: Context-propagated named slot outlets with fallback content.
 - `Kiw(name string, props map[string]any, children ...Node) Node`: Embeds a `.kiw` component inside a Go `Node` tree, resolved via `RegisterKiwComponent` or `SetKiwFallbackResolver` (falling back gracefully to a `data-kui-component` placeholder if unregistered).
 

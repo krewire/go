@@ -479,14 +479,14 @@ layout: Base
 	}
 
 	htmlStr := string(indexHTML)
-	loaderScript := `<script type="module" src="/assets/kiw-islands.js"></script>`
+	loaderScript := `<script type="module" src="/assets/kui-islands.js"></script>`
 	if !strings.Contains(htmlStr, loaderScript) {
-		t.Errorf("expected kiw-islands.js loader script injected before </body>, got:\n%s", htmlStr)
+		t.Errorf("expected kui-islands.js loader script injected before </body>, got:\n%s", htmlStr)
 	}
 
 	// Verify no double injection
-	if strings.Count(htmlStr, "kiw-islands.js") != 1 {
-		t.Errorf("expected exactly 1 kiw-islands.js reference, found %d", strings.Count(htmlStr, "kiw-islands.js"))
+	if strings.Count(htmlStr, "kui-islands.js") != 1 {
+		t.Errorf("expected exactly 1 kui-islands.js reference, found %d", strings.Count(htmlStr, "kui-islands.js"))
 	}
 
 	// Verify asset file was written

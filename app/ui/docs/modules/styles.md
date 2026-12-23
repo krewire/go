@@ -20,7 +20,7 @@ Shipping the stylesheet as an embedded Go package means applications and static-
   - **Typography**: `--ui-font-sans`, `--ui-font-display`, `--ui-font-mono`, `--ui-text-2xs` through `--ui-text-5xl`, line-height (`--ui-leading-*`), letter-spacing (`--ui-tracking-*`), and font-weight (`--ui-font-*`) tokens.
   - **Spacing & Geometry**: 4px/8px grid tokens (`--ui-space-0` through `--ui-space-24`), border radii, and Code Garden modern borders and elevation shadows.
   - **Colors & Dark Mode**: Semantic surface, text, border, and accent variables supporting light and `[data-theme="dark"]` modes.
-  - **Atomic Controls & Layout Primitives**: Styling for `.ui-*` widgets, forms, panels, and `.kiw-*` components.
+  - **Atomic Controls & Layout Primitives**: Styling for `.ui-*` widgets, forms, panels, and `.kui-*` components.
 
 ## Realistic Usage Examples
 

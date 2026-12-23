@@ -1,31 +1,31 @@
-<div class="kiw-divider {vertical ? 'kiw-divider-vertical' : 'kiw-divider-horizontal'} {class}"
+<div class="kui-divider {vertical ? 'kui-divider-vertical' : 'kui-divider-horizontal'} {class}"
      id?={id}
      role="separator"
      aria-orientation="{vertical ? 'vertical' : 'horizontal'}"
      data-kui-component="Divider">
   <if={label || text}>
-  <span class="kiw-divider-label"><if={label}>{label}<else>{text}</if></span>
+  <span class="kui-divider-label"><if={label}>{label}<else>{text}</if></span>
   </if>
 </div>
 
 <style>
-.kiw-divider {
+.kui-divider {
   display: flex;
   align-items: center;
   box-sizing: border-box;
 }
-.kiw-divider-horizontal {
+.kui-divider-horizontal {
   width: 100%;
   margin: 1.5rem 0;
   border-top: 1px solid var(--border-subtle, var(--border));
 }
-.kiw-divider-vertical {
+.kui-divider-vertical {
   height: 100%;
   min-height: 1.5rem;
   margin: 0 1rem;
   border-left: 1px solid var(--border-subtle, var(--border));
 }
-.kiw-divider-label {
+.kui-divider-label {
   padding: 0 0.75rem;
   font-size: 0.8rem;
   font-weight: 700;

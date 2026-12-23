@@ -1,13 +1,13 @@
-<div class="kiw-sec kiw-sec-buttons{spacing ? ' kiw-sp-' + spacing : ''}{background ? ' kiw-bg-' + background : ''}{width ? ' kiw-w-' + width : ''}{visibleOn ? ' kiw-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-kui-component="SectionButtons">
-  <div class="kiw-sec-inner kiw-sbtns{align ? ' kiw-al-' + align : ''}" role="group" aria-label="{label ? label : 'Actions'}">
+<div class="kui-sec kui-sec-buttons{spacing ? ' kui-sp-' + spacing : ''}{background ? ' kui-bg-' + background : ''}{width ? ' kui-w-' + width : ''}{visibleOn ? ' kui-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-kui-component="SectionButtons">
+  <div class="kui-sec-inner kui-sbtns{align ? ' kui-al-' + align : ''}" role="group" aria-label="{label ? label : 'Actions'}">
     <for item in={items}>
-      <a class="kiw-sbtn kiw-sbtn-{item.variant ? item.variant : 'primary'}" href="{item.href}" {item.newTab ? 'target="_blank" rel="noopener noreferrer"' : ''} data-kui-event?={item.event} data-kui-px-meta?={item.pixelMeta} data-kui-px-tiktok?={item.pixelTiktok} data-kui-px-google-ads?={item.pixelGoogleAds}>{item.label}</a>
+      <a class="kui-sbtn kui-sbtn-{item.variant ? item.variant : 'primary'}" href="{item.href}" {item.newTab ? 'target="_blank" rel="noopener noreferrer"' : ''} data-kui-event?={item.event} data-kui-px-meta?={item.pixelMeta} data-kui-px-tiktok?={item.pixelTiktok} data-kui-px-google-ads?={item.pixelGoogleAds}>{item.label}</a>
     </for>
   </div>
 </div>
 
 <style>
-.kiw-sbtns { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-.kiw-sbtns.kiw-al-center { justify-content: center; }
-.kiw-sbtns.kiw-al-right { justify-content: flex-end; }
+.kui-sbtns { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.kui-sbtns.kui-al-center { justify-content: center; }
+.kui-sbtns.kui-al-right { justify-content: flex-end; }
 </style>

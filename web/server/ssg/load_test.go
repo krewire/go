@@ -49,7 +49,7 @@ func TestLoadFromDir_Landing(t *testing.T) {
 	}
 }
 
-func TestKiw_GoAndJSParity(t *testing.T) {
+func TestKui_GoAndJSParity(t *testing.T) {
 	src := "---\ntitle: Hello\nlayout: Base\n---\n<h1>{{.Title}}</h1>\n<style>h1{color:blue}</style>"
 	goMod, err := kiwdsl.ParseKiw(src)
 	if err != nil {

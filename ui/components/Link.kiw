@@ -1,5 +1,5 @@
 <a href="{href ? href : '#'}"
-   class="{{class "kiw-link" .Variant "default" .Class}}"
+   class="{{class "kui-link" .Variant "default" .Class}}"
    id?={id}
    {external ? 'target="_blank" rel="noopener noreferrer"' : ''}
    data-kui-component="Link">
@@ -7,7 +7,7 @@
 </a>
 
 <style>
-.kiw-link {
+.kui-link {
   color: var(--primary, #10b981);
   font-weight: 600;
   text-decoration: underline;
@@ -15,21 +15,21 @@
   text-underline-offset: 3px;
   transition: opacity 0.15s ease, text-decoration-color 0.15s ease;
 }
-.kiw-link:hover {
+.kui-link:hover {
   opacity: 0.85;
 }
-.kiw-link-subtle {
+.kui-link-subtle {
   color: var(--fg, #1c1917);
   text-decoration: none;
 }
-.kiw-link-subtle:hover {
+.kui-link-subtle:hover {
   text-decoration: underline;
 }
-.kiw-link-muted {
+.kui-link-muted {
   color: var(--muted, #57677d);
   text-decoration: none;
 }
-.kiw-link-muted:hover {
+.kui-link-muted:hover {
   color: var(--fg, #1c1917);
   text-decoration: underline;
 }

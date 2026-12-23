@@ -123,7 +123,7 @@ func selectorIsUsed(header string, used map[string]bool) bool {
 		if strings.HasPrefix(name, "kui-") && used[strings.TrimPrefix(name, "kui-")] {
 			return true
 		}
-		if strings.HasPrefix(name, "kiw-") && used[strings.TrimPrefix(name, "kiw-")] {
+		if strings.HasPrefix(name, "kui-") && used[strings.TrimPrefix(name, "kui-")] {
 			return true
 		}
 	}

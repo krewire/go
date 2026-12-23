@@ -1,9 +1,9 @@
-<div class="kiw-sec kiw-sec-spacer kiw-ssp-{size ? size : 'md'}{spacing ? ' kiw-sp-' + spacing : ''}{background ? ' kiw-bg-' + background : ''}{width ? ' kiw-w-' + width : ''}{visibleOn ? ' kiw-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} aria-hidden="true" data-kui-component="SectionSpacer"></div>
+<div class="kui-sec kui-sec-spacer kui-ssp-{size ? size : 'md'}{spacing ? ' kui-sp-' + spacing : ''}{background ? ' kui-bg-' + background : ''}{width ? ' kui-w-' + width : ''}{visibleOn ? ' kui-vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} aria-hidden="true" data-kui-component="SectionSpacer"></div>
 
 <style>
-.kiw-sec.kiw-sec-spacer { padding: 0; }
-.kiw-ssp-sm { height: 1rem; }
-.kiw-ssp-md { height: 2.5rem; }
-.kiw-ssp-lg { height: 4rem; }
-.kiw-ssp-xl { height: 6rem; }
+.kui-sec.kui-sec-spacer { padding: 0; }
+.kui-ssp-sm { height: 1rem; }
+.kui-ssp-md { height: 2.5rem; }
+.kui-ssp-lg { height: 4rem; }
+.kui-ssp-xl { height: 6rem; }
 </style>

@@ -83,7 +83,7 @@ func TestCSRF_FlowWithSession(t *testing.T) {
 	if csrfCookie == nil {
 		t.Fatal("no csrf cookie issued")
 	}
-	sessCookie := findCookie(get1, "kiw_session")
+	sessCookie := findCookie(get1, "krw_session")
 	if sessCookie == nil {
 		t.Fatal("no session cookie issued")
 	}
@@ -144,23 +144,23 @@ func TestSession_Rotate_KV_vs_Memory(t *testing.T) {
 
 			c1 := httptest.NewRecorder()
 			r.ServeHTTP(c1, ftest.NewRequest(t, http.MethodGet, "/start", nil))
-			sc := findCookie(c1, "kiw_session")
+			sc := findCookie(c1, "krw_session")
 			if sc == nil || sc.Value != firstID {
 				t.Fatalf("session cookie missing/mismatched: %v", sc)
 			}
 
 			c2 := httptest.NewRecorder()
 			req2, _ := http.NewRequest(http.MethodGet, "/rotate", nil)
-			req2.Header.Set("Cookie", "kiw_session="+sc.Value)
+			req2.Header.Set("Cookie", "krw_session="+sc.Value)
 			r.ServeHTTP(c2, req2)
-			newSc := findCookie(c2, "kiw_session")
+			newSc := findCookie(c2, "krw_session")
 			if newSc == nil || newSc.Value == sc.Value {
 				t.Fatalf("rotate did not issue new id: %v", newSc)
 			}
 
 			c3 := httptest.NewRecorder()
 			req3, _ := http.NewRequest(http.MethodGet, "/who", nil)
-			req3.Header.Set("Cookie", "kiw_session="+newSc.Value)
+			req3.Header.Set("Cookie", "krw_session="+newSc.Value)
 			r.ServeHTTP(c3, req3)
 			if c3.Body.String() != "kiw" {
 				t.Errorf("data lost across rotate: %q", c3.Body.String())
@@ -169,7 +169,7 @@ func TestSession_Rotate_KV_vs_Memory(t *testing.T) {
 			// old id must be dead
 			c4 := httptest.NewRecorder()
 			req4, _ := http.NewRequest(http.MethodGet, "/who", nil)
-			req4.Header.Set("Cookie", "kiw_session="+sc.Value)
+			req4.Header.Set("Cookie", "krw_session="+sc.Value)
 			r.ServeHTTP(c4, req4)
 			if c4.Body.String() != "" {
 				t.Errorf("old id still alive after rotate: %q", c4.Body.String())

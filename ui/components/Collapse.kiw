@@ -1,28 +1,28 @@
 <!-- Built on <details> so disclosure works with no JavaScript and stays
      keyboard- and screen-reader-accessible for free. Open is the initial state. -->
-<details class="kiw-collapse {variant ? 'kiw-collapse-' + variant : ''} {class}"
+<details class="kui-collapse {variant ? 'kui-collapse-' + variant : ''} {class}"
          id?={id}
          open?={open}
          name?={name}
          data-kui-component="Collapse">
-  <summary class="kiw-collapse-summary">
+  <summary class="kui-collapse-summary">
     <if={summary}>
       {summary}
     <else if={header}>
       {header}
     <else>
-      <if={icon}><span class="kiw-collapse-icon" aria-hidden="true">{icon}</span></if>
-      <span class="kiw-collapse-title">{title}</span>
-      <if={badge}><span class="kiw-collapse-badge">{badge}</span></if>
+      <if={icon}><span class="kui-collapse-icon" aria-hidden="true">{icon}</span></if>
+      <span class="kui-collapse-title">{title}</span>
+      <if={badge}><span class="kui-collapse-badge">{badge}</span></if>
     </if>
   </summary>
-  <div class="kiw-collapse-body">
+  <div class="kui-collapse-body">
     {body}
   </div>
 </details>
 
 <style>
-.kiw-collapse {
+.kui-collapse {
   box-sizing: border-box;
   margin-bottom: 0.75rem;
   background: var(--bg, #fafaf9);
@@ -30,7 +30,7 @@
   border-radius: var(--radius, 10px);
   overflow: hidden;
 }
-.kiw-collapse-summary {
+.kui-collapse-summary {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -44,13 +44,13 @@
 }
 /* Hide the default marker in WebKit and Firefox; the ::after chevron below is
    the single indicator, so it rotates from one place. */
-.kiw-collapse-summary::-webkit-details-marker { display: none; }
-.kiw-collapse-summary::marker { content: ""; }
-.kiw-collapse-summary:hover { background: var(--bg-2, #f2ede4); }
-.kiw-collapse-summary:focus-visible { outline: 2px solid var(--primary, #39D353); outline-offset: -2px; }
+.kui-collapse-summary::-webkit-details-marker { display: none; }
+.kui-collapse-summary::marker { content: ""; }
+.kui-collapse-summary:hover { background: var(--bg-2, #f2ede4); }
+.kui-collapse-summary:focus-visible { outline: 2px solid var(--primary, #39D353); outline-offset: -2px; }
 
-.kiw-collapse-title { flex: 1; }
-.kiw-collapse-badge {
+.kui-collapse-title { flex: 1; }
+.kui-collapse-badge {
   font-family: var(--ui-font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
   font-size: 0.7rem;
   padding: 0.15rem 0.4rem;
@@ -59,11 +59,11 @@
   border: 1px solid var(--border-subtle, var(--border));
 }
 
-.kiw-collapse-body {
+.kui-collapse-body {
   padding: 0 1rem 1rem;
   border-top: 1px solid var(--border-subtle, var(--border));
   padding-top: 0.85rem;
   color: var(--fg, #1c1917);
 }
-.kiw-collapse-icon { line-height: 1; }
+.kui-collapse-icon { line-height: 1; }
 </style>

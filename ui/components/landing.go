@@ -8,7 +8,7 @@ import _ "embed"
 // background, width and visibleOn.
 //
 // Device visibility is pure CSS: visibleOn="desktop" and visibleOn="mobile"
-// become the kiw-vis-desktop and kiw-vis-mobile classes, which media queries
+// become the kui-vis-desktop and kui-vis-mobile classes, which media queries
 // hide. No script inspects the device, so the server and the browser always
 // agree on the markup.
 //

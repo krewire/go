@@ -183,7 +183,7 @@ func TestSnippetsAndRender(t *testing.T) {
 }
 
 func TestStandalonePackage_PackAndUnpack(t *testing.T) {
-	tempDir, err := os.MkdirTemp("", "kiw-pkg-test-*")
+	tempDir, err := os.MkdirTemp("", "kui-pkg-test-*")
 	if err != nil {
 		t.Fatal(err)
 	}

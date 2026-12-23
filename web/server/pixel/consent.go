@@ -59,7 +59,7 @@ func (m Mode) Allows(c Consent, cat Category) bool {
 }
 
 // CookieName is the consent cookie.
-const CookieName = "kiw_consent"
+const CookieName = "krw_consent"
 
 // ConsentMaxAge is how long a choice is kept (180 days).
 const ConsentMaxAge = 180 * 24 * 3600
@@ -171,9 +171,9 @@ var DefaultBannerText = BannerText{
 }
 
 // BannerCSS styles the banner; render it inside the page's nonce'd style.
-const BannerCSS = `.kiw-consent{position:fixed;inset:auto 1rem 1rem 1rem;z-index:50;display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between;padding:1rem;border-radius:var(--radius,10px);background:var(--bg,#fff);color:inherit;box-shadow:0 4px 24px rgba(0,0,0,.18)}.kiw-consent p{margin:0}.kiw-consent form{display:flex;gap:.5rem}`
+const BannerCSS = `.kui-consent{position:fixed;inset:auto 1rem 1rem 1rem;z-index:50;display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between;padding:1rem;border-radius:var(--radius,10px);background:var(--bg,#fff);color:inherit;box-shadow:0 4px 24px rgba(0,0,0,.18)}.kui-consent p{margin:0}.kui-consent form{display:flex;gap:.5rem}`
 
-var bannerTemplate = template.Must(template.New("consent").Parse(`<aside class="kiw-consent" role="dialog" aria-label="Cookie consent"><p>{{.T.Message}}</p><form method="post" action="{{.Action}}"><input type="hidden" name="return" value="{{.Return}}"><button type="submit" name="choice" value="necessary" class="kiw-sbtn kiw-sbtn-secondary">{{.T.Decline}}</button><button type="submit" name="choice" value="all" class="kiw-sbtn kiw-sbtn-primary">{{.T.Accept}}</button></form></aside>`))
+var bannerTemplate = template.Must(template.New("consent").Parse(`<aside class="kui-consent" role="dialog" aria-label="Cookie consent"><p>{{.T.Message}}</p><form method="post" action="{{.Action}}"><input type="hidden" name="return" value="{{.Return}}"><button type="submit" name="choice" value="necessary" class="kui-sbtn kui-sbtn-secondary">{{.T.Decline}}</button><button type="submit" name="choice" value="all" class="kui-sbtn kui-sbtn-primary">{{.T.Accept}}</button></form></aside>`))
 
 // Banner renders a script-free consent banner that posts to action
 // (served by ConsentHandler) and returns to returnTo.

@@ -58,8 +58,8 @@ layout: Base
 	}
 
 	// Must inject client island loader
-	if !strings.Contains(html, `<script type="module" src="/assets/kiw-islands.js"></script>`) {
-		t.Errorf("expected kiw-islands.js module script injected, got:\n%s", html)
+	if !strings.Contains(html, `<script type="module" src="/assets/kui-islands.js"></script>`) {
+		t.Errorf("expected kui-islands.js module script injected, got:\n%s", html)
 	}
 
 	// Must NOT inject Go WASM loader because there are no WASM mounts
@@ -67,7 +67,7 @@ layout: Base
 		t.Errorf("unexpected wasm_exec.js in page with pure Svelte island:\n%s", html)
 	}
 
-	// kiw-islands.js must be created in output directory
+	// kui-islands.js must be created in output directory
 	foundAsset := false
 	for _, f := range created {
 		if f == DefaultIslandsAssetPath {
@@ -81,10 +81,10 @@ layout: Base
 
 	assetBody, err := os.ReadFile(filepath.Join(out, filepath.FromSlash(DefaultIslandsAssetPath)))
 	if err != nil {
-		t.Fatalf("ReadFile kiw-islands.js failed: %v", err)
+		t.Fatalf("ReadFile kui-islands.js failed: %v", err)
 	}
-	if !strings.Contains(string(assetBody), "KiwIslands") {
-		t.Errorf("kiw-islands.js missing KiwIslands definition: %s", string(assetBody)[:200])
+	if !strings.Contains(string(assetBody), "KuiIslands") {
+		t.Errorf("kui-islands.js missing KuiIslands definition: %s", string(assetBody)[:200])
 	}
 }
 
@@ -134,14 +134,14 @@ layout: Base
 	if !strings.Contains(html, "wasm_exec.js") {
 		t.Errorf("expected wasm_exec.js for GoCounter, got:\n%s", html)
 	}
-	if !strings.Contains(html, "/assets/kiw-islands.js") {
-		t.Errorf("expected kiw-islands.js for VueWidget, got:\n%s", html)
+	if !strings.Contains(html, "/assets/kui-islands.js") {
+		t.Errorf("expected kui-islands.js for VueWidget, got:\n%s", html)
 	}
 }
 
 func TestIslands_OpenServesDefaultScript(t *testing.T) {
 	site := New()
-	file, err := site.Open("assets/kiw-islands.js")
+	file, err := site.Open("assets/kui-islands.js")
 	if err != nil {
 		t.Fatalf("Open failed: %v", err)
 	}
@@ -151,8 +151,8 @@ func TestIslands_OpenServesDefaultScript(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ReadAll failed: %v", err)
 	}
-	if !strings.Contains(string(content), "KiwIslands") {
-		t.Fatalf("expected KiwIslands content, got: %s", string(content)[:200])
+	if !strings.Contains(string(content), "KuiIslands") {
+		t.Fatalf("expected KuiIslands content, got: %s", string(content)[:200])
 	}
 }
 
@@ -239,7 +239,7 @@ layout: Base
 	if !strings.Contains(html, `data-kui-framework="vue"`) {
 		t.Errorf("expected vue framework marker in HTML: %s", html)
 	}
-	if !strings.Contains(html, `/assets/kiw-islands.js`) {
-		t.Errorf("expected kiw-islands.js loader in HTML: %s", html)
+	if !strings.Contains(html, `/assets/kui-islands.js`) {
+		t.Errorf("expected kui-islands.js loader in HTML: %s", html)
 	}
 }
