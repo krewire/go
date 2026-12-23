@@ -228,6 +228,7 @@ func Conflict(message string) *HTTPError {
 type errorResponse struct {
 	Code    string `json:"code"`
 	Message string `json:"message"`
+	LogID   string `json:"log_id,omitempty"`
 	Details any    `json:"details,omitempty"`
 }
 
@@ -237,19 +238,14 @@ func Error(w http.ResponseWriter, err error) {
 	if err == nil {
 		return
 	}
-	var he *HTTPError
-	if errors.As(err, &he) {
-		writeError(w, he.Status, he.Code, he.Message, he.Details)
-		return
-	}
-	var ve *validation.ValidationError
-	if errors.As(err, &ve) {
-		writeError(w, http.StatusBadRequest, "validation_error", ve.Error(), ve.Fields)
-		return
-	}
-	writeError(w, http.StatusInternalServerError, "internal_error", "internal server error", nil)
+	status, code, message, details := classifyError(err)
+	writeError(w, status, code, message, details)
 }
 
 func writeError(w http.ResponseWriter, status int, code, message string, details any) {
 	JSON(w, status, errorResponse{Code: code, Message: message, Details: details})
+}
+
+func writeErrorWithLogID(w http.ResponseWriter, status int, code, message, logID string, details any) {
+	JSON(w, status, errorResponse{Code: code, Message: message, LogID: logID, Details: details})
 }

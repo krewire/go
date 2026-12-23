@@ -97,7 +97,7 @@ func CSRF(opts ...func(*CSRFOptions)) Middleware {
 					}
 				}
 				if submitted == "" || expected == "" || !constantTimeEqual(submitted, expected) {
-					Error(w, Forbidden("csrf token mismatch"))
+					ErrorFor(w, r, Forbidden("csrf token mismatch"))
 					return
 				}
 			}

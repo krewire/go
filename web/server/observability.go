@@ -161,26 +161,34 @@ func Recover(logger ...*slog.Logger) Middleware {
 				if rvr := recover(); rvr != nil {
 					stack := string(debug.Stack())
 					reqID := GetRequestID(req)
+					if reqID == "" {
+						reqID = newLogID()
+					}
 
 					l.Error("web: panic recovered",
 						slog.Any("error", rvr),
+						slog.String("log_id", reqID),
 						slog.String("request_id", reqID),
 						slog.String("path", req.URL.Path),
 						slog.String("method", req.Method),
 						slog.String("stack", stack),
 					)
+					writeServerLogFile(resolveErrorLogDir(), reqID, "PANIC", http.StatusInternalServerError, "internal_error", fmt.Sprint(rvr), req.Method, req.URL.Path, stack)
 
-					if strings.Contains(req.Header.Get("Accept"), "application/json") {
+					if wantsHTMLError(req) {
+						renderHTMLErrorPage(w, http.StatusInternalServerError, "internal_error", "Internal Server Error", reqID)
+					} else if strings.Contains(req.Header.Get("Accept"), "application/json") {
 						w.Header().Set("Content-Type", "application/json; charset=utf-8")
 						w.WriteHeader(http.StatusInternalServerError)
 						_ = json.NewEncoder(w).Encode(map[string]string{
 							"error":      "Internal Server Error",
 							"request_id": reqID,
+							"log_id":     reqID,
 						})
 					} else {
 						w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 						w.WriteHeader(http.StatusInternalServerError)
-						_, _ = fmt.Fprintf(w, "Internal Server Error (ID: %s)\n", reqID)
+						_, _ = fmt.Fprintf(w, "Internal Server Error (Log ID: %s)\n", reqID)
 					}
 				}
 			}()
