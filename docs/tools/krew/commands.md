@@ -186,7 +186,7 @@ krew db:seed                    # Laravel-like alias
 krew seed --dsn test.db         # override target database DSN
 ```
 - **Database**: Inherits settings from directory conventions (`database:` section), environment variables (`APP_DATABASE_DSN`, `APP_DATABASE_DRIVER`), or explicit CLI flags.
-- **Directory**: Resolves from `seeds/` or `database/seeds/` (overridable via `database.seeds` via directory conventions or CLI flags or `--dir`).
+- **Directory**: Resolves from `seeds/` or `data/seeds/` (overridable via `database.seeds` via directory conventions or CLI flags or `--dir`).
 
 ### `krew pkg <init <name> | pack [dir] | add <src> | list | export <comp|dir>>`
 Manages standalone `.kiw` component packages and distributed UI kits ([ADR-003](https://github.com/krewire/internal/blob/main/docs/adr/ADR-003-ui-and-terminal-presentation-engine.md)). Enables modular packaging, tar.gz (`.kpkg`) archiving with SHA-256 integrity verification, local installation into `./.krewire/`, and automated style injection with native Go packaging.
