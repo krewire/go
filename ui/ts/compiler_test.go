@@ -59,6 +59,11 @@ func TestCompiler_ScopedPrefix(t *testing.T) {
 		t.Error("expected drawer behavior with drawer-open class toggle for drawer-toggle")
 	}
 
+	codeOut := ts.NewCompiler().CompileSource(`<div data-code-inputs><input data-code-slot></div>`)
+	if !strings.Contains(codeOut, "behaviors['code-input']") || !strings.Contains(codeOut, "code-inputs") {
+		t.Error("expected code-input behavior to be compiled for data-code-inputs")
+	}
+
 	animOut := ts.NewCompiler().GenerateJS([]string{"reveal", "enter", "leave"})
 	for _, want := range []string{"behaviors.transition", "api.enter", "api.leave", "behaviors.reveal", "IntersectionObserver"} {
 		if !strings.Contains(animOut, want) {

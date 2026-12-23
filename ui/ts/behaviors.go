@@ -37,6 +37,7 @@ var behaviorRegistry = []behaviorSpec{
 	{name: "reveal", triggers: []string{"reveal", "scroll-reveal", "data-reveal"}, body: mustReadBehavior("reveal")},
 	{name: "learning-progress", triggers: []string{"learning-progress", "lesson-complete", "chapter-card", "course-progress", "mark-done", "learning-guide", "lesson-progress"}, body: mustReadBehavior("learning-progress")},
 	{name: "password-toggle", triggers: []string{"password", "password-toggle"}, body: mustReadBehavior("password-toggle")},
+	{name: "code-input", triggers: []string{"code-input", "code-inputs", "code-slot", "otp"}, body: mustReadBehavior("code-input")},
 	{name: "fx", triggers: []string{"fx", "card", "btn", "metric-card", "stat", "stat-card", "chapter-card", "learning-guide", "navbar", "topbar", "top-bar", "glow-card", "btn-cyber", "count", "preloader"}, body: mustReadBehavior("fx")},
 	{name: "reader", triggers: []string{"reader", "sidebar", "toc", "docs", "book", "course", "chapter"}, body: mustReadBehavior("reader")},
 }
