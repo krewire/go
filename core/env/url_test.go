@@ -4,7 +4,7 @@ import "testing"
 
 func TestURLResolverPrecedence(t *testing.T) {
 	envMap := map[string]string{
-		"APP_ENV":  "staging",
+		"APP_ENV":  "production",
 		"DOCS_URL": "https://env-docs.example",
 	}
 	r := URLResolver{
@@ -28,8 +28,9 @@ func TestURLResolverPrecedence(t *testing.T) {
 		{"docs", []string{"/getting-started"}, "https://env-docs.example/getting-started"},
 		{"auth", []string{"login"}, "https://cfg-auth.example/login"},
 		{"cloud", []string{"/projects/", "/123/"}, "https://ctr-cloud.example/projects/123"},
-		{"home", []string{"/"}, "https://staging.krewire.com"},
-		{"course", []string{"courses/go"}, "https://staging.krewire.com/course/courses/go"},
+		{"home", []string{"/"}, "https://krewire.com"},
+		{"note", []string{"/"}, "https://note.krewire.com"},
+		{"course", []string{"courses/go"}, "https://course.krewire.com/courses/go"},
 	}
 	for _, c := range cases {
 		if got := r.ServiceURL(c.service, c.parts...); got != c.want {
@@ -39,26 +40,17 @@ func TestURLResolverPrecedence(t *testing.T) {
 }
 
 func TestDefaultServiceBase(t *testing.T) {
-	if got := DefaultServiceBase("staging", "web"); got != "https://staging.krewire.com" {
-		t.Errorf("staging web = %q", got)
-	}
-	if got := DefaultServiceBase("staging", "docs"); got != "https://staging.krewire.com/docs" {
-		t.Errorf("staging docs = %q", got)
-	}
 	if got := DefaultServiceBase("production", "docs"); got != "https://docs.krewire.com" {
 		t.Errorf("production docs = %q", got)
+	}
+	if got := DefaultServiceBase("production", "note"); got != "https://note.krewire.com" {
+		t.Errorf("production note = %q", got)
 	}
 	if got := DefaultServiceBase("", "home"); got != "https://krewire.com" {
 		t.Errorf("default home = %q", got)
 	}
-	if got := DefaultServiceBase("staging", "asset"); got != "https://staging.krewire.com/assets" {
-		t.Errorf("staging asset = %q", got)
-	}
 	if got := DefaultServiceBase("production", "asset"); got != "https://krewire.com/assets" {
 		t.Errorf("production asset = %q", got)
-	}
-	if got := DefaultServiceBase("staging", "storage"); got != "https://staging.krewire.com/storage" {
-		t.Errorf("staging storage = %q", got)
 	}
 	if got := DefaultServiceBase("production", "storage"); got != "https://krewire.com/storage" {
 		t.Errorf("production storage = %q", got)
@@ -66,16 +58,16 @@ func TestDefaultServiceBase(t *testing.T) {
 }
 
 func TestAssetAndStorageHelpers(t *testing.T) {
-	t.Setenv("APP_ENV", "staging")
+	t.Setenv("APP_ENV", "production")
 	t.Setenv("ASSET_URL", "")
 	t.Setenv("ASSETS_URL", "")
 	t.Setenv("STORAGE_URL", "")
 
-	if got := AssetURL("images/logo.png"); got != "https://staging.krewire.com/assets/images/logo.png" {
-		t.Errorf("AssetURL staging = %q", got)
+	if got := AssetURL("images/logo.png"); got != "https://krewire.com/assets/images/logo.png" {
+		t.Errorf("AssetURL = %q", got)
 	}
-	if got := StorageURL("uploads/avatar.png"); got != "https://staging.krewire.com/storage/uploads/avatar.png" {
-		t.Errorf("StorageURL staging = %q", got)
+	if got := StorageURL("uploads/avatar.png"); got != "https://krewire.com/storage/uploads/avatar.png" {
+		t.Errorf("StorageURL = %q", got)
 	}
 
 	t.Setenv("ASSETS_URL", "https://cdn.example/assets")

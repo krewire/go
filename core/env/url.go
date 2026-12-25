@@ -141,25 +141,9 @@ func normalizeServiceKey(service string) string {
 	}
 }
 
-// DefaultServiceBase returns the canonical base URL for a Krewire service
-// in the given environment ("staging" or production fallback).
-func DefaultServiceBase(targetEnv, service string) string {
+// DefaultServiceBase returns the canonical base URL for a Krewire service.
+func DefaultServiceBase(_ string, service string) string {
 	key := normalizeServiceKey(service)
-	if strings.EqualFold(strings.TrimSpace(targetEnv), "staging") {
-		switch key {
-		case "web":
-			return "https://staging.krewire.com"
-		case "asset":
-			return "https://staging.krewire.com/assets"
-		case "storage":
-			return "https://staging.krewire.com/storage"
-		case "docs", "auth", "cloud", "dash", "course", "pkg", "open":
-			return "https://staging.krewire.com/" + key
-		default:
-			return ""
-		}
-	}
-
 	switch key {
 	case "web":
 		return "https://krewire.com"
@@ -167,7 +151,7 @@ func DefaultServiceBase(targetEnv, service string) string {
 		return "https://krewire.com/assets"
 	case "storage":
 		return "https://krewire.com/storage"
-	case "docs", "auth", "cloud", "dash", "course", "pkg", "open":
+	case "docs", "auth", "cloud", "dash", "note", "course", "pkg", "open":
 		return "https://" + key + ".krewire.com"
 	default:
 		return ""
