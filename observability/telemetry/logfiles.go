@@ -12,12 +12,12 @@ import (
 )
 
 // DefaultLogDir returns the configured server log directory (KREWIRE_LOG_DIR),
-// defaulting to "storage/logs".
+// defaulting to "data/logs".
 func DefaultLogDir() string {
 	if dir := strings.TrimSpace(os.Getenv("KREWIRE_LOG_DIR")); dir != "" {
 		return dir
 	}
-	return filepath.Join("storage", "logs")
+	return filepath.Join("data", "logs")
 }
 
 // NewLogID generates a short, unique hexadecimal log identifier.
@@ -38,7 +38,7 @@ func FormatLogFilename(ts time.Time, logID string) string {
 	return fmt.Sprintf("krewire_%s_%s.log", ts.UTC().Format("20060102T150405Z"), sanitizeLogToken(strings.TrimPrefix(logID, "log_")))
 }
 
-// LogFileEntry describes a persisted server log file in storage/logs.
+// LogFileEntry describes a persisted server log file in data/logs.
 type LogFileEntry struct {
 	Name    string    `json:"name"`
 	LogID   string    `json:"log_id"`
