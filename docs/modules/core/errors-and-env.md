@@ -102,7 +102,7 @@ Import: `pkg.krewire.com/go/core/log`
   - In `EnvProduction`: Emits machine-readable JSON records (`slog.NewJSONHandler`) at `Info` level.
   - In `EnvLocal` / `EnvTesting`: Emits human-readable text records (`slog.NewTextHandler`) at `Info` level.
   - When `debug: true`: Lowers log level to `Debug` and enables source file/line annotations (`AddSource: true`).
-- **Multi-Runtime Source Tagging**: Decorates logs with source markers (`source="go"`, `source="js"`, `source="laravel"`) for unified aggregation in hybrid projects.
+- **Multi-Runtime Source Tagging**: Decorates logs with source markers (`source="go"`, `source="ts"`, `source="php"`) for unified aggregation in hybrid projects.
 - **Diagnostic Error Integration**: Bridges `errs.AttrsOf` and `errs.HintOf` directly into structured log fields.
 
 ### Example Setup and Usage

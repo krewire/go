@@ -14,7 +14,7 @@ import (
 	"pkg.krewire.com/go/data/schema"
 )
 
-// GoMigration represents a programmatic migration written in Go (mirroring Laravel migrations).
+// GoMigration represents a programmatic migration written in Go.
 type GoMigration struct {
 	// Version is the timestamp or numeric identifier, e.g. "20261110224500".
 	Version string

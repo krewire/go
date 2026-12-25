@@ -18,8 +18,7 @@ type SQLExecutor interface {
 	QueryRowContext(ctx context.Context, query string, args ...any) *sql.Row
 }
 
-// Builder provides a fluent, programmatic schema definition and migration engine
-// identical to Laravel's Schema Facade.
+// Builder provides a fluent, programmatic schema definition and migration engine.
 type Builder struct {
 	ctx      context.Context
 	executor SQLExecutor

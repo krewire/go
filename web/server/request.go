@@ -240,7 +240,7 @@ func indexOf(s, substr string) int {
 	return -1
 }
 
-// FormRequest is the interface for Laravel-like form requests. Implementors
+// FormRequest is the interface for declarative form requests. Implementors
 // provide Authorize and Rules for a reusable, testable request object.
 //
 // Example:

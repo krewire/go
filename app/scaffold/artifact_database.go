@@ -19,7 +19,7 @@ func generateMigration(root, name string) error {
 
 // MakeMigration writes a timestamped migration into dir (relative to root)
 // and returns its path relative to root. By default, it generates a programmatic
-// Go migration (.go) with fluent schema.Builder syntax identical to Laravel.
+// Go migration (.go) with fluent schema.Builder syntax.
 // If name has a ".sql" extension, it creates a raw SQL migration with "-- +up"
 // and "-- +down" sections.
 // When another migration already uses the current second, the timestamp moves

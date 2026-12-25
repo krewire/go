@@ -44,7 +44,7 @@ type IndexDefinition struct {
 	IsUnique bool
 }
 
-// Blueprint represents a table schema specification (mirroring Laravel Blueprint).
+// Blueprint represents a table schema specification.
 type Blueprint struct {
 	TableName     string
 	Columns       []*ColumnDefinition
@@ -288,7 +288,7 @@ func (b *Blueprint) Timestamp(name string) *ColumnDefinition {
 	return col
 }
 
-// Timestamps creates created_at and updated_at TIMESTAMP columns (like Laravel).
+// Timestamps creates created_at and updated_at TIMESTAMP columns.
 func (b *Blueprint) Timestamps() {
 	b.Timestamp("created_at").Nullable().DefaultRaw("CURRENT_TIMESTAMP")
 	b.Timestamp("updated_at").Nullable().DefaultRaw("CURRENT_TIMESTAMP")
@@ -313,7 +313,7 @@ func (b *Blueprint) NullableMorphs(name string) {
 	b.Index(b.TableName+"_"+name+"_morphs_index", name+"_id", name+"_type")
 }
 
-// RememberToken creates a nullable remember_token VARCHAR(100) column (like Laravel).
+// RememberToken creates a nullable remember_token VARCHAR(100) column.
 func (b *Blueprint) RememberToken() *ColumnDefinition {
 	return b.String("remember_token", 100).Nullable()
 }

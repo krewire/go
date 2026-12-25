@@ -24,7 +24,7 @@ type BaseModel struct {
 	SoftDeletes
 }
 
-// Model Lifecycle Hook Interfaces (mirroring Laravel Eloquent Model Events)
+// Model Lifecycle Hook Interfaces
 
 // BeforeCreator is called immediately before a record is inserted into the database.
 type BeforeCreator interface {

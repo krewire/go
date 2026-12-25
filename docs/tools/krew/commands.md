@@ -182,7 +182,7 @@ Seeds the database with records via Go seeders and model factories using [`orm/s
 ```bash
 krew seed                       # runs DatabaseSeeder (default)
 krew seed --class UserSeeder    # runs a specific seeder class
-krew db:seed                    # Laravel-like alias
+krew db:seed                    # shorthand alias
 krew seed --dsn test.db         # override target database DSN
 ```
 - **Database**: Inherits settings from directory conventions (`database:` section), environment variables (`APP_DATABASE_DSN`, `APP_DATABASE_DRIVER`), or explicit CLI flags.

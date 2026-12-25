@@ -10,7 +10,7 @@ import (
 	"pkg.krewire.com/go/data"
 )
 
-// Seeder defines the interface for database seeders (mirroring Laravel Seeders).
+// Seeder defines the interface for database seeders.
 type Seeder interface {
 	Run(ctx context.Context, db *data.DB) error
 }
@@ -71,7 +71,6 @@ func ClearRegistry() {
 }
 
 // Call runs one or more seeders sequentially against the database.
-// This is the idiomatic equivalent of Laravel's $this->call([UserSeeder::class]).
 func Call(ctx context.Context, db *data.DB, seeders ...Seeder) error {
 	if db == nil {
 		return errs.UsageError("seeder: database is nil")

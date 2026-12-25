@@ -15,7 +15,7 @@ type GeneratorFunc[T any] func(f *faker.Faker) *T
 // StateFunc applies mutations or specific attribute states to a model instance.
 type StateFunc[T any] func(item *T)
 
-// Factory provides fluent model generation and database seeding (mirroring Laravel Model Factories).
+// Factory provides fluent model generation and database seeding.
 type Factory[T any] struct {
 	generator GeneratorFunc[T]
 	states    []StateFunc[T]

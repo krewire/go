@@ -10,7 +10,7 @@ import (
 	"pkg.krewire.com/go/core/errors"
 )
 
-// ParseDatabaseURL parses a Laravel-style database URL (e.g. "sqlite:app.db",
+// ParseDatabaseURL parses a database URL (e.g. "sqlite:app.db",
 // "sqlite::memory:", "postgres://user:pass@localhost:5432/app", or
 // "mysql://user:pass@localhost:3306/app") into a Config suitable for OpenWithConfig.
 func ParseDatabaseURL(rawURL string) (Config, error) {
