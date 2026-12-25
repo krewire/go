@@ -9,6 +9,7 @@ import (
 	"time"
 
 	observe "pkg.krewire.com/go/observability/telemetry"
+	"pkg.krewire.com/go/ui/styles"
 )
 
 // ErrorHandler renders and logs HTTP errors and recovered panics.
@@ -165,12 +166,14 @@ func writeHTMLError(w http.ResponseWriter, rep ErrorReport) {
 	var b strings.Builder
 	b.WriteString("<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\">")
 	b.WriteString("<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">")
-	b.WriteString("<title>" + title + "</title></head><body><main>")
+	b.WriteString("<title>" + title + "</title>")
+	b.WriteString("<style>" + styles.StatusPageCSS + "</style></head><body><main class=\"card\" role=\"main\">")
+	b.WriteString("<span class=\"badge\">HTTP " + html.EscapeString(fmt.Sprintf("%d", rep.Status)) + "</span>")
 	b.WriteString("<h1>" + title + "</h1>")
-	b.WriteString("<p>" + msg + "</p>")
-	b.WriteString("<p>Error ID: <code>" + logID + "</code></p>")
+	b.WriteString("<p class=\"detail\">" + msg + "</p>")
+	b.WriteString("<p class=\"meta\">Error ID: <code>" + logID + "</code></p>")
 	if rep.Debug {
-		b.WriteString("<section><h2>Diagnostic Details</h2><dl>")
+		b.WriteString("<section class=\"detail\"><h2>Diagnostic Details</h2><dl>")
 		if rep.Type != "" {
 			b.WriteString("<dt>Type</dt><dd><code>" + html.EscapeString(rep.Type) + "</code></dd>")
 		}
@@ -187,6 +190,7 @@ func writeHTMLError(w http.ResponseWriter, rep ErrorReport) {
 		}
 		b.WriteString("</section>")
 	}
+	b.WriteString("<div class=\"actions\"><a class=\"btn btn-primary\" href=\"/\">Back to Home</a></div>")
 	b.WriteString("</main></body></html>")
 	_, _ = w.Write([]byte(b.String()))
 }
