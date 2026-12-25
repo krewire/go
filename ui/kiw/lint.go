@@ -9,11 +9,98 @@ import (
 
 var (
 	blockTokRe      = regexp.MustCompile(`\{(#if|#each|#snippet|:else\s+if|:else|/if|/each|/snippet)\b[^}]*\}`)
+	tagBlockRe      = regexp.MustCompile(`(?i)<(if|else\s+if|else|for)\b|</(if|for)\s*>`)
 	compStartRe     = regexp.MustCompile(`<` + compNamePattern)
 	rawBlockRe      = regexp.MustCompile(`(?is)<(style|script)[^>]*>.*?</(?:style|script)>`)
 	yamlLineErrR    = regexp.MustCompile(`line (\d+): (.*)`)
 	deprecatedTokRe = regexp.MustCompile(`(\{\{-?\s*(?:if|else|range|end)\b|\{#if\b|\{:else\b|\{/if\b|\{#each\b|\{/each\b)`)
+	htmlTagRe       = regexp.MustCompile(`(?is)<(img|a|button|[a-z][a-z0-9-]*)\b((?:"[^"]*"|'[^']*'|\{[^}]*\}|[^'">])*)>`)
+	lintAttrRe      = regexp.MustCompile(`(?i)\b([a-z][a-z0-9:-]*)\s*(?:=\s*(?:"([^"]*)"|'([^']*)'|\{[^}]*\}|([^\s>]+)))?`)
 )
+
+// LintQuality reports authoring, markup, and accessibility issues in a .kiw
+// template: images missing alt text, duplicate static id attributes, and
+// <button> elements missing an explicit type.
+func LintQuality(file, src string) []Diagnostic {
+	var out []Diagnostic
+	at := func(off int, msg, hint string) {
+		line := strings.Count(src[:off], "\n") + 1
+		start := strings.LastIndexByte(src[:off], '\n') + 1
+		out = append(out, Diagnostic{File: file, Line: line, Col: utf8.RuneCountInString(src[start:off]) + 1, Message: msg, Hint: hint})
+	}
+
+	markup := stripFrontmatterAndRaw(src)
+	seenIDs := make(map[string]int)
+
+	for _, loc := range htmlTagRe.FindAllStringSubmatchIndex(markup, -1) {
+		tag := strings.ToLower(markup[loc[2]:loc[3]])
+		attrsStr := markup[loc[4]:loc[5]]
+		attrsOff := loc[4]
+		if strings.HasPrefix(markup[loc[0]:loc[0]+2], "</") {
+			continue
+		}
+
+		hasAttr := make(map[string]bool)
+		for _, am := range lintAttrRe.FindAllStringSubmatchIndex(attrsStr, -1) {
+			name := strings.ToLower(attrsStr[am[2]:am[3]])
+			hasAttr[name] = true
+			val := ""
+			switch {
+			case am[4] >= 0:
+				val = attrsStr[am[4]:am[5]]
+			case am[6] >= 0:
+				val = attrsStr[am[6]:am[7]]
+			case am[8] >= 0:
+				val = attrsStr[am[8]:am[9]]
+			}
+			if name == "id" && val != "" && !strings.ContainsAny(val, "{}") {
+				if prevLine, dup := seenIDs[val]; dup {
+					at(attrsOff+am[0], fmt.Sprintf("[KIW-HTML-001] duplicate id %q (first declared at line %d)", val, prevLine),
+						"make element ids unique within a template")
+				} else {
+					seenIDs[val] = strings.Count(src[:attrsOff+am[0]], "\n") + 1
+				}
+			}
+		}
+
+		switch tag {
+		case "img":
+			if !hasAttr["alt"] {
+				at(loc[0], "[KIW-A11Y-001] <img> is missing an alt attribute",
+					`add alt="description" or alt="" for decorative images`)
+			}
+		case "button":
+			if !hasAttr["type"] {
+				at(loc[0], "[KIW-HTML-002] <button> is missing an explicit type attribute",
+					`add type="button", type="submit", or type="reset"`)
+			}
+		}
+	}
+	return out
+}
+
+func stripFrontmatterAndRaw(src string) string {
+	markup := src
+	if trimmed := strings.TrimLeft(src, "\r\n\t "); strings.HasPrefix(trimmed, "---") {
+		lead := len(src) - len(trimmed)
+		if end := strings.Index(trimmed[3:], "\n---"); end >= 0 {
+			markup = strings.Map(func(r rune) rune {
+				if r == '\n' {
+					return r
+				}
+				return ' '
+			}, src[:lead+3+end]) + trimmed[3+end:]
+		}
+	}
+	return rawBlockRe.ReplaceAllStringFunc(markup, func(m string) string {
+		return strings.Map(func(r rune) rune {
+			if r == '\n' {
+				return r
+			}
+			return ' '
+		}, m)
+	})
+}
 
 // LintDeprecations reports legacy .kiw template syntax ({{if}}, {{range}},
 // {#if}, {#each}) that is deprecated in favor of tag-style <if={...}>,
@@ -124,6 +211,38 @@ func Lint(file, src string) []Diagnostic {
 	}
 	for _, o := range stack {
 		at(o.off, fmt.Sprintf("{#%s} is never closed", o.kind), fmt.Sprintf("add {/%s}", o.kind))
+	}
+
+	// Balanced tag-style <if=...>/<for ...> blocks.
+	var tagStack []open
+	for _, loc := range tagBlockRe.FindAllStringSubmatchIndex(markup, -1) {
+		switch {
+		case loc[2] >= 0:
+			kw := strings.ToLower(strings.Join(strings.Fields(markup[loc[2]:loc[3]]), " "))
+			switch kw {
+			case "if", "for":
+				tagStack = append(tagStack, open{kw, loc[0]})
+			case "else", "else if":
+				if len(tagStack) == 0 || tagStack[len(tagStack)-1].kind != "if" {
+					at(loc[0], fmt.Sprintf("<%s> without an enclosing <if={...}>", kw), "wrap branches inside <if={...}>...</if>")
+				}
+			}
+		case loc[4] >= 0:
+			want := strings.ToLower(markup[loc[4]:loc[5]])
+			if len(tagStack) == 0 {
+				at(loc[0], fmt.Sprintf("</%s> without a matching <%s>", want, want), "")
+				continue
+			}
+			top := tagStack[len(tagStack)-1]
+			tagStack = tagStack[:len(tagStack)-1]
+			if top.kind != want {
+				at(loc[0], fmt.Sprintf("</%s> closes <%s> opened at line %d", want, top.kind, strings.Count(src[:top.off], "\n")+1),
+					fmt.Sprintf("close <%s> with </%s> first", top.kind, top.kind))
+			}
+		}
+	}
+	for _, o := range tagStack {
+		at(o.off, fmt.Sprintf("<%s> is never closed", o.kind), fmt.Sprintf("add </%s>", o.kind))
 	}
 	return out
 }
