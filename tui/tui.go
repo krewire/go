@@ -22,17 +22,29 @@ var (
 	NewTerminal = term.NewTerminal
 )
 
-// CLI environment & structured output.
+// CLI environment, output modes, & structured output.
 type (
-	Env    = tcore.Env
-	Result = tcore.Result
+	Env        = tcore.Env
+	Result     = tcore.Result
+	OutputMode = tcore.OutputMode
+)
+
+const (
+	ModeText  = tcore.ModeText
+	ModeUI    = tcore.ModeUI
+	ModeJSON  = tcore.ModeJSON
+	ModeAgent = tcore.ModeAgent
 )
 
 var (
-	NewEnv     = tcore.NewEnv
-	RenderJSON = tcore.RenderJSON
-	WriteJSON  = tcore.WriteJSON
-	ResultOK   = tcore.ResultOK
-	ResultErr  = tcore.ResultErr
-	Suggest    = tcore.Suggest
+	NewEnv              = tcore.NewEnv
+	RenderJSON          = tcore.RenderJSON
+	WriteJSON           = tcore.WriteJSON
+	ResultOK            = tcore.ResultOK
+	ResultErr           = tcore.ResultErr
+	Suggest             = tcore.Suggest
+	RegisterOutputFlags = tcore.RegisterOutputFlags
+	ResolveOutputMode   = tcore.ResolveOutputMode
+	SetActiveOutputMode = tcore.SetActiveOutputMode
+	ActiveOutputMode    = tcore.ActiveOutputMode
 )

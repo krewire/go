@@ -58,6 +58,14 @@ func (p *IO) Cards(cards []Card) {
 		return
 	}
 	_, out, t := p.normalize()
+	if p.Plain {
+		parts := make([]string, len(cards))
+		for i, c := range cards {
+			parts[i] = fmt.Sprintf("%s=%s", term.Sanitize(c.Label), term.Sanitize(c.Value))
+		}
+		fmt.Fprintln(out, strings.Join(parts, "  "))
+		return
+	}
 	maxCols := t.Width() - 1
 	if maxCols < 24 {
 		maxCols = 24
@@ -152,6 +160,10 @@ func (p *IO) KeyValues(pairs [][2]string) {
 	for _, kv := range pairs {
 		k := term.Sanitize(kv[0])
 		pad := strings.Repeat(" ", max(0, maxKey-term.StringWidth(k)))
+		if p.Plain {
+			fmt.Fprintf(out, "%s:%s %s\n", k, pad, term.Sanitize(kv[1]))
+			continue
+		}
 		fmt.Fprintf(out, " %s %s %s\n",
 			t.Paint(k+pad, term.ColorGray, []term.Style{term.StyleDim}),
 			t.Paint("│", term.ColorCyan, []term.Style{term.StyleDim}),
@@ -166,6 +178,17 @@ func (p *IO) BarChart(rows []BarRow, width int) {
 		return
 	}
 	_, out, t := p.normalize()
+	if p.Plain {
+		for _, r := range rows {
+			total := r.Total
+			if total <= 0 {
+				total = 1
+			}
+			pct := (r.Value * 100) / total
+			fmt.Fprintf(out, "  %-8s %4d (%3d%%)\n", term.Sanitize(r.Label), r.Value, pct)
+		}
+		return
+	}
 	maxLabel := 0
 	for _, r := range rows {
 		if w := term.StringWidth(term.Sanitize(r.Label)); w > maxLabel {
@@ -276,6 +299,46 @@ func (p *IO) renderTable(headers []string, rows [][]string, preserveANSI bool) {
 		}
 	}
 	if cols == 0 {
+		return
+	}
+	if p.Plain {
+		plainCell := func(s string) string { return term.Sanitize(s) }
+		widths := make([]int, cols)
+		for i, h := range headers {
+			if w := term.StringWidth(plainCell(h)); w > widths[i] {
+				widths[i] = w
+			}
+		}
+		for _, r := range rows {
+			for i, cell := range r {
+				if w := term.StringWidth(plainCell(cell)); w > widths[i] {
+					widths[i] = w
+				}
+			}
+		}
+		writePlainRow := func(cells []string) {
+			var b strings.Builder
+			for i := 0; i < cols; i++ {
+				val := ""
+				if i < len(cells) {
+					val = plainCell(cells[i])
+				}
+				if i > 0 {
+					b.WriteString("  ")
+				}
+				b.WriteString(val)
+				if i < cols-1 {
+					b.WriteString(strings.Repeat(" ", max(0, widths[i]-term.StringWidth(val))))
+				}
+			}
+			fmt.Fprintln(out, b.String())
+		}
+		if len(headers) > 0 {
+			writePlainRow(headers)
+		}
+		for _, r := range rows {
+			writePlainRow(r)
+		}
 		return
 	}
 

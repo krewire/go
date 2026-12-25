@@ -19,6 +19,7 @@ type IO struct {
 	In     io.Reader
 	Out    io.Writer
 	Term   *term.Terminal
+	Plain  bool
 	reader *bufio.Reader
 }
 
@@ -35,7 +36,9 @@ func (p *IO) normalize() (*bufio.Reader, io.Writer, *term.Terminal) {
 		out = os.Stdout
 	}
 	t := p.Term
-	if t == nil {
+	if p.Plain {
+		t = &term.Terminal{Out: out, ColorSupported: false}
+	} else if t == nil {
 		if f, ok := out.(*os.File); ok {
 			t = term.NewTerminalFor(f)
 		} else {
@@ -49,6 +52,10 @@ func (p *IO) normalize() (*bufio.Reader, io.Writer, *term.Terminal) {
 func (p *IO) Intro(title string) {
 	_, out, t := p.normalize()
 	clean := term.Sanitize(title)
+	if p.Plain {
+		fmt.Fprintf(out, "%s\n", clean)
+		return
+	}
 	bar := strings.Repeat("─", len([]rune(clean))+4)
 	fmt.Fprintf(out, "\n %s\n", t.Paint("╭"+bar+"╮", term.ColorCyan, []term.Style{term.StyleDim}))
 	fmt.Fprintf(out, " %s %s %s %s\n",
@@ -90,6 +97,15 @@ func (p *IO) Note(message string, title ...string) {
 // Divider prints a sleek horizontal rule scaled to the terminal width.
 func (p *IO) Divider(label string) {
 	_, out, t := p.normalize()
+	clean := term.Sanitize(label)
+	if p.Plain {
+		if clean != "" {
+			fmt.Fprintf(out, "\n%s:\n", clean)
+		} else {
+			fmt.Fprintln(out)
+		}
+		return
+	}
 	maxW := t.Width() - 2
 	if maxW > 76 {
 		maxW = 76
@@ -97,7 +113,6 @@ func (p *IO) Divider(label string) {
 	if maxW < 24 {
 		maxW = 24
 	}
-	clean := term.Sanitize(label)
 	if clean == "" {
 		fmt.Fprintf(out, " %s\n", t.Paint(strings.Repeat("─", maxW), term.ColorCyan, []term.Style{term.StyleDim}))
 		return

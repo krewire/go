@@ -199,12 +199,14 @@ func (a *App) Run(tokens []string) errs.ExitCode {
 	if cmd.Register != nil {
 		cmd.Register(fs)
 	}
+	RegisterOutputFlags(fs)
 
 	a.logger.Debug("dispatching command", "command", cmd.Name)
 	parsedArgs := reorderArgs(fs, rest)
 	if err := fs.Parse(parsedArgs); err != nil {
 		return errs.ExitCodeUsage
 	}
+	SetActiveOutputMode(ResolveOutputMode(fs))
 	return cmd.Run(fs)
 }
 

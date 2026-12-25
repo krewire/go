@@ -125,6 +125,10 @@ func (a *App) printHelpMode(all bool) {
 	a.stderr.Write([]byte("  " + t.Paint("help", term.ColorCyan, nil) + strings.Repeat(" ", maxLen-4) + "  " + dim("Show help") + "\n\n"))
 
 	// Footer
+	a.stderr.Write([]byte(dim("Output modes: ") + t.Paint("--text", term.ColorBrightCyan, nil) + dim(" (default) · ") +
+		t.Paint("--ui", term.ColorBrightCyan, nil) + dim(" · ") +
+		t.Paint("--json", term.ColorBrightCyan, nil) + dim(" · ") +
+		t.Paint("--agent", term.ColorBrightCyan, nil) + "\n"))
 	a.stderr.Write([]byte(dim("Run ") + t.Paint(a.name+" help <command>", term.ColorCyan, nil) + dim(" or ") + t.Paint(a.name+" <command> --help", term.ColorCyan, nil) + dim(" for details.") + "\n"))
 	if !all && len(core) > 0 {
 		a.stderr.Write([]byte(dim("Run ") + t.Paint(a.name+" help --all", term.ColorCyan, nil) + dim(" to describe every command.") + "\n"))
@@ -245,6 +249,7 @@ func (a *App) printCommandHelp(cmd *Command) {
 	if cmd.Register != nil {
 		cmd.Register(fs)
 	}
+	RegisterOutputFlags(fs)
 	hasFlags := false
 	fs.VisitAll(func(f *flag.Flag) { hasFlags = true })
 	if hasFlags {
