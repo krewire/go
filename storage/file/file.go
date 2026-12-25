@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"sync"
 
-	"pkg.krewire.com/go/core/fs"
+	"pkg.krewire.com/go/storage/fs"
 )
 
 // Default file modes. A write through this package is treated as potentially

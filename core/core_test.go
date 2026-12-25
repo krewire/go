@@ -16,10 +16,4 @@ func TestUnifiedCore(t *testing.T) {
 	if reqID != "req-1" || traceID != "trace-1" {
 		t.Fatalf("unexpected correlation: %q %q", reqID, traceID)
 	}
-	if core.NewMemoryFS() == nil {
-		t.Fatal("expected MemoryFS")
-	}
-	if _, err := core.CleanPath("/tmp/root", "a/b.txt"); err != nil {
-		t.Fatalf("CleanPath: %v", err)
-	}
 }

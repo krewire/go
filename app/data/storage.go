@@ -1,7 +1,7 @@
 package data
 
 import (
-	kfs "pkg.krewire.com/go/core/fs"
+	kfs "pkg.krewire.com/go/storage/fs"
 	"pkg.krewire.com/go/storage"
 )
 

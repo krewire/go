@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"io"
 
-	kfs "pkg.krewire.com/go/core/fs"
+	kfs "pkg.krewire.com/go/storage/fs"
 )
 
 // ContextStore is the context-aware extension of Store. Store remains the
