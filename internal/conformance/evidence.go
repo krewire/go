@@ -22,7 +22,7 @@ import (
 	"strings"
 
 	"pkg.krewire.com/go/core/model"
-	"pkg.krewire.com/go/devtools/toolchain/contract"
+	"pkg.krewire.com/go/internal/devtools/toolchain/contract"
 )
 
 // APIVersion versions the report schema. It mirrors the

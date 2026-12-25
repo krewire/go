@@ -505,7 +505,7 @@ func TestEquip_Worker(t *testing.T) {
 		t.Fatal("expected files created")
 	}
 
-	assertFileContains(t, filepath.Join(dir, "main.go"), "cloud/worker")
+	assertFileContains(t, filepath.Join(dir, "main.go"), "async/worker")
 	assertFileContains(t, filepath.Join(dir, "internal", "jobs", "jobs.go"), "ExampleJob")
 }
 

@@ -16,12 +16,12 @@ import (
 	"sort"
 	"time"
 
-	"pkg.krewire.com/go/cloud/infra/contract"
-	"pkg.krewire.com/go/cloud/infra/engine"
-	"pkg.krewire.com/go/cloud/infra/providers/localfile"
-	"pkg.krewire.com/go/cloud/infra/schema"
-	"pkg.krewire.com/go/cloud/infra/state"
-	"pkg.krewire.com/go/cloud/infra/store"
+	"pkg.krewire.com/go/infra/contract"
+	"pkg.krewire.com/go/infra/engine"
+	"pkg.krewire.com/go/infra/providers/localfile"
+	"pkg.krewire.com/go/infra/schema"
+	"pkg.krewire.com/go/infra/state"
+	"pkg.krewire.com/go/infra/store"
 	"pkg.krewire.com/go/config"
 )
 

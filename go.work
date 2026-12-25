@@ -11,8 +11,8 @@ use (
 	./messaging
 	./data
 	./cache
-	./cloud
-	./devtools
+	./infra
+	./internal/devtools
 	./testing
 	./app
 	./async

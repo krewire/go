@@ -12,12 +12,12 @@ import (
 	"time"
 
 	"pkg.krewire.com/go/core/model"
-	"pkg.krewire.com/go/devtools/toolchain/adapter"
-	"pkg.krewire.com/go/devtools/toolchain/contract"
-	"pkg.krewire.com/go/devtools/toolchain/fakeengine"
-	"pkg.krewire.com/go/devtools/toolchain/policy"
-	"pkg.krewire.com/go/devtools/toolchain/projctx"
-	"pkg.krewire.com/go/devtools/toolchain/workflow"
+	"pkg.krewire.com/go/internal/devtools/toolchain/adapter"
+	"pkg.krewire.com/go/internal/devtools/toolchain/contract"
+	"pkg.krewire.com/go/internal/devtools/toolchain/fakeengine"
+	"pkg.krewire.com/go/internal/devtools/toolchain/policy"
+	"pkg.krewire.com/go/internal/devtools/toolchain/projctx"
+	"pkg.krewire.com/go/internal/devtools/toolchain/workflow"
 )
 
 // aiSecret is the HMAC key the harness signs plan approvals with. It is a

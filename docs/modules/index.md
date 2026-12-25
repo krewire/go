@@ -32,7 +32,7 @@ See [inventory.md](./inventory.md) for the generated module and package counts.
 | `tui` | `pkg.krewire.com/go/tui` | `core` (`prompt`), `term` |
 | `testing` | `pkg.krewire.com/go/testing` | BDD/assertions, `browser`, `gotest`, `http`, `mutate`, `perturb`, `quarantine`, `synctime`, `ui` |
 | `app` | `pkg.krewire.com/go/app` | `config`, `container`, `data`, `http`, `infra`, `mail`, `scaffold`, `security`, `testkit`, `tui`, `ui`, `worker` |
-| `devtools` | `pkg.krewire.com/go/devtools` | `conformance`, `templates`, `toolchain` |
+| `devtools` | `pkg.krewire.com/go/internal/devtools` | `conformance`, `templates`, `toolchain` |
 | `ai` | `pkg.krewire.com/go/ai` | `agent`, `boost`, `conformance`, `core`, `memory`, `persona`, `providers`, `sdlc`, `tools` |
 | `mcp` | `pkg.krewire.com/go/mcp` | `transport` |
 | `api` | `pkg.krewire.com/go/api` | `commerce`, `contract` |

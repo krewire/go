@@ -1,6 +1,6 @@
 # Package Reference: `templates`
 
-Import: `pkg.krewire.com/go/devtools/templates`
+Import: `pkg.krewire.com/go/internal/devtools/templates`
 
 ## 1. Purpose & Architecture
 

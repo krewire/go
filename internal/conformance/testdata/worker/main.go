@@ -12,7 +12,7 @@ import (
 	"syscall"
 	"time"
 
-	"pkg.krewire.com/go/cloud/worker"
+	"pkg.krewire.com/go/async/worker"
 	"pkg.krewire.com/go/config"
 )
 

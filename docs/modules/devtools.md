@@ -1,4 +1,4 @@
-# `devtools` (`pkg.krewire.com/go/devtools`)
+# `devtools` (`pkg.krewire.com/go/internal/devtools`)
 
 Domain module for conformance checks, project templates, and toolchain contracts.
 

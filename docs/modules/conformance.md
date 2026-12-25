@@ -1,6 +1,6 @@
 # `conformance`
 
-Import: `pkg.krewire.com/go/devtools/conformance`
+Import: `pkg.krewire.com/go/internal/devtools/conformance`
 
 ## Purpose
 

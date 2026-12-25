@@ -174,7 +174,7 @@ import (
     "context"
     "fmt"
     "time"
-    "pkg.krewire.com/go/cloud/worker"
+    "pkg.krewire.com/go/async/worker"
 )
 
 type EmailJob struct {

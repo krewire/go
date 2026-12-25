@@ -25,7 +25,7 @@ import (
 	"context"
 	"log"
 
-	"pkg.krewire.com/go/cloud/worker"
+	"pkg.krewire.com/go/async/worker"
 )
 
 type GreetJob struct{}
