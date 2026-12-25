@@ -176,6 +176,13 @@ func Authorize(evaluator *rbac.Evaluator, principal *mcpauth.Principal, targetTe
 	if perm.Resource == "" && perm.Action == "" {
 		perm = defaultPerm
 	}
+	if perms, hasScopedPerms := extractPermissions(principal.Claims); hasScopedPerms {
+		if !hasMatchingPermission(perms, perm) {
+			return fmt.Errorf("%w: %s", ErrForbidden, perm.String())
+		}
+		return nil
+	}
+
 	if evaluator == nil {
 		evaluator = rbac.NewEvaluator()
 	}
@@ -184,6 +191,49 @@ func Authorize(evaluator *rbac.Evaluator, principal *mcpauth.Principal, targetTe
 	}
 
 	return nil
+}
+
+func extractPermissions(claims map[string]any) ([]string, bool) {
+	if len(claims) == 0 {
+		return nil, false
+	}
+	raw, ok := claims["permissions"]
+	if !ok || raw == nil {
+		return nil, false
+	}
+	switch v := raw.(type) {
+	case []string:
+		return v, len(v) > 0
+	case []any:
+		out := make([]string, 0, len(v))
+		for _, item := range v {
+			if s, ok := item.(string); ok && strings.TrimSpace(s) != "" {
+				out = append(out, s)
+			}
+		}
+		return out, len(out) > 0
+	default:
+		return nil, false
+	}
+}
+
+func hasMatchingPermission(perms []string, target rbac.Permission) bool {
+	for _, p := range perms {
+		p = strings.TrimSpace(p)
+		if p == "*" || p == "*:*" {
+			return true
+		}
+		parts := strings.SplitN(p, ":", 2)
+		if len(parts) != 2 {
+			continue
+		}
+		resMatch := parts[0] == "*" || strings.EqualFold(parts[0], target.Resource)
+		actMatch := parts[1] == "*" || strings.EqualFold(parts[1], target.Action)
+		if resMatch && actMatch {
+			return true
+		}
+	}
+	return false
 }
 
 func hasFeature(features []string, target string) bool {

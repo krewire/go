@@ -115,6 +115,15 @@ func (a *KrewireAuthenticator) Authenticate(ctx context.Context, cred Credential
 				break
 			}
 		}
+		if tier == license.TierFree {
+			for _, perm := range claims.Permissions {
+				if perm == "*:*" || perm == "*" {
+					tier = license.TierPlatform
+					features = []string{"*"}
+					break
+				}
+			}
+		}
 	}
 
 	method := MethodJWT

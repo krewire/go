@@ -216,3 +216,37 @@ func TestTieringFeaturesAndRateLimiting(t *testing.T) {
 		t.Fatalf("expected 200 resources/read, got %d", r.Code)
 	}
 }
+
+func TestAuthorizeClaimPermissions(t *testing.T) {
+	wildcard := &mcpauth.Principal{
+		UserID:   "usr_1",
+		TenantID: "default",
+		Roles:    []string{"developer"},
+		Tier:     license.TierPlatform,
+		Claims:   map[string]any{"permissions": []string{"*:*"}},
+	}
+	if err := Authorize(nil, wildcard, "", Policy{
+		MinTier:            license.TierFree,
+		RequiredPermission: rbac.Permission{Resource: "docs", Action: "read"},
+	}, rbac.Permission{}); err != nil {
+		t.Fatalf("expected wildcard permission to allow docs:read, got %v", err)
+	}
+
+	scoped := &mcpauth.Principal{
+		UserID:   "usr_2",
+		TenantID: "default",
+		Roles:    []string{"org_admin"},
+		Tier:     license.TierPro,
+		Claims:   map[string]any{"permissions": []string{"dash:read"}},
+	}
+	if err := Authorize(nil, scoped, "", Policy{
+		RequiredPermission: rbac.Permission{Resource: "dash", Action: "read"},
+	}, rbac.Permission{}); err != nil {
+		t.Fatalf("expected scoped dash:read to allow dash:read, got %v", err)
+	}
+	if err := Authorize(nil, scoped, "", Policy{
+		RequiredPermission: rbac.Permission{Resource: "dash", Action: "write"},
+	}, rbac.Permission{}); err == nil {
+		t.Fatalf("expected scoped dash:read to deny dash:write")
+	}
+}
