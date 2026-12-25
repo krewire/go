@@ -6,9 +6,6 @@ import (
 
 	"pkg.krewire.com/go/core/plugin"
 	"pkg.krewire.com/go/core/version"
-	_ "pkg.krewire.com/go/web/svelte"
-	_ "pkg.krewire.com/go/web/tailwind"
-	_ "pkg.krewire.com/go/web/vue"
 )
 
 // Installer is the install/uninstall contract for a resolved package.
@@ -67,10 +64,9 @@ func (c Chain) Resolve(spec Spec) (*Resolved, error) {
 	return nil, fmt.Errorf("no resolver for package %q", spec.Name)
 }
 
-// DefaultChain is the scalable resolver chain: plugin → gomod → npm.
-// Plugin first so `twcss`, `tailwind`, `tailwindcss` resolve to the Krewire
-// plugin instead of generic npm. Go modules (containing "/" and ".") are
-// detected before npm to avoid treating `github.com/...` as npm.
+// DefaultChain is the resolver chain: plugin → gomod → npm.
+// Go modules (containing "/" and ".") are detected before npm to avoid
+// treating module paths as npm packages.
 func DefaultChain() Chain {
 	return Chain{
 		&PluginResolver{},

@@ -4,8 +4,29 @@ import (
 	"errors"
 	"testing"
 
+	"pkg.krewire.com/go/core/plugin"
 	"pkg.krewire.com/go/core/version"
 )
+
+type stubPlugin struct {
+	name    string
+	aliases []string
+}
+
+func (p stubPlugin) Name() string               { return p.name }
+func (p stubPlugin) Aliases() []string          { return p.aliases }
+func (p stubPlugin) Detect(string) bool         { return false }
+func (p stubPlugin) Build(string, string) error { return nil }
+func (p stubPlugin) Version() version.Version   { return version.Version{Major: 1} }
+func (p stubPlugin) Add(string, string) error   { return nil }
+func (p stubPlugin) Remove(string) error        { return nil }
+
+func registerTestPlugin(t *testing.T, name string, aliases ...string) {
+	t.Helper()
+	prev := append([]plugin.Plugin(nil), plugin.Registry...)
+	plugin.Register(stubPlugin{name: name, aliases: aliases})
+	t.Cleanup(func() { plugin.Registry = prev })
+}
 
 // mustVersion parses v, failing the test if it is not valid semver.
 func mustVersion(t *testing.T, v string) version.Version {
@@ -102,10 +123,10 @@ func TestChainPropagatesResolverError(t *testing.T) {
 }
 
 // TestPluginResolverWins verifies a registered plugin name resolves
-// through the plugin resolver rather than falling through to npm, so `kiw add
-// twcss` reaches the Krewire plugin instead of the npm package of the same name.
+// through the plugin resolver rather than falling through to npm.
 func TestPluginResolverWins(t *testing.T) {
-	resolved, err := DefaultChain().Resolve(Spec{Name: "twcss", Raw: "twcss"})
+	registerTestPlugin(t, "sample", "smp")
+	resolved, err := DefaultChain().Resolve(Spec{Name: "smp", Raw: "smp"})
 	if err != nil {
 		t.Fatalf("Resolve: %v", err)
 	}
@@ -271,34 +292,14 @@ func TestNpmResolverIsFallback(t *testing.T) {
 	}
 }
 
-func TestDefaultChainResolvesTailwindToPlugin(t *testing.T) {
-	// "tailwindcss" is an npm package name, but Krewire ships it as a plugin;
-	// DefaultChain tries plugin first so it must not fall through to npm.
-	resolved, err := DefaultChain().Resolve(mustSpec(t, "tailwindcss"))
+func TestDefaultChainResolvesRegisteredPluginBeforeNpm(t *testing.T) {
+	registerTestPlugin(t, "custom-plugin", "cp")
+	resolved, err := DefaultChain().Resolve(mustSpec(t, "custom-plugin"))
 	if err != nil {
 		t.Fatalf("DefaultChain().Resolve error = %v", err)
 	}
 	if resolved.Kind != "plugin" {
 		t.Errorf("Kind = %q, want %q", resolved.Kind, "plugin")
-	}
-}
-
-func TestDefaultChainResolvesSvelteAndVueToPlugin(t *testing.T) {
-	// "svelte" and "vue" resolve to their respective modular plugins
-	resolvedSvelte, err := DefaultChain().Resolve(mustSpec(t, "svelte"))
-	if err != nil {
-		t.Fatalf("DefaultChain().Resolve(svelte) error = %v", err)
-	}
-	if resolvedSvelte.Kind != "plugin" {
-		t.Errorf("Kind = %q, want 'plugin'", resolvedSvelte.Kind)
-	}
-
-	resolvedVue, err := DefaultChain().Resolve(mustSpec(t, "vue"))
-	if err != nil {
-		t.Fatalf("DefaultChain().Resolve(vue) error = %v", err)
-	}
-	if resolvedVue.Kind != "plugin" {
-		t.Errorf("Kind = %q, want 'plugin'", resolvedVue.Kind)
 	}
 }
 
