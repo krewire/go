@@ -18,11 +18,11 @@ Modules under `go/` must **never** import `krew/`, `krewire/`, or product reposi
 
 | Module | Import Root | Key Submodules |
 |---|---|---|
-| `core/` | `pkg.krewire.com/go/core` | `errors`, `model`, `lifecycle`, `env`, `log`, `functional`, `plugin`, `runner`, `service`, `version` |
+| `core/` | `pkg.krewire.com/go/core` | `errors`, `id`, `model`, `money`, `pagination`, `lifecycle`, `env`, `log`, `functional`, `plugin`, `runner`, `service`, `version` |
 | `config/` | `pkg.krewire.com/go/config` | Typed config loader (`defaults < YAML < env`) |
 | `data/` | `pkg.krewire.com/go/data` | ORM root, `db/{sqlite,postgres,mysql,mongodb,elasticsearch,redis,search}`, `migrate`, `schema`, `repository`, `seeder`, `faker`, `fs`, `file`, `storage`, `media` |
 | `cache/` | `pkg.krewire.com/go/cache` | Memory, file (`data/cache`), and distributed caching |
-| `web/` | `pkg.krewire.com/go/web` | `assets`, `commerce`, `contract`, `docs`, `http`, `i18n`, `markdown`, `router`, `server` (incl. `session`, `health`), `vanity` |
+| `web/` | `pkg.krewire.com/go/web` | `assets`, `commerce`, `contract`, `docs`, `http`, `i18n`, `markdown`, `router`, `server` (incl. `session`, `health`, `idempotency`), `vanity` |
 | `ui/` | `pkg.krewire.com/go/ui` | `components` (`.kiw`), `core`, `dsl`, `editors`, `form`, `kiw`, `node`, `pages`, `panel`, `styles`, `ts`, `widget` |
 | `tui/` | `pkg.krewire.com/go/tui` | `core`, `term` |
 | `security/` | `pkg.krewire.com/go/security` | `auth`, `crypto`, `http`, `license`, `validation` |

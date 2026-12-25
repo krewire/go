@@ -15,19 +15,21 @@ import (
 
 // Core router and typed request-response types.
 type (
-	Router          = server.Router
-	Route           = server.Route
-	Request         = server.Request
-	Response        = server.Response
-	Params          = server.Params
-	HandlerFunc     = server.HandlerFunc
-	Middleware      = server.Middleware
-	BaseController  = server.BaseController
-	CSRFOptions     = server.CSRFOptions
-	SecurityOptions = server.SecurityOptions
-	CORSOptions     = server.CORSOptions
-	Session         = server.Session
-	SessionStore    = server.SessionStore
+	Router             = server.Router
+	Route              = server.Route
+	Request            = server.Request
+	Response           = server.Response
+	Params             = server.Params
+	HandlerFunc        = server.HandlerFunc
+	Middleware         = server.Middleware
+	BaseController     = server.BaseController
+	CSRFOptions        = server.CSRFOptions
+	SecurityOptions    = server.SecurityOptions
+	CORSOptions        = server.CORSOptions
+	Session            = server.Session
+	SessionStore       = server.SessionStore
+	IdempotencyOptions = server.IdempotencyOptions
+	IdempotencyStore   = server.IdempotencyStore
 )
 
 // HTTP client types.
@@ -39,15 +41,17 @@ type (
 
 // Router, handler, middleware, and response constructors.
 var (
-	NewRouter             = server.NewRouter
-	NewMemorySessionStore = server.NewMemorySessionStore
-	CSRF                  = server.CSRF
-	CORS                  = server.CORS
-	SecurityHeaders       = server.SecurityHeaders
-	Sessions              = server.Sessions
-	CSRFFrom              = server.CSRFFrom
-	SessionFrom           = server.SessionFrom
-	ErrorFor              = server.ErrorFor
+	NewRouter                 = server.NewRouter
+	NewMemorySessionStore     = server.NewMemorySessionStore
+	NewMemoryIdempotencyStore = server.NewMemoryIdempotencyStore
+	CSRF                      = server.CSRF
+	CORS                      = server.CORS
+	SecurityHeaders           = server.SecurityHeaders
+	Sessions                  = server.Sessions
+	Idempotency               = server.Idempotency
+	CSRFFrom                  = server.CSRFFrom
+	SessionFrom               = server.SessionFrom
+	ErrorFor                  = server.ErrorFor
 
 	OK         = server.OK
 	Created    = server.Created
