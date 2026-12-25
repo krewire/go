@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"pkg.krewire.com/go/storage"
+	"pkg.krewire.com/go/data/storage"
 	ftest "pkg.krewire.com/go/testing"
 )
 

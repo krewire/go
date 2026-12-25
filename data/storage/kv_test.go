@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"pkg.krewire.com/go/storage"
+	"pkg.krewire.com/go/data/storage"
 )
 
 func TestMemoryKV(t *testing.T) {

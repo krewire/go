@@ -9,8 +9,8 @@ import (
 	"path/filepath"
 	"time"
 
-	"pkg.krewire.com/go/storage/file"
-	kfs "pkg.krewire.com/go/storage/fs"
+	"pkg.krewire.com/go/data/file"
+	kfs "pkg.krewire.com/go/data/fs"
 )
 
 // Store stores opaque objects addressed by a caller-defined key.

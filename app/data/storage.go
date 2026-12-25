@@ -1,8 +1,8 @@
 package data
 
 import (
-	kfs "pkg.krewire.com/go/storage/fs"
-	"pkg.krewire.com/go/storage"
+	kfs "pkg.krewire.com/go/data/fs"
+	"pkg.krewire.com/go/data/storage"
 )
 
 // Storage is re-exported from pkg.krewire.com/go/data/storage so apps stay decoupled from concrete backends.

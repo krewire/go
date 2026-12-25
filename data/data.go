@@ -1,11 +1,17 @@
-// Package data provides a unified entry point for Krewire database access:
-// ORM, query builder, schema builder, and Go migrations.
+// Package data provides a single unified entry point for all Krewire
+// persistence: Database/ORM, migrations, schema builder, filesystem (fs),
+// atomic file I/O (file), object/KV storage (storage), and media (media).
 package data
 
 import (
+	"context"
+
+	"pkg.krewire.com/go/data/file"
+	"pkg.krewire.com/go/data/fs"
 	"pkg.krewire.com/go/data/orm"
 	"pkg.krewire.com/go/data/orm/migrate"
 	"pkg.krewire.com/go/data/orm/schema"
+	"pkg.krewire.com/go/data/storage"
 )
 
 // ORM & query builder.
@@ -33,3 +39,64 @@ var (
 	MigrateUpGo       = migrate.UpGo
 	MigrateDownGo     = migrate.DownGo
 )
+
+// Filesystem abstraction.
+type (
+	FileSystem = fs.FileSystem
+	OSFS       = fs.OS
+	MemoryFS   = fs.Memory
+)
+
+var (
+	NewMemoryFS = fs.NewMemory
+	CleanPath   = fs.Clean
+)
+
+// Atomic file I/O.
+var (
+	ReadFile               = file.Read
+	WriteFile              = file.Write
+	WriteFileAtomic        = file.WriteAtomic
+	WriteFileStream        = file.WriteStream
+	CopyFile               = file.Copy
+	ReadFileContext        = file.ReadContext
+	WriteFileContext       = file.WriteContext
+	WriteFileAtomicContext = file.WriteAtomicContext
+	CopyFileContext        = file.CopyContext
+)
+
+// Object & KV storage.
+type (
+	Store        = storage.Store
+	ContextStore = storage.ContextStore
+	LocalStore   = storage.Local
+	KV           = storage.KV
+	AtomicKV     = storage.AtomicKV
+	MemoryKV     = storage.MemoryKV
+	FileKV       = storage.FileKV
+)
+
+var (
+	NewMemoryStore = storage.NewMemory
+	NewMemoryKV    = storage.NewMemoryKV
+	NewFileKV      = storage.NewFile
+	StorageExists  = storage.Exists
+	PutString      = storage.PutString
+	GetString      = storage.GetString
+)
+
+func PutJSON[T any](ctx context.Context, s Store, key string, val T) error {
+	return storage.PutJSON(ctx, s, key, val)
+}
+
+func GetJSON[T any](ctx context.Context, s Store, key string) (T, error) {
+	return storage.GetJSON[T](ctx, s, key)
+}
+
+func KVPutJSON[T any](ctx context.Context, kv KV, key string, val T) error {
+	return storage.KVPutJSON(ctx, kv, key, val)
+}
+
+func KVGetJSON[T any](ctx context.Context, kv KV, key string) (T, bool, error) {
+	return storage.KVGetJSON[T](ctx, kv, key)
+}

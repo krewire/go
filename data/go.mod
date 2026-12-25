@@ -4,6 +4,8 @@ go 1.27.3
 
 require (
 	filippo.io/edwards25519 v1.2.0
+	github.com/chai2010/webp v1.4.0
+	github.com/disintegration/imaging v1.6.2
 	github.com/dustin/go-humanize v1.1.0
 	github.com/go-sql-driver/mysql v1.10.1
 	github.com/google/uuid v1.6.0
@@ -22,8 +24,10 @@ require (
 	modernc.org/memory v1.12.1
 	modernc.org/sqlite v1.36.0
 	pkg.krewire.com/go/core v0.1.0
+	pkg.krewire.com/go/testing v0.1.0
 )
 
 replace (
 	pkg.krewire.com/go/core => ../core
+	pkg.krewire.com/go/testing => ../testing
 )

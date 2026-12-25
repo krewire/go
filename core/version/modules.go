@@ -25,7 +25,6 @@ var ModuleVersions = map[string]Version{
 	"observability": CurrentVersion,
 	"runtime":       CurrentVersion,
 	"security":      CurrentVersion,
-	"storage":       CurrentVersion,
 	"testing":       CurrentVersion,
 	"tui":           CurrentVersion,
 	"ui":            CurrentVersion,

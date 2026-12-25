@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"pkg.krewire.com/go/storage"
-	kfs "pkg.krewire.com/go/storage/fs"
+	"pkg.krewire.com/go/data/storage"
+	kfs "pkg.krewire.com/go/data/fs"
 )
 
 func TestValidateKeyRejectsTraversal(t *testing.T) {
