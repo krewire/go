@@ -17,6 +17,7 @@ Compose multiple credential verifiers with `CompositeAuthenticator`:
 ```go
 authenticator := &mcpauth.CompositeAuthenticator{
 	Authenticators: []mcpauth.Authenticator{
+		mcpauth.NewKrewireAuthenticator(authURL), // Verifies unified KREWIRE_API_KEY via Krewire Auth /api/userinfo
 		&mcpauth.JWTAuthenticator{Secret: jwtSecret, Issuer: "https://auth.krewire.com"},
 		&mcpauth.PATAuthenticator{Service: patService},
 		&mcpauth.OIDCAuthenticator{Provider: oidcProvider},

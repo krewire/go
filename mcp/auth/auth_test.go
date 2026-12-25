@@ -295,3 +295,36 @@ func TestSAMLSSOHandlerFlowAndReplayProtection(t *testing.T) {
 		t.Fatalf("expected 401 on SAML replay, got %d", replayRec.Code)
 	}
 }
+
+func TestKrewireAuthenticator(t *testing.T) {
+	authSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/userinfo" {
+			w.WriteHeader(http.StatusNotFound)
+			return
+		}
+		if r.Header.Get("Authorization") != "Bearer kwp_test_unified_key" {
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"sub":            "usr_owner",
+			"email":          "admin@krewire.com",
+			"tenant_id":      "krewire",
+			"roles":          []string{"superadmin"},
+			"platform_roles": []string{"superadmin"},
+		})
+	}))
+	defer authSrv.Close()
+
+	auth := mcpauth.NewKrewireAuthenticator(authSrv.URL)
+	p, err := auth.Authenticate(context.Background(), mcpauth.Credential{APIKey: "kwp_test_unified_key"})
+	if err != nil {
+		t.Fatalf("Authenticate: %v", err)
+	}
+	if p.Email != "admin@krewire.com" || p.EffectiveTier() != license.TierPlatform {
+		t.Fatalf("unexpected principal: %+v", p)
+	}
+	if _, err := auth.Authenticate(context.Background(), mcpauth.Credential{APIKey: "kwp_bad_key"}); err == nil {
+		t.Fatal("expected invalid key to fail")
+	}
+}
