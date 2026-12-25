@@ -327,7 +327,7 @@ func (v Version) IsCompatible(required Version) bool {
 }
 
 // CurrentVersion is the kern module's own version. Bump per release.
-var CurrentVersion = MustParseVersion("0.4.3")
+var CurrentVersion = MustParseVersion("0.6.0")
 
 // CheckEcosystemCompatibility verifies that actual versions satisfy required versions,
 // returning the first compatibility error encountered (fail-fast).
