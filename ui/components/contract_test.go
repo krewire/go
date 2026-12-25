@@ -117,9 +117,9 @@ func TestNestedComponentsAreRegistered(t *testing.T) {
 	})
 }
 
-// TestModuleHasNoExternalDependencies enforces the integration boundary: kui
-// must not import the kiw CLI, the krewire core module, or any third-party
-// package. Only the standard library and kui's own packages are allowed.
+// TestModuleHasNoExternalDependencies enforces the integration boundary: ui
+// must not import the CLI or any third-party package. Only the standard library
+// and ui's own packages are allowed.
 func TestModuleHasNoExternalDependencies(t *testing.T) {
 	root, err := filepath.Abs("..")
 	if err != nil {
@@ -141,7 +141,7 @@ func TestModuleHasNoExternalDependencies(t *testing.T) {
 			continue
 		}
 		if f := strings.Fields(lineTrim); len(f) > 0 && (f[0] == "require" || f[0] == "replace") {
-			t.Errorf("go.mod declares %q; kui must stay dependency-free", lineTrim)
+			t.Errorf("go.mod declares %q; ui must stay dependency-free", lineTrim)
 		}
 	}
 
@@ -168,9 +168,9 @@ func TestModuleHasNoExternalDependencies(t *testing.T) {
 			p, _ := strconv.Unquote(imp.Path.Value)
 			first := strings.SplitN(p, "/", 2)[0]
 			stdlib := !strings.Contains(first, ".")
-			own := p == "github.com/krewire/ui" || strings.HasPrefix(p, "pkg.krewire.com/go/ui/")
+			own := p == "pkg.krewire.com/go/ui" || strings.HasPrefix(p, "pkg.krewire.com/go/ui/")
 			if !stdlib && !own {
-				t.Errorf("%s imports %q; kui may import only the standard library and its own packages", rel, p)
+				t.Errorf("%s imports %q; ui may import only the standard library and its own packages", rel, p)
 			}
 		}
 		return nil

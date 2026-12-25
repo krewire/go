@@ -16,13 +16,13 @@ import (
 	"sort"
 	"time"
 
+	"pkg.krewire.com/go/config"
 	"pkg.krewire.com/go/infra/contract"
 	"pkg.krewire.com/go/infra/engine"
 	"pkg.krewire.com/go/infra/providers/localfile"
 	"pkg.krewire.com/go/infra/schema"
 	"pkg.krewire.com/go/infra/state"
 	"pkg.krewire.com/go/infra/store"
-	"pkg.krewire.com/go/config"
 )
 
 type resource struct {
