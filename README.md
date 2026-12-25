@@ -22,13 +22,13 @@ Modules under `go/` must **never** import `krew/`, `krewire/`, or product reposi
 | `config/` | `pkg.krewire.com/go/config` | Typed config loader (`defaults < YAML < env`) |
 | `data/` | `pkg.krewire.com/go/data` | ORM root, `db/{sqlite,postgres,mysql,mongodb,elasticsearch,redis,search}`, `migrate`, `schema`, `repository`, `seeder`, `faker`, `fs`, `file`, `storage`, `media` |
 | `cache/` | `pkg.krewire.com/go/cache` | Memory, file (`data/cache`), and distributed caching |
-| `web/` | `pkg.krewire.com/go/web` | `assets`, `commerce`, `contract`, `docs`, `http`, `i18n`, `markdown`, `router`, `server`, `vanity` |
+| `web/` | `pkg.krewire.com/go/web` | `assets`, `commerce`, `contract`, `docs`, `http`, `i18n`, `markdown`, `router`, `server` (incl. `session`, `health`), `vanity` |
 | `ui/` | `pkg.krewire.com/go/ui` | `components` (`.kiw`), `core`, `dsl`, `editors`, `form`, `kiw`, `node`, `pages`, `panel`, `styles`, `ts`, `widget` |
 | `tui/` | `pkg.krewire.com/go/tui` | `core`, `term` |
 | `security/` | `pkg.krewire.com/go/security` | `auth`, `crypto`, `http`, `license`, `validation` |
-| `async/` | `pkg.krewire.com/go/async` | `feature`, `process`, `queue`, `resilience`, `schedule`, `task`, `worker`, `workflow` |
-| `messaging/` | `pkg.krewire.com/go/messaging` | `broadcast`, `collab`, `event`, `mail`, `notification`, `sms` |
-| `observability/` | `pkg.krewire.com/go/observability` | `telemetry` |
+| `async/` | `pkg.krewire.com/go/async` | `bus` (CQRS), `feature`, `lock`, `process`, `queue`, `resilience`, `schedule`, `task`, `worker`, `workflow` |
+| `messaging/` | `pkg.krewire.com/go/messaging` | `broadcast`, `collab`, `event` (event bus), `mail`, `notification`, `sms`, `webhook` |
+| `observability/` | `pkg.krewire.com/go/observability` | `telemetry` (incl. `health`, metrics, tracing, redacted logs) |
 | `runtime/` | `pkg.krewire.com/go/runtime` | `wasm`, `workgraph` |
 | `infra/` | `pkg.krewire.com/go/infra` | `conformance`, `contract`, `deploy`, `engine`, `provider`, `providers`, `schema`, `state`, `store` |
 | `ai/` | `pkg.krewire.com/go/ai` | `agent`, `boost`, `conformance`, `core`, `memory`, `persona`, `providers`, `sdlc`, `tools` |
