@@ -22,8 +22,8 @@ import (
 
 	"pkg.krewire.com/go/security/auth/state"
 
-	_ "pkg.krewire.com/go/data/postgres" // pgx driver for the PostgreSQL backend
-	_ "pkg.krewire.com/go/data/sqlite"   // sqlite driver for the SQLite backend
+	_ "pkg.krewire.com/go/data/db/postgres" // pgx driver for the PostgreSQL backend
+	_ "pkg.krewire.com/go/data/db/sqlite"   // sqlite driver for the SQLite backend
 )
 
 // Clock is a settable time source shared by a test and its stores.

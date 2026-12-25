@@ -18,15 +18,15 @@ func equipORM(opts EquipOptions) ([]string, error) {
 import (
 	"context"
 
-	"pkg.krewire.com/go/data/orm"
-	"pkg.krewire.com/go/data/orm/migrate"
-	_ "pkg.krewire.com/go/data/postgres"
-	_ "pkg.krewire.com/go/data/sqlite"
+	"pkg.krewire.com/go/data"
+	"pkg.krewire.com/go/data/migrate"
+	_ "pkg.krewire.com/go/data/db/postgres"
+	_ "pkg.krewire.com/go/data/db/sqlite"
 )
 
 // Open opens SQLite for local development and PostgreSQL for production.
-func Open(ctx context.Context, sqlitePath string) (*orm.DB, error) {
-	db, err := orm.OpenFromEnv(ctx, %q, sqlitePath)
+func Open(ctx context.Context, sqlitePath string) (*data.DB, error) {
+	db, err := data.OpenFromEnv(ctx, %q, sqlitePath)
 	if err != nil {
 		return nil, err
 	}
@@ -45,8 +45,8 @@ func Open(ctx context.Context, sqlitePath string) (*orm.DB, error) {
 import (
 	"context"
 
-	"pkg.krewire.com/go/data/orm/migrate"
-	"pkg.krewire.com/go/data/orm/schema"
+	"pkg.krewire.com/go/data/migrate"
+	"pkg.krewire.com/go/data/schema"
 )
 
 func init() {
@@ -77,13 +77,13 @@ func init() {
 import (
 	"context"
 
-	"pkg.krewire.com/go/data/orm"
-	"pkg.krewire.com/go/data/orm/faker"
-	"pkg.krewire.com/go/data/orm/seeder"
+	"pkg.krewire.com/go/data"
+	"pkg.krewire.com/go/data/faker"
+	"pkg.krewire.com/go/data/seeder"
 )
 
 func init() {
-	seeder.Register("DatabaseSeeder", seeder.FuncSeeder(func(ctx context.Context, db *orm.DB) error {
+	seeder.Register("DatabaseSeeder", seeder.FuncSeeder(func(ctx context.Context, db *data.DB) error {
 		f := faker.New()
 		_, err := db.Exec(ctx, "INSERT INTO items (name) VALUES (?)", f.Name())
 		return err

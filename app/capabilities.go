@@ -8,7 +8,7 @@ import (
 	"pkg.krewire.com/go/app/mail"
 	"pkg.krewire.com/go/app/tui"
 	"pkg.krewire.com/go/app/worker"
-	"pkg.krewire.com/go/data/orm"
+	orm "pkg.krewire.com/go/data"
 	tuicore "pkg.krewire.com/go/tui/core"
 )
 

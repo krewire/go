@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"pkg.krewire.com/go/data/orm"
+	"pkg.krewire.com/go/data"
 )
 
 // FindArgs configures type-safe query filtering, ordering, and pagination.
@@ -18,23 +18,23 @@ type FindArgs struct {
 	Preload []string
 }
 
-// ModelClient provides a type-safe CRUD facade over pkg.krewire.com/go/data/orm.
+// ModelClient provides a type-safe CRUD facade over pkg.krewire.com/go/data.
 type ModelClient[T any] struct {
-	db *orm.DB
+	db *data.DB
 }
 
 // Model returns a type-safe ModelClient[T] bound to db.
-func Model[T any](db *orm.DB) *ModelClient[T] {
+func Model[T any](db *data.DB) *ModelClient[T] {
 	return &ModelClient[T]{db: db}
 }
 
 // OpenDatabase opens an ORM database connection from a URL (sqlite, postgres, mysql) without vendor lock-in.
-func OpenDatabase(rawURL string) (*orm.DB, error) {
-	return orm.OpenURL(rawURL)
+func OpenDatabase(rawURL string) (*data.DB, error) {
+	return data.OpenURL(rawURL)
 }
 
-func (m *ModelClient[T]) build(ctx context.Context, args FindArgs) *orm.TypedQuery[T] {
-	q := orm.For[T](m.db).WithContext(ctx)
+func (m *ModelClient[T]) build(ctx context.Context, args FindArgs) *data.TypedQuery[T] {
+	q := data.For[T](m.db).WithContext(ctx)
 	if len(args.Select) > 0 {
 		q.Select(args.Select...)
 	}
@@ -85,7 +85,7 @@ func (m *ModelClient[T]) FindUnique(ctx context.Context, where map[string]any) (
 
 // Create inserts a new record into the database and returns the inserted ID/rows.
 func (m *ModelClient[T]) Create(ctx context.Context, record *T) (int64, error) {
-	return orm.For[T](m.db).WithContext(ctx).Insert(record)
+	return data.For[T](m.db).WithContext(ctx).Insert(record)
 }
 
 // Update modifies all records matching where with values (struct or map).

@@ -10,11 +10,11 @@ import (
 
 func TestDefaultKrewireVanityGoGet(t *testing.T) {
 	h := DefaultKrewireHandler().WithModules([]ModuleEntry{
-		{Path: "pkg.krewire.com/go/data/orm", Category: "data", Version: "0.2.0"},
+		{Path: "pkg.krewire.com/go/data", Category: "data", Version: "0.2.0"},
 		{Path: "pkg.krewire.com/go/core/errors", Category: "core", Version: "0.2.0"},
 	})
 
-	// Core module request: pkg.krewire.com/go/data/orm?go-get=1
+	// Core module request: pkg.krewire.com/go/data?go-get=1
 	req := httptest.NewRequest(http.MethodGet, "https://pkg.krewire.com/data/orm?go-get=1", nil)
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, req)
@@ -35,7 +35,7 @@ func TestDefaultKrewireVanityGoGet(t *testing.T) {
 	if recIndex.Code != http.StatusOK {
 		t.Fatalf("index status = %d, want 200", recIndex.Code)
 	}
-	if !strings.Contains(recIndex.Body.String(), "pkg.krewire.com/go/data/orm") {
+	if !strings.Contains(recIndex.Body.String(), "pkg.krewire.com/go/data") {
 		t.Fatalf("index missing module entry:\n%s", recIndex.Body.String())
 	}
 
@@ -62,13 +62,13 @@ func TestDefaultKrewireVanityGoGet(t *testing.T) {
 	}
 
 	// Browser visit without ?go-get=1 redirects to pkg.go.dev.
-	reqBrowser := httptest.NewRequest(http.MethodGet, "https://pkg.krewire.com/go/data/orm", nil)
+	reqBrowser := httptest.NewRequest(http.MethodGet, "https://pkg.krewire.com/go/data", nil)
 	recBrowser := httptest.NewRecorder()
 	h.ServeHTTP(recBrowser, reqBrowser)
 	if recBrowser.Code != http.StatusFound {
 		t.Fatalf("browser status = %d, want 302", recBrowser.Code)
 	}
-	if loc := recBrowser.Header().Get("Location"); loc != "https://pkg.go.dev/pkg.krewire.com/go/data/orm" {
+	if loc := recBrowser.Header().Get("Location"); loc != "https://pkg.go.dev/pkg.krewire.com/go/data" {
 		t.Fatalf("Location = %q", loc)
 	}
 }

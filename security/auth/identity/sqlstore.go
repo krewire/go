@@ -11,7 +11,7 @@ import (
 	"time"
 
 	"pkg.krewire.com/go/core/errors"
-	"pkg.krewire.com/go/data/orm"
+	"pkg.krewire.com/go/data"
 )
 
 var (
@@ -90,12 +90,12 @@ var sqlSessionIndexes = []string{
 }
 
 // newSQLDialect resolves the dialect for a supported database/sql driver name.
-func newSQLDialect(driver string) (orm.Dialect, error) {
+func newSQLDialect(driver string) (data.Dialect, error) {
 	switch strings.ToLower(strings.TrimSpace(driver)) {
 	case driverSQLite, driverSQLite3:
-		return &orm.SQLiteDialect{}, nil
+		return &data.SQLiteDialect{}, nil
 	case driverPostgres, driverPostgresQL, driverPGX:
-		return &orm.PostgresDialect{}, nil
+		return &data.PostgresDialect{}, nil
 	default:
 		return nil, errs.UsageError(fmt.Sprintf(
 			"identity: unsupported SQL driver %q (supported: sqlite, sqlite3, postgres, postgresql, pgx)", driver))
@@ -109,7 +109,7 @@ func newSQLDialect(driver string) (orm.Dialect, error) {
 // SQLUserStore implements UserStore on a PostgreSQL or SQLite database.
 type SQLUserStore struct {
 	db      *sql.DB
-	dialect orm.Dialect
+	dialect data.Dialect
 	// secretAEAD, when set by SetSecretKey, seals mfa_secret at rest.
 	secretAEAD cipher.AEAD
 }
@@ -551,7 +551,7 @@ func (s *SQLUserStore) scanUser(row *sql.Row) (*User, error) {
 // Session identifiers are stored only as HashSessionID digests.
 type SQLSessionStore struct {
 	db      *sql.DB
-	dialect orm.Dialect
+	dialect data.Dialect
 }
 
 // NewSQLSessionStore wraps db as a persistent session store. driver must name
@@ -748,7 +748,7 @@ var (
 	_ SessionStore    = (*SQLSessionStore)(nil)
 )
 
-func placeholderList(dialect orm.Dialect, start, count int) string {
+func placeholderList(dialect data.Dialect, start, count int) string {
 	parts := make([]string, count)
 	for i := 0; i < count; i++ {
 		parts[i] = dialect.Placeholder(start + i)

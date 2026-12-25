@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	_ "pkg.krewire.com/go/data/sqlite"
+	_ "pkg.krewire.com/go/data/db/sqlite"
 	"pkg.krewire.com/go/security/auth/audit"
 )
 

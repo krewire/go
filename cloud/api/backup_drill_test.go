@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	_ "pkg.krewire.com/go/data/sqlite"
+	_ "pkg.krewire.com/go/data/db/sqlite"
 )
 
 // TestDisasterRecovery_OnlineBackupAndRestoreDrill verifies the complete

@@ -133,7 +133,7 @@ Zero-CGO RESP (REdis Serialization Protocol) client supporting standalone server
 
 ## 9. Multi-Driver ORM & SQL Query Builder (`orm`)
 
-Import: `pkg.krewire.com/go/data/orm`
+Import: `pkg.krewire.com/go/data`
 
 Go-First multi-driver ORM, SQL query builder, and migration engine supporting SQLite, PostgreSQL, and MySQL:
 

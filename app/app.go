@@ -27,7 +27,7 @@ import (
 	"pkg.krewire.com/go/app/ui"
 	"pkg.krewire.com/go/app/worker"
 	"pkg.krewire.com/go/core/log"
-	"pkg.krewire.com/go/data/orm"
+	orm "pkg.krewire.com/go/data"
 	observe "pkg.krewire.com/go/observability/telemetry"
 	"pkg.krewire.com/go/web/router"
 	web "pkg.krewire.com/go/web/server"

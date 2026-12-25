@@ -1,6 +1,9 @@
-// Package data provides a single unified entry point for all Krewire
-// persistence: Database/ORM, migrations, schema builder, filesystem (fs),
-// atomic file I/O (file), object/KV storage (storage), and media (media).
+// Package data provides a unified persistence layer for Krewire:
+// ORM, models, query builder, drivers (via subpackages under data/db),
+// migrations (data/migrate), schema builder (data/schema), repositories
+// (data/repository), seeders (data/seeder), fakers (data/faker),
+// filesystem (data/fs), atomic file I/O (data/file), object/KV storage
+// (data/storage), and media (data/media).
 package data
 
 import (
@@ -8,49 +11,7 @@ import (
 
 	"pkg.krewire.com/go/data/file"
 	"pkg.krewire.com/go/data/fs"
-	"pkg.krewire.com/go/data/orm"
-	"pkg.krewire.com/go/data/orm/migrate"
-	"pkg.krewire.com/go/data/orm/repository"
-	"pkg.krewire.com/go/data/orm/schema"
 	"pkg.krewire.com/go/data/storage"
-)
-
-// ORM, models, repositories, & query builder.
-type (
-	DB           = orm.DB
-	QueryBuilder = orm.QueryBuilder
-	BaseModel    = orm.BaseModel
-	Timestamps   = orm.Timestamps
-	SoftDeletes  = orm.SoftDeletes
-
-	Repository[T any]     = repository.Repository[T]
-	BaseRepository[T any] = repository.BaseRepository[T]
-	Pagination[T any]     = repository.Pagination[T]
-)
-
-var (
-	OpenDB          = orm.Open
-	OpenDBForEnv    = orm.OpenForEnv
-	OpenDBFromEnv   = orm.OpenFromEnv
-	NewQueryBuilder = orm.NewQueryBuilder
-)
-
-// NewRepository constructs a generic BaseRepository for entity type T.
-func NewRepository[T any](db *DB, table ...string) *BaseRepository[T] {
-	return repository.New[T](db, table...)
-}
-
-// Migrations & schema builder.
-type (
-	GoMigration   = migrate.GoMigration
-	SchemaBuilder = schema.Builder
-	Blueprint     = schema.Blueprint
-)
-
-var (
-	RegisterMigration = migrate.Register
-	MigrateUpGo       = migrate.UpGo
-	MigrateDownGo     = migrate.DownGo
 )
 
 // Filesystem abstraction.

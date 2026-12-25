@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"pkg.krewire.com/go/app/data"
-	_ "pkg.krewire.com/go/data/sqlite"
+	_ "pkg.krewire.com/go/data/db/sqlite"
 )
 
 type User struct {

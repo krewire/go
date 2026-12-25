@@ -21,7 +21,7 @@ import (
 	"pkg.krewire.com/go/cloud/gateway"
 	"pkg.krewire.com/go/cloud/supervisor"
 
-	_ "pkg.krewire.com/go/data/sqlite"
+	_ "pkg.krewire.com/go/data/db/sqlite"
 )
 
 // cloudNode is one server process: the store, supervisor, router, and API

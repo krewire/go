@@ -1,6 +1,6 @@
 # `orm`
 
-Import: `pkg.krewire.com/go/data/orm`
+Import: `pkg.krewire.com/go/data`
 
 ## Purpose
 
@@ -118,7 +118,7 @@ import (
 	"context"
 	"fmt"
 
-	"pkg.krewire.com/go/data/orm"
+	"pkg.krewire.com/go/data"
 )
 
 type AppUser struct {
@@ -160,7 +160,7 @@ func main() {
 
 ## SQLite driver (`orm/sqlite`)
 
-`orm` does not link any driver. Importing `pkg.krewire.com/go/data/sqlite`
+`orm` does not link any driver. Importing `pkg.krewire.com/go/data/db/sqlite`
 registers the Go-first `modernc.org/sqlite` driver as `"sqlite"` (no cgo, so
 `CGO_ENABLED=0` cross-compiles work) and opens databases with WAL,
 `foreign_keys=on`, `busy_timeout=5000`, and immediate transactions:
@@ -206,7 +206,7 @@ err = sqlite.RetryOnBusy(ctx, 5, 20*time.Millisecond, func() error {
 
 ## PostgreSQL driver (`orm/postgres`)
 
-Importing `pkg.krewire.com/go/data/postgres` registers the Go-first `pgx` driver
+Importing `pkg.krewire.com/go/data/db/postgres` registers the Go-first `pgx` driver
 (`github.com/jackc/pgx/v5/stdlib`) under the driver name `"pgx"`. Designed for enterprise
 workloads with connection pooling, transaction isolation, and rich diagnostics:
 
@@ -338,8 +338,8 @@ package migrations
 import (
     "context"
 
-    "pkg.krewire.com/go/data/orm/migrate"
-    "pkg.krewire.com/go/data/orm/schema"
+    "pkg.krewire.com/go/data/migrate"
+    "pkg.krewire.com/go/data/schema"
 )
 
 func init() {
@@ -369,7 +369,7 @@ func init() {
 Go-First, thread-safe, seedable fake data generator with rich, realistic datasets:
 
 ```go
-import "pkg.krewire.com/go/data/orm/faker"
+import "pkg.krewire.com/go/data/faker"
 
 f := faker.New() // or faker.New(12345) for deterministic seed
 
@@ -392,9 +392,9 @@ Declarative, Laravel-style model factories and seeders for database population a
 
 ```go
 import (
-    "pkg.krewire.com/go/data/orm"
-    "pkg.krewire.com/go/data/orm/faker"
-    "pkg.krewire.com/go/data/orm/seeder"
+    "pkg.krewire.com/go/data"
+    "pkg.krewire.com/go/data/faker"
+    "pkg.krewire.com/go/data/seeder"
 )
 
 func UserFactory(db *orm.DB) *seeder.Factory[User] {
@@ -428,8 +428,8 @@ package seeds
 import (
     "context"
 
-    "pkg.krewire.com/go/data/orm"
-    "pkg.krewire.com/go/data/orm/seeder"
+    "pkg.krewire.com/go/data"
+    "pkg.krewire.com/go/data/seeder"
 )
 
 func init() {
@@ -460,8 +460,8 @@ Type-safe Data Access Object (DAO) providing high cohesion, separation of concer
 import (
     "context"
 
-    "pkg.krewire.com/go/data/orm"
-    "pkg.krewire.com/go/data/orm/repository"
+    "pkg.krewire.com/go/data"
+    "pkg.krewire.com/go/data/repository"
 )
 
 type UserRepository interface {

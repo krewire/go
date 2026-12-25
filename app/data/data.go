@@ -1,5 +1,5 @@
 // Package data composes pkg.krewire.com/go/data/cache and
-// pkg.krewire.com/go/data/orm into clean, swappable data adapters for Krewire apps.
+// pkg.krewire.com/go/data into clean, swappable data adapters for Krewire apps.
 package data
 
 import (
@@ -11,7 +11,7 @@ import (
 	"time"
 
 	"pkg.krewire.com/go/cache"
-	"pkg.krewire.com/go/data/orm"
+	"pkg.krewire.com/go/data"
 )
 
 // NewMemoryCache returns an in-memory cache.Cache backend.
@@ -25,7 +25,7 @@ type Cache = cache.Cache
 
 // MigrateFS applies embedded *.sql migration files (using "-- +up" / "-- +down"
 // markers) in lexical order and tracks applied versions in schema_migrations.
-func MigrateFS(ctx context.Context, db *orm.DB, fsys fs.FS) error {
+func MigrateFS(ctx context.Context, db *data.DB, fsys fs.FS) error {
 	if _, err := db.Exec(ctx, `
 CREATE TABLE IF NOT EXISTS schema_migrations (
   version    TEXT PRIMARY KEY,

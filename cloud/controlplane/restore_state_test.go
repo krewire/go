@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	_ "pkg.krewire.com/go/data/sqlite"
+	_ "pkg.krewire.com/go/data/db/sqlite"
 )
 
 func testRestoreState(t *testing.T, store Store) {

@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"pkg.krewire.com/go/data"
+	"pkg.krewire.com/go/data/repository"
 )
 
 func TestUnifiedData(t *testing.T) {
@@ -14,7 +15,7 @@ func TestUnifiedData(t *testing.T) {
 	if data.NewQueryBuilder(nil) == nil {
 		t.Fatal("expected non-nil QueryBuilder")
 	}
-	if repo := data.NewRepository[sample](nil, "samples"); repo == nil || repo.Table() != "samples" {
+	if repo := repository.New[sample](nil, "samples"); repo == nil || repo.Table() != "samples" {
 		t.Fatalf("unexpected repository: %+v", repo)
 	}
 }
