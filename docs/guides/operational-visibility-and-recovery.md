@@ -253,7 +253,7 @@ The build cache lives in `.krew/cache/` (`cas/` immutable blobs, `ac/` action
 entries, `tmp/` in-flight writes). Default quota: 2 GiB (`cas.DefaultQuota`).
 
 `krew cache` is planned and not registered in krew yet
-([integration note](../tools/krew/phase1-integration.md)); until it ships, use
+([integration note](../tools/krew/runtime-integration.md)); until it ships, use
 the library call in the right-hand column.
 
 | Task | Command (krew) | Library call |

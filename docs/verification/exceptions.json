@@ -328,7 +328,7 @@
     {
       "id": "planned-p1-integration-cache",
       "check": "cli-command",
-      "file": "docs/tools/krew/phase1-integration.md",
+      "file": "docs/tools/krew/runtime-integration.md",
       "match": "cache",
       "owner": "krew maintainers",
       "rationale": "Integration note that specifies the planned krew cache commands.",
@@ -337,7 +337,7 @@
     {
       "id": "planned-p1-integration-build-release",
       "check": "cli-flag",
-      "file": "docs/tools/krew/phase1-integration.md",
+      "file": "docs/tools/krew/runtime-integration.md",
       "match": "build --release",
       "owner": "krew maintainers",
       "rationale": "Integration note that specifies the planned krew build --release matrix.",
