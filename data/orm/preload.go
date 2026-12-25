@@ -37,28 +37,118 @@ func (q *Query) execPreloads(dest interface{}, tm *TableModel) error {
 		return nil
 	}
 
-	for _, item := range q.preloads {
-		rel, ok := tm.RelationshipMap[strings.ToLower(item.relation)]
-		if !ok {
-			return errs.UsageError(fmt.Sprintf("orm: relationship %q not defined on model %s", item.relation, tm.ModelType.Name()))
+	return q.execPreloadItems(parentRecords, tm, q.preloads)
+}
+
+func (q *Query) execPreloadItems(parentRecords []reflect.Value, tm *TableModel, items []preloadItem) error {
+	nested := make(map[string][]preloadItem)
+	var nestedOrder []string
+	directLoaded := make(map[string]bool)
+
+	for _, item := range items {
+		head := item.relation
+		rest := ""
+		var scope func(*Query) *Query
+		if idx := strings.Index(item.relation, "."); idx >= 0 {
+			head = item.relation[:idx]
+			rest = item.relation[idx+1:]
+		} else {
+			scope = item.scope
 		}
 
-		switch rel.Type {
-		case RelationHasOne, RelationHasMany:
-			if err := q.preloadHas(parentRecords, tm, rel, item.scope); err != nil {
-				return err
+		headKey := strings.ToLower(strings.TrimSpace(head))
+		rel, ok := tm.RelationshipMap[headKey]
+		if !ok {
+			return errs.UsageError(fmt.Sprintf("orm: relationship %q not defined on model %s", head, tm.ModelType.Name()))
+		}
+
+		if !directLoaded[headKey] {
+			switch rel.Type {
+			case RelationHasOne, RelationHasMany, RelationMorphOne, RelationMorphMany:
+				if err := q.preloadHas(parentRecords, tm, rel, scope); err != nil {
+					return err
+				}
+			case RelationBelongsTo:
+				if err := q.preloadBelongsTo(parentRecords, tm, rel, scope); err != nil {
+					return err
+				}
+			case RelationManyToMany, RelationMorphToMany:
+				if err := q.preloadManyToMany(parentRecords, tm, rel, scope); err != nil {
+					return err
+				}
+			case RelationMorphTo:
+				if err := q.preloadMorphTo(parentRecords, tm, rel, scope); err != nil {
+					return err
+				}
 			}
-		case RelationBelongsTo:
-			if err := q.preloadBelongsTo(parentRecords, tm, rel, item.scope); err != nil {
-				return err
+			directLoaded[headKey] = true
+		}
+
+		if rest != "" {
+			if _, exists := nested[headKey]; !exists {
+				nestedOrder = append(nestedOrder, headKey)
 			}
-		case RelationManyToMany:
-			if err := q.preloadManyToMany(parentRecords, tm, rel, item.scope); err != nil {
-				return err
-			}
+			nested[headKey] = append(nested[headKey], preloadItem{
+				relation: rest,
+				scope:    item.scope,
+			})
+		}
+	}
+
+	for _, headKey := range nestedOrder {
+		rel := tm.RelationshipMap[headKey]
+		if rel.Type == RelationMorphTo {
+			continue
+		}
+		children := collectChildValues(parentRecords, rel)
+		if len(children) == 0 {
+			continue
+		}
+		childTM, err := ParseModel(reflect.New(rel.FieldType).Interface())
+		if err != nil {
+			return err
+		}
+		if err := q.execPreloadItems(children, childTM, nested[headKey]); err != nil {
+			return err
 		}
 	}
 	return nil
+}
+
+func collectChildValues(parents []reflect.Value, rel *Relationship) []reflect.Value {
+	var children []reflect.Value
+	for _, p := range parents {
+		fv := p.FieldByName(rel.Name)
+		if !fv.IsValid() {
+			continue
+		}
+		if rel.IsSlice {
+			for i := 0; i < fv.Len(); i++ {
+				elem := fv.Index(i)
+				for elem.Kind() == reflect.Ptr {
+					if elem.IsNil() {
+						break
+					}
+					elem = elem.Elem()
+				}
+				if elem.IsValid() && elem.Kind() == reflect.Struct {
+					children = append(children, elem)
+				}
+			}
+		} else {
+			elem := fv
+			for elem.Kind() == reflect.Ptr {
+				if elem.IsNil() {
+					break
+				}
+				elem = elem.Elem()
+			}
+			if elem.IsValid() && elem.Kind() == reflect.Struct {
+				children = append(children, elem)
+			}
+		}
+	}
+	return children
 }
 
 func extractRecordValues(dest interface{}) []reflect.Value {
@@ -114,12 +204,20 @@ func (q *Query) preloadHas(parents []reflect.Value, parentTM *TableModel, rel *R
 		return nil
 	}
 
+	fkColName := rel.ForeignKey
+	if rel.Type == RelationMorphOne || rel.Type == RelationMorphMany {
+		fkColName = rel.PolymorphicID
+	}
+
 	targetPtr := reflect.New(rel.FieldType).Interface()
 	targetQuery := q.db.Model(targetPtr)
 	if q.tx != nil {
 		targetQuery = targetQuery.WithTx(q.tx)
 	}
-	targetQuery = targetQuery.WhereIn(rel.ForeignKey, parentIDs...)
+	if rel.Type == RelationMorphOne || rel.Type == RelationMorphMany {
+		targetQuery = targetQuery.Where(rel.PolymorphicType, "=", rel.PolymorphicValue)
+	}
+	targetQuery = targetQuery.WhereIn(fkColName, parentIDs...)
 	if scope != nil {
 		targetQuery = scope(targetQuery)
 	}
@@ -133,9 +231,9 @@ func (q *Query) preloadHas(parents []reflect.Value, parentTM *TableModel, rel *R
 	if err != nil {
 		return err
 	}
-	targetFKCol := targetTM.ColumnMap[strings.ToLower(rel.ForeignKey)]
+	targetFKCol := targetTM.ColumnMap[strings.ToLower(fkColName)]
 	if targetFKCol == nil {
-		return errs.UsageError(fmt.Sprintf("orm: foreign key column %q not found on target model %s", rel.ForeignKey, rel.FieldType.Name()))
+		return errs.UsageError(fmt.Sprintf("orm: foreign key column %q not found on target model %s", fkColName, rel.FieldType.Name()))
 	}
 
 	targetSlice := targetSlicePtr.Elem()
@@ -161,7 +259,7 @@ func (q *Query) preloadHas(parents []reflect.Value, parentTM *TableModel, rel *R
 			continue
 		}
 
-		if rel.Type == RelationHasOne {
+		if rel.Type == RelationHasOne || rel.Type == RelationMorphOne {
 			if len(matches) > 0 {
 				if rel.IsPtr {
 					fieldVal.Set(matches[0].Addr())
@@ -169,7 +267,7 @@ func (q *Query) preloadHas(parents []reflect.Value, parentTM *TableModel, rel *R
 					fieldVal.Set(matches[0])
 				}
 			}
-		} else { // RelationHasMany
+		} else { // RelationHasMany / RelationMorphMany
 			newSlice := reflect.MakeSlice(rel.Field.Type, len(matches), len(matches))
 			for j, m := range matches {
 				if rel.IsPtr {
@@ -306,6 +404,9 @@ func (q *Query) preloadManyToMany(parents []reflect.Value, parentTM *TableModel,
 
 	joinOn := fmt.Sprintf("%s.%s = %s.%s", rel.JoinTable, rel.JoinReferences, targetTable, targetRef)
 	relQuery = relQuery.InnerJoin(rel.JoinTable, joinOn)
+	if rel.Type == RelationMorphToMany {
+		relQuery = relQuery.Where(fmt.Sprintf("%s.%s", rel.JoinTable, rel.PolymorphicType), "=", rel.PolymorphicValue)
+	}
 	relQuery = relQuery.WhereIn(fmt.Sprintf("%s.%s", rel.JoinTable, rel.JoinForeignKey), parentIDs...)
 	if scope != nil {
 		relQuery = scope(relQuery)
@@ -408,4 +509,106 @@ func isZeroVal(v interface{}) bool {
 	default:
 		return rv.IsZero()
 	}
+}
+
+func (q *Query) preloadMorphTo(parents []reflect.Value, parentTM *TableModel, rel *Relationship, scope func(*Query) *Query) error {
+	typeCol := parentTM.ColumnMap[strings.ToLower(rel.PolymorphicType)]
+	idCol := parentTM.ColumnMap[strings.ToLower(rel.PolymorphicID)]
+	if typeCol == nil || idCol == nil {
+		return errs.UsageError(fmt.Sprintf("orm: morph_to %q requires columns %s and %s on %s", rel.Name, rel.PolymorphicType, rel.PolymorphicID, parentTM.ModelType.Name()))
+	}
+
+	type morphGroup struct {
+		ids     []interface{}
+		seen    map[string]bool
+		parents []reflect.Value
+	}
+	groups := make(map[string]*morphGroup)
+	var typeOrder []string
+
+	for _, p := range parents {
+		tv := strings.ToLower(strings.TrimSpace(fmt.Sprintf("%v", p.FieldByName(typeCol.FieldName).Interface())))
+		iv := p.FieldByName(idCol.FieldName).Interface()
+		if tv == "" || isZeroVal(iv) {
+			continue
+		}
+		g, ok := groups[tv]
+		if !ok {
+			g = &morphGroup{seen: make(map[string]bool)}
+			groups[tv] = g
+			typeOrder = append(typeOrder, tv)
+		}
+		g.parents = append(g.parents, p)
+		ik := fmt.Sprintf("%v", iv)
+		if !g.seen[ik] {
+			g.seen[ik] = true
+			g.ids = append(g.ids, iv)
+		}
+	}
+
+	for _, tv := range typeOrder {
+		targetType, ok := q.db.lookupMorphTarget(tv)
+		if !ok {
+			continue
+		}
+		g := groups[tv]
+		targetPtr := reflect.New(targetType).Interface()
+		targetTM, err := ParseModel(targetPtr)
+		if err != nil {
+			return err
+		}
+		refCol := targetTM.PrimaryKey
+		if rel.References != "" && strings.ToLower(rel.References) != "id" {
+			if c, ok := targetTM.ColumnMap[strings.ToLower(rel.References)]; ok {
+				refCol = c
+			}
+		}
+		if refCol == nil {
+			continue
+		}
+
+		targetQuery := q.db.Model(targetPtr)
+		if q.tx != nil {
+			targetQuery = targetQuery.WithTx(q.tx)
+		}
+		targetQuery = targetQuery.WhereIn(refCol.Name, g.ids...)
+		if scope != nil {
+			targetQuery = scope(targetQuery)
+		}
+
+		slicePtr := reflect.New(reflect.SliceOf(reflect.PointerTo(targetType)))
+		if err := targetQuery.FindAll(slicePtr.Interface()); err != nil {
+			return err
+		}
+
+		byID := make(map[string]reflect.Value)
+		sliceVal := slicePtr.Elem()
+		for i := 0; i < sliceVal.Len(); i++ {
+			elem := sliceVal.Index(i)
+			deref := elem
+			for deref.Kind() == reflect.Ptr {
+				deref = deref.Elem()
+			}
+			key := fmt.Sprintf("%v", deref.FieldByName(refCol.FieldName).Interface())
+			byID[key] = deref
+		}
+
+		for _, p := range g.parents {
+			key := fmt.Sprintf("%v", p.FieldByName(idCol.FieldName).Interface())
+			match, ok := byID[key]
+			if !ok {
+				continue
+			}
+			fv := p.FieldByName(rel.Name)
+			if !fv.IsValid() || !fv.CanSet() {
+				continue
+			}
+			if fv.Kind() == reflect.Interface || rel.IsPtr {
+				fv.Set(match.Addr())
+			} else if fv.Type() == match.Type() {
+				fv.Set(match)
+			}
+		}
+	}
+	return nil
 }

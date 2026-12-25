@@ -5,7 +5,9 @@ import (
 	"database/sql"
 	"fmt"
 	"log/slog"
+	"reflect"
 	"strings"
+	"sync"
 	"time"
 
 	"pkg.krewire.com/go/core/errors"
@@ -43,6 +45,40 @@ type DB struct {
 	driver             string
 	logger             *slog.Logger
 	slowQueryThreshold time.Duration
+	morphMu            sync.RWMutex
+	morphTargets       map[string]reflect.Type
+}
+
+// RegisterMorphTargets registers polymorphic type names (e.g. "posts" -> &Post{})
+// for N+1 batch preloading of morph_to associations on this DB instance.
+func (db *DB) RegisterMorphTargets(targets map[string]any) {
+	if db == nil || len(targets) == 0 {
+		return
+	}
+	db.morphMu.Lock()
+	defer db.morphMu.Unlock()
+	if db.morphTargets == nil {
+		db.morphTargets = make(map[string]reflect.Type, len(targets))
+	}
+	for k, model := range targets {
+		t := reflect.TypeOf(model)
+		for t != nil && t.Kind() == reflect.Ptr {
+			t = t.Elem()
+		}
+		if t != nil && t.Kind() == reflect.Struct {
+			db.morphTargets[strings.ToLower(strings.TrimSpace(k))] = t
+		}
+	}
+}
+
+func (db *DB) lookupMorphTarget(typeName string) (reflect.Type, bool) {
+	if db == nil {
+		return nil, false
+	}
+	db.morphMu.RLock()
+	defer db.morphMu.RUnlock()
+	t, ok := db.morphTargets[strings.ToLower(strings.TrimSpace(typeName))]
+	return t, ok
 }
 
 // Open creates a new DB connection pool using a registered sql driver name and DSN.

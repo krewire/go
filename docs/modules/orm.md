@@ -24,8 +24,11 @@ A lightweight, Go-first Object-Relational Mapping (ORM) and SQL Query Builder li
   - `GetDialect(driverName string) Dialect`
 - **Database Connection Pool (Pillar S2: Sustainable)**:
   - `Open(driverName, dsn string) (*DB, error)` — Opens with bounded defaults (`MaxOpenConns=25`, `MaxIdleConns=10`, `ConnMaxLifetime=1h`, `ConnMaxIdleTime=15m`).
+  - `OpenForEnv(ctx context.Context, env, sqliteDSN, postgresDSN string) (*DB, error)` — Opens SQLite for `local` and PostgreSQL (`pgx`) for `staging` / `production`.
+  - `OpenFromEnv(ctx context.Context, prefix, defaultSQLiteDSN string) (*DB, error)` — Resolves `APP_ENV` / `KREWIRE_ENV` and `<PREFIX>_DATABASE_DSN` (or `DATABASE_URL`) automatically.
   - `OpenWithConfig(cfg Config) (*DB, error)` — Configurable connection pool parameters.
   - `New(sqlDB *sql.DB, driverName string) *DB`
+  - `DB.RegisterMorphTargets(targets map[string]any)` — Registers polymorphic target models for `morph_to` batch preloading.
   - `DB.Close() error`, `DB.Ping(ctx context.Context) error`
   - `DB.Table(name string) *Query`, `DB.Model(v interface{}) *Query`
 - **Transactions**:
@@ -44,7 +47,7 @@ A lightweight, Go-first Object-Relational Mapping (ORM) and SQL Query Builder li
   - `Query.Limit(n int) *Query`, `Query.Offset(n int) *Query`
   - `Query.Select(cols ...string) *Query`, `Query.Distinct() *Query`
   - `Query.Scope(fn func(q *Query) *Query) *Query`
-  - `Query.Preload(relation string, conditions ...func(*Query) *Query) *Query`
+  - `Query.Preload(relation string, conditions ...func(*Query) *Query) *Query` — Batch N+1 resolver supporting `has_one`, `has_many`, `belongs_to`, `many_to_many`, polymorphic (`morph_one`, `morph_many`, `morph_to`, `morph_to_many`), and nested dot-notation (`Pages.Blocks`).
   - `Query.WithTrashed() *Query`, `Query.OnlyTrashed() *Query`
   - `Query.Insert(record interface{}) (int64, error)`
   - `Query.InsertMany(slice interface{}) (int64, error)`
