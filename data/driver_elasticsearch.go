@@ -98,7 +98,10 @@ func NewElasticsearch(config ElasticsearchConfig) (*ElasticsearchAdapter, error)
 		}
 
 		if config.TLSInsecureSkipVerify {
-			tr.TLSClientConfig = &tls.Config{InsecureSkipVerify: true}
+			tr.TLSClientConfig = &tls.Config{
+				MinVersion:         tls.VersionTLS12,
+				InsecureSkipVerify: true,
+			}
 		}
 
 		httpClient = &http.Client{
