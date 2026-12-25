@@ -16,8 +16,6 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
-
-	"pkg.krewire.com/go/core/service/registry"
 )
 
 // Route maps a path/method pair to a target service (FRK-SVC-020).
@@ -43,7 +41,7 @@ type Route struct {
 type Gateway struct {
 	mu         sync.RWMutex
 	routes     []Route
-	registry   registry.Registry
+	registry   Registry
 	mws        map[string]Middleware
 	lbCounters map[string]*uint64
 	limiters   map[string]*routeLimiter
@@ -56,7 +54,7 @@ type Middleware func(http.Handler) http.Handler
 type Option func(*Gateway)
 
 // WithRegistry sets the service registry for discovery.
-func WithRegistry(r registry.Registry) Option {
+func WithRegistry(r Registry) Option {
 	return func(g *Gateway) { g.registry = r }
 }
 

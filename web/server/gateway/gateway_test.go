@@ -8,8 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"pkg.krewire.com/go/core/service/registry"
-	"pkg.krewire.com/go/core/service/resilience"
+	"pkg.krewire.com/go/async/resilience"
 )
 
 func TestGateway_NoRoute_Returns404(t *testing.T) {
@@ -40,9 +39,9 @@ func TestGateway_WithEndpoint_Proxies(t *testing.T) {
 	}))
 	defer backend.Close()
 
-	reg := registry.NewMemoryRegistry()
+	reg := NewMemoryRegistry()
 	ctx := context.Background()
-	_ = reg.Register(ctx, registry.Service{ID: "be-1", Name: "backend", Address: backend.Listener.Addr().String()})
+	_ = reg.Register(ctx, Service{ID: "be-1", Name: "backend", Address: backend.Listener.Addr().String()})
 
 	g := New(WithRegistry(reg))
 	g.AddRoute(Route{Path: "/api", Service: "backend"})
@@ -104,10 +103,10 @@ func TestGateway_RoundRobinLoadBalancing(t *testing.T) {
 	}))
 	defer s2.Close()
 
-	reg := registry.NewMemoryRegistry()
+	reg := NewMemoryRegistry()
 	ctx := context.Background()
-	_ = reg.Register(ctx, registry.Service{ID: "s1", Name: "cluster", Address: s1.Listener.Addr().String()})
-	_ = reg.Register(ctx, registry.Service{ID: "s2", Name: "cluster", Address: s2.Listener.Addr().String()})
+	_ = reg.Register(ctx, Service{ID: "s1", Name: "cluster", Address: s1.Listener.Addr().String()})
+	_ = reg.Register(ctx, Service{ID: "s2", Name: "cluster", Address: s2.Listener.Addr().String()})
 
 	g := New(WithRegistry(reg))
 	g.AddRoute(Route{Path: "/cluster", Service: "cluster"})
@@ -167,11 +166,14 @@ func TestGateway_TracingAndCORSMiddleware(t *testing.T) {
 	}
 }
 
+type breakerAdapter struct{ b *resilience.CircuitBreaker }
+
+func (a breakerAdapter) Do(ctx context.Context, fn func() error) error {
+	return a.b.Do(ctx, func(context.Context) error { return fn() })
+}
+
 func TestGateway_CircuitBreakerMiddleware(t *testing.T) {
-	cb := resilience.NewCircuitBreaker(resilience.CircuitBreakerConfig{
-		Threshold: 2,
-		Timeout:   100 * time.Millisecond,
-	})
+	cb := breakerAdapter{b: resilience.NewCircuitBreaker(2, 100*time.Millisecond)}
 
 	failServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusInternalServerError)
