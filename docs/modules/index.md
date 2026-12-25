@@ -1,6 +1,6 @@
 # Krewire Go Libraries — Module Reference
 
-Reference catalog for all **17 Go domain modules** declared in `go.work` under `pkg.krewire.com/go/*` (`CGO_ENABLED=0`, MIT licensed).
+Reference catalog for all **18 public Go domain modules** declared in `go.work` under `pkg.krewire.com/go/*` (`CGO_ENABLED=0`, MIT licensed).
 
 ---
 
@@ -18,35 +18,39 @@ User Applications → Products → krew CLI → go/app (Runtime) → Domain Modu
 
 ---
 
-## 2. Domain Module Catalog (17 `go.work` Modules)
+## 2. Domain Module Catalog (18 Public `go.work` Modules)
 
-See [inventory.md](./inventory.md) for the generated module and package counts.
+See [inventory.md](./inventory.md) for module details and [directory-structure.md](../directory-structure.md) for the canonical domain-first layout.
 
 | Module | Import Root | Key Submodules |
 |---|---|---|
-| `core` | `pkg.krewire.com/go/core` | `app`, `config`, `env`, `errors`, `functional`, `lifecycle`, `log`, `model`, `plugin`, `resolver`, `version` |
-| `security` | `pkg.krewire.com/go/security` | `auth`, `crypto`, `http`, `validation` |
-| `data` | `pkg.krewire.com/go/data` | `cache`, `db`, `file`, `fs`, `mysql`, `orm`, `postgres`, `redis`, `search`, `sqlite`, `storage` |
-| `web` | `pkg.krewire.com/go/web` | `assets`, `docs`, `http`, `i18n`, `inertia`, `markdown`, `media`, `registry`, `router`, `server`, `svelte`, `tailwind`, `vanity`, `vue` |
+| `core` | `pkg.krewire.com/go/core` | `env`, `errors`, `lifecycle`, `log`, `model`, `plugin`, `version` |
+| `util` | `pkg.krewire.com/go/util` | `functional`, `id`, `money`, `pagination` |
+| `config` | `pkg.krewire.com/go/config` | Typed YAML/env config loader and precedence helpers |
+| `cache` | `pkg.krewire.com/go/cache` | Memory, file, Redis, and Memcached cache drivers |
+| `security` | `pkg.krewire.com/go/security` | `auth` (`identity`, `sso`, `webauth`, `rbac`, `audit`), `crypto`, `http`, `license`, `validation` |
+| `data` | `pkg.krewire.com/go/data` | ORM root, `db/{sqlite,postgres,mysql,mongodb,elasticsearch,redis,search}`, `faker`, `file`, `fs`, `media`, `migrate`, `repository`, `schema`, `seeder`, `storage` |
+| `web` | `pkg.krewire.com/go/web` | `assets`, `contract`, `docs`, `i18n`, `inertia`, `markdown`, `router`, `server` (`ssg`, `gateway`, `landing`, `qr`), `vanity` |
 | `ui` | `pkg.krewire.com/go/ui` | `components` (`.kiw`), `core`, `dsl`, `editors`, `form`, `kiw`, `node`, `pages`, `panel`, `styles`, `ts`, `widget` |
-| `tui` | `pkg.krewire.com/go/tui` | `core` (`prompt`), `term` |
+| `tui` | `pkg.krewire.com/go/tui` | `core` (`prompt`, 5 output modes: `--colored`, `--plain`, `--ui`, `--json`, `--agent`), `screen`, `term` |
 | `testing` | `pkg.krewire.com/go/testing` | BDD/assertions, `browser`, `gotest`, `http`, `mutate`, `perturb`, `quarantine`, `synctime`, `ui` |
-| `app` | `pkg.krewire.com/go/app` | `config`, `container`, `data`, `http`, `infra`, `mail`, `scaffold`, `security`, `testkit`, `tui`, `ui`, `worker` |
-| `devtools` | `pkg.krewire.com/go/internal/devtools` | `conformance`, `templates`, `toolchain` |
-| `ai` | `pkg.krewire.com/go/ai` | `agent`, `boost`, `conformance`, `core`, `memory`, `persona`, `providers`, `sdlc`, `tools` |
-| `mcp` | `pkg.krewire.com/go/mcp` | `transport` |
-| `api` | `pkg.krewire.com/go/api` | `commerce`, `contract` |
-| `async` | `pkg.krewire.com/go/async` | `feature`, `process`, `queue`, `resilience`, `schedule`, `task`, `workflow` |
-| `messaging` | `pkg.krewire.com/go/messaging` | `broadcast`, `collab`, `event`, `mail`, `notification`, `sms` |
-| `observability` | `pkg.krewire.com/go/observability` | `telemetry` |
+| `app` | `pkg.krewire.com/go/app` | `config`, `data`, `http` (centralized debug-aware `ErrorHandler`), `infra`, `kernel`, `mail`, `scaffold`, `security`, `testkit`, `tui`, `ui`, `worker`, `LoggingServiceProvider` |
+| `async` | `pkg.krewire.com/go/async` | `bus`, `feature`, `lock`, `process`, `queue`, `resilience`, `schedule`, `task`, `worker`, `workflow` |
+| `messaging` | `pkg.krewire.com/go/messaging` | `broadcast`, `collab`, `event`, `mail` (`marketing`), `notification`, `sms`, `webhook` |
+| `observability` | `pkg.krewire.com/go/observability` | `telemetry` (structured logs, file persistence in `data/logs/`, metrics, traces, health probes) |
 | `runtime` | `pkg.krewire.com/go/runtime` | `wasm`, `workgraph` |
-| `cloud` | `pkg.krewire.com/go/cloud` | `agentruntime`, `api`, `apphost`, `billing`, `builder`, `compliance`, `controlplane`, `deploy`, `gateway`, `infra`, `mtls`, `runner`, `secrets`, `service`, `storage`, `supervisor`, `worker` |
+| `infra` | `pkg.krewire.com/go/infra` | `conformance`, `contract`, `deploy`, `engine`, `providers/localfile`, `store` |
+| `ai` | `pkg.krewire.com/go/ai` | `conformance`, `core`, `memory`, `persona`, `providers`, `sdlc`, `tools` |
+| `mcp` | `pkg.krewire.com/go/mcp` | Model Context Protocol server and client helpers |
+
+> Internal tooling packages live under `go/internal/devtools` (not part of the public module surface).
 
 ---
 
 ## 3. Detailed Package Guides
 
-- **Core & Control Plane**: [`core/model.md`](./core/model.md), [`lifecycle.md`](./lifecycle.md), [`model.md`](./model.md), [`errs.md`](./errs.md), [`log.md`](./log.md), [`env.md`](./env.md), [`config.md`](./config.md), [`version.md`](./version.md), [`observe.md`](./observe.md)
-- **Web, UI & TUI**: [`web-runtime/web.md`](./web-runtime/web.md), [`web.md`](./web.md), [`router.md`](./router.md), [`assets.md`](./assets.md), [`book.md`](./book.md), [`markdown.md`](./markdown.md), [`i18n.md`](./i18n.md), [`apicontract.md`](./apicontract.md)
+- **Core, Config & Utilities**: [`core/model.md`](./core/model.md), [`lifecycle.md`](./lifecycle.md), [`model.md`](./model.md), [`errs.md`](./errs.md), [`log.md`](./log.md), [`env.md`](./env.md), [`config.md`](./config.md), [`util.md`](./util.md), [`version.md`](./version.md), [`observe.md`](./observe.md)
+- **App Runtime & Tooling**: [`app.md`](./app.md), [`infra.md`](./infra.md), [`toolchain.md`](./toolchain.md), [`workgraph.md`](./workgraph.md), [`testing.md`](./testing.md), [`templates.md`](./templates.md), [`conformance.md`](./conformance.md)
+- **Web, UI & TUI**: [`web-runtime/web.md`](./web-runtime/web.md), [`web.md`](./web.md), [`router.md`](./router.md), [`assets.md`](./assets.md), [`book.md`](./book.md), [`markdown.md`](./markdown.md), [`i18n.md`](./i18n.md), [`apicontract.md`](./apicontract.md), [`kiw.md`](./kiw.md), [`tui.md`](./tui.md), [`term.md`](./term.md)
 - **Security & Data**: [`system/security-and-auth.md`](./system/security-and-auth.md), [`sec.md`](./sec.md), [`auth.md`](./auth.md), [`authz.md`](./authz.md), [`validation.md`](./validation.md), [`orm.md`](./orm.md), [`storage.md`](./storage.md), [`fs.md`](./fs.md), [`file.md`](./file.md), [`cache.md`](./cache.md), [`redis.md`](./redis.md)
-- **Cloud, AI, Messaging & Tooling**: [`platform/cloud.md`](./platform/cloud.md), [`cloud.md`](./cloud.md), [`apphost.md`](./apphost.md), [`ai.md`](./ai.md), [`toolchain.md`](./toolchain.md), [`workgraph.md`](./workgraph.md), [`testing.md`](./testing.md), [`mail.md`](./mail.md), [`commerce.md`](./commerce.md), [`whatsapp.md`](./whatsapp.md), [`collab.md`](./collab.md), [`resilience.md`](./resilience.md), [`templates.md`](./templates.md), [`conformance.md`](./conformance.md)
+- **AI, Async & Messaging**: [`ai.md`](./ai.md), [`async.md`](./async.md), [`mail.md`](./mail.md), [`messaging.md`](./messaging.md), [`whatsapp.md`](./whatsapp.md), [`collab.md`](./collab.md), [`resilience.md`](./resilience.md), [`mcp.md`](./mcp.md)

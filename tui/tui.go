@@ -31,10 +31,10 @@ type (
 
 const (
 	ModeColored = tcore.ModeColored
-	ModePlain = tcore.ModePlain
-	ModeUI    = tcore.ModeUI
-	ModeJSON  = tcore.ModeJSON
-	ModeAgent = tcore.ModeAgent
+	ModePlain   = tcore.ModePlain
+	ModeUI      = tcore.ModeUI
+	ModeJSON    = tcore.ModeJSON
+	ModeAgent   = tcore.ModeAgent
 )
 
 var (
