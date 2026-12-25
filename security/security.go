@@ -17,10 +17,13 @@ type (
 )
 
 var (
-	GenerateKey  = crypto.GenerateKey
-	ParseKey     = crypto.ParseKey
-	NewEncrypter = crypto.NewEncrypter
-	NewSigner    = crypto.NewSigner
+	GenerateKey    = crypto.GenerateKey
+	ParseKey       = crypto.ParseKey
+	NewEncrypter   = crypto.NewEncrypter
+	NewSigner      = crypto.NewSigner
+	HashPassword   = crypto.HashPassword
+	VerifyPassword = crypto.VerifyPassword
+	RandomToken    = crypto.RandomToken
 )
 
 func EncryptJSON[T any](e *Encrypter, v T) (string, error) {

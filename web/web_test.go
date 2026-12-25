@@ -1,8 +1,10 @@
 package web_test
 
 import (
+	"compress/gzip"
 	"context"
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -95,5 +97,54 @@ func TestForServiceClient(t *testing.T) {
 	}
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("ForService status = %d, want 200", resp.StatusCode)
+	}
+}
+
+func TestWebMiddleware(t *testing.T) {
+	// RequestID generates and preserves X-Request-ID.
+	r := web.NewRouter()
+	r.Use(web.RequestID(), web.Compress(), web.RateLimit(1, 2))
+	r.Get("/hello", func(w http.ResponseWriter, req *http.Request, _ web.Params) {
+		w.Header().Set("Content-Type", "text/plain")
+		_, _ = w.Write([]byte("id=" + web.RequestIDFrom(req.Context())))
+	})
+
+	req1 := httptest.NewRequest(http.MethodGet, "/hello", nil)
+	req1.Header.Set("Accept-Encoding", "gzip")
+	rec1 := httptest.NewRecorder()
+	r.ServeHTTP(rec1, req1)
+	if rec1.Code != http.StatusOK {
+		t.Fatalf("first request = %d, want 200", rec1.Code)
+	}
+	if rec1.Header().Get("X-Request-ID") == "" {
+		t.Fatal("expected generated X-Request-ID header")
+	}
+	if rec1.Header().Get("Content-Encoding") != "gzip" {
+		t.Fatal("expected gzip Content-Encoding")
+	}
+	gr, err := gzip.NewReader(rec1.Body)
+	if err != nil {
+		t.Fatalf("gzip.NewReader: %v", err)
+	}
+	raw, _ := io.ReadAll(gr)
+	_ = gr.Close()
+	if string(raw) != "id="+rec1.Header().Get("X-Request-ID") {
+		t.Fatalf("unexpected decoded body: %q", string(raw))
+	}
+
+	// Second request consumes burst=2 and succeeds preserving caller ID.
+	req2 := httptest.NewRequest(http.MethodGet, "/hello", nil)
+	req2.Header.Set("X-Request-ID", "custom-123")
+	rec2 := httptest.NewRecorder()
+	r.ServeHTTP(rec2, req2)
+	if rec2.Code != http.StatusOK || rec2.Header().Get("X-Request-ID") != "custom-123" {
+		t.Fatalf("second request = %d id=%q", rec2.Code, rec2.Header().Get("X-Request-ID"))
+	}
+
+	// Third immediate request exceeds burst=2 -> 429.
+	rec3 := httptest.NewRecorder()
+	r.ServeHTTP(rec3, httptest.NewRequest(http.MethodGet, "/hello", nil))
+	if rec3.Code != http.StatusTooManyRequests {
+		t.Fatalf("third request = %d, want 429", rec3.Code)
 	}
 }
