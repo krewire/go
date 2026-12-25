@@ -9,9 +9,9 @@ import (
 type OutputMode string
 
 const (
-	// ModeText is the default plain human-readable output mode (no ANSI, no boxes).
+	// ModeText is the default styled colored ASCII/Unicode terminal output mode.
 	ModeText OutputMode = "text"
-	// ModeUI enables rich TrueColor HUD/interactive terminal UI rendering.
+	// ModeUI enables full-screen interactive GUI-in-terminal UI mode.
 	ModeUI OutputMode = "ui"
 	// ModeJSON emits deterministic machine-readable JSON on stdout.
 	ModeJSON OutputMode = "json"
@@ -85,7 +85,9 @@ func ResolveOutputMode(fs *flag.FlagSet) OutputMode {
 
 func isBoolFlagSet(fs *flag.FlagSet, name string) bool {
 	if f := fs.Lookup(name); f != nil {
-		return f.Value.String() == "true"
+		if bf, ok := f.Value.(interface{ IsBoolFlag() bool }); ok && bf.IsBoolFlag() {
+			return f.Value.String() == "true"
+		}
 	}
 	return false
 }
