@@ -31,6 +31,7 @@ type (
 
 const (
 	ModeText  = tcore.ModeText
+	ModePlain = tcore.ModePlain
 	ModeUI    = tcore.ModeUI
 	ModeJSON  = tcore.ModeJSON
 	ModeAgent = tcore.ModeAgent

@@ -126,6 +126,7 @@ func (a *App) printHelpMode(all bool) {
 
 	// Footer
 	a.stderr.Write([]byte(dim("Output modes: ") + t.Paint("--text", term.ColorBrightCyan, nil) + dim(" (default) · ") +
+		t.Paint("--plain", term.ColorBrightCyan, nil) + dim(" · ") +
 		t.Paint("--ui", term.ColorBrightCyan, nil) + dim(" · ") +
 		t.Paint("--json", term.ColorBrightCyan, nil) + dim(" · ") +
 		t.Paint("--agent", term.ColorBrightCyan, nil) + "\n"))

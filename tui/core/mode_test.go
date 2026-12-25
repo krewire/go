@@ -21,10 +21,12 @@ func TestOutputModeFlagsAndDefaultText(t *testing.T) {
 		want OutputMode
 	}{
 		{[]string{"--ui"}, ModeUI},
+		{[]string{"--plain"}, ModePlain},
 		{[]string{"--json"}, ModeJSON},
 		{[]string{"--agent"}, ModeAgent},
 		{[]string{"--text"}, ModeText},
 		{[]string{"--ui", "--json"}, ModeJSON},
+		{[]string{"--text", "--plain"}, ModePlain},
 		{[]string{"--text", "--agent"}, ModeAgent},
 	} {
 		sub := flag.NewFlagSet("case", flag.ContinueOnError)

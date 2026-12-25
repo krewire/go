@@ -11,6 +11,8 @@ type OutputMode string
 const (
 	// ModeText is the default styled colored ASCII/Unicode terminal output mode.
 	ModeText OutputMode = "text"
+	// ModePlain emits unstyled plain text without ANSI escapes or box borders.
+	ModePlain OutputMode = "plain"
 	// ModeUI enables full-screen interactive GUI-in-terminal UI mode.
 	ModeUI OutputMode = "ui"
 	// ModeJSON emits deterministic machine-readable JSON on stdout.
@@ -44,14 +46,17 @@ func ActiveOutputMode() OutputMode {
 	return activeMode
 }
 
-// RegisterOutputFlags registers the universal --text, --ui, --json, and --agent
+// RegisterOutputFlags registers the universal --text, --plain, --ui, --json, and --agent
 // flags on fs without failing if a command already registered one of them.
 func RegisterOutputFlags(fs *flag.FlagSet) {
 	if fs.Lookup("text") == nil {
-		fs.Bool("text", false, "plain human-readable text output (default)")
+		fs.Bool("text", false, "styled colored ASCII/Unicode output (default)")
+	}
+	if fs.Lookup("plain") == nil {
+		fs.Bool("plain", false, "plain unstyled text output without colors or borders")
 	}
 	if fs.Lookup("ui") == nil {
-		fs.Bool("ui", false, "rich TrueColor / interactive terminal UI output")
+		fs.Bool("ui", false, "full-screen interactive terminal UI output")
 	}
 	if fs.Lookup("json") == nil {
 		fs.Bool("json", false, "machine-readable JSON output")
@@ -62,7 +67,7 @@ func RegisterOutputFlags(fs *flag.FlagSet) {
 }
 
 // ResolveOutputMode determines the effective OutputMode from explicit flags.
-// Precedence when multiple flags are passed: json > agent > ui > text.
+// Precedence when multiple flags are passed: json > agent > ui > plain > text.
 // Defaults to ModeText when none are explicitly set.
 func ResolveOutputMode(fs *flag.FlagSet) OutputMode {
 	if fs == nil {
@@ -76,6 +81,9 @@ func ResolveOutputMode(fs *flag.FlagSet) OutputMode {
 	}
 	if isBoolFlagSet(fs, "ui") {
 		return ModeUI
+	}
+	if isBoolFlagSet(fs, "plain") {
+		return ModePlain
 	}
 	if isBoolFlagSet(fs, "text") {
 		return ModeText
