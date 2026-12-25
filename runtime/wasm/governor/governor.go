@@ -1,5 +1,5 @@
 // Package governor monitors heap usage and returns memory to the OS under
-// pressure (contracts GOV-* in docs/foundation/phase1/contracts.md).
+// pressure (contracts GOV-* in docs/foundation/runtime-contracts.md).
 //
 // The governor samples runtime/metrics, which does not stop the world. When
 // the live heap exceeds SoftLimit it calls debug.FreeOSMemory at most once

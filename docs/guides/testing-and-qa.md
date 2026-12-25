@@ -131,7 +131,7 @@ No secrets or model-provider credentials are needed.
 | `vet` | `go vet ./<module>/...` | Every Core module. |
 | `architecture` | `go test -count=1 -v ./conformance ./errs ./model` | Architecture contract (`archcheck`), Go-first and wasm platform guards, plus the stdlib-boundary tests. |
 | `ai-native` | `go test -count=1 -v -run 'TestReferenceEngineConforms\|TestSpawnedEngineProcess\|TestEndToEndFlow' ./toolchain/{fakeengine,adapter,workflow}` | AI-native criterion: the toolchain contract conformance suite against the deterministic reference engine in-process, over stdio and as a spawned process, plus the end-to-end workflow, with `KREW_ENGINE` and model API keys empty. |
-| `phase0` | `go run ./conformance/cmd/phase0 -out phase0-report.json` | Contract, AST, manifest, SafeRoot, process, and secret gates; see [Phase 0](../foundation/phase0/handoff.md). |
+| `phase0` | `go run ./conformance/cmd/phase0 -out phase0-report.json` | Contract, AST, manifest, SafeRoot, process, and secret gates; see [Phase 0](../foundation/boundary-handoff.md). |
 | `docs` | `go run ./cmd/krewregistry -krew ../../krew -check` and `go test ./docscheck/...` in `conformance` | Links, inventories, CLI reference, and executable snippets; see [executable docs](../verification/executable-docs.md). |
 | `test-gate` | `testgate test -virtual-time` | Reusable workflow `test-gate.yml`; also cross-compiles `testgate`. The same workflow reports `mutation-diff` (80% on changed lines of `sec` and `model`) on pull requests as a separate check outside `ci-ok`. |
 | `test (min)`, `test (stable)` | `CGO_ENABLED=0 go test -count=1 ./<module>/...` | `min` = the `go` directive in `go.work` (canonical minimum, currently 1.27.3); `stable` = latest Go release. |

@@ -1,7 +1,7 @@
 # Phase 2 Verification: Determinism, Perturbation, Mutation Scoring
 
 Status: executed 2026-12-11 (krewire/krewire#181). Environment as in
-[feasibility.md](feasibility.md): Apple M1 (8 cores), 8 GiB, macOS 27.2.1,
+[feasibility.md](testing-feasibility.md): Apple M1 (8 cores), 8 GiB, macOS 27.2.1,
 Go 1.27.4 darwin/arm64, `TMPDIR` on a non-symlinked directory.
 
 ## 1. Virtual-time determinism
@@ -81,7 +81,7 @@ counters (`model/evidence.go` counts in the failure summary) and untested
 boundaries (`>` vs `>=`). These scores predate the Phase 0
 rewrite of `sec/safepath.go`; the weekly full run measures the new version. Raising
 both packages above 85% is a test-writing backlog, recorded as Phase 3 input
-in [handoff.md](handoff.md); the committed `.krew/mutation-baseline.json`
+in [handoff.md](testing-handoff.md); the committed `.krew/mutation-baseline.json`
 holds today's pruned scores (final rule) so drops are caught meanwhile.
 
 Accuracy of the scoring itself is verified by unit tests on a fixture package

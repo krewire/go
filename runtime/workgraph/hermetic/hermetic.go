@@ -1,6 +1,6 @@
 // Package hermetic drives reproducible, CGO-free `go build` invocations over
 // the content-addressable cache (contracts HERM-* in
-// docs/foundation/phase1/contracts.md).
+// docs/foundation/runtime-contracts.md).
 //
 // A build's action key covers the Merkle root of the input tree, the exact
 // argv, the pinned environment, and the toolchain version. A key hit restores

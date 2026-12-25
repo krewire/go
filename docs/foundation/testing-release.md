@@ -41,7 +41,7 @@ testgate test -virtual-time -mutate ./internal/billing \
 Build `testgate` for linux, darwin and windows on amd64 and arm64 with
 `CGO_ENABLED=0 -trimpath -ldflags "-s -w"` and verify that the Linux binary
 is reported as statically linked. Local results are in
-[verification.md](verification.md#5-release-checks). Platform limits, stated
+[verification.md](testing-verification.md#5-release-checks). Platform limits, stated
 plainly: Linux binaries have no dynamic linker dependency; macOS binaries
 always link `/usr/lib/libSystem.B.dylib`, because Darwin offers no stable
 syscall ABI; Windows binaries import system DLLs (`kernel32.dll` and others)
@@ -52,7 +52,7 @@ by design. No binary depends on a C toolchain or on non-system libraries.
 Running every core module through the canary runner (`testgate test` with
 `KREW_VIRTUAL_TIME=1` and an empty quarantine list) must give the same
 outcome as plain `go test`; the measured comparison is in
-[verification.md](verification.md#5-release-checks). The engines only add
+[verification.md](testing-verification.md#5-release-checks). The engines only add
 flags (`-json`, `-skip`, `-shuffle`, `-overlay`) to `go test`, so
 packages that do not use `synctime` or `perturb` run unchanged.
 

@@ -23,7 +23,7 @@ Normative rules are in [contracts.md](./contracts.md); measured inputs in
 The roadmap names `krew/core/build/cas` and `krew/core/server/handoff`. Core
 modules may never import `krew` (ADR-001), so the engines live in core and
 `krew build` / `krew dev` are thin CLI adapters over them (see
-[krew integration](../../tools/krew/phase1-integration.md)). The CAS sits next
+[krew integration](../tools/krew/phase1-integration.md)). The CAS sits next
 to `workgraph`'s result cache and reuses its rules: content addressing with
 SHA-256, atomic temp-file + rename writes, checksum-verified entries, and
 "never restore a failure".

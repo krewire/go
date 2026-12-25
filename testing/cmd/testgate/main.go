@@ -1,7 +1,7 @@
 // Command testgate is the CI test gate of krewire/krewire#182: it runs the
 // blocking and quarantine lanes (optionally under virtual time and schedule
 // perturbation) and enforces mutation score thresholds. `krew test` exposes
-// the same engine; see docs/foundation/phase2/release.md.
+// the same engine; see docs/foundation/testing-release.md.
 //
 // Exit status: 0 pass, 1 gate failed, 2 usage or infrastructure error.
 package main

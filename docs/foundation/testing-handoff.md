@@ -12,12 +12,12 @@
 
 | Step | Issue | Deliverable | State |
 |---|---|---|---|
-| 00 Feasibility | #177 | [feasibility.md](feasibility.md), `testing/synctime`, mutant generator | done |
-| 01 Requirements | #178 | [contracts.md](contracts.md), `mutate.DefaultPolicy` | done |
-| 02 Architecture | #179 | [architecture.md](architecture.md), `testing/gotest` port | done |
+| 00 Feasibility | #177 | [feasibility.md](testing-feasibility.md), `testing/synctime`, mutant generator | done |
+| 01 Requirements | #178 | [contracts.md](testing-contracts.md), `mutate.DefaultPolicy` | done |
+| 02 Architecture | #179 | [architecture.md](testing-architecture.md), `testing/gotest` port | done |
 | 03 Build | #180 | `synctime`, `perturb`, `quarantine`, `mutate` | done |
-| 04 Verification | #181 | [verification.md](verification.md) | done; mutation-score target **not met** |
-| 05 Release | #182 | `testgate`, test-gate action and workflow, [release.md](release.md) | core done; canary tag and `krew` wiring are maintainer actions |
+| 04 Verification | #181 | [verification.md](testing-verification.md) | done; mutation-score target **not met** |
+| 05 Release | #182 | `testgate`, test-gate action and workflow, [release.md](testing-release.md) | core done; canary tag and `krew` wiring are maintainer actions |
 | 06 Operations | #183 | runbooks, triage guide, ADR, this certificate | done |
 
 ## 2. Acceptance status
@@ -60,9 +60,9 @@ runs (7-8 min here) exceed the budget by design and run weekly.
 
 ## 4. Operations in place
 
-* [Quarantine rehabilitation runbook](../../guides/quarantine-rehabilitation-runbook.md)
+* [Quarantine rehabilitation runbook](../guides/quarantine-rehabilitation-runbook.md)
   (100-run virtual-time exit criterion).
-* [Mutation score drop triage](../../guides/mutation-triage.md) with alert
+* [Mutation score drop triage](../guides/mutation-triage.md) with alert
   thresholds (warn 2 points, fail 5 points, gate 80%).
 * [Decision record](../decisions/deterministic-testing-and-mutation.md),
   the living ADR for these standards.

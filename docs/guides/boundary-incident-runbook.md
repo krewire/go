@@ -46,7 +46,7 @@ re-qualifying the gate set: review the change, then update
 2. **Preserve.** Download the phase0/evidence artifacts; do not paste raw
    output into public issues.
 3. **Classify** against the threat model
-   (`docs/foundation/phase0/process-threat-model.md` TM1–TM15) and check the
+   (`docs/foundation/process-threat-model.md` TM1–TM15) and check the
    documented limits: no filesystem/network isolation, no descendant
    termination on Windows, literal-only masking.
 4. **Reproduce** as a failing adversarial test next to the existing ones
@@ -88,7 +88,7 @@ checklist for the owner on duty:
 
 - `go test ./conformance` fails when `go.work`, the contract, or the generated
   tables in `docs/foundation/architecture.md` and
-  `docs/foundation/phase0/architecture-contract.md` disagree.
+  `docs/foundation/architecture-contract.md` disagree.
 - ADR-001 lives in `krewire/internal`. To keep it in sync, embed
   `<!-- archcontract:layers:begin -->`/`end` markers in its §2.3 and run, in
   that repository's CI with core checked out:

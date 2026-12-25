@@ -5,7 +5,7 @@
 //
 // It reduces ambient privilege and bounds lifetime. It is not an OS sandbox:
 // the child can still read files the user can read and open network
-// connections. See docs/foundation/phase0/process-sandbox.md.
+// connections. See docs/foundation/process-sandbox.md.
 package sandbox
 
 import (

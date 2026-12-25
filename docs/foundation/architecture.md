@@ -129,7 +129,7 @@ flowchart TD
 
 The canonical layer membership, rules, and exceptions live in the machine-readable contract
 `conformance/architecture.json` (retired); see
-[Architecture Contract](phase0/architecture-contract.md) for the data format and rule IDs.
+[Architecture Contract](architecture-contract.md) for the data format and rule IDs.
 
 <!-- archcontract:layers:begin -->
 Generated from `devtools/conformance/architecture.json` (contract version 1.2.0). Do not edit by hand.

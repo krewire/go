@@ -18,7 +18,7 @@ The following non-driver third-party imports remain in `go/` and are tracked for
 | :--- | :--- | :--- | :--- |
 | `devtools/toolchain/projctx`, `web/assets`, `web/docs`, `web/i18n`, `web/server/ssg` | `gopkg.in/yaml.v3` | Third-party utility (`ARCH-P001`) | Replace with stdlib/internal YAML or JSON/TOML parser |
 | `testing`, `testing/browser`, `web/markdown`, `web/server/ssg` | `golang.org/x/net/html` | Extended non-stdlib (`ARCH-P001`) | Replace or isolate per `go#859` |
-| `web/server/ssg` | `github.com/tdewolff/minify/v2`, `github.com/disintegration/imaging`, `github.com/chai2010/webp` | Third-party utilities (`ARCH-P001`) | Replace or move out of governed library scope |
+| `web/server/ssg` | `github.com/tdewolff/minify/v2`, `github.com/chai2010/webp` | Third-party utilities (`ARCH-P001`) | Replace or move out of governed library scope |
 | `cloud/gateway` | `golang.org/x/crypto/acme/autocert` | Extended non-stdlib (`ARCH-P001`) | Review/replace per `go#859` |
 | `cloud/supervisor` | `golang.org/x/sys/unix` | Extended non-stdlib (`ARCH-P001`) | Review/isolate per `go#859` |
 

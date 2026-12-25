@@ -27,7 +27,7 @@ var PruneRules = []string{PruneDeadCode, PruneIdentity, PruneDuplicate, PruneSub
 // unordered operands (== and != only) keep all three of their mutants: the
 // subsumption of the negation by true/false assumes one evaluation per test,
 // and the full-run validation of sec found that assumption broken for 3 of
-// 76 such sites (docs/foundation/phase2/verification.md).
+// 76 such sites (docs/foundation/testing-verification.md).
 var sufficientROR = map[string][]string{
 	"<":  {"<=", "!=", "false"},
 	"<=": {"<", "==", "true"},

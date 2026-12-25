@@ -1,6 +1,6 @@
 # Guide: Mutation Score Drop Triage
 
-Policy: [contracts.md §4](../foundation/phase2/contracts.md#4-mutation-score-testingmutate).
+Policy: [contracts.md §4](../foundation/testing-contracts.md#4-mutation-score-testingmutate).
 Gate: `testgate mutate -diff <base> sec model` (`mutation-diff`).
 
 ## Alert thresholds
@@ -56,8 +56,8 @@ counts; the log lists every surviving mutant as
 
 The CI budget for the mutation step is **60 seconds** per job. The audit
 procedure and the measured runtimes are in
-[verification.md](../foundation/phase2/verification.md) and
-[handoff.md](../foundation/phase2/handoff.md). When a run exceeds the budget:
+[verification.md](../foundation/testing-verification.md) and
+[handoff.md](../foundation/testing-handoff.md). When a run exceeds the budget:
 
 1. Check `report.wallNs` and the per-mutant `durationNs` in the JSON report
    for a slow test (timeouts appear as `"status": "timeout"`).

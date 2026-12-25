@@ -81,7 +81,6 @@ Generated from `devtools/conformance/architecture.json` (contract version 1.2.0)
 | EXC-012 | ARCH-P001 | `testing` | `golang.org/x/net` | prod | core-maintainers | 2027-03-31 | #159 F1 | HTML tokenizer from the Go extended library; no standard-library equivalent. |
 | EXC-013 | ARCH-P001 | `web/server` | `golang.org/x/net` | prod | core-maintainers | 2027-03-31 | #159 F1 | HTML tokenizer from the Go extended library; no standard-library equivalent. |
 | EXC-018 | ARCH-P001 | `web/server` | `github.com/tdewolff/minify` | prod | core-maintainers | 2027-03-31 | #159 F1 | SSG asset minification. |
-| EXC-019 | ARCH-P001 | `web/server` | `github.com/disintegration/imaging` | prod | core-maintainers | 2027-03-31 | #159 F1 | SSG image pipeline. |
 | EXC-020 | ARCH-P001 | `web/server` | `github.com/chai2010/webp` | prod | core-maintainers | 2027-03-31 | #159 F1 | WebP encoder, compiled only under the cgo build tag. |
 | EXC-021 | ARCH-L004 | `web/server` | `pkg.krewire.com/go/cloud` | all | core-maintainers | 2027-03-31 | #159 F3 | web/gateway (and its tests) use the cloud service registry for upstream discovery. |
 | EXC-023 | ARCH-P001 | `cloud` | `golang.org/x/crypto` | prod | core-maintainers | 2027-03-31 | #166 analyzer finding | cloud/gateway uses golang.org/x/crypto/acme/autocert for automated ACME TLS certificates. |

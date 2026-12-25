@@ -301,7 +301,7 @@
     {
       "id": "planned-p0-handoff-conformance",
       "check": "cli-command",
-      "file": "docs/foundation/phase0/handoff.md",
+      "file": "docs/foundation/boundary-handoff.md",
       "match": "conformance",
       "owner": "krew maintainers",
       "rationale": "Planned krew wiring; the page states it belongs to the krew repository.",
@@ -310,7 +310,7 @@
     {
       "id": "planned-p0-release-conformance",
       "check": "cli-command",
-      "file": "docs/foundation/phase0/release-and-hooks.md",
+      "file": "docs/foundation/release-and-hooks.md",
       "match": "conformance",
       "owner": "krew maintainers",
       "rationale": "Listed under \"Not done here\"; the commands belong to the krew repository.",
@@ -319,7 +319,7 @@
     {
       "id": "planned-p1-certificate-cache",
       "check": "cli-command",
-      "file": "docs/foundation/phase1/completion-certificate.md",
+      "file": "docs/foundation/runtime-completion-certificate.md",
       "match": "cache",
       "owner": "krew maintainers",
       "rationale": "Open checklist item for the krew repository.",
@@ -355,7 +355,7 @@
     {
       "id": "planned-p2-contracts-virtual-time",
       "check": "cli-flag",
-      "file": "docs/foundation/phase2/contracts.md",
+      "file": "docs/foundation/testing-contracts.md",
       "match": "test --virtual-time",
       "owner": "krew maintainers",
       "rationale": "The contract states the flag applies once krew adds it.",
@@ -364,7 +364,7 @@
     {
       "id": "planned-p2-release-quarantine",
       "check": "cli-flag",
-      "file": "docs/foundation/phase2/release.md",
+      "file": "docs/foundation/testing-release.md",
       "match": "test --quarantine",
       "owner": "krew maintainers",
       "rationale": "Test plan for the planned krew test integration.",

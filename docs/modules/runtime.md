@@ -53,7 +53,7 @@ func main() {
 ## 5. Server Concurrency Primitives (Phase 1)
 
 Server-side packages in the same module, standard library only
-([contracts](../foundation/phase1/contracts.md), [architecture](../foundation/phase1/architecture.md)):
+([contracts](../foundation/runtime-contracts.md), [architecture](../foundation/runtime-architecture.md)):
 
 - **`runtime/supervisor`**: `New(ctx)`, `Group.Go`, `Group.Sub`, `Group.Wait`; first failure cancels the tree, children never outlive parents; `Protect` / `Guard` trap panics (`*PanicError`) and `runtime.Goexit` (`ErrGoexit`).
 - **`runtime/pool`**: `New(Config{Workers, Queue, Policy})` with `Block`, `Reject` or `Shed`; `Submit` returns a `*Task` handle, `Go` is fire-and-forget; `Stats` for starvation diagnosis.

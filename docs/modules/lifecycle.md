@@ -135,4 +135,4 @@ func main() {
 
 ## Zero-Downtime Socket Handoff (`lifecycle/handoff`)
 
-`Listen(name, network, addr)` reuses a socket inherited from a predecessor; `Ready()` signals it; `ServeHTTP(srv, ln).Drain(ctx)` drains without losing accepted connections. `Upgrade(ctx)` re-executes the binary (self-upgrade); `Runner.Reload(ctx, cmd)` swaps children while owning the sockets (`krew dev`); `SendFiles`/`ReceiveFiles` pass descriptors with `SCM_RIGHTS`. Unix only; other platforms fall back to stop-then-start. Protocol: [Phase 1 architecture §5](../foundation/phase1/architecture.md).
+`Listen(name, network, addr)` reuses a socket inherited from a predecessor; `Ready()` signals it; `ServeHTTP(srv, ln).Drain(ctx)` drains without losing accepted connections. `Upgrade(ctx)` re-executes the binary (self-upgrade); `Runner.Reload(ctx, cmd)` swaps children while owning the sockets (`krew dev`); `SendFiles`/`ReceiveFiles` pass descriptors with `SCM_RIGHTS`. Unix only; other platforms fall back to stop-then-start. Protocol: [Phase 1 architecture §5](../foundation/runtime-architecture.md).

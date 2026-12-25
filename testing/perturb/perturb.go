@@ -11,7 +11,7 @@
 // interleave. With GOMAXPROCS=1 (Run sets it) the Go scheduler is otherwise
 // cooperative for short tests, so a seed replays the same schedule. With
 // more Ps, true parallelism adds nondeterminism that no seed can capture.
-// The rules are specified in docs/foundation/phase2/contracts.md.
+// The rules are specified in docs/foundation/testing-contracts.md.
 package perturb
 
 import (

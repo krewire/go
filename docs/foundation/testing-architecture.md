@@ -1,6 +1,6 @@
 # Phase 2 Architecture: Virtual Clock, Perturbation Interceptor, Mutation Pipeline
 
-Status: accepted (krewire/krewire#179). Contracts: [contracts.md](contracts.md).
+Status: accepted (krewire/krewire#179). Contracts: [contracts.md](testing-contracts.md).
 
 ## 1. Placement and layering
 
