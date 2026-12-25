@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"pkg.krewire.com/go/data/cache"
+	"pkg.krewire.com/go/cache"
 	"pkg.krewire.com/go/data/orm"
 )
 

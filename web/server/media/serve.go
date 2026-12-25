@@ -6,7 +6,7 @@ import (
 	"path"
 	"strings"
 
-	"pkg.krewire.com/go/data/storage"
+	"pkg.krewire.com/go/storage"
 	"pkg.krewire.com/go/security/http"
 )
 

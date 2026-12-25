@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"pkg.krewire.com/go/data/cache"
+	"pkg.krewire.com/go/cache"
 )
 
 // TestCache_ConcurrentRace verifies thread-safety and race-free concurrent execution

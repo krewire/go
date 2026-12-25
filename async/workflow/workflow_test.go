@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"pkg.krewire.com/go/data/storage"
+	"pkg.krewire.com/go/storage"
 )
 
 func TestDurableWorkflowReplayAndSleep(t *testing.T) {

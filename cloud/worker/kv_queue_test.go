@@ -11,7 +11,7 @@ import (
 	"time"
 
 	"pkg.krewire.com/go/cloud/worker"
-	"pkg.krewire.com/go/data/storage"
+	"pkg.krewire.com/go/storage"
 )
 
 type mockEmailJob struct {

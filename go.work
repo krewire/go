@@ -10,6 +10,9 @@ use (
 	./security
 	./messaging
 	./data
+	./file
+	./storage
+	./cache
 	./cloud
 	./devtools
 	./testing

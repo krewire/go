@@ -18,7 +18,7 @@ func TestMediaDependencies(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	allowed := map[string]bool{"pkg.krewire.com/go/data/storage": true, "pkg.krewire.com/go/security/http": true}
+	allowed := map[string]bool{"pkg.krewire.com/go/storage": true, "pkg.krewire.com/go/security/http": true}
 	for _, pkg := range pkgs {
 		for name, f := range pkg.Files {
 			for _, imp := range f.Imports {

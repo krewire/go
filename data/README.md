@@ -1,5 +1,8 @@
 # `pkg.krewire.com/go/data`
 
-Unified entry point for Krewire data access: ORM (`orm`), migrations (`orm/migrate`), schema builder (`orm/schema`), caching (`cache`), atomic file I/O (`file`), and object/KV storage (`storage`).
+Unified entry point for Krewire database access: ORM (`orm`), query builder, migrations (`orm/migrate`), schema builder (`orm/schema`), and SQL/NoSQL drivers (`sqlite`, `postgres`, `mysql`, `redis`, `search`).
 
-Subpackages remain available for backward compatibility.
+For file I/O, object/KV storage, and caching, use the dedicated modules:
+- `pkg.krewire.com/go/file`
+- `pkg.krewire.com/go/storage` (and `pkg.krewire.com/go/storage/media`)
+- `pkg.krewire.com/go/cache`
