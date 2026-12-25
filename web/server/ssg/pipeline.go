@@ -126,6 +126,9 @@ func transform(name string, body []byte, rule PipelineRule) ([]assetOutput, erro
 		base = out
 	}
 	if contains(rule.Use, "resize") {
+		if isTIFF(base) {
+			return nil, fmt.Errorf("resize decode: unsupported TIFF input")
+		}
 		img, err := imaging.Decode(bytes.NewReader(base))
 		if err != nil {
 			return nil, fmt.Errorf("resize decode: %w", err)
@@ -182,6 +185,12 @@ func minifyBytes(mediaType string, b []byte) ([]byte, error) {
 		return nil, err
 	}
 	return out, nil
+}
+
+func isTIFF(data []byte) bool {
+	return len(data) >= 4 &&
+		((data[0] == 'I' && data[1] == 'I' && data[2] == 42 && data[3] == 0) ||
+			(data[0] == 'M' && data[1] == 'M' && data[2] == 0 && data[3] == 42))
 }
 
 func resizeImage(img image.Image, r PipelineRule) image.Image {
