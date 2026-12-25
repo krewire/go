@@ -8,6 +8,7 @@ func TestURLResolverPrecedence(t *testing.T) {
 		"APP_URL":         "https://example.com",
 		"APP_BASE_DOMAIN": "example.com",
 		"DOCS_URL":        "https://env-docs.example",
+		"MAIL_URL":        "https://env-mail.example",
 	}
 	r := URLResolver{
 		EnvLookup: func(k string) string { return envMap[k] },
@@ -30,7 +31,8 @@ func TestURLResolverPrecedence(t *testing.T) {
 		parts   []string
 		want    string
 	}{
-		{"docs", []string{"/getting-started"}, "https://env-docs.example/getting-started"},
+		{"docs", []string{"/getting-started"}, "https://cfg-docs.example/getting-started"},
+		{"mail", []string{"send"}, "https://env-mail.example/send"},
 		{"auth", []string{"login"}, "https://cfg-auth.example/login"},
 		{"cloud", []string{"/projects/", "/123/"}, "https://ctr-cloud.example/projects/123"},
 		{"billing", []string{"invoices"}, "https://default-billing.example/invoices"},

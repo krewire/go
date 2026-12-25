@@ -6,8 +6,8 @@ import (
 )
 
 // URLResolver resolves runtime service URLs using domain-agnostic precedence:
-//  1. .env / process environment (<SERVICE>_URL, APP_URL for web/home/site, ASSETS_URL for asset/assets)
-//  2. Application config overrides (Config)
+//  1. Application config (Config)
+//  2. .env / process environment (<SERVICE>_URL, APP_URL for web/home/site, ASSETS_URL for asset/assets)
 //  3. Application container defaults (Container)
 //  4. Caller-supplied fallback defaults (Defaults)
 //  5. Derivation from BaseURL / APP_URL (for web, asset, storage) and BaseDomain / APP_BASE_DOMAIN (for subdomains)
@@ -90,7 +90,12 @@ func (r URLResolver) lookupEnv(name string) string {
 }
 
 func (r URLResolver) resolveBase(key string) string {
-	// 1. .env / process environment
+	// 1. app config
+	if v := lookupMap(r.Config, key); v != "" {
+		return v
+	}
+
+	// 2. .env / process environment
 	if v := r.lookupEnv(strings.ToUpper(key) + "_URL"); v != "" {
 		return v
 	}
@@ -103,11 +108,6 @@ func (r URLResolver) resolveBase(key string) string {
 		if v := r.lookupEnv("ASSETS_URL"); v != "" {
 			return v
 		}
-	}
-
-	// 2. app config
-	if v := lookupMap(r.Config, key); v != "" {
-		return v
 	}
 
 	// 3. app container
