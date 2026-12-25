@@ -7,6 +7,7 @@ import (
 	"pkg.krewire.com/go/core/config"
 	"pkg.krewire.com/go/core/env"
 	errors "pkg.krewire.com/go/core/errors"
+	"pkg.krewire.com/go/core/fs"
 	"pkg.krewire.com/go/core/log"
 )
 
@@ -55,4 +56,16 @@ var (
 	WithErrorHint  = errors.WithHint
 	ErrorHintOf    = errors.HintOf
 	FormatErrTree  = errors.FormatTree
+)
+
+// Filesystem abstraction.
+type (
+	FileSystem = fs.FileSystem
+	OSFS       = fs.OS
+	MemoryFS   = fs.Memory
+)
+
+var (
+	NewMemoryFS = fs.NewMemory
+	CleanPath   = fs.Clean
 )
