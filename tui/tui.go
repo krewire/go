@@ -30,7 +30,7 @@ type (
 )
 
 const (
-	ModeText  = tcore.ModeText
+	ModeColored = tcore.ModeColored
 	ModePlain = tcore.ModePlain
 	ModeUI    = tcore.ModeUI
 	ModeJSON  = tcore.ModeJSON

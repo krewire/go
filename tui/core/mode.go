@@ -9,8 +9,8 @@ import (
 type OutputMode string
 
 const (
-	// ModeText is the default styled colored ASCII/Unicode terminal output mode.
-	ModeText OutputMode = "text"
+	// ModeColored is the default styled colored ASCII/Unicode terminal output mode.
+	ModeColored OutputMode = "colored"
 	// ModePlain emits unstyled plain text without ANSI escapes or box borders.
 	ModePlain OutputMode = "plain"
 	// ModeUI enables full-screen interactive GUI-in-terminal UI mode.
@@ -23,7 +23,7 @@ const (
 
 var (
 	modeMu     sync.RWMutex
-	activeMode = ModeText
+	activeMode = ModeColored
 )
 
 // SetActiveOutputMode records the active output mode for the current command invocation.
@@ -31,26 +31,26 @@ func SetActiveOutputMode(m OutputMode) {
 	modeMu.Lock()
 	defer modeMu.Unlock()
 	if m == "" {
-		m = ModeText
+		m = ModeColored
 	}
 	activeMode = m
 }
 
-// ActiveOutputMode returns the currently active output mode (defaults to ModeText).
+// ActiveOutputMode returns the currently active output mode (defaults to ModeColored).
 func ActiveOutputMode() OutputMode {
 	modeMu.RLock()
 	defer modeMu.RUnlock()
 	if activeMode == "" {
-		return ModeText
+		return ModeColored
 	}
 	return activeMode
 }
 
-// RegisterOutputFlags registers the universal --text, --plain, --ui, --json, and --agent
+// RegisterOutputFlags registers the universal --colored, --plain, --ui, --json, and --agent
 // flags on fs without failing if a command already registered one of them.
 func RegisterOutputFlags(fs *flag.FlagSet) {
-	if fs.Lookup("text") == nil {
-		fs.Bool("text", false, "styled colored ASCII/Unicode output (default)")
+	if fs.Lookup("colored") == nil {
+		fs.Bool("colored", false, "styled colored ASCII/Unicode output (default)")
 	}
 	if fs.Lookup("plain") == nil {
 		fs.Bool("plain", false, "plain unstyled text output without colors or borders")
@@ -67,11 +67,11 @@ func RegisterOutputFlags(fs *flag.FlagSet) {
 }
 
 // ResolveOutputMode determines the effective OutputMode from explicit flags.
-// Precedence when multiple flags are passed: json > agent > ui > plain > text.
-// Defaults to ModeText when none are explicitly set.
+// Precedence when multiple flags are passed: json > agent > ui > plain > colored.
+// Defaults to ModeColored when none are explicitly set.
 func ResolveOutputMode(fs *flag.FlagSet) OutputMode {
 	if fs == nil {
-		return ModeText
+		return ModeColored
 	}
 	if isBoolFlagSet(fs, "json") {
 		return ModeJSON
@@ -85,10 +85,10 @@ func ResolveOutputMode(fs *flag.FlagSet) OutputMode {
 	if isBoolFlagSet(fs, "plain") {
 		return ModePlain
 	}
-	if isBoolFlagSet(fs, "text") {
-		return ModeText
+	if isBoolFlagSet(fs, "colored") {
+		return ModeColored
 	}
-	return ModeText
+	return ModeColored
 }
 
 func isBoolFlagSet(fs *flag.FlagSet, name string) bool {

@@ -125,7 +125,7 @@ func (a *App) printHelpMode(all bool) {
 	a.stderr.Write([]byte("  " + t.Paint("help", term.ColorCyan, nil) + strings.Repeat(" ", maxLen-4) + "  " + dim("Show help") + "\n\n"))
 
 	// Footer
-	a.stderr.Write([]byte(dim("Output modes: ") + t.Paint("--text", term.ColorBrightCyan, nil) + dim(" (default) · ") +
+	a.stderr.Write([]byte(dim("Output modes: ") + t.Paint("--colored", term.ColorBrightCyan, nil) + dim(" (default) · ") +
 		t.Paint("--plain", term.ColorBrightCyan, nil) + dim(" · ") +
 		t.Paint("--ui", term.ColorBrightCyan, nil) + dim(" · ") +
 		t.Paint("--json", term.ColorBrightCyan, nil) + dim(" · ") +

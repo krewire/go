@@ -7,13 +7,13 @@ import (
 	errs "pkg.krewire.com/go/core/errors"
 )
 
-func TestOutputModeFlagsAndDefaultText(t *testing.T) {
+func TestOutputModeFlagsAndDefaultColored(t *testing.T) {
 	fs := flag.NewFlagSet("demo", flag.ContinueOnError)
 	RegisterOutputFlags(fs)
 	// Calling twice must be idempotent (no panic).
 	RegisterOutputFlags(fs)
-	if got := ResolveOutputMode(fs); got != ModeText {
-		t.Fatalf("default mode = %q, want %q", got, ModeText)
+	if got := ResolveOutputMode(fs); got != ModeColored {
+		t.Fatalf("default mode = %q, want %q", got, ModeColored)
 	}
 
 	for _, tc := range []struct {
@@ -24,10 +24,10 @@ func TestOutputModeFlagsAndDefaultText(t *testing.T) {
 		{[]string{"--plain"}, ModePlain},
 		{[]string{"--json"}, ModeJSON},
 		{[]string{"--agent"}, ModeAgent},
-		{[]string{"--text"}, ModeText},
+		{[]string{"--colored"}, ModeColored},
 		{[]string{"--ui", "--json"}, ModeJSON},
-		{[]string{"--text", "--plain"}, ModePlain},
-		{[]string{"--text", "--agent"}, ModeAgent},
+		{[]string{"--colored", "--plain"}, ModePlain},
+		{[]string{"--colored", "--agent"}, ModeAgent},
 	} {
 		sub := flag.NewFlagSet("case", flag.ContinueOnError)
 		RegisterOutputFlags(sub)
@@ -47,7 +47,7 @@ func TestOutputModeFlagsAndDefaultText(t *testing.T) {
 	if code := app.Run([]string{"ping", "--agent"}); code != errs.ExitCodeSuccess || seen != ModeAgent {
 		t.Fatalf("app.Run(--agent) = (%v, %q), want (0, agent)", code, seen)
 	}
-	if code := app.Run([]string{"ping"}); code != errs.ExitCodeSuccess || seen != ModeText {
-		t.Fatalf("app.Run(default) = (%v, %q), want (0, text)", code, seen)
+	if code := app.Run([]string{"ping"}); code != errs.ExitCodeSuccess || seen != ModeColored {
+		t.Fatalf("app.Run(default) = (%v, %q), want (0, colored)", code, seen)
 	}
 }
