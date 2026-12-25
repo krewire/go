@@ -9,8 +9,8 @@ import (
 	"sync"
 	"testing"
 
-	"pkg.krewire.com/go/infra/contract"
 	"pkg.krewire.com/go/core/errors"
+	"pkg.krewire.com/go/infra/contract"
 )
 
 func stores(t *testing.T) map[string]Store {

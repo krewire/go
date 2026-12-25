@@ -9,9 +9,9 @@ import (
 	"fmt"
 	"reflect"
 
+	"pkg.krewire.com/go/core/errors"
 	"pkg.krewire.com/go/infra/contract"
 	"pkg.krewire.com/go/infra/store"
-	"pkg.krewire.com/go/core/errors"
 )
 
 // DriftStatus classifies one recorded resource against actual state.

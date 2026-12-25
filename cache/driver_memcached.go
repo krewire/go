@@ -72,7 +72,25 @@ func (m *MemcachedCache) closeConn() {
 	}
 }
 
+func validateMemcachedKey(key string) error {
+	if key == "" {
+		return fmt.Errorf("cache: memcached key must not be empty")
+	}
+	if len(key) > 250 {
+		return fmt.Errorf("cache: memcached key exceeds 250 bytes")
+	}
+	for i := 0; i < len(key); i++ {
+		if key[i] <= 0x20 || key[i] == 0x7f {
+			return fmt.Errorf("cache: memcached key contains invalid control or whitespace character")
+		}
+	}
+	return nil
+}
+
 func (m *MemcachedCache) Get(_ context.Context, key string) ([]byte, error) {
+	if err := validateMemcachedKey(key); err != nil {
+		return nil, err
+	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
@@ -140,6 +158,9 @@ func (m *MemcachedCache) GetString(ctx context.Context, key string) (string, err
 }
 
 func (m *MemcachedCache) Set(_ context.Context, key string, val []byte, ttl time.Duration) error {
+	if err := validateMemcachedKey(key); err != nil {
+		return err
+	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
@@ -175,6 +196,9 @@ func (m *MemcachedCache) SetString(ctx context.Context, key string, val string, 
 }
 
 func (m *MemcachedCache) Delete(_ context.Context, key string) error {
+	if err := validateMemcachedKey(key); err != nil {
+		return err
+	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
 

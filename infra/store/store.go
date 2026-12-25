@@ -22,8 +22,8 @@ import (
 	"fmt"
 	"time"
 
-	"pkg.krewire.com/go/infra/contract"
 	"pkg.krewire.com/go/core/errors"
+	"pkg.krewire.com/go/infra/contract"
 )
 
 // LockInfo identifies the holder of a state lock.

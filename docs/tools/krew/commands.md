@@ -308,6 +308,9 @@ Builds the project according to its detected capabilities:
 - `infra` $\rightarrow$ Compiles and plans infrastructure state.
 
 **Flags:**
+- `--bin`: Builds an executable binary (shorthand for `--target=binary`).
+- `--backend <name>`: Selects the binary compilation backend (`go`, `static`, `debug`, `race`, `gccgo`, `tinygo`, `rust`/`cargo`, `c`/`cc`, `zig`; default: `go`).
+- `--env <name>`: Target environment output directory (`local`, `staging`, `testing`, `production`, or custom; default: `local`).
 - `--skip-deps`: Skips pre-build dependency commands declared in `build.depends_on`.
 - `--deps-only`: Runs only `build.depends_on` commands without building Krewire artifacts.
 - `--plan`: Generates an infrastructure execution plan (`infra` kind).

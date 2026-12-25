@@ -9,11 +9,11 @@ import (
 	"testing"
 	"time"
 
+	"pkg.krewire.com/go/core/errors"
+	"pkg.krewire.com/go/core/model"
 	"pkg.krewire.com/go/infra/contract"
 	"pkg.krewire.com/go/infra/engine"
 	"pkg.krewire.com/go/infra/store"
-	"pkg.krewire.com/go/core/errors"
-	"pkg.krewire.com/go/core/model"
 )
 
 func TestApprovalBinding(t *testing.T) {
