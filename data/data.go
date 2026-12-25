@@ -10,14 +10,22 @@ import (
 	"pkg.krewire.com/go/data/fs"
 	"pkg.krewire.com/go/data/orm"
 	"pkg.krewire.com/go/data/orm/migrate"
+	"pkg.krewire.com/go/data/orm/repository"
 	"pkg.krewire.com/go/data/orm/schema"
 	"pkg.krewire.com/go/data/storage"
 )
 
-// ORM & query builder.
+// ORM, models, repositories, & query builder.
 type (
 	DB           = orm.DB
 	QueryBuilder = orm.QueryBuilder
+	BaseModel    = orm.BaseModel
+	Timestamps   = orm.Timestamps
+	SoftDeletes  = orm.SoftDeletes
+
+	Repository[T any]     = repository.Repository[T]
+	BaseRepository[T any] = repository.BaseRepository[T]
+	Pagination[T any]     = repository.Pagination[T]
 )
 
 var (
@@ -26,6 +34,11 @@ var (
 	OpenDBFromEnv   = orm.OpenFromEnv
 	NewQueryBuilder = orm.NewQueryBuilder
 )
+
+// NewRepository constructs a generic BaseRepository for entity type T.
+func NewRepository[T any](db *DB, table ...string) *BaseRepository[T] {
+	return repository.New[T](db, table...)
+}
 
 // Migrations & schema builder.
 type (

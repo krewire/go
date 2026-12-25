@@ -147,4 +147,10 @@ func TestWebMiddleware(t *testing.T) {
 	if rec3.Code != http.StatusTooManyRequests {
 		t.Fatalf("third request = %d, want 429", rec3.Code)
 	}
+
+	// BaseController is re-exported cleanly from root web package.
+	var ctrl web.BaseController
+	if ctrl.OK(map[string]bool{"ok": true}) == nil {
+		t.Fatal("expected non-nil Response from BaseController.OK")
+	}
 }

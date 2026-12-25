@@ -22,6 +22,7 @@ type (
 	Params          = server.Params
 	HandlerFunc     = server.HandlerFunc
 	Middleware      = server.Middleware
+	BaseController  = server.BaseController
 	CSRFOptions     = server.CSRFOptions
 	SecurityOptions = server.SecurityOptions
 	CORSOptions     = server.CORSOptions

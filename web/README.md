@@ -1,6 +1,6 @@
 # `pkg.krewire.com/go/web`
 
-Unified HTTP & API module for Krewire: **Router**, **typed request-response server**, **API key authentication**, **service mounting**, and **resilient HTTP client** in a single import.
+Unified HTTP & API module for Krewire: **Router**, **typed request-response server**, **`BaseController`**, **API key authentication**, **service mounting**, and **resilient HTTP client** in a single import.
 
 ## Server (Router + Request-Response)
 

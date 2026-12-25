@@ -7,6 +7,7 @@ import (
 	"pkg.krewire.com/go/core/env"
 	errors "pkg.krewire.com/go/core/errors"
 	"pkg.krewire.com/go/core/log"
+	"pkg.krewire.com/go/core/service"
 )
 
 // Environment & secrets.
@@ -44,4 +45,12 @@ var (
 	WithErrorHint  = errors.WithHint
 	ErrorHintOf    = errors.HintOf
 	FormatErrTree  = errors.FormatTree
+)
+
+// Service provider contracts.
+type (
+	ServiceRegistry = service.Registry
+	ServiceProvider = service.Provider
+	ServiceStarter  = service.Starter
+	ServiceStopper  = service.Stopper
 )

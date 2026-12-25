@@ -16,4 +16,6 @@ func TestUnifiedCore(t *testing.T) {
 	if reqID != "req-1" || traceID != "trace-1" {
 		t.Fatalf("unexpected correlation: %q %q", reqID, traceID)
 	}
+	var _ core.ServiceProvider
+	var _ core.ServiceRegistry
 }
