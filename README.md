@@ -32,8 +32,8 @@ Modules under `go/` must **never** import `krew/`, `krewire/`, or product reposi
 | `observability/` | `pkg.krewire.com/go/observability` | `telemetry` (incl. `health`, metrics, tracing, redacted logs) |
 | `runtime/` | `pkg.krewire.com/go/runtime` | `wasm`, `workgraph` |
 | `infra/` | `pkg.krewire.com/go/infra` | `conformance`, `contract`, `deploy`, `engine`, `provider`, `providers`, `schema`, `state`, `store` |
-| `ai/` | `pkg.krewire.com/go/ai` | `agent`, `boost`, `conformance`, `core`, `memory`, `persona`, `providers`, `sdlc`, `tools` |
-| `mcp/` | `pkg.krewire.com/go/mcp` | `auth`, `server`, `transport` |
+| `ai/` | `pkg.krewire.com/go/ai` | `boost`, `conformance`, `core`, `memory`, `persona`, `providers`, `sdlc`, `tools` |
+| `mcp/` | `pkg.krewire.com/go/mcp` | `auth`, `server` |
 | `testing/` | `pkg.krewire.com/go/testing` | Assertions, `browser`, `gotest`, `http`, `mutate`, `perturb`, `quarantine`, `synctime`, `ui` |
 | `app/` | `pkg.krewire.com/go/app` | Composite application runtime (`config`, `data`, `http`, `infra`, `mail`, `scaffold`, `security`, `testkit`, `tui`, `ui`, `worker`) |
 

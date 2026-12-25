@@ -1,12 +1,10 @@
 // Package mcp provides a unified entry point for Krewire MCP servers,
-// authentication, tier quotas, and transport sessions. Subpackages remain
-// available for backward compatibility.
+// authentication, and tier quotas.
 package mcp
 
 import (
 	mcpauth "pkg.krewire.com/go/mcp/auth"
 	"pkg.krewire.com/go/mcp/server"
-	"pkg.krewire.com/go/mcp/transport"
 )
 
 // Server & policy.
@@ -36,13 +34,4 @@ var (
 	NewKrewireAuthenticator = mcpauth.NewKrewireAuthenticator
 	WithPrincipal           = mcpauth.WithPrincipal
 	PrincipalFromContext    = mcpauth.PrincipalFromContext
-)
-
-// Transport.
-type Session = transport.Session
-
-var (
-	SessionFromContext = transport.SessionFromContext
-	TenantFromContext  = transport.TenantFromContext
-	UserFromContext    = transport.UserFromContext
 )

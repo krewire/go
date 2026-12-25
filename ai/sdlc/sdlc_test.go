@@ -10,7 +10,6 @@ import (
 	"testing"
 	"time"
 
-	"pkg.krewire.com/go/ai/agent"
 )
 
 func TestTaskBrief_Validation(t *testing.T) {
@@ -276,7 +275,7 @@ func TestWorkflow_VerificationLedgerIntegrity(t *testing.T) {
 		PlanFn: func(ctx context.Context, b TaskBrief) (*Plan, error) {
 			return &Plan{Summary: "Plan ok", Approved: true}, nil
 		},
-		ImplementFn: func(ctx context.Context, b TaskBrief, p *Plan, app agent.Approver) error {
+		ImplementFn: func(ctx context.Context, b TaskBrief, p *Plan, app Approver) error {
 			return nil
 		},
 	})

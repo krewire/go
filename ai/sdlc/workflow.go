@@ -7,7 +7,6 @@ import (
 	"sync"
 	"time"
 
-	"pkg.krewire.com/go/ai/agent"
 	"pkg.krewire.com/go/ai/core"
 	"pkg.krewire.com/go/core/model"
 )
@@ -18,7 +17,7 @@ type WorkflowOptions struct {
 	Brief          TaskBrief
 	Provider       ai.Provider
 	Model          string
-	HumanApprover  agent.Approver
+	HumanApprover  Approver
 	PlanApprover   func(ctx context.Context, plan *Plan) (bool, string, error)
 	ReviewApprover func(ctx context.Context, review *ReviewSummary) (bool, string, error)
 	OnEvent        func(event WorkflowEvent)
@@ -27,7 +26,7 @@ type WorkflowOptions struct {
 	// Pluggable stage handlers (optional overrides for testing, subagent delegation, or specialized personas)
 	UnderstandFn func(ctx context.Context, brief TaskBrief) error
 	PlanFn       func(ctx context.Context, brief TaskBrief) (*Plan, error)
-	ImplementFn  func(ctx context.Context, brief TaskBrief, plan *Plan, approver agent.Approver) error
+	ImplementFn  func(ctx context.Context, brief TaskBrief, plan *Plan, approver Approver) error
 	ReviewFn     func(ctx context.Context, brief TaskBrief, diffs []FileDiff, evidence []VerificationResult) (*ReviewSummary, error)
 }
 

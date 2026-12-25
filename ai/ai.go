@@ -1,11 +1,8 @@
-// Package ai provides a unified entry point for Krewire AI: message/tool
-// primitives and autonomous agents.
+// Package ai provides a unified entry point for Krewire AI message and tool
+// primitives.
 package ai
 
-import (
-	"pkg.krewire.com/go/ai/agent"
-	aicore "pkg.krewire.com/go/ai/core"
-)
+import aicore "pkg.krewire.com/go/ai/core"
 
 // Messages & tools.
 type (
@@ -21,17 +18,3 @@ var (
 	AssistantMessage = aicore.AssistantMessage
 	ToolMessage      = aicore.ToolMessage
 )
-
-// Agent runtime.
-type (
-	Agent           = agent.Agent
-	AgentOption     = agent.Option
-	Response        = agent.Response
-	EventType       = agent.EventType
-	Event           = agent.Event
-	EventHandler    = agent.EventHandler
-	Approver        = agent.Approver
-	SecurityProfile = agent.SecurityProfile
-)
-
-var NewAgent = agent.New

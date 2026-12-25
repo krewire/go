@@ -6,7 +6,6 @@ Domain module for Model Context Protocol (MCP) servers, authentication, SSO, lic
 
 - `auth` — Authentication, SSO (OIDC + PKCE and SAML 2.0), Personal Access Token (PAT) / API key verification, JWT validation, and license tier resolution (`pkg.krewire.com/go/mcp/auth`).
 - `server` — JSON-RPC 2.0 MCP server and HTTP/SSE transport with per-tool/resource RBAC enforcement, license tier & feature gating, sliding-window per-tier rate limiting, and tamper-evident audit logging (`pkg.krewire.com/go/mcp/server`).
-- `transport` — Stdio and HTTP/SSE MCP transport adapters (`pkg.krewire.com/go/mcp/transport`).
 
 ## Usage
 
