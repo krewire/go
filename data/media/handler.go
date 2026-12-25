@@ -143,6 +143,9 @@ func (h *Handler) HandleDownload(w http.ResponseWriter, r *http.Request, id stri
 	defer f.Close()
 
 	w.Header().Set("X-Content-Type-Options", "nosniff")
+	if w.Header().Get("Cache-Control") == "" {
+		w.Header().Set("Cache-Control", "private, no-store")
+	}
 	w.Header().Set("Content-Type", info.ContentType)
 	if r.URL.Query().Get("download") == "1" || !info.IsImage {
 		w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="%s"`, info.Name))

@@ -71,6 +71,9 @@ func TestMediaLifecycle(t *testing.T) {
 	if prevRec.Header().Get("X-Content-Type-Options") != "nosniff" {
 		t.Fatalf("expected nosniff header")
 	}
+	if cc := prevRec.Header().Get("Cache-Control"); cc != "private, no-store" {
+		t.Fatalf("expected default private, no-store Cache-Control, got %q", cc)
+	}
 
 	// Forced download
 	dlRec := httptest.NewRecorder()
