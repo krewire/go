@@ -13,7 +13,7 @@ import (
 	"time"
 
 	"pkg.krewire.com/go/cloud/worker"
-	"pkg.krewire.com/go/core/config"
+	"pkg.krewire.com/go/config"
 )
 
 type settings struct {

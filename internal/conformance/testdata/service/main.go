@@ -14,7 +14,7 @@ import (
 	"syscall"
 
 	"pkg.krewire.com/go/app/kernel"
-	"pkg.krewire.com/go/core/config"
+	"pkg.krewire.com/go/config"
 	"pkg.krewire.com/go/core/service"
 	"pkg.krewire.com/go/web/server"
 )

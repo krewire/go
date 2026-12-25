@@ -17,6 +17,7 @@ var ModuleVersions = map[string]Version{
 	"async":         CurrentVersion,
 	"cache":         CurrentVersion,
 	"cloud":         CurrentVersion,
+	"config":        CurrentVersion,
 	"core":          CurrentVersion,
 	"data":          CurrentVersion,
 	"devtools":      CurrentVersion,

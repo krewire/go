@@ -54,7 +54,7 @@ package main
 import (
     "fmt"
     "os"
-    "pkg.krewire.com/go/core/config"
+    "pkg.krewire.com/go/config"
     "pkg.krewire.com/go/security/validation"
 )
 

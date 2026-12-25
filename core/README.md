@@ -1,5 +1,5 @@
 # `pkg.krewire.com/go/core`
 
-Unified entry point for Krewire core foundations: environment (`env`), structured logging (`log`), configuration (`config`), and rich errors (`errors`).
+Unified entry point for Krewire core foundations: environment (`env`), structured logging (`log`), and rich errors (`errors`).
 
-Subpackages (`core/env`, `core/log`, `core/config`, `core/errors`, etc.) remain available for backward compatibility.
+Subpackages (`core/env`, `core/log`, `core/errors`, etc.) remain available for backward compatibility. For typed configuration loading, use `pkg.krewire.com/go/config`.

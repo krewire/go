@@ -136,7 +136,7 @@ import (
 	"os"
 	"time"
 
-	rconfig "pkg.krewire.com/go/core/config"
+	rconfig "pkg.krewire.com/go/config"
 	"pkg.krewire.com/go/web/server/gateway"
 )
 

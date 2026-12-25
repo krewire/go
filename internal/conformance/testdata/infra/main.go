@@ -22,7 +22,7 @@ import (
 	"pkg.krewire.com/go/cloud/infra/schema"
 	"pkg.krewire.com/go/cloud/infra/state"
 	"pkg.krewire.com/go/cloud/infra/store"
-	"pkg.krewire.com/go/core/config"
+	"pkg.krewire.com/go/config"
 )
 
 type resource struct {

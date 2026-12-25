@@ -15,7 +15,7 @@ import (
 	"syscall"
 	"time"
 
-	"pkg.krewire.com/go/core/config"
+	"pkg.krewire.com/go/config"
 	"pkg.krewire.com/go/core/service/registry"
 	"pkg.krewire.com/go/web/server"
 	"pkg.krewire.com/go/web/server/gateway"

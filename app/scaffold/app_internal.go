@@ -184,7 +184,7 @@ func internalConfigTemplate() string {
 		"import (\n" +
 		"\t\"fmt\"\n" +
 		"\t\"os\"\n\n" +
-		"\trconfig \"pkg.krewire.com/go/core/config\"\n" +
+		"\trconfig \"pkg.krewire.com/go/config\"\n" +
 		"\tvalidation \"pkg.krewire.com/go/security/validation\"\n" +
 		")\n\n" +
 		"// Metadata holds zero-config application metadata.\n" +

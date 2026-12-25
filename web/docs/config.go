@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	pkgconfig "pkg.krewire.com/go/core/config"
+	pkgconfig "pkg.krewire.com/go/config"
 )
 
 // BookConfigFile represents the configuration file schema for standalone books
