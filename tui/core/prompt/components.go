@@ -22,35 +22,32 @@ type BarRow struct {
 	Color term.Color
 }
 
-// Badge formats a compact color-coded status/severity pill honoring NO_COLOR.
+// Badge formats a GUI-like solid-background TrueColor pill when color is
+// supported, degrading cleanly to [LABEL] when NO_COLOR or non-TTY.
 func (p *IO) Badge(label, variant string) string {
 	_, _, t := p.normalize()
-	color := variantColor(variant)
-	text := strings.ToUpper(strings.TrimSpace(term.Sanitize(label)))
-	if text == "" {
-		text = "INFO"
-	}
-	return t.Paint("["+text+"]", color, []term.Style{term.StyleBold})
+	fg, bg := variantRGB(variant)
+	return t.PillBadge(label, fg, bg)
 }
 
-func variantColor(variant string) term.Color {
+func variantRGB(variant string) (term.RGB, term.RGB) {
 	switch strings.ToLower(strings.TrimSpace(variant)) {
 	case "critical", "error", "fail", "failed", "red":
-		return term.ColorBrightRed
+		return term.RGB{R: 255, G: 255, B: 255}, term.RGB{R: 220, G: 38, B: 38}
 	case "high", "orange":
-		return term.ColorRed
+		return term.RGB{R: 15, G: 23, B: 42}, term.RGB{R: 249, G: 115, B: 22}
 	case "medium", "warn", "warning", "yellow":
-		return term.ColorBrightYellow
+		return term.RGB{R: 15, G: 23, B: 42}, term.RGB{R: 250, G: 204, B: 21}
 	case "low", "cyan":
-		return term.ColorBrightCyan
+		return term.RGB{R: 11, G: 18, B: 32}, term.RGB{R: 0, G: 209, B: 193}
 	case "ok", "pass", "passed", "success", "green":
-		return term.ColorBrightGreen
+		return term.RGB{R: 11, G: 18, B: 32}, term.RGB{R: 57, G: 211, B: 83}
 	case "navy", "blue", "primary":
-		return term.ColorBrightBlue
+		return term.RGB{R: 226, G: 232, B: 240}, term.RGB{R: 30, G: 58, B: 138}
 	case "info", "muted", "dim", "gray":
-		return term.ColorGray
+		return term.RGB{R: 226, G: 232, B: 240}, term.RGB{R: 71, G: 85, B: 105}
 	default:
-		return term.ColorBrightCyan
+		return term.RGB{R: 11, G: 18, B: 32}, term.RGB{R: 0, G: 209, B: 193}
 	}
 }
 
