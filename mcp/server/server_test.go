@@ -225,7 +225,7 @@ func TestAuthorizeClaimPermissions(t *testing.T) {
 		Tier:     license.TierPlatform,
 		Claims:   map[string]any{"permissions": []string{"*:*"}},
 	}
-	if err := Authorize(nil, wildcard, "", Policy{
+	if err := server.Authorize(nil, wildcard, "", server.Policy{
 		MinTier:            license.TierFree,
 		RequiredPermission: rbac.Permission{Resource: "docs", Action: "read"},
 	}, rbac.Permission{}); err != nil {
@@ -239,12 +239,12 @@ func TestAuthorizeClaimPermissions(t *testing.T) {
 		Tier:     license.TierPro,
 		Claims:   map[string]any{"permissions": []string{"dash:read"}},
 	}
-	if err := Authorize(nil, scoped, "", Policy{
+	if err := server.Authorize(nil, scoped, "", server.Policy{
 		RequiredPermission: rbac.Permission{Resource: "dash", Action: "read"},
 	}, rbac.Permission{}); err != nil {
 		t.Fatalf("expected scoped dash:read to allow dash:read, got %v", err)
 	}
-	if err := Authorize(nil, scoped, "", Policy{
+	if err := server.Authorize(nil, scoped, "", server.Policy{
 		RequiredPermission: rbac.Permission{Resource: "dash", Action: "write"},
 	}, rbac.Permission{}); err == nil {
 		t.Fatalf("expected scoped dash:read to deny dash:write")
