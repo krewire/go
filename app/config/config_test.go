@@ -27,7 +27,33 @@ func TestConfigNormalizeAndEnv(t *testing.T) {
 	if cfg.ShutdownTimeout != 10*time.Second {
 		t.Fatalf("ShutdownTimeout = %v, want 10s", cfg.ShutdownTimeout)
 	}
+	if cfg.LogDir != "data/logs" || cfg.LogLevel != "info" || cfg.LogFormat != "text" {
+		t.Fatalf("unexpected logging defaults: dir=%q level=%q format=%q", cfg.LogDir, cfg.LogLevel, cfg.LogFormat)
+	}
+	if !cfg.PersistErrorFiles() {
+		t.Fatalf("expected PersistErrorFiles()=true in staging")
+	}
 	if got := config.Get("MISSING_KREWIRE_VAR", "fallback"); got != "fallback" {
 		t.Fatalf("Get fallback = %q, want fallback", got)
+	}
+}
+
+func TestConfigDebugAndLoggingEnvOverrides(t *testing.T) {
+	t.Setenv("APP_ENV", "production")
+	t.Setenv("APP_DEBUG", "true")
+	t.Setenv("KREWIRE_LOG_DIR", "/tmp/krewire-logs")
+	t.Setenv("LOG_FORMAT", "json")
+
+	cfg := (config.Config{}).Normalize()
+	if cfg.Environment != "production" || !cfg.Debug {
+		t.Fatalf("expected env=production debug=true, got env=%q debug=%v", cfg.Environment, cfg.Debug)
+	}
+	if cfg.LogDir != "/tmp/krewire-logs" || cfg.LogLevel != "debug" || cfg.LogFormat != "json" {
+		t.Fatalf("unexpected overrides: dir=%q level=%q format=%q", cfg.LogDir, cfg.LogLevel, cfg.LogFormat)
+	}
+
+	testCfg := (config.Config{Environment: "testing"}).Normalize()
+	if testCfg.PersistErrorFiles() {
+		t.Fatalf("expected PersistErrorFiles()=false in testing env")
 	}
 }

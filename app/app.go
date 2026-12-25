@@ -26,7 +26,6 @@ import (
 	"pkg.krewire.com/go/app/mail"
 	"pkg.krewire.com/go/app/ui"
 	"pkg.krewire.com/go/app/worker"
-	"pkg.krewire.com/go/core/log"
 	orm "pkg.krewire.com/go/data"
 	observe "pkg.krewire.com/go/observability/telemetry"
 	"pkg.krewire.com/go/web/router"
@@ -147,18 +146,21 @@ type Application struct {
 // logging, a DI container, and an HTTP kernel.
 func New(cfg Config) *Application {
 	cfg = cfg.Normalize()
-	logger := log.Setup(cfg.ParsedEnv(), cfg.Debug)
+	logger := buildAppLogger(cfg)
 	cont := appkernel.New(appkernel.WithLogger(logger))
 	memCache := data.NewMemoryCache()
 	k := kernel.NewKernel(kernel.Options{
-		AppName:     cfg.Name,
-		Environment: cfg.Environment,
-		HealthPath:  cfg.HealthPath,
-		ReadyPath:   cfg.ReadyPath,
-		MetricsPath: cfg.MetricsPath,
-		CORSOrigins: cfg.CORSOrigins,
-		DisableCSRF: cfg.DisableCSRF,
-		Logger:      logger,
+		AppName:       cfg.Name,
+		Environment:   cfg.Environment,
+		HealthPath:    cfg.HealthPath,
+		ReadyPath:     cfg.ReadyPath,
+		MetricsPath:   cfg.MetricsPath,
+		CORSOrigins:   cfg.CORSOrigins,
+		Debug:         cfg.Debug,
+		LogDir:        cfg.LogDir,
+		PersistErrors: cfg.PersistErrorFiles(),
+		DisableCSRF:   cfg.DisableCSRF,
+		Logger:        logger,
 	})
 
 	a := &Application{
@@ -173,8 +175,11 @@ func New(cfg Config) *Application {
 	}
 	cont.Bind("config", cfg)
 	cont.Bind("logger", logger)
+	cont.Bind("log_dir", cfg.LogDir)
+	cont.Bind("error_handler", k.ErrorHandler())
 	cont.Bind("cache", memCache)
 	cont.Bind("mailer", a.mailer)
+	a.Use(LoggingServiceProvider{})
 	for _, dir := range []string{"views", "web/views", "resources/views"} {
 		if info, err := os.Stat(dir); err == nil && info.IsDir() {
 			a.WithViewsDir(dir)
@@ -446,6 +451,7 @@ func (a *Application) Run(ctx context.Context) error {
 		defer stop()
 	}
 	if err := a.Boot(ctx); err != nil {
+		a.ReportError(ctx, "application boot failed", err)
 		return err
 	}
 	srv := a.kernel.NewServer(a.cfg.Addr)
@@ -462,8 +468,13 @@ func (a *Application) Run(ctx context.Context) error {
 		shutCtx, cancel := context.WithTimeout(context.Background(), a.cfg.ShutdownTimeout)
 		defer cancel()
 		_ = srv.Shutdown(shutCtx)
-		return a.Shutdown(shutCtx)
+		if err := a.Shutdown(shutCtx); err != nil {
+			a.ReportError(shutCtx, "application shutdown failed", err)
+			return err
+		}
+		return nil
 	case err := <-errCh:
+		a.ReportError(ctx, "http server failed", err, "addr", a.cfg.Addr)
 		return err
 	}
 }

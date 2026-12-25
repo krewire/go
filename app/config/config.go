@@ -12,15 +12,19 @@ import (
 
 // Config configures a Krewire application.
 type Config struct {
-	Name            string
-	Environment     string
-	Addr            string
-	HealthPath      string
-	ReadyPath       string
-	MetricsPath     string
-	Debug           bool
-	ShutdownTimeout time.Duration
-	CORSOrigins     []string
+	Name              string
+	Environment       string
+	Addr              string
+	HealthPath        string
+	ReadyPath         string
+	MetricsPath       string
+	Debug             bool
+	LogDir            string
+	LogLevel          string
+	LogFormat         string
+	DisableErrorFiles bool
+	ShutdownTimeout   time.Duration
+	CORSOrigins       []string
 	// DisableCSRF disables the default CSRF middleware for API-only applications.
 	DisableCSRF bool
 	DatabaseURL string
@@ -32,14 +36,21 @@ func (c Config) Normalize() Config {
 		c.Name = "krewire-app"
 	}
 	if c.Environment == "" {
-		if e := os.Getenv("KREWIRE_ENV"); e != "" {
+		if e := strings.TrimSpace(os.Getenv("KREWIRE_ENV")); e != "" {
+			c.Environment = e
+		} else if e := strings.TrimSpace(os.Getenv("APP_ENV")); e != "" {
 			c.Environment = e
 		} else {
 			c.Environment = "development"
 		}
 	}
+	if !c.Debug {
+		if v, ok := parseEnvBool("APP_DEBUG"); ok {
+			c.Debug = v
+		}
+	}
 	if c.Addr == "" {
-		if port := os.Getenv("PORT"); port != "" {
+		if port := strings.TrimSpace(os.Getenv("PORT")); port != "" {
 			if strings.HasPrefix(port, ":") {
 				c.Addr = port
 			} else {
@@ -58,6 +69,35 @@ func (c Config) Normalize() Config {
 	if c.MetricsPath == "" {
 		c.MetricsPath = "/metrics"
 	}
+	if strings.TrimSpace(c.LogDir) == "" {
+		if d := strings.TrimSpace(os.Getenv("KREWIRE_LOG_DIR")); d != "" {
+			c.LogDir = d
+		} else {
+			c.LogDir = "data/logs"
+		}
+	}
+	if strings.TrimSpace(c.LogLevel) == "" {
+		if l := strings.TrimSpace(os.Getenv("LOG_LEVEL")); l != "" {
+			c.LogLevel = strings.ToLower(l)
+		} else if c.Debug {
+			c.LogLevel = "debug"
+		} else {
+			c.LogLevel = "info"
+		}
+	} else {
+		c.LogLevel = strings.ToLower(strings.TrimSpace(c.LogLevel))
+	}
+	if strings.TrimSpace(c.LogFormat) == "" {
+		if f := strings.TrimSpace(os.Getenv("LOG_FORMAT")); f != "" {
+			c.LogFormat = strings.ToLower(f)
+		} else if c.ParsedEnv() == env.EnvProduction {
+			c.LogFormat = "json"
+		} else {
+			c.LogFormat = "text"
+		}
+	} else {
+		c.LogFormat = strings.ToLower(strings.TrimSpace(c.LogFormat))
+	}
 	if c.ShutdownTimeout <= 0 {
 		c.ShutdownTimeout = 10 * time.Second
 	}
@@ -65,6 +105,15 @@ func (c Config) Normalize() Config {
 		c.DatabaseURL = strings.TrimSpace(os.Getenv("DATABASE_URL"))
 	}
 	return c
+}
+
+// PersistErrorFiles reports whether 5xx and panic records should be written to
+// data/logs/krewire_<timestamp>_<log_id>.log.
+func (c Config) PersistErrorFiles() bool {
+	if c.DisableErrorFiles {
+		return false
+	}
+	return c.ParsedEnv() != env.EnvTesting
 }
 
 // ParsedEnv returns the validated pkg.krewire.com/go/core/env environment value.
@@ -82,4 +131,16 @@ func Get(key, fallback string) string {
 		return v
 	}
 	return fallback
+}
+
+func parseEnvBool(key string) (bool, bool) {
+	v := strings.ToLower(strings.TrimSpace(os.Getenv(key)))
+	switch v {
+	case "1", "true", "yes", "on":
+		return true, true
+	case "0", "false", "no", "off":
+		return false, true
+	default:
+		return false, false
+	}
 }

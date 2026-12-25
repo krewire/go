@@ -53,6 +53,24 @@ func main() {
 }
 ```
 
+## Automatic Error Handling & Logging (`pkg.krewire.com/go/app`)
+
+Applications constructed with `app.New(app.Config{...})` automatically wire `LoggingServiceProvider`, structured `slog` logging, panic recovery, correlation IDs (`X-Request-Id`), and a debug-aware `ErrorHandler`:
+
+- **Configuration (`pkg.krewire.com/go/app/config`)**:
+  - `Debug` / `APP_DEBUG` — enables debug log level, source positions, and diagnostic error output (JSON stack/type/request or escaped HTML diagnostic page).
+  - `LogDir` / `KREWIRE_LOG_DIR` — persisted error log directory (default: `data/logs`).
+  - `LogLevel` / `LOG_LEVEL` — `debug`, `info`, `warn`, or `error` (defaults to `debug` when `Debug` is true, else `info`).
+  - `LogFormat` / `LOG_FORMAT` — `json` (default in production) or `text`.
+  - `DisableErrorFiles` — disables writing `krewire_<timestamp>_<log_id>.log` files for 5xx/panic errors (automatically disabled when `Environment` is `testing`).
+- **Production vs. Debug responses**:
+  - When `Debug` is `false`, 5xx and panic responses hide internal details and return a safe message with `log_id` (`X-Error-Id`). Full details are redacted and persisted to `data/logs/krewire_<timestamp>_<log_id>.log` for inspection via `krew log show <log_id>`.
+  - When `Debug` is `true`, API responses include error type, path, and stack trace, and HTML responses render an escaped diagnostic page.
+- **Application API**:
+  - `(*Application).ErrorHandler()` / `(*Application).SetErrorHandler(h)` — read or replace the active `ErrorHandler` (also bound in DI as `"error_handler"`).
+  - `(*Application).HandleError(w, r, status, err)` — delegate any HTTP error to the centralized handler.
+  - `(*Application).ReportError(ctx, msg, err, attrs...) string` — log a correlated error and persist it under `LogDir`, returning the generated `log_id`.
+
 ## Design boundary
 
 `app` owns assembly order and lifecycle only. Domain rules stay in `model`; runtime mechanics stay in `lifecycle`. It never imports `krew`.
