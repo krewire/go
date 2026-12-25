@@ -1,15 +1,37 @@
 package ssg
 
-import "testing"
+import (
+	"bytes"
+	"image"
+	"image/color"
+	"image/png"
+	"testing"
+)
 
-func TestIsTIFF(t *testing.T) {
-	if !isTIFF([]byte{'I', 'I', 42, 0, 1}) {
-		t.Error("expected little-endian TIFF header to be detected")
+func TestResizeImageRejectsTIFFAndScalesPNG(t *testing.T) {
+	if _, _, err := image.Decode(bytes.NewReader([]byte{'I', 'I', 42, 0, 1, 0, 0, 0})); err == nil {
+		t.Error("expected stdlib image.Decode to reject TIFF input")
 	}
-	if !isTIFF([]byte{'M', 'M', 0, 42, 1}) {
-		t.Error("expected big-endian TIFF header to be detected")
+	src := image.NewNRGBA(image.Rect(0, 0, 20, 10))
+	src.Set(0, 0, color.NRGBA{R: 255, A: 255})
+	var buf bytes.Buffer
+	if err := png.Encode(&buf, src); err != nil {
+		t.Fatal(err)
 	}
-	if isTIFF([]byte{0x89, 'P', 'N', 'G'}) {
-		t.Error("expected PNG header not to be detected as TIFF")
+	outs, err := transform("hero.png", buf.Bytes(), PipelineRule{
+		Use:    []string{"resize"},
+		Width:  10,
+		Height: 10,
+		Fit:    "cover",
+	})
+	if err != nil {
+		t.Fatalf("transformAsset resize failed: %v", err)
+	}
+	got, _, err := image.Decode(bytes.NewReader(outs[0].Content))
+	if err != nil {
+		t.Fatalf("decode resized png failed: %v", err)
+	}
+	if got.Bounds().Dx() != 10 || got.Bounds().Dy() != 10 {
+		t.Fatalf("resized bounds = %v, want 10x10", got.Bounds())
 	}
 }

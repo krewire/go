@@ -11,7 +11,6 @@ require (
 
 require (
 	github.com/chai2010/webp v1.4.0 // indirect
-	github.com/disintegration/imaging v1.6.2 // indirect
 	github.com/kr/pretty v0.1.0 // indirect
 	github.com/tdewolff/minify/v2 v2.24.19 // indirect
 	github.com/tdewolff/parse/v2 v2.8.16 // indirect

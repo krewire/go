@@ -7,18 +7,18 @@ import (
 	"fmt"
 	"image"
 	_ "image/gif"
-	_ "image/jpeg"
-	_ "image/png"
+	"image/jpeg"
+	"image/png"
 	"path"
 	"path/filepath"
 	"regexp"
 	"sort"
 	"strings"
 
-	"github.com/disintegration/imaging"
 	"github.com/tdewolff/minify/v2"
 	"github.com/tdewolff/minify/v2/css"
 	"github.com/tdewolff/minify/v2/js"
+	"golang.org/x/image/draw"
 )
 
 // PipelineRule configures the transforms applied to assets whose path matches
@@ -126,20 +126,17 @@ func transform(name string, body []byte, rule PipelineRule) ([]assetOutput, erro
 		base = out
 	}
 	if contains(rule.Use, "resize") {
-		if isTIFF(base) {
-			return nil, fmt.Errorf("resize decode: unsupported TIFF input")
-		}
-		img, err := imaging.Decode(bytes.NewReader(base))
+		img, _, err := image.Decode(bytes.NewReader(base))
 		if err != nil {
 			return nil, fmt.Errorf("resize decode: %w", err)
 		}
 		img = resizeImage(img, rule)
 		var buf bytes.Buffer
-		enc := imaging.JPEG
 		if strings.EqualFold(filepath.Ext(name), ".png") {
-			enc = imaging.PNG
-		}
-		if err := imaging.Encode(&buf, img, enc); err != nil {
+			if err := png.Encode(&buf, img); err != nil {
+				return nil, fmt.Errorf("resize encode: %w", err)
+			}
+		} else if err := jpeg.Encode(&buf, img, &jpeg.Options{Quality: 90}); err != nil {
 			return nil, fmt.Errorf("resize encode: %w", err)
 		}
 		base = buf.Bytes()
@@ -187,33 +184,50 @@ func minifyBytes(mediaType string, b []byte) ([]byte, error) {
 	return out, nil
 }
 
-func isTIFF(data []byte) bool {
-	return len(data) >= 4 &&
-		((data[0] == 'I' && data[1] == 'I' && data[2] == 42 && data[3] == 0) ||
-			(data[0] == 'M' && data[1] == 'M' && data[2] == 0 && data[3] == 42))
-}
-
 func resizeImage(img image.Image, r PipelineRule) image.Image {
 	if r.Width <= 0 && r.Height <= 0 {
 		return img
 	}
+	b := img.Bounds()
+	srcW, srcH := b.Dx(), b.Dy()
+	if srcW <= 0 || srcH <= 0 {
+		return img
+	}
+	dstW, dstH := r.Width, r.Height
 	switch strings.ToLower(r.Fit) {
 	case "contain":
-		if r.Width > 0 && r.Height > 0 {
-			return imaging.Fit(img, r.Width, r.Height, imaging.Lanczos)
+		if dstW > 0 && dstH > 0 {
+			scale := min(float64(dstW)/float64(srcW), float64(dstH)/float64(srcH))
+			if scale >= 1 {
+				return img
+			}
+			return scaleImage(img, max(1, int(float64(srcW)*scale+0.5)), max(1, int(float64(srcH)*scale+0.5)))
 		}
 	case "cover", "fill":
-		if r.Width > 0 && r.Height > 0 {
-			return imaging.Fill(img, r.Width, r.Height, imaging.Center, imaging.Lanczos)
+		if dstW > 0 && dstH > 0 {
+			scale := max(float64(dstW)/float64(srcW), float64(dstH)/float64(srcH))
+			cropW := min(srcW, max(1, int(float64(dstW)/scale+0.5)))
+			cropH := min(srcH, max(1, int(float64(dstH)/scale+0.5)))
+			x0 := b.Min.X + (srcW-cropW)/2
+			y0 := b.Min.Y + (srcH-cropH)/2
+			srcRect := image.Rect(x0, y0, x0+cropW, y0+cropH)
+			dst := image.NewNRGBA(image.Rect(0, 0, dstW, dstH))
+			draw.CatmullRom.Scale(dst, dst.Bounds(), img, srcRect, draw.Over, nil)
+			return dst
 		}
 	}
-	if r.Height <= 0 {
-		return imaging.Resize(img, r.Width, 0, imaging.Lanczos)
+	if dstH <= 0 {
+		dstH = max(1, int(float64(srcH)*float64(dstW)/float64(srcW)+0.5))
+	} else if dstW <= 0 {
+		dstW = max(1, int(float64(srcW)*float64(dstH)/float64(srcH)+0.5))
 	}
-	if r.Width <= 0 {
-		return imaging.Resize(img, 0, r.Height, imaging.Lanczos)
-	}
-	return imaging.Resize(img, r.Width, r.Height, imaging.Lanczos)
+	return scaleImage(img, dstW, dstH)
+}
+
+func scaleImage(img image.Image, w, h int) image.Image {
+	dst := image.NewNRGBA(image.Rect(0, 0, w, h))
+	draw.CatmullRom.Scale(dst, dst.Bounds(), img, img.Bounds(), draw.Over, nil)
+	return dst
 }
 
 // fingerprint appends the first 8 hex chars of the SHA256 of content before
