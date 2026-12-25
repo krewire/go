@@ -32,7 +32,7 @@ See [inventory.md](./inventory.md) for module details and [directory-structure.m
 | `data` | `pkg.krewire.com/go/data` | ORM root, `db/{sqlite,postgres,mysql,mongodb,elasticsearch,redis,search}`, `faker`, `file`, `fs`, `media`, `migrate`, `repository`, `schema`, `seeder`, `storage` |
 | `web` | `pkg.krewire.com/go/web` | `assets`, `contract`, `docs`, `i18n`, `inertia`, `markdown`, `router`, `server` (`ssg`, `gateway`, `landing`, `qr`), `vanity` |
 | `ui` | `pkg.krewire.com/go/ui` | `components` (`.kiw`), `core`, `dsl`, `editors`, `form`, `kiw`, `node`, `pages`, `panel`, `styles`, `ts`, `widget` |
-| `tui` | `pkg.krewire.com/go/tui` | `core` (`prompt`, 5 output modes: `--colored`, `--plain`, `--ui`, `--json`, `--agent`), `screen`, `term` |
+| `tui` | `pkg.krewire.com/go/tui` | `core` (`prompt`, 6 output modes: `--colored`, `--plain`, `--ui`, `--json`, `--agent`, `--compact`), `screen`, `term` |
 | `testing` | `pkg.krewire.com/go/testing` | BDD/assertions, `browser`, `gotest`, `http`, `mutate`, `perturb`, `quarantine`, `synctime`, `ui` |
 | `app` | `pkg.krewire.com/go/app` | `config`, `data`, `http` (centralized debug-aware `ErrorHandler`), `infra`, `kernel`, `mail`, `scaffold`, `security`, `testkit`, `tui`, `ui`, `worker`, `LoggingServiceProvider` |
 | `async` | `pkg.krewire.com/go/async` | `bus`, `feature`, `lock`, `process`, `queue`, `resilience`, `schedule`, `task`, `worker`, `workflow` |

@@ -129,7 +129,8 @@ func (a *App) printHelpMode(all bool) {
 		t.Paint("--plain", term.ColorBrightCyan, nil) + dim(" · ") +
 		t.Paint("--ui", term.ColorBrightCyan, nil) + dim(" · ") +
 		t.Paint("--json", term.ColorBrightCyan, nil) + dim(" · ") +
-		t.Paint("--agent", term.ColorBrightCyan, nil) + "\n"))
+		t.Paint("--agent", term.ColorBrightCyan, nil) + dim(" · ") +
+		t.Paint("--compact", term.ColorBrightCyan, nil) + "\n"))
 	a.stderr.Write([]byte(dim("Run ") + t.Paint(a.name+" help <command>", term.ColorCyan, nil) + dim(" or ") + t.Paint(a.name+" <command> --help", term.ColorCyan, nil) + dim(" for details.") + "\n"))
 	if !all && len(core) > 0 {
 		a.stderr.Write([]byte(dim("Run ") + t.Paint(a.name+" help --all", term.ColorCyan, nil) + dim(" to describe every command.") + "\n"))

@@ -17,8 +17,10 @@ const (
 	ModeUI OutputMode = "ui"
 	// ModeJSON emits deterministic machine-readable JSON on stdout.
 	ModeJSON OutputMode = "json"
-	// ModeAgent emits compact, token-efficient structured output for AI agents.
+	// ModeAgent emits deterministic machine-parseable output designed specifically for AI agents.
 	ModeAgent OutputMode = "agent"
+	// ModeCompact emits concise, low-noise output readable by both humans and AI context windows.
+	ModeCompact OutputMode = "compact"
 )
 
 var (
@@ -46,8 +48,8 @@ func ActiveOutputMode() OutputMode {
 	return activeMode
 }
 
-// RegisterOutputFlags registers the universal --colored, --plain, --ui, --json, and --agent
-// flags on fs without failing if a command already registered one of them.
+// RegisterOutputFlags registers the universal --colored, --plain, --ui, --json, --agent,
+// and --compact flags on fs without failing if a command already registered one of them.
 func RegisterOutputFlags(fs *flag.FlagSet) {
 	if fs.Lookup("colored") == nil {
 		fs.Bool("colored", false, "styled colored ASCII/Unicode output (default)")
@@ -64,10 +66,13 @@ func RegisterOutputFlags(fs *flag.FlagSet) {
 	if fs.Lookup("agent") == nil {
 		fs.Bool("agent", false, "compact deterministic output for AI agents")
 	}
+	if fs.Lookup("compact") == nil {
+		fs.Bool("compact", false, "concise low-noise output friendly for both humans and AI")
+	}
 }
 
 // ResolveOutputMode determines the effective OutputMode from explicit flags.
-// Precedence when multiple flags are passed: json > agent > ui > plain > colored.
+// Precedence when multiple flags are passed: json > compact > agent > ui > plain > colored.
 // Defaults to ModeColored when none are explicitly set.
 func ResolveOutputMode(fs *flag.FlagSet) OutputMode {
 	if fs == nil {
@@ -75,6 +80,9 @@ func ResolveOutputMode(fs *flag.FlagSet) OutputMode {
 	}
 	if isBoolFlagSet(fs, "json") {
 		return ModeJSON
+	}
+	if isBoolFlagSet(fs, "compact") {
+		return ModeCompact
 	}
 	if isBoolFlagSet(fs, "agent") {
 		return ModeAgent

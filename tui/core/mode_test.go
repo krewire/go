@@ -24,10 +24,13 @@ func TestOutputModeFlagsAndDefaultColored(t *testing.T) {
 		{[]string{"--plain"}, ModePlain},
 		{[]string{"--json"}, ModeJSON},
 		{[]string{"--agent"}, ModeAgent},
+		{[]string{"--compact"}, ModeCompact},
 		{[]string{"--colored"}, ModeColored},
 		{[]string{"--ui", "--json"}, ModeJSON},
 		{[]string{"--colored", "--plain"}, ModePlain},
 		{[]string{"--colored", "--agent"}, ModeAgent},
+		{[]string{"--agent", "--compact"}, ModeCompact},
+		{[]string{"--compact", "--json"}, ModeJSON},
 	} {
 		sub := flag.NewFlagSet("case", flag.ContinueOnError)
 		RegisterOutputFlags(sub)
@@ -46,6 +49,9 @@ func TestOutputModeFlagsAndDefaultColored(t *testing.T) {
 	}))
 	if code := app.Run([]string{"ping", "--agent"}); code != errs.ExitCodeSuccess || seen != ModeAgent {
 		t.Fatalf("app.Run(--agent) = (%v, %q), want (0, agent)", code, seen)
+	}
+	if code := app.Run([]string{"ping", "--compact"}); code != errs.ExitCodeSuccess || seen != ModeCompact {
+		t.Fatalf("app.Run(--compact) = (%v, %q), want (0, compact)", code, seen)
 	}
 	if code := app.Run([]string{"ping"}); code != errs.ExitCodeSuccess || seen != ModeColored {
 		t.Fatalf("app.Run(default) = (%v, %q), want (0, colored)", code, seen)

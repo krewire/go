@@ -35,6 +35,7 @@ const (
 	ModeUI      = tcore.ModeUI
 	ModeJSON    = tcore.ModeJSON
 	ModeAgent   = tcore.ModeAgent
+	ModeCompact = tcore.ModeCompact
 )
 
 var (
