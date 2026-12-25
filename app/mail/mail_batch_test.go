@@ -1,7 +1,9 @@
-package worker_test
+package mail_test
 
 import (
 	"context"
+	"io"
+	"log/slog"
 	"testing"
 	"time"
 
@@ -10,9 +12,8 @@ import (
 	"pkg.krewire.com/go/messaging/mail/marketing"
 )
 
-// TestMarketingBatchJobRunsOnWorker shows the campaign batch job living above
-// mail: marketing.BatchJob satisfies worker.Job structurally, so a worker
-// queue drains the campaign outbox without mail importing cloud.
+// TestMarketingBatchJobRunsOnWorker verifies marketing.BatchJob satisfies
+// worker.Job structurally so a worker queue drains the campaign outbox.
 func TestMarketingBatchJobRunsOnWorker(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
@@ -38,7 +39,8 @@ func TestMarketingBatchJobRunsOnWorker(t *testing.T) {
 	if _, err := q.Enqueue(ctx, marketing.BatchJob{D: d}, worker.Options{}); err != nil {
 		t.Fatal(err)
 	}
-	r := worker.NewRunner(q, worker.WithConcurrency(1), worker.WithLogger(discardLogger()))
+	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
+	r := worker.NewRunner(q, worker.WithConcurrency(1), worker.WithLogger(logger))
 	done := make(chan error, 1)
 	go func() { done <- r.Run(ctx) }()
 	for driver.Count() < 2 && ctx.Err() == nil {

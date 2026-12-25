@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"strconv"
 	"strings"
 	"sync"
@@ -326,8 +327,12 @@ func (h *HTTPHandler) decodeRPC(w http.ResponseWriter, r *http.Request) (Request
 
 func (h *HTTPHandler) originAllowed(origin string) bool {
 	if len(h.opts.AllowedOrigins) == 0 {
-		return strings.HasPrefix(origin, "http://localhost") ||
-			strings.HasPrefix(origin, "http://127.0.0.1")
+		u, err := url.Parse(origin)
+		if err != nil || u.Scheme != "http" || u.User != nil {
+			return false
+		}
+		host := strings.ToLower(u.Hostname())
+		return host == "localhost" || host == "127.0.0.1"
 	}
 	for _, allowed := range h.opts.AllowedOrigins {
 		if allowed == "*" || strings.EqualFold(allowed, origin) {
