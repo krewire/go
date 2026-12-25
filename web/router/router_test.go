@@ -39,4 +39,13 @@ func TestRouterURL(t *testing.T) {
 	if url != "/users/42/profile" {
 		t.Fatalf("expected /users/42/profile, got %s", url)
 	}
+	if got := r.RouteURL("users.profile", "id", "42"); got != "/users/42/profile" {
+		t.Fatalf("r.RouteURL(kv) = %q, want /users/42/profile", got)
+	}
+	if got := r.RouteURL("users.profile", map[string]string{"id": "7"}); got != "/users/7/profile" {
+		t.Fatalf("r.RouteURL(map) = %q, want /users/7/profile", got)
+	}
+	if got := r.RouteURL("missing"); got != "" {
+		t.Fatalf("r.RouteURL(missing) = %q, want empty", got)
+	}
 }

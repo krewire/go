@@ -335,6 +335,7 @@ func loadPages(site *Site, root string, meta *meta, collections map[string]*Coll
 			scriptPaths = append(scriptPaths, spath)
 		}
 		site.Page(Page{
+			Name:    strFromFM(mod.Frontmatter, "name", ""),
 			Path:    route,
 			Title:   title,
 			Layout:  layout,

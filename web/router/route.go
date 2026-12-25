@@ -142,3 +142,39 @@ func (r *Router) URL(name string, params PathParams) (string, error) {
 	}
 	return out, nil
 }
+
+// RouteURL resolves a named route into a path string using optional params.
+// Params may be passed as a single PathParams / map[string]string / map[string]any,
+// or as alternating key, value arguments (for example: r.RouteURL("users.profile", "id", "42")).
+// Returns "" when the route name is unknown or required parameters are missing.
+func (r *Router) RouteURL(name string, params ...any) string {
+	pp := make(PathParams)
+	if len(params) == 1 {
+		switch m := params[0].(type) {
+		case PathParams:
+			for k, v := range m {
+				pp[k] = v
+			}
+		case map[string]string:
+			for k, v := range m {
+				pp[k] = v
+			}
+		case map[string]any:
+			for k, v := range m {
+				pp[k] = fmt.Sprint(v)
+			}
+		}
+	} else {
+		for i := 0; i+1 < len(params); i += 2 {
+			k := strings.TrimSpace(fmt.Sprint(params[i]))
+			if k != "" {
+				pp[k] = fmt.Sprint(params[i+1])
+			}
+		}
+	}
+	u, err := r.URL(name, pp)
+	if err != nil {
+		return ""
+	}
+	return u
+}

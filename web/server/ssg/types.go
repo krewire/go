@@ -57,6 +57,8 @@ type LayoutData struct {
 
 // Page is one output page of the site.
 type Page struct {
+	// Name is the optional logical route name used by the route() template helper.
+	Name string
 	// Path is the page route: "/" for the root, extensionless file-based
 	// routes like "/about" or "/docs/quickstart", or an explicit filename
 	// like "/404.html". Each route emits a sibling .html file: "/" ->
@@ -80,15 +82,16 @@ type Page struct {
 
 // Site builds a static website from components, layouts, pages, and assets.
 type Site struct {
-	funcs     template.FuncMap
-	layouts   map[string]*Layout
-	comps     map[string]*Component
-	aliases   map[string]string
-	pages     []*Page
-	assets    map[string]string
-	reg       *ui.Registry
-	emitProps bool
-	prefix    string
+	funcs       template.FuncMap
+	layouts     map[string]*Layout
+	comps       map[string]*Component
+	aliases     map[string]string
+	namedRoutes map[string]string
+	pages       []*Page
+	assets      map[string]string
+	reg         *ui.Registry
+	emitProps   bool
+	prefix      string
 
 	// pipeline holds the asset transform rules (KWF-DR5YU).
 	pipeline []PipelineRule
@@ -153,10 +156,11 @@ func (s *Site) Wasm(config WasmConfig) *Site {
 
 // New returns an empty Site.
 func New() *Site {
-	return &Site{
+	s := &Site{
 		layouts:      map[string]*Layout{},
 		comps:        map[string]*Component{},
 		aliases:      map[string]string{},
+		namedRoutes:  map[string]string{},
 		assets:       map[string]string{},
 		used:         map[string]bool{},
 		manifest:     map[string]string{},
@@ -172,6 +176,8 @@ func New() *Site {
 		// so first-paint scripts such as theme bootstrapping still run early.
 		auto: autoAssets{enabled: true, jsInHead: true},
 	}
+	s.funcs["route"] = s.Route
+	return s
 }
 
 // Alias maps an alternative component name to an existing component target.

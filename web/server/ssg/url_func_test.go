@@ -8,6 +8,8 @@ import (
 
 func TestConfigSiteURLFunc(t *testing.T) {
 	t.Setenv("APP_ENV", "production")
+	t.Setenv("APP_URL", "https://example.com")
+	t.Setenv("APP_BASE_DOMAIN", "example.com")
 	t.Setenv("DOCS_URL", "")
 
 	cfg := &Config{Title: "Test"}
@@ -24,7 +26,7 @@ func TestConfigSiteURLFunc(t *testing.T) {
 	if err := tmpl.Execute(&buf, nil); err != nil {
 		t.Fatalf("execute error = %v", err)
 	}
-	want := `<a href="https://docs.krewire.com/getting-started">Docs</a>`
+	want := `<a href="https://docs.example.com/getting-started">Docs</a>`
 	if got := buf.String(); got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
@@ -48,7 +50,7 @@ func TestConfigSiteURLFunc(t *testing.T) {
 	if err := sTmpl.Execute(&buf, nil); err != nil {
 		t.Fatalf("storage execute error = %v", err)
 	}
-	wantStorage := `<img src="https://krewire.com/storage/avatars/u1.png">`
+	wantStorage := `<img src="https://example.com/storage/avatars/u1.png">`
 	if got := buf.String(); got != wantStorage {
 		t.Errorf("storage got %q, want %q", got, wantStorage)
 	}
