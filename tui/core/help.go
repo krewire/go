@@ -22,29 +22,37 @@ func (a *App) printHelpMode(all bool) {
 	}
 	cleanName := term.Sanitize(a.name)
 	cleanVer := term.Sanitize(a.version)
-	headerLine := cleanName + " v" + cleanVer
-	bar := strings.Repeat("─", len([]rune(headerLine))+4)
-	a.stderr.Write([]byte(t.Paint("╭"+bar+"╮", term.ColorCyan, []term.Style{term.StyleDim}) + "\n"))
-	a.stderr.Write([]byte(
-		t.Paint("│ ", term.ColorCyan, []term.Style{term.StyleDim}) +
-			t.Paint("◈ ", term.ColorBrightGreen, []term.Style{term.StyleBold}) +
-			t.Paint(cleanName, term.ColorBrightCyan, []term.Style{term.StyleBold}) + " " +
-			dim("v"+cleanVer) +
-			t.Paint(" │", term.ColorCyan, []term.Style{term.StyleDim}) + "\n",
-	))
-	a.stderr.Write([]byte(t.Paint("╰"+bar+"╯", term.ColorCyan, []term.Style{term.StyleDim}) + "\n"))
-	if a.description != "" {
-		a.stderr.Write([]byte("  " + dim(term.Sanitize(a.description)) + "\n"))
+	cleanDesc := term.Sanitize(a.description)
+	headerLine := "◈ " + cleanName + " v" + cleanVer
+	innerW := max(term.StringWidth(headerLine), term.StringWidth(cleanDesc)) + 2
+	if innerW < 36 {
+		innerW = 36
 	}
-	a.stderr.Write([]byte("\n"))
+	bar := strings.Repeat("─", innerW+2)
+	writeLine := func(content string, visW int) {
+		pad := max(0, innerW-visW)
+		a.stderr.Write([]byte(
+			t.Paint("│ ", term.ColorCyan, []term.Style{term.StyleDim}) +
+				content + strings.Repeat(" ", pad) +
+				t.Paint(" │", term.ColorCyan, []term.Style{term.StyleDim}) + "\n",
+		))
+	}
+	a.stderr.Write([]byte("\n" + t.Paint("╭"+bar+"╮", term.ColorCyan, []term.Style{term.StyleDim}) + "\n"))
+	writeLine(
+		t.Paint("◈ ", term.ColorBrightGreen, []term.Style{term.StyleBold})+
+			t.Paint(cleanName, term.ColorBrightCyan, []term.Style{term.StyleBold})+" "+
+			dim("v"+cleanVer),
+		term.StringWidth(headerLine),
+	)
+	if cleanDesc != "" {
+		writeLine(dim(cleanDesc), term.StringWidth(cleanDesc))
+	}
+	a.stderr.Write([]byte(t.Paint("╰"+bar+"╯", term.ColorCyan, []term.Style{term.StyleDim}) + "\n\n"))
 
 	// Usage
 	a.stderr.Write([]byte(title("USAGE") + "\n"))
-	a.stderr.Write([]byte("  " + t.Paint(a.name, term.ColorCyan, nil) + " " + t.Paint("<command>", term.ColorYellow, nil) + " " + dim("[options]") + "\n"))
-	a.stderr.Write([]byte("  " + dim(a.name+" help [command]") + dim("          canonical") + "\n"))
-	a.stderr.Write([]byte("  " + dim(a.name+" help --all") + dim("              every command") + "\n"))
-	a.stderr.Write([]byte("  " + dim(a.name+" --help | -h") + dim("              flag alias") + "\n"))
-	a.stderr.Write([]byte("\n"))
+	a.stderr.Write([]byte("  " + t.Paint(a.name, term.ColorBrightCyan, []term.Style{term.StyleBold}) + " " + t.Paint("<command>", term.ColorBrightYellow, nil) + " " + dim("[options]") + "\n"))
+	a.stderr.Write([]byte("  " + dim(a.name+" help <command>  ·  "+a.name+" help --all  ·  "+a.name+" -h") + "\n\n"))
 
 	var core []*Command
 	maxLen := len("help")
@@ -90,17 +98,20 @@ func (a *App) printHelpMode(all bool) {
 			groupWidth = max(groupWidth, len(g.name))
 		}
 		for _, g := range groups {
+			label := firstNonEmptyStr(g.name, "other")
+			icon := groupIcon(label)
 			if !all && len(core) > 0 {
 				names := make([]string, len(g.cmds))
 				for i, c := range g.cmds {
 					names[i] = t.Paint(c.Name, term.ColorCyan, nil)
 				}
-				label := firstNonEmptyStr(g.name, "other")
-				a.stderr.Write([]byte("  " + dim(fmt.Sprintf("%-*s", groupWidth, strings.ToUpper(label))) + "  " + strings.Join(names, dim(" · ")) + "\n"))
+				a.stderr.Write([]byte("  " + t.Paint(icon+" ", term.ColorBrightGreen, nil) +
+					t.Paint(fmt.Sprintf("%-*s", groupWidth, strings.ToUpper(label)), term.ColorWhite, []term.Style{term.StyleBold}) +
+					"  " + strings.Join(names, dim(" · ")) + "\n"))
 				continue
 			}
 			if g.name != "" {
-				a.stderr.Write([]byte("  " + dim(strings.ToUpper(g.name)) + "\n"))
+				a.stderr.Write([]byte("  " + t.Paint(icon+" "+strings.ToUpper(g.name), term.ColorBrightCyan, []term.Style{term.StyleBold}) + "\n"))
 			}
 			for _, cmd := range g.cmds {
 				line(cmd)
@@ -117,6 +128,23 @@ func (a *App) printHelpMode(all bool) {
 	a.stderr.Write([]byte(dim("Run ") + t.Paint(a.name+" help <command>", term.ColorCyan, nil) + dim(" or ") + t.Paint(a.name+" <command> --help", term.ColorCyan, nil) + dim(" for details.") + "\n"))
 	if !all && len(core) > 0 {
 		a.stderr.Write([]byte(dim("Run ") + t.Paint(a.name+" help --all", term.ColorCyan, nil) + dim(" to describe every command.") + "\n"))
+	}
+}
+
+func groupIcon(group string) string {
+	switch strings.ToLower(group) {
+	case "project":
+		return "◆"
+	case "inspect":
+		return "◎"
+	case "build":
+		return "▲"
+	case "develop":
+		return "▸"
+	case "ship":
+		return "↗"
+	default:
+		return "·"
 	}
 }
 
@@ -220,20 +248,22 @@ func (a *App) printCommandHelp(cmd *Command) {
 	hasFlags := false
 	fs.VisitAll(func(f *flag.Flag) { hasFlags = true })
 	if hasFlags {
-		optsTitle := t.Paint("OPTIONS", term.ColorDefault, []term.Style{term.StyleBold, term.StyleDim})
+		optsTitle := t.Paint("▸ ", term.ColorBrightGreen, []term.Style{term.StyleBold}) + t.Paint("OPTIONS", term.ColorBrightCyan, []term.Style{term.StyleBold})
 		a.stderr.Write([]byte(optsTitle + "\n"))
-		// Custom flag printing for aligned, colored output
+		maxFlag := 0
 		fs.VisitAll(func(f *flag.Flag) {
+			if l := len("--" + f.Name); l > maxFlag {
+				maxFlag = l
+			}
+		})
+		fs.VisitAll(func(f *flag.Flag) {
+			rawName := "--" + f.Name
+			pad := strings.Repeat(" ", max(0, maxFlag-len(rawName)))
 			defVal := ""
 			if f.DefValue != "" && f.DefValue != "false" {
-				defVal = t.Paint(" (default "+f.DefValue+")", term.ColorDefault, []term.Style{term.StyleDim})
+				defVal = t.Paint(" (default "+f.DefValue+")", term.ColorGray, []term.Style{term.StyleDim})
 			}
-			name := t.Paint("--"+f.Name, term.ColorYellow, nil)
-			if f.DefValue == "false" {
-				// boolean flag
-				name = t.Paint("--"+f.Name, term.ColorYellow, nil)
-			}
-			a.stderr.Write([]byte(fmt.Sprintf("  %-22s %s%s\n", name, term.Sanitize(f.Usage), defVal)))
+			a.stderr.Write([]byte("  " + t.Paint(rawName, term.ColorBrightYellow, nil) + pad + "  " + term.Sanitize(f.Usage) + defVal + "\n"))
 		})
 	} else {
 		a.stderr.Write([]byte(t.Paint("No options.", term.ColorDefault, []term.Style{term.StyleDim}) + "\n"))
