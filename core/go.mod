@@ -1,8 +1,3 @@
 module pkg.krewire.com/go/core
 
 go 1.27.3
-
-require (
-	github.com/kr/pretty v0.3.0
-	gopkg.in/check.v1 v1.0.0-20201130134442-10cb98267c6c
-)

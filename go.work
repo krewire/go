@@ -2,22 +2,22 @@ go 1.27.3
 
 use (
 	./ai
-	./config
-	./core
-	./util
-	./tui
-	./ui
-	./web
-	./security
-	./messaging
-	./data
-	./cache
-	./infra
-	./internal/devtools
-	./testing
 	./app
 	./async
+	./cache
+	./config
+	./core
+	./data
+	./infra
+	./internal/devtools
 	./mcp
+	./messaging
 	./observability
 	./runtime
+	./security
+	./testing
+	./tui
+	./ui
+	./util
+	./web
 )
