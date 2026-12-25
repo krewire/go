@@ -87,18 +87,26 @@ func (p *IO) Note(message string, title ...string) {
 	fmt.Fprintf(out, " %s\n", t.Paint("╰─", term.ColorCyan, []term.Style{term.StyleDim}))
 }
 
-// Divider prints a sleek horizontal rule with an optional centered/left label.
+// Divider prints a sleek horizontal rule scaled to the terminal width.
 func (p *IO) Divider(label string) {
 	_, out, t := p.normalize()
+	maxW := t.Width() - 2
+	if maxW > 76 {
+		maxW = 76
+	}
+	if maxW < 24 {
+		maxW = 24
+	}
 	clean := term.Sanitize(label)
 	if clean == "" {
-		fmt.Fprintf(out, " %s\n", t.Paint(strings.Repeat("─", 40), term.ColorCyan, []term.Style{term.StyleDim}))
+		fmt.Fprintf(out, " %s\n", t.Paint(strings.Repeat("─", maxW), term.ColorCyan, []term.Style{term.StyleDim}))
 		return
 	}
+	fill := max(4, maxW-term.StringWidth(clean)-4)
 	fmt.Fprintf(out, " %s %s %s\n",
 		t.Paint("──", term.ColorCyan, []term.Style{term.StyleDim}),
 		t.Paint(clean, term.ColorGreen, []term.Style{term.StyleBold}),
-		t.Paint(strings.Repeat("─", 24), term.ColorCyan, []term.Style{term.StyleDim}),
+		t.Paint(strings.Repeat("─", fill), term.ColorCyan, []term.Style{term.StyleDim}),
 	)
 }
 
@@ -352,80 +360,9 @@ func (p *IO) MultiSelect(label string, options []Option, defaults []string) ([]s
 	}
 }
 
-// Table renders an aligned terminal table with headers and rows.
+// Table renders an aligned terminal table fitted to terminal width.
 func (p *IO) Table(headers []string, rows [][]string) {
-	_, out, t := p.normalize()
-	cols := len(headers)
-	for _, r := range rows {
-		if len(r) > cols {
-			cols = len(r)
-		}
-	}
-	if cols == 0 {
-		return
-	}
-
-	widths := make([]int, cols)
-	for i, h := range headers {
-		s := term.Sanitize(h)
-		if len(s) > widths[i] {
-			widths[i] = len(s)
-		}
-	}
-	for _, r := range rows {
-		for i, cell := range r {
-			s := term.Sanitize(cell)
-			if len(s) > widths[i] {
-				widths[i] = len(s)
-			}
-		}
-	}
-
-	printRow := func(cells []string, bold bool) {
-		var b strings.Builder
-		b.WriteString(" ")
-		b.WriteString(t.Paint("│", term.ColorCyan, []term.Style{term.StyleDim}))
-		for i := 0; i < cols; i++ {
-			val := ""
-			if i < len(cells) {
-				val = term.Sanitize(cells[i])
-			}
-			padded := val + strings.Repeat(" ", widths[i]-len(val))
-			if bold {
-				padded = t.Paint(padded, term.ColorBrightCyan, []term.Style{term.StyleBold})
-			}
-			b.WriteString(" ")
-			b.WriteString(padded)
-			b.WriteString(" ")
-			b.WriteString(t.Paint("│", term.ColorCyan, []term.Style{term.StyleDim}))
-		}
-		fmt.Fprintln(out, b.String())
-	}
-
-	writeBorder := func(left, mid, right string) {
-		var b strings.Builder
-		b.WriteString(" ")
-		b.WriteString(left)
-		for i, w := range widths {
-			b.WriteString(strings.Repeat("─", w+2))
-			if i < cols-1 {
-				b.WriteString(mid)
-			} else {
-				b.WriteString(right)
-			}
-		}
-		fmt.Fprintln(out, t.Paint(b.String(), term.ColorCyan, []term.Style{term.StyleDim}))
-	}
-
-	writeBorder("╭", "┬", "╮")
-	if len(headers) > 0 {
-		printRow(headers, true)
-		writeBorder("├", "┼", "┤")
-	}
-	for _, r := range rows {
-		printRow(r, false)
-	}
-	writeBorder("╰", "┴", "╯")
+	p.renderTable(headers, rows, false)
 }
 
 // Progress renders a deterministic futuristic segmented progress bar line.
