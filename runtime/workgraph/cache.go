@@ -11,9 +11,9 @@ import (
 	"path/filepath"
 )
 
-// DefaultCacheDir is the local cache location relative to the root. It sits
-// under .krewire/, which discovery never hashes.
-const DefaultCacheDir = ".krewire/cache/workgraph"
+// DefaultCacheDir is the local build cache location relative to the root. It
+// sits under .krewire/build/cache/, which discovery never hashes.
+const DefaultCacheDir = ".krewire/build/cache/workgraph"
 
 // Cache lookup errors.
 var (

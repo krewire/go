@@ -21,7 +21,7 @@ func TestBuildIncremental_FullThenSkipUnchanged(t *testing.T) {
 	if _, err := s.BuildIncremental(out, false); err != nil {
 		t.Fatal(err)
 	}
-	// Cache should now exist under .krewire/cache.
+	// Cache should now exist under build cache directory.
 	if _, err := os.Stat(filepath.Join(out, "..", "cache", depGraphFile)); err != nil {
 		t.Fatalf("cache not written: %v", err)
 	}
@@ -34,6 +34,34 @@ func TestBuildIncremental_FullThenSkipUnchanged(t *testing.T) {
 	}
 	if len(created) != 0 {
 		t.Errorf("expected no files rewritten when unchanged, got %v", created)
+	}
+}
+
+func TestBuildIncremental_BuildDirCacheLocation(t *testing.T) {
+	root := t.TempDir()
+	buildRoot := filepath.Join(root, ".krewire", "build")
+	wantCache := filepath.Join(buildRoot, "cache", depGraphFile)
+
+	// Direct build dir (.krewire/build) writes cache to .krewire/build/cache.
+	if _, err := newIncSite().BuildIncremental(buildRoot, false); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(wantCache); err != nil {
+		t.Fatalf("expected cache at %s: %v", wantCache, err)
+	}
+	if _, err := os.Stat(filepath.Join(root, ".krewire", "cache", depGraphFile)); err == nil {
+		t.Fatal("cache must not be written to .krewire/cache")
+	}
+
+	// Env build dir (.krewire/build/local) also shares .krewire/build/cache.
+	root2 := t.TempDir()
+	localOut := filepath.Join(root2, ".krewire", "build", "local")
+	if _, err := newIncSite().BuildIncremental(localOut, false); err != nil {
+		t.Fatal(err)
+	}
+	wantCache2 := filepath.Join(root2, ".krewire", "build", "cache", depGraphFile)
+	if _, err := os.Stat(wantCache2); err != nil {
+		t.Fatalf("expected cache at %s: %v", wantCache2, err)
 	}
 }
 

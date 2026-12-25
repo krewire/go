@@ -25,7 +25,8 @@ type FileCache struct {
 	stopCh chan struct{}
 }
 
-// NewFileCache creates a disk-based Cache.
+// NewFileCache creates a disk-based Cache. When config.Directory is empty, it
+// uses KREWIRE_CACHE_DIR if set, otherwise data/cache.
 func NewFileCache(config FileCacheConfig) (*FileCache, error) {
 	dir := config.Directory
 	if dir == "" {

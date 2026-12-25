@@ -1,6 +1,6 @@
 # `cache`
 
-Import: `pkg.krewire.com/go/data/cache`
+Import: `pkg.krewire.com/go/cache`
 
 ## Purpose
 
@@ -20,7 +20,7 @@ High-performance, Go-first multi-driver caching library. Provides a unified `Cac
   - `Close() error`
 - **Drivers**:
   - **Memory Cache**: `NewMemoryCache(cleanupInterval time.Duration) *MemoryCache`
-  - **File Cache**: `NewFileCache(cfg FileCacheConfig) (*FileCache, error)`
+  - **File Cache**: `NewFileCache(cfg FileCacheConfig) (*FileCache, error)` (defaults to `data/cache/`, overridable via `KREWIRE_CACHE_DIR` or `FileCacheConfig.Directory`)
   - **Redis Cache**: `NewRedisCache(cfg RedisConfig) (*RedisCache, error)`
   - **Memcached Cache**: `NewMemcachedCache(cfg MemcachedConfig) (*MemcachedCache, error)`
 
@@ -34,7 +34,7 @@ import (
 	"fmt"
 	"time"
 
-	"pkg.krewire.com/go/data/cache"
+	"pkg.krewire.com/go/cache"
 )
 
 func main() {

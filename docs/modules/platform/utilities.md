@@ -100,13 +100,13 @@ Terminal detection, ANSI colors, text styles, and console formatting for CLI app
 
 ## 7. Multi-Driver Caching (`cache`)
 
-Import: `pkg.krewire.com/go/data/cache`
+Import: `pkg.krewire.com/go/cache`
 
 High-performance caching abstraction with driver reversibility and TTL-based eviction:
 
 - **Supported Drivers**:
   - `NewMemoryCache(cleanupInterval)` — Go-First in-memory cache with concurrent TTL cleanup.
-  - `NewFileCache(cfg)` — Persistent disk-backed cache.
+  - `NewFileCache(cfg)` — Persistent disk-backed cache (defaults to `data/cache/`).
   - `NewRedisCache(cfg)` — Network cache compatible with Redis, Valkey, Dragonfly, and KeyDB.
   - `NewMemcachedCache(cfg)` — Memcached protocol client.
 - **Unified Interface (`Cache`)**: `Get`, `GetString`, `Set`, `SetString`, `Delete`, `Has`, `Clear`, `Remember`, and `Close`.

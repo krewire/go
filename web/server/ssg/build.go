@@ -68,8 +68,8 @@ func (s *Site) Build(outDir string) ([]string, error) {
 }
 
 // BuildIncremental renders only the pages whose dependency signatures changed
-// since the last build, persisting a dependency graph to .krewire/cache for
-// fast dev loops and CI (KWF-99A63). When force is true, or the cache is
+// since the last build, persisting a dependency graph to .krewire/build/cache
+// for fast dev loops and CI (KWF-99A63). When force is true, or the cache is
 // missing/corrupt/theme-changed, it performs a full rebuild. Deleted pages have
 // their output removed.
 func (s *Site) BuildIncremental(outDir string, force bool) ([]string, error) {
@@ -88,7 +88,7 @@ func (s *Site) BuildIncremental(outDir string, force bool) ([]string, error) {
 	s.used = map[string]bool{}
 	s.mu.Unlock()
 
-	cacheDir := filepath.Join(filepath.Dir(outDir), "cache")
+	cacheDir := buildCacheDir(outDir)
 	prev := loadDepGraph(cacheDir)
 	themeHash := s.themeHash()
 	rebuildAll := force || prev == nil || prev.Version != depGraphVersion || prev.ThemeHash != themeHash
@@ -154,6 +154,16 @@ func (s *Site) BuildIncremental(outDir string, force bool) ([]string, error) {
 		return nil, err
 	}
 	return created, nil
+}
+
+// buildCacheDir resolves the build cache directory for an SSG output path.
+// Both .krewire/build and .krewire/build/<env> share .krewire/build/cache.
+func buildCacheDir(outDir string) string {
+	cleaned := filepath.Clean(outDir)
+	if filepath.Base(cleaned) == "build" {
+		return filepath.Join(cleaned, "cache")
+	}
+	return filepath.Join(filepath.Dir(cleaned), "cache")
 }
 
 // writeAssets emits the collected CSS, every registered asset, and the asset

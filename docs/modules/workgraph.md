@@ -159,7 +159,7 @@ Guarantees enforced by the runner and `LocalCache`:
 * Writes are atomic (temp file + rename). Keys are recomputed from disk, so
   editing reported inputs cannot force a restore.
 
-The default cache lives in `.krewire/cache/workgraph` (git-ignored). Remote
+The default build cache lives in `.krewire/build/cache/workgraph` (git-ignored). Remote
 caching is intentionally out of scope until local invalidation is proven.
 
 ---

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -308,5 +309,28 @@ func TestFileCache_AutomaticSweep(t *testing.T) {
 	has, _ := c.Has(ctx, "expiring_file")
 	if has {
 		t.Fatal("expected expired file to be gone")
+	}
+}
+
+func TestFileCache_DefaultDirectory(t *testing.T) {
+	tmp := t.TempDir()
+	t.Chdir(tmp)
+	t.Setenv("KREWIRE_CACHE_DIR", "")
+
+	c, err := cache.NewFileCache(cache.FileCacheConfig{})
+	if err != nil {
+		t.Fatalf("NewFileCache failed: %v", err)
+	}
+	defer c.Close()
+
+	if err := c.SetString(context.Background(), "app_key", "app_val", 0); err != nil {
+		t.Fatalf("SetString failed: %v", err)
+	}
+	entries, err := os.ReadDir(filepath.Join(tmp, "data", "cache"))
+	if err != nil {
+		t.Fatalf("expected default cache directory data/cache: %v", err)
+	}
+	if len(entries) == 0 {
+		t.Fatal("expected cache entry file under data/cache")
 	}
 }

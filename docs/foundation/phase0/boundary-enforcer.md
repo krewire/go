@@ -9,7 +9,7 @@ inventory, or exception list of its own.
 ```bash
 go run ./conformance/cmd/archcheck                    # full scan, text
 go run ./conformance/cmd/archcheck -format json       # krewire.archcheck.report/v1
-go run ./conformance/cmd/archcheck -cache .krewire/archcheck.cache   # incremental
+go run ./conformance/cmd/archcheck -cache .krewire/build/cache/archcheck.cache   # incremental
 go run ./conformance/cmd/archcheck -repeat 20         # latency/allocation measurement
 ```
 
