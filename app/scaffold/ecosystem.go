@@ -95,7 +95,7 @@ func init() {
 	return writeVariant(opts.Dir, files)
 }
 
-func equipAuth(_ EquipOptions) ([]string, error) {
+func equipAuth(opts EquipOptions) ([]string, error) {
 	files := []file{
 		{
 			name: "auth/middleware.go",
