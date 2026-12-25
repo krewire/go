@@ -18,7 +18,8 @@ Modules under `go/` must **never** import `krew/`, `krewire/`, or product reposi
 
 | Module | Import Root | Key Submodules |
 |---|---|---|
-| `core/` | `pkg.krewire.com/go/core` | `errors`, `id`, `model`, `money`, `pagination`, `lifecycle`, `env`, `log`, `functional`, `plugin`, `runner`, `service`, `version` |
+| `core/` | `pkg.krewire.com/go/core` | Ecosystem contracts only: `errors`, `model`, `env`, `log`, `service`, `runner`, `lifecycle`, `plugin`, `version` |
+| `util/` | `pkg.krewire.com/go/util` | Zero-dep utilities & value types: `id`, `money`, `pagination`, `functional` |
 | `config/` | `pkg.krewire.com/go/config` | Typed config loader (`defaults < YAML < env`) |
 | `data/` | `pkg.krewire.com/go/data` | ORM root, `db/{sqlite,postgres,mysql,mongodb,elasticsearch,redis,search}`, `migrate`, `schema`, `repository`, `seeder`, `faker`, `fs`, `file`, `storage`, `media` |
 | `cache/` | `pkg.krewire.com/go/cache` | Memory, file (`data/cache`), and distributed caching |

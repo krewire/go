@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"pkg.krewire.com/go/core/money"
+	"pkg.krewire.com/go/util/money"
 )
 
 func TestMoneyArithmeticAndMismatch(t *testing.T) {

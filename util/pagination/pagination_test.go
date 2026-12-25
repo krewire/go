@@ -3,7 +3,7 @@ package pagination_test
 import (
 	"testing"
 
-	"pkg.krewire.com/go/core/pagination"
+	"pkg.krewire.com/go/util/pagination"
 )
 
 func TestPageRequestAndNewPage(t *testing.T) {

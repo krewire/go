@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"pkg.krewire.com/go/core/id"
+	"pkg.krewire.com/go/util/id"
 )
 
 func TestUUIDv4AndV7(t *testing.T) {

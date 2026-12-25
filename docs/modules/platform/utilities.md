@@ -59,7 +59,7 @@ Fast, secure CommonMark and GFM parser based on Goldmark. Used across static sit
 
 ## 4. Functional Utilities & Collections (`functional`)
 
-Import: `pkg.krewire.com/go/core/functional`
+Import: `pkg.krewire.com/go/util/functional`
 
 Type-safe generic collection and functional programming utilities operating on standard Go slices and closures:
 

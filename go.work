@@ -4,6 +4,7 @@ use (
 	./ai
 	./config
 	./core
+	./util
 	./tui
 	./ui
 	./web
