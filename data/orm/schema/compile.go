@@ -195,8 +195,17 @@ func (b *Builder) compileColumn(col *ColumnDefinition, tableName string) string 
 	}
 
 	if col.DefaultVal != nil {
+		defVal := *col.DefaultVal
+		if col.Type == TypeBoolean && !strings.Contains(dialectName, "sqlite") && !strings.Contains(dialectName, "mysql") {
+			switch defVal {
+			case "0", "'0'":
+				defVal = "FALSE"
+			case "1", "'1'":
+				defVal = "TRUE"
+			}
+		}
 		sb.WriteString(" DEFAULT ")
-		sb.WriteString(*col.DefaultVal)
+		sb.WriteString(defVal)
 	}
 
 	return sb.String()
