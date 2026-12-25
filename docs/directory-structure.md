@@ -165,15 +165,20 @@ This document is the single canonical directory specification for **User Applica
 
 ---
 
-## 4. Krewire Libraries Structure (`go/`)
+## 4. Krewire Libraries Structure (Polyglot Standard)
 
-Libraries follow `<lang>/<capability>/<submodule>/` with one manifest (`go.mod`) per module and `go.work` at the repo root (no root `go.mod`):
+Every library repository follows `<lang>/<capability>/<submodule>/` with native manifests and zero product-specific names:
 
-- **Ecosystem contracts**: `core/` (`errors`, `model`, `env`, `log`, `service`, `runner`, `lifecycle`, `plugin`, `version`)
-- **Configuration & utilities**: `config/`, `util/` (`id`, `money`, `pagination`, `functional`)
-- **Persistence & caching**: `data/` (ORM root, `db/{sqlite,postgres,mysql,mongodb,elasticsearch,redis,search}`, `migrate`, `schema`, `repository`, `seeder`, `faker`, `fs`, `file`, `storage`, `media`), `cache/`
-- **Web & presentation**: `web/`, `ui/`, `tui/`
-- **Security & quality**: `security/`, `observability/`, `testing/`
-- **Execution & communication**: `async/` (`bus`, `feature`, `lock`, `process`, `queue`, `resilience`, `schedule`, `task`, `worker`, `workflow`), `messaging/` (`broadcast`, `collab`, `event`, `mail`, `notification`, `sms`, `webhook`), `runtime/`, `infra/`
-- **AI & protocols**: `ai/`, `mcp/`
-- **Composite runtime**: `app/`
+- **Go (`go/`)** — one `go.mod` per module, `go.work` at repo root (no root `go.mod`, no `src/`):
+  - **Ecosystem contracts**: `core/` (`errors`, `model`, `env`, `log`, `service`, `runner`, `lifecycle`, `plugin`, `version`)
+  - **Configuration & utilities**: `config/`, `util/` (`id`, `money`, `pagination`, `functional`)
+  - **Persistence & caching**: `data/` (ORM root, `db/{sqlite,postgres,mysql,mongodb,elasticsearch,redis,search}`, `migrate`, `schema`, `repository`, `seeder`, `faker`, `fs`, `file`, `storage`, `media`), `cache/`
+  - **Web & presentation**: `web/`, `ui/`, `tui/`
+  - **Security & quality**: `security/`, `observability/`, `testing/`
+  - **Execution & communication**: `async/` (`bus`, `feature`, `lock`, `process`, `queue`, `resilience`, `schedule`, `task`, `worker`, `workflow`), `messaging/` (`broadcast`, `collab`, `event`, `mail`, `notification`, `sms`, `webhook`), `runtime/`, `infra/`
+  - **AI & protocols**: `ai/`, `mcp/`
+  - **Composite runtime**: `app/`
+- **TypeScript (`ts/`)** — npm workspaces `<capability>/src/*.ts` → `dist/`, strict ESM (`package.json`, `tsconfig.base.json`): `ai`, `app`, `core`, `mcp`, `security`, `test`, `tui`, `ui`, `web`.
+- **Rust (`rs/`)** — Cargo workspace `<capability>/<submodule>/`, root `Cargo.toml`: `core/{bridge,config,env,errors,log}`, `mcp/src`, `security/{http,validation}`, `web/src`.
+- **PHP (`php/`)** — PSR-4 packages `<capability>/<submodule>/`, root `composer.json` + `tests/`: `core/{bridge,config,env,errors,log}`, `mcp/src`, `security/{http,validation}`, `web/src`.
+- **Python (`py/`)** — namespace packages `<capability>/`, root `pyproject.toml` + `tests/`: `ai`, `core`, `web`.
