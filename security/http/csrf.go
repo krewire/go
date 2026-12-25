@@ -8,6 +8,7 @@ import (
 	"crypto/subtle"
 	"encoding/hex"
 	"net/http"
+	"net/url"
 	"strings"
 )
 
@@ -144,14 +145,35 @@ func CSRF(opts ...CSRFOption) Middleware {
 				})
 			}
 
-			skip := o.IgnoreAuthorization && r.Header.Get("Authorization") != ""
+			if safe && rawToken != "" {
+				w.Header().Set(o.HeaderName, rawToken)
+			}
+
+			skip := (o.IgnoreAuthorization && r.Header.Get("Authorization") != "") || r.Header.Get("X-API-Key") != ""
 			if !safe && !skip {
+				if strings.EqualFold(r.Header.Get("Sec-Fetch-Site"), "cross-site") {
+					Error(w, Forbidden("csrf cross-site request blocked"))
+					return
+				}
+				if origin := strings.TrimSpace(r.Header.Get("Origin")); origin != "" && !strings.EqualFold(origin, "null") {
+					if u, err := url.Parse(origin); err == nil && u.Host != "" && !strings.EqualFold(u.Host, r.Host) {
+						Error(w, Forbidden("csrf origin mismatch"))
+						return
+					}
+				}
 				submitted := r.Header.Get(o.HeaderName)
+				if submitted == "" {
+					submitted = r.Header.Get("X-XSRF-Token")
+				}
 				if submitted == "" {
 					_ = r.ParseForm()
 					submitted = r.PostForm.Get(o.FieldName)
 				}
-				if submitted == "" || rawToken == "" || !constantTimeEqual(submitted, rawToken) {
+				sameOriginStatelessJSON := submitted == "" &&
+					r.Header.Get("Cookie") == "" &&
+					strings.EqualFold(r.Header.Get("Sec-Fetch-Site"), "same-origin") &&
+					strings.HasPrefix(strings.ToLower(r.Header.Get("Content-Type")), "application/json")
+				if !sameOriginStatelessJSON && (submitted == "" || rawToken == "" || !constantTimeEqual(submitted, rawToken)) {
 					if !strings.HasPrefix(r.URL.Path, "/api/") && strings.Contains(strings.ToLower(r.Header.Get("Accept")), "text/html") {
 						w.Header().Set("Content-Type", "text/html; charset=utf-8")
 						w.Header().Set("Cache-Control", "no-store")

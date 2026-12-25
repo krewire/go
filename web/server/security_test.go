@@ -290,3 +290,85 @@ func TestMaxBodySize_RejectsOversizedPayload(t *testing.T) {
 		t.Fatalf("expected 413 for oversized body, got %d", rec2.Code)
 	}
 }
+
+func TestCSRF_ModernSPAAndFetchMetadata(t *testing.T) {
+	store := NewMemorySessionStore()
+	r, _, _ := csrfStack(t, store)
+	r.Get("/token", func(w http.ResponseWriter, req *http.Request, p Params) {
+		w.WriteHeader(http.StatusOK)
+	})
+	r.Post("/submit", func(w http.ResponseWriter, req *http.Request, p Params) {
+		w.WriteHeader(http.StatusOK)
+	})
+
+	// Safe GET echoes X-CSRF-Token header.
+	getRec := httptest.NewRecorder()
+	r.ServeHTTP(getRec, httptest.NewRequest(http.MethodGet, "/token", nil))
+	hdrTok := getRec.Header().Get("X-CSRF-Token")
+	if hdrTok == "" {
+		t.Fatal("expected X-CSRF-Token response header on safe GET")
+	}
+
+	// X-XSRF-Token header accepted on POST.
+	reqXSRF := httptest.NewRequest(http.MethodPost, "/submit", strings.NewReader(`{}`))
+	reqXSRF.AddCookie(&http.Cookie{Name: "XSRF-TOKEN", Value: hdrTok})
+	reqXSRF.Header.Set("X-XSRF-Token", hdrTok)
+	recXSRF := httptest.NewRecorder()
+	r.ServeHTTP(recXSRF, reqXSRF)
+	if recXSRF.Code != http.StatusOK {
+		t.Fatalf("X-XSRF-Token POST = %d, want 200", recXSRF.Code)
+	}
+
+	// X-API-Key skips cookie-based CSRF.
+	reqKey := httptest.NewRequest(http.MethodPost, "/submit", strings.NewReader(`{}`))
+	reqKey.Header.Set("X-API-Key", "krw_test_key")
+	recKey := httptest.NewRecorder()
+	r.ServeHTTP(recKey, reqKey)
+	if recKey.Code != http.StatusOK {
+		t.Fatalf("X-API-Key POST = %d, want 200", recKey.Code)
+	}
+
+	// Cross-site request blocked even with matching token.
+	reqCross := httptest.NewRequest(http.MethodPost, "/submit", strings.NewReader(`{}`))
+	reqCross.AddCookie(&http.Cookie{Name: "XSRF-TOKEN", Value: hdrTok})
+	reqCross.Header.Set("X-CSRF-Token", hdrTok)
+	reqCross.Header.Set("Sec-Fetch-Site", "cross-site")
+	recCross := httptest.NewRecorder()
+	r.ServeHTTP(recCross, reqCross)
+	if recCross.Code != http.StatusForbidden {
+		t.Fatalf("cross-site POST = %d, want 403", recCross.Code)
+	}
+
+	// Mismatched Origin blocked.
+	reqOrigin := httptest.NewRequest(http.MethodPost, "https://krewire.com/submit", strings.NewReader(`{}`))
+	reqOrigin.AddCookie(&http.Cookie{Name: "XSRF-TOKEN", Value: hdrTok})
+	reqOrigin.Header.Set("X-CSRF-Token", hdrTok)
+	reqOrigin.Header.Set("Origin", "https://evil.example")
+	recOrigin := httptest.NewRecorder()
+	r.ServeHTTP(recOrigin, reqOrigin)
+	if recOrigin.Code != http.StatusForbidden {
+		t.Fatalf("mismatched origin POST = %d, want 403", recOrigin.Code)
+	}
+
+	// Same-origin stateless JSON fetch with no cookies allowed.
+	reqSO := httptest.NewRequest(http.MethodPost, "https://krewire.com/submit", strings.NewReader(`{"ok":true}`))
+	reqSO.Header.Set("Sec-Fetch-Site", "same-origin")
+	reqSO.Header.Set("Content-Type", "application/json")
+	reqSO.Header.Set("Origin", "https://krewire.com")
+	recSO := httptest.NewRecorder()
+	r.ServeHTTP(recSO, reqSO)
+	if recSO.Code != http.StatusOK {
+		t.Fatalf("same-origin stateless JSON POST = %d, want 200", recSO.Code)
+	}
+
+	// Same-origin JSON fetch WITH cookies but missing token still blocked.
+	reqSOC := httptest.NewRequest(http.MethodPost, "https://krewire.com/submit", strings.NewReader(`{"ok":true}`))
+	reqSOC.Header.Set("Sec-Fetch-Site", "same-origin")
+	reqSOC.Header.Set("Content-Type", "application/json")
+	reqSOC.AddCookie(&http.Cookie{Name: "XSRF-TOKEN", Value: hdrTok})
+	recSOC := httptest.NewRecorder()
+	r.ServeHTTP(recSOC, reqSOC)
+	if recSOC.Code != http.StatusForbidden {
+		t.Fatalf("cookie-bearing JSON POST without token = %d, want 403", recSOC.Code)
+	}
+}

@@ -6,6 +6,8 @@ import (
 	"crypto/subtle"
 	"encoding/hex"
 	"net/http"
+	"net/url"
+	"strings"
 
 	"pkg.krewire.com/go/security/http"
 )
@@ -66,7 +68,8 @@ func CSRF(opts ...func(*CSRFOptions)) Middleware {
 			safe := r.Method == http.MethodGet || r.Method == http.MethodHead ||
 				r.Method == http.MethodOptions || r.Method == http.MethodTrace
 
-			if token == "" && safe && r.Header.Get("Authorization") == "" {
+			skipAuth := r.Header.Get("Authorization") != "" || r.Header.Get("X-API-Key") != ""
+			if token == "" && safe && !skipAuth {
 				token = randomToken()
 				http.SetCookie(w, &http.Cookie{
 					Name:     o.CookieName,
@@ -77,28 +80,50 @@ func CSRF(opts ...func(*CSRFOptions)) Middleware {
 					SameSite: http.SameSiteLaxMode,
 				})
 			}
+			if safe && token != "" && !skipAuth {
+				w.Header().Set(o.HeaderName, token)
+			}
 
-			if !safe && r.Header.Get("Authorization") == "" {
+			if !safe && !skipAuth {
+				if strings.EqualFold(r.Header.Get("Sec-Fetch-Site"), "cross-site") {
+					ErrorFor(w, r, Forbidden("csrf cross-site request blocked"))
+					return
+				}
+				if origin := strings.TrimSpace(r.Header.Get("Origin")); origin != "" && !strings.EqualFold(origin, "null") {
+					if u, err := url.Parse(origin); err == nil && u.Host != "" && !strings.EqualFold(u.Host, r.Host) {
+						ErrorFor(w, r, Forbidden("csrf origin mismatch"))
+						return
+					}
+				}
 				submitted := r.Header.Get(o.HeaderName)
+				if submitted == "" {
+					submitted = r.Header.Get("X-XSRF-Token")
+				}
 				if submitted == "" {
 					_ = r.ParseForm()
 					submitted = r.PostForm.Get(o.FieldName)
 				}
-				expected := token
-				if sess := SessionFrom(r.Context()); sess != nil {
-					if v, ok := sess.Get("csrf"); ok {
-						if s, ok2 := v.(string); ok2 {
-							expected = s
+				sameOriginStatelessJSON := submitted == "" &&
+					r.Header.Get("Cookie") == "" &&
+					strings.EqualFold(r.Header.Get("Sec-Fetch-Site"), "same-origin") &&
+					strings.HasPrefix(strings.ToLower(r.Header.Get("Content-Type")), "application/json")
+				if !sameOriginStatelessJSON {
+					expected := token
+					if sess := SessionFrom(r.Context()); sess != nil {
+						if v, ok := sess.Get("csrf"); ok {
+							if s, ok2 := v.(string); ok2 {
+								expected = s
+							}
+						} else if token != "" {
+							sess.Set("csrf", token)
+							sess.dirty = true
+							expected = token
 						}
-					} else if token != "" {
-						sess.Set("csrf", token)
-						sess.dirty = true
-						expected = token
 					}
-				}
-				if submitted == "" || expected == "" || !constantTimeEqual(submitted, expected) {
-					ErrorFor(w, r, Forbidden("csrf token mismatch"))
-					return
+					if submitted == "" || expected == "" || !constantTimeEqual(submitted, expected) {
+						ErrorFor(w, r, Forbidden("csrf token mismatch"))
+						return
+					}
 				}
 			}
 
