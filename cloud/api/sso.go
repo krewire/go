@@ -173,5 +173,5 @@ func (s *Server) handleSSOCallback(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Backend-only service: hand the browser back to the projects API.
-	http.Redirect(w, r, "/api/v1/projects", http.StatusFound)
+	http.Redirect(w, r, "/api/projects", http.StatusFound)
 }

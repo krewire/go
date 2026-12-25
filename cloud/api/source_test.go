@@ -101,7 +101,7 @@ func TestAPI_Deploy_RejectsSourceOutsideTenantRoot(t *testing.T) {
 
 	for _, dir := range []string{"/etc", "../" + other.ID + "/app", filepath.Join(srv.sourceRoot, other.ID, "app"), ""} {
 		body, _ := json.Marshal(map[string]string{"project_id": proj.ID, "source_dir": dir})
-		req := httptest.NewRequest("POST", "/api/v1/deploy", bytes.NewReader(body))
+		req := httptest.NewRequest("POST", "/api/deploy", bytes.NewReader(body))
 		req.Header.Set("Authorization", "Bearer "+sess.ID)
 		w := httptest.NewRecorder()
 		handler.ServeHTTP(w, req)
@@ -121,7 +121,7 @@ func TestAPI_Deploy_DisabledWithoutSourceRoot(t *testing.T) {
 	sess := createTestSession(t, sessionStore, "sess_noroot", tenant.ID, rbac.RoleDeveloper.Name)
 
 	body, _ := json.Marshal(map[string]string{"project_id": proj.ID, "source_dir": t.TempDir()})
-	req := httptest.NewRequest("POST", "/api/v1/deploy", bytes.NewReader(body))
+	req := httptest.NewRequest("POST", "/api/deploy", bytes.NewReader(body))
 	req.Header.Set("Authorization", "Bearer "+sess.ID)
 	w := httptest.NewRecorder()
 	handler.ServeHTTP(w, req)

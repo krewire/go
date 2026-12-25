@@ -29,7 +29,7 @@ func TestAPI_Logs_SSEOutlivesServerWriteTimeout(t *testing.T) {
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	url := fmt.Sprintf("%s/api/v1/deployments/%s/logs?tenant_id=%s", ts.URL, dep.ID, tenantID)
+	url := fmt.Sprintf("%s/api/deployments/%s/logs?tenant_id=%s", ts.URL, dep.ID, tenantID)
 	req, _ := http.NewRequestWithContext(ctx, "GET", url, nil)
 	req.Header.Set("Accept", "text/event-stream")
 	resp, err := http.DefaultClient.Do(req)

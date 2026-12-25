@@ -25,7 +25,7 @@ func TestAPI_Logs_NonStreamingJSON(t *testing.T) {
 	_ = store.AppendDeploymentLog(dep.ID, "Line 1: init")
 	_ = store.AppendDeploymentLog(dep.ID, "Line 2: compiling")
 
-	req := httptest.NewRequest("GET", fmt.Sprintf("/api/v1/deployments/%s/logs?tenant_id=%s", dep.ID, tenantID), nil)
+	req := httptest.NewRequest("GET", fmt.Sprintf("/api/deployments/%s/logs?tenant_id=%s", dep.ID, tenantID), nil)
 	w := httptest.NewRecorder()
 	handler.ServeHTTP(w, req)
 
@@ -61,7 +61,7 @@ func TestAPI_Logs_PaginationAndFiltering(t *testing.T) {
 	_ = store.AppendDeploymentLog(dep.ID, "Log line 3")
 
 	// Page 1: limit=2, offset=0
-	req := httptest.NewRequest("GET", fmt.Sprintf("/api/v1/deployments/%s/logs?tenant_id=%s&limit=2&offset=0", dep.ID, tenantID), nil)
+	req := httptest.NewRequest("GET", fmt.Sprintf("/api/deployments/%s/logs?tenant_id=%s&limit=2&offset=0", dep.ID, tenantID), nil)
 	w := httptest.NewRecorder()
 	handler.ServeHTTP(w, req)
 
@@ -93,7 +93,7 @@ func TestAPI_Logs_PaginationAndFiltering(t *testing.T) {
 	}
 
 	// Page 2: limit=2, offset=2
-	req2 := httptest.NewRequest("GET", fmt.Sprintf("/api/v1/deployments/%s/logs?tenant_id=%s&limit=2&offset=2", dep.ID, tenantID), nil)
+	req2 := httptest.NewRequest("GET", fmt.Sprintf("/api/deployments/%s/logs?tenant_id=%s&limit=2&offset=2", dep.ID, tenantID), nil)
 	w2 := httptest.NewRecorder()
 	handler.ServeHTTP(w2, req2)
 
@@ -126,7 +126,7 @@ func TestAPI_Logs_SSEStreaming(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
-	url := fmt.Sprintf("%s/api/v1/deployments/%s/logs?tenant_id=%s", ts.URL, dep.ID, tenantID)
+	url := fmt.Sprintf("%s/api/deployments/%s/logs?tenant_id=%s", ts.URL, dep.ID, tenantID)
 	req, err := http.NewRequestWithContext(ctx, "GET", url, nil)
 	if err != nil {
 		t.Fatalf("failed to create request: %v", err)
@@ -208,7 +208,7 @@ func TestAPI_Logs_MemoryCleanupOnClientDisconnect(t *testing.T) {
 	dep, _ := store.CreateDeployment(tenantID, proj.ID, "commit456")
 
 	ctx, cancel := context.WithCancel(context.Background())
-	url := fmt.Sprintf("%s/api/v1/deployments/%s/logs?tenant_id=%s", ts.URL, dep.ID, tenantID)
+	url := fmt.Sprintf("%s/api/deployments/%s/logs?tenant_id=%s", ts.URL, dep.ID, tenantID)
 	req, err := http.NewRequestWithContext(ctx, "GET", url, nil)
 	if err != nil {
 		t.Fatalf("failed to create request: %v", err)

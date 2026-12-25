@@ -18,7 +18,7 @@ func TestAPI_CreateProject_SlugRules(t *testing.T) {
 	sessB := createTestSession(t, sessionStore, "sess_slug_b", b.ID, rbac.RoleDeveloper.Name)
 
 	post := func(sess, body string) int {
-		req := httptest.NewRequest("POST", "/api/v1/projects", bytes.NewReader([]byte(body)))
+		req := httptest.NewRequest("POST", "/api/projects", bytes.NewReader([]byte(body)))
 		req.Header.Set("Authorization", "Bearer "+sess)
 		w := httptest.NewRecorder()
 		handler.ServeHTTP(w, req)

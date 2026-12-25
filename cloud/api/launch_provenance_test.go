@@ -65,7 +65,7 @@ func launchEvents(t *testing.T, ledger *audit.MemoryLedger, tenantID string) []*
 func postDeploy(t *testing.T, h http.Handler, pat string, body map[string]any) *httptest.ResponseRecorder {
 	t.Helper()
 	raw, _ := json.Marshal(body)
-	req := httptest.NewRequest("POST", "/api/v1/deploy", bytes.NewReader(raw))
+	req := httptest.NewRequest("POST", "/api/deploy", bytes.NewReader(raw))
 	req.Header.Set("Authorization", "Bearer "+pat)
 	req.Header.Set("Content-Type", "application/json")
 	w := httptest.NewRecorder()
@@ -179,7 +179,7 @@ func TestLaunchProvenance_AgentAndToolchainShareOnePolicy(t *testing.T) {
 	}
 
 	// 3. Usage is observable through the API for the tenant that owns it.
-	req := httptest.NewRequest("GET", "/api/v1/deployments/"+agentDep.ID+"/usage", nil)
+	req := httptest.NewRequest("GET", "/api/deployments/"+agentDep.ID+"/usage", nil)
 	req.Header.Set("Authorization", "Bearer "+pat)
 	uw := httptest.NewRecorder()
 	h.ServeHTTP(uw, req)

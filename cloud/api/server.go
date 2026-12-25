@@ -84,7 +84,7 @@ type Config struct {
 	AuthClient   *kauth.Client
 	AuthURL      string
 	DevAuth      bool
-	// SourceRoot is the only directory tree POST /api/v1/deploy may build
+	// SourceRoot is the only directory tree POST /api/deploy may build
 	// from. Each tenant's sources live in SourceRoot/<tenant_id>. When empty,
 	// NewServer falls back to CLOUD_SOURCE_ROOT; if that is empty too, API
 	// deploys with source_dir are refused.
@@ -127,7 +127,7 @@ func NewServer(cfg Config) *Server {
 			SessionStore:    cfg.SessionStore,
 			CookieName:      "krewire_session",
 			CookieSecure:    !devAuth,
-			LoginRedirect:   "/api/v1/projects",
+			LoginRedirect:   "/api/projects",
 			Audit:           auditLedger,
 			SecureFrom: func(r *http.Request) bool {
 				return r.TLS != nil || r.Header.Get("X-Forwarded-Proto") == "https"
@@ -216,17 +216,17 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /auth/sso/{provider}/callback", s.handleSSOCallback)
 
 	mux.HandleFunc("GET /healthz", s.handleHealthz)
-	mux.HandleFunc("POST /api/v1/webhooks/git", s.handleGitWebhook)
+	mux.HandleFunc("POST /api/webhooks/git", s.handleGitWebhook)
 	// Tenants are platform-level resources: only roles that grant
 	// create on tenants (in practice superadmin, "*" on "*") may add them.
-	mux.Handle("POST /api/v1/tenants", s.wrapAuth(PermCreateTenantAction, PermTenantsResource, s.handleCreateTenant))
-	mux.Handle("PUT /api/v1/tenants/{id}/trust", s.wrapAuth(PermCreateTenantAction, PermTenantsResource, s.handleSetTenantTrust))
-	mux.Handle("POST /api/v1/projects", s.wrapAuth("create", "apps", s.handleCreateProject))
-	mux.Handle("GET /api/v1/projects", s.wrapAuth("read", "apps", s.handleListProjects))
-	mux.Handle("POST /api/v1/deploy", s.wrapAuth("deploy", "apps", s.handleDeploy))
-	mux.Handle("GET /api/v1/deployments/{id}/logs", s.wrapAuth("read", "apps", s.handleStreamDeploymentLogs))
-	mux.Handle("GET /api/v1/deployments/{id}/usage", s.wrapAuth("read", "apps", s.handleDeploymentUsage))
-	mux.Handle("GET /api/v1/deployments/", s.wrapAuth("read", "apps", s.handleGetDeployment))
+	mux.Handle("POST /api/tenants", s.wrapAuth(PermCreateTenantAction, PermTenantsResource, s.handleCreateTenant))
+	mux.Handle("PUT /api/tenants/{id}/trust", s.wrapAuth(PermCreateTenantAction, PermTenantsResource, s.handleSetTenantTrust))
+	mux.Handle("POST /api/projects", s.wrapAuth("create", "apps", s.handleCreateProject))
+	mux.Handle("GET /api/projects", s.wrapAuth("read", "apps", s.handleListProjects))
+	mux.Handle("POST /api/deploy", s.wrapAuth("deploy", "apps", s.handleDeploy))
+	mux.Handle("GET /api/deployments/{id}/logs", s.wrapAuth("read", "apps", s.handleStreamDeploymentLogs))
+	mux.Handle("GET /api/deployments/{id}/usage", s.wrapAuth("read", "apps", s.handleDeploymentUsage))
+	mux.Handle("GET /api/deployments/", s.wrapAuth("read", "apps", s.handleGetDeployment))
 
 	return mux
 }
@@ -646,8 +646,8 @@ func (s *Server) handleGetDeployment(w http.ResponseWriter, r *http.Request) {
 	depID := r.PathValue("id")
 	if depID == "" {
 		parts := strings.Split(r.URL.Path, "/")
-		if len(parts) >= 5 {
-			depID = parts[4]
+		if len(parts) >= 4 {
+			depID = parts[3]
 		}
 	}
 	if depID == "" {
@@ -833,7 +833,7 @@ func (s *Server) handleDelegatedLogin(w http.ResponseWriter, r *http.Request) {
 		if r.TLS == nil && r.Header.Get("X-Forwarded-Proto") != "https" && (r.Host == "localhost" || strings.HasPrefix(r.Host, "127.0.0.1")) {
 			scheme = "http"
 		}
-		returnTo = fmt.Sprintf("%s://%s/api/v1/projects", scheme, r.Host)
+		returnTo = fmt.Sprintf("%s://%s/api/projects", scheme, r.Host)
 	}
 	http.Redirect(w, r, s.authClient.LoginURL(returnTo), http.StatusFound)
 }
@@ -845,7 +845,7 @@ func (s *Server) handleDelegatedRegister(w http.ResponseWriter, r *http.Request)
 		if r.TLS == nil && r.Header.Get("X-Forwarded-Proto") != "https" && (r.Host == "localhost" || strings.HasPrefix(r.Host, "127.0.0.1")) {
 			scheme = "http"
 		}
-		returnTo = fmt.Sprintf("%s://%s/api/v1/projects", scheme, r.Host)
+		returnTo = fmt.Sprintf("%s://%s/api/projects", scheme, r.Host)
 	}
 	http.Redirect(w, r, s.authClient.RegisterURL(returnTo), http.StatusFound)
 }

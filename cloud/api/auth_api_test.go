@@ -48,9 +48,9 @@ func TestAPI_Auth_UnauthenticatedReturns401(t *testing.T) {
 	srv, _, _, _ := setupAuthServer(t, false)
 	handler := srv.Handler()
 
-	// 1. GET /api/v1/projects without auth -> 401
+	// 1. GET /api/projects without auth -> 401
 	{
-		req := httptest.NewRequest("GET", "/api/v1/projects?tenant_id=t1", nil)
+		req := httptest.NewRequest("GET", "/api/projects?tenant_id=t1", nil)
 		w := httptest.NewRecorder()
 		handler.ServeHTTP(w, req)
 		if w.Code != http.StatusUnauthorized {
@@ -58,10 +58,10 @@ func TestAPI_Auth_UnauthenticatedReturns401(t *testing.T) {
 		}
 	}
 
-	// 2. POST /api/v1/projects without auth -> 401
+	// 2. POST /api/projects without auth -> 401
 	{
 		body := []byte(`{"name":"My App","slug":"my-app","kind":"app"}`)
-		req := httptest.NewRequest("POST", "/api/v1/projects", bytes.NewReader(body))
+		req := httptest.NewRequest("POST", "/api/projects", bytes.NewReader(body))
 		w := httptest.NewRecorder()
 		handler.ServeHTTP(w, req)
 		if w.Code != http.StatusUnauthorized {
@@ -69,10 +69,10 @@ func TestAPI_Auth_UnauthenticatedReturns401(t *testing.T) {
 		}
 	}
 
-	// 3. POST /api/v1/deploy without auth -> 401
+	// 3. POST /api/deploy without auth -> 401
 	{
 		body := []byte(`{"project_id":"prj_1","commit_sha":"abc"}`)
-		req := httptest.NewRequest("POST", "/api/v1/deploy", bytes.NewReader(body))
+		req := httptest.NewRequest("POST", "/api/deploy", bytes.NewReader(body))
 		w := httptest.NewRecorder()
 		handler.ServeHTTP(w, req)
 		if w.Code != http.StatusUnauthorized {
@@ -101,7 +101,7 @@ func TestAPI_Auth_DeveloperCanDeployToOwnTenant(t *testing.T) {
 
 	// 1. Create project
 	projBody := []byte(`{"name":"Backend API","slug":"backend-api","kind":"app"}`)
-	req := httptest.NewRequest("POST", "/api/v1/projects", bytes.NewReader(projBody))
+	req := httptest.NewRequest("POST", "/api/projects", bytes.NewReader(projBody))
 	req.Header.Set("Authorization", "Bearer "+sess.ID)
 	w := httptest.NewRecorder()
 	handler.ServeHTTP(w, req)
@@ -121,7 +121,7 @@ func TestAPI_Auth_DeveloperCanDeployToOwnTenant(t *testing.T) {
 		"source_dir": "backend-api",
 		"commit_sha": "git_sha_xyz",
 	})
-	req = httptest.NewRequest("POST", "/api/v1/deploy", bytes.NewReader(deployBody))
+	req = httptest.NewRequest("POST", "/api/deploy", bytes.NewReader(deployBody))
 	req.Header.Set("Authorization", "Bearer "+sess.ID)
 	w = httptest.NewRecorder()
 	handler.ServeHTTP(w, req)
@@ -176,7 +176,7 @@ func TestAPI_Auth_TenantMismatchReturns403Forbidden(t *testing.T) {
 
 	// 1. Alpha user attempts to query Beta projects -> 403 Forbidden
 	{
-		req := httptest.NewRequest("GET", "/api/v1/projects?tenant_id="+tenantBeta.ID, nil)
+		req := httptest.NewRequest("GET", "/api/projects?tenant_id="+tenantBeta.ID, nil)
 		req.Header.Set("Authorization", "Bearer "+sessAlpha.ID)
 		w := httptest.NewRecorder()
 		handler.ServeHTTP(w, req)
@@ -192,7 +192,7 @@ func TestAPI_Auth_TenantMismatchReturns403Forbidden(t *testing.T) {
 			"project_id": projBeta.ID,
 			"commit_sha": "123",
 		})
-		req := httptest.NewRequest("POST", "/api/v1/deploy", bytes.NewReader(deployBody))
+		req := httptest.NewRequest("POST", "/api/deploy", bytes.NewReader(deployBody))
 		req.Header.Set("Authorization", "Bearer "+sessAlpha.ID)
 		w := httptest.NewRecorder()
 		handler.ServeHTTP(w, req)
@@ -223,7 +223,7 @@ func TestAPI_Auth_ViewerRoleDeployReturns403Forbidden(t *testing.T) {
 
 	// 1. Viewer can read projects -> 200 OK
 	{
-		req := httptest.NewRequest("GET", "/api/v1/projects", nil)
+		req := httptest.NewRequest("GET", "/api/projects", nil)
 		req.Header.Set("Authorization", "Bearer "+sessViewer.ID)
 		w := httptest.NewRecorder()
 		handler.ServeHTTP(w, req)
@@ -235,7 +235,7 @@ func TestAPI_Auth_ViewerRoleDeployReturns403Forbidden(t *testing.T) {
 	// 2. Viewer attempts to create project -> 403 Forbidden
 	{
 		body := []byte(`{"name":"New App","slug":"new-app","kind":"app"}`)
-		req := httptest.NewRequest("POST", "/api/v1/projects", bytes.NewReader(body))
+		req := httptest.NewRequest("POST", "/api/projects", bytes.NewReader(body))
 		req.Header.Set("Authorization", "Bearer "+sessViewer.ID)
 		w := httptest.NewRecorder()
 		handler.ServeHTTP(w, req)
@@ -250,7 +250,7 @@ func TestAPI_Auth_ViewerRoleDeployReturns403Forbidden(t *testing.T) {
 			"project_id": proj.ID,
 			"commit_sha": "abc",
 		})
-		req := httptest.NewRequest("POST", "/api/v1/deploy", bytes.NewReader(deployBody))
+		req := httptest.NewRequest("POST", "/api/deploy", bytes.NewReader(deployBody))
 		req.Header.Set("Authorization", "Bearer "+sessViewer.ID)
 		w := httptest.NewRecorder()
 		handler.ServeHTTP(w, req)
@@ -266,7 +266,7 @@ func TestAPI_Auth_DevAuthBypass(t *testing.T) {
 
 	// Unauthenticated request should be permitted with pre-seeded dev session
 	body := []byte(`{"name":"Dev App","slug":"dev-app","kind":"app"}`)
-	req := httptest.NewRequest("POST", "/api/v1/projects", bytes.NewReader(body))
+	req := httptest.NewRequest("POST", "/api/projects", bytes.NewReader(body))
 	w := httptest.NewRecorder()
 	handler.ServeHTTP(w, req)
 	if w.Code != http.StatusCreated {
@@ -291,7 +291,7 @@ func TestAPI_Auth_PATBearerSupport(t *testing.T) {
 
 	// Request with PAT header
 	body := []byte(`{"name":"PAT App","slug":"pat-app","kind":"app"}`)
-	req := httptest.NewRequest("POST", "/api/v1/projects", bytes.NewReader(body))
+	req := httptest.NewRequest("POST", "/api/projects", bytes.NewReader(body))
 	req.Header.Set("Authorization", "Bearer "+plain)
 	w := httptest.NewRecorder()
 	handler.ServeHTTP(w, req)

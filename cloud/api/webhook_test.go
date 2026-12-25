@@ -99,7 +99,7 @@ func main() {
 
 	// 1. Invalid signature -> 401 Unauthorized
 	{
-		req := httptest.NewRequest("POST", fmt.Sprintf("/api/v1/webhooks/git?project_id=%s&tenant_id=%s", proj.ID, tenant.ID), bytes.NewReader(payloadBytes))
+		req := httptest.NewRequest("POST", fmt.Sprintf("/api/webhooks/git?project_id=%s&tenant_id=%s", proj.ID, tenant.ID), bytes.NewReader(payloadBytes))
 		req.Header.Set("X-Hub-Signature-256", "sha256=invalid")
 		w := httptest.NewRecorder()
 		handler.ServeHTTP(w, req)
@@ -119,7 +119,7 @@ func main() {
 			},
 		}
 		devBytes, _ := json.Marshal(devPayload)
-		req := httptest.NewRequest("POST", fmt.Sprintf("/api/v1/webhooks/git?project_id=%s&tenant_id=%s", proj.ID, tenant.ID), bytes.NewReader(devBytes))
+		req := httptest.NewRequest("POST", fmt.Sprintf("/api/webhooks/git?project_id=%s&tenant_id=%s", proj.ID, tenant.ID), bytes.NewReader(devBytes))
 		req.Header.Set("X-Hub-Signature-256", generateGitHubSignature(devBytes, secret))
 		w := httptest.NewRecorder()
 		handler.ServeHTTP(w, req)
@@ -134,7 +134,7 @@ func main() {
 
 	// 3. Valid signature & matching branch -> 202 Accepted and triggers deployment
 	{
-		req := httptest.NewRequest("POST", fmt.Sprintf("/api/v1/webhooks/git?project_id=%s&tenant_id=%s", proj.ID, tenant.ID), bytes.NewReader(payloadBytes))
+		req := httptest.NewRequest("POST", fmt.Sprintf("/api/webhooks/git?project_id=%s&tenant_id=%s", proj.ID, tenant.ID), bytes.NewReader(payloadBytes))
 		req.Header.Set("X-Hub-Signature-256", generateGitHubSignature(payloadBytes, secret))
 		w := httptest.NewRecorder()
 		handler.ServeHTTP(w, req)
@@ -180,7 +180,7 @@ func main() {
 			},
 		}
 		travBytes, _ := json.Marshal(traversalPayload)
-		req := httptest.NewRequest("POST", fmt.Sprintf("/api/v1/webhooks/git?project_id=%s&tenant_id=%s", proj.ID, tenant.ID), bytes.NewReader(travBytes))
+		req := httptest.NewRequest("POST", fmt.Sprintf("/api/webhooks/git?project_id=%s&tenant_id=%s", proj.ID, tenant.ID), bytes.NewReader(travBytes))
 		req.Header.Set("X-Hub-Signature-256", generateGitHubSignature(travBytes, secret))
 		w := httptest.NewRecorder()
 		handler.ServeHTTP(w, req)
@@ -200,7 +200,7 @@ func main() {
 			},
 		}
 		flagBytes, _ := json.Marshal(flagBranchPayload)
-		req := httptest.NewRequest("POST", fmt.Sprintf("/api/v1/webhooks/git?project_id=%s&tenant_id=%s", proj.ID, tenant.ID), bytes.NewReader(flagBytes))
+		req := httptest.NewRequest("POST", fmt.Sprintf("/api/webhooks/git?project_id=%s&tenant_id=%s", proj.ID, tenant.ID), bytes.NewReader(flagBytes))
 		req.Header.Set("X-Hub-Signature-256", generateGitHubSignature(flagBytes, secret))
 		w := httptest.NewRecorder()
 		handler.ServeHTTP(w, req)
@@ -220,7 +220,7 @@ func main() {
 			},
 		}
 		misBytes, _ := json.Marshal(mismatchPayload)
-		req := httptest.NewRequest("POST", fmt.Sprintf("/api/v1/webhooks/git?project_id=%s&tenant_id=%s", proj.ID, tenant.ID), bytes.NewReader(misBytes))
+		req := httptest.NewRequest("POST", fmt.Sprintf("/api/webhooks/git?project_id=%s&tenant_id=%s", proj.ID, tenant.ID), bytes.NewReader(misBytes))
 		req.Header.Set("X-Hub-Signature-256", generateGitHubSignature(misBytes, secret))
 		w := httptest.NewRecorder()
 		handler.ServeHTTP(w, req)
@@ -240,7 +240,7 @@ func main() {
 			},
 		}
 		misBytes, _ := json.Marshal(mismatchPayload)
-		req := httptest.NewRequest("POST", fmt.Sprintf("/api/v1/webhooks/git?project_id=%s&tenant_id=%s", proj.ID, tenant.ID), bytes.NewReader(misBytes))
+		req := httptest.NewRequest("POST", fmt.Sprintf("/api/webhooks/git?project_id=%s&tenant_id=%s", proj.ID, tenant.ID), bytes.NewReader(misBytes))
 		req.Header.Set("X-Hub-Signature-256", generateGitHubSignature(misBytes, secret))
 		w := httptest.NewRecorder()
 		handler.ServeHTTP(w, req)

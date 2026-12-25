@@ -65,7 +65,7 @@ func TestStrictEnforced_UntrustedTenantRunsSandboxed(t *testing.T) {
 	}
 	resp.Body.Close()
 
-	req := httptest.NewRequest("GET", "/api/v1/deployments/"+dep.ID+"/usage", nil)
+	req := httptest.NewRequest("GET", "/api/deployments/"+dep.ID+"/usage", nil)
 	req.Header.Set("Authorization", "Bearer "+pat)
 	uw := httptest.NewRecorder()
 	h.ServeHTTP(uw, req)

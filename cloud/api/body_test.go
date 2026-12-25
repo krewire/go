@@ -17,7 +17,7 @@ func oversizedJSON(cap int64) []byte {
 
 func TestDecodeJSONBody_RejectsOversizedPayload(t *testing.T) {
 	body := oversizedJSON(MaxJSONBodyBytes)
-	req := httptest.NewRequest("POST", "/api/v1/projects", bytes.NewReader(body))
+	req := httptest.NewRequest("POST", "/api/projects", bytes.NewReader(body))
 	w := httptest.NewRecorder()
 
 	var dst createProjectReq
@@ -33,7 +33,7 @@ func TestDecodeJSONBody_RejectsOversizedPayload(t *testing.T) {
 }
 
 func TestDecodeJSONBody_AcceptsPayloadWithinLimit(t *testing.T) {
-	req := httptest.NewRequest("POST", "/api/v1/projects", bytes.NewReader([]byte(`{"name":"small","slug":"small"}`)))
+	req := httptest.NewRequest("POST", "/api/projects", bytes.NewReader([]byte(`{"name":"small","slug":"small"}`)))
 	w := httptest.NewRecorder()
 
 	var dst createProjectReq
@@ -52,9 +52,9 @@ func TestAPI_OversizedJSONBodyReturns413(t *testing.T) {
 	admin := createTestSession(t, sessionStore, "sess_body_admin", srv.devTenantID, "superadmin")
 
 	endpoints := []string{
-		"/api/v1/projects",
-		"/api/v1/tenants",
-		"/api/v1/deploy",
+		"/api/projects",
+		"/api/tenants",
+		"/api/deploy",
 	}
 	for _, endpoint := range endpoints {
 		t.Run(endpoint, func(t *testing.T) {
@@ -80,7 +80,7 @@ func TestAPI_WebhookOversizedBodyReturns413(t *testing.T) {
 	handler := srv.Handler()
 
 	body := bytes.Repeat([]byte("x"), int(MaxWebhookBodyBytes)+1024)
-	req := httptest.NewRequest("POST", "/api/v1/webhooks/git", bytes.NewReader(body))
+	req := httptest.NewRequest("POST", "/api/webhooks/git", bytes.NewReader(body))
 	w := httptest.NewRecorder()
 
 	handler.ServeHTTP(w, req)

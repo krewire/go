@@ -42,7 +42,7 @@ func TestAPI_Server(t *testing.T) {
 
 	// 2. Create Tenant
 	tenantBody := []byte(`{"name":"Nusantara Corp","plan":"pro"}`)
-	req = httptest.NewRequest("POST", "/api/v1/tenants", bytes.NewReader(tenantBody))
+	req = httptest.NewRequest("POST", "/api/tenants", bytes.NewReader(tenantBody))
 	w = httptest.NewRecorder()
 	handler.ServeHTTP(w, req)
 	if w.Result().StatusCode != http.StatusCreated {
@@ -61,7 +61,7 @@ func TestAPI_Server(t *testing.T) {
 		"slug":      "portal-web",
 		"kind":      "site",
 	})
-	req = httptest.NewRequest("POST", "/api/v1/projects", bytes.NewReader(projBody))
+	req = httptest.NewRequest("POST", "/api/projects", bytes.NewReader(projBody))
 	w = httptest.NewRecorder()
 	handler.ServeHTTP(w, req)
 	if w.Result().StatusCode != http.StatusCreated {
@@ -69,7 +69,7 @@ func TestAPI_Server(t *testing.T) {
 	}
 
 	// 4. List Projects
-	req = httptest.NewRequest("GET", "/api/v1/projects?tenant_id="+createdTenant.ID, nil)
+	req = httptest.NewRequest("GET", "/api/projects?tenant_id="+createdTenant.ID, nil)
 	w = httptest.NewRecorder()
 	handler.ServeHTTP(w, req)
 	if w.Result().StatusCode != http.StatusOK {

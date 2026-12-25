@@ -62,9 +62,9 @@ func TestTLSManager_HTTPRedirectHandler(t *testing.T) {
 		{
 			name:           "Valid registered custom domain",
 			host:           "custom.example.com",
-			uri:            "/api/v1/health",
+			uri:            "/api/health",
 			expectedStatus: http.StatusPermanentRedirect,
-			expectedLoc:    "https://custom.example.com/api/v1/health",
+			expectedLoc:    "https://custom.example.com/api/health",
 		},
 		{
 			name:           "Unregistered host falls back to canonical base domain",

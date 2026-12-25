@@ -153,7 +153,7 @@ func TestTenantIsolation_APITrustEndpointEnforcesRBAC(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			sess := createTestSession(t, sessionStore, "sess_trust_"+tc.name, home.ID, tc.role)
-			req := httptest.NewRequest("PUT", "/api/v1/tenants/"+targetTenant.ID+"/trust", bytes.NewReader([]byte(`{"trusted":false}`)))
+			req := httptest.NewRequest("PUT", "/api/tenants/"+targetTenant.ID+"/trust", bytes.NewReader([]byte(`{"trusted":false}`)))
 			req.Header.Set("Authorization", "Bearer "+sess.ID)
 			w := httptest.NewRecorder()
 			handler.ServeHTTP(w, req)

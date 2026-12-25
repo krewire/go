@@ -45,7 +45,7 @@ func TestAPI_CreateTenant_RequiresTenantPermission(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			sess := createTestSession(t, sessionStore, "sess_tenant_"+tc.name, home.ID, tc.role)
-			req := httptest.NewRequest("POST", "/api/v1/tenants", bytes.NewReader([]byte(`{"name":"New Org"}`)))
+			req := httptest.NewRequest("POST", "/api/tenants", bytes.NewReader([]byte(`{"name":"New Org"}`)))
 			req.Header.Set("Authorization", "Bearer "+sess.ID)
 			w := httptest.NewRecorder()
 			handler.ServeHTTP(w, req)
@@ -58,7 +58,7 @@ func TestAPI_CreateTenant_RequiresTenantPermission(t *testing.T) {
 
 func TestAPI_CreateTenant_UnauthenticatedReturns401(t *testing.T) {
 	srv, _, _, _ := setupAuthServer(t, false)
-	req := httptest.NewRequest("POST", "/api/v1/tenants", bytes.NewReader([]byte(`{"name":"x"}`)))
+	req := httptest.NewRequest("POST", "/api/tenants", bytes.NewReader([]byte(`{"name":"x"}`)))
 	w := httptest.NewRecorder()
 	srv.Handler().ServeHTTP(w, req)
 	if w.Code != http.StatusUnauthorized {
@@ -68,7 +68,7 @@ func TestAPI_CreateTenant_UnauthenticatedReturns401(t *testing.T) {
 
 func TestAPI_CreateTenant_DevSessionCannotCreateTenants(t *testing.T) {
 	srv, _, _, _ := setupAuthServer(t, true)
-	req := httptest.NewRequest("POST", "/api/v1/tenants", bytes.NewReader([]byte(`{"name":"x"}`)))
+	req := httptest.NewRequest("POST", "/api/tenants", bytes.NewReader([]byte(`{"name":"x"}`)))
 	w := httptest.NewRecorder()
 	srv.Handler().ServeHTTP(w, req)
 	if w.Code != http.StatusForbidden {

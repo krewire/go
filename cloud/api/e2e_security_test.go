@@ -101,7 +101,7 @@ func main() {
 }`
 	_ = os.WriteFile(filepath.Join(sourceDir, "main.go"), []byte(mainGo), 0644)
 
-	// Send POST /api/v1/deploy with Bearer PAT
+	// Send POST /api/deploy with Bearer PAT
 	deployBody, _ := json.Marshal(map[string]string{
 		"tenant_id":  tenant.ID,
 		"project_id": proj.ID,
@@ -109,7 +109,7 @@ func main() {
 		"commit_sha": "git_commit_7890",
 	})
 
-	req := httptest.NewRequest("POST", "/api/v1/deploy", bytes.NewReader(deployBody))
+	req := httptest.NewRequest("POST", "/api/deploy", bytes.NewReader(deployBody))
 	req.Header.Set("Authorization", "Bearer "+pat)
 	req.Header.Set("Content-Type", "application/json")
 	w := httptest.NewRecorder()
@@ -164,7 +164,7 @@ func TestE2E_02_MultiTenantIsolation(t *testing.T) {
 	patB, _, _ := tokenService.Generate(ctx, "usr_b", tenantB.ID, []string{rbac.RoleDeveloper.Name}, 24*time.Hour)
 
 	// Tenant B requests deployment belonging to Tenant A -> 403 Forbidden
-	req := httptest.NewRequest("GET", fmt.Sprintf("/api/v1/deployments/%s?tenant_id=%s", depA.ID, tenantA.ID), nil)
+	req := httptest.NewRequest("GET", fmt.Sprintf("/api/deployments/%s?tenant_id=%s", depA.ID, tenantA.ID), nil)
 	req.Header.Set("Authorization", "Bearer "+patB)
 	w := httptest.NewRecorder()
 	handler.ServeHTTP(w, req)
@@ -227,7 +227,7 @@ func TestE2E_05_TokenRevocation(t *testing.T) {
 	}
 
 	// 1. Initial request with valid PAT succeeds (200 OK)
-	reqValid := httptest.NewRequest("GET", fmt.Sprintf("/api/v1/projects?tenant_id=%s", tenant.ID), nil)
+	reqValid := httptest.NewRequest("GET", fmt.Sprintf("/api/projects?tenant_id=%s", tenant.ID), nil)
 	reqValid.Header.Set("Authorization", "Bearer "+pat)
 	wValid := httptest.NewRecorder()
 	handler.ServeHTTP(wValid, reqValid)
@@ -254,7 +254,7 @@ func TestE2E_05_TokenRevocation(t *testing.T) {
 	}
 
 	// 3. Immediately send subsequent request -> Must fail with 401 Unauthorized
-	reqRevoked := httptest.NewRequest("GET", fmt.Sprintf("/api/v1/projects?tenant_id=%s", tenant.ID), nil)
+	reqRevoked := httptest.NewRequest("GET", fmt.Sprintf("/api/projects?tenant_id=%s", tenant.ID), nil)
 	reqRevoked.Header.Set("Authorization", "Bearer "+pat)
 	wRevoked := httptest.NewRecorder()
 	handler.ServeHTTP(wRevoked, reqRevoked)
