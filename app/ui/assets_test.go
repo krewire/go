@@ -52,4 +52,20 @@ func TestMountAssetsAndServeLanding(t *testing.T) {
 	if recCSS.Code != http.StatusOK || !strings.Contains(recCSS.Body.String(), "body{}") {
 		t.Fatalf("GET /assets/krewire.css = %d %q", recCSS.Code, recCSS.Body.String())
 	}
+
+	// Pre-set Cache-Control and Vary headers must be preserved by ServeLanding.
+	r2 := router.New()
+	r2.Get("/", func(w http.ResponseWriter, req *http.Request, p router.Params) {
+		w.Header().Add("Vary", "Cookie")
+		w.Header().Set("Cache-Control", "no-store")
+		ServeLanding(dir)(w, req, p)
+	})
+	recCustom := httptest.NewRecorder()
+	r2.ServeHTTP(recCustom, httptest.NewRequest(http.MethodGet, "/", nil))
+	if got := recCustom.Header().Get("Cache-Control"); got != "no-store" {
+		t.Fatalf("Cache-Control = %q, want no-store", got)
+	}
+	if got := recCustom.Header().Get("Vary"); got != "Cookie" {
+		t.Fatalf("Vary = %q, want Cookie", got)
+	}
 }

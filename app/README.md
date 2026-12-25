@@ -14,7 +14,7 @@ Composite Krewire application runtime wiring configuration, data, HTTP, security
 - `security` — auth, CSRF, and security middleware wiring
 - `testkit` — HTTP and BDD test client helpers
 - `tui` — terminal UI showcase and helpers
-- `ui` — `.kiw` UI rendering integration and showcase
+- `ui` — `.kiw` UI rendering integration, asset mounting, landing serving (preserves caller-set `Cache-Control`), and showcase
 - `worker` — background worker runtime wiring
 
 ## Documentation

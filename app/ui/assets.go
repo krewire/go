@@ -35,7 +35,9 @@ func ServeLanding(dir string) router.HandlerFunc {
 			return
 		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.Header().Set("Cache-Control", "public, max-age=300")
+		if w.Header().Get("Cache-Control") == "" {
+			w.Header().Set("Cache-Control", "public, max-age=300")
+		}
 		w.Header().Set("Content-Security-Policy", sec.DefaultUICSP)
 		if req.Method == http.MethodHead {
 			w.WriteHeader(http.StatusOK)
