@@ -13,7 +13,6 @@ import (
 // <module>/vMAJOR.MINOR.PATCH[-PRERELEASE].
 var ModuleVersions = map[string]Version{
 	"ai":            CurrentVersion,
-	"api":           CurrentVersion,
 	"app":           CurrentVersion,
 	"async":         CurrentVersion,
 	"cache":         CurrentVersion,
