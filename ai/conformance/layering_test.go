@@ -7,7 +7,6 @@ import (
 
 func TestAgent_PureGoBuild(t *testing.T) {
 	cmd := exec.Command("go", "build",
-		"./ai/boost/...",
 		"./ai/conformance/...",
 		"./ai/core/...",
 		"./ai/memory/...",

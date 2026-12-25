@@ -4,8 +4,6 @@ import (
 	"errors"
 	"strings"
 	"sync"
-
-	"pkg.krewire.com/go/ai/boost"
 )
 
 // Persona represents an agent role with specialized instructions and behavior.
@@ -174,35 +172,13 @@ var (
 	registry = make(map[string]Persona)
 )
 
-func boostToPersona(bp *boost.Persona) Persona {
-	var tools []string
-	if bp.Tools != "" {
-		for _, t := range strings.Split(bp.Tools, ",") {
-			trimmed := strings.TrimSpace(t)
-			if trimmed != "" {
-				tools = append(tools, trimmed)
-			}
-		}
-	}
-	instr := bp.Instructions
-	if instr == "" {
-		instr = bp.Description
-	}
-	return Persona{
-		Name:         bp.Name,
-		Description:  bp.Description,
-		Instructions: instr,
-		DefaultTools: tools,
-	}
-}
-
-// All returns a slice of all built-in, boost, and registered personas.
+// All returns a slice of all built-in and registered personas.
 func All() []Persona {
 	mu.RLock()
 	defer mu.RUnlock()
 
 	seen := make(map[string]bool)
-	result := make([]Persona, 0, len(builtins)+len(registry)+25)
+	result := make([]Persona, 0, len(builtins)+len(registry))
 	for _, p := range builtins {
 		result = append(result, p)
 		seen[p.Name] = true
@@ -211,12 +187,6 @@ func All() []Persona {
 		if !seen[p.Name] {
 			result = append(result, p)
 			seen[p.Name] = true
-		}
-	}
-	for _, bp := range boost.DefaultRegistry().List() {
-		if !seen[bp.Name] {
-			result = append(result, boostToPersona(bp))
-			seen[bp.Name] = true
 		}
 	}
 	return result
@@ -267,11 +237,6 @@ func Lookup(name string) (Persona, bool) {
 	mu.RUnlock()
 	if ok {
 		return p, true
-	}
-
-	// 3. Canonical Boost personas lookup
-	if bp, found := boost.DefaultRegistry().Lookup(norm); found {
-		return boostToPersona(bp), true
 	}
 
 	return Persona{}, false
