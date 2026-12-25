@@ -93,8 +93,8 @@ func Button(label string, onPress component.Handler) component.Component {
 	return componentFunc(func() *vdom.VNode {
 		component.UseEvent("click", "press", onPress)
 		return vdom.El("button", map[string]string{
-			"type":        "button",
-			"class":       "kui-btn",
+			"type":    "button",
+			"class":   "kui-btn",
 			"data-on": "click:press",
 		}, vdom.Text(label))
 	})
@@ -108,8 +108,8 @@ func Input(value string, onInput func(string)) component.Component {
 			onInput(ev.Value)
 		})
 		return vdom.El("input", map[string]string{
-			"class":       "kui-input",
-			"value":       value,
+			"class":   "kui-input",
+			"value":   value,
 			"data-on": "input:change",
 		})
 	})
@@ -122,8 +122,8 @@ func Checkbox(checked bool, label string, onToggle func(bool)) component.Compone
 			onToggle(ev.Checked)
 		})
 		box := vdom.El("input", map[string]string{
-			"type":        "checkbox",
-			"class":       "kui-checkbox",
+			"type":    "checkbox",
+			"class":   "kui-checkbox",
 			"data-on": "change:toggle",
 		})
 		if checked {
@@ -144,11 +144,11 @@ func Switch(on bool, onChange func(bool)) component.Component {
 			state = "on"
 		}
 		box := vdom.El("input", map[string]string{
-			"type":        "checkbox",
-			"class":       "kui-switch",
-			"role":        "switch",
-			"data-state":  state,
-			"data-on": "change:flip",
+			"type":       "checkbox",
+			"class":      "kui-switch",
+			"role":       "switch",
+			"data-state": state,
+			"data-on":    "change:flip",
 		})
 		if on {
 			box.Props["checked"] = ""

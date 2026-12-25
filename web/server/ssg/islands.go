@@ -1,8 +1,8 @@
 package ssg
 
 import (
-	_ "embed"
 	"bytes"
+	_ "embed"
 	"path"
 	"strings"
 
@@ -87,5 +87,6 @@ func (s *Site) injectIslandsLoader(doc string) string {
 // DefaultIslandsScript is the vanilla ES-module island hydration runtime script
 // supporting Svelte 5/4, Vue 3, and custom framework adapters with progressive
 // hydration schedules (load, idle, visible, media).
+//
 //go:embed islands.js
 var DefaultIslandsScript string
