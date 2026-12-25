@@ -1,9 +1,9 @@
-// Package krewire provides the application runtime built on Krewire Libraries.
+// Package app provides the application runtime built on Krewire Libraries.
 //
 // It manages configuration, the DI container, two-phase service providers,
 // modular lifecycle hooks, routing, views, observability probes, and graceful
 // shutdown.
-package krewire
+package app
 
 import (
 	"context"

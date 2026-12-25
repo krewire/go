@@ -1,4 +1,4 @@
-package krewire_test
+package app_test
 
 import (
 	"context"
@@ -6,7 +6,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	app "pkg.krewire.com/go/app"
+	"pkg.krewire.com/go/app"
 	"pkg.krewire.com/go/web/router"
 )
 

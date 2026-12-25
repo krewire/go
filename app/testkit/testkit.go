@@ -16,12 +16,12 @@ import (
 // Client wraps a booted Krewire Application for testing with Krewire Test.
 type Client struct {
 	t       *testing.T
-	app     *krewire.Application
+	app     *app.Application
 	headers map[string]string
 }
 
 // New boots app (failing t on boot error) and returns a test Client.
-func New(t *testing.T, app *krewire.Application) *Client {
+func New(t *testing.T, app *app.Application) *Client {
 	t.Helper()
 	if err := app.Boot(context.Background()); err != nil {
 		t.Fatalf("boot framework app: %v", err)

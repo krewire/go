@@ -1,4 +1,4 @@
-package krewire_test
+package app_test
 
 import (
 	"context"
@@ -9,7 +9,7 @@ import (
 	"testing"
 	"testing/fstest"
 
-	krewire "pkg.krewire.com/go/app"
+	"pkg.krewire.com/go/app"
 	"pkg.krewire.com/go/web/router"
 )
 
@@ -19,11 +19,11 @@ type orderProvider struct {
 }
 
 func (p orderProvider) Name() string { return p.name }
-func (p orderProvider) Register(_ *krewire.Application) error {
+func (p orderProvider) Register(_ *app.Application) error {
 	*p.order = append(*p.order, "register:"+p.name)
 	return nil
 }
-func (p orderProvider) Boot(_ context.Context, _ *krewire.Application) error {
+func (p orderProvider) Boot(_ context.Context, _ *app.Application) error {
 	*p.order = append(*p.order, "boot:"+p.name)
 	return nil
 }
@@ -55,7 +55,7 @@ func TestTwoPhaseProviderAndControllerViews(t *testing.T) {
 		"tasks/index.kiw": {Data: []byte("<h1>{{.Title}}</h1>")},
 	}
 
-	app := krewire.New(krewire.Config{Name: "lifecycle-test", Environment: "test"}).
+	a := app.New(app.Config{Name: "lifecycle-test", Environment: "test"}).
 		WithViews(views).
 		Use(
 			orderProvider{name: "a", order: &order},
@@ -63,7 +63,7 @@ func TestTwoPhaseProviderAndControllerViews(t *testing.T) {
 		).
 		RegisterController("/tasks", &sampleController{})
 
-	if err := app.Boot(context.Background()); err != nil {
+	if err := a.Boot(context.Background()); err != nil {
 		t.Fatalf("Boot failed: %v", err)
 	}
 
@@ -77,14 +77,14 @@ func TestTwoPhaseProviderAndControllerViews(t *testing.T) {
 		}
 	}
 
-	home, err := app.View("home", nil)
+	home, err := a.View("home", nil)
 	if err != nil || !strings.Contains(home, "Home") {
-		t.Fatalf("app.View(home) = %q, %v", home, err)
+		t.Fatalf("a.View(home) = %q, %v", home, err)
 	}
 
 	rec := httptest.NewRecorder()
 	req := httptest.NewRequest(http.MethodGet, "/tasks/index", nil)
-	app.ServeHTTP(rec, req)
+	a.ServeHTTP(rec, req)
 	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "Ship") {
 		t.Fatalf("GET /tasks/index = %d %q", rec.Code, rec.Body.String())
 	}
@@ -101,9 +101,9 @@ func TestAutoDiscoverViewsDir(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	app := krewire.New(krewire.Config{Name: "auto-views", Environment: "test"})
-	got, err := app.View("welcome", map[string]string{"Name": "Krewire"})
+	a := app.New(app.Config{Name: "auto-views", Environment: "test"})
+	got, err := a.View("welcome", map[string]string{"Name": "Krewire"})
 	if err != nil || !strings.Contains(got, "Hello Krewire") {
-		t.Fatalf("auto-discovered app.View(welcome) = %q, %v", got, err)
+		t.Fatalf("auto-discovered a.View(welcome) = %q, %v", got, err)
 	}
 }

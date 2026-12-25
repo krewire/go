@@ -1,4 +1,4 @@
-package krewire
+package app
 
 import (
 	"context"

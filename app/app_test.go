@@ -1,4 +1,4 @@
-package krewire_test
+package app_test
 
 import (
 	"bytes"
@@ -30,12 +30,12 @@ type demoModule struct {
 }
 
 func (m *demoModule) Name() string { return "demo-module" }
-func (m *demoModule) Register(app *krewire.Application) error {
+func (m *demoModule) Register(a *app.Application) error {
 	m.registered = true
-	app.Bind("greeting", "hello unified krewire")
+	a.Bind("greeting", "hello unified krewire")
 	return nil
 }
-func (m *demoModule) Boot(_ context.Context, _ *krewire.Application) error {
+func (m *demoModule) Boot(_ context.Context, _ *app.Application) error {
 	m.booted = true
 	return nil
 }
@@ -47,18 +47,18 @@ func (m *demoModule) Shutdown(_ context.Context) error {
 func TestUnifiedCompositeFramework(t *testing.T) {
 	testkit.Describe(t, "Krewire Production Framework", func(s *test.Suite) {
 		s.It("composes Libraries, Observability, Cache, TUI, UI, and Test without vendor lock-in", func(t *testing.T) {
-			app := krewire.New(krewire.Config{
+			a := app.New(app.Config{
 				Name:        "unified-app",
 				Environment: "test",
-				CORSOrigins: []string{"https://krewire.com"},
+				CORSOrigins: []string{"https://app.com"},
 			})
 
 			mod := &demoModule{}
-			app.RegisterModule(mod)
+			a.RegisterModule(mod)
 
-			app.Route(func(r *router.Router) {
+			a.Route(func(r *router.Router) {
 				r.Get("/ui", func(w http.ResponseWriter, req *http.Request, _ router.Params) {
-					html, err := krewire.RenderNode(req.Context(), node.Badge(node.BadgeProps{Variant: "primary"}, node.Text("Krewire UI")))
+					html, err := app.RenderNode(req.Context(), node.Badge(node.BadgeProps{Variant: "primary"}, node.Text("Krewire UI")))
 					if err != nil {
 						http.Error(w, err.Error(), http.StatusInternalServerError)
 						return
@@ -68,7 +68,7 @@ func TestUnifiedCompositeFramework(t *testing.T) {
 				})
 			})
 
-			client := testkit.New(t, app)
+			client := testkit.New(t, a)
 			test.Expect(t, mod.registered).ToBeTrue()
 			test.Expect(t, mod.booted).ToBeTrue()
 
@@ -87,9 +87,9 @@ func TestUnifiedCompositeFramework(t *testing.T) {
 			client.AssertContains(metrics, "http_requests_total")
 
 			// 2. Pluggable Cache Port
-			err := app.Cache().SetString(context.Background(), "k", "v", time.Minute)
+			err := a.Cache().SetString(context.Background(), "k", "v", time.Minute)
 			test.Expect(t, err == nil).ToBeTrue()
-			got, err := app.Cache().GetString(context.Background(), "k")
+			got, err := a.Cache().GetString(context.Background(), "k")
 			test.Expect(t, err == nil).ToBeTrue()
 			test.Expect(t, got).ToEqual("v")
 
@@ -100,15 +100,15 @@ func TestUnifiedCompositeFramework(t *testing.T) {
 
 			// 4. TUI banner
 			var tuiBuf bytes.Buffer
-			app.Banner(&tuiBuf, "Composite runtime ready")
+			a.Banner(&tuiBuf, "Composite runtime ready")
 			test.Expect(t, strings.Contains(tuiBuf.String(), "unified-app")).ToBeTrue()
 
 			// 5. DI container & Module Shutdown
-			val, ok := app.Resolve("greeting")
+			val, ok := a.Resolve("greeting")
 			test.Expect(t, ok).ToBeTrue()
 			test.Expect(t, val.(string)).ToEqual("hello unified krewire")
 
-			test.Expect(t, app.Shutdown(context.Background()) == nil).ToBeTrue()
+			test.Expect(t, a.Shutdown(context.Background()) == nil).ToBeTrue()
 			test.Expect(t, mod.stopped).ToBeTrue()
 		})
 
@@ -120,18 +120,18 @@ func TestUnifiedCompositeFramework(t *testing.T) {
 			_ = os.WriteFile(filepath.Join(root, "pages", "index.kiw"), []byte("---\ntitle: Home\nlayout: Base\n---\n<h1>Hello Krewire</h1>\n"), 0o644)
 
 			outDir := filepath.Join(root, ".krewire", "build")
-			written, err := krewire.BuildSite(root, outDir)
+			written, err := app.BuildSite(root, outDir)
 			if err != nil {
 				t.Fatalf("BuildSite: %v", err)
 			}
 			test.Expect(t, len(written) > 0).ToBeTrue()
 
-			app := krewire.New(krewire.Config{Name: "site-app", Environment: "test"})
-			if _, err := app.MountSite(root); err != nil {
+			a := app.New(app.Config{Name: "site-app", Environment: "test"})
+			if _, err := a.MountSite(root); err != nil {
 				t.Fatalf("MountSite: %v", err)
 			}
 
-			client := testkit.New(t, app)
+			client := testkit.New(t, a)
 			home := client.Get("/")
 			client.AssertStatus(home, http.StatusOK)
 			client.AssertContains(home, "Hello Krewire")
@@ -143,37 +143,37 @@ func TestUnifiedCompositeFramework(t *testing.T) {
 			}))
 			defer upstream.Close()
 
-			app := krewire.New(krewire.Config{Name: "all-in-one", Environment: "test"})
+			a := app.New(app.Config{Name: "all-in-one", Environment: "test"})
 
 			// Worker capability
 			var workerRan atomic.Bool
-			app.AddWorker("sync", func(ctx context.Context) error {
+			a.AddWorker("sync", func(ctx context.Context) error {
 				workerRan.Store(true)
 				<-ctx.Done()
 				return nil
 			})
 
 			// Infra capability
-			app.DeclareInfra(infra.Resource{Name: "cache-store", Type: "memory", Endpoint: "local"}, func(context.Context) error {
+			a.DeclareInfra(infra.Resource{Name: "cache-store", Type: "memory", Endpoint: "local"}, func(context.Context) error {
 				return nil
 			})
 
 			// Gateway proxy capability
-			if err := app.Proxy("/gw", upstream.URL); err != nil {
+			if err := a.Proxy("/gw", upstream.URL); err != nil {
 				t.Fatalf("Proxy: %v", err)
 			}
 
 			// CLI capability
 			cliRan := false
-			cliApp := app.NewCLI("All-in-one CLI")
+			cliApp := a.NewCLI("All-in-one CLI")
 			cliApp.Command(tuicore.NewCommand("status", "print status", nil, func(_ *flag.FlagSet) errs.ExitCode {
 				cliRan = true
 				return errs.ExitCodeSuccess
 			}))
-			test.Expect(t, app.RunCLI(cliApp, []string{"status"})).ToEqual(0)
+			test.Expect(t, a.RunCLI(cliApp, []string{"status"})).ToEqual(0)
 			test.Expect(t, cliRan).ToBeTrue()
 
-			client := testkit.New(t, app)
+			client := testkit.New(t, a)
 			gw := client.Get("/gw/ping")
 			client.AssertStatus(gw, http.StatusOK)
 			client.AssertContains(gw, "upstream:/ping")
@@ -186,8 +186,8 @@ func TestUnifiedCompositeFramework(t *testing.T) {
 				time.Sleep(5 * time.Millisecond)
 			}
 			test.Expect(t, workerRan.Load()).ToBeTrue()
-			test.Expect(t, len(app.Infra().Resources())).ToEqual(1)
-			test.Expect(t, app.Shutdown(context.Background()) == nil).ToBeTrue()
+			test.Expect(t, len(a.Infra().Resources())).ToEqual(1)
+			test.Expect(t, a.Shutdown(context.Background()) == nil).ToBeTrue()
 		})
 	})
 }

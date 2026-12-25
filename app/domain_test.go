@@ -1,4 +1,4 @@
-package krewire_test
+package app_test
 
 import (
 	"context"
@@ -6,7 +6,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	krewire "pkg.krewire.com/go/app"
+	"pkg.krewire.com/go/app"
 	"pkg.krewire.com/go/web/router"
 )
 
@@ -18,13 +18,13 @@ type stubDomain struct {
 
 func (d *stubDomain) Name() string { return d.name }
 
-func (d *stubDomain) Register(app *krewire.Application) error {
+func (d *stubDomain) Register(a *app.Application) error {
 	d.registered = true
-	app.Bind("domain."+d.name, true)
+	a.Bind("domain."+d.name, true)
 	return nil
 }
 
-func (d *stubDomain) Boot(_ context.Context, _ *krewire.Application) error {
+func (d *stubDomain) Boot(_ context.Context, _ *app.Application) error {
 	d.booted = true
 	return nil
 }
@@ -37,11 +37,11 @@ func (d *stubDomain) Routes(r *router.Router) {
 }
 
 func TestApplication_RegisterDomains(t *testing.T) {
-	app := krewire.New(krewire.Config{Name: "domain-test"})
+	a := app.New(app.Config{Name: "domain-test"})
 	dom := &stubDomain{name: "billing"}
-	app.RegisterDomains(dom)
+	a.RegisterDomains(dom)
 
-	if err := app.Boot(context.Background()); err != nil {
+	if err := a.Boot(context.Background()); err != nil {
 		t.Fatalf("Boot failed: %v", err)
 	}
 	if !dom.registered || !dom.booted {
@@ -50,7 +50,7 @@ func TestApplication_RegisterDomains(t *testing.T) {
 
 	rec := httptest.NewRecorder()
 	req := httptest.NewRequest(http.MethodGet, "/billing/ping", nil)
-	app.ServeHTTP(rec, req)
+	a.ServeHTTP(rec, req)
 	if rec.Code != http.StatusOK || rec.Body.String() != "pong:billing" {
 		t.Fatalf("expected 200 pong:billing, got %d %q", rec.Code, rec.Body.String())
 	}
