@@ -16,6 +16,7 @@ Core architectural blueprint, canonical definitions, and system philosophy:
 - **[Product & Brand Architecture](./foundation/product-and-brand-architecture.md)** — First-party component catalog, naming standards, and multi-repository boundaries.
 - **[Open-Source & Commercial Boundaries](./foundation/open-source-and-commercial-boundaries.md)** — Verified 12-repository visibility and license inventory, MIT open-core covenant scope, and self-hosting guarantees.
 - **[Architecture Specification](./foundation/architecture.md)** — Monorepo structure, strict downward-only layering invariants, domain models, and quality gates.
+- **[Directory Structure Standard](./directory-structure.md)** — Canonical uniform domain-first layout for user applications, Krewire products, and libraries.
 - **[Philosophy & Guiding Principles](./foundation/philosophy.md)** — Core tenets, Go language rationale, stdlib-first policy, and single source of truth (SSOT).
 
 ---
