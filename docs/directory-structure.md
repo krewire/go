@@ -182,3 +182,50 @@ Every library repository follows `<lang>/<capability>/<submodule>/` with native 
 - **Rust (`rs/`)** — Cargo workspace `<capability>/<submodule>/`, root `Cargo.toml`: `core/{bridge,config,env,errors,log}`, `mcp/src`, `security/{http,validation}`, `web/src`.
 - **PHP (`php/`)** — PSR-4 packages `<capability>/<submodule>/`, root `composer.json` + `tests/`: `core/{bridge,config,env,errors,log}`, `mcp/src`, `security/{http,validation}`, `web/src`.
 - **Python (`py/`)** — namespace packages `<capability>/`, root `pyproject.toml` + `tests/`: `ai`, `core`, `web`.
+
+---
+
+## Monorepo Standard (Multiple Applications)
+
+When a repository contains **more than one independently deployable application**, use the monorepo layout instead of mixing multiple apps at the repository root:
+
+```text
+<monorepo>/
+├── .github/                  # Shared CI workflows & CODEOWNERS
+├── .editorconfig
+├── .gitattributes
+├── .gitignore
+├── go.work                   # Coordinates Go modules across apps/ and packages/ (no root go.mod)
+├── krewire.yaml              # Workspace-level metadata & shared settings
+├── README.md
+├── SECURITY.md
+├── CHANGELOG.md
+├── LICENSE
+├── apps/                     # Each app follows the full single-app domain-first standard
+│   ├── <app-a>/
+│   │   ├── go.mod
+│   │   ├── krewire.yaml
+│   │   ├── cmd/<app-a>/main.go
+│   │   ├── app/{config/*.go,modules/<domain>/}
+│   │   ├── routes/
+│   │   ├── views/{layouts,pages,components}/
+│   │   ├── public/
+│   │   ├── content/          # Optional (docs, books, static sites)
+│   │   └── data/             # Runtime state (gitignored)
+│   └── <app-b>/
+│       └── ...
+├── packages/                 # Shared internal libraries (never import apps/)
+│   └── <pkg>/
+│       └── go.mod
+├── deploy/                   # Shared deployment configs (docker/, k8s/, systemd/, infra/)
+├── scripts/                  # Workspace-wide helper scripts
+├── docs/                     # Workspace-level ADRs, runbooks, architecture docs
+└── tests/                    # Cross-app integration & E2E suites
+```
+
+### Monorepo Invariants
+
+1. **Isolation**: Each `apps/<name>/` owns its own `cmd/`, `app/config/*.go`, `app/modules/`, `views/`, `public/`, `data/`, and manifest (`go.mod` / `package.json`).
+2. **Downward Sharing**: Shared code lives in `packages/<name>/`. Apps may import `packages/`; packages never import `apps/`, and sibling apps do not laterally import each other.
+3. **Workspace Coordination**: Use `go.work` at the monorepo root with no root `go.mod`. Shared deployment topology, cross-app tests, and automation scripts belong at root (`deploy/`, `tests/`, `scripts/`).
+4. **Build & Runtime Isolation**: Each app keeps its own `data/` (mounted at `/app/data`) and `.krewire/build/cache/` (gitignored).
