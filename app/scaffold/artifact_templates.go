@@ -52,8 +52,8 @@ layout: "Base"
 `, title, slug, title)
 }
 
-func handlerTemplate(pascal, name string) string {
-	return fmt.Sprintf(`package handlers
+func handlerTemplate(pkg, pascal, name string) string {
+	return fmt.Sprintf(`package %s
 
 import (
 	"net/http"
@@ -65,7 +65,7 @@ func %sHandler(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write([]byte(`+"`"+`{"status":"ok","handler":"%sHandler"}`+"`"+`))
 }
-`, pascal, name, pascal, pascal)
+`, pkg, pascal, name, pascal, pascal)
 }
 
 func migrationTemplate(name, createdAt string) string {
@@ -296,8 +296,8 @@ func %s(next http.Handler) http.Handler {
 `, pascal, pascal)
 }
 
-func serviceTemplate(pascal, lowerFirst string) string {
-	return fmt.Sprintf(`package services
+func serviceTemplate(pkg, pascal, lowerFirst string) string {
+	return fmt.Sprintf(`package %s
 
 import (
 	"context"
@@ -319,7 +319,7 @@ func New%sService() %sService {
 func (s *%sService) Execute(ctx context.Context) error {
 	return nil
 }
-`, pascal, pascal, pascal, lowerFirst, pascal, pascal, pascal, pascal, lowerFirst, lowerFirst)
+`, pkg, pascal, pascal, pascal, lowerFirst, pascal, pascal, pascal, pascal, lowerFirst, lowerFirst)
 }
 
 func jobTemplate(pascal string) string {
@@ -415,10 +415,10 @@ func %s(db *data.DB) *seeder.Factory[%s] {
 `, entity, entity, factoryName, entity, factoryName, entity, entity, entity)
 }
 
-func repositoryTemplate(pascal string) string {
+func repositoryTemplate(pkg, pascal string) string {
 	entity := strings.TrimSuffix(pascal, "Repository")
 	repoName := entity + "Repository"
-	return fmt.Sprintf(`package repositories
+	return fmt.Sprintf(`package %s
 
 import (
 	"pkg.krewire.com/go/data"
@@ -447,5 +447,5 @@ func New%s(db *data.DB) %s {
 		BaseRepository: repository.New[%s](db),
 	}
 }
-`, entity, repoName, entity, repoName, entity, repoName, entity, repoName, repoName, repoName, entity, repoName, repoName, repoName, repoName, repoName, entity)
+`, pkg, entity, repoName, entity, repoName, entity, repoName, entity, repoName, repoName, repoName, entity, repoName, repoName, repoName, repoName, repoName, entity)
 }

@@ -96,60 +96,50 @@ func generateModel(root, name string) error {
 	pascal := toPascal(name)
 	slug := toSlug(name)
 
-	// Domain-first layout: when app/modules/ exists, scaffold a pure domain
-	// model alongside a dedicated repository that owns table mapping.
-	if hasDir(root, filepath.Join("app", "modules")) {
-		pkg := strings.ReplaceAll(slug, "-", "_") + "s"
-		table := pkg
-		destDir := filepath.Join(root, "app", "modules", pkg)
-		if err := os.MkdirAll(destDir, 0o755); err != nil {
+	if hasDir(root, "models") && !hasDir(root, filepath.Join("app", "modules")) {
+		destDir := filepath.Join(root, "models")
+		fileName := strings.ReplaceAll(slug, "-", "_") + ".go"
+		target := filepath.Join(destDir, fileName)
+		if _, err := os.Stat(target); err == nil {
+			rel, _ := filepath.Rel(root, target)
+			return fmt.Errorf("model already exists at %s", filepath.ToSlash(rel))
+		}
+		if err := safeWriteArtifact(root, target, []byte(modelTemplate(pascal))); err != nil {
 			return err
 		}
-
-		modelPath := filepath.Join(destDir, "model.go")
-		if _, err := os.Stat(modelPath); err == nil {
-			rel, _ := filepath.Rel(root, modelPath)
-			return fmt.Errorf("model already exists at %s", rel)
-		}
-		if err := safeWriteArtifact(root, modelPath, []byte(domainModelTemplate(pkg, pascal))); err != nil {
-			return err
-		}
-		relModel, _ := filepath.Rel(root, modelPath)
-		fmt.Printf("created %s\n", filepath.ToSlash(relModel))
-
-		repoPath := filepath.Join(destDir, "repository.go")
-		if _, err := os.Stat(repoPath); os.IsNotExist(err) {
-			if err := safeWriteArtifact(root, repoPath, []byte(domainRepositoryTemplate(pkg, pascal, table))); err != nil {
-				return err
-			}
-			relRepo, _ := filepath.Rel(root, repoPath)
-			fmt.Printf("created %s\n", filepath.ToSlash(relRepo))
-		}
+		rel, _ := filepath.Rel(root, target)
+		fmt.Printf("created %s\n", filepath.ToSlash(rel))
 		return nil
 	}
 
-	destDir := filepath.Join(root, "internal", "models")
-	if hasDir(root, "models") {
-		destDir = filepath.Join(root, "models")
-	}
+	// Domain-first layout: scaffold a pure domain model alongside a dedicated
+	// repository under app/modules/<domain>/.
+	pkg := strings.ReplaceAll(slug, "-", "_") + "s"
+	table := pkg
+	destDir := filepath.Join(root, "app", "modules", pkg)
 	if err := os.MkdirAll(destDir, 0o755); err != nil {
 		return err
 	}
 
-	fileName := strings.ReplaceAll(slug, "-", "_") + ".go"
-	target := filepath.Join(destDir, fileName)
-	if _, err := os.Stat(target); err == nil {
-		rel, _ := filepath.Rel(root, target)
-		return fmt.Errorf("model already exists at %s", rel)
+	modelPath := filepath.Join(destDir, "model.go")
+	if _, err := os.Stat(modelPath); err == nil {
+		rel, _ := filepath.Rel(root, modelPath)
+		return fmt.Errorf("model already exists at %s", filepath.ToSlash(rel))
 	}
-
-	content := modelTemplate(pascal)
-
-	if err := safeWriteArtifact(root, target, []byte(content)); err != nil {
+	if err := safeWriteArtifact(root, modelPath, []byte(domainModelTemplate(pkg, pascal))); err != nil {
 		return err
 	}
-	rel, _ := filepath.Rel(root, target)
-	fmt.Printf("created %s\n", filepath.ToSlash(rel))
+	relModel, _ := filepath.Rel(root, modelPath)
+	fmt.Printf("created %s\n", filepath.ToSlash(relModel))
+
+	repoPath := filepath.Join(destDir, "repository.go")
+	if _, err := os.Stat(repoPath); os.IsNotExist(err) {
+		if err := safeWriteArtifact(root, repoPath, []byte(domainRepositoryTemplate(pkg, pascal, table))); err != nil {
+			return err
+		}
+		relRepo, _ := filepath.Rel(root, repoPath)
+		fmt.Printf("created %s\n", filepath.ToSlash(relRepo))
+	}
 	return nil
 }
 
@@ -161,11 +151,9 @@ func generateSeeder(root, name string) error {
 	}
 	slug := toSlug(pascal)
 
-	destDir := filepath.Join(root, "seeds")
-	if hasDir(root, filepath.Join("database", "seeds")) {
-		destDir = filepath.Join(root, "database", "seeds")
-	} else if hasDir(root, "database") {
-		destDir = filepath.Join(root, "database", "seeds")
+	destDir := filepath.Join(root, "database", "seeds")
+	if hasDir(root, "seeds") && !hasDir(root, "database") {
+		destDir = filepath.Join(root, "seeds")
 	}
 	if err := os.MkdirAll(destDir, 0o755); err != nil {
 		return err
@@ -175,7 +163,7 @@ func generateSeeder(root, name string) error {
 	target := filepath.Join(destDir, fileName)
 	if _, err := os.Stat(target); err == nil {
 		rel, _ := filepath.Rel(root, target)
-		return fmt.Errorf("seeder already exists at %s", rel)
+		return fmt.Errorf("seeder already exists at %s", filepath.ToSlash(rel))
 	}
 
 	content := seederTemplate(pascal)
@@ -196,7 +184,7 @@ func generateFactory(root, name string) error {
 	slug := toSlug(pascal)
 
 	destDir := filepath.Join(root, "database", "factories")
-	if !hasDir(root, "database") {
+	if hasDir(root, "factories") && !hasDir(root, "database") {
 		destDir = filepath.Join(root, "factories")
 	}
 	if err := os.MkdirAll(destDir, 0o755); err != nil {
@@ -207,7 +195,7 @@ func generateFactory(root, name string) error {
 	target := filepath.Join(destDir, fileName)
 	if _, err := os.Stat(target); err == nil {
 		rel, _ := filepath.Rel(root, target)
-		return fmt.Errorf("factory already exists at %s", rel)
+		return fmt.Errorf("factory already exists at %s", filepath.ToSlash(rel))
 	}
 
 	content := factoryTemplate(pascal)
@@ -225,25 +213,36 @@ func generateRepository(root, name string) error {
 	if strings.HasSuffix(pascal, "Repository") {
 		pascal = strings.TrimSuffix(pascal, "Repository")
 	}
-	slug := toSlug(pascal) + "_repository"
-
-	destDir := filepath.Join(root, "internal", "repositories")
-	if hasDir(root, "repositories") {
-		destDir = filepath.Join(root, "repositories")
+	if hasDir(root, "repositories") && !hasDir(root, filepath.Join("app", "modules")) {
+		slug := toSlug(pascal) + "_repository"
+		destDir := filepath.Join(root, "repositories")
+		fileName := strings.ReplaceAll(slug, "-", "_") + ".go"
+		target := filepath.Join(destDir, fileName)
+		if _, err := os.Stat(target); err == nil {
+			rel, _ := filepath.Rel(root, target)
+			return fmt.Errorf("repository already exists at %s", filepath.ToSlash(rel))
+		}
+		if err := safeWriteArtifact(root, target, []byte(repositoryTemplate("repositories", pascal))); err != nil {
+			return err
+		}
+		rel, _ := filepath.Rel(root, target)
+		fmt.Printf("created %s\n", filepath.ToSlash(rel))
+		return nil
 	}
+
+	pkg := strings.ReplaceAll(toSlug(pascal), "-", "_") + "s"
+	destDir := filepath.Join(root, "app", "modules", pkg)
 	if err := os.MkdirAll(destDir, 0o755); err != nil {
 		return err
 	}
 
-	fileName := strings.ReplaceAll(slug, "-", "_") + ".go"
-	target := filepath.Join(destDir, fileName)
+	target := filepath.Join(destDir, "repository.go")
 	if _, err := os.Stat(target); err == nil {
 		rel, _ := filepath.Rel(root, target)
-		return fmt.Errorf("repository already exists at %s", rel)
+		return fmt.Errorf("repository already exists at %s", filepath.ToSlash(rel))
 	}
 
-	content := repositoryTemplate(pascal)
-	if err := safeWriteArtifact(root, target, []byte(content)); err != nil {
+	if err := safeWriteArtifact(root, target, []byte(domainRepositoryTemplate(pkg, pascal, pkg))); err != nil {
 		return err
 	}
 	rel, _ := filepath.Rel(root, target)

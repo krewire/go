@@ -68,6 +68,11 @@ func generateComponent(root, name string) error {
 	name = strings.TrimSuffix(name, ".kiw")
 	name = strings.ReplaceAll(name, "\\", "/")
 
+	compBase := "components"
+	if hasDir(root, "views") && !hasDir(root, "components") {
+		compBase = filepath.Join("views", "components")
+	}
+
 	// Support compound and nested components e.g. "Card.Header" or "Card/Header"
 	if strings.Contains(name, "/") || strings.Contains(name, ".") {
 		normalized := strings.ReplaceAll(name, ".", "/")
@@ -81,7 +86,7 @@ func generateComponent(root, name string) error {
 		if len(pascalParts) > 1 {
 			parentSegments := pascalParts[:len(pascalParts)-1]
 			basePascal := pascalParts[len(pascalParts)-1]
-			dirParts := append([]string{root, "components"}, parentSegments...)
+			dirParts := append([]string{root, compBase}, parentSegments...)
 			dir := filepath.Join(dirParts...)
 			if err := os.MkdirAll(dir, 0o755); err != nil {
 				return err
@@ -105,14 +110,14 @@ func generateComponent(root, name string) error {
 
 	pascal := toPascal(name)
 	slug := toSlug(name)
-	dir := filepath.Join(root, "components")
+	dir := filepath.Join(root, compBase)
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
 
 	target := filepath.Join(dir, pascal+".kiw")
 	if _, err := os.Stat(target); err == nil {
-		return fmt.Errorf("component %q already exists at components/%s.kiw", pascal, pascal)
+		return fmt.Errorf("component %q already exists at %s/%s.kiw", pascal, filepath.ToSlash(compBase), pascal)
 	}
 
 	content := componentTemplate(pascal, slug)
@@ -120,7 +125,7 @@ func generateComponent(root, name string) error {
 	if err := safeWriteArtifact(root, target, []byte(content)); err != nil {
 		return err
 	}
-	fmt.Printf("created components/%s.kiw\n", pascal)
+	fmt.Printf("created %s/%s.kiw\n", filepath.ToSlash(compBase), pascal)
 	return nil
 }
 
@@ -128,14 +133,18 @@ func generatePage(root, name string) error {
 	name = strings.TrimSuffix(name, ".kiw")
 	slug := toSlug(name)
 	title := toTitle(name)
-	dir := filepath.Join(root, "pages")
+	pageBase := "pages"
+	if hasDir(root, "views") && !hasDir(root, "pages") {
+		pageBase = filepath.Join("views", "pages")
+	}
+	dir := filepath.Join(root, pageBase)
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
 
 	target := filepath.Join(dir, slug+".kiw")
 	if _, err := os.Stat(target); err == nil {
-		return fmt.Errorf("page %q already exists at pages/%s.kiw", slug, slug)
+		return fmt.Errorf("page %q already exists at %s/%s.kiw", slug, filepath.ToSlash(pageBase), slug)
 	}
 
 	content := pageTemplate(title, slug)
@@ -143,6 +152,6 @@ func generatePage(root, name string) error {
 	if err := safeWriteArtifact(root, target, []byte(content)); err != nil {
 		return err
 	}
-	fmt.Printf("created pages/%s.kiw\n", slug)
+	fmt.Printf("created %s/%s.kiw\n", filepath.ToSlash(pageBase), slug)
 	return nil
 }
