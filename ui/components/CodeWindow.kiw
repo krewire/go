@@ -136,6 +136,13 @@ html[data-theme="dark"] .code-window-bar,
   padding: 12px 14px;
   overflow-x: auto;
   line-height: 1.65;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.code-window-pre::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 @media (min-width: 640px) {
   .code-window-pre {
@@ -153,6 +160,13 @@ html[data-theme="dark"] .code-window-bar,
   font-weight: 600;
   white-space: pre;
   display: block;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.code-window-code::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 .code-window .c { color: #8fa2bc; font-style: italic; }
 .code-window .k { color: #00D1C1; font-weight: 700; }

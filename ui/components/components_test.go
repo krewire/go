@@ -108,3 +108,19 @@ func TestComponentDataAttributes(t *testing.T) {
 		}
 	}
 }
+
+func TestCodeAndTerminalHideScrollbarsByDefault(t *testing.T) {
+	for _, name := range []string{"Code", "CodeWindow", "Terminal"} {
+		data, err := components.Get(name)
+		if err != nil {
+			t.Fatalf("Get(%s) failed: %v", name, err)
+		}
+		src := string(data)
+		if !strings.Contains(src, "scrollbar-width: none;") {
+			t.Errorf("%s.kiw must set scrollbar-width: none by default", name)
+		}
+		if !strings.Contains(src, "::-webkit-scrollbar") || !strings.Contains(src, "display: none;") {
+			t.Errorf("%s.kiw must hide ::-webkit-scrollbar by default", name)
+		}
+	}
+}

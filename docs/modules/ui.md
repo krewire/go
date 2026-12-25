@@ -53,3 +53,4 @@ func RenderUserProfileCard(username string) string {
 - **Scalable (S3)**: Components follow the "Copy & Own" model or direct Go module imports.
 - **Complete Interactive Catalog**: Includes `Alert`, `Form`, `Input`, `Select`, `Radio`, `Checkbox`, `Checklist`, `Toast`, `Toaster`, `Confirm`, `Dialog`, `Modal`, `Drawer`, `Navbar`, `Sidebar`, and `Footer`.
 - **Canonical `.kiw` Syntax**: Use tag-style `<if={...}>`, `<else if={...}>`, `<else>`, `</if>` and `<for item in={...}>...</for>` (legacy `{{if}}`, `{{range}}`, `{#if}`, `{#each}` syntax is deprecated; `kiw.LintDeprecations` reports remaining uses).
+- **Hidden Scrollbars by Default**: `Code`, `CodeWindow`, and `Terminal` hide scrollbars by default (`scrollbar-width: none`, `-ms-overflow-style: none`, and `::-webkit-scrollbar { display: none; width: 0; height: 0; }`) while preserving horizontal scrolling.

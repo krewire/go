@@ -12,6 +12,13 @@
   border-radius: calc(var(--radius, 10px) * 0.4);
   padding: 0.1em 0.35em;
   white-space: nowrap;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.code::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 .code-primary { color: var(--primary, #10b981); }
 .code-error { color: var(--error, #FF3B2E); }
