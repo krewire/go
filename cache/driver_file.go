@@ -29,7 +29,11 @@ type FileCache struct {
 func NewFileCache(config FileCacheConfig) (*FileCache, error) {
 	dir := config.Directory
 	if dir == "" {
-		dir = filepath.Join(os.TempDir(), "krewire_cache")
+		if envDir := strings.TrimSpace(os.Getenv("KREWIRE_CACHE_DIR")); envDir != "" {
+			dir = envDir
+		} else {
+			dir = filepath.Join("data", "cache")
+		}
 	}
 
 	if err := os.MkdirAll(dir, 0o755); err != nil {
