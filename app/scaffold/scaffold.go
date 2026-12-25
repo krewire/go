@@ -53,6 +53,15 @@ const (
 	VariantGateway Variant = "gateway"
 	// VariantInfra is a declarative cloud infrastructure blueprint project (cloud/infra).
 	VariantInfra Variant = "infra"
+	// VariantORM equips Krewire ORM (SQLite local, PostgreSQL production),
+	// up-down Go migrations, and a database seeder using faker.
+	VariantORM Variant = "orm"
+	// VariantAuth equips Krewire Auth SSO/API key verification middleware.
+	VariantAuth Variant = "auth"
+	// VariantMCP equips an authenticated MCP server powered by KrewireAuthenticator.
+	VariantMCP Variant = "mcp"
+	// VariantDocker equips a 3-container split Docker setup (app, api, db) and .env.example.
+	VariantDocker Variant = "docker"
 	// VariantTemplate clones a remote starter repository into the target.
 	VariantTemplate Variant = "template"
 )
@@ -266,6 +275,14 @@ func Equip(opts EquipOptions) ([]string, error) {
 		return equipGateway(opts)
 	case VariantInfra:
 		return equipInfra(opts)
+	case VariantORM:
+		return equipORM(opts)
+	case VariantAuth:
+		return equipAuth(opts)
+	case VariantMCP:
+		return equipMCP(opts)
+	case VariantDocker:
+		return equipDocker(opts)
 	case VariantTemplate:
 		return equipTemplate(opts)
 	default:
