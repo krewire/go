@@ -73,12 +73,12 @@ func NewModule() *Module {
 
 func (m *Module) Name() string { return %q }
 
-func (m *Module) Register(app *krewire.Application) error {
+func (m *Module) Register(app *app.Application) error {
 	m.handler.RegisterRoutes(app)
 	return nil
 }
 
-func (m *Module) Boot(_ context.Context, _ *krewire.Application) error { return nil }
+func (m *Module) Boot(_ context.Context, _ *app.Application) error { return nil }
 
 func (m *Module) Shutdown(_ context.Context) error { return nil }
 `, pkg, pascal, pascal, pkg)
@@ -196,7 +196,7 @@ func NewHandler(service *Service) *Handler {
 }
 
 // RegisterRoutes mounts the module's routes onto the Krewire App application.
-func (h *Handler) RegisterRoutes(app *krewire.Application) {
+func (h *Handler) RegisterRoutes(app *app.Application) {
 	app.Router().Get("/api/%s", func(w http.ResponseWriter, r *http.Request, _ router.Params) {
 		items, err := h.service.List(r.Context())
 		if err != nil {
