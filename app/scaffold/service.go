@@ -23,17 +23,20 @@ func equipService(opts EquipOptions) ([]string, error) {
 	cwd, _ := os.Getwd()
 	localPath := detectLocalModulePath(cwd)
 
+	slug := appSlug(opts.Name)
 	files := []file{
 		{goModFile, goModTemplate(opts.Module, version, localPath)},
-		{mainGo, serviceMainTemplate(opts.Module, opts.Name)},
-		{"internal/handler/handler.go", serviceHandlerTemplate()},
+		{krewireYamlFile, serviceKrewireYamlTemplate(slug)},
+		{"cmd/" + slug + "/main.go", serviceMainTemplate(opts.Module, opts.Name)},
+		{"app/modules/health/handler.go", serviceHandlerTemplate()},
 		{"README.md", serviceReadmeTemplate(opts.Name)},
-		{gitignoreFile, gitignoreTemplate(opts.Name)},
+		{gitignoreFile, gitignoreTemplate(slug)},
 	}
 	report, err := writeVariant(opts.Dir, files)
 	if err != nil {
 		return nil, err
 	}
+	_ = removeBootstrapMain(opts.Dir)
 	cmd := exec.Command("go", "mod", "tidy")
 	cmd.Dir = opts.Dir
 	_ = cmd.Run()
@@ -66,7 +69,7 @@ import (
 	"time"
 
 	"pkg.krewire.com/go/core/service/registry"
-	"%s/internal/handler"
+	handler "%s/app/modules/health"
 )
 
 func main() {
@@ -117,8 +120,8 @@ func main() {
 }
 
 func serviceHandlerTemplate() string {
-	return `// Package handler implements HTTP endpoints for the service.
-package handler
+	return `// Package health implements HTTP health and status endpoints for the service.
+package health
 
 import (
 	"encoding/json"

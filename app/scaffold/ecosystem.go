@@ -2,6 +2,8 @@ package scaffold
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 )
 
@@ -12,20 +14,23 @@ func equipORM(opts EquipOptions) ([]string, error) {
 	}
 	files := []file{
 		{
-			name: "data/db.go",
-			body: fmt.Sprintf(`package data
+			name: "app/config/database.go",
+			body: fmt.Sprintf(`package config
 
 import (
 	"context"
 
 	"pkg.krewire.com/go/data"
-	"pkg.krewire.com/go/data/migrate"
 	_ "pkg.krewire.com/go/data/db/postgres"
 	_ "pkg.krewire.com/go/data/db/sqlite"
+	"pkg.krewire.com/go/data/migrate"
 )
 
-// Open opens SQLite for local development and PostgreSQL for production.
-func Open(ctx context.Context, sqlitePath string) (*data.DB, error) {
+// OpenDatabase opens SQLite for local development and PostgreSQL for production.
+func OpenDatabase(ctx context.Context, sqlitePath string) (*data.DB, error) {
+	if sqlitePath == "" {
+		sqlitePath = "data/db/app.sqlite"
+	}
 	db, err := data.OpenFromEnv(ctx, %q, sqlitePath)
 	if err != nil {
 		return nil, err
@@ -39,7 +44,7 @@ func Open(ctx context.Context, sqlitePath string) (*data.DB, error) {
 `, prefix),
 		},
 		{
-			name: "data/migrations/202612250001_init.go",
+			name: "database/migrations/202612250001_init.go",
 			body: `package migrations
 
 import (
@@ -71,7 +76,7 @@ func init() {
 `,
 		},
 		{
-			name: "data/seeds/database_seeder.go",
+			name: "database/seeds/database_seeder.go",
 			body: `package seeds
 
 import (
@@ -98,8 +103,8 @@ func init() {
 func equipAuth(opts EquipOptions) ([]string, error) {
 	files := []file{
 		{
-			name: "auth/middleware.go",
-			body: `package auth
+			name: "app/middleware/auth.go",
+			body: `package middleware
 
 import (
 	"encoding/json"
@@ -161,7 +166,7 @@ func equipMCP(opts EquipOptions) ([]string, error) {
 	}
 	files := []file{
 		{
-			name: "mcp/server.go",
+			name: "app/modules/mcp/server.go",
 			body: fmt.Sprintf(`package mcp
 
 import (
@@ -188,7 +193,7 @@ func NewHandler() http.Handler {
 `, name),
 		},
 		{
-			name: "mcp/server_test.go",
+			name: "app/modules/mcp/server_test.go",
 			body: `package mcp
 
 import (
@@ -213,10 +218,7 @@ func TestNewHandler_RequiresAuth(t *testing.T) {
 }
 
 func equipDocker(opts EquipOptions) ([]string, error) {
-	name := strings.ToLower(strings.ReplaceAll(opts.Name, "_", "-"))
-	if name == "" {
-		name = "app"
-	}
+	name := appSlug(opts.Name)
 	dbName := strings.ReplaceAll(name, "-", "_")
 	envPrefix := strings.ToUpper(dbName)
 
@@ -226,18 +228,17 @@ func equipDocker(opts EquipOptions) ([]string, error) {
 			body: fmt.Sprintf(`FROM golang:1.27-alpine AS builder
 WORKDIR /workspace
 COPY . .
-RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -buildid=" -o /bin/%s .
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -buildid=" -o /bin/%s ./cmd/%s
 
 FROM alpine:3.20
 RUN apk add --no-cache ca-certificates tzdata wget
 WORKDIR /app
 COPY --from=builder /bin/%s /app/%s
 EXPOSE 8080
-ENV PORT=8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
   CMD sh -c 'wget --quiet --tries=1 --spider "http://127.0.0.1:${PORT:-8080}/healthz"' || exit 1
 CMD ["/app/%s"]
-`, name, name, name, name),
+`, name, name, name, name, name),
 		},
 		{
 			name: "docker-compose.yml",
@@ -274,6 +275,8 @@ services:
       APP_ENV: production
       PORT: 18080
       %s_DATABASE_DSN: "postgres://${%s_DB_USER:-krewire}:${%s_DB_PASSWORD:-changeme}@%s-db:5432/${%s_DB_NAME:-%s}?sslmode=disable"
+    volumes:
+      - ./data:/app/data
 
   %s:
     build: .
@@ -291,12 +294,17 @@ services:
       APP_ENV: production
       PORT: 8080
       API_URL: "http://%s-api:18080"
+    volumes:
+      - ./data:/app/data
 
 volumes:
   %s-pgdata:
 `, name, name, name, envPrefix, dbName, envPrefix, envPrefix, name, envPrefix, envPrefix, dbName, name, name, name, envPrefix, envPrefix, envPrefix, name, envPrefix, dbName, name, name, name, name, name),
 		},
-		{
+	}
+
+	if _, err := os.Stat(filepath.Join(opts.Dir, ".env.example")); os.IsNotExist(err) {
+		files = append(files, file{
 			name: ".env.example",
 			body: `APP_ENV=local
 PORT=8080
@@ -304,7 +312,8 @@ APP_KEY=
 KREWIRE_API_KEY=
 AUTH_URL=https://auth.krewire.com
 `,
-		},
+		})
 	}
+
 	return writeVariant(opts.Dir, files)
 }

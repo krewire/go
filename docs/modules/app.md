@@ -71,6 +71,14 @@ Applications constructed with `app.New(app.Config{...})` automatically wire `Log
   - `(*Application).HandleError(w, r, status, err)` — delegate any HTTP error to the centralized handler.
   - `(*Application).ReportError(ctx, msg, err, attrs...) string` — log a correlated error and persist it under `LogDir`, returning the generated `log_id`.
 
+## Scaffolding (`pkg.krewire.com/go/app/scaffold`)
+
+Generates projects aligned with [`docs/directory-structure.md`](../directory-structure.md):
+
+- **Single-app variants** (`app`, `cli`, `service`, `worker`, `gateway`): emit `cmd/<app>/main.go` (removing the bootstrap root `main.go`), `krewire.yaml`, multi-file `app/config/*.go` (`config.go`, `logging.go`, `config_test.go`), `app/providers/`, domain-first `app/modules/<domain>/`, `routes/`, `views/`, `public/assets/`, `lang/{en,id}/`, and root governance files (`.editorconfig`, `.gitattributes`, `.gitignore` ignoring `data/`, `.krewire/`, and `__pycache__/`, `README.md`, `SECURITY.md`, `CHANGELOG.md`).
+- **Ecosystem add-ons**: `--orm` (`app/config/database.go`, `database/{migrations,seeds}/`), `--auth` (`app/middleware/auth.go`), `--mcp` (`app/modules/mcp/`), and `--docker` (`Dockerfile` targeting `./cmd/<app>`, `docker-compose.yml` mounting `./data:/app/data`, preserving existing `.env.example`).
+- **Multi-app monorepo** (`VariantMonorepo`, `krew new <name> --monorepo --apps web,api`): creates `apps/<name>/` (each following the full single-app layout), `packages/shared/`, root `go.work` (no root `go.mod`), shared `deploy/docker/docker-compose.yml`, `.github/workflows/ci.yml`, `scripts/verify.sh`, `docs/README.md`, and `tests/README.md`, with `.gitignore` ignoring `**/.krewire/`, `**/data/`, and `__pycache__/`.
+
 ## Design boundary
 
 `app` owns assembly order and lifecycle only. Domain rules stay in `model`; runtime mechanics stay in `lifecycle`. It never imports `krew`.

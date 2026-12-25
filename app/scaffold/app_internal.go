@@ -3,10 +3,8 @@ package scaffold
 import "fmt"
 
 func internalAppTemplate(module string) string {
-	return fmt.Sprintf(`// Package app composes the application: it wires every
-// dependency through the app container and returns the ready
-// *web.App. cmd only calls this and runs.
-package app
+	return fmt.Sprintf(`// Package providers composes the application container and returns the ready *web.App.
+package providers
 
 import (
 	"io/fs"
@@ -20,23 +18,19 @@ import (
 	"%s"
 	"%s"
 	"%s"
-	"%s"
 )
 
-type Config struct {
-	Meta *config.Metadata
+// AppConfig wraps the typed application configuration bound in the container.
+type AppConfig struct {
+	Meta *config.Config
 }
 
-// webProvider assembles the SSR side of the app: theme, layout, pages, and
-// embedded static assets.
 type webProvider struct{}
 
-// Register binds the web app singleton.
 func (p *webProvider) Register(c *rvapp.Container) error {
 	return rvapp.Singleton[*rvweb.App](c, func() *rvweb.App { return rvweb.NewApp() })
 }
 
-// Boot configures the app once the container can resolve it.
 func (p *webProvider) Boot(c *rvapp.Container) error {
 	a, err := rvapp.Resolve[*rvweb.App](c)
 	if err != nil {
@@ -46,22 +40,22 @@ func (p *webProvider) Boot(c *rvapp.Container) error {
 	a.Layout(layouts.Shell())
 	a.Component(components.Hero())
 
-	sub, err := fs.Sub(assets.Files, "public")
+	sub, err := fs.Sub(public.Files, "assets")
 	if err != nil {
 		return err
 	}
-	a.Static("/static", sub)
+	a.Static("/assets", sub)
 	pages.Register(a)
 	return nil
 }
 
-// New assembles the full application and returns the ready *web.App
-func New(meta *config.Metadata) (*rvweb.App, error) {
+// NewApp assembles the full application and returns the ready *web.App.
+func NewApp(cfg *config.Config) (*rvweb.App, error) {
 	container, err := rvapp.NewApp(
-		&configProvider{meta: meta},
+		&configProvider{cfg: cfg},
 		&webProvider{},
-		&http.Provider{},
-		&providers.AppProvider{},
+		&home.Module{},
+		&AppProvider{},
 	).Build()
 	if err != nil {
 		return nil, err
@@ -70,19 +64,17 @@ func New(meta *config.Metadata) (*rvweb.App, error) {
 }
 
 type configProvider struct {
-	meta *config.Metadata
+	cfg *config.Config
 }
 
-// Register binds the loaded config into the container.
 func (p *configProvider) Register(c *rvapp.Container) error {
-	return rvapp.Singleton[*Config](c, func() *Config {
-		return &Config{Meta: p.meta}
+	return rvapp.Singleton[*AppConfig](c, func() *AppConfig {
+		return &AppConfig{Meta: p.cfg}
 	})
 }
 
-// Boot does nothing for config.
-func (p *configProvider) Boot(c *rvapp.Container) error { return nil }
-`, module+"/internal/config", module+"/internal/http", module+"/internal/providers", module+"/assets", module+"/web/layouts", module+"/web/pages", module+"/web/theme", module+"/web/components")
+func (p *configProvider) Boot(_ *rvapp.Container) error { return nil }
+`, module+"/app/config", module+"/app/modules/home", module+"/public", module+"/views/layouts", module+"/views/pages", module+"/views/theme", module+"/views/components")
 }
 
 func internalAppProviderTemplate(module string) string {
@@ -178,120 +170,69 @@ func RegisterMCP(a *rvweb.App) {
 }
 
 func internalConfigTemplate() string {
-	return "// Package config defines the typed application configuration\n" +
-		"// using zero-config defaults and environment overrides.\n" +
-		"package config\n\n" +
-		"import (\n" +
-		"\t\"fmt\"\n" +
-		"\t\"os\"\n\n" +
-		"\trconfig \"pkg.krewire.com/go/config\"\n" +
-		"\tvalidation \"pkg.krewire.com/go/security/validation\"\n" +
-		")\n\n" +
-		"// Metadata holds zero-config application metadata.\n" +
-		"type Metadata struct {\n" +
-		"\tProject Project `yaml:\"project\"`\n" +
-		"\tDev     Dev     `yaml:\"dev\"`\n" +
-		"}\n\n" +
-		"// Project holds the project metadata section.\n" +
-		"type Project struct {\n" +
-		"\tName    string `yaml:\"name\" validate:\"required\"`\n" +
-		"\tVersion string `yaml:\"version\"`\n" +
-		"}\n\n" +
-		"// Dev holds the dev server configuration section.\n" +
-		"type Dev struct {\n" +
-		"\tPort int `yaml:\"port\"`\n" +
-		"}\n\n" +
-		"// Addr returns the listen address derived from env or dev.port.\n" +
-		"func (m *Metadata) Addr() string {\n" +
-		"\tif addr := os.Getenv(\"APP_ADDR\"); addr != \"\" {\n" +
-		"\t\treturn addr\n" +
-		"\t}\n" +
-		"\tif m.Dev.Port > 0 {\n" +
-		"\t\treturn fmt.Sprintf(\":%d\", m.Dev.Port)\n" +
-		"\t}\n" +
-		"\treturn \":8080\"\n" +
-		"}\n\n" +
-		"// Env returns the environment variable for key, or fallback if unset or empty.\n" +
-		"func Env(key, fallback string) string {\n" +
-		"\tif val := os.Getenv(key); val != \"\" {\n" +
-		"\t\treturn val\n" +
-		"\t}\n" +
-		"\treturn fallback\n" +
-		"}\n\n" +
-		"// LoadMetadata returns zero-config metadata overlaid with environment variables and\n" +
-		"// validated.\n" +
-		"func LoadMetadata() (*Metadata, error) {\n" +
-		"\tconfig := &Metadata{\n" +
-		"\t\tProject: Project{Name: \"app\", Version: \"0.1.0\"},\n" +
-		"\t\tDev:     Dev{Port: 8080},\n" +
-		"\t}\n" +
-		"\tif err := rconfig.Override(config, os.LookupEnv); err != nil {\n" +
-		"\t\treturn nil, err\n" +
-		"\t}\n" +
-		"\tif err := validation.Struct(config); err != nil {\n" +
-		"\t\treturn nil, fmt.Errorf(\"config: %w\", err)\n" +
-		"\t}\n" +
-		"\treturn config, nil\n" +
-		"}\n"
+	return `// Package config defines typed application configuration
+// using struct defaults, optional YAML files, and environment overrides.
+package config
+
+import (
+	"fmt"
+	"os"
+
+	rconfig "pkg.krewire.com/go/config"
+	validation "pkg.krewire.com/go/security/validation"
+)
+
+// Config holds the typed application configuration sections.
+type Config struct {
+	Project Project       ` + "`yaml:\"project\"`" + `
+	Dev     Dev           ` + "`yaml:\"dev\"`" + `
+	Logging LoggingConfig ` + "`yaml:\"logging\"`" + `
 }
 
-func internalHttpTemplate() string {
-	return "// Package http contains the application's HTTP layer: handlers\n" +
-		"// and routes for the JSON API.\n" +
-		"package http\n\n" +
-		"import (\n" +
-		"\t\"net/http\"\n\n" +
-		"\trvapp \"pkg.krewire.com/go/app\"\n" +
-		"\trvweb \"pkg.krewire.com/go/web/server\"\n" +
-		"\tvalidation \"pkg.krewire.com/go/security/validation\"\n" +
-		")\n\n" +
-		"// Handler serves the JSON API endpoints.\n" +
-		"type Handler struct{}\n\n" +
-		"// NewHandler builds the API handler.\n" +
-		"func NewHandler() *Handler { return &Handler{} }\n\n" +
-		"// Status reports service health.\n" +
-		"func (h *Handler) Status(w http.ResponseWriter, _ *http.Request, _ rvweb.Params) {\n" +
-		"\ttype statusResp struct {\n" +
-		"\t\tStatus  string `json:\"status\"`\n" +
-		"\t\tVersion string `json:\"version\"`\n" +
-		"\t}\n" +
-		"\trvweb.JSON(w, http.StatusOK, statusResp{Status: \"ok\", Version: \"0.1.0\"})\n" +
-		"}\n\n" +
-		"// Contact validates and stores a contact request.\n" +
-		"func (h *Handler) Contact(w http.ResponseWriter, r *http.Request, _ rvweb.Params) {\n" +
-		"\ttype contactReq struct {\n" +
-		"\t\tEmail string `json:\"email\" validate:\"required,email\"`\n" +
-		"\t\tName  string `json:\"name\" validate:\"required,len=3\"`\n" +
-		"\t}\n" +
-		"\tvar req contactReq\n" +
-		"\tif err := rvweb.ReadJSON(r, &req); err != nil {\n" +
-		"\t\trvweb.Error(w, err)\n" +
-		"\t\treturn\n" +
-		"\t}\n" +
-		"\tif err := validation.Struct(&req); err != nil {\n" +
-		"\t\trvweb.Error(w, &rvweb.HTTPError{Status: http.StatusBadRequest, Code: \"invalid\", Message: err.Error()})\n" +
-		"\t\treturn\n" +
-		"\t}\n" +
-		"\trvweb.JSON(w, http.StatusCreated, map[string]string{\"email\": req.Email})\n" +
-		"}\n\n" +
-		"// Provider registers the API handler and its routes (KWF-D1CNT).\n" +
-		"type Provider struct{}\n\n" +
-		"// Register binds the handler into the container.\n" +
-		"func (p *Provider) Register(c *rvapp.Container) error {\n" +
-		"\treturn rvapp.Singleton[*Handler](c, func() *Handler { return NewHandler() })\n" +
-		"}\n\n" +
-		"// Boot mounts the API routes once the web app is assembled.\n" +
-		"func (p *Provider) Boot(c *rvapp.Container) error {\n" +
-		"\ta, err := rvapp.Resolve[*rvweb.App](c)\n" +
-		"\tif err != nil {\n" +
-		"\t\treturn err\n" +
-		"\t}\n" +
-		"\th, err := rvapp.Resolve[*Handler](c)\n" +
-		"\tif err != nil {\n" +
-		"\t\treturn err\n" +
-		"\t}\n" +
-		"\ta.Router().Get(\"/api/status\", h.Status)\n" +
-		"\ta.Router().Post(\"/api/contact\", h.Contact)\n" +
-		"\treturn nil\n" +
-		"}\n"
+// Project holds the project metadata section.
+type Project struct {
+	Name    string ` + "`yaml:\"name\" validate:\"required\"`" + `
+	Version string ` + "`yaml:\"version\"`" + `
+}
+
+// Dev holds the HTTP server development settings.
+type Dev struct {
+	Port int ` + "`yaml:\"port\"`" + `
+}
+
+// Addr returns the listen address derived from APP_ADDR or dev.port.
+func (c *Config) Addr() string {
+	if addr := os.Getenv("APP_ADDR"); addr != "" {
+		return addr
+	}
+	if c.Dev.Port > 0 {
+		return fmt.Sprintf(":%d", c.Dev.Port)
+	}
+	return ":8080"
+}
+
+// Env returns the environment variable for key, or fallback if unset or empty.
+func Env(key, fallback string) string {
+	if val := os.Getenv(key); val != "" {
+		return val
+	}
+	return fallback
+}
+
+// Load returns zero-config defaults overlaid with environment variables and validated.
+func Load() (*Config, error) {
+	cfg := &Config{
+		Project: Project{Name: "app", Version: "0.1.0"},
+		Dev:     Dev{Port: 8080},
+		Logging: DefaultLoggingConfig(),
+	}
+	if err := rconfig.Override(cfg, os.LookupEnv); err != nil {
+		return nil, err
+	}
+	if err := validation.Struct(cfg); err != nil {
+		return nil, fmt.Errorf("config: %w", err)
+	}
+	return cfg, nil
+}
+`
 }

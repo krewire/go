@@ -112,24 +112,45 @@ func TestEquipApp(t *testing.T) {
 		t.Fatal(err)
 	}
 	assertFileContains(t, filepath.Join(dir, "go.mod"), "module example.com/demo")
-	assertFileContains(t, filepath.Join(dir, "main.go"), "config.LoadMetadata")
-	assertFileContains(t, filepath.Join(dir, "main.go"), "var Signature = \"build with krewire\"")
-	assertFileNotContains(t, filepath.Join(dir, "main.go"), "cfg.yaml")
-	assertFileContains(t, filepath.Join(dir, "internal/app/app.go"), "func New(meta *config.Metadata) (*rvweb.App, error)")
+	assertFileContains(t, filepath.Join(dir, "krewire.yaml"), "kind: app")
+	assertFileContains(t, filepath.Join(dir, "cmd/demo/main.go"), "config.Load")
+	assertFileContains(t, filepath.Join(dir, "cmd/demo/main.go"), "var Signature = \"build with krewire\"")
+	assertFileNotContains(t, filepath.Join(dir, "cmd/demo/main.go"), "cfg.yaml")
+	if _, err := os.Stat(filepath.Join(dir, "main.go")); !os.IsNotExist(err) {
+		t.Error("bootstrap root main.go should be removed for canonical single-app layout")
+	}
+	assertFileContains(t, filepath.Join(dir, "app/providers/app.go"), "func NewApp(cfg *config.Config) (*rvweb.App, error)")
 	for _, path := range []string{
-		"internal/config/config.go",
-		"internal/http/http.go",
-		"internal/providers/app_provider.go",
+		"krewire.yaml",
+		"cmd/demo/main.go",
+		"app/config/config.go",
+		"app/config/logging.go",
+		"app/config/config_test.go",
+		"app/providers/app_provider.go",
+		"app/providers/app.go",
+		"app/modules/home/model.go",
+		"app/modules/home/store.go",
+		"app/modules/home/service.go",
+		"app/modules/home/handler.go",
+		"app/modules/home/module.go",
+		"app/modules/home/home_test.go",
 		"routes/web.go",
 		"routes/api.go",
 		"routes/mcp.go",
-		"web/layouts/shell.go",
-		"web/pages/pages.go",
-		"web/theme/theme.go",
-		"assets/embed.go",
-		"assets/public/app.css",
-		"assets/public/app.js",
+		"views/layouts/shell.go",
+		"views/pages/pages.go",
+		"views/components/components.go",
+		"views/theme/theme.go",
+		"public/embed.go",
+		"public/assets/app.css",
+		"public/assets/app.js",
+		"lang/en/common.json",
+		"lang/id/common.json",
+		".editorconfig",
+		".gitattributes",
 		"README.md",
+		"SECURITY.md",
+		"CHANGELOG.md",
 		".gitignore",
 		".env.example",
 		".env",
@@ -146,22 +167,60 @@ func TestEquipApp(t *testing.T) {
 		}
 	}
 	assertFileContains(t, filepath.Join(dir, ".gitignore"), ".env")
+	assertFileContains(t, filepath.Join(dir, ".gitignore"), "data/")
+	assertFileContains(t, filepath.Join(dir, ".gitignore"), ".krewire/")
 	assertFileContains(t, filepath.Join(dir, ".env.example"), "APP_NAME=demo")
-	assertFileContains(t, filepath.Join(dir, "internal/config/config.go"), "func Env(key, fallback string) string")
+	assertFileContains(t, filepath.Join(dir, "app/config/config.go"), "func Env(key, fallback string) string")
 }
 
 func TestEquipAppRefusesNonBootstrapOverwrite(t *testing.T) {
 	dir := newBootstrap(t, t.TempDir())
-	if err := os.MkdirAll(filepath.Join(dir, "internal/app"), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(dir, "app/providers"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "internal/app/app.go"), []byte("user code"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "app/providers/app.go"), []byte("user code"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	_, err := Equip(EquipOptions{Dir: dir, Variant: VariantApp, Name: "demo", Module: "example.com/demo"})
 	if !errors.Is(err, ErrConflict) {
 		t.Errorf("Equip() error = %v, want ErrConflict", err)
 	}
+}
+
+func TestEquipMonorepo(t *testing.T) {
+	dir := t.TempDir()
+	created, err := Equip(EquipOptions{
+		Dir:     dir,
+		Variant: VariantMonorepo,
+		Name:    "my-platform",
+		Module:  "example.com/my-platform",
+		Apps:    []string{"web", "api", "admin"},
+	})
+	if err != nil {
+		t.Fatalf("Equip(VariantMonorepo) error: %v", err)
+	}
+	if len(created) == 0 {
+		t.Fatal("expected monorepo files created")
+	}
+	if _, err := os.Stat(filepath.Join(dir, "go.mod")); !os.IsNotExist(err) {
+		t.Error("monorepo root must not have a root go.mod")
+	}
+	assertFileContains(t, filepath.Join(dir, "go.work"), "./packages/shared")
+	assertFileContains(t, filepath.Join(dir, "go.work"), "./apps/web")
+	assertFileContains(t, filepath.Join(dir, "go.work"), "./apps/api")
+	assertFileContains(t, filepath.Join(dir, "go.work"), "./apps/admin")
+	assertFileContains(t, filepath.Join(dir, ".gitignore"), "**/.krewire/")
+	assertFileContains(t, filepath.Join(dir, ".gitignore"), "**/data/")
+	assertFileContains(t, filepath.Join(dir, ".gitignore"), "__pycache__/")
+	assertFileContains(t, filepath.Join(dir, "krewire.yaml"), "kind: monorepo")
+	for _, appName := range []string{"web", "api", "admin"} {
+		assertFileContains(t, filepath.Join(dir, "apps", appName, "go.mod"), "module example.com/my-platform/apps/"+appName)
+		assertFileContains(t, filepath.Join(dir, "apps", appName, "cmd", appName, "main.go"), "providers.NewApp(cfg)")
+		assertFileContains(t, filepath.Join(dir, "apps", appName, "app/config/logging.go"), "data/logs")
+		assertFileContains(t, filepath.Join(dir, "apps", appName, "app/modules/home/module.go"), "type Module struct")
+	}
+	assertFileContains(t, filepath.Join(dir, "packages/shared/go.mod"), "module example.com/my-platform/packages/shared")
+	assertFileContains(t, filepath.Join(dir, "deploy/docker/docker-compose.yml"), "my-platform-web")
 }
 
 func TestEquipAppMissingModule(t *testing.T) {
@@ -183,12 +242,16 @@ func TestEquipCLI(t *testing.T) {
 		t.Fatal(err)
 	}
 	assertFileContains(t, filepath.Join(dir, "go.mod"), "module example.com/demo")
-	assertFileContains(t, filepath.Join(dir, "main.go"), "var Signature = \"build with krewire\"")
-	assertFileContains(t, filepath.Join(dir, "main.go"), "tui.NewApp")
-	assertFileContains(t, filepath.Join(dir, "main.go"), "internal/commands")
-	assertFileContains(t, filepath.Join(dir, "internal/commands/commands.go"), "func Hello(_ *flag.FlagSet) errs.ExitCode")
-	assertFileContains(t, filepath.Join(dir, "internal/commands/commands.go"), "hello, demo")
-	for _, path := range []string{"README.md", ".gitignore"} {
+	assertFileContains(t, filepath.Join(dir, "krewire.yaml"), "name: demo")
+	assertFileContains(t, filepath.Join(dir, "cmd/demo/main.go"), "var Signature = \"build with krewire\"")
+	assertFileContains(t, filepath.Join(dir, "cmd/demo/main.go"), "tui.NewApp")
+	assertFileContains(t, filepath.Join(dir, "cmd/demo/main.go"), "app/modules/commands")
+	assertFileContains(t, filepath.Join(dir, "app/modules/commands/commands.go"), "func Hello(_ *flag.FlagSet) errs.ExitCode")
+	assertFileContains(t, filepath.Join(dir, "app/modules/commands/commands.go"), "hello, demo")
+	if _, err := os.Stat(filepath.Join(dir, "main.go")); !os.IsNotExist(err) {
+		t.Error("bootstrap root main.go should be removed for CLI layout")
+	}
+	for _, path := range []string{"README.md", ".gitignore", "krewire.yaml"} {
 		found := false
 		for _, c := range created {
 			if c == path {
@@ -200,8 +263,8 @@ func TestEquipCLI(t *testing.T) {
 			t.Errorf("created files missing %s: %v", path, created)
 		}
 	}
-	if len(created) != 6 {
-		t.Fatalf("equip cli created %d files, want 6: %v", len(created), created)
+	if len(created) != 7 {
+		t.Fatalf("equip cli created %d files, want 7: %v", len(created), created)
 	}
 }
 
@@ -505,8 +568,8 @@ func TestEquip_Worker(t *testing.T) {
 		t.Fatal("expected files created")
 	}
 
-	assertFileContains(t, filepath.Join(dir, "main.go"), "async/worker")
-	assertFileContains(t, filepath.Join(dir, "internal", "jobs", "jobs.go"), "ExampleJob")
+	assertFileContains(t, filepath.Join(dir, "cmd/testworker/main.go"), "async/worker")
+	assertFileContains(t, filepath.Join(dir, "app", "jobs", "jobs.go"), "ExampleJob")
 }
 
 func TestEquip_Service(t *testing.T) {
@@ -533,8 +596,8 @@ func TestEquip_Service(t *testing.T) {
 		t.Fatal("expected files created")
 	}
 
-	assertFileContains(t, filepath.Join(dir, "main.go"), "core/service/registry")
-	assertFileContains(t, filepath.Join(dir, "internal", "handler", "handler.go"), "func Health")
+	assertFileContains(t, filepath.Join(dir, "cmd/testsvc/main.go"), "core/service/registry")
+	assertFileContains(t, filepath.Join(dir, "app", "modules", "health", "handler.go"), "func Health")
 }
 
 func TestEquip_Gateway(t *testing.T) {
@@ -561,9 +624,9 @@ func TestEquip_Gateway(t *testing.T) {
 		t.Fatal("expected files created")
 	}
 
-	assertFileContains(t, filepath.Join(dir, "main.go"), "pkg.krewire.com/go/web/server/gateway")
-	assertFileContains(t, filepath.Join(dir, "main.go"), "registry.NewMemoryRegistry()")
-	assertFileContains(t, filepath.Join(dir, "internal", "config", "config.go"), "func (c *Config) Routes()")
+	assertFileContains(t, filepath.Join(dir, "cmd/testgw/main.go"), "pkg.krewire.com/go/web/server/gateway")
+	assertFileContains(t, filepath.Join(dir, "cmd/testgw/main.go"), "registry.NewMemoryRegistry()")
+	assertFileContains(t, filepath.Join(dir, "app", "config", "config.go"), "func (c *Config) Routes()")
 }
 
 func TestEquip_Infra(t *testing.T) {

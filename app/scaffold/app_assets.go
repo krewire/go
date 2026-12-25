@@ -1,22 +1,22 @@
 package scaffold
 
 func publicCssTemplate() string {
-	return `/* extra example styles */
+	return `/* extra application styles */
 `
 }
 
 func publicJsTemplate() string {
-	return `console.log("krewire monolith app loaded");
+	return `console.log("krewire app loaded");
 `
 }
 
 func assetsEmbedTemplate() string {
-	return `// Package assets embeds the application's static assets served as-is
-package assets
+	return `// Package public embeds static assets served from /assets.
+package public
 
 import "embed"
 
-//go:embed public
+//go:embed assets
 var Files embed.FS
 `
 }

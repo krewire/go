@@ -62,6 +62,9 @@ const (
 	VariantMCP Variant = "mcp"
 	// VariantDocker equips a 3-container split Docker setup (app, api, db) and .env.example.
 	VariantDocker Variant = "docker"
+	// VariantMonorepo equips a multi-app monorepo workspace under apps/ and packages/
+	// coordinated by a root go.work (with no root go.mod).
+	VariantMonorepo Variant = "monorepo"
 	// VariantTemplate clones a remote starter repository into the target.
 	VariantTemplate Variant = "template"
 )
@@ -248,6 +251,8 @@ type EquipOptions struct {
 	Version string
 	// TemplateURL is the git URL cloned by the template variant.
 	TemplateURL string
+	// Apps lists the application names scaffolded under apps/ for VariantMonorepo.
+	Apps []string
 }
 
 // Equip shapes an existing project root into the requested variant and
@@ -283,6 +288,8 @@ func Equip(opts EquipOptions) ([]string, error) {
 		return equipMCP(opts)
 	case VariantDocker:
 		return equipDocker(opts)
+	case VariantMonorepo:
+		return equipMonorepo(opts)
 	case VariantTemplate:
 		return equipTemplate(opts)
 	default:
@@ -291,16 +298,18 @@ func Equip(opts EquipOptions) ([]string, error) {
 }
 
 const (
-	goModFile     = "go.mod"
-	gitignoreFile = ".gitignore"
-	mainGo        = "main.go"
+	goModFile       = "go.mod"
+	gitignoreFile   = ".gitignore"
+	krewireYamlFile = "krewire.yaml"
+	mainGo          = "main.go"
 )
 
 // bootstrapUpgrade names the files init may overwrite in place.
 var bootstrapUpgrade = map[string]bool{
-	goModFile:     true,
-	gitignoreFile: true,
-	mainGo:        true,
+	goModFile:       true,
+	gitignoreFile:   true,
+	krewireYamlFile: true,
+	mainGo:          true,
 }
 
 // writeVariant writes files into Dir, refusing to overwrite anything outside
@@ -350,9 +359,14 @@ func gitignoreTemplate(name string) string {
 .env.*.local
 !.env.example
 
-# Krewire build outputs
+# Krewire build outputs & runtime state
 site/
 .krewire/
+data/
+
+# Python cache
+__pycache__/
+*.pyc
 
 # Editor and OS noise
 .idea/

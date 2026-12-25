@@ -58,25 +58,25 @@ import (
 	"fmt"
 	"os"
 
-	"%s/internal/app"
-	"%s/internal/config"
+	"%s/app/config"
+	"%s/app/providers"
 )
 
 // Signature is the ecosystem watermark embedded into the binary at compile time via -ldflags.
 var Signature = "build with krewire"
 
 func main() {
-	meta, err := config.LoadMetadata()
+	cfg, err := config.Load()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	a, err := app.New(meta)
+	a, err := providers.NewApp(cfg)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	if err := a.Run(meta.Addr()); err != nil {
+	if err := a.Run(cfg.Addr()); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
@@ -85,6 +85,7 @@ func main() {
 }
 
 func readmeTemplate(name string) string {
+	slug := appSlug(name)
 	return fmt.Sprintf(`# %s
 
 A Krewire project scaffolded by the [krew CLI](https://github.com/krewire/krew) (binary `+"`krew`"+`).
@@ -93,19 +94,24 @@ Built on the [Krewire Ecosystem](https://github.com/krewire/go).
 
 ## Project Structure
 
-This is a Krewire fullstack monolith:
+This project follows the canonical Krewire domain-first layout:
 
-	main.go       # thin entry point
-	internal/     # app assembly, config, HTTP handlers
-	web/          # UI sources: layouts, pages, theme
-	public/       # static assets (embedded)
+	cmd/%s/main.go   # thin entry point
+	app/config/      # typed configuration (defaults < YAML < env)
+	app/providers/   # service & route provider assembly
+	app/modules/     # vertical domain slices (model, store, service, handler, module, tests)
+	routes/          # modular web, api, and mcp route groups
+	views/           # layouts, pages, components, and theme
+	public/          # embedded static assets (/assets)
+	lang/            # localization catalogs (en, id)
+	data/            # runtime state (db, media, cache, logs — gitignored)
 
 ## Getting Started
 
-	go run .
+	go run ./cmd/%s
 
 ## Testing
 
 	go test ./...
-`, name)
+`, name, slug, slug)
 }

@@ -12,9 +12,9 @@ func TestEquipEcosystemVariants(t *testing.T) {
 		variant Variant
 		files   []string
 	}{
-		{VariantORM, []string{"data/db.go", "data/migrations/202612250001_init.go", "data/seeds/database_seeder.go"}},
-		{VariantAuth, []string{"auth/middleware.go"}},
-		{VariantMCP, []string{"mcp/server.go", "mcp/server_test.go"}},
+		{VariantORM, []string{"app/config/database.go", "database/migrations/202612250001_init.go", "database/seeds/database_seeder.go"}},
+		{VariantAuth, []string{"app/middleware/auth.go"}},
+		{VariantMCP, []string{"app/modules/mcp/server.go", "app/modules/mcp/server_test.go"}},
 		{VariantDocker, []string{"Dockerfile", "docker-compose.yml", ".env.example"}},
 	}
 	for _, tc := range cases {
@@ -36,4 +36,21 @@ func TestEquipEcosystemVariants(t *testing.T) {
 			}
 		}
 	}
+
+	assertFileContains(t, filepath.Join(dir, "Dockerfile"), "./cmd/demo-app")
+}
+
+func TestEquipDockerSkipsExistingEnvExample(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, ".env.example"), []byte("APP_NAME=custom\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	created, err := Equip(EquipOptions{Dir: dir, Name: "demo-app", Variant: VariantDocker})
+	if err != nil {
+		t.Fatalf("Equip(VariantDocker) with existing .env.example failed: %v", err)
+	}
+	if len(created) != 2 {
+		t.Fatalf("expected 2 files (Dockerfile, docker-compose.yml), got %v", created)
+	}
+	assertFileContains(t, filepath.Join(dir, ".env.example"), "APP_NAME=custom")
 }

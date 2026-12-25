@@ -24,17 +24,20 @@ func equipGateway(opts EquipOptions) ([]string, error) {
 	cwd, _ := os.Getwd()
 	localPath := detectLocalModulePath(cwd)
 
+	slug := appSlug(opts.Name)
 	files := []file{
 		{goModFile, goModTemplate(opts.Module, version, localPath)},
-		{mainGo, gatewayMainTemplate(opts.Module)},
-		{"internal/config/config.go", gatewayConfigTemplate()},
+		{krewireYamlFile, gatewayKrewireYamlTemplate(slug)},
+		{"cmd/" + slug + "/main.go", gatewayMainTemplate(opts.Module)},
+		{"app/config/config.go", gatewayConfigTemplate()},
 		{"README.md", gatewayReadmeTemplate(opts.Name)},
-		{gitignoreFile, gitignoreTemplate(opts.Name)},
+		{gitignoreFile, gitignoreTemplate(slug)},
 	}
 	report, err := writeVariant(opts.Dir, files)
 	if err != nil {
 		return nil, err
 	}
+	_ = removeBootstrapMain(opts.Dir)
 	cmd := exec.Command("go", "mod", "tidy")
 	cmd.Dir = opts.Dir
 	_ = cmd.Run()
@@ -75,7 +78,7 @@ import (
 
 	"pkg.krewire.com/go/core/service/registry"
 	"pkg.krewire.com/go/web/server/gateway"
-	"%s/internal/config"
+	"%s/app/config"
 )
 
 func main() {

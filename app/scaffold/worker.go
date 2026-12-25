@@ -23,17 +23,20 @@ func equipWorker(opts EquipOptions) ([]string, error) {
 	cwd, _ := os.Getwd()
 	localPath := detectLocalModulePath(cwd)
 
+	slug := appSlug(opts.Name)
 	files := []file{
 		{goModFile, goModTemplate(opts.Module, version, localPath)},
-		{mainGo, workerMainTemplate(opts.Module, opts.Name)},
-		{"internal/jobs/jobs.go", workerJobsTemplate()},
+		{krewireYamlFile, workerKrewireYamlTemplate(slug)},
+		{"cmd/" + slug + "/main.go", workerMainTemplate(opts.Module, opts.Name)},
+		{"app/jobs/jobs.go", workerJobsTemplate()},
 		{"README.md", workerReadmeTemplate(opts.Name)},
-		{gitignoreFile, gitignoreTemplate(opts.Name)},
+		{gitignoreFile, gitignoreTemplate(slug)},
 	}
 	report, err := writeVariant(opts.Dir, files)
 	if err != nil {
 		return nil, err
 	}
+	_ = removeBootstrapMain(opts.Dir)
 	cmd := exec.Command("go", "mod", "tidy")
 	cmd.Dir = opts.Dir
 	_ = cmd.Run()
@@ -67,7 +70,7 @@ import (
 	"syscall"
 
 	"pkg.krewire.com/go/async/worker"
-	"%s/internal/jobs"
+	"%s/app/jobs"
 )
 
 func main() {

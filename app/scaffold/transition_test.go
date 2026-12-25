@@ -42,18 +42,18 @@ func TestWorkloadTransitions(t *testing.T) {
 		}
 
 		// Verify worker jobs entrypoint was created alongside app go.mod
-		if _, err := os.Stat(filepath.Join(workerDir, "internal", "jobs", "jobs.go")); err != nil {
-			t.Errorf("expected internal/jobs/jobs.go to exist: %v", err)
+		if _, err := os.Stat(filepath.Join(workerDir, "app", "jobs", "jobs.go")); err != nil {
+			t.Errorf("expected app/jobs/jobs.go to exist: %v", err)
 		}
 	})
 
 	// ── 2. Transition 2: Incompatible Variant Refusal ────────────────────────
 	t.Run("Refuses_Conflicting_Overwrites", func(t *testing.T) {
 		dir := newBootstrap(t, t.TempDir())
-		if err := os.MkdirAll(filepath.Join(dir, "internal/app"), 0o755); err != nil {
+		if err := os.MkdirAll(filepath.Join(dir, "app/providers"), 0o755); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(filepath.Join(dir, "internal/app/app.go"), []byte("custom user app code"), 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(dir, "app/providers/app.go"), []byte("custom user app code"), 0o644); err != nil {
 			t.Fatal(err)
 		}
 

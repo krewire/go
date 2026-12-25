@@ -26,15 +26,22 @@ func equipCLI(opts EquipOptions) ([]string, error) {
 	cwd, _ := os.Getwd()
 	localPath := detectLocalModulePath(cwd)
 
+	slug := appSlug(opts.Name)
 	files := []file{
 		{goModFile, goModTemplate(opts.Module, version, localPath)},
-		{mainGo, cliMainTemplate(opts.Module, opts.Name)},
-		{"internal/commands/commands.go", cliCommandsTemplate(opts.Name)},
-		{"internal/config/config.go", cliConfigTemplate()},
+		{krewireYamlFile, cliKrewireYamlTemplate(slug)},
+		{"cmd/" + slug + "/main.go", cliMainTemplate(opts.Module, opts.Name)},
+		{"app/modules/commands/commands.go", cliCommandsTemplate(opts.Name)},
+		{"app/config/config.go", cliConfigTemplate()},
 		{"README.md", cliReadmeTemplate(opts.Name)},
-		{gitignoreFile, gitignoreTemplate(opts.Name)},
+		{gitignoreFile, gitignoreTemplate(slug)},
 	}
-	return writeVariant(opts.Dir, files)
+	report, err := writeVariant(opts.Dir, files)
+	if err != nil {
+		return nil, err
+	}
+	_ = removeBootstrapMain(opts.Dir)
+	return report, nil
 }
 
 func cliKrewireYamlTemplate(name string) string {
@@ -50,8 +57,8 @@ import (
 	"os"
 
 	"pkg.krewire.com/go/tui/core"
-	"%s/internal/commands"
-	"%s/internal/config"
+	"%s/app/config"
+	"%s/app/modules/commands"
 )
 
 const version = "0.1.0"
@@ -91,6 +98,7 @@ func Hello(_ *flag.FlagSet) errs.ExitCode {
 }
 
 func cliReadmeTemplate(name string) string {
+	slug := appSlug(name)
 	return fmt.Sprintf(`# %s
 
 A Krewire CLI project scaffolded by the [krew CLI](https://github.com/krewire/krew).
@@ -99,16 +107,16 @@ Built on the [Krewire Ecosystem](https://github.com/krewire/go).
 
 ## Getting Started
 
-	go run . hello
+	go run ./cmd/%s hello
 
 ## Building
 
-	go build -o ./%s .
+	go build -o ./%s ./cmd/%s
 
 ## Testing
 
 	go test ./...
-`, name, name)
+`, name, slug, slug, slug)
 }
 
 func cliConfigTemplate() string {
