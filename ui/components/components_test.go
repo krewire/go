@@ -119,6 +119,9 @@ func TestCodeAndTerminalHideScrollbarsByDefault(t *testing.T) {
 		if !strings.Contains(src, "scrollbar-width: none;") {
 			t.Errorf("%s.kiw must set scrollbar-width: none by default", name)
 		}
+		if !strings.Contains(src, "scrollbar-color: transparent transparent;") {
+			t.Errorf("%s.kiw must reset scrollbar-color to transparent by default", name)
+		}
 		if !strings.Contains(src, "::-webkit-scrollbar") || !strings.Contains(src, "display: none;") {
 			t.Errorf("%s.kiw must hide ::-webkit-scrollbar by default", name)
 		}

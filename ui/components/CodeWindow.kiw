@@ -137,6 +137,7 @@ html[data-theme="dark"] .code-window-bar,
   overflow-x: auto;
   line-height: 1.65;
   scrollbar-width: none;
+  scrollbar-color: transparent transparent;
   -ms-overflow-style: none;
 }
 .code-window-pre::-webkit-scrollbar {
@@ -161,6 +162,7 @@ html[data-theme="dark"] .code-window-bar,
   white-space: pre;
   display: block;
   scrollbar-width: none;
+  scrollbar-color: transparent transparent;
   -ms-overflow-style: none;
 }
 .code-window-code::-webkit-scrollbar {

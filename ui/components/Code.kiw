@@ -13,6 +13,7 @@
   padding: 0.1em 0.35em;
   white-space: nowrap;
   scrollbar-width: none;
+  scrollbar-color: transparent transparent;
   -ms-overflow-style: none;
 }
 .code::-webkit-scrollbar {

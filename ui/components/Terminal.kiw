@@ -19,7 +19,7 @@
     </if>
   </div>
   </if>
-  <div class="terminal-body flex items-center gap-2 sm:gap-2.5 px-3 py-2 sm:px-3.5 sm:py-2.5 lg:px-4 lg:py-3 overflow-x-auto min-w-0">
+  <div class="terminal-body flex items-center gap-2 sm:gap-2.5 px-3 py-2 sm:px-3.5 sm:py-2.5 lg:px-4 lg:py-3 overflow-x-hidden min-w-0">
     <span class="terminal-prompt font-mono font-black {promptColor == 'muted' ? 'text-[#8fa2bc]' : 'text-[#10b981]'} text-sm shrink-0 select-none"><if={prompt}>{prompt}<else>$</if></span>
     <code class="terminal-code font-mono text-xs sm:text-[13px] font-bold text-[#fafaf9] whitespace-nowrap overflow-x-auto flex-1 min-w-0"><if={command}>{command}<else if={body}>{body}</if></code>
     <if={(!title && (command || body) && !hideCopy)}>
@@ -105,7 +105,9 @@ html[data-theme="dark"] .terminal-bar,
 .terminal-body {
   box-sizing: border-box;
   width: 100%;
+  overflow-x: hidden;
   scrollbar-width: none;
+  scrollbar-color: transparent transparent;
   -ms-overflow-style: none;
 }
 .terminal-body::-webkit-scrollbar {
@@ -121,6 +123,7 @@ html[data-theme="dark"] .terminal-bar,
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   line-height: 1.4;
   scrollbar-width: none;
+  scrollbar-color: transparent transparent;
   -ms-overflow-style: none;
 }
 .terminal-code::-webkit-scrollbar {
