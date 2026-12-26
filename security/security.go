@@ -58,14 +58,52 @@ var (
 	RequireFeature         = license.RequireFeature
 )
 
-// HTTP security & CSRF.
+// HTTP security, CSRF, bot detection, and honeypot protection.
 type (
 	CSRFOptions     = sec.CSRFOptions
 	SecurityOptions = sec.SecurityOptions
+	BotAction       = sec.BotAction
+	BotEvent        = sec.BotEvent
+	BotOptions      = sec.BotOptions
+	BotOption       = sec.BotOption
+	HoneypotOptions = sec.HoneypotOptions
+	HoneypotOption  = sec.HoneypotOption
+)
+
+const (
+	BotActionLog    = sec.BotActionLog
+	BotActionBlock  = sec.BotActionBlock
+	BotActionSilent = sec.BotActionSilent
 )
 
 var (
-	CSRF            = sec.CSRF
-	CSRFFrom        = sec.CSRFFrom
-	SecurityHeaders = sec.SecurityHeaders
+	CSRF                   = sec.CSRF
+	CSRFFrom               = sec.CSRFFrom
+	SecurityHeaders        = sec.SecurityHeaders
+	BotDetector            = sec.BotDetector
+	BotEventFrom           = sec.BotEventFrom
+	WithBotAction          = sec.WithBotAction
+	WithBotBlockStatus     = sec.WithBotBlockStatus
+	WithBotThreshold       = sec.WithBotThreshold
+	WithBotUserAgents      = sec.WithBotUserAgents
+	WithBotExtraUserAgents = sec.WithBotExtraUserAgents
+	WithBotAllowUserAgents = sec.WithBotAllowUserAgents
+	WithBotTrapPaths       = sec.WithBotTrapPaths
+	WithBotSkipPaths       = sec.WithBotSkipPaths
+	WithBotFlagMissingUA   = sec.WithBotFlagMissingUA
+	WithBotLogger          = sec.WithBotLogger
+	WithBotKeyFunc         = sec.WithBotKeyFunc
+	WithBotOnDetect        = sec.WithBotOnDetect
+	WithBotCustomDetector  = sec.WithBotCustomDetector
+	Honeypot               = sec.Honeypot
+	HoneypotTimestamp      = sec.HoneypotTimestamp
+	WithHoneypotField      = sec.WithHoneypotField
+	WithHoneypotTimestamp  = sec.WithHoneypotTimestamp
+	WithHoneypotSecret     = sec.WithHoneypotSecret
+	WithHoneypotAction     = sec.WithHoneypotAction
+	WithHoneypotStatus     = sec.WithHoneypotStatus
+	WithHoneypotMethods    = sec.WithHoneypotMethods
+	WithHoneypotLogger     = sec.WithHoneypotLogger
+	WithHoneypotKeyFunc    = sec.WithHoneypotKeyFunc
+	WithHoneypotOnDetect   = sec.WithHoneypotOnDetect
 )
