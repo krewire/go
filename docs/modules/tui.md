@@ -1,10 +1,10 @@
 # Package Reference: `tui`
 
-Import: `github.com/krewire/tui`
+Import: `github.com/krewire/ui/tui`
 
 ## 1. Purpose & Architecture
 
-The `tui` package (maintained in `github.com/krewire/tui`) is the Terminal UI application builder powering the `krew` CLI tool. It provides command dispatching, flag parsing, subcommands, interactive terminal spinners, styled banners, progress bars, and Levenshtein-based typo suggestions with minimal dependencies.
+The `tui` package (maintained in `github.com/krewire/ui/tui`) is the Terminal UI application builder powering the `krew` CLI tool. It provides command dispatching, flag parsing, subcommands, interactive terminal spinners, styled banners, progress bars, and Levenshtein-based typo suggestions with minimal dependencies.
 
 For detailed TUI architecture and examples, see [Web UI & Terminal UI Guide](./web-runtime/ui-tui.md).
 
@@ -29,7 +29,7 @@ package main
 import (
     "context"
     "os"
-    "github.com/krewire/tui"
+    "github.com/krewire/ui/tui"
 )
 
 func main() {
