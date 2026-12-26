@@ -12,6 +12,7 @@ import (
 	"html"
 	"html/template"
 	"net/http"
+	"net/url"
 	"strings"
 )
 
@@ -27,6 +28,8 @@ type Package struct {
 	ImportPath  string `json:"import_path,omitempty"`
 	TarballURL  string `json:"tarball_url,omitempty"`
 	SHA256      string `json:"sha256,omitempty"`
+	Shasum      string `json:"shasum,omitempty"`
+	Integrity   string `json:"integrity,omitempty"`
 	Description string `json:"description,omitempty"`
 }
 
@@ -249,20 +252,34 @@ func (s *Server) handleGoVanity(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleNPM(w http.ResponseWriter, r *http.Request) {
-	name := strings.TrimPrefix(r.URL.Path, "/npm/")
+	rawPath := r.URL.EscapedPath()
+	if rawPath == "" {
+		rawPath = r.URL.Path
+	}
+	name := strings.TrimPrefix(rawPath, "/npm/")
 	name = strings.Trim(name, "/")
+	if unescaped, err := url.PathUnescape(name); err == nil {
+		name = unescaped
+	}
 	versions := make(map[string]any)
 	latest := ""
 	desc := ""
 	for _, pkg := range s.packages {
 		if pkg.Lang == "npm" && pkg.Name == name {
+			dist := map[string]any{
+				"tarball": pkg.TarballURL,
+			}
+			if pkg.Shasum != "" {
+				dist["shasum"] = pkg.Shasum
+			}
+			if pkg.Integrity != "" {
+				dist["integrity"] = pkg.Integrity
+			}
 			versions[pkg.Version] = map[string]any{
 				"name":        pkg.Name,
 				"version":     pkg.Version,
 				"description": pkg.Description,
-				"dist": map[string]any{
-					"tarball": pkg.TarballURL,
-				},
+				"dist":        dist,
 			}
 			latest = pkg.Version
 			desc = pkg.Description

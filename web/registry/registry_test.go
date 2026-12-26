@@ -14,7 +14,7 @@ func testServer() *Server {
 		FaviconSVG:    []byte("<svg></svg>"),
 		Packages: []Package{
 			{Lang: "go", Name: "core/errors", Version: "v0.1.0", ImportPath: "pkg.krewire.com/go/core/errors", RepoURL: "https://github.com/krewire/go"},
-			{Lang: "npm", Name: "@krewire/core", Version: "0.1.0", TarballURL: "https://pkg.krewire.com/npm/@krewire/core/-/core-0.1.0.tgz"},
+			{Lang: "npm", Name: "@krewire/core", Version: "0.1.0", TarballURL: "https://pkg.krewire.com/npm/@krewire/core/-/core-0.1.0.tgz", Shasum: "abc123", Integrity: "sha512-deadbeef"},
 			{Lang: "php", Name: "krewire/core", Version: "0.1.0", RepoURL: "https://github.com/krewire/php.git"},
 			{Lang: "py", Name: "krewire-core", Version: "0.1.0", TarballURL: "https://pkg.krewire.com/py/files/krewire-core-0.1.0.tar.gz", SHA256: "deadbeef"},
 		},
@@ -34,6 +34,7 @@ func TestRegistryEndpoints(t *testing.T) {
 		{"/v1/index.json", `"pkg.krewire.com"`},
 		{"/go/core/errors?go-get=1", `<meta name="go-import" content="pkg.krewire.com/go/core/errors git https://github.com/krewire/go.git">`},
 		{"/npm/@krewire/core", `"latest":"0.1.0"`},
+		{"/npm/@krewire%2fcore", `"integrity":"sha512-deadbeef"`},
 		{"/rs/index/config.json", `"dl":"https://pkg.krewire.com/rs/crates/{crate}/{version}/download"`},
 		{"/php/packages.json", `"krewire/core"`},
 		{"/py/simple/", `<a href="/py/simple/krewire-core/">krewire-core</a>`},
