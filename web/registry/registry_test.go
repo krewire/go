@@ -33,6 +33,8 @@ func TestRegistryEndpoints(t *testing.T) {
 		{"/healthz", `"status":"ok"`},
 		{"/v1/index.json", `"pkg.krewire.com"`},
 		{"/go/core/errors?go-get=1", `<meta name="go-import" content="pkg.krewire.com/go/core/errors git https://github.com/krewire/go.git">`},
+		{"/ts/@krewire/core", `"latest":"0.1.0"`},
+		{"/ts/@krewire%2fcore", `"integrity":"sha512-deadbeef"`},
 		{"/npm/@krewire/core", `"latest":"0.1.0"`},
 		{"/npm/@krewire%2fcore", `"integrity":"sha512-deadbeef"`},
 		{"/rs/index/config.json", `"dl":"https://pkg.krewire.com/rs/crates/{crate}/{version}/download"`},

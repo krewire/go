@@ -103,7 +103,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]any{"domain": s.domain, "packages": s.packages})
 	case strings.HasPrefix(p, "/go/"):
 		s.handleGoVanity(w, r)
-	case strings.HasPrefix(p, "/npm/"):
+	case strings.HasPrefix(p, "/ts/"), strings.HasPrefix(p, "/npm/"):
 		s.handleNPM(w, r)
 	case p == "/rs/index/config.json":
 		s.handleCargoConfig(w)
@@ -127,7 +127,7 @@ func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 	}
 	order := []langMeta{
 		{"go", "Go Modules", "go get pkg.krewire.com/go/<package>"},
-		{"npm", "TypeScript / npm", "@krewire:registry=https://pkg.krewire.com/npm/"},
+		{"npm", "TypeScript / npm", "@krewire:registry=https://pkg.krewire.com/ts/"},
 		{"rs", "Rust Crates", "sparse+https://pkg.krewire.com/rs/index/"},
 		{"php", "PHP Composer", "https://pkg.krewire.com/php/packages.json"},
 		{"py", "Python Packages", "https://pkg.krewire.com/py/simple/"},
@@ -256,7 +256,10 @@ func (s *Server) handleNPM(w http.ResponseWriter, r *http.Request) {
 	if rawPath == "" {
 		rawPath = r.URL.Path
 	}
-	name := strings.TrimPrefix(rawPath, "/npm/")
+	name := strings.TrimPrefix(rawPath, "/ts/")
+	if name == rawPath {
+		name = strings.TrimPrefix(rawPath, "/npm/")
+	}
 	name = strings.Trim(name, "/")
 	if unescaped, err := url.PathUnescape(name); err == nil {
 		name = unescaped
