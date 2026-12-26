@@ -48,3 +48,14 @@ func TestDesugarComponent_HTMLEntitiesAndASCIICodes(t *testing.T) {
 		t.Errorf("subtitle prop = %q, want %q", got, want)
 	}
 }
+
+func TestDesugarComponent_MultiMustacheAttribute(t *testing.T) {
+	out, call := desugarComponent("Button", `Href="{{$.Prefix}}/paths/{{$pc.Path.Slug}}" ariaLabel="{{$.T.ViewPath}} {{$pc.Path.Title}}"`, "", "")
+	if got, want := call.Props["Href"], "{{$.Prefix}}/paths/{{$pc.Path.Slug}}"; got != want {
+		t.Errorf("Href prop = %q, want %q", got, want)
+	}
+	wantOut := `{{component "Button" (dict "Href" "{{$.Prefix}}/paths/{{$pc.Path.Slug}}" "ariaLabel" "{{$.T.ViewPath}} {{$pc.Path.Title}}" "__ctx" $)}}`
+	if out != wantOut {
+		t.Errorf("desugared = %s, want %s", out, wantOut)
+	}
+}

@@ -1,5 +1,5 @@
 <if={href}>
-  <a href="{href}" class="{{class "btn" .Variant "primary" .Size "md" .Class}}" id?={id} title?={title} target?={target} rel?={target ? 'noopener' : ''} download?={download} role?={role} tabindex?={tabIndex} aria-label?={ariaLabel} aria-current?={ariaCurrent} {disabled ? 'aria-disabled="true" tabindex="-1"' : ''} data-i18n?={dataI18n} data-component="Button">
+  <a href="{href}" class="{{class "btn" .Variant "primary" .Size "md" .Class}}" id?={id} title?={title} target?={target} rel?={rel} {!rel && target ? 'rel="noopener"' : ''} download?={download} role?={role} tabindex?={tabIndex} aria-label?={ariaLabel} aria-current?={ariaCurrent} {disabled ? 'aria-disabled="true" tabindex="-1"' : ''} data-i18n?={dataI18n} data-component="Button">
     <if={body}>
       {body}
     <else>

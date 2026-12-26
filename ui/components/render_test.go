@@ -100,7 +100,7 @@ func TestRenderer_LoopVarAndRootInsideNestedComponents(t *testing.T) {
   <Card Class="p-4">
     <strong>{item.Name}</strong>
     <Badge Variant="neutral">{item.Kind}</Badge>
-    <Button Variant="primary" Size="sm" Href="https://{{$item.Slug}}.{{$.BaseDomain}}">Open</Button>
+    <Button Variant="primary" Size="sm" Href="https://{{$item.Slug}}.{{$.BaseDomain}}" Rel="noopener">Open</Button>
   </Card>
 </for>`
 	mod, err := kiw.ParseKiw(src)
@@ -120,6 +120,7 @@ func TestRenderer_LoopVarAndRootInsideNestedComponents(t *testing.T) {
 		`Orders API`,
 		`>service</span>`,
 		`href="https://orders.krewire.app"`,
+		`rel="noopener"`,
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("missing %q in:\n%s", want, out)

@@ -175,9 +175,11 @@ func desugarComponentScoped(name, attrStr, bodyContent, raw string, loopVars map
 			isExpr := false
 			if len(sm) > 2 && sm[2] != "" {
 				val = sm[2]
-				if strings.HasPrefix(val, "{{") && strings.HasSuffix(val, "}}") && !strings.Contains(val[2:len(val)-2], "}}") {
-					val = strings.TrimSpace(val[2 : len(val)-2])
-					isExpr = true
+				if strings.HasPrefix(val, "{{") && strings.HasSuffix(val, "}}") {
+					if !strings.Contains(val[2:len(val)-2], "}}") {
+						val = strings.TrimSpace(val[2 : len(val)-2])
+						isExpr = true
+					}
 				} else if strings.HasPrefix(val, "{") && strings.HasSuffix(val, "}") {
 					val = strings.TrimSpace(val[1 : len(val)-1])
 					isExpr = true
