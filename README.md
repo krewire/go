@@ -35,7 +35,7 @@ Modules under `go/` must **never** import `krew/`, `krewire/`, or product reposi
 | `ai/` | `pkg.krewire.com/go/ai` | `conformance`, `core`, `memory`, `persona`, `providers`, `sdlc`, `tools` |
 | `mcp/` | `pkg.krewire.com/go/mcp` | `auth`, `server` |
 | `testing/` | `pkg.krewire.com/go/testing` | Assertions, `browser`, `gotest`, `http`, `mutate`, `perturb`, `quarantine`, `synctime`, `ui` |
-| `app/` | `pkg.krewire.com/go/app` | Composite application runtime (`config`, `data`, `http`, `infra`, `mail`, `scaffold`, `security`, `testkit`, `tui`, `ui`, `worker`) |
+| `app/` | `pkg.krewire.com/go/app` | Composite application runtime (`config`, `data`, `http`, `infra`, `mail`, `security`, `term`, `testkit`, `view`, `worker`; deprecated shims: `ui`, `tui`) |
 
 Internal repository conformance/toolchain helpers live under `internal/devtools/` and are not part of the public library surface.
 
