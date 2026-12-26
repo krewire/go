@@ -1,4 +1,4 @@
-package ui_test
+package view_test
 
 import (
 	"context"
@@ -6,7 +6,7 @@ import (
 	"testing"
 	"testing/fstest"
 
-	appui "pkg.krewire.com/go/app/ui"
+	appui "pkg.krewire.com/go/app/view"
 	"pkg.krewire.com/go/tui"
 	"pkg.krewire.com/go/tui/core/prompt"
 	"pkg.krewire.com/go/ui/node"

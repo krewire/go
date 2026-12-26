@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"os"
 
-	"pkg.krewire.com/go/app/ui"
+	"pkg.krewire.com/go/app/view"
 	web "pkg.krewire.com/go/web/server"
 )
 
@@ -21,12 +21,12 @@ func (a *Application) WithMigrations(fsys fs.FS) *Application {
 func (a *Application) WithViews(fsys fs.FS) *Application {
 	a.views = fsys
 	if fsys != nil {
-		a.viewEngine = ui.NewViewEngine(fsys)
+		a.viewEngine = view.NewViewEngine(fsys)
 		a.viewRenderer = a.viewEngine.Render
 		if a.renderers == nil {
-			a.renderers = ui.NewRendererRegistry()
+			a.renderers = view.NewRendererRegistry()
 		}
-		ui.RegisterDefaultEngines(a.renderers, fsys)
+		view.RegisterDefaultEngines(a.renderers, fsys)
 		a.attachConfiguredSSR()
 		a.container.Bind("views", fsys)
 		a.container.Bind("view_renderer", a.viewRenderer)
@@ -36,14 +36,14 @@ func (a *Application) WithViews(fsys fs.FS) *Application {
 }
 
 // Renderers returns the frontend-agnostic RendererRegistry.
-func (a *Application) Renderers() *ui.RendererRegistry {
+func (a *Application) Renderers() *view.RendererRegistry {
 	return a.renderers
 }
 
 // UseRenderer registers one or more frontend-agnostic view Renderer adapters.
-func (a *Application) UseRenderer(renderers ...ui.Renderer) *Application {
+func (a *Application) UseRenderer(renderers ...view.Renderer) *Application {
 	if a.renderers == nil {
-		a.renderers = ui.NewRendererRegistry()
+		a.renderers = view.NewRendererRegistry()
 	}
 	for _, r := range renderers {
 		if r != nil {
@@ -56,33 +56,33 @@ func (a *Application) UseRenderer(renderers ...ui.Renderer) *Application {
 
 // RenderViewResult renders a frontend-agnostic View via the active
 // RendererRegistry or viewRenderer fallback.
-func (a *Application) RenderViewResult(ctx context.Context, view ui.View) (ui.RenderResult, error) {
-	if view.Engine == "" && a.viewRenderer != nil {
+func (a *Application) RenderViewResult(ctx context.Context, v view.View) (view.RenderResult, error) {
+	if v.Engine == "" && a.viewRenderer != nil {
 		// Honor custom viewRenderer hook when no explicit engine override is requested
 		if a.renderers == nil {
-			html, err := a.viewRenderer(view.Name, view.Data)
-			return ui.RenderResult{HTML: html, ContentType: "text/html; charset=utf-8", State: view.Data, Refresh: view.Refresh, Fragment: view.Fragment}, err
+			html, err := a.viewRenderer(v.Name, v.Data)
+			return view.RenderResult{HTML: html, ContentType: "text/html; charset=utf-8", State: v.Data, Refresh: v.Refresh, Fragment: v.Fragment}, err
 		}
 	}
 	if a.renderers != nil {
-		engine := view.Engine
+		engine := v.Engine
 		if engine == "" {
-			engine = ui.DetectEngine(view.Name)
+			engine = view.DetectEngine(v.Name)
 		}
 		if _, ok := a.renderers.Resolve(engine); ok {
-			return a.renderers.Render(ctx, view)
+			return a.renderers.Render(ctx, v)
 		}
 	}
-	html, err := a.View(view.Name, view.Data)
+	html, err := a.View(v.Name, v.Data)
 	if err != nil {
-		return ui.RenderResult{}, err
+		return view.RenderResult{}, err
 	}
-	return ui.RenderResult{
+	return view.RenderResult{
 		HTML:        html,
 		ContentType: "text/html; charset=utf-8",
-		State:       view.Data,
-		Refresh:     view.Refresh,
-		Fragment:    view.Fragment,
+		State:       v.Data,
+		Refresh:     v.Refresh,
+		Fragment:    v.Fragment,
 	}, nil
 }
 
@@ -111,7 +111,7 @@ func (a *Application) View(name string, data any) (string, error) {
 	if a.viewEngine != nil {
 		return a.viewEngine.Render(name, data)
 	}
-	return ui.NewViewEngine(a.views).Render(name, data)
+	return view.NewViewEngine(a.views).Render(name, data)
 }
 
 // RenderView renders a named view, automatically injects the CSRF token from
@@ -123,7 +123,7 @@ func (a *Application) RenderView(w http.ResponseWriter, r *http.Request, name st
 		return err
 	}
 	if r != nil {
-		html = ui.InjectCSRF(html, web.CSRFFrom(r.Context()))
+		html = view.InjectCSRF(html, web.CSRFFrom(r.Context()))
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(http.StatusOK)

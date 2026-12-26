@@ -9,7 +9,7 @@ import (
 	appkernel "pkg.krewire.com/go/app/kernel"
 	appsec "pkg.krewire.com/go/app/security"
 	appterm "pkg.krewire.com/go/app/term"
-	appui "pkg.krewire.com/go/app/ui"
+	appview "pkg.krewire.com/go/app/view"
 	corelog "pkg.krewire.com/go/core/log"
 	"pkg.krewire.com/go/core/service"
 	"pkg.krewire.com/go/messaging/event"
@@ -91,40 +91,40 @@ type (
 
 // Frontend-agnostic view and renderer contracts.
 type (
-	View               = appui.View
-	ViewLifecycle      = appui.ViewLifecycle
-	BaseViewLifecycle  = appui.BaseViewLifecycle
-	ViewPhase          = appui.ViewPhase
-	RefreshMode        = appui.RefreshMode
-	RenderResult       = appui.RenderResult
-	Renderer           = appui.Renderer
-	RendererFunc       = appui.RendererFunc
-	KiwRenderer        = appui.KiwRenderer
-	GoUIRenderer       = appui.GoUIRenderer
-	GoComponentBuilder = appui.GoComponentBuilder
-	MarkdownRenderer   = appui.MarkdownRenderer
-	IslandRenderer     = appui.IslandRenderer
-	BladeRenderer      = appui.BladeRenderer
-	LivewireRenderer   = appui.LivewireRenderer
-	TUIRenderer        = appui.TUIRenderer
+	View               = appview.View
+	ViewLifecycle      = appview.ViewLifecycle
+	BaseViewLifecycle  = appview.BaseViewLifecycle
+	ViewPhase          = appview.ViewPhase
+	RefreshMode        = appview.RefreshMode
+	RenderResult       = appview.RenderResult
+	Renderer           = appview.Renderer
+	RendererFunc       = appview.RendererFunc
+	KiwRenderer        = appview.KiwRenderer
+	GoUIRenderer       = appview.GoUIRenderer
+	GoComponentBuilder = appview.GoComponentBuilder
+	MarkdownRenderer   = appview.MarkdownRenderer
+	IslandRenderer     = appview.IslandRenderer
+	BladeRenderer      = appview.BladeRenderer
+	LivewireRenderer   = appview.LivewireRenderer
+	TUIRenderer        = appview.TUIRenderer
 	TermKernel         = appterm.Kernel
 	TermRouter         = appterm.Router
 	TermContext        = appterm.Context
 	TermCommand        = appterm.Command
 	TermMiddleware     = appterm.Middleware
-	SSRFunc            = appui.SSRFunc
-	SSRRequest         = appui.SSRRequest
-	SSRResponse        = appui.SSRResponse
-	HTTPSSRAdapter     = appui.HTTPSSRAdapter
-	CommandSSRAdapter  = appui.CommandSSRAdapter
-	RendererRegistry   = appui.RendererRegistry
+	SSRFunc            = appview.SSRFunc
+	SSRRequest         = appview.SSRRequest
+	SSRResponse        = appview.SSRResponse
+	HTTPSSRAdapter     = appview.HTTPSSRAdapter
+	CommandSSRAdapter  = appview.CommandSSRAdapter
+	RendererRegistry   = appview.RendererRegistry
 )
 
 // View refresh strategy constants.
 const (
-	RefreshFull    = appui.RefreshFull
-	RefreshPartial = appui.RefreshPartial
-	RefreshStream  = appui.RefreshStream
+	RefreshFull    = appview.RefreshFull
+	RefreshPartial = appview.RefreshPartial
+	RefreshStream  = appview.RefreshStream
 )
 
 // Re-exported constructors and error helpers.
@@ -134,18 +134,18 @@ var (
 	NewBaseEvent             = event.NewBaseEvent
 	NewGate                  = appsec.NewGate
 	ErrForbidden             = appsec.ErrForbidden
-	NewView                  = appui.NewView
-	NewRendererRegistry      = appui.NewRendererRegistry
-	NewGoUIRenderer          = appui.NewGoUIRenderer
-	NewTUIRenderer           = appui.NewTUIRenderer
+	NewView                  = appview.NewView
+	NewRendererRegistry      = appview.NewRendererRegistry
+	NewGoUIRenderer          = appview.NewGoUIRenderer
+	NewTUIRenderer           = appview.NewTUIRenderer
 	NewTermKernel            = appterm.NewKernel
 	NewTermRouter            = appterm.NewRouter
-	NewBladeRenderer         = appui.NewBladeRenderer
-	NewLivewireRenderer      = appui.NewLivewireRenderer
-	NewHTTPSSRAdapter        = appui.NewHTTPSSRAdapter
-	NewCommandSSRAdapter     = appui.NewCommandSSRAdapter
-	DetectViewEngine         = appui.DetectEngine
-	RegisterDefaultRenderers = appui.RegisterDefaultEngines
+	NewBladeRenderer         = appview.NewBladeRenderer
+	NewLivewireRenderer      = appview.NewLivewireRenderer
+	NewHTTPSSRAdapter        = appview.NewHTTPSSRAdapter
+	NewCommandSSRAdapter     = appview.NewCommandSSRAdapter
+	DetectViewEngine         = appview.DetectEngine
+	RegisterDefaultRenderers = appview.RegisterDefaultEngines
 	NewObserverRegistry      = appdata.NewObserverRegistry
 	Adapt                    = apphttp.Adapt
 	BadRequest               = apphttp.BadRequest

@@ -210,9 +210,9 @@ The **Presentation Layer** decouples server-side application data from rendering
 
 Controllers and services pass view names and serializable `ViewModel` payloads to the application view interface (`Application.View` / `Application.RenderView` / `Application.RenderViewResult`), which infers the engine from the file extension (`DetectViewEngine`) and delegates to the registered renderer adapter:
 
-* **Native SSR Templates (`.kiw`):** Zero-runtime server-side rendering via `pkg.krewire.com/go/app/ui.KiwRenderer` with automatic component catalog resolution and POST-form CSRF token injection.
-* **Declarative Go UI (`.go`):** Flutter-style Go component trees rendered via `pkg.krewire.com/go/app/ui.GoUIRenderer` and `pkg.krewire.com/go/ui/node`.
-* **Safe Markdown Content (`.md` / `.markdown`):** Sanitized Markdown-to-HTML rendering via `pkg.krewire.com/go/app/ui.MarkdownRenderer` and `pkg.krewire.com/go/web/markdown`.
+* **Native SSR Templates (`.kiw`):** Zero-runtime server-side rendering via `pkg.krewire.com/go/app/view.KiwRenderer` with automatic component catalog resolution and POST-form CSRF token injection.
+* **Declarative Go UI (`.go`):** Flutter-style Go component trees rendered via `pkg.krewire.com/go/app/view.GoUIRenderer` and `pkg.krewire.com/go/ui/node`.
+* **Safe Markdown Content (`.md` / `.markdown`):** Sanitized Markdown-to-HTML rendering via `pkg.krewire.com/go/app/view.MarkdownRenderer` and `pkg.krewire.com/go/web/markdown`.
 * **External Component & Island Adapters (`.vue`, `.jsx`, `.tsx`, `.astro`, `.svelte`, `.blade.php`, Livewire):** Pluggable `IslandRenderer`, `BladeRenderer` (`.blade.php`), and `LivewireRenderer` (`.livewire.php` / `.livewire.blade.php`) adapters that delegate to real server-side rendering via `HTTPSSRAdapter` (HTTP SSR worker) or `CommandSSRAdapter` (direct executable execution without a shell) when attached via `(*RendererRegistry).AttachSSR`, or emit safe progressive `<krewire-island>` / Livewire `wire:snapshot` hydration envelopes by default.
 
 ### 10.2 Application Phase State Machine (`AppPhase`)
@@ -240,7 +240,7 @@ To keep downward-only dependencies acyclic and allow developers to consume indiv
 
 | Standalone Library | `go/app/*` Runtime Adapter | Why Both Exist |
 | :--- | :--- | :--- |
-| `go/ui` | `go/app/ui` | `go/ui` holds zero-dependency primitives (`.kiw`, `components`, `styles`, `node`); `go/app/ui` composes `go/ui` + `go/web` + `go/tui` into `RendererRegistry`, SSR bridges, CSRF injection, and HTTP asset mounting. |
+| `go/ui` | `go/app/view` | `go/ui` holds zero-dependency UI primitives (`.kiw`, `components`, `styles`, `node`); `go/app/view` composes `go/ui` + `go/web` + `go/tui` into `RendererRegistry`, SSR bridges, CSRF injection, and HTTP asset mounting (`go/app/ui` remains as a deprecated alias shim for backward compatibility). |
 | `go/tui` | `go/app/term` & `go/app/tui` | `go/tui` holds standalone terminal/CLI/screen primitives; `go/app/term` & `go/app/tui` wire them into `Application` as a `PlatformKernel` & `Runner`. |
 | `go/data` | `go/app/data` | `go/data` holds ORM/drivers/repositories; `go/app/data` composes DB opening, `MigrateFS`, cache, and storage into `Application`. |
 | `go/config` | `go/app/config` | `go/config` is the generic YAML+ENV loader; `go/app/config` defines the typed `Application` runtime `Config` struct and 12-Factor normalization/projection. |

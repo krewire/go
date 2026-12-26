@@ -6,7 +6,7 @@ import (
 	"net/http"
 
 	apphttp "pkg.krewire.com/go/app/http"
-	appui "pkg.krewire.com/go/app/ui"
+	appview "pkg.krewire.com/go/app/view"
 	"pkg.krewire.com/go/web/router"
 	web "pkg.krewire.com/go/web/server"
 )
@@ -108,7 +108,7 @@ func (c *BaseController) Render(res *Response, req *Request, view View) error {
 	}
 	html := result.HTML
 	if rawReq != nil && (result.ContentType == "" || result.ContentType == "text/html; charset=utf-8") {
-		html = appui.InjectCSRF(html, web.CSRFFrom(rawReq.Context()))
+		html = appview.InjectCSRF(html, web.CSRFFrom(rawReq.Context()))
 	}
 	if result.ContentType == "application/json" || (html == "" && result.State != nil) {
 		return res.JSON(http.StatusOK, result.State)

@@ -1,4 +1,4 @@
-package ui_test
+package view_test
 
 import (
 	"context"
@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	fwui "pkg.krewire.com/go/app/ui"
+	fwui "pkg.krewire.com/go/app/view"
 	"pkg.krewire.com/go/ui/node"
 	"pkg.krewire.com/go/web/router"
 )

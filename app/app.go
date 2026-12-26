@@ -21,7 +21,7 @@ import (
 	"pkg.krewire.com/go/app/mail"
 	appsec "pkg.krewire.com/go/app/security"
 	appterm "pkg.krewire.com/go/app/term"
-	"pkg.krewire.com/go/app/ui"
+	"pkg.krewire.com/go/app/view"
 	"pkg.krewire.com/go/app/worker"
 	corelog "pkg.krewire.com/go/core/log"
 	orm "pkg.krewire.com/go/data"
@@ -48,9 +48,9 @@ type Application struct {
 	db               *orm.DB
 	migrations       fs.FS
 	views            fs.FS
-	viewEngine       *ui.ViewEngine
+	viewEngine       *view.ViewEngine
 	viewRenderer     func(name string, data any) (string, error)
-	renderers        *ui.RendererRegistry
+	renderers        *view.RendererRegistry
 	storage          data.Storage
 	mailer           mail.Mailer
 	events           event.EventBus
@@ -84,8 +84,8 @@ func New(cfg Config) *Application {
 	memCache := data.NewMemoryCache()
 	eventBus := event.NewBus()
 	authGate := appsec.NewGate()
-	rendererReg := ui.NewRendererRegistry()
-	ui.RegisterDefaultEngines(rendererReg, nil)
+	rendererReg := view.NewRendererRegistry()
+	view.RegisterDefaultEngines(rendererReg, nil)
 	k := kernel.NewKernel(kernel.Options{
 		AppName:              cfg.Name,
 		Environment:          cfg.Environment,

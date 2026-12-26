@@ -1,4 +1,4 @@
-package ui_test
+package view_test
 
 import (
 	"context"
@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	appui "pkg.krewire.com/go/app/ui"
+	appui "pkg.krewire.com/go/app/view"
 )
 
 func TestHTTPSSRAdapterAndRegistryAttach(t *testing.T) {

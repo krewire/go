@@ -1,108 +1,76 @@
-// Package ui is the Layer 4 application runtime presentation adapter inside
-// pkg.krewire.com/go/app. It composes the standalone Layer 5 libraries
-// pkg.krewire.com/go/ui, pkg.krewire.com/go/web, and pkg.krewire.com/go/tui
-// into multi-engine View/Renderer orchestration, SSR bridges, CSRF injection,
-// and static/SSG HTTP mounting.
+// Package ui is a backward-compatible alias shim over pkg.krewire.com/go/app/view.
+//
+// Deprecated: Import pkg.krewire.com/go/app/view directly for new code.
+// Standalone zero-dependency UI primitives live in pkg.krewire.com/go/ui.
 package ui
 
 import (
-	"context"
-	"io/fs"
-	"net/http"
-	"strings"
-
-	"pkg.krewire.com/go/ui/components"
-	"pkg.krewire.com/go/ui/kiw"
-	"pkg.krewire.com/go/ui/node"
-	"pkg.krewire.com/go/web/router"
-	"pkg.krewire.com/go/web/server"
-	"pkg.krewire.com/go/web/server/ssg"
+	"pkg.krewire.com/go/app/view"
 )
 
-// MountSite loads a .kiw site from root and mounts it as the router's fallback handler.
-func MountSite(r *router.Router, root string) (*ssg.Site, error) {
-	site, err := ssg.LoadFromDir(root)
-	if err != nil {
-		return nil, err
-	}
-	h := site.Handler()
-	r.Fallback(func(w http.ResponseWriter, req *http.Request, _ router.Params) {
-		h.ServeHTTP(w, req)
-	})
-	return site, nil
-}
+// Types re-exported from pkg.krewire.com/go/app/view.
+type (
+	ViewEngine         = view.ViewEngine
+	RefreshMode        = view.RefreshMode
+	ViewPhase          = view.ViewPhase
+	View               = view.View
+	RenderResult       = view.RenderResult
+	ViewLifecycle      = view.ViewLifecycle
+	BaseViewLifecycle  = view.BaseViewLifecycle
+	Renderer           = view.Renderer
+	RendererFunc       = view.RendererFunc
+	KiwRenderer        = view.KiwRenderer
+	GoComponentBuilder = view.GoComponentBuilder
+	GoUIRenderer       = view.GoUIRenderer
+	MarkdownRenderer   = view.MarkdownRenderer
+	TUIRenderer        = view.TUIRenderer
+	IslandRenderer     = view.IslandRenderer
+	BladeRenderer      = view.BladeRenderer
+	LivewireRenderer   = view.LivewireRenderer
+	RendererRegistry   = view.RendererRegistry
+	SSRFunc            = view.SSRFunc
+	SSRRequest         = view.SSRRequest
+	SSRResponse        = view.SSRResponse
+	HTTPSSRAdapter     = view.HTTPSSRAdapter
+	CommandSSRAdapter  = view.CommandSSRAdapter
+)
 
-// ServeStaticDir mounts a directory of static assets under prefix.
-func ServeStaticDir(r *router.Router, prefix, dir string) {
-	r.Static(prefix, dir)
-}
+// Constants re-exported from pkg.krewire.com/go/app/view.
+const (
+	RefreshFull        = view.RefreshFull
+	RefreshPartial     = view.RefreshPartial
+	RefreshStream      = view.RefreshStream
+	PhaseMount         = view.PhaseMount
+	PhaseBoot          = view.PhaseBoot
+	PhaseHydrate       = view.PhaseHydrate
+	PhaseBeforeUpdate  = view.PhaseBeforeUpdate
+	PhaseOnUpdate      = view.PhaseOnUpdate
+	PhaseAfterUpdate   = view.PhaseAfterUpdate
+	DefaultSSRTimeout  = view.DefaultSSRTimeout
+	DefaultSSRMaxBytes = view.DefaultSSRMaxBytes
+)
 
-// ServeStaticFS mounts an fs.FS of static assets under prefix.
-func ServeStaticFS(r *router.Router, prefix string, fsys fs.FS) {
-	r.StaticFS(prefix, fsys)
-}
-
-// BuildSite compiles a .kiw site from root into bundled static artifacts in outDir.
-func BuildSite(root, outDir string) ([]string, error) {
-	site, err := ssg.LoadFromDir(root)
-	if err != nil {
-		return nil, err
-	}
-	site.WithBundle(true)
-	written, err := site.Build(outDir)
-	if err != nil {
-		return nil, err
-	}
-	bundled := site.WriteBundleAssets(outDir)
-	return append(written, bundled...), nil
-}
-
-// RenderNode renders a Krewire UI node tree into HTML.
-func RenderNode(ctx context.Context, n node.Node) (string, error) {
-	return node.RenderToString(ctx, n)
-}
-
-// RegisterViews registers the built-in Krewire UI component catalog and any
-// custom *.kiw files from fsys on a, serving their collected styles at
-// /assets/style.css. Custom views with the same name override built-in ones.
-func RegisterViews(a *web.App, fsys fs.FS) error {
-	var css strings.Builder
-	if err := registerKiwFS(a, components.FS, &css); err != nil {
-		return err
-	}
-	if fsys != nil {
-		if err := registerKiwFS(a, fsys, &css); err != nil {
-			return err
-		}
-	}
-	a.Asset("assets/style.css", css.String())
-	return nil
-}
-
-func registerKiwFS(a *web.App, fsys fs.FS, css *strings.Builder) error {
-	names, err := fs.Glob(fsys, "*.kiw")
-	if err != nil {
-		return err
-	}
-	for _, name := range names {
-		src, err := fs.ReadFile(fsys, name)
-		if err != nil {
-			return err
-		}
-		mod, err := kiw.ParseKiw(string(src))
-		if err != nil {
-			return err
-		}
-		style := strings.Join(mod.Styles, "\n")
-		if style != "" {
-			css.WriteString(style)
-			css.WriteByte('\n')
-		}
-		a.Component(ssg.Component{
-			Name:  strings.TrimSuffix(name, ".kiw"),
-			Body:  mod.Body,
-			Style: style,
-		})
-	}
-	return nil
-}
+// Variables and functions re-exported from pkg.krewire.com/go/app/view.
+var (
+	SupportedViewEngines   = view.SupportedViewEngines
+	InjectCSRF             = view.InjectCSRF
+	NewViewEngine          = view.NewViewEngine
+	MountSite              = view.MountSite
+	ServeStaticDir         = view.ServeStaticDir
+	ServeStaticFS          = view.ServeStaticFS
+	BuildSite              = view.BuildSite
+	RenderNode             = view.RenderNode
+	RegisterViews          = view.RegisterViews
+	MountAssets            = view.MountAssets
+	ServeLanding           = view.ServeLanding
+	NewView                = view.NewView
+	NewRendererRegistry    = view.NewRendererRegistry
+	DetectEngine           = view.DetectEngine
+	NewGoUIRenderer        = view.NewGoUIRenderer
+	NewTUIRenderer         = view.NewTUIRenderer
+	NewBladeRenderer       = view.NewBladeRenderer
+	NewLivewireRenderer    = view.NewLivewireRenderer
+	NewHTTPSSRAdapter      = view.NewHTTPSSRAdapter
+	NewCommandSSRAdapter   = view.NewCommandSSRAdapter
+	RegisterDefaultEngines = view.RegisterDefaultEngines
+)
