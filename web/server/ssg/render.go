@@ -315,10 +315,18 @@ func explain(file, name, raw string, funcs template.FuncMap, err error) error {
 // makes nesting work, and is a no-op for a body with no actions in it.
 func (s *Site) componentDict(values ...any) (map[string]any, error) {
 	var ctx any
+	var vars map[string]any
 	for i := 0; i+1 < len(values); i += 2 {
-		if k, ok := values[i].(string); ok && k == "__ctx" {
+		k, ok := values[i].(string)
+		if !ok {
+			continue
+		}
+		if k == "__ctx" {
 			ctx = values[i+1]
-			break
+		} else if k == "__vars" {
+			if vm, ok := values[i+1].(map[string]any); ok {
+				vars = vm
+			}
 		}
 	}
 	m := make(map[string]any, len(values))
@@ -327,14 +335,14 @@ func (s *Site) componentDict(values ...any) (map[string]any, error) {
 		if !ok {
 			return nil, fmt.Errorf("dict: key must be string, got %T", values[i])
 		}
-		if k == "__ctx" {
+		if k == "__ctx" || k == "__vars" {
 			continue
 		}
 		var val any = values[i+1]
 		if src, ok := values[i+1].(string); ok {
 			isHTMLSlot := k == "Body" || strings.Contains(src, "<")
 			if isHTMLSlot || strings.Contains(src, "{{") {
-				rendered, err := s.renderFragmentCtx(src, ctx)
+				rendered, err := s.renderFragmentCtx(src, ctx, vars)
 				if err != nil {
 					if isHTMLSlot {
 						val = template.HTML(src)
@@ -360,17 +368,35 @@ func (s *Site) componentDict(values ...any) (map[string]any, error) {
 // adding to the set would redefine the shared root template while it is being
 // executed. It reuses the site's func map, so `component` and friends resolve.
 func (s *Site) renderFragment(src string) (template.HTML, error) {
-	return s.renderFragmentCtx(src, nil)
+	return s.renderFragmentCtx(src, nil, nil)
 }
 
-func (s *Site) renderFragmentCtx(src string, ctx any) (template.HTML, error) {
+func (s *Site) renderFragmentCtx(src string, ctx any, vars map[string]any) (template.HTML, error) {
 	if !strings.Contains(src, "{{") {
 		return template.HTML(src), nil
 	}
 	if err := s.prepare(); err != nil {
 		return "", err
 	}
-	frag, err := template.New("fragment").Funcs(s.templateFns).Parse(src)
+	fragFuncs := s.templateFns
+	if len(vars) > 0 {
+		fragFuncs = make(template.FuncMap, len(s.templateFns)+1)
+		for k, v := range s.templateFns {
+			fragFuncs[k] = v
+		}
+		fragFuncs["__var"] = func(name string) any { return vars[name] }
+		var names []string
+		for k := range vars {
+			names = append(names, k)
+		}
+		sort.Strings(names)
+		var hdr strings.Builder
+		for _, k := range names {
+			fmt.Fprintf(&hdr, "{{$%s := __var %q}}", k, k)
+		}
+		src = hdr.String() + src
+	}
+	frag, err := template.New("fragment").Funcs(fragFuncs).Parse(src)
 	if err != nil {
 		return "", fmt.Errorf("ssg: component body: %w", err)
 	}

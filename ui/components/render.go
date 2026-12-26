@@ -146,10 +146,18 @@ func (r *Renderer) componentDict(values ...any) (map[string]any, error) {
 		return nil, fmt.Errorf("dict: expected even number of arguments, got %d", len(values))
 	}
 	var ctx any
+	var vars map[string]any
 	for i := 0; i < len(values); i += 2 {
-		if k, ok := values[i].(string); ok && k == "__ctx" {
+		k, ok := values[i].(string)
+		if !ok {
+			continue
+		}
+		if k == "__ctx" {
 			ctx = values[i+1]
-			break
+		} else if k == "__vars" {
+			if vm, ok := values[i+1].(map[string]any); ok {
+				vars = vm
+			}
 		}
 	}
 	m := make(map[string]any, len(values))
@@ -158,14 +166,14 @@ func (r *Renderer) componentDict(values ...any) (map[string]any, error) {
 		if !ok {
 			return nil, fmt.Errorf("dict: key must be string, got %T", values[i])
 		}
-		if k == "__ctx" {
+		if k == "__ctx" || k == "__vars" {
 			continue
 		}
 		val := values[i+1]
 		if src, ok := values[i+1].(string); ok {
 			isHTMLSlot := k == "Body" || strings.Contains(src, "<")
 			if isHTMLSlot || strings.Contains(src, "{{") {
-				rendered, err := r.renderFragment(src, ctx)
+				rendered, err := r.renderFragment(src, ctx, vars)
 				if err != nil {
 					if isHTMLSlot {
 						val = template.HTML(src)
@@ -184,11 +192,29 @@ func (r *Renderer) componentDict(values ...any) (map[string]any, error) {
 	return m, nil
 }
 
-func (r *Renderer) renderFragment(src string, ctx any) (template.HTML, error) {
+func (r *Renderer) renderFragment(src string, ctx any, vars map[string]any) (template.HTML, error) {
 	if !strings.Contains(src, "{{") {
 		return template.HTML(src), nil
 	}
-	frag, err := template.New("fragment").Funcs(r.funcs).Parse(src)
+	fragFuncs := r.funcs
+	if len(vars) > 0 {
+		fragFuncs = make(template.FuncMap, len(r.funcs)+1)
+		for k, v := range r.funcs {
+			fragFuncs[k] = v
+		}
+		fragFuncs["__var"] = func(name string) any { return vars[name] }
+		var names []string
+		for k := range vars {
+			names = append(names, k)
+		}
+		sort.Strings(names)
+		var hdr strings.Builder
+		for _, k := range names {
+			fmt.Fprintf(&hdr, "{{$%s := __var %q}}", k, k)
+		}
+		src = hdr.String() + src
+	}
+	frag, err := template.New("fragment").Funcs(fragFuncs).Parse(src)
 	if err != nil {
 		return "", fmt.Errorf("components: fragment parse: %w", err)
 	}

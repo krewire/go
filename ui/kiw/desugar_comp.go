@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"html"
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 )
@@ -268,14 +269,41 @@ func desugarComponentScoped(name, attrStr, bodyContent, raw string, loopVars map
 	}
 
 	needsCtx := false
+	needsRoot := false
+	hasDotExpr := false
+	var referencedVars []string
+	varSet := map[string]bool{}
 	for _, p := range dictPairs {
 		if strings.Contains(p, "{{") {
 			needsCtx = true
-			break
+			if strings.Contains(p, "$.") {
+				needsRoot = true
+			}
+			if strings.Contains(p, "{{.") || strings.Contains(p, "{{ .") {
+				hasDotExpr = true
+			}
+			for v := range loopVars {
+				if !varSet[v] && strings.Contains(p, "$"+v) {
+					varSet[v] = true
+					referencedVars = append(referencedVars, v)
+				}
+			}
 		}
 	}
 	if needsCtx {
-		dictPairs = append(dictPairs, `"__ctx" .`)
+		if needsRoot && !hasDotExpr {
+			dictPairs = append(dictPairs, `"__ctx" $`)
+		} else {
+			dictPairs = append(dictPairs, `"__ctx" .`)
+		}
+		if len(referencedVars) > 0 {
+			sort.Strings(referencedVars)
+			var vp []string
+			for _, v := range referencedVars {
+				vp = append(vp, fmt.Sprintf("%q $%s", v, v))
+			}
+			dictPairs = append(dictPairs, fmt.Sprintf(`"__vars" (dict %s)`, strings.Join(vp, " ")))
+		}
 	}
 
 	if isDynamicTag && dynamicTarget != "" {

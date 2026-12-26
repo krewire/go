@@ -82,6 +82,51 @@ func TestRenderer_StaticNestedAndDynamic(t *testing.T) {
 	}
 }
 
+func TestRenderer_LoopVarAndRootInsideNestedComponents(t *testing.T) {
+	r, err := components.NewRenderer(nil)
+	if err != nil {
+		t.Fatalf("NewRenderer: %v", err)
+	}
+	type project struct {
+		Name string
+		Slug string
+		Kind string
+	}
+	data := map[string]any{
+		"BaseDomain": "krewire.app",
+		"Projects":   []project{{Name: "Orders API", Slug: "orders", Kind: "service"}},
+	}
+	src := `<for item in={Projects}>
+  <Card Class="p-4">
+    <strong>{item.Name}</strong>
+    <Badge Variant="neutral">{item.Kind}</Badge>
+    <Button Variant="primary" Size="sm" Href="https://{{$item.Slug}}.{{$.BaseDomain}}">Open</Button>
+  </Card>
+</for>`
+	mod, err := kiw.ParseKiw(src)
+	if err != nil {
+		t.Fatalf("ParseKiw: %v", err)
+	}
+	tmpl, err := r.Parse("projects", mod.Body)
+	if err != nil {
+		t.Fatalf("Parse: %v\nbody:\n%s", err, mod.Body)
+	}
+	var buf bytes.Buffer
+	if err := tmpl.Execute(&buf, data); err != nil {
+		t.Fatalf("Execute: %v", err)
+	}
+	out := buf.String()
+	for _, want := range []string{
+		`Orders API`,
+		`>service</span>`,
+		`href="https://orders.krewire.app"`,
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("missing %q in:\n%s", want, out)
+		}
+	}
+}
+
 func TestRenderer_UndefinedComponent(t *testing.T) {
 	r, err := components.NewRenderer(nil)
 	if err != nil {
