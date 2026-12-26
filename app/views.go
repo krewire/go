@@ -65,7 +65,11 @@ func (a *Application) RenderViewResult(ctx context.Context, view ui.View) (ui.Re
 		}
 	}
 	if a.renderers != nil {
-		if _, ok := a.renderers.Resolve(view.Engine); ok {
+		engine := view.Engine
+		if engine == "" {
+			engine = ui.DetectEngine(view.Name)
+		}
+		if _, ok := a.renderers.Resolve(engine); ok {
 			return a.renderers.Render(ctx, view)
 		}
 	}

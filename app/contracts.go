@@ -8,6 +8,7 @@ import (
 	apphttp "pkg.krewire.com/go/app/http"
 	appkernel "pkg.krewire.com/go/app/kernel"
 	appsec "pkg.krewire.com/go/app/security"
+	appterm "pkg.krewire.com/go/app/term"
 	appui "pkg.krewire.com/go/app/ui"
 	corelog "pkg.krewire.com/go/core/log"
 	"pkg.krewire.com/go/core/service"
@@ -105,6 +106,12 @@ type (
 	IslandRenderer     = appui.IslandRenderer
 	BladeRenderer      = appui.BladeRenderer
 	LivewireRenderer   = appui.LivewireRenderer
+	TUIRenderer        = appui.TUIRenderer
+	TermKernel         = appterm.Kernel
+	TermRouter         = appterm.Router
+	TermContext        = appterm.Context
+	TermCommand        = appterm.Command
+	TermMiddleware     = appterm.Middleware
 	SSRFunc            = appui.SSRFunc
 	SSRRequest         = appui.SSRRequest
 	SSRResponse        = appui.SSRResponse
@@ -130,6 +137,9 @@ var (
 	NewView                  = appui.NewView
 	NewRendererRegistry      = appui.NewRendererRegistry
 	NewGoUIRenderer          = appui.NewGoUIRenderer
+	NewTUIRenderer           = appui.NewTUIRenderer
+	NewTermKernel            = appterm.NewKernel
+	NewTermRouter            = appterm.NewRouter
 	NewBladeRenderer         = appui.NewBladeRenderer
 	NewLivewireRenderer      = appui.NewLivewireRenderer
 	NewHTTPSSRAdapter        = appui.NewHTTPSSRAdapter

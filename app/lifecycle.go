@@ -230,8 +230,9 @@ func (a *Application) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	a.kernel.Router.ServeHTTP(w, r)
 }
 
-// Run boots the application, listens for OS signals if ctx has none, and serves
-// hardened HTTP until canceled.
+// Run boots the application, resolves the active platform Runner (Web HTTP,
+// Terminal/CLI, Service/Worker, Desktop, Native, Mobile, IoT, or custom),
+// listens for OS signals if ctx has none, and executes until completion.
 func (a *Application) Run(ctx context.Context) error {
-	return a.RunWith(ctx, a.DefaultHTTPRunner())
+	return a.RunWith(ctx, a.Runner())
 }

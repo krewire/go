@@ -221,6 +221,19 @@ The runtime exposes deterministic, thread-safe phase transitions via `(*Applicat
 
 `created` → `before_boot` → `migrating` → `registering` → `booting` → `starting` → `ready` → `draining` → `stopping` → `stopped`.
 
+### 10.3 Platform-Agnostic Targets & Runners (`app.New` → Any Platform)
+
+The same `app.New(cfg)`, `Container`, `AppPhase`, `Provider`, `Plugin`, `EventBus`, `Gate`, `Service`/`Action`, `Repository`/`DB`, and `View`/`Renderer` contracts run across every execution surface. Only the active `Runner` (and its transport kernel / view adapter) changes:
+
+| Target Constant | Default Kernel / Adapter | View Surface |
+| :--- | :--- | :--- |
+| `TargetWeb` (`"web"`) | `app/http.Kernel` (`DefaultHTTPRunner`) | `.kiw`, `.go`, `.md`, `.vue`, `.jsx`, `.tsx`, `.astro`, `.svelte`, `.blade.php`, Livewire |
+| `TargetCLI` (`"cli"`) | `app/term.Kernel` (`DefaultTermRunner`) | `view/tui` (`.tui` / `"tui"` / `"term"` via `TUIRenderer` & `prompt.IO`) |
+| `TargetService` / `TargetWorker` | `DefaultServiceRunner` | Headless background workers, queues, schedulers, event consumers |
+| `TargetDesktop` / `TargetNative` / `TargetMobile` / `TargetIoT` / `TargetCustom` | `PlatformKernel` / `RunnerFor(target, name, fn)` | Native windowing, mobile bridge, embedded/IoT loop, or custom renderer |
+
+Switch targets via `Config.Target` (`APP_TARGET`), `(*Application).UseRunner(r)`, or `(*Application).UsePlatformKernel(pk)`.
+
 ### 10.2 Component & View Lifecycle
 
 Views and interactive UI components progress through a structured, predictable lifecycle spanning server rendering and client reactivity:

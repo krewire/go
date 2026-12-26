@@ -16,6 +16,7 @@ import (
 // struct defaults < YAML configuration file < environment variables.
 type Config struct {
 	Name              string        `yaml:"name" env:"APP_NAME"`
+	Target            string        `yaml:"target" env:"APP_TARGET"`
 	Environment       string        `yaml:"environment" env:"APP_ENV"`
 	Addr              string        `yaml:"addr" env:"APP_ADDR"`
 	HealthPath        string        `yaml:"health_path" env:"HEALTH_PATH"`
@@ -71,6 +72,7 @@ func (c Config) ProjectEnv() map[string]string {
 	norm := c.Normalize()
 	out := map[string]string{
 		"APP_NAME":        norm.Name,
+		"APP_TARGET":      norm.Target,
 		"APP_ENV":         norm.Environment,
 		"APP_ADDR":        norm.Addr,
 		"APP_DEBUG":       strconv.FormatBool(norm.Debug),
@@ -107,6 +109,14 @@ func (c Config) ApplyEnv() error {
 func (c Config) Normalize() Config {
 	if c.Name == "" {
 		c.Name = "krewire-app"
+	}
+	c.Target = strings.ToLower(strings.TrimSpace(c.Target))
+	if c.Target == "" {
+		if t := strings.TrimSpace(os.Getenv("APP_TARGET")); t != "" {
+			c.Target = strings.ToLower(t)
+		} else {
+			c.Target = "web"
+		}
 	}
 	if c.Environment == "" {
 		if e := strings.TrimSpace(os.Getenv("KREWIRE_ENV")); e != "" {

@@ -20,6 +20,7 @@ var SupportedViewEngines = []string{
 	"kiw",
 	"go",
 	"md",
+	"tui",
 	"vue",
 	"jsx",
 	"tsx",
@@ -47,6 +48,8 @@ func DetectEngine(name string) string {
 		return "go"
 	case "md", "markdown":
 		return "md"
+	case "tui", "term":
+		return "tui"
 	case "vue":
 		return "vue"
 	case "jsx":
@@ -352,7 +355,90 @@ func normalizeLivewireID(name string) string {
 	return strings.Trim(replacer.Replace(s), "-")
 }
 
-// RegisterDefaultEngines registers built-in adapters for .kiw, .go, .md, .vue,
+// TUIRenderer renders terminal UI views (.tui / "tui" / "term") into plain or
+// ANSI-formatted text via a pluggable builder or string/[]byte payload.
+type TUIRenderer struct {
+	mu       sync.RWMutex
+	builders map[string]func(data any) (string, error)
+}
+
+// NewTUIRenderer constructs a TUIRenderer registry for terminal views.
+func NewTUIRenderer() *TUIRenderer {
+	return &TUIRenderer{builders: make(map[string]func(data any) (string, error))}
+}
+
+// Register binds a named TUI view builder.
+func (t *TUIRenderer) Register(name string, fn func(data any) (string, error)) {
+	if t == nil || fn == nil {
+		return
+	}
+	key := normalizeTUIViewKey(name)
+	if key == "" {
+		return
+	}
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if t.builders == nil {
+		t.builders = make(map[string]func(data any) (string, error))
+	}
+	t.builders[key] = fn
+}
+
+func (t *TUIRenderer) Name() string { return "tui" }
+
+func (t *TUIRenderer) Supports(engine string) bool {
+	e := strings.ToLower(strings.TrimSpace(engine))
+	return e == "tui" || e == "term"
+}
+
+func (t *TUIRenderer) Render(_ context.Context, view View) (RenderResult, error) {
+	data := view.Data
+	if data == nil && len(view.Props) > 0 {
+		data = view.Props
+	}
+	if t != nil {
+		key := normalizeTUIViewKey(view.Name)
+		t.mu.RLock()
+		fn := t.builders[key]
+		t.mu.RUnlock()
+		if fn != nil {
+			out, err := fn(data)
+			if err != nil {
+				return RenderResult{}, err
+			}
+			return RenderResult{
+				HTML:        out,
+				ContentType: "text/plain; charset=utf-8",
+				State:       data,
+				Refresh:     defaultRefresh(view.Refresh),
+				Fragment:    view.Fragment,
+			}, nil
+		}
+	}
+	switch v := data.(type) {
+	case string:
+		return RenderResult{HTML: v, ContentType: "text/plain; charset=utf-8", State: data, Refresh: defaultRefresh(view.Refresh), Fragment: view.Fragment}, nil
+	case []byte:
+		return RenderResult{HTML: string(v), ContentType: "text/plain; charset=utf-8", State: data, Refresh: defaultRefresh(view.Refresh), Fragment: view.Fragment}, nil
+	default:
+		if data != nil {
+			b, err := json.MarshalIndent(data, "", "  ")
+			if err != nil {
+				return RenderResult{}, err
+			}
+			return RenderResult{HTML: string(b) + "\n", ContentType: "text/plain; charset=utf-8", State: data, Refresh: defaultRefresh(view.Refresh), Fragment: view.Fragment}, nil
+		}
+	}
+	return RenderResult{}, fmt.Errorf("ui: tui view %q has no registered builder or data payload", view.Name)
+}
+
+func normalizeTUIViewKey(name string) string {
+	key := strings.TrimPrefix(strings.TrimSpace(name), "/")
+	key = strings.TrimSuffix(key, ".tui")
+	return strings.TrimSuffix(key, ".term")
+}
+
+// RegisterDefaultEngines registers built-in adapters for .kiw, .go, .md, .tui, .vue,
 // .jsx, .tsx, .astro, .svelte, .blade.php, and Livewire onto reg.
 func RegisterDefaultEngines(reg *RendererRegistry, fsys fs.FS) {
 	if reg == nil {
@@ -363,6 +449,7 @@ func RegisterDefaultEngines(reg *RendererRegistry, fsys fs.FS) {
 	}
 	reg.Register(NewGoUIRenderer())
 	reg.Register(MarkdownRenderer{FS: fsys})
+	reg.Register(NewTUIRenderer())
 	for _, eng := range []string{"vue", "jsx", "tsx", "astro", "svelte"} {
 		reg.Register(IslandRenderer{EngineName: eng})
 	}
@@ -380,6 +467,7 @@ func defaultRefresh(mode RefreshMode) RefreshMode {
 var (
 	_ Renderer = (*GoUIRenderer)(nil)
 	_ Renderer = MarkdownRenderer{}
+	_ Renderer = (*TUIRenderer)(nil)
 	_ Renderer = IslandRenderer{}
 	_ Renderer = BladeRenderer{}
 	_ Renderer = LivewireRenderer{}

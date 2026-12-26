@@ -20,6 +20,7 @@ import (
 	appkernel "pkg.krewire.com/go/app/kernel"
 	"pkg.krewire.com/go/app/mail"
 	appsec "pkg.krewire.com/go/app/security"
+	appterm "pkg.krewire.com/go/app/term"
 	"pkg.krewire.com/go/app/ui"
 	"pkg.krewire.com/go/app/worker"
 	corelog "pkg.krewire.com/go/core/log"
@@ -40,6 +41,9 @@ type Application struct {
 	log              corelog.Log
 	container        *appkernel.Container
 	kernel           *kernel.Kernel
+	termKernel       *appterm.Kernel
+	platformKernel   PlatformKernel
+	activeRunner     appkernel.Runner
 	cache            data.Cache
 	db               *orm.DB
 	migrations       fs.FS
