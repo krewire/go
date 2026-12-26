@@ -38,6 +38,9 @@ func TestScanner_PrefixFreeDirectives(t *testing.T) {
 			t.Errorf("expected %q in compiled on/model/animation runtime", want)
 		}
 	}
+	if strings.Contains(onOut, "new Function") {
+		t.Errorf("reactive runtime must not use new Function (breaks strict CSP)")
+	}
 }
 
 func TestCompiler_TreeShaking_OnDemand(t *testing.T) {
