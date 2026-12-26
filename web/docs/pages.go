@@ -53,9 +53,7 @@ func (b *Book) Pages() ([]Page, error) {
 	flat := b.flattened()
 	for i, ch := range flat {
 		data := b.pageData(ch, b.chapterList(ch))
-		if !b.hideProgress {
-			data.StepIndex = i + 1
-		}
+		data.StepIndex = i + 1
 		data.Crumbs = b.crumbs(ch)
 		fallbackPrev := ch.Prev
 		if fallbackPrev == nil && i == 0 && b.indexChapter != nil {
@@ -107,10 +105,6 @@ func (b *Book) pageData(ch *Chapter, toc []tocEntry) pageData {
 	if ch != nil {
 		currentLink = b.link(ch.Path())
 	}
-	totalSteps := len(b.flattened())
-	if b.hideProgress {
-		totalSteps = 0
-	}
 	return pageData{
 		BasePath:    b.base,
 		HomeURL:     homeURL,
@@ -125,7 +119,7 @@ func (b *Book) pageData(ch *Chapter, toc []tocEntry) pageData {
 		Stylesheet:  b.assetURL(StylesheetName, version),
 		Script:      b.assetURL(ScriptName, version),
 		BrandLogo:   b.brandLogo,
-		TotalSteps:  totalSteps,
+		TotalSteps:  len(b.flattened()),
 		ProgressKey: "krewire-book-progress:" + b.base,
 		CurrentLink: currentLink,
 	}

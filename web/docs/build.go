@@ -83,9 +83,6 @@ type Config struct {
 	// TemplatesDir is an optional directory containing *.tmpl files that
 	// override built-in partials (navbar, sidebar, footer, chapter, index).
 	TemplatesDir string
-	// HideProgress omits course-style lesson counters and completion toggles
-	// so reference documentation sites render clean docs chrome.
-	HideProgress bool
 }
 
 // Build renders the content in config.Input into a static website in
@@ -124,7 +121,6 @@ func Build(config Config) ([]string, error) {
 	b.lang = config.Lang
 	b.brandLogo = config.BrandLogo
 	b.templatesDir = config.TemplatesDir
-	b.hideProgress = config.HideProgress
 	if b.lang == "" {
 		b.lang = defaultLang
 	}
