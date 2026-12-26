@@ -68,7 +68,7 @@ behind `//go:build cgo`).
 
 ### F2 (H) Core imports adapters instead of adapters implementing core ports
 `storage/redis.go` imports `github.com/krewire/hub/redis`; `web/app.go`,
-`web/ssg/*` import `github.com/krewire/ui/core` and `github.com/krewire/ui/kiw`;
+`web/ssg/*` import `github.com/krewire/ui/core` and `pkg.krewire.com/go/kiw`;
 `orm/*_test.go` import `hub/sqlite|mysql|postgres`. The dependency points
 from core into the adapter repositories, and `web/go.mod` carries relative
 `replace` directives for `ui/*`. This is also the root cause of the nightly

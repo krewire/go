@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	kiwdsl "github.com/krewire/ui/kiw"
+	kiwdsl "pkg.krewire.com/go/kiw"
 	"github.com/krewire/ui/web/core"
 )
 

@@ -7,7 +7,7 @@ require (
 	pkg.krewire.com/go/core v0.1.0
 	pkg.krewire.com/go/data v0.1.0
 	github.com/krewire/ui/css v0.1.0
-	github.com/krewire/ui/kiw v0.1.0
+	pkg.krewire.com/go/kiw v0.1.0
 	github.com/krewire/ui/ts v0.1.0
 	github.com/krewire/ui/web v0.1.0
 )
@@ -36,7 +36,7 @@ replace (
 	pkg.krewire.com/go/data => ../data
 	pkg.krewire.com/go/testing => ../testing
 	github.com/krewire/ui/css => ../../ui/css
-	github.com/krewire/ui/kiw => ../../ui/kiw
+	pkg.krewire.com/go/kiw => ../kiw
 	github.com/krewire/ui/ts => ../../ui/ts
 	github.com/krewire/ui/web => ../../ui/web
 )

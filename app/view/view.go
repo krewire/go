@@ -11,7 +11,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/krewire/ui/kiw"
+	"pkg.krewire.com/go/kiw"
 	"github.com/krewire/ui/web/components"
 	"github.com/krewire/ui/web/node"
 	"pkg.krewire.com/go/web/router"

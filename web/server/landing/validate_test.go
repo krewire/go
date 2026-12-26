@@ -257,7 +257,7 @@ func TestImportsStayLayered(t *testing.T) {
 		"pkg.krewire.com/go/web/server/ssg":    true,
 		"pkg.krewire.com/go/web/server/qr":     true,
 		"github.com/krewire/ui/web/components": true,
-		"github.com/krewire/ui/kiw":            true,
+		"pkg.krewire.com/go/kiw":            true,
 		"github.com/krewire/ui/web/widget":     true,
 	}
 	for _, f := range files {

@@ -1,10 +1,10 @@
 # `kiw` (.kiw DSL Engine)
 
-Import: `github.com/krewire/ui/kiw`
+Import: `pkg.krewire.com/go/kiw`
 
 ## Purpose
 
-The parser and desugaring engine for the `.kiw` Single-File Component (SFC) template dialect (maintained in `github.com/krewire/ui/kiw`).
+The parser and desugaring engine for the `.kiw` Single-File Component (SFC) template dialect, owned by Krewire Libraries (`pkg.krewire.com/go/kiw`). Krewire UI builds its component library and rendering layer directly on top of this view renderer and `.kiw` DSL.
 
 ## Features
 
@@ -166,7 +166,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/krewire/ui/kiw"
+	"pkg.krewire.com/go/kiw"
 )
 
 func main() {

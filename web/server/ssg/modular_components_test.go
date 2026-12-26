@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	kiwdsl "github.com/krewire/ui/kiw"
+	kiwdsl "pkg.krewire.com/go/kiw"
 )
 
 func TestModularComponentsAndPackages(t *testing.T) {

@@ -5,7 +5,7 @@ import (
 	"html/template"
 	"strings"
 
-	"github.com/krewire/ui/kiw"
+	"pkg.krewire.com/go/kiw"
 	"pkg.krewire.com/go/security/auth/web"
 )
 

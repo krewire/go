@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	kiwdsl "github.com/krewire/ui/kiw"
+	kiwdsl "pkg.krewire.com/go/kiw"
 )
 
 func LoadFromDir(root string) (*Site, error) {

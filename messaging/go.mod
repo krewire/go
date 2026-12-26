@@ -18,7 +18,7 @@ replace (
 	pkg.krewire.com/go/security => ../security
 	pkg.krewire.com/go/testing => ../testing
 	github.com/krewire/ui/css => ../../ui/css
-	github.com/krewire/ui/kiw => ../../ui/kiw
+	pkg.krewire.com/go/kiw => ../kiw
 	github.com/krewire/ui/ts => ../../ui/ts
 	github.com/krewire/ui/web => ../../ui/web
 	pkg.krewire.com/go/web => ../web

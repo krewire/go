@@ -10,6 +10,7 @@ use (
 	./data
 	./infra
 	./internal/devtools
+	./kiw
 	./mcp
 	./messaging
 	./observability

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/krewire/ui/kiw"
+	"pkg.krewire.com/go/kiw"
 	"pkg.krewire.com/go/runtime/wasm/mount"
 	ftest "pkg.krewire.com/go/testing"
 	"pkg.krewire.com/go/testing/browser"
