@@ -1,32 +1,29 @@
-// Package tui composes pkg.krewire.com/go/tui/core/prompt and pkg.krewire.com/go/tui/term
-// into the Krewire App TUI runtime.
+// Package tui is the Layer 4 terminal UI helper adapter inside
+// pkg.krewire.com/go/app, delegating terminal detection and CLI kernels to
+// pkg.krewire.com/go/app/term and the standalone Layer 5 pkg.krewire.com/go/tui
+// library.
 package tui
 
 import (
 	"io"
-	"os"
 
+	appterm "pkg.krewire.com/go/app/term"
 	"pkg.krewire.com/go/tui/core/prompt"
 	"pkg.krewire.com/go/tui/term"
 )
 
 // Terminal detects terminal capabilities for stdout.
 func Terminal() *term.Terminal {
-	return term.NewTerminalFor(os.Stdout)
+	return appterm.NewKernel(appterm.Options{}).Terminal
 }
 
 // Prompt constructs a Krewire TUI prompt.IO wired to in and out.
 func Prompt(in io.Reader, out io.Writer) *prompt.IO {
-	if in == nil {
-		in = os.Stdin
-	}
-	if out == nil {
-		out = os.Stdout
-	}
+	k := appterm.NewKernel(appterm.Options{In: in, Out: out})
 	return &prompt.IO{
-		In:   in,
-		Out:  out,
-		Term: term.NewTerminalFor(os.Stdout),
+		In:   k.In,
+		Out:  k.Out,
+		Term: k.Terminal,
 	}
 }
 

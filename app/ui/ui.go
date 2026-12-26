@@ -1,4 +1,8 @@
-// Package ui composes Krewire UI components, .kiw views, and SSG rendering.
+// Package ui is the Layer 4 application runtime presentation adapter inside
+// pkg.krewire.com/go/app. It composes the standalone Layer 5 libraries
+// pkg.krewire.com/go/ui, pkg.krewire.com/go/web, and pkg.krewire.com/go/tui
+// into multi-engine View/Renderer orchestration, SSR bridges, CSRF injection,
+// and static/SSG HTTP mounting.
 package ui
 
 import (

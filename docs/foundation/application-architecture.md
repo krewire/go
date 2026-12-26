@@ -234,6 +234,18 @@ The same `app.New(cfg)`, `Container`, `AppPhase`, `Provider`, `Plugin`, `EventBu
 
 Switch targets via `Config.Target` (`APP_TARGET`), `(*Application).UseRunner(r)`, or `(*Application).UsePlatformKernel(pk)`.
 
+### 10.4 Standalone Libraries (`go/<module>`) vs. Runtime Adapters (`go/app/<module>`)
+
+To keep downward-only dependencies acyclic and allow developers to consume individual Krewire Libraries without pulling in the full application runtime, standalone libraries remain separate from `go/app/*` composition adapters:
+
+| Standalone Library | `go/app/*` Runtime Adapter | Why Both Exist |
+| :--- | :--- | :--- |
+| `go/ui` | `go/app/ui` | `go/ui` holds zero-dependency primitives (`.kiw`, `components`, `styles`, `node`); `go/app/ui` composes `go/ui` + `go/web` + `go/tui` into `RendererRegistry`, SSR bridges, CSRF injection, and HTTP asset mounting. |
+| `go/tui` | `go/app/term` & `go/app/tui` | `go/tui` holds standalone terminal/CLI/screen primitives; `go/app/term` & `go/app/tui` wire them into `Application` as a `PlatformKernel` & `Runner`. |
+| `go/data` | `go/app/data` | `go/data` holds ORM/drivers/repositories; `go/app/data` composes DB opening, `MigrateFS`, cache, and storage into `Application`. |
+| `go/config` | `go/app/config` | `go/config` is the generic YAML+ENV loader; `go/app/config` defines the typed `Application` runtime `Config` struct and 12-Factor normalization/projection. |
+| `go/security` | `go/app/security` | `go/security` holds crypto/auth/authz/validation primitives; `go/app/security` wires HTTP guards, DTO binding, and `PolicyGate` into `Application`. |
+
 ### 10.2 Component & View Lifecycle
 
 Views and interactive UI components progress through a structured, predictable lifecycle spanning server rendering and client reactivity:
