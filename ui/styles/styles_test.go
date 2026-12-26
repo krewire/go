@@ -70,14 +70,17 @@ func TestStylesheetContainsCoreTokens(t *testing.T) {
 }
 
 func TestButtonSizeClassesShareBaseBorderRadius(t *testing.T) {
+	if !strings.Contains(styles.CSS, "clamp(6px, calc((var(--btn-pad-y) * 2 + var(--btn-font) * var(--btn-lh)) * 0.24), 12px)") {
+		t.Fatal("expected proportional button border-radius formula in styles.CSS")
+	}
 	for _, rule := range []string{
-		".btn-xs { padding: 0.25rem 0.5rem; font-size: 0.75rem; }",
-		".btn-sm { padding: 0.375rem 0.75rem; font-size: 0.8125rem; }",
-		".btn-md { padding: 0.5rem 1rem; font-size: 0.875rem; }",
-		".btn-lg { padding: 0.625rem 1.25rem; font-size: 1rem; }",
+		".btn-xs { --btn-pad-y: 0.25rem; --btn-pad-x: 0.5rem; --btn-font: 0.75rem; }",
+		".btn-sm { --btn-pad-y: 0.375rem; --btn-pad-x: 0.75rem; --btn-font: 0.8125rem; }",
+		".btn-md { --btn-pad-y: 0.5rem; --btn-pad-x: 1rem; --btn-font: 0.875rem; }",
+		".btn-lg { --btn-pad-y: 0.625rem; --btn-pad-x: 1.25rem; --btn-font: 1rem; }",
 	} {
 		if !strings.Contains(styles.CSS, rule) {
-			t.Errorf("expected uniform button size rule without border-radius override: %s", rule)
+			t.Errorf("expected proportional button size variables rule: %s", rule)
 		}
 	}
 }
