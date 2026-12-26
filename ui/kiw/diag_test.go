@@ -60,7 +60,7 @@ func TestExplainParseError(t *testing.T) {
 }
 
 func TestExplainExecError(t *testing.T) {
-	src := "<ul>\n{#each rows as row}\n  <li>\n    {row.name.first}\n  </li>\n{/each}\n</ul>"
+	src := "<ul>\n<for row in={rows}>\n  <li>\n    {row.name.first}\n  </li>\n</for>\n</ul>"
 	mod, _ := ParseKiw(src)
 	tpl := template.Must(template.New("List").Funcs(stubFuncs).Parse(mod.Body))
 	xerr := tpl.Execute(&strings.Builder{}, map[string]any{"Rows": []string{"a"}})

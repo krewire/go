@@ -267,6 +267,17 @@ func desugarComponentScoped(name, attrStr, bodyContent, raw string, loopVars map
 		}
 	}
 
+	needsCtx := false
+	for _, p := range dictPairs {
+		if strings.Contains(p, "{{") {
+			needsCtx = true
+			break
+		}
+	}
+	if needsCtx {
+		dictPairs = append(dictPairs, `"__ctx" .`)
+	}
+
 	if isDynamicTag && dynamicTarget != "" {
 		call.Dynamic = true
 		call.Name = dynamicTarget

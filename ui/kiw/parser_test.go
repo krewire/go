@@ -265,27 +265,27 @@ func TestDesugar_Conditionals(t *testing.T) {
 		want string
 	}{
 		{
-			`{#if role == 'admin'}<h1>Admin</h1>{/if}`,
+			`<if={role == 'admin'}><h1>Admin</h1></if>`,
 			`{{if eq .Role "admin"}}<h1>Admin</h1>{{end}}`,
 		},
 		{
-			`{#if count > 0}<p>Count</p>{:else}<p>Empty</p>{/if}`,
+			`<if={count > 0}><p>Count</p><else><p>Empty</p></if>`,
 			`{{if gt .Count 0}}<p>Count</p>{{else}}<p>Empty</p>{{end}}`,
 		},
 		{
-			`{#if role == 'admin' && active}<p>Active Admin</p>{/if}`,
+			`<if={role == 'admin' && active}><p>Active Admin</p></if>`,
 			`{{if and (eq .Role "admin") .Active}}<p>Active Admin</p>{{end}}`,
 		},
 		{
-			`{#if !isGuest}<p>User</p>{/if}`,
+			`<if={!isGuest}><p>User</p></if>`,
 			`{{if not .IsGuest}}<p>User</p>{{end}}`,
 		},
 		{
-			`{#if role == 'admin' || role == 'editor'}<p>Staff</p>{/if}`,
+			`<if={role == 'admin' || role == 'editor'}><p>Staff</p></if>`,
 			`{{if or (eq .Role "admin") (eq .Role "editor")}}<p>Staff</p>{{end}}`,
 		},
 		{
-			`{#if status == 'a'}<p>A</p>{:else if status == 'b'}<p>B</p>{:else}<p>C</p>{/if}`,
+			`<if={status == 'a'}><p>A</p><else if={status == 'b'}><p>B</p><else><p>C</p></if>`,
 			`{{if eq .Status "a"}}<p>A</p>{{else if eq .Status "b"}}<p>B</p>{{else}}<p>C</p>{{end}}`,
 		},
 	}
@@ -302,7 +302,7 @@ func TestDesugar_Conditionals(t *testing.T) {
 }
 
 func TestDesugar_Iteration(t *testing.T) {
-	in := `<ul>{#each items as item}<li>{item.title} by {author.name}</li>{/each}</ul>`
+	in := `<ul><for item in={items}><li>{item.title} by {author.name}</li></for></ul>`
 	want := `<ul>{{range $item := .Items}}<li>{{$item.Title}} by {{$.Author.Name}}</li>{{end}}</ul>`
 	out, err := DesugarTemplate(in)
 	if err != nil {
@@ -312,7 +312,7 @@ func TestDesugar_Iteration(t *testing.T) {
 		t.Errorf("got %q, want %q", out, want)
 	}
 
-	inIndex := `{#each tags as tag, i}<span>{i}: {tag}</span>{/each}`
+	inIndex := `<for tag, i in={tags}><span>{i}: {tag}</span></for>`
 	wantIndex := `{{range $i, $tag := .Tags}}<span>{{$i}}: {{$tag}}</span>{{end}}`
 	outIndex, err := DesugarTemplate(inIndex)
 	if err != nil {
@@ -365,15 +365,15 @@ title: Modern Dashboard
 ---
 <div class="container" class:active={isActive}>
   <h1>{title}</h1>
-  {#if user.role == 'admin'}
+  <if={user.role == 'admin'}>
     <p>Welcome admin {user.name}!</p>
-  {:else}
+  <else>
     <p>Welcome guest!</p>
-  {/if}
+  </if>
   <ul>
-    {#each tags as tag}
+    <for tag in={tags}>
       <li>{tag}</li>
-    {/each}
+    </for>
   </ul>
   <Card {title} variant="primary" />
 </div>

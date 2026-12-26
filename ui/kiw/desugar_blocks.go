@@ -6,82 +6,30 @@ import (
 	"strings"
 )
 
-func matchingEachClose(src string, from int) int {
-	depth := 1
-	for i := from; i < len(src); {
-		open := eachOpenRe.FindStringIndex(src[i:])
-		closeIdx := strings.Index(src[i:], eachClose)
-		if closeIdx < 0 {
-			return -1
-		}
-		if open != nil && open[0] < closeIdx {
-			depth++
-			i += open[1]
-			continue
-		}
-		depth--
-		if depth == 0 {
-			return i + closeIdx
-		}
-		i += closeIdx + len(eachClose)
-	}
-	return -1
-}
-
-// desugarLoops translates both <for item, index in={items}>...</for> and
-// {#each items as item, index}...{/each} blocks, always choosing whichever
-// opener appears first so mixed nested loops preserve inner lexical scopes.
+// desugarLoops translates <for item, index in={items}>...</for> blocks to
+// Go template range loops while preserving inner lexical scopes.
 // Unclosed blocks are left untouched so Lint reports them.
 func desugarLoops(src string, scope map[string]bool, pad bool, cm *commentMask) string {
 	var b strings.Builder
 	rest := src
 	for {
-		eachMatch := eachOpenRe.FindStringSubmatchIndex(rest)
-		forMatch := forTagOpenRe.FindStringSubmatchIndex(rest)
-
-		useFor := false
-		var m []int
-		switch {
-		case eachMatch == nil && forMatch == nil:
+		m := forTagOpenRe.FindStringSubmatchIndex(rest)
+		if m == nil {
 			b.WriteString(rest)
 			return b.String()
-		case eachMatch == nil:
-			m = forMatch
-			useFor = true
-		case forMatch == nil:
-			m = eachMatch
-		case forMatch[0] < eachMatch[0]:
-			m = forMatch
-			useFor = true
-		default:
-			m = eachMatch
 		}
-
-		var end int
-		var closeLen int
-		var itemsExpr, itemVar, indexVar string
-		if useFor {
-			end = matchingForTagClose(rest, m[1])
-			closeLen = len(forTagClose)
-			itemVar = strings.TrimSpace(rest[m[2]:m[3]])
-			if m[4] != -1 && m[5] != -1 {
-				indexVar = strings.TrimSpace(rest[m[4]:m[5]])
-			}
-			itemsExpr = strings.TrimSpace(rest[m[6]:m[7]])
-		} else {
-			end = matchingEachClose(rest, m[1])
-			closeLen = len(eachClose)
-			itemsExpr = strings.TrimSpace(rest[m[2]:m[3]])
-			itemVar = strings.TrimSpace(rest[m[4]:m[5]])
-			if m[6] != -1 && m[7] != -1 {
-				indexVar = strings.TrimSpace(rest[m[6]:m[7]])
-			}
-		}
+		end := matchingForTagClose(rest, m[1])
 		if end < 0 {
 			b.WriteString(rest[:m[1]])
 			rest = rest[m[1]:]
 			continue
 		}
+		itemVar := strings.TrimSpace(rest[m[2]:m[3]])
+		indexVar := ""
+		if m[4] != -1 && m[5] != -1 {
+			indexVar = strings.TrimSpace(rest[m[4]:m[5]])
+		}
+		itemsExpr := strings.TrimSpace(rest[m[6]:m[7]])
 
 		inner := make(map[string]bool, len(scope)+2)
 		for k, v := range scope {
@@ -101,7 +49,7 @@ func desugarLoops(src string, scope map[string]bool, pad bool, cm *commentMask) 
 		b.WriteString(keepLines(rest[m[0]:m[1]], header, pad))
 		b.WriteString(desugarScoped(rest[m[1]:end], inner, pad, cm))
 		b.WriteString("{{end}}")
-		rest = rest[end+closeLen:]
+		rest = rest[end+len(forTagClose):]
 	}
 }
 
@@ -188,33 +136,15 @@ func keepLines(orig, repl string, pad bool) string {
 }
 
 // desugarConditionals converts tag-style <if={expr}>, <else if={expr}>,
-// <else>, </if> and deprecated {#if expr}, {:else if expr}, {:else}, {/if}.
+// <else>, and </if> to Go template conditionals.
 func desugarConditionals(src string, loopVars map[string]bool, pad bool) string {
-	res := ifTagRe.ReplaceAllStringFunc(src, func(match string) string {
-		sub := ifTagRe.FindStringSubmatch(match)
-		if len(sub) < 2 {
-			return match
-		}
-		expr := strings.TrimSpace(sub[1])
-		return keepLines(match, fmt.Sprintf("{{if %s}}", desugarInfixExpr(expr, loopVars)), pad)
-	})
-
-	res = ifElemTagRe.ReplaceAllStringFunc(res, func(match string) string {
+	res := ifElemTagRe.ReplaceAllStringFunc(src, func(match string) string {
 		sub := ifElemTagRe.FindStringSubmatch(match)
 		if len(sub) < 2 {
 			return match
 		}
 		expr := strings.TrimSpace(sub[1])
 		return keepLines(match, fmt.Sprintf("{{if %s}}", desugarInfixExpr(expr, loopVars)), pad)
-	})
-
-	res = elseIfTagRe.ReplaceAllStringFunc(res, func(match string) string {
-		sub := elseIfTagRe.FindStringSubmatch(match)
-		if len(sub) < 2 {
-			return match
-		}
-		expr := strings.TrimSpace(sub[1])
-		return keepLines(match, fmt.Sprintf("{{else if %s}}", desugarInfixExpr(expr, loopVars)), pad)
 	})
 
 	res = elseIfElemTagRe.ReplaceAllStringFunc(res, func(match string) string {
@@ -226,9 +156,7 @@ func desugarConditionals(src string, loopVars map[string]bool, pad bool) string 
 		return keepLines(match, fmt.Sprintf("{{else if %s}}", desugarInfixExpr(expr, loopVars)), pad)
 	})
 
-	res = elseTagRe.ReplaceAllString(res, "{{else}}")
 	res = elseElemTagRe.ReplaceAllString(res, "{{else}}")
-	res = endIfTagRe.ReplaceAllString(res, "{{end}}")
 	res = endIfElemTagRe.ReplaceAllString(res, "{{end}}")
 	return res
 }

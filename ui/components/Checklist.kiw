@@ -2,7 +2,7 @@
   <if={legend}><legend class="checklist-legend">{legend}</legend></if>
   <if={description}><p class="checklist-desc">{description}</p></if>
   <div class="checklist-items">
-    {#for item in items}
+    <for item in={items}>
     <label class="checklist-item">
       <input
       type="checkbox"
@@ -17,7 +17,7 @@
         <if={item.description}><span class="checklist-hint">{item.description}</span></if>
       </span>
     </label>
-    {/for}
+    </for>
     <if={body}>{body}</if>
   </div>
 </fieldset>

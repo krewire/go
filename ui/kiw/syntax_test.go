@@ -139,8 +139,8 @@ func TestDesugarLoopScopeForClassComponentsAndPunnedProps(t *testing.T) {
 	}
 }
 
-func TestDesugarMixedNestedLoops(t *testing.T) {
-	in := `<for g in={groups}>{#each g.items as item}{g.title}:{item.name}{/each}</for>`
+func TestDesugarNestedForLoops(t *testing.T) {
+	in := `<for g in={groups}><for item in={g.items}>{g.title}:{item.name}</for></for>`
 	got, err := DesugarTemplate(in)
 	if err != nil {
 		t.Fatalf("DesugarTemplate error = %v", err)

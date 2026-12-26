@@ -40,18 +40,18 @@ layout: Base
 	}
 }
 
-func TestFormatMultiLineTagsAndLegacyBlocks(t *testing.T) {
-	in := "<section>\n<Card\ntitle=\"Demo\"\nvariant=\"primary\"\n>\n{#if ok}\n<span>yes</span>\n{:else}\n<span>no</span>\n{/if}\n</Card>\n</section>\n"
+func TestFormatMultiLineTagsAndTagBlocks(t *testing.T) {
+	in := "<section>\n<Card\ntitle=\"Demo\"\nvariant=\"primary\"\n>\n<if={ok}>\n<span>yes</span>\n<else>\n<span>no</span>\n</if>\n</Card>\n</section>\n"
 	want := `<section>
   <Card
     title="Demo"
     variant="primary"
   >
-    {#if ok}
+    <if={ok}>
       <span>yes</span>
-    {:else}
+    <else>
       <span>no</span>
-    {/if}
+    </if>
   </Card>
 </section>
 `

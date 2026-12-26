@@ -251,7 +251,7 @@ func TestConformance_Diagnostics_LineColAccurate(t *testing.T) {
 	tmpl := template.New("test")
 	_, tmplErr := tmpl.Parse(mod.Body)
 	if tmplErr == nil {
-		t.Fatal("expected template parse error on unclosed {#if} block")
+		t.Fatal("expected template parse error on unclosed <if={...}> block")
 	}
 
 	explained := kiw.Explain("invalid_syntax.kiw", "test", src, nil, tmplErr)

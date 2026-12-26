@@ -314,20 +314,37 @@ func explain(file, name, raw string, funcs template.FuncMap, err error) error {
 // exactly what a real build showed. Parsing the body and executing it here
 // makes nesting work, and is a no-op for a body with no actions in it.
 func (s *Site) componentDict(values ...any) (map[string]any, error) {
+	var ctx any
+	for i := 0; i+1 < len(values); i += 2 {
+		if k, ok := values[i].(string); ok && k == "__ctx" {
+			ctx = values[i+1]
+			break
+		}
+	}
 	m := make(map[string]any, len(values))
 	for i := 0; i < len(values); i += 2 {
 		k, ok := values[i].(string)
 		if !ok {
 			return nil, fmt.Errorf("dict: key must be string, got %T", values[i])
 		}
+		if k == "__ctx" {
+			continue
+		}
 		var val any = values[i+1]
 		if src, ok := values[i+1].(string); ok {
-			if k == "Body" || strings.Contains(src, "<") || strings.Contains(src, "{{") {
-				rendered, err := s.renderFragment(src)
+			isHTMLSlot := k == "Body" || strings.Contains(src, "<")
+			if isHTMLSlot || strings.Contains(src, "{{") {
+				rendered, err := s.renderFragmentCtx(src, ctx)
 				if err != nil {
-					val = template.HTML(src)
-				} else {
+					if isHTMLSlot {
+						val = template.HTML(src)
+					} else {
+						val = src
+					}
+				} else if isHTMLSlot {
 					val = rendered
+				} else {
+					val = string(rendered)
 				}
 			}
 		}
@@ -343,6 +360,10 @@ func (s *Site) componentDict(values ...any) (map[string]any, error) {
 // adding to the set would redefine the shared root template while it is being
 // executed. It reuses the site's func map, so `component` and friends resolve.
 func (s *Site) renderFragment(src string) (template.HTML, error) {
+	return s.renderFragmentCtx(src, nil)
+}
+
+func (s *Site) renderFragmentCtx(src string, ctx any) (template.HTML, error) {
 	if !strings.Contains(src, "{{") {
 		return template.HTML(src), nil
 	}
@@ -354,7 +375,7 @@ func (s *Site) renderFragment(src string) (template.HTML, error) {
 		return "", fmt.Errorf("ssg: component body: %w", err)
 	}
 	var buf bytes.Buffer
-	if err := frag.Execute(&buf, nil); err != nil {
+	if err := frag.Execute(&buf, ctx); err != nil {
 		return "", fmt.Errorf("ssg: component body: %w", err)
 	}
 	return template.HTML(buf.String()), nil

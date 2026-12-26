@@ -13,7 +13,7 @@ var (
 	compStartRe     = regexp.MustCompile(`<` + compNamePattern)
 	rawBlockRe      = regexp.MustCompile(`(?is)<(style|script)[^>]*>.*?</(?:style|script)>`)
 	yamlLineErrR    = regexp.MustCompile(`line (\d+): (.*)`)
-	deprecatedTokRe = regexp.MustCompile(`(\{\{-?\s*(?:if|else|range|end)\b|\{#if\b|\{:else\b|\{/if\b|\{#each\b|\{/each\b)`)
+	deprecatedTokRe = regexp.MustCompile(`(\{\{-?\s*(?:if|else|range|end)\b|\{#(?:if|each|for)\b|\{:else\b|\{/(?:if|each|for)\b)`)
 	htmlTagRe       = regexp.MustCompile(`(?s)<([a-z][a-z0-9-]*)\b((?:"[^"]*"|'[^']*'|\{[^}]*\}|[^'">])*)>`)
 	lintAttrRe      = regexp.MustCompile(`(?i)\b([a-z][a-z0-9:-]*)\s*(?:=\s*(?:"([^"]*)"|'([^']*)'|\{[^}]*\}|([^\s>]+)))?`)
 )
@@ -177,7 +177,7 @@ func Lint(file, src string) []Diagnostic {
 		if bm := blockTokRe.FindStringIndex(attrs); bm != nil {
 			tag := markup[loc[0]+1 : loc[1]]
 			at(loc[1]+bm[0], fmt.Sprintf("%s inside an attribute of <%s>: component props cannot contain control blocks", attrs[bm[0]:bm[1]], tag),
-				"pass the value as a prop (label={label}) and branch inside the component, or wrap the whole tag in {#if}…{:else}…{/if}")
+				"pass the value as a prop (label={label}) and branch inside the component, or wrap the whole tag in <if={...}>…<else>…</if>")
 		}
 	}
 

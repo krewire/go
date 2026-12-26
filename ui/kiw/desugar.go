@@ -10,16 +10,11 @@ import (
 var (
 	identPathRe       = regexp.MustCompile(`^[a-zA-Z_$][a-zA-Z0-9_$]*(?:\.[a-zA-Z0-9_$]+)*$`)
 	funcCallRe        = regexp.MustCompile(`^[a-zA-Z_][a-zA-Z0-9_]*\([\s\S]*\)$`)
-	eachOpenRe        = regexp.MustCompile(`\{#each\s+([a-zA-Z0-9_$.]+)\s+as\s+([a-zA-Z0-9_$]+)(?:\s*,\s*([a-zA-Z0-9_$]+))?\s*\}`)
 	forTagOpenRe      = regexp.MustCompile(`<for\s+([a-zA-Z0-9_$]+)(?:\s*,\s*([a-zA-Z0-9_$]+))?\s+in\s*=\s*\{([^}]+)\}\s*>`)
-	ifTagRe           = regexp.MustCompile(`\{#if\s+([^}]+)\}`)
 	ifElemTagRe       = regexp.MustCompile(`<if\s*=\s*\{([^}]+)\}\s*>`)
 	elseIfElemTagRe   = regexp.MustCompile(`<else\s+if\s*=\s*\{([^}]+)\}\s*>`)
 	elseElemTagRe     = regexp.MustCompile(`<else\s*/?>`)
 	endIfElemTagRe    = regexp.MustCompile(`</if\s*>`)
-	elseIfTagRe       = regexp.MustCompile(`\{:else\s+if\s+([^}]+)\}`)
-	elseTagRe         = regexp.MustCompile(`\{:else\}`)
-	endIfTagRe        = regexp.MustCompile(`\{/if\}`)
 	classDirRe        = regexp.MustCompile(`class:([a-zA-Z0-9_-]+)(?:=\{([^}]*)\}|="([^"]*)"|='([^']*)')?`)
 	classAttrRe       = regexp.MustCompile(`\bclass=(?:"([^"]*)"|'([^']*)')`)
 	tagWithClassDirRe = regexp.MustCompile(`(?s)<([a-zA-Z0-9_-]+)([^>]*?\sclass:[^>]*?)>`)
@@ -215,12 +210,6 @@ func desugarClassDirectives(src string, loopVars map[string]bool, pad bool) stri
 	})
 }
 
-// eachClose terminates an {#each} block.
-const eachClose = "{/each}"
-
-// matchingEachClose returns the index in src of the {/each} that closes a
-// block whose body starts at from, skipping nested {#each} blocks.
-
 func DesugarTemplate(src string) (string, error) {
 	return DesugarTemplateWithScope(src, nil)
 }
@@ -289,7 +278,7 @@ func desugarScoped(src string, loopVars map[string]bool, pad bool, cm *commentMa
 	// 2.5. Desugar optional attributes: id?={id}, disabled?={disabled}
 	res = desugarOptionalAttrs(res, loopVars, pad)
 
-	// 3. Desugar conditionals: <if={...}>, <else if={...}>, <else>, </if> and legacy {#if}
+	// 3. Desugar conditionals: <if={...}>, <else if={...}>, <else>, </if>
 	res = desugarConditionals(res, loopVars, pad)
 
 	// 3.5. Desugar inline snippets and render invocations

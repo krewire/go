@@ -52,5 +52,6 @@ func RenderUserProfileCard(username string) string {
 - **Sustainable (S2)**: Go-First runtime dependencies; components compile via Go-first `embed.FS`.
 - **Scalable (S3)**: Components follow the "Copy & Own" model or direct Go module imports.
 - **Complete Interactive Catalog**: Includes `Alert`, `Form`, `Input`, `Select`, `Radio`, `Checkbox`, `Checklist`, `Toast`, `Toaster`, `Confirm`, `Dialog`, `Modal`, `Drawer`, `Navbar`, `Sidebar`, and `Footer`.
-- **Canonical `.kiw` Syntax**: Use tag-style `<if={...}>`, `<else if={...}>`, `<else>`, `</if>` and `<for item in={...}>...</for>` (legacy `{{if}}`, `{{range}}`, `{#if}`, `{#each}` syntax is deprecated; `kiw.LintDeprecations` reports remaining uses).
+- **Canonical `.kiw` Syntax**: Only tag-style `<if={...}>`, `<else if={...}>`, `<else>`, `</if>` and `<for item in={...}>...</for>` control-flow syntax is supported (legacy `{{if}}`, `{{range}}`, `{#if}`, `{#each}`, `{#for}` syntax has been removed; `kiw.LintDeprecations` flags any leftover uses).
+- **Standalone Go Renderer**: `components.NewRenderer(extraFuncs)` compiles all 107 embedded `.kiw` components for any standard `html/template` Go application, supporting nested components and dynamic Go expressions inside component bodies and loops.
 - **Hidden Scrollbars by Default**: `Code`, `CodeWindow`, and `Terminal` hide scrollbars by default (`scrollbar-width: none`, `-ms-overflow-style: none`, and `::-webkit-scrollbar { display: none; width: 0; height: 0; }`) while preserving horizontal scrolling.
