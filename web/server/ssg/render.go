@@ -7,6 +7,7 @@ import (
 	"sort"
 	"strings"
 
+	"pkg.krewire.com/go/core/env"
 	"pkg.krewire.com/go/runtime/wasm/mount"
 	kiwdsl "pkg.krewire.com/go/ui/kiw"
 )
@@ -248,13 +249,32 @@ func (s *Site) collectedCSS() string {
 
 // asset resolves a logical asset path to its fingerprinted URL from the
 // build manifest, falling back to a plain /assets/ path (KWF-DR5YU).
-// The resolved URL is prefixed with the site's base path so a site mounted
-// under a sub-path (e.g. "/guide/") links its own assets.
+// Leading "/" and "assets/" prefixes are normalized before manifest lookup.
+// When ASSET_URL or ASSETS_URL is set, it prefixes the asset path; otherwise
+// the resolved URL is prefixed with the site's base path.
 func (s *Site) asset(name string) string {
-	if u, ok := s.manifest[name]; ok {
-		return s.prefixBaseURL(u)
+	trimmed := strings.TrimSpace(name)
+	if trimmed == "" || hasUnsafeScheme(trimmed) {
+		return ""
 	}
-	return s.prefixBaseURL(assetURL(name))
+	lower := strings.ToLower(trimmed)
+	if strings.HasPrefix(lower, "http://") || strings.HasPrefix(lower, "https://") {
+		return trimmed
+	}
+	norm := strings.TrimPrefix(strings.TrimPrefix(trimmed, "/"), "assets/")
+	resolved := ""
+	if u, ok := s.manifest[norm]; ok {
+		resolved = u
+	} else if u, ok := s.manifest[trimmed]; ok {
+		resolved = u
+	} else {
+		resolved = assetURL(norm)
+	}
+	if base := env.AssetURL(); base != "" {
+		rel := strings.TrimPrefix(strings.TrimPrefix(resolved, "/"), "assets/")
+		return strings.TrimRight(base, "/") + "/" + rel
+	}
+	return s.prefixBaseURL(resolved)
 }
 
 // assetLinks generates <link rel="stylesheet"> and <script src> HTML tags for

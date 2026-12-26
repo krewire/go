@@ -169,13 +169,13 @@ func New() *Site {
 		assetMeta:    map[string]assetMeta{},
 		assetSeq:     map[string]int{},
 		funcs: template.FuncMap{
-			"url":     env.ServiceURL,
 			"storage": env.StorageURL,
 		},
 		// Automatic CSS/JS injection is on by default, with scripts in <head>
 		// so first-paint scripts such as theme bootstrapping still run early.
 		auto: autoAssets{enabled: true, jsInHead: true},
 	}
+	s.funcs["url"] = s.URL
 	s.funcs["route"] = s.Route
 	return s
 }

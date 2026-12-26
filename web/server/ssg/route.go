@@ -4,7 +4,62 @@ import (
 	"fmt"
 	"net/url"
 	"strings"
+
+	"pkg.krewire.com/go/core/env"
 )
+
+// URL resolves a target URL for templates:
+//   - unsafe schemes (javascript:, data:, vbscript:) return ""
+//   - http:// and https:// URLs pass through with optional joined path parts
+//   - mailto:, tel:, and #fragment anchors pass through unchanged
+//   - empty or root-absolute paths ("/about") join parts and apply s.BasePath
+//   - service names ("docs", "auth") resolve via env.ServiceURL
+func (s *Site) URL(target string, parts ...string) string {
+	target = strings.TrimSpace(target)
+	if hasUnsafeScheme(target) {
+		return ""
+	}
+	lower := strings.ToLower(target)
+	if strings.HasPrefix(lower, "mailto:") || strings.HasPrefix(lower, "tel:") || strings.HasPrefix(target, "#") {
+		return target
+	}
+	if strings.HasPrefix(lower, "http://") || strings.HasPrefix(lower, "https://") {
+		return joinURLParts(target, parts...)
+	}
+	if target == "" || strings.HasPrefix(target, "/") {
+		joined := joinURLParts(target, parts...)
+		if joined == "" {
+			joined = "/"
+		}
+		return s.prefixBaseURL(joined)
+	}
+	return env.ServiceURL(target, parts...)
+}
+
+func joinURLParts(base string, parts ...string) string {
+	if len(parts) == 0 {
+		return base
+	}
+	out := strings.TrimRight(base, "/")
+	for _, p := range parts {
+		trimmed := strings.Trim(strings.TrimSpace(p), "/")
+		if trimmed == "" {
+			continue
+		}
+		out += "/" + trimmed
+	}
+	if out == "" {
+		return "/"
+	}
+	return out
+}
+
+func hasUnsafeScheme(raw string) bool {
+	lower := strings.ToLower(strings.TrimSpace(raw))
+	return strings.HasPrefix(lower, "javascript:") ||
+		strings.HasPrefix(lower, "data:") ||
+		strings.HasPrefix(lower, "vbscript:")
+}
 
 // NamedRoute registers a named route path used by the route() template helper.
 func (s *Site) NamedRoute(name, path string) *Site {
@@ -82,8 +137,13 @@ func parseRouteArgs(params ...any) map[string]string {
 }
 
 func expandRoutePattern(pattern string, params map[string]string) (string, bool) {
+	suffix := ""
+	if idx := strings.IndexAny(pattern, "?#"); idx >= 0 {
+		suffix = pattern[idx:]
+		pattern = pattern[:idx]
+	}
 	if pattern == "/" {
-		return "/", true
+		return "/" + suffix, true
 	}
 	parts := strings.Split(pattern, "/")
 	for i, seg := range parts {
@@ -107,9 +167,9 @@ func expandRoutePattern(pattern string, params map[string]string) (string, bool)
 	}
 	out := strings.Join(parts, "/")
 	if out == "" {
-		return "/", true
+		return "/" + suffix, true
 	}
-	return out, true
+	return out + suffix, true
 }
 
 func defaultRouteName(path string) string {
