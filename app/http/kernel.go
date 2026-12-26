@@ -49,7 +49,13 @@ type Options struct {
 	ErrorHandler  ErrorHandler
 	// DisableCSRF disables the default CSRF middleware for API-only kernels.
 	DisableCSRF bool
-	Logger      *slog.Logger
+	// TrustedProxies lists proxy CIDR ranges allowed to supply forwarding headers.
+	TrustedProxies []string
+	// EnableTrimStrings trims whitespace on query and URL-encoded form inputs.
+	EnableTrimStrings bool
+	// EnableMethodOverride enables _method / X-HTTP-Method-Override on POST requests.
+	EnableMethodOverride bool
+	Logger               *slog.Logger
 }
 
 // NewKernel constructs a production-hardened HTTP Kernel backed by Krewire Libraries.
@@ -127,15 +133,39 @@ func NewKernel(opts Options) *Kernel {
 		})
 	})
 
+	// 1b. Optional trusted proxy resolution, string trimming, and method override
+	if len(opts.TrustedProxies) > 0 {
+		r.Use(web.TrustProxies(opts.TrustedProxies...))
+	}
+	if opts.EnableTrimStrings {
+		r.Use(web.TrimStrings())
+	}
+	if opts.EnableMethodOverride {
+		r.Use(web.MethodOverride())
+	}
+
 	// 2. Security headers from pkg.krewire.com/go/security/http
 	secMW := sec.SecurityHeaders()
 	r.Use(func(next http.Handler) http.Handler { return secMW(next) })
 
 	// 2b. Default CSRF protection for form/HTML routes (opt-out via DisableCSRF).
+	csrfMW := web.CSRF()
 	if !opts.DisableCSRF {
-		csrfMW := web.CSRF()
 		r.Use(func(next http.Handler) http.Handler { return csrfMW(next) })
 	}
+
+	// 2c. Pre-registered middleware aliases and groups for route/group composition.
+	secRouterMW := router.Middleware(func(next http.Handler) http.Handler { return secMW(next) })
+	trimMW := web.TrimStrings()
+	overrideMW := web.MethodOverride()
+	noStoreMW := web.NoStore()
+	r.AliasMiddleware("security", secRouterMW)
+	r.AliasMiddleware("csrf", csrfMW)
+	r.AliasMiddleware("trim", trimMW)
+	r.AliasMiddleware("method_override", overrideMW)
+	r.AliasMiddleware("no_store", noStoreMW)
+	r.MiddlewareGroup("web", secRouterMW, trimMW, overrideMW, csrfMW)
+	r.MiddlewareGroup("api", secRouterMW, noStoreMW)
 
 	// 3. Optional CORS allowlist
 	if len(opts.CORSOrigins) > 0 {
@@ -195,6 +225,9 @@ func NewKernel(opts Options) *Kernel {
 
 	r.NotFound = func(w http.ResponseWriter, req *http.Request, _ router.Params) {
 		k.HandleError(w, req, http.StatusNotFound, errors.New("not found"), "")
+	}
+	r.MethodNotAllowed = func(w http.ResponseWriter, req *http.Request, _ router.Params) {
+		k.HandleError(w, req, http.StatusMethodNotAllowed, errors.New("method not allowed"), "")
 	}
 
 	return k

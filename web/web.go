@@ -74,6 +74,7 @@ var (
 	ErrorFor                  = server.ErrorFor
 
 	OK               = server.OK
+	Respond          = server.Respond
 	Created          = server.Created
 	NoContent        = server.NoContent
 	Paginated        = server.Paginated

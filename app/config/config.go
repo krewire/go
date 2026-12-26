@@ -27,7 +27,13 @@ type Config struct {
 	CORSOrigins       []string
 	// DisableCSRF disables the default CSRF middleware for API-only applications.
 	DisableCSRF bool
-	DatabaseURL string
+	// TrustedProxies lists proxy CIDR ranges allowed to supply X-Forwarded-* headers.
+	TrustedProxies []string
+	// EnableTrimStrings enables whitespace trimming on query and URL-encoded form inputs.
+	EnableTrimStrings bool
+	// EnableMethodOverride enables _method / X-HTTP-Method-Override on POST requests.
+	EnableMethodOverride bool
+	DatabaseURL          string
 }
 
 // Normalize fills production-safe defaults on Config.

@@ -51,4 +51,26 @@ func TestKernelProbesSecurityCORSAndPanicRecovery(t *testing.T) {
 	if !strings.Contains(panicRec.Body.String(), "internal server error") {
 		t.Fatalf("unexpected panic body: %s", panicRec.Body.String())
 	}
+
+	// 405 Method Not Allowed with Allow header (Authorization skips CSRF check)
+	mnaReq := httptest.NewRequest(http.MethodDelete, "/panic", nil)
+	mnaReq.Header.Set("Authorization", "Bearer test")
+	mnaRec := httptest.NewRecorder()
+	k.Router.ServeHTTP(mnaRec, mnaReq)
+	if mnaRec.Code != http.StatusMethodNotAllowed {
+		t.Fatalf("DELETE /panic status = %d, want 405", mnaRec.Code)
+	}
+	if allow := mnaRec.Header().Get("Allow"); allow != "GET, HEAD" {
+		t.Fatalf("Allow = %q, want GET, HEAD", allow)
+	}
+
+	// Pre-registered middleware group alias ("api")
+	k.Router.WithMiddleware("api").GET("/api/ping").Name("api.ping").Handle(func(w http.ResponseWriter, _ *http.Request, _ router.Params) {
+		w.WriteHeader(http.StatusOK)
+	})
+	apiRec := httptest.NewRecorder()
+	k.Router.ServeHTTP(apiRec, httptest.NewRequest(http.MethodGet, "/api/ping", nil))
+	if apiRec.Code != http.StatusOK || !strings.Contains(apiRec.Header().Get("Cache-Control"), "no-store") {
+		t.Fatalf("GET /api/ping = %d cc=%q", apiRec.Code, apiRec.Header().Get("Cache-Control"))
+	}
 }

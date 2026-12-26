@@ -66,17 +66,20 @@ func New(cfg Config) *Application {
 	cont := appkernel.New(appkernel.WithLogger(logger))
 	memCache := data.NewMemoryCache()
 	k := kernel.NewKernel(kernel.Options{
-		AppName:       cfg.Name,
-		Environment:   cfg.Environment,
-		HealthPath:    cfg.HealthPath,
-		ReadyPath:     cfg.ReadyPath,
-		MetricsPath:   cfg.MetricsPath,
-		CORSOrigins:   cfg.CORSOrigins,
-		Debug:         cfg.Debug,
-		LogDir:        cfg.LogDir,
-		PersistErrors: cfg.PersistErrorFiles(),
-		DisableCSRF:   cfg.DisableCSRF,
-		Logger:        logger,
+		AppName:              cfg.Name,
+		Environment:          cfg.Environment,
+		HealthPath:           cfg.HealthPath,
+		ReadyPath:            cfg.ReadyPath,
+		MetricsPath:          cfg.MetricsPath,
+		CORSOrigins:          cfg.CORSOrigins,
+		Debug:                cfg.Debug,
+		LogDir:               cfg.LogDir,
+		PersistErrors:        cfg.PersistErrorFiles(),
+		DisableCSRF:          cfg.DisableCSRF,
+		TrustedProxies:       cfg.TrustedProxies,
+		EnableTrimStrings:    cfg.EnableTrimStrings,
+		EnableMethodOverride: cfg.EnableMethodOverride,
+		Logger:               logger,
 	})
 
 	a := &Application{
