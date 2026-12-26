@@ -36,7 +36,7 @@ func TestAnalyze(t *testing.T) {
 }
 
 func TestAnalyze_KiwClassCall(t *testing.T) {
-	src := `<if={href}><a href="{href}" class="{class("btn", variant, "primary", size, "md", class)}" rel?={rel ? rel : target ? 'noopener' : ''}>{body}</a></if>`
+	src := `<if={href}><a href="{href}" class="{class("btn", variant: "primary", size: "md", class)}" rel?={rel ? rel : target ? 'noopener' : ''}>{body}</a></if>`
 	f := Analyze("Button", src)
 	if want := []string{"body", "class", "href", "rel", "size", "target", "variant"}; !reflect.DeepEqual(f.Props, want) {
 		t.Errorf("Props = %v, want %v", f.Props, want)

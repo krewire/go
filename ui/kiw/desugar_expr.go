@@ -68,6 +68,7 @@ const (
 	tokLParen
 	tokRParen
 	tokComma
+	tokColon
 )
 
 type exprToken struct {
@@ -178,6 +179,9 @@ func (p *exprParser) lexToken() exprToken {
 	case ',':
 		p.pos++
 		return exprToken{kind: tokComma, val: ","}
+	case ':':
+		p.pos++
+		return exprToken{kind: tokColon, val: ":"}
 	}
 
 	if unicode.IsDigit(rune(ch)) {
@@ -348,7 +352,16 @@ func (p *exprParser) parsePrimary() astNode {
 			var args []astNode
 			for p.cur.kind != tokRParen && p.cur.kind != tokEnd {
 				if arg := p.parseOr(); arg != nil {
-					args = append(args, arg)
+					if p.cur.kind == tokColon {
+						p.next()
+						if def := p.parseOr(); def != nil {
+							args = append(args, arg, def)
+						} else {
+							args = append(args, arg)
+						}
+					} else {
+						args = append(args, arg)
+					}
 				}
 				if p.cur.kind == tokComma {
 					p.next()

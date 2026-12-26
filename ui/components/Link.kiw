@@ -1,5 +1,5 @@
 <a href="{href ? href : '#'}"
-  class="{class("link", variant, "default", class)}"
+  class="{class("link", variant: "default", class)}"
   id?={id}
   {external ? 'target="_blank" rel="noopener noreferrer"' : ''}
   data-component="Link">

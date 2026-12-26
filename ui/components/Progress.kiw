@@ -1,4 +1,4 @@
-<div class="{class("progress", variant, "primary", size, "md", class)}"
+<div class="{class("progress", variant: "primary", size: "md", class)}"
   id?={id}
   role="progressbar"
   aria-valuemin="0"

@@ -166,6 +166,15 @@ func Analyze(name, src string) Facts {
 			if a == "" || a[0] == '"' || a[0] == '\'' {
 				continue
 			}
+			if key, def, ok := strings.Cut(a, ":"); ok {
+				key = strings.TrimSpace(key)
+				def = strings.TrimSpace(def)
+				add(key)
+				if len(def) >= 2 && ((def[0] == '"' && def[len(def)-1] == '"') || (def[0] == '\'' && def[len(def)-1] == '\'')) {
+					f.Defaults[PropName(key)] = def[1 : len(def)-1]
+				}
+				continue
+			}
 			add(a)
 			if i+1 < len(args) {
 				next := strings.TrimSpace(args[i+1])

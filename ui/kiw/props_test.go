@@ -70,3 +70,14 @@ func TestDesugarOptionalAttr_NestedTernaryElseIf(t *testing.T) {
 		t.Errorf("got  %s\nwant %s", mod.Body, want)
 	}
 }
+
+func TestDesugarClassCall_NamedDefaults(t *testing.T) {
+	mod, err := ParseKiw(`<a class="{class("btn", variant: "primary", size: "md", class)}">x</a>`)
+	if err != nil {
+		t.Fatalf("ParseKiw: %v", err)
+	}
+	want := `<a class="{{class "btn" .Variant "primary" .Size "md" .Class}}">x</a>`
+	if mod.Body != want {
+		t.Errorf("got  %s\nwant %s", mod.Body, want)
+	}
+}
