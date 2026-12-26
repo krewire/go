@@ -75,6 +75,9 @@ func (c Config) Normalize() Config {
 	if c.MetricsPath == "" {
 		c.MetricsPath = "/metrics"
 	}
+	if len(c.TrustedProxies) == 0 {
+		c.TrustedProxies = TrustedProxiesFromEnv()
+	}
 	if strings.TrimSpace(c.LogDir) == "" {
 		if d := strings.TrimSpace(os.Getenv("KREWIRE_LOG_DIR")); d != "" {
 			c.LogDir = d
@@ -137,6 +140,29 @@ func Get(key, fallback string) string {
 		return v
 	}
 	return fallback
+}
+
+// TrustedProxiesFromEnv parses TRUSTED_PROXY_CIDRS (comma-separated CIDRs/IPs).
+// When unset, it defaults to loopback and private RFC1918 proxy networks.
+func TrustedProxiesFromEnv() []string {
+	raw := strings.TrimSpace(os.Getenv("TRUSTED_PROXY_CIDRS"))
+	if raw == "" {
+		return []string{
+			"127.0.0.1/32",
+			"::1/128",
+			"10.0.0.0/8",
+			"172.16.0.0/12",
+			"192.168.0.0/16",
+		}
+	}
+	parts := strings.Split(raw, ",")
+	out := make([]string, 0, len(parts))
+	for _, p := range parts {
+		if trimmed := strings.TrimSpace(p); trimmed != "" {
+			out = append(out, trimmed)
+		}
+	}
+	return out
 }
 
 func parseEnvBool(key string) (bool, bool) {
