@@ -6,7 +6,7 @@ import (
 	"pkg.krewire.com/go/app/data"
 	"pkg.krewire.com/go/app/infra"
 	"pkg.krewire.com/go/app/mail"
-	"pkg.krewire.com/go/app/tui"
+	appterm "pkg.krewire.com/go/app/term"
 	"pkg.krewire.com/go/app/worker"
 	orm "pkg.krewire.com/go/data"
 	tuicore "pkg.krewire.com/go/tui/core"
@@ -76,10 +76,10 @@ func (a *Application) DeclareInfra(res infra.Resource, check func(context.Contex
 
 // NewCLI constructs a composable Krewire TUI CLI application.
 func (a *Application) NewCLI(summary string) *tuicore.App {
-	return tui.NewCLI(a.cfg.Name, "0.1.0", summary)
+	return appterm.NewCLI(a.cfg.Name, "0.1.0", summary)
 }
 
 // RunCLI executes a Krewire TUI CLI application with args and returns its exit code.
 func (a *Application) RunCLI(cliApp *tuicore.App, args []string) int {
-	return tui.RunCLI(cliApp, args)
+	return appterm.RunCLI(cliApp, args)
 }

@@ -244,7 +244,8 @@ func TestEquipCLI(t *testing.T) {
 	assertFileContains(t, filepath.Join(dir, "go.mod"), "module example.com/demo")
 	assertFileContains(t, filepath.Join(dir, "krewire.yaml"), "name: demo")
 	assertFileContains(t, filepath.Join(dir, "cmd/demo/main.go"), "var Signature = \"build with krewire\"")
-	assertFileContains(t, filepath.Join(dir, "cmd/demo/main.go"), "tui.NewApp")
+	assertFileContains(t, filepath.Join(dir, "cmd/demo/main.go"), "Target: string(app.TargetCLI)")
+	assertFileContains(t, filepath.Join(dir, "cmd/demo/main.go"), "TermRouter()")
 	assertFileContains(t, filepath.Join(dir, "cmd/demo/main.go"), "app/modules/commands")
 	assertFileContains(t, filepath.Join(dir, "app/modules/commands/commands.go"), "func Hello(_ *flag.FlagSet) errs.ExitCode")
 	assertFileContains(t, filepath.Join(dir, "app/modules/commands/commands.go"), "hello, demo")
@@ -568,7 +569,8 @@ func TestEquip_Worker(t *testing.T) {
 		t.Fatal("expected files created")
 	}
 
-	assertFileContains(t, filepath.Join(dir, "cmd/testworker/main.go"), "async/worker")
+	assertFileContains(t, filepath.Join(dir, "cmd/testworker/main.go"), "Target: string(app.TargetWorker)")
+	assertFileContains(t, filepath.Join(dir, "cmd/testworker/main.go"), "AddWorker")
 	assertFileContains(t, filepath.Join(dir, "app", "jobs", "jobs.go"), "ExampleJob")
 }
 
@@ -596,7 +598,8 @@ func TestEquip_Service(t *testing.T) {
 		t.Fatal("expected files created")
 	}
 
-	assertFileContains(t, filepath.Join(dir, "cmd/testsvc/main.go"), "core/service/registry")
+	assertFileContains(t, filepath.Join(dir, "cmd/testsvc/main.go"), "Target: string(app.TargetService)")
+	assertFileContains(t, filepath.Join(dir, "cmd/testsvc/main.go"), "DefaultHTTPRunner()")
 	assertFileContains(t, filepath.Join(dir, "app", "modules", "health", "handler.go"), "func Health")
 }
 

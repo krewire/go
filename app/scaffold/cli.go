@@ -49,14 +49,16 @@ func cliKrewireYamlTemplate(name string) string {
 }
 
 func cliMainTemplate(module, name string) string {
-	return fmt.Sprintf(`// Entry point: build the CLI app and run it.
+	return fmt.Sprintf(`// Entry point: build the platform-agnostic CLI app (app/term -> view/tui) and run it.
 package main
 
 import (
+	"context"
 	"fmt"
 	"os"
 
-	"pkg.krewire.com/go/tui/core"
+	"pkg.krewire.com/go/app"
+	appterm "pkg.krewire.com/go/app/term"
 	"%s/app/config"
 	"%s/app/modules/commands"
 )
@@ -71,9 +73,21 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	app := tui.NewApp("%s", version).
-		Command(tui.NewCommand("hello", "print a greeting", nil, commands.Hello))
-	os.Exit(int(app.Run(os.Args[1:])))
+	a := app.New(app.Config{
+		Name:   "%s",
+		Target: string(app.TargetCLI),
+	}).UseTermArgs(os.Args[1:])
+
+	a.TermRouter().Handle("hello", "print a greeting", func(_ context.Context, _ *appterm.Context) error {
+		if code := commands.Hello(nil); code != 0 {
+			return fmt.Errorf("command exited with code %%d", code)
+		}
+		return nil
+	})
+
+	if err := a.Run(context.Background()); err != nil {
+		os.Exit(1)
+	}
 }
 `, module, module, name)
 }

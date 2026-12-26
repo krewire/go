@@ -57,50 +57,33 @@ worker:
 }
 
 func workerMainTemplate(module, name string) string {
-	return fmt.Sprintf(`// Entry point: run the background queue worker.
+	return fmt.Sprintf(`// Entry point: run the platform-agnostic background queue worker.
 package main
 
 import (
 	"context"
-	"errors"
 	"fmt"
-	"log/slog"
 	"os"
-	"os/signal"
-	"syscall"
 
-	"pkg.krewire.com/go/async/worker"
+	"pkg.krewire.com/go/app"
 	"%s/app/jobs"
 )
 
 func main() {
-	slog.Info("starting %s worker daemon")
+	a := app.New(app.Config{
+		Name:   "%s",
+		Target: string(app.TargetWorker),
+	})
 
-	q := worker.NewInMemoryQueue()
+	a.AddWorker("example-job", func(ctx context.Context) error {
+		job := &jobs.ExampleJob{Payload: "hello background task"}
+		return job.Run(ctx)
+	})
 
-	// Enqueue initial sample task.
-	_, _ = q.Enqueue(context.Background(), &jobs.ExampleJob{Payload: "hello background task"}, worker.Options{})
-
-	runner := worker.NewRunner(q, worker.WithConcurrency(4))
-
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-
-	sigCh := make(chan os.Signal, 1)
-	signal.Notify(sigCh, os.Interrupt, syscall.SIGTERM)
-
-	go func() {
-		<-sigCh
-		slog.Info("shutting down worker...")
-		runner.Stop()
-		cancel()
-	}()
-
-	if err := runner.Run(ctx); err != nil && !errors.Is(err, context.Canceled) {
+	if err := a.Run(nil); err != nil {
 		fmt.Fprintf(os.Stderr, "worker error: %%v\n", err)
 		os.Exit(1)
 	}
-	slog.Info("worker stopped cleanly")
 }
 `, module, name)
 }
