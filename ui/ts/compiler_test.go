@@ -32,6 +32,12 @@ func TestScanner_PrefixFreeDirectives(t *testing.T) {
 			t.Errorf("expected %q in compiled prefix-free runtime", want)
 		}
 	}
+	onOut := ts.NewCompiler().CompileSource(`<div data="{ open: false }" init="open = false"><button on:click="open = true" @keydown.escape.window="open = false">Open</button><input model.lazy="q" /></div>`)
+	for _, want := range []string{"keyMap", "ArrowDown", "mods.indexOf('ctrl')", "mods.indexOf('lazy')"} {
+		if !strings.Contains(onOut, want) {
+			t.Errorf("expected %q in compiled on/model modifier runtime", want)
+		}
+	}
 }
 
 func TestCompiler_TreeShaking_OnDemand(t *testing.T) {

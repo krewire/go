@@ -15,7 +15,7 @@
         else if (isRadio) el.checked = String(val) === el.value;
         else el.value = val == null ? '' : String(val);
       });
-      var evtName = (el.tagName === 'SELECT' || isCheckbox || isRadio) ? 'change' : 'input';
+      var evtName = (el.tagName === 'SELECT' || isCheckbox || isRadio || mods.indexOf('lazy') !== -1) ? 'change' : 'input';
       el.addEventListener(evtName, function () {
         var v = isCheckbox ? el.checked : el.value;
         if (mods.indexOf('trim') !== -1 && typeof v === 'string') v = v.trim();
