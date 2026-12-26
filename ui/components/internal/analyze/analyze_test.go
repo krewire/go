@@ -34,3 +34,14 @@ func TestAnalyze(t *testing.T) {
 		t.Errorf("Styles/Script = %v/%v, want true/false", f.Styles, f.Script)
 	}
 }
+
+func TestAnalyze_KiwClassCall(t *testing.T) {
+	src := `<if={href}><a href="{href}" class="{class("btn", variant, "primary", size, "md", class)}" rel?={rel ? rel : target ? 'noopener' : ''}>{body}</a></if>`
+	f := Analyze("Button", src)
+	if want := []string{"body", "class", "href", "rel", "size", "target", "variant"}; !reflect.DeepEqual(f.Props, want) {
+		t.Errorf("Props = %v, want %v", f.Props, want)
+	}
+	if want := map[string]string{"variant": "primary", "size": "md"}; !reflect.DeepEqual(f.Defaults, want) {
+		t.Errorf("Defaults = %v, want %v", f.Defaults, want)
+	}
+}

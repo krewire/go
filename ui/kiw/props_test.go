@@ -59,3 +59,14 @@ func TestDesugarComponent_MultiMustacheAttribute(t *testing.T) {
 		t.Errorf("desugared = %s, want %s", out, wantOut)
 	}
 }
+
+func TestDesugarOptionalAttr_NestedTernaryElseIf(t *testing.T) {
+	mod, err := ParseKiw(`<a rel?={rel ? rel : target ? 'noopener' : ''} tabindex?={disabled ? '-1' : tabIndex ? tabIndex : ''}>x</a>`)
+	if err != nil {
+		t.Fatalf("ParseKiw: %v", err)
+	}
+	want := `<a{{if .Rel}} rel="{{.Rel}}"{{else if .Target}} rel="noopener"{{end}}{{if .Disabled}} tabindex="-1"{{else if .TabIndex}} tabindex="{{.TabIndex}}"{{end}}>x</a>`
+	if mod.Body != want {
+		t.Errorf("got  %s\nwant %s", mod.Body, want)
+	}
+}

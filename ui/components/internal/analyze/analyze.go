@@ -24,23 +24,24 @@ type Facts struct {
 }
 
 var (
-	styleBlockRe  = regexp.MustCompile(`(?is)<style[^>]*>.*?</style>`)
-	scriptBlockRe = regexp.MustCompile(`(?is)<script([^>]*)>(.*?)</script>`)
-	htmlCommentRe = regexp.MustCompile(`(?s)<!--.*?-->`)
-	tagRe         = regexp.MustCompile(`<([A-Z][A-Za-z0-9]*)[\s/>]`)
-	actionRe      = regexp.MustCompile(`(?s)\{\{-?(.*?)-?\}\}`)
-	fieldRe       = regexp.MustCompile(`(?:^|[^\w$.])\.([A-Za-z_]\w*)`)
-	stringLitRe   = regexp.MustCompile(`"(?:[^"\\]|\\.)*"|'[^']*'|` + "`[^`]*`")
-	blockRe       = regexp.MustCompile(`\{(?:#if|:else\s+if)\s+([^}]*)\}`)
-	elemBlockRe   = regexp.MustCompile(`<(?:if|else\s+if)=\{([^}]*)\}>`)
-	eachRe        = regexp.MustCompile(`\{#each\s+([\w$.]+)\s+as\s+([\w$]+)(?:\s*,\s*([\w$]+))?\s*\}`)
-	optAttrRe     = regexp.MustCompile(`[a-zA-Z0-9_:-]+\?=\{([^}]*)\}`)
-	ternaryExprRe = regexp.MustCompile(`\{([^}]*\?[^}]*:[^}]*)\}`)
-	forTagRe      = regexp.MustCompile(`<for\s+([A-Za-z_$][\w$]*)(?:\s*,\s*([A-Za-z_$][\w$]*))?\s+in=\{([\w$.]+)\}\s*>`)
-	interpRe      = regexp.MustCompile(`\{\s*([A-Za-z_][\w$]*(?:\.[\w$]+)*)\s*\}`)
-	identRe       = regexp.MustCompile(`[A-Za-z_$][\w$]*(?:\.[\w$]+)*`)
-	classCallRe   = regexp.MustCompile(`\{\{-?\s*class\s+"[^"]*"((?:\s+\.[A-Za-z_]\w*\s+"[^"]*")*)`)
-	classPairRe   = regexp.MustCompile(`\.([A-Za-z_]\w*)\s+"([^"]*)"`)
+	styleBlockRe   = regexp.MustCompile(`(?is)<style[^>]*>.*?</style>`)
+	scriptBlockRe  = regexp.MustCompile(`(?is)<script([^>]*)>(.*?)</script>`)
+	htmlCommentRe  = regexp.MustCompile(`(?s)<!--.*?-->`)
+	tagRe          = regexp.MustCompile(`<([A-Z][A-Za-z0-9]*)[\s/>]`)
+	actionRe       = regexp.MustCompile(`(?s)\{\{-?(.*?)-?\}\}`)
+	fieldRe        = regexp.MustCompile(`(?:^|[^\w$.])\.([A-Za-z_]\w*)`)
+	stringLitRe    = regexp.MustCompile(`"(?:[^"\\]|\\.)*"|'[^']*'|` + "`[^`]*`")
+	blockRe        = regexp.MustCompile(`\{(?:#if|:else\s+if)\s+([^}]*)\}`)
+	elemBlockRe    = regexp.MustCompile(`<(?:if|else\s+if)=\{([^}]*)\}>`)
+	eachRe         = regexp.MustCompile(`\{#each\s+([\w$.]+)\s+as\s+([\w$]+)(?:\s*,\s*([\w$]+))?\s*\}`)
+	optAttrRe      = regexp.MustCompile(`[a-zA-Z0-9_:-]+\?=\{([^}]*)\}`)
+	ternaryExprRe  = regexp.MustCompile(`\{([^}]*\?[^}]*:[^}]*)\}`)
+	forTagRe       = regexp.MustCompile(`<for\s+([A-Za-z_$][\w$]*)(?:\s*,\s*([A-Za-z_$][\w$]*))?\s+in=\{([\w$.]+)\}\s*>`)
+	interpRe       = regexp.MustCompile(`\{\s*([A-Za-z_][\w$]*(?:\.[\w$]+)*)\s*\}`)
+	identRe        = regexp.MustCompile(`[A-Za-z_$][\w$]*(?:\.[\w$]+)*`)
+	classCallRe    = regexp.MustCompile(`\{\{-?\s*class\s+"[^"]*"((?:\s+\.[A-Za-z_]\w*\s+"[^"]*")*)`)
+	classPairRe    = regexp.MustCompile(`\.([A-Za-z_]\w*)\s+"([^"]*)"`)
+	kiwClassCallRe = regexp.MustCompile(`\{class\s*\(\s*"[^"]*"\s*,\s*([^)]*)\)\}`)
 )
 
 var literals = map[string]bool{
@@ -156,6 +157,22 @@ func Analyze(name, src string) Facts {
 		code := stringLitRe.ReplaceAllString(m[1], "")
 		for _, fm := range fieldRe.FindAllStringSubmatch(code, -1) {
 			add(fm[1])
+		}
+	}
+	for _, m := range kiwClassCallRe.FindAllStringSubmatch(mk, -1) {
+		args := strings.Split(m[1], ",")
+		for i, a := range args {
+			a = strings.TrimSpace(a)
+			if a == "" || a[0] == '"' || a[0] == '\'' {
+				continue
+			}
+			add(a)
+			if i+1 < len(args) {
+				next := strings.TrimSpace(args[i+1])
+				if len(next) >= 2 && ((next[0] == '"' && next[len(next)-1] == '"') || (next[0] == '\'' && next[len(next)-1] == '\'')) {
+					f.Defaults[PropName(a)] = next[1 : len(next)-1]
+				}
+			}
 		}
 	}
 	for p := range props {

@@ -1,4 +1,4 @@
-<aside class="{{class "callout" .Variant "info" .Class}}"
+<aside class="{class("callout", variant, "info", class)}"
   id?={id}
   role="{role ? role : variant == 'error' ? 'alert' : 'note'}"
   data-component="Callout">

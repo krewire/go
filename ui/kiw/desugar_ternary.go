@@ -11,28 +11,37 @@ func desugarOptionalAttrs(src string, loopVars map[string]bool, pad bool) string
 		if len(sub) < 4 {
 			return match
 		}
-		lead := sub[1]
-		attr := sub[2]
-		expr := strings.TrimSpace(sub[3])
-		if condPart, truePart, falsePart, ok := splitTernary(expr); ok {
-			goCond := desugarInfixExpr(condPart, loopVars)
-			tOut := ternaryValueToTemplate(truePart, loopVars)
-			if falsePart == `""` || falsePart == `''` {
-				return keepLines(match, fmt.Sprintf(`{{if %s}}%s%s="%s"{{end}}`, goCond, lead, attr, tOut), pad)
-			}
-			fOut := ternaryValueToTemplate(falsePart, loopVars)
-			return keepLines(match, fmt.Sprintf(`{{if %s}}%s%s="%s"{{else}}%s%s="%s"{{end}}`, goCond, lead, attr, tOut, lead, attr, fOut), pad)
-		}
-		goCond := desugarInfixExpr(expr, loopVars)
-		if boolAttrs[strings.ToLower(attr)] {
-			return keepLines(match, fmt.Sprintf("{{if %s}}%s%s{{end}}", goCond, lead, attr), pad)
-		}
-		goVal := toGoField(expr, loopVars)
-		if strings.ContainsAny(expr, " \t=!<>|&") {
-			goVal = goCond
-		}
-		return keepLines(match, fmt.Sprintf(`{{if %s}}%s%s="{{%s}}"{{end}}`, goCond, lead, attr, goVal), pad)
+		return keepLines(match, formatOptionalAttr(sub[1], sub[2], strings.TrimSpace(sub[3]), loopVars, true), pad)
 	})
+}
+
+func formatOptionalAttr(lead, attr, expr string, loopVars map[string]bool, isFirst bool) string {
+	if condPart, truePart, falsePart, ok := splitTernary(expr); ok {
+		goCond := desugarInfixExpr(condPart, loopVars)
+		tOut := ternaryValueToTemplate(truePart, loopVars)
+		kw := "if"
+		if !isFirst {
+			kw = "else if"
+		}
+		head := fmt.Sprintf(`{{%s %s}}%s%s="%s"`, kw, goCond, lead, attr, tOut)
+		if falsePart == `""` || falsePart == `''` {
+			return head + "{{end}}"
+		}
+		if _, _, _, isNested := splitTernary(falsePart); isNested {
+			return head + formatOptionalAttr(lead, attr, falsePart, loopVars, false)
+		}
+		fOut := ternaryValueToTemplate(falsePart, loopVars)
+		return fmt.Sprintf(`%s{{else}}%s%s="%s"{{end}}`, head, lead, attr, fOut)
+	}
+	goCond := desugarInfixExpr(expr, loopVars)
+	if boolAttrs[strings.ToLower(attr)] {
+		return fmt.Sprintf("{{if %s}}%s%s{{end}}", goCond, lead, attr)
+	}
+	goVal := toGoField(expr, loopVars)
+	if strings.ContainsAny(expr, " \t=!<>|&") {
+		goVal = goCond
+	}
+	return fmt.Sprintf(`{{if %s}}%s%s="{{%s}}"{{end}}`, goCond, lead, attr, goVal)
 }
 
 func splitTernary(expr string) (cond, tBranch, fBranch string, ok bool) {

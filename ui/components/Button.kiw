@@ -1,5 +1,20 @@
 <if={href}>
-  <a href="{href}" class="{{class "btn" .Variant "primary" .Size "md" .Class}}" id?={id} title?={title} target?={target} rel?={rel} {!rel && target ? 'rel="noopener"' : ''} download?={download} role?={role} tabindex?={tabIndex} aria-label?={ariaLabel} aria-current?={ariaCurrent} {disabled ? 'aria-disabled="true" tabindex="-1"' : ''} data-i18n?={dataI18n} data-component="Button">
+  <a
+    href="{href}"
+    class="{class("btn", variant, "primary", size, "md", class)}"
+    id?={id}
+    title?={title}
+    target?={target}
+    rel?={rel ? rel : target ? 'noopener' : ''}
+    download?={download}
+    role?={role}
+    tabindex?={disabled ? '-1' : tabIndex ? tabIndex : ''}
+    aria-label?={ariaLabel}
+    aria-current?={ariaCurrent}
+    aria-disabled?={disabled ? 'true' : ''}
+    data-i18n?={dataI18n}
+    data-component="Button"
+  >
     <if={body}>
       {body}
     <else>
@@ -9,7 +24,27 @@
     </if>
   </a>
 <else>
-  <button type="{type ? type : 'button'}" class="{{class "btn" .Variant "primary" .Size "md" .Class}}" disabled?={disabled} onclick?={onClick} id?={id} name?={name} value?={value} form?={form} formaction?={formAction} title?={title} role?={role} tabindex?={tabIndex} aria-label?={ariaLabel} aria-controls?={ariaControls} aria-expanded?={ariaExpanded} aria-pressed?={ariaPressed} aria-selected?={ariaSelected} data-i18n?={dataI18n} data-component="Button">
+  <button
+    type="{type ? type : 'button'}"
+    class="{class("btn", variant, "primary", size, "md", class)}"
+    disabled?={disabled}
+    onclick?={onClick}
+    id?={id}
+    name?={name}
+    value?={value}
+    form?={form}
+    formaction?={formAction}
+    title?={title}
+    role?={role}
+    tabindex?={tabIndex}
+    aria-label?={ariaLabel}
+    aria-controls?={ariaControls}
+    aria-expanded?={ariaExpanded}
+    aria-pressed?={ariaPressed}
+    aria-selected?={ariaSelected}
+    data-i18n?={dataI18n}
+    data-component="Button"
+  >
     <if={body}>
       {body}
     <else>

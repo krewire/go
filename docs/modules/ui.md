@@ -52,7 +52,7 @@ func RenderUserProfileCard(username string) string {
 - **Sustainable (S2)**: Go-First runtime dependencies; components compile via Go-first `embed.FS`.
 - **Scalable (S3)**: Components follow the "Copy & Own" model or direct Go module imports.
 - **Complete Interactive Catalog**: Includes `Alert`, `Form`, `Input`, `Select`, `Radio`, `Checkbox`, `Checklist`, `Toast`, `Toaster`, `Confirm`, `Dialog`, `Modal`, `Drawer`, `Navbar`, `Sidebar`, and `Footer`.
-- **Canonical `.kiw` Syntax**: Only tag-style `<if={...}>`, `<else if={...}>`, `<else>`, `</if>` and `<for item in={...}>...</for>` control-flow syntax is supported (legacy `{{if}}`, `{{range}}`, `{#if}`, `{#each}`, `{#for}` syntax has been removed; `kiw.LintDeprecations` flags any leftover uses).
+- **Canonical `.kiw` Syntax**: Only tag-style `<if={...}>`, `<else if={...}>`, `<else>`, `</if>` and `<for item in={...}>...</for>` control-flow syntax is supported (legacy `{{if}}`, `{{range}}`, `{#if}`, `{#each}`, `{#for}` syntax has been removed; `kiw.LintDeprecations` flags any leftover uses). Optional attributes also support chained ternaries that compile cleanly to `else if` without emitting empty attributes (e.g., `rel?={rel ? rel : target ? 'noopener' : ''}`).
 - **`.kiw` Naming Convention** (enforced by `krew lint`):
   - `components/`, `layouts/`, `templates/`: **PascalCase** (`Button.kiw`, `AuthLayout.kiw`, `App.kiw`) because they define reusable template symbols.
   - `pages/`: **kebab-case** (`index.kiw`, `404.kiw`, `device-login.kiw`, `admin-dashboard.kiw`) because they map directly to URL routes.
