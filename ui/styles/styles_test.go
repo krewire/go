@@ -84,3 +84,23 @@ func TestButtonSizeClassesShareBaseBorderRadius(t *testing.T) {
 		}
 	}
 }
+
+func TestComponentBorderRadiusTokensAreUnified(t *testing.T) {
+	expected := []string{
+		"--ui-radius-ratio: 0.24;",
+		"--radius-xs: var(--ui-radius-xs);",
+		"--radius-md: var(--ui-radius-md);",
+		"--radius-xl: var(--ui-radius-xl);",
+		"--card-radius: var(--radius-lg, 12px);",
+		"--alert-radius: var(--radius-md, 10px);",
+		"border-radius: max(calc(var(--alert-radius, 10px) - 4px), var(--radius-xs, 4px));",
+		"border-radius: var(--ctrl-radius, clamp(6px, calc((var(--ctrl-pad-y) * 2 + var(--ctrl-font) * var(--ctrl-lh)) * var(--ui-radius-ratio, 0.24)), 12px));",
+		"border-radius: var(--radius, 8px);",
+		"border-radius: var(--radius-sm, 6px);",
+	}
+	for _, needle := range expected {
+		if !strings.Contains(styles.CSS, needle) {
+			t.Errorf("styles.CSS missing unified radius rule: %s", needle)
+		}
+	}
+}

@@ -1,9 +1,10 @@
 .alert, .alert-banner {
+  --alert-radius: var(--radius-md, 10px);
   display: flex;
   align-items: flex-start;
   gap: 0.75rem;
   padding: 0.9rem 1.2rem;
-  border-radius: var(--radius-md, 10px);
+  border-radius: var(--alert-radius);
   border: 1px solid var(--border-glass, var(--border));
   border-left: 3px solid var(--secondary, #15803D);
   backdrop-filter: blur(12px);
@@ -38,7 +39,7 @@
 .alert-close {
   background: transparent;
   border: 1px solid var(--border, #e7e5e4);
-  border-radius: 6px;
+  border-radius: max(calc(var(--alert-radius, 10px) - 4px), var(--radius-xs, 4px));
   cursor: pointer;
   font-size: 1.1rem;
   line-height: 1;

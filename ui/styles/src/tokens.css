@@ -94,7 +94,7 @@
   --ui-section-py-lg: 4.5rem;
   --ui-section-py-xl: 5.5rem;
 
-  /* Corner Radius - Code Garden Modern Scale */
+  /* Corner Radius - Proportional & Concentric Scale */
   --ui-radius-xs: 4px;
   --ui-radius-sm: 6px;
   --ui-radius: 8px;
@@ -102,9 +102,13 @@
   --ui-radius-lg: 12px;
   --ui-radius-xl: 16px;
   --ui-radius-round: 9999px;
-  --radius: var(--ui-radius);
+  --ui-radius-ratio: 0.24;
+  --radius-xs: var(--ui-radius-xs);
   --radius-sm: var(--ui-radius-sm);
+  --radius: var(--ui-radius);
+  --radius-md: var(--ui-radius-md);
   --radius-lg: var(--ui-radius-lg);
+  --radius-xl: var(--ui-radius-xl);
 
   /* =========================================================================
      3. ELEVATION & SHADOWS

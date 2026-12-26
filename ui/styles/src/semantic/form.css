@@ -21,11 +21,15 @@ label.form-label, .field-label {
 input.form-input, .field-input,
 select.form-select, .field-select,
 textarea.form-textarea, .field-textarea {
+  --ctrl-pad-y: 0.55rem;
+  --ctrl-font: 0.875rem;
+  --ctrl-lh: 1.25;
   width: 100%;
-  padding: 0.55rem 0.875rem;
-  font-size: 0.875rem;
+  padding: var(--ctrl-pad-y) 0.875rem;
+  font-size: var(--ctrl-font);
+  line-height: var(--ctrl-lh);
   font-family: inherit;
-  border-radius: var(--radius, 8px);
+  border-radius: var(--ctrl-radius, clamp(6px, calc((var(--ctrl-pad-y) * 2 + var(--ctrl-font) * var(--ctrl-lh)) * var(--ui-radius-ratio, 0.24)), 12px));
   border: 1px solid var(--border, #e2ded4);
   background: var(--surface, #ffffff);
   color: var(--fg, #090C0A);

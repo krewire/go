@@ -1,11 +1,13 @@
 .card {
+  --card-pad: 1.5rem;
+  --card-radius: var(--radius-lg, 12px);
   display: flex;
   width: 100%;
   min-width: 0;
   flex-direction: column;
-  border-radius: var(--ui-radius-lg, 14px);
+  border-radius: var(--card-radius);
   background-color: var(--surface);
-  padding: 1.5rem;
+  padding: var(--card-pad);
   border: 1px solid var(--border-subtle, var(--border));
   box-shadow: var(--ui-shadow-sm);
   transition: transform var(--ui-duration-fast) var(--ui-ease-standard), box-shadow var(--ui-duration-fast) var(--ui-ease-standard), border-color var(--ui-duration-fast) var(--ui-ease-standard);
