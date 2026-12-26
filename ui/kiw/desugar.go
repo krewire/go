@@ -10,6 +10,7 @@ import (
 var (
 	identPathRe       = regexp.MustCompile(`^[a-zA-Z_$][a-zA-Z0-9_$]*(?:\.[a-zA-Z0-9_$]+)*$`)
 	funcCallRe        = regexp.MustCompile(`^[a-zA-Z_][a-zA-Z0-9_]*\([\s\S]*\)$`)
+	safeExprCharsRe   = regexp.MustCompile(`^[a-zA-Z0-9_$."'()\[\]\s+\-!<>=&|?]+$`)
 	forTagOpenRe      = regexp.MustCompile(`<for\s+([a-zA-Z0-9_$]+)(?:\s*,\s*([a-zA-Z0-9_$]+))?\s+in\s*=\s*\{([^}]+)\}\s*>`)
 	ifElemTagRe       = regexp.MustCompile(`<if\s*=\s*\{([^}]+)\}\s*>`)
 	elseIfElemTagRe   = regexp.MustCompile(`<else\s+if\s*=\s*\{([^}]+)\}\s*>`)
@@ -136,6 +137,13 @@ func desugarInterpolation(src string, loopVars map[string]bool) string {
 					i = closeIdx + 1
 					continue
 				}
+				if isSafeInterpExpr(trimmed) {
+					buf.WriteString("{{")
+					buf.WriteString(desugarInfixExpr(trimmed, loopVars))
+					buf.WriteString("}}")
+					i = closeIdx + 1
+					continue
+				}
 				if tern, ok := desugarTernaryExpr(trimmed, loopVars); ok {
 					buf.WriteString(tern)
 					i = closeIdx + 1
@@ -149,6 +157,26 @@ func desugarInterpolation(src string, loopVars map[string]bool) string {
 	}
 
 	return buf.String()
+}
+
+func isSafeInterpExpr(s string) bool {
+	if s == "" || strings.ContainsAny(s, ":;{}\n\r?") && !strings.Contains(s, "??") {
+		return false
+	}
+	if strings.ContainsAny(s, ":;{}\n\r") {
+		return false
+	}
+	if !safeExprCharsRe.MatchString(s) {
+		return false
+	}
+	if strings.Contains(s, "??") || strings.Contains(s, "||") || strings.Contains(s, "&&") ||
+		strings.Contains(s, "==") || strings.Contains(s, "!=") || strings.Contains(s, "<=") ||
+		strings.Contains(s, ">=") || strings.Contains(s, "[") || strings.HasPrefix(s, "!") {
+		// Exclude ternaries containing single '?' (handled by desugarTernaryExpr)
+		cleaned := strings.ReplaceAll(s, "??", "")
+		return !strings.Contains(cleaned, "?")
+	}
+	return false
 }
 
 // desugarClassDirectives handles class:name={cond} on HTML tags.

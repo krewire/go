@@ -183,9 +183,9 @@ func desugarComponentScoped(name, attrStr, bodyContent, raw string, loopVars map
 				} else if strings.HasPrefix(val, "{") && strings.HasSuffix(val, "}") {
 					val = strings.TrimSpace(val[1 : len(val)-1])
 					isExpr = true
-					if funcCallRe.MatchString(val) {
+					if funcCallRe.MatchString(val) || isSafeInterpExpr(val) {
 						val = "(" + desugarInfixExpr(val, loopVars) + ")"
-					} else if identPathRe.MatchString(val) && !strings.HasPrefix(val, ".") && !strings.HasPrefix(val, "$") && val != "true" && val != "false" {
+					} else if identPathRe.MatchString(val) && !strings.HasPrefix(val, ".") && !strings.HasPrefix(val, "$") && val != "true" && val != "false" && val != "nil" && val != "null" {
 						val = toGoField(val, loopVars)
 					}
 				}

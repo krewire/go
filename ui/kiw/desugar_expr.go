@@ -56,6 +56,7 @@ const (
 	tokStrLit
 	tokNumLit
 	tokBoolLit
+	tokNilLit
 	tokOpEq
 	tokOpNe
 	tokOpLt
@@ -64,9 +65,13 @@ const (
 	tokOpGe
 	tokOpAnd
 	tokOpOr
+	tokOpNullish
 	tokOpNot
+	tokOpMinus
 	tokLParen
 	tokRParen
+	tokLBracket
+	tokRBracket
 	tokComma
 	tokColon
 )
@@ -157,6 +162,9 @@ func (p *exprParser) lexToken() exprToken {
 		case "||":
 			p.pos += 2
 			return exprToken{kind: tokOpOr, val: "||"}
+		case "??":
+			p.pos += 2
+			return exprToken{kind: tokOpNullish, val: "??"}
 		}
 	}
 
@@ -170,12 +178,21 @@ func (p *exprParser) lexToken() exprToken {
 	case '!':
 		p.pos++
 		return exprToken{kind: tokOpNot, val: "!"}
+	case '-':
+		p.pos++
+		return exprToken{kind: tokOpMinus, val: "-"}
 	case '(':
 		p.pos++
 		return exprToken{kind: tokLParen, val: "("}
 	case ')':
 		p.pos++
 		return exprToken{kind: tokRParen, val: ")"}
+	case '[':
+		p.pos++
+		return exprToken{kind: tokLBracket, val: "["}
+	case ']':
+		p.pos++
+		return exprToken{kind: tokRBracket, val: "]"}
 	case ',':
 		p.pos++
 		return exprToken{kind: tokComma, val: ","}
@@ -200,6 +217,9 @@ func (p *exprParser) lexToken() exprToken {
 		val := p.src[start:p.pos]
 		if val == "true" || val == "false" {
 			return exprToken{kind: tokBoolLit, val: val}
+		}
+		if val == "nil" || val == "null" {
+			return exprToken{kind: tokNilLit, val: "nil"}
 		}
 		return exprToken{kind: tokIdentifier, val: val}
 	}
@@ -253,6 +273,29 @@ func (a astLiteral) toGo(loopVars map[string]bool) string {
 	return a.val
 }
 
+type astIndex struct {
+	base astNode
+	idx  astNode
+	tail string
+}
+
+func (a astIndex) toGo(loopVars map[string]bool) string {
+	expr := fmt.Sprintf("(index %s %s)", a.base.toGo(loopVars), a.idx.toGo(loopVars))
+	if a.tail != "" {
+		parts := strings.Split(a.tail, ".")
+		var out []string
+		for _, p := range parts {
+			if p != "" {
+				out = append(out, capitalize(p))
+			}
+		}
+		if len(out) > 0 {
+			expr += "." + strings.Join(out, ".")
+		}
+	}
+	return expr
+}
+
 type astUnary struct {
 	op  exprTokenKind
 	sub astNode
@@ -285,7 +328,7 @@ func (a astBinary) toGo(loopVars map[string]bool) string {
 		fn = "ge"
 	case tokOpAnd:
 		fn = "and"
-	case tokOpOr:
+	case tokOpOr, tokOpNullish:
 		fn = "or"
 	}
 	return fmt.Sprintf("(%s %s %s)", fn, a.left.toGo(loopVars), a.right.toGo(loopVars))
@@ -297,10 +340,11 @@ func (p *exprParser) parse() astNode {
 
 func (p *exprParser) parseOr() astNode {
 	left := p.parseAnd()
-	for p.cur.kind == tokOpOr {
+	for p.cur.kind == tokOpOr || p.cur.kind == tokOpNullish {
+		op := p.cur.kind
 		p.next()
 		right := p.parseAnd()
-		left = astBinary{op: tokOpOr, left: left, right: right}
+		left = astBinary{op: op, left: left, right: right}
 	}
 	return left
 }
@@ -332,7 +376,32 @@ func (p *exprParser) parseUnary() astNode {
 		sub := p.parseUnary()
 		return astUnary{op: tokOpNot, sub: sub}
 	}
-	return p.parsePrimary()
+	if p.cur.kind == tokOpMinus {
+		p.next()
+		if p.cur.kind == tokNumLit {
+			val := "-" + p.cur.val
+			p.next()
+			return p.parsePostfix(astLiteral{kind: tokNumLit, val: val})
+		}
+	}
+	return p.parsePostfix(p.parsePrimary())
+}
+
+func (p *exprParser) parsePostfix(node astNode) astNode {
+	for node != nil && p.cur.kind == tokLBracket {
+		p.next() // skip '['
+		idx := p.parseOr()
+		if p.cur.kind == tokRBracket {
+			p.next() // skip ']'
+		}
+		tail := ""
+		if p.cur.kind == tokIdentifier && strings.HasPrefix(p.cur.val, ".") {
+			tail = strings.TrimPrefix(p.cur.val, ".")
+			p.next()
+		}
+		node = astIndex{base: node, idx: idx, tail: tail}
+	}
+	return node
 }
 
 func (p *exprParser) parsePrimary() astNode {
@@ -375,7 +444,7 @@ func (p *exprParser) parsePrimary() astNode {
 			return astCall{name: val, args: args}
 		}
 		return astIdent{val: val}
-	case tokStrLit, tokNumLit, tokBoolLit:
+	case tokStrLit, tokNumLit, tokBoolLit, tokNilLit:
 		k := p.cur.kind
 		val := p.cur.val
 		p.next()

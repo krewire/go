@@ -81,3 +81,27 @@ func TestDesugarClassCall_NamedDefaults(t *testing.T) {
 		t.Errorf("got  %s\nwant %s", mod.Body, want)
 	}
 }
+
+func TestDesugarExpressions_CompleteOperators(t *testing.T) {
+	cases := []struct {
+		in   string
+		want string
+	}{
+		{`<span>{title ?? "Untitled"}</span>`, `<span>{{or .Title "Untitled"}}</span>`},
+		{`<span>{title || "Fallback"}</span>`, `<span>{{or .Title "Fallback"}}</span>`},
+		{`<a href="{course.Lessons[0].Slug}">go</a>`, `<a href="{{(index .Course.Lessons 0).Slug}}">go</a>`},
+		{`<span>{meta["lang"]}</span>`, `<span>{{index .Meta "lang"}}</span>`},
+		{`<if={user != nil && count > -1}>ok</if>`, `{{if and (ne .User nil) (gt .Count -1)}}ok{{end}}`},
+		{`<div data="{ tab: 0 }" :class="{ 'is-active': tab === 0 }">x</div>`, `<div data="{ tab: 0 }" :class="{ 'is-active': tab === 0 }">x</div>`},
+		{`<Badge label="{user.Name ?? 'Guest'}" />`, `{{component "Badge" (dict "label" (or .User.Name "Guest"))}}`},
+	}
+	for _, tc := range cases {
+		mod, err := ParseKiw(tc.in)
+		if err != nil {
+			t.Fatalf("ParseKiw(%q): %v", tc.in, err)
+		}
+		if mod.Body != tc.want {
+			t.Errorf("ParseKiw(%q)\n got: %s\nwant: %s", tc.in, mod.Body, tc.want)
+		}
+	}
+}
