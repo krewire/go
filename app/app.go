@@ -126,6 +126,7 @@ func New(cfg Config) *Application {
 	cont.Bind("gate", authGate)
 	cont.Bind("renderers", rendererReg)
 	a.Use(LoggingServiceProvider{})
+	a.attachConfiguredSSR()
 	for _, dir := range []string{"views", "web/views", "resources/views"} {
 		if info, err := os.Stat(dir); err == nil && info.IsDir() {
 			a.WithViewsDir(dir)

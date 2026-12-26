@@ -27,6 +27,7 @@ func (a *Application) WithViews(fsys fs.FS) *Application {
 			a.renderers = ui.NewRendererRegistry()
 		}
 		ui.RegisterDefaultEngines(a.renderers, fsys)
+		a.attachConfiguredSSR()
 		a.container.Bind("views", fsys)
 		a.container.Bind("view_renderer", a.viewRenderer)
 		a.container.Bind("renderers", a.renderers)

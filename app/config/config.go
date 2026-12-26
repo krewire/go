@@ -35,8 +35,11 @@ type Config struct {
 	// EnableTrimStrings enables whitespace trimming on query and URL-encoded form inputs.
 	EnableTrimStrings bool `yaml:"enable_trim_strings" env:"ENABLE_TRIM_STRINGS"`
 	// EnableMethodOverride enables _method / X-HTTP-Method-Override on POST requests.
-	EnableMethodOverride bool   `yaml:"enable_method_override" env:"ENABLE_METHOD_OVERRIDE"`
-	DatabaseURL          string `yaml:"database_url" env:"DATABASE_URL"`
+	EnableMethodOverride bool          `yaml:"enable_method_override" env:"ENABLE_METHOD_OVERRIDE"`
+	DatabaseURL          string        `yaml:"database_url" env:"DATABASE_URL"`
+	SSREndpoint          string        `yaml:"ssr_endpoint" env:"SSR_ENDPOINT"`
+	SSREngines           []string      `yaml:"ssr_engines"`
+	SSRTimeout           time.Duration `yaml:"ssr_timeout" env:"SSR_TIMEOUT"`
 }
 
 // Load reads a YAML configuration file (if present), applies environment
@@ -77,6 +80,12 @@ func (c Config) ProjectEnv() map[string]string {
 	}
 	if norm.DatabaseURL != "" {
 		out["DATABASE_URL"] = norm.DatabaseURL
+	}
+	if norm.SSREndpoint != "" {
+		out["SSR_ENDPOINT"] = norm.SSREndpoint
+	}
+	if len(norm.SSREngines) > 0 {
+		out["SSR_ENGINES"] = strings.Join(norm.SSREngines, ",")
 	}
 	return out
 }
@@ -171,7 +180,33 @@ func (c Config) Normalize() Config {
 	if c.DatabaseURL == "" {
 		c.DatabaseURL = strings.TrimSpace(os.Getenv("DATABASE_URL"))
 	}
+	c.SSREndpoint = strings.TrimSpace(c.SSREndpoint)
+	if c.SSREndpoint == "" {
+		c.SSREndpoint = strings.TrimSpace(os.Getenv("SSR_ENDPOINT"))
+	}
+	if len(c.SSREngines) == 0 {
+		c.SSREngines = SSREnginesFromEnv()
+	}
+	if c.SSRTimeout <= 0 {
+		c.SSRTimeout = 5 * time.Second
+	}
 	return c
+}
+
+// SSREnginesFromEnv parses SSR_ENGINES (comma-separated engine names).
+func SSREnginesFromEnv() []string {
+	raw := strings.TrimSpace(os.Getenv("SSR_ENGINES"))
+	if raw == "" {
+		return nil
+	}
+	parts := strings.Split(raw, ",")
+	out := make([]string, 0, len(parts))
+	for _, p := range parts {
+		if trimmed := strings.ToLower(strings.TrimSpace(p)); trimmed != "" {
+			out = append(out, trimmed)
+		}
+	}
+	return out
 }
 
 // PersistErrorFiles reports whether 5xx and panic records should be written to
