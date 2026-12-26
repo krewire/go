@@ -56,7 +56,11 @@ func (a *Application) Boot(ctx context.Context) error {
 
 	a.license = license.EvaluateFromEnv()
 	a.container.Bind("license", a.license)
-	a.logger.Info("license posture", "licensed", a.license.Licensed, "official", a.license.Official, "tier", a.license.Tier, "advanced_security", a.license.AdvancedSecurity)
+	if a.Target() == TargetCLI {
+		a.logger.Debug("license posture", "licensed", a.license.Licensed, "official", a.license.Official, "tier", a.license.Tier, "advanced_security", a.license.AdvancedSecurity)
+	} else {
+		a.logger.Info("license posture", "licensed", a.license.Licensed, "official", a.license.Official, "tier", a.license.Tier, "advanced_security", a.license.AdvancedSecurity)
+	}
 
 	a.setPhase(PhaseMigrating)
 	if a.db == nil && a.cfg.DatabaseURL != "" {
@@ -195,8 +199,10 @@ func (a *Application) DefaultHTTPRunner() appkernel.Runner {
 
 // RunWith boots the application, executes runner, and performs graceful shutdown.
 func (a *Application) RunWith(ctx context.Context, r appkernel.Runner) error {
-	if _, err := env.RequireAppKey(); err != nil {
-		return err
+	if a.Target() == TargetWeb {
+		if _, err := env.RequireAppKey(); err != nil {
+			return err
+		}
 	}
 	if ctx == nil {
 		var stop context.CancelFunc
