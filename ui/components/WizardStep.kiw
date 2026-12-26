@@ -1,0 +1,23 @@
+<section class="wizard-step-body {class}" id?={id} data-component="WizardStep">
+  <if={title}>
+    <header class="wizard-step-header">
+      <h2 class="text-lg font-bold m-0 text-fg">{title}</h2>
+      <if={subtitle}><p class="text-sm text-muted m-0 mt-1">{subtitle}</p></if>
+    </header>
+  </if>
+  <div class="wizard-step-content">
+    {body}
+  </div>
+</section>
+
+<style>
+.wizard-step-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.wizard-step-header {
+  border-bottom: 1px solid var(--border-subtle, var(--border));
+  padding-bottom: 0.75rem;
+}
+</style>

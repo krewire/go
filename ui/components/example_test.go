@@ -33,7 +33,7 @@ func ExampleList() {
 	fmt.Println(len(names))
 	fmt.Println(names[:3])
 	// Output:
-	// 105
+	// 107
 	// [Accordion ActionMenu Alert]
 }
 
@@ -50,7 +50,7 @@ func ExampleRegistry() {
 	// Layout: 13
 	// Atoms: 15
 	// Forms: 14
-	// Navigation: 11
+	// Navigation: 13
 	// Feedback: 6
 	// Overlays: 10
 	// Data Display: 16

@@ -1,0 +1,129 @@
+<div class="wizard {class}" id?={id} data-component="Wizard" data-wizard-current="{current ? current : 1}">
+  <if={steps}>
+    <ol class="wizard-steps" role="list" aria-label="{label ? label : 'Wizard steps'}">
+      <for step, i in={steps}>
+        <li class="wizard-step {step.active ? 'is-active' : ''} {step.completed ? 'is-completed' : ''}" aria-current?={step.active ? 'step' : ''}>
+          <span class="wizard-step-index" aria-hidden="true">
+            <if={step.completed}>✓<else>{step.number ? step.number : i}</if>
+          </span>
+          <span class="wizard-step-meta">
+            <span class="wizard-step-title">{step.title}</span>
+            <if={step.subtitle}><span class="wizard-step-subtitle">{step.subtitle}</span></if>
+          </span>
+        </li>
+      </for>
+    </ol>
+  </if>
+
+  <if={progress}>
+    <div class="wizard-progress">
+      <Progress Value={progress} Max={100} />
+    </div>
+  </if>
+
+  <div class="wizard-panel" role="region" aria-live="polite">
+    <if={activeComponent}>
+      <component is={activeComponent} fallback={fallbackComponent} props={stepData} />
+    <else if={body}>
+      {body}
+    </if>
+  </div>
+
+  <div class="wizard-actions">
+    <if={backHref}>
+      <a href="{backHref}" class="btn btn-outline btn-sm">{backLabel ? backLabel : 'Back'}</a>
+    </if>
+    <div class="wizard-actions-end">
+      <if={nextHref}>
+        <a href="{nextHref}" class="btn btn-primary btn-sm">{nextLabel ? nextLabel : 'Next'}</a>
+      <else if={submitLabel}>
+        <button type="submit" class="btn btn-primary btn-sm">{submitLabel}</button>
+      </if>
+    </div>
+  </div>
+</div>
+
+<style>
+.wizard {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.wizard-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+}
+.wizard-step {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--radius, 10px);
+  border: 1px solid var(--border-subtle, var(--border));
+  background: var(--bg-2, var(--surface));
+  color: var(--muted);
+}
+.wizard-step.is-active {
+  border-color: var(--primary);
+  color: var(--fg);
+}
+.wizard-step.is-completed {
+  color: var(--fg);
+}
+.wizard-step-index {
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.wizard-step.is-active .wizard-step-index,
+.wizard-step.is-completed .wizard-step-index {
+  background: var(--primary);
+  color: var(--primary-content);
+  border-color: var(--primary);
+}
+.wizard-step-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.wizard-step-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wizard-step-subtitle {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.wizard-panel {
+  border: 1px solid var(--border-subtle, var(--border));
+  border-radius: var(--radius, 10px);
+  background: var(--bg-2, var(--surface));
+  padding: 1.25rem;
+}
+.wizard-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.wizard-actions-end {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+</style>
