@@ -6,8 +6,8 @@ import (
 	"sort"
 	"strings"
 
+	kiwdsl "github.com/krewire/ui/kiw"
 	"pkg.krewire.com/go/core/env"
-	kiwdsl "pkg.krewire.com/go/ui/kiw"
 )
 
 func (s *Site) markUsed(name string) {

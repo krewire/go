@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/krewire/ui/css"
 	observe "pkg.krewire.com/go/observability/telemetry"
-	"pkg.krewire.com/go/ui/styles"
 )
 
 // ErrorHandler renders and logs HTTP errors and recovered panics.

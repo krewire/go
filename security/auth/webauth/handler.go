@@ -7,12 +7,12 @@ import (
 	"strings"
 	"time"
 
+	"github.com/krewire/ui/css"
 	"pkg.krewire.com/go/security/auth/audit"
 	"pkg.krewire.com/go/security/auth/identity"
 	"pkg.krewire.com/go/security/auth/middleware"
 	"pkg.krewire.com/go/security/auth/state"
 	"pkg.krewire.com/go/security/auth/web"
-	"pkg.krewire.com/go/ui/styles"
 )
 
 // MaxTwoFactorAttempts is the number of wrong TOTP codes accepted for one

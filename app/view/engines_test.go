@@ -6,10 +6,10 @@ import (
 	"testing"
 	"testing/fstest"
 
+	"github.com/krewire/ui/tui"
+	"github.com/krewire/ui/tui/core/prompt"
+	"github.com/krewire/ui/web/node"
 	appui "pkg.krewire.com/go/app/view"
-	"pkg.krewire.com/go/tui"
-	"pkg.krewire.com/go/tui/core/prompt"
-	"pkg.krewire.com/go/ui/node"
 )
 
 func TestDetectEngineAllSupportedExtensions(t *testing.T) {

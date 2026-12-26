@@ -1,7 +1,0 @@
-<div class="data-table-wrap {class}" id?={id} data-component="DataTable">
-  <table class="data-table">
-    <if={head}><thead>{head}</thead></if>
-    <tbody>{body}</tbody>
-    <if={footer}><tfoot>{footer}</tfoot></if>
-  </table>
-</div>

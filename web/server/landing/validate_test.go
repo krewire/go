@@ -253,12 +253,12 @@ func TestPublishedSchema(t *testing.T) {
 func TestImportsStayLayered(t *testing.T) {
 	files, _ := filepath.Glob("*.go")
 	allowed := map[string]bool{
-		"pkg.krewire.com/go/web/server/pixel": true,
-		"pkg.krewire.com/go/web/server/ssg":   true,
-		"pkg.krewire.com/go/web/server/qr":    true,
-		"pkg.krewire.com/go/ui/components":    true,
-		"pkg.krewire.com/go/ui/kiw":           true,
-		"pkg.krewire.com/go/ui/widget":        true,
+		"pkg.krewire.com/go/web/server/pixel":  true,
+		"pkg.krewire.com/go/web/server/ssg":    true,
+		"pkg.krewire.com/go/web/server/qr":     true,
+		"github.com/krewire/ui/web/components": true,
+		"github.com/krewire/ui/kiw":            true,
+		"github.com/krewire/ui/web/widget":     true,
 	}
 	for _, f := range files {
 		if strings.HasSuffix(f, "_test.go") {

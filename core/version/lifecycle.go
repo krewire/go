@@ -104,7 +104,7 @@ var EcosystemDeprecations = []DeprecationNotice{
 	{
 		ID:          "KRW-001",
 		Symbol:      "{{if}} / {{else}} / {{range}} / {{end}}",
-		Package:     "pkg.krewire.com/go/ui/kiw",
+		Package:     "github.com/krewire/ui/kiw",
 		Since:       "0.4.3",
 		RemovedIn:   "0.5.0",
 		Replacement: "<if={...}>, <else if={...}>, <else>, </if>, <for item in={...}>",
@@ -113,7 +113,7 @@ var EcosystemDeprecations = []DeprecationNotice{
 	{
 		ID:          "KRW-002",
 		Symbol:      "{#if} / {:else} / {/if} / {#each} / {/each}",
-		Package:     "pkg.krewire.com/go/ui/kiw",
+		Package:     "github.com/krewire/ui/kiw",
 		Since:       "0.4.3",
 		RemovedIn:   "0.5.0",
 		Replacement: "<if={...}>, <else if={...}>, <else>, </if>, <for item in={...}>",

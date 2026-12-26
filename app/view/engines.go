@@ -11,10 +11,10 @@ import (
 	"strings"
 	"sync"
 
-	"pkg.krewire.com/go/tui"
-	"pkg.krewire.com/go/tui/core/prompt"
-	tueterm "pkg.krewire.com/go/tui/term"
-	"pkg.krewire.com/go/ui/node"
+	"github.com/krewire/ui/tui"
+	"github.com/krewire/ui/tui/core/prompt"
+	tueterm "github.com/krewire/ui/tui/term"
+	"github.com/krewire/ui/web/node"
 	"pkg.krewire.com/go/web/markdown"
 )
 
@@ -78,7 +78,7 @@ func DetectEngine(name string) string {
 type GoComponentBuilder func(data any) node.Node
 
 // GoUIRenderer renders declarative Flutter-style Go UI views (.go) built on
-// pkg.krewire.com/go/ui/node.
+// github.com/krewire/ui/web/node.
 type GoUIRenderer struct {
 	mu       sync.RWMutex
 	builders map[string]GoComponentBuilder

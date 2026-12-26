@@ -1,1 +1,0 @@
-<pre class="log-viewer {class}" id?={id} role="log" aria-live="polite" tabindex="0" data-component="LogViewer"><code>{body}</code></pre>

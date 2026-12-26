@@ -1,3 +1,0 @@
-<div class="split-pane {class}" id?={id} data-component="SplitPane">
-  {body}
-</div>

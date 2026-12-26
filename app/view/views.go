@@ -9,8 +9,8 @@ import (
 	"strings"
 	"sync"
 
-	"pkg.krewire.com/go/ui/components"
-	"pkg.krewire.com/go/ui/kiw"
+	"github.com/krewire/ui/kiw"
+	"github.com/krewire/ui/web/components"
 	"pkg.krewire.com/go/web/server/ssg"
 )
 

@@ -16,8 +16,6 @@ use (
 	./runtime
 	./security
 	./testing
-	./tui
-	./ui
 	./util
 	./web
 )

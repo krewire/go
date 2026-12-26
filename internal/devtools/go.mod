@@ -19,7 +19,10 @@ require (
 	gopkg.in/check.v1 v1.0.0-20180628173108-788fd7840127 // indirect
 	pkg.krewire.com/go/data v0.1.0 // indirect
 	pkg.krewire.com/go/runtime v0.1.0 // indirect
-	pkg.krewire.com/go/ui v0.1.0 // indirect
+	github.com/krewire/ui/css v0.1.0 // indirect
+	github.com/krewire/ui/kiw v0.1.0 // indirect
+	github.com/krewire/ui/ts v0.1.0 // indirect
+	github.com/krewire/ui/web v0.1.0 // indirect
 )
 
 replace (
@@ -30,6 +33,9 @@ replace (
 	pkg.krewire.com/go/runtime => ../../runtime
 	pkg.krewire.com/go/security => ../../security
 	pkg.krewire.com/go/testing => ../../testing
-	pkg.krewire.com/go/ui => ../../ui
+	github.com/krewire/ui/css => ../../../ui/css
+	github.com/krewire/ui/kiw => ../../../ui/kiw
+	github.com/krewire/ui/ts => ../../../ui/ts
+	github.com/krewire/ui/web => ../../../ui/web
 	pkg.krewire.com/go/web => ../../web
 )

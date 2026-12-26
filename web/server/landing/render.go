@@ -9,8 +9,8 @@ import (
 	"sort"
 	"strings"
 
-	"pkg.krewire.com/go/ui/components"
-	kiwdsl "pkg.krewire.com/go/ui/kiw"
+	kiwdsl "github.com/krewire/ui/kiw"
+	"github.com/krewire/ui/web/components"
 	"pkg.krewire.com/go/web/server/pixel"
 )
 

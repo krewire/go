@@ -3,13 +3,13 @@ package app
 import (
 	"context"
 
+	tuicore "github.com/krewire/ui/tui/core"
 	"pkg.krewire.com/go/app/data"
 	"pkg.krewire.com/go/app/infra"
 	"pkg.krewire.com/go/app/mail"
 	appterm "pkg.krewire.com/go/app/term"
 	"pkg.krewire.com/go/app/worker"
 	orm "pkg.krewire.com/go/data"
-	tuicore "pkg.krewire.com/go/tui/core"
 )
 
 // DB returns the active ORM database handle, if configured.

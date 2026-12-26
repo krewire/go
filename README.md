@@ -24,8 +24,6 @@ Modules under `go/` must **never** import `krew/`, `krewire/`, or product reposi
 | `data/` | `pkg.krewire.com/go/data` | ORM root, `db/{sqlite,postgres,mysql,mongodb,elasticsearch,redis,search}`, `migrate`, `schema`, `repository`, `seeder`, `faker`, `fs`, `file`, `storage`, `media` |
 | `cache/` | `pkg.krewire.com/go/cache` | Memory, file (`data/cache`), and distributed caching |
 | `web/` | `pkg.krewire.com/go/web` | `assets`, `commerce`, `contract`, `docs`, `http`, `i18n`, `markdown`, `router`, `server` (incl. `session`, `health`, `idempotency`), `vanity` |
-| `ui/` | `pkg.krewire.com/go/ui` | `components` (`.kiw`), `core`, `dsl`, `editors`, `form`, `kiw`, `node`, `pages`, `panel`, `styles`, `ts`, `widget` |
-| `tui/` | `pkg.krewire.com/go/tui` | `core`, `term` |
 | `security/` | `pkg.krewire.com/go/security` | `auth`, `crypto`, `http`, `license`, `validation` |
 | `async/` | `pkg.krewire.com/go/async` | `bus` (CQRS), `feature`, `lock`, `process`, `queue`, `resilience`, `schedule`, `task`, `worker`, `workflow` |
 | `messaging/` | `pkg.krewire.com/go/messaging` | `broadcast`, `collab`, `event` (event bus), `mail`, `notification`, `sms`, `webhook` |
@@ -35,7 +33,9 @@ Modules under `go/` must **never** import `krew/`, `krewire/`, or product reposi
 | `ai/` | `pkg.krewire.com/go/ai` | `conformance`, `core`, `memory`, `persona`, `providers`, `sdlc`, `tools` |
 | `mcp/` | `pkg.krewire.com/go/mcp` | `auth`, `server` |
 | `testing/` | `pkg.krewire.com/go/testing` | Assertions, `browser`, `gotest`, `http`, `mutate`, `perturb`, `quarantine`, `synctime`, `ui` |
-| `app/` | `pkg.krewire.com/go/app` | Composite application runtime (`config`, `data`, `http`, `infra`, `mail`, `security`, `term`, `testkit`, `view`, `worker`; deprecated shims: `ui`, `tui`) |
+| `app/` | `pkg.krewire.com/go/app` | Composite application runtime (`config`, `data`, `http`, `infra`, `mail`, `security`, `term`, `testkit`, `view`, `worker`) |
+
+UI and TUI packages live in the standalone public repository [`github.com/krewire/ui`](https://github.com/krewire/ui) (`css/`, `kiw/`, `ts/`, `web/`, `tui/`).
 
 Internal repository conformance/toolchain helpers live under `internal/devtools/` and are not part of the public library surface.
 

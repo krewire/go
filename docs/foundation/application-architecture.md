@@ -211,7 +211,7 @@ The **Presentation Layer** decouples server-side application data from rendering
 Controllers and services pass view names and serializable `ViewModel` payloads to the application view interface (`Application.View` / `Application.RenderView` / `Application.RenderViewResult`), which infers the engine from the file extension (`DetectViewEngine`) and delegates to the registered renderer adapter:
 
 * **Native SSR Templates (`.kiw`):** Zero-runtime server-side rendering via `pkg.krewire.com/go/app/view.KiwRenderer` with automatic component catalog resolution and POST-form CSRF token injection.
-* **Declarative Go UI (`.go`):** Flutter-style Go component trees rendered via `pkg.krewire.com/go/app/view.GoUIRenderer` and `pkg.krewire.com/go/ui/node`.
+* **Declarative Go UI (`.go`):** Flutter-style Go component trees rendered via `pkg.krewire.com/go/app/view.GoUIRenderer` and `github.com/krewire/ui/web/node`.
 * **Safe Markdown Content (`.md` / `.markdown`):** Sanitized Markdown-to-HTML rendering via `pkg.krewire.com/go/app/view.MarkdownRenderer` and `pkg.krewire.com/go/web/markdown`.
 * **External Component & Island Adapters (`.vue`, `.jsx`, `.tsx`, `.astro`, `.svelte`, `.blade.php`, Livewire):** Pluggable `IslandRenderer`, `BladeRenderer` (`.blade.php`), and `LivewireRenderer` (`.livewire.php` / `.livewire.blade.php`) adapters that delegate to real server-side rendering via `HTTPSSRAdapter` (HTTP SSR worker) or `CommandSSRAdapter` (direct executable execution without a shell) when attached via `(*RendererRegistry).AttachSSR`, or emit safe progressive `<krewire-island>` / Livewire `wire:snapshot` hydration envelopes by default.
 
@@ -240,8 +240,8 @@ To keep downward-only dependencies acyclic and allow developers to consume indiv
 
 | Standalone Library | `go/app/*` Runtime Adapter | Why Both Exist |
 | :--- | :--- | :--- |
-| `go/ui` | `go/app/view` | `go/ui` holds zero-dependency UI primitives (`.kiw`, `components`, `styles`, `node`); `go/app/view` composes `go/ui` + `go/web` + `go/tui` into `RendererRegistry`, SSR bridges, CSRF injection, and HTTP asset mounting. |
-| `go/tui` | `go/app/term` | `go/tui` holds standalone terminal/CLI/screen primitives; `go/app/term` wires them into `Application` as a `PlatformKernel`, `Runner`, and CLI/prompt helper. |
+| `ui/web` | `go/app/view` | `github.com/krewire/ui/web` holds standalone UI primitives (`.kiw`, `components`, `css`, `node`); `go/app/view` composes `krewire/ui` + `go/web` into `RendererRegistry`, SSR bridges, CSRF injection, and HTTP asset mounting. |
+| `ui/tui` | `go/app/term` | `github.com/krewire/ui/tui` holds standalone terminal/CLI/screen primitives; `go/app/term` wires them into `Application` as a `PlatformKernel`, `Runner`, and CLI/prompt helper. |
 | `go/data` | `go/app/data` | `go/data` holds ORM/drivers/repositories; `go/app/data` composes DB opening, `MigrateFS`, cache, and storage into `Application`. |
 | `go/config` | `go/app/config` | `go/config` is the generic YAML+ENV loader; `go/app/config` defines the typed `Application` runtime `Config` struct and 12-Factor normalization/projection. |
 | `go/security` | `go/app/security` | `go/security` holds crypto/auth/authz/validation primitives; `go/app/security` wires HTTP guards, DTO binding, and `PolicyGate` into `Application`. |

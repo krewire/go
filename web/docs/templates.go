@@ -5,13 +5,13 @@ import (
 	"html/template"
 	"path/filepath"
 
-	"pkg.krewire.com/go/ui/styles"
-	"pkg.krewire.com/go/ui/ts"
+	"github.com/krewire/ui/css"
+	"github.com/krewire/ui/ts"
 )
 
 // content embeds the book HTML page templates. Stylesheets and runtime
 // scripts come directly from the unified Krewire UI Design System
-// (pkg.krewire.com/go/ui/styles and pkg.krewire.com/go/ui/ts) with zero fragmentation.
+// (github.com/krewire/ui/css and github.com/krewire/ui/ts) with zero fragmentation.
 //
 //go:embed templates
 var content embed.FS

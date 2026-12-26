@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"pkg.krewire.com/go/ui/core"
-	"pkg.krewire.com/go/ui/node"
+	"github.com/krewire/ui/web/core"
+	"github.com/krewire/ui/web/node"
 	"pkg.krewire.com/go/web/server/ssg"
 )
 

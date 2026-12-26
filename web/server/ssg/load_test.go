@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	kiwdsl "pkg.krewire.com/go/ui/kiw"
+	kiwdsl "github.com/krewire/ui/kiw"
 )
 
 func TestLoadFromDir_Landing(t *testing.T) {

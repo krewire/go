@@ -4,9 +4,9 @@ import (
 	"io"
 	"os"
 
-	tcore "pkg.krewire.com/go/tui/core"
-	"pkg.krewire.com/go/tui/core/prompt"
-	tueterm "pkg.krewire.com/go/tui/term"
+	tcore "github.com/krewire/ui/tui/core"
+	"github.com/krewire/ui/tui/core/prompt"
+	tueterm "github.com/krewire/ui/tui/term"
 )
 
 // Terminal detects terminal capabilities for stdout.

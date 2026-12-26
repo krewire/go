@@ -1,6 +1,6 @@
 # Krewire Go Libraries — Module Reference
 
-Reference catalog for all **18 public Go domain modules** declared in `go.work` under `pkg.krewire.com/go/*` (`CGO_ENABLED=0`, MIT licensed).
+Reference catalog for all **16 public Go domain modules** declared in `go.work` under `pkg.krewire.com/go/*` (`CGO_ENABLED=0`, MIT licensed). UI and TUI live in [`github.com/krewire/ui`](https://github.com/krewire/ui).
 
 ---
 
@@ -18,7 +18,7 @@ User Applications → Products → krew CLI → go/app (Runtime) → Domain Modu
 
 ---
 
-## 2. Domain Module Catalog (18 Public `go.work` Modules)
+## 2. Domain Module Catalog (16 Public `go.work` Modules)
 
 See [inventory.md](./inventory.md) for module details and [directory-structure.md](../directory-structure.md) for the canonical domain-first layout.
 
@@ -31,10 +31,8 @@ See [inventory.md](./inventory.md) for module details and [directory-structure.m
 | `security` | `pkg.krewire.com/go/security` | `auth` (`identity`, `sso`, `webauth`, `rbac`, `audit`), `crypto`, `http`, `license`, `validation` |
 | `data` | `pkg.krewire.com/go/data` | ORM root, `db/{sqlite,postgres,mysql,mongodb,elasticsearch,redis,search}`, `faker`, `file`, `fs`, `media`, `migrate`, `repository`, `schema`, `seeder`, `storage` |
 | `web` | `pkg.krewire.com/go/web` | `assets`, `contract`, `docs`, `i18n`, `inertia`, `markdown`, `router`, `server` (`ssg`, `gateway`, `landing`, `qr`), `vanity` |
-| `ui` | `pkg.krewire.com/go/ui` | `components` (`.kiw`), `core`, `dsl`, `editors`, `form`, `kiw`, `node`, `pages`, `panel`, `styles`, `ts`, `widget` |
-| `tui` | `pkg.krewire.com/go/tui` | `core` (`prompt`, 6 output modes: `--colored`, `--plain`, `--ui`, `--json`, `--agent`, `--compact`), `screen`, `term` |
 | `testing` | `pkg.krewire.com/go/testing` | BDD/assertions, `browser`, `gotest`, `http`, `mutate`, `perturb`, `quarantine`, `synctime`, `ui` |
-| `app` | `pkg.krewire.com/go/app` | `config`, `data`, `http` (centralized debug-aware `ErrorHandler`), `infra`, `kernel`, `mail`, `scaffold`, `security`, `testkit`, `tui`, `ui`, `worker`, `LoggingServiceProvider` |
+| `app` | `pkg.krewire.com/go/app` | `config`, `data`, `http` (centralized debug-aware `ErrorHandler`), `infra`, `kernel`, `mail`, `scaffold`, `security`, `term`, `testkit`, `view`, `worker`, `LoggingServiceProvider` |
 | `async` | `pkg.krewire.com/go/async` | `bus`, `feature`, `lock`, `process`, `queue`, `resilience`, `schedule`, `task`, `worker`, `workflow` |
 | `messaging` | `pkg.krewire.com/go/messaging` | `broadcast`, `collab`, `event`, `mail` (`marketing`), `notification`, `sms`, `webhook` |
 | `observability` | `pkg.krewire.com/go/observability` | `telemetry` (structured logs, file persistence in `data/logs/`, metrics, traces, health probes) |

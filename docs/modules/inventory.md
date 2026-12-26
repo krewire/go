@@ -1,6 +1,6 @@
 # Go Module Inventory
 
-`go.work` declares **18 public domain modules** plus **1 internal tooling module** (`internal/devtools`), totalling **195 Go packages** (directories with non-test Go files, excluding `testdata`).
+`go.work` declares **16 public domain modules** plus **1 internal tooling module** (`internal/devtools`). UI and TUI modules moved to [`github.com/krewire/ui`](https://github.com/krewire/ui) (`css`, `kiw`, `ts`, `web`, `tui`).
 
 ## Public Modules
 
@@ -20,8 +20,6 @@
 | `runtime` | `pkg.krewire.com/go/runtime` | 15 | [runtime](./runtime.md) |
 | `security` | `pkg.krewire.com/go/security` | 18 | [security](./security.md) |
 | `testing` | `pkg.krewire.com/go/testing` | 8 | [testing](./testing.md) |
-| `tui` | `pkg.krewire.com/go/tui` | 5 | [tui](./tui.md) |
-| `ui` | `pkg.krewire.com/go/ui` | 14 | [ui](./ui.md) |
 | `util` | `pkg.krewire.com/go/util` | 4 | [util](./util.md) |
 | `web` | `pkg.krewire.com/go/web` | 26 | [web](./web.md) |
 

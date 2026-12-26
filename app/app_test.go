@@ -13,13 +13,13 @@ import (
 	"testing"
 	"time"
 
+	tuicore "github.com/krewire/ui/tui/core"
+	"github.com/krewire/ui/web/node"
 	"pkg.krewire.com/go/app"
 	"pkg.krewire.com/go/app/infra"
 	"pkg.krewire.com/go/app/testkit"
 	"pkg.krewire.com/go/core/errors"
 	test "pkg.krewire.com/go/testing"
-	tuicore "pkg.krewire.com/go/tui/core"
-	"pkg.krewire.com/go/ui/node"
 	"pkg.krewire.com/go/web/router"
 )
 

@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	ui "pkg.krewire.com/go/ui/core"
+	ui "github.com/krewire/ui/web/core"
 )
 
 // uiComponents lists the component names load.go will register.

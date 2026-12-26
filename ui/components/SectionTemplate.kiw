@@ -1,9 +1,0 @@
-<div class="sec sec-template{spacing ? ' sp-' + spacing : ''}{background ? ' bg-' + background : ''}{width ? ' w-' + width : ''}{visibleOn ? ' vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-template?={templateId} data-component="SectionTemplate">
-  <div class="sec-inner">{body}</div>
-</div>
-
-<style>
-/* A saved block: the renderer resolves templateId and passes the block's
-   rendered sections as the body. */
-.sec.sec-template { padding-top: 0; padding-bottom: 0; }
-</style>

@@ -1,6 +1,6 @@
-// Package ui is the Layer 4 application runtime presentation adapter inside
+// Package view is the Layer 4 application runtime presentation adapter inside
 // pkg.krewire.com/go/app. It composes the standalone Layer 5 libraries
-// pkg.krewire.com/go/ui, pkg.krewire.com/go/web, and pkg.krewire.com/go/tui
+// github.com/krewire/ui/web, pkg.krewire.com/go/web, and github.com/krewire/ui/tui
 // into multi-engine View/Renderer orchestration, SSR bridges, CSRF injection,
 // and static/SSG HTTP mounting.
 package view
@@ -11,9 +11,9 @@ import (
 	"net/http"
 	"strings"
 
-	"pkg.krewire.com/go/ui/components"
-	"pkg.krewire.com/go/ui/kiw"
-	"pkg.krewire.com/go/ui/node"
+	"github.com/krewire/ui/kiw"
+	"github.com/krewire/ui/web/components"
+	"github.com/krewire/ui/web/node"
 	"pkg.krewire.com/go/web/router"
 	"pkg.krewire.com/go/web/server"
 	"pkg.krewire.com/go/web/server/ssg"

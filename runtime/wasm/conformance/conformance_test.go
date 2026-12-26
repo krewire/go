@@ -10,10 +10,10 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/krewire/ui/kiw"
 	"pkg.krewire.com/go/runtime/wasm/mount"
 	ftest "pkg.krewire.com/go/testing"
 	"pkg.krewire.com/go/testing/browser"
-	"pkg.krewire.com/go/ui/kiw"
 )
 
 // ── 1. Matrix Catalog Self-Verification ─────────────────────────────────────

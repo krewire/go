@@ -1,8 +1,0 @@
-<div class="sec sec-group{spacing ? ' sp-' + spacing : ''}{background ? ' bg-' + background : ''}{width ? ' w-' + width : ''}{visibleOn ? ' vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-component="SectionGroup">
-  <div class="sec-inner sgroup">{body}</div>
-</div>
-
-<style>
-.sec.sec-group { padding-top: 0; padding-bottom: 0; }
-.sgroup > .sec { padding-top: 0.75rem; padding-bottom: 0.75rem; }
-</style>

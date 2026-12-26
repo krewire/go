@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"pkg.krewire.com/go/ui/core"
+	"github.com/krewire/ui/web/core"
 )
 
 func testConfig() *Config {

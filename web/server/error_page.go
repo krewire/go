@@ -14,8 +14,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/krewire/ui/css"
 	validation "pkg.krewire.com/go/security/validation"
-	"pkg.krewire.com/go/ui/styles"
 )
 
 var (

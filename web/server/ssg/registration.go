@@ -4,7 +4,7 @@ import (
 	"html/template"
 	"sort"
 
-	"pkg.krewire.com/go/ui/core"
+	"github.com/krewire/ui/web/core"
 )
 
 // Funcs registers template functions available to components and layouts.

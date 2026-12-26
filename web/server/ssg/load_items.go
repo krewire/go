@@ -6,9 +6,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"pkg.krewire.com/go/ui/core"
-	kiwdsl "pkg.krewire.com/go/ui/kiw"
-	"pkg.krewire.com/go/ui/ts"
+	kiwdsl "github.com/krewire/ui/kiw"
+	"github.com/krewire/ui/ts"
+	"github.com/krewire/ui/web/core"
 	"pkg.krewire.com/go/web/i18n"
 )
 

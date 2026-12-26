@@ -13,13 +13,13 @@ import (
 	"os"
 	"strings"
 
+	"github.com/krewire/ui/tui"
+	tcore "github.com/krewire/ui/tui/core"
+	"github.com/krewire/ui/tui/core/prompt"
+	tuiscreen "github.com/krewire/ui/tui/screen"
+	tueterm "github.com/krewire/ui/tui/term"
 	"pkg.krewire.com/go/core/runner"
 	"pkg.krewire.com/go/core/service"
-	"pkg.krewire.com/go/tui"
-	tcore "pkg.krewire.com/go/tui/core"
-	"pkg.krewire.com/go/tui/core/prompt"
-	tuiscreen "pkg.krewire.com/go/tui/screen"
-	tueterm "pkg.krewire.com/go/tui/term"
 )
 
 // ErrCommandNotFound is returned when no command matches the supplied args.
@@ -86,7 +86,7 @@ func (c *Context) Println(args ...any) error {
 	return err
 }
 
-// JSON encodes v to Out using pkg.krewire.com/go/tui.WriteJSON.
+// JSON encodes v to Out using github.com/krewire/ui/tui.WriteJSON.
 func (c *Context) JSON(v any) error {
 	if c == nil || c.Out == nil {
 		return nil
@@ -94,7 +94,7 @@ func (c *Context) JSON(v any) error {
 	return tui.WriteJSON(c.Out, v)
 }
 
-// Result emits a structured pkg.krewire.com/go/tui.Result envelope to Out.
+// Result emits a structured github.com/krewire/ui/tui.Result envelope to Out.
 func (c *Context) Result(res tui.Result) error {
 	if c == nil || c.Out == nil {
 		return nil
@@ -102,7 +102,7 @@ func (c *Context) Result(res tui.Result) error {
 	return tui.WriteJSON(c.Out, res)
 }
 
-// Screen returns a double-buffered pkg.krewire.com/go/tui/screen.Screen bound to Out.
+// Screen returns a double-buffered github.com/krewire/ui/tui/screen.Screen bound to Out.
 func (c *Context) Screen(width, height int) *tuiscreen.Screen {
 	if c == nil || c.Out == nil {
 		return nil
@@ -234,7 +234,7 @@ func (h DefaultErrorHandler) Handle(c *Context, err error) {
 	}
 }
 
-// AsTUIApp adapts all registered commands onto a pkg.krewire.com/go/tui/core.App
+// AsTUIApp adapts all registered commands onto a github.com/krewire/ui/tui/core.App
 // so flag parsing, help rendering, and POSIX exit codes reuse go/tui directly.
 func (k *Kernel) AsTUIApp(version, summary string) *tcore.App {
 	app := tcore.NewApp(k.AppName, version)

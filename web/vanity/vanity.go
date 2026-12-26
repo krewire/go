@@ -10,12 +10,12 @@ import (
 	"sort"
 	"strings"
 
-	"pkg.krewire.com/go/ui/styles"
+	"github.com/krewire/ui/css"
 )
 
 // Mapping defines a vanity import prefix mapped to a source repository.
 type Mapping struct {
-	// Prefix is the vanity import root, e.g. "pkg.krewire.com/go" or "pkg.krewire.com/go/ui".
+	// Prefix is the vanity import root, e.g. "pkg.krewire.com/go" or "github.com/krewire/ui/web".
 	Prefix string
 	// VCS is the version control system, defaulting to "git".
 	VCS string

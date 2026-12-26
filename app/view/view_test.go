@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/krewire/ui/web/node"
 	fwui "pkg.krewire.com/go/app/view"
-	"pkg.krewire.com/go/ui/node"
 	"pkg.krewire.com/go/web/router"
 )
 

@@ -4,8 +4,8 @@ import (
 	"context"
 	"io/fs"
 
+	"github.com/krewire/ui/web/node"
 	"pkg.krewire.com/go/app/view"
-	"pkg.krewire.com/go/ui/node"
 	"pkg.krewire.com/go/web/server/ssg"
 )
 

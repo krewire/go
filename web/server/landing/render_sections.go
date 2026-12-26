@@ -8,7 +8,7 @@ import (
 	"strings"
 	"unicode"
 
-	"pkg.krewire.com/go/ui/widget"
+	"github.com/krewire/ui/web/widget"
 	"pkg.krewire.com/go/web/server/pixel"
 )
 

@@ -3,10 +3,10 @@ package book
 import (
 	"html/template"
 
-	ui "pkg.krewire.com/go/ui/core"
+	ui "github.com/krewire/ui/web/core"
 )
 
-// ThemeModeVarsCSS and ThemeToggleCSS are now unified in pkg.krewire.com/go/ui/styles
+// ThemeModeVarsCSS and ThemeToggleCSS are now unified in github.com/krewire/ui/css
 // so Books/Docs share one canonical stylesheet without duplication.
 const ThemeModeVarsCSS = ""
 const ThemeToggleCSS = ""

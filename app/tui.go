@@ -3,9 +3,9 @@ package app
 import (
 	"io"
 
+	"github.com/krewire/ui/tui/core/prompt"
+	"github.com/krewire/ui/tui/term"
 	appterm "pkg.krewire.com/go/app/term"
-	"pkg.krewire.com/go/tui/core/prompt"
-	"pkg.krewire.com/go/tui/term"
 )
 
 // Terminal returns a terminal capability detector for stdout.

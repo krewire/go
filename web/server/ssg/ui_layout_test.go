@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"pkg.krewire.com/go/ui/core"
+	"github.com/krewire/ui/web/core"
 )
 
 func TestLayoutFromUIBuildsPage(t *testing.T) {
