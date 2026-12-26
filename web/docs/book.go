@@ -54,6 +54,8 @@ type Book struct {
 	brandLogo string
 	// templatesDir is an optional directory containing *.tmpl partial overrides.
 	templatesDir string
+	// hideProgress disables course-style Lesson X of Y / Mark as completed chrome.
+	hideProgress bool
 }
 
 // ExtraCSS returns the additional stylesheet URLs linked on

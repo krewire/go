@@ -1039,3 +1039,24 @@ objectives:
 		}
 	}
 }
+
+func TestBook_HideProgress(t *testing.T) {
+	dir := t.TempDir()
+	out := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "01-intro.md"), []byte("# Intro\n\nHello reference docs.\n"), 0o644); err != nil {
+		t.Fatalf("WriteFile: %v", err)
+	}
+	if _, err := Build(Config{Input: dir, Output: out, Title: "Ref", HideProgress: true}); err != nil {
+		t.Fatalf("Build: %v", err)
+	}
+	b, err := os.ReadFile(filepath.Join(out, "intro.html"))
+	if err != nil {
+		t.Fatalf("ReadFile: %v", err)
+	}
+	html := string(b)
+	for _, forbidden := range []string{"Lesson 1 of", "Mark as completed", "Finished this lesson?"} {
+		if strings.Contains(html, forbidden) {
+			t.Errorf("expected HideProgress to omit %q", forbidden)
+		}
+	}
+}
