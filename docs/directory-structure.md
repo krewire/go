@@ -48,7 +48,7 @@ This document is the single canonical directory specification for **User Applica
 │   │       ├── store.go        # Persistence port & repository implementation
 │   │       ├── service.go      # Business rules, use cases, transactions
 │   │       ├── handler.go      # HTTP / API / RPC handlers & request binding
-│   │       ├── dto.go          # Request/response DTOs & validation (optional)
+│   │       ├── dto.go          # Request/response DTOs & Data conversions (generated with model/resource or `krew make dto`/`data`)
 │   │       ├── policy.go       # Authorization / RBAC rules (optional)
 │   │       ├── events.go       # Domain events, commands, queries (optional)
 │   │       ├── module.go       # Route, job & provider registration

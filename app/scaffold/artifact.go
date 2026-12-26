@@ -29,6 +29,8 @@ func MakeArtifact(root, kind, name string) error {
 		return generateModel(root, name)
 	case "entity":
 		return generateEntity(root, name)
+	case "dto", "data":
+		return generateDTO(root, name)
 	case "resource":
 		return generateResource(root, name)
 	case "seeder", "seed":
@@ -48,7 +50,7 @@ func MakeArtifact(root, kind, name string) error {
 	case "module", "feature":
 		return generateModule(root, name)
 	default:
-		return fmt.Errorf("%w %q — supported: component, page, handler, migration, model, entity, resource, seeder, factory, repository, middleware, service, job, chapter, doc, module", ErrUnknownKind, kind)
+		return fmt.Errorf("%w %q — supported: component, page, handler, migration, model, entity, dto, resource, seeder, factory, repository, middleware, service, job, chapter, doc, module", ErrUnknownKind, kind)
 	}
 }
 

@@ -296,6 +296,52 @@ func (m %s) ToEntity() %sEntity {
 `, pkg, pascal, pascal, pascal, pascal, pascal, pascal, pascal, pascal)
 }
 
+func domainDTOTemplate(pkg, pascal string, withEntity bool) string {
+	base := fmt.Sprintf(`package %s
+
+import "time"
+
+// %sDTO is the transport data transfer object for %s.
+type %sDTO struct {
+	ID        int64     `+"`"+`json:"id"`+"`"+`
+	CreatedAt time.Time `+"`"+`json:"created_at"`+"`"+`
+	UpdatedAt time.Time `+"`"+`json:"updated_at"`+"`"+`
+}
+
+// Create%sRequest represents the input payload for creating a %s.
+type Create%sRequest struct {
+}
+
+// Update%sRequest represents the input payload for updating a %s.
+type Update%sRequest struct {
+}
+`, pkg, pascal, pascal, pascal, pascal, pascal, pascal, pascal, pascal, pascal)
+
+	if !withEntity {
+		return base
+	}
+
+	return base + fmt.Sprintf(`
+// ToDTO converts %sEntity into its %sDTO transport payload.
+func (e %sEntity) ToDTO() %sDTO {
+	return %sDTO{
+		ID:        e.ID,
+		CreatedAt: e.CreatedAt,
+		UpdatedAt: e.UpdatedAt,
+	}
+}
+
+// ToEntity converts %sDTO back into a pure %sEntity.
+func (d %sDTO) ToEntity() %sEntity {
+	return %sEntity{
+		ID:        d.ID,
+		CreatedAt: d.CreatedAt,
+		UpdatedAt: d.UpdatedAt,
+	}
+}
+`, pascal, pascal, pascal, pascal, pascal, pascal, pascal, pascal, pascal, pascal)
+}
+
 func domainRepositoryTemplate(pkg, pascal, table string) string {
 	return fmt.Sprintf(`package %s
 

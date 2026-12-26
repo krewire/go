@@ -141,6 +141,15 @@ func generateModel(root, name string) error {
 		fmt.Printf("created %s\n", filepath.ToSlash(relEntity))
 	}
 
+	dtoPath := filepath.Join(destDir, "dto.go")
+	if _, err := os.Stat(dtoPath); os.IsNotExist(err) {
+		if err := safeWriteArtifact(root, dtoPath, []byte(domainDTOTemplate(pkg, pascal, true))); err != nil {
+			return err
+		}
+		relDTO, _ := filepath.Rel(root, dtoPath)
+		fmt.Printf("created %s\n", filepath.ToSlash(relDTO))
+	}
+
 	repoPath := filepath.Join(destDir, "repository.go")
 	if _, err := os.Stat(repoPath); os.IsNotExist(err) {
 		if err := safeWriteArtifact(root, repoPath, []byte(domainRepositoryTemplate(pkg, pascal, table))); err != nil {
@@ -186,6 +195,51 @@ func generateEntity(root, name string) error {
 		return fmt.Errorf("entity already exists at %s", filepath.ToSlash(rel))
 	}
 	if err := safeWriteArtifact(root, target, []byte(domainEntityTemplate(pkg, pascal))); err != nil {
+		return err
+	}
+	rel, _ := filepath.Rel(root, target)
+	fmt.Printf("created %s\n", filepath.ToSlash(rel))
+	return nil
+}
+
+func generateDTO(root, name string) error {
+	name = strings.TrimSuffix(name, ".go")
+	pascal := toPascal(name)
+	pascal = strings.TrimSuffix(pascal, "DTO")
+	pascal = strings.TrimSuffix(pascal, "Dto")
+	pascal = strings.TrimSuffix(pascal, "Data")
+	slug := toSlug(pascal)
+
+	if hasDir(root, "dto") && !hasDir(root, filepath.Join("app", "modules")) {
+		destDir := filepath.Join(root, "dto")
+		fileName := strings.ReplaceAll(slug, "-", "_") + ".go"
+		target := filepath.Join(destDir, fileName)
+		if _, err := os.Stat(target); err == nil {
+			rel, _ := filepath.Rel(root, target)
+			return fmt.Errorf("dto already exists at %s", filepath.ToSlash(rel))
+		}
+		if err := safeWriteArtifact(root, target, []byte(domainDTOTemplate("dto", pascal, false))); err != nil {
+			return err
+		}
+		rel, _ := filepath.Rel(root, target)
+		fmt.Printf("created %s\n", filepath.ToSlash(rel))
+		return nil
+	}
+
+	pkg := strings.ReplaceAll(slug, "-", "_") + "s"
+	destDir := filepath.Join(root, "app", "modules", pkg)
+	if err := os.MkdirAll(destDir, 0o755); err != nil {
+		return err
+	}
+
+	target := filepath.Join(destDir, "dto.go")
+	if _, err := os.Stat(target); err == nil {
+		rel, _ := filepath.Rel(root, target)
+		return fmt.Errorf("dto already exists at %s", filepath.ToSlash(rel))
+	}
+	_, err := os.Stat(filepath.Join(destDir, "entity.go"))
+	withEntity := err == nil
+	if err := safeWriteArtifact(root, target, []byte(domainDTOTemplate(pkg, pascal, withEntity))); err != nil {
 		return err
 	}
 	rel, _ := filepath.Rel(root, target)

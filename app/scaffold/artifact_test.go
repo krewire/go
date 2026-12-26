@@ -22,6 +22,8 @@ func TestMakeArtifact(t *testing.T) {
 		{"handler", "User", filepath.Join("app", "modules", "users", "handler.go")},
 		{"model", "Account", filepath.Join("app", "modules", "accounts", "model.go")},
 		{"entity", "Invoice", filepath.Join("app", "modules", "invoices", "entity.go")},
+		{"dto", "Invoice", filepath.Join("app", "modules", "invoices", "dto.go")},
+		{"data", "Payment", filepath.Join("app", "modules", "payments", "dto.go")},
 		{"seeder", "User", filepath.Join("database", "seeds", "user_seeder.go")},
 		{"factory", "User", filepath.Join("database", "factories", "user_factory.go")},
 		{"repository", "User", filepath.Join("app", "modules", "users", "repository.go")},
@@ -150,6 +152,16 @@ func TestMakeArtifact_DomainFirstModel(t *testing.T) {
 	if strings.Contains(entitySrc, "json:") || strings.Contains(entitySrc, "db:") || strings.Contains(entitySrc, "orm:") {
 		t.Errorf("entity.go must remain free of transport or database tags:\n%s", entitySrc)
 	}
+	dtoBytes, err := os.ReadFile(filepath.Join(tmpDir, "app", "modules", "tasks", "dto.go"))
+	if err != nil {
+		t.Fatalf("read domain dto.go: %v", err)
+	}
+	dtoSrc := string(dtoBytes)
+	for _, want := range []string{"type TaskDTO struct", "type CreateTaskRequest struct", "type UpdateTaskRequest struct", "func (e TaskEntity) ToDTO() TaskDTO", "func (d TaskDTO) ToEntity() TaskEntity"} {
+		if !strings.Contains(dtoSrc, want) {
+			t.Errorf("dto.go missing %q:\n%s", want, dtoSrc)
+		}
+	}
 	repoBytes, err := os.ReadFile(filepath.Join(tmpDir, "app", "modules", "tasks", "repository.go"))
 	if err != nil {
 		t.Fatalf("read domain repository.go: %v", err)
@@ -170,6 +182,7 @@ func TestMakeArtifact_Resource(t *testing.T) {
 	}
 	for _, rel := range []string{
 		filepath.Join("app", "modules", "orders", "entity.go"),
+		filepath.Join("app", "modules", "orders", "dto.go"),
 		filepath.Join("app", "modules", "orders", "model.go"),
 		filepath.Join("app", "modules", "orders", "repository.go"),
 	} {
