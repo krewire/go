@@ -32,10 +32,10 @@ func TestScanner_PrefixFreeDirectives(t *testing.T) {
 			t.Errorf("expected %q in compiled prefix-free runtime", want)
 		}
 	}
-	onOut := ts.NewCompiler().CompileSource(`<div data="{ open: false }" init="open = false"><button on:click="open = true" @keydown.escape.window="open = false">Open</button><input model.lazy="q" /></div>`)
-	for _, want := range []string{"keyMap", "ArrowDown", "mods.indexOf('ctrl')", "mods.indexOf('lazy')"} {
+	onOut := ts.NewCompiler().CompileSource(`<div data="{ open: false }" init="open = false"><button on:click="open = true" @keydown.escape.window="open = false">Open</button><input model.lazy="q" /><div show="open" transition enter="enter" leave="leave">Hi</div><section onscroll="fade-in" delay="120" duration="400" threshold="0.2"></section></div>`)
+	for _, want := range []string{"keyMap", "ArrowDown", "mods.indexOf('ctrl')", "mods.indexOf('lazy')", "api.enter", "api.leave", "behaviors.reveal", "reveal-ready", "onscroll"} {
 		if !strings.Contains(onOut, want) {
-			t.Errorf("expected %q in compiled on/model modifier runtime", want)
+			t.Errorf("expected %q in compiled on/model/animation runtime", want)
 		}
 	}
 }

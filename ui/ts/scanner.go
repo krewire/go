@@ -11,8 +11,8 @@ import (
 var (
 	dataAttrRe         = regexp.MustCompile(`data-([a-z0-9-]+)`)
 	directiveAttrRe    = regexp.MustCompile(`\b([a-z0-9]+-(?:data|show|text|html|model|if|for|init|effect|ref|cloak|on|bind|toggle|dismiss|copy|tabs|tab|modal|drawer|dropdown|collapse|theme-toggle|reveal|transition|enter|leave))\b`)
-	bareReactiveAttrRe = regexp.MustCompile(`\s(data|show|text|html|model|init|effect|ref)(?:\.[a-z]+)?\s*=`)
-	bareReactiveFlagRe = regexp.MustCompile(`\s(cloak)(?:\s|>)`)
+	bareReactiveAttrRe = regexp.MustCompile(`\s(data|show|text|html|model|init|effect|ref|enter|leave|reveal|onscroll|transition|delay|duration|threshold)(?:\.[a-z]+)?\s*=`)
+	bareReactiveFlagRe = regexp.MustCompile(`\s(cloak|transition|reveal|onscroll)(?:\s|>)`)
 	bareOnBindAttrRe   = regexp.MustCompile(`\s(on|bind):[a-z0-9.-]+\s*=`)
 	shorthandOnRe      = regexp.MustCompile(`\s@[a-z0-9.-]+`)
 	shorthandBindRe    = regexp.MustCompile(`\s:[a-z0-9-]+=`)

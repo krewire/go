@@ -81,31 +81,43 @@
 }
 
 [data-reveal],
-[reveal] {
+[reveal],
+[data-onscroll],
+[onscroll] {
   opacity: 1;
   transform: none;
   transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: opacity, transform;
 }
 html.reveal-ready [data-reveal]:not(.reveal-in),
-html.reveal-ready [reveal]:not(.reveal-in) {
+html.reveal-ready [reveal]:not(.reveal-in),
+html.reveal-ready [data-onscroll]:not(.reveal-in),
+html.reveal-ready [onscroll]:not(.reveal-in) {
   opacity: 0;
   transform: translateY(18px);
 }
-[data-reveal="fade-in"],
-[reveal="fade-in"] {
+html.reveal-ready [data-reveal="fade-in"]:not(.reveal-in),
+html.reveal-ready [reveal="fade-in"]:not(.reveal-in),
+html.reveal-ready [data-onscroll="fade-in"]:not(.reveal-in),
+html.reveal-ready [onscroll="fade-in"]:not(.reveal-in) {
   transform: none;
 }
-[data-reveal="zoom-in"],
-[reveal="zoom-in"] {
+html.reveal-ready [data-reveal="zoom-in"]:not(.reveal-in),
+html.reveal-ready [reveal="zoom-in"]:not(.reveal-in),
+html.reveal-ready [data-onscroll="zoom-in"]:not(.reveal-in),
+html.reveal-ready [onscroll="zoom-in"]:not(.reveal-in) {
   transform: scale(0.96);
 }
-[data-reveal="slide-left"],
-[reveal="slide-left"] {
+html.reveal-ready [data-reveal="slide-left"]:not(.reveal-in),
+html.reveal-ready [reveal="slide-left"]:not(.reveal-in),
+html.reveal-ready [data-onscroll="slide-left"]:not(.reveal-in),
+html.reveal-ready [onscroll="slide-left"]:not(.reveal-in) {
   transform: translateX(-20px);
 }
-[data-reveal="slide-right"],
-[reveal="slide-right"] {
+html.reveal-ready [data-reveal="slide-right"]:not(.reveal-in),
+html.reveal-ready [reveal="slide-right"]:not(.reveal-in),
+html.reveal-ready [data-onscroll="slide-right"]:not(.reveal-in),
+html.reveal-ready [onscroll="slide-right"]:not(.reveal-in) {
   transform: translateX(20px);
 }
 .reveal-in {
@@ -118,7 +130,9 @@ html.reveal-ready [reveal]:not(.reveal-in) {
 }
 @media (prefers-reduced-motion: reduce) {
   [data-reveal],
-  [reveal] {
+  [reveal],
+  [data-onscroll],
+  [onscroll] {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;

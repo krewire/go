@@ -4,13 +4,19 @@
   function runTransition(el, phase, opts) {
     if (!el) return Promise.resolve();
     opts = opts || {};
-    var duration = Number(opts.duration || el.getAttribute('data-' + P + 'duration') || 260);
-    var baseCls = splitClasses(opts.base || el.getAttribute('data-' + P + phase) || (P + phase));
-    var fromCls = splitClasses(opts.from || el.getAttribute('data-' + P + phase + '-from') || (P + phase + '-from'));
-    var toCls = splitClasses(opts.to || el.getAttribute('data-' + P + phase + '-to') || (P + phase + '-to'));
+    var duration = Number(opts.duration || el.getAttribute('data-' + P + 'duration') || el.getAttribute(P + 'duration') || 260);
+    var baseCls = splitClasses(opts.base || el.getAttribute('data-' + P + phase) || el.getAttribute(P + phase) || (P + phase));
+    var fromCls = splitClasses(opts.from || el.getAttribute('data-' + P + phase + '-from') || el.getAttribute(P + phase + '-from') || (P + phase + '-from'));
+    var toCls = splitClasses(opts.to || el.getAttribute('data-' + P + phase + '-to') || el.getAttribute(P + phase + '-to') || (P + phase + '-to'));
+    var reduced = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (phase === 'enter') {
       el.classList.remove(P + 'hidden', 'hidden');
       if (el.style.display === 'none') el.style.display = '';
+    }
+    if (reduced) {
+      if (phase === 'leave') el.classList.add(P + 'hidden');
+      if (opts.onDone) opts.onDone(el);
+      return Promise.resolve(el);
     }
     baseCls.concat(fromCls).forEach(function (c) { el.classList.add(c); });
     void el.offsetWidth;
