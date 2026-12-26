@@ -208,10 +208,18 @@ The **Presentation Layer** decouples server-side application data from rendering
 
 ### 10.1 Frontend-Agnostic Renderer Adapter
 
-Controllers and services pass view names and serializable `ViewModel` payloads to the application view interface (`Application.View` / `Application.RenderView`), which delegates to the configured renderer adapter:
+Controllers and services pass view names and serializable `ViewModel` payloads to the application view interface (`Application.View` / `Application.RenderView` / `Application.RenderViewResult`), which infers the engine from the file extension (`DetectViewEngine`) and delegates to the registered renderer adapter:
 
-* **Native SSR Templates (`.kiw`):** Zero-runtime server-side rendering via `pkg.krewire.com/go/app/ui.ViewEngine` with automatic component catalog resolution and POST-form CSRF token injection.
-* **External / Client-Side Adapters (React, Vue, or Headless):** Custom `ViewRenderer` implementations serialize props/state envelopes for server-side JS rendering, hybrid islands, or client-side SPA hydration without altering controller or service contracts.
+* **Native SSR Templates (`.kiw`):** Zero-runtime server-side rendering via `pkg.krewire.com/go/app/ui.KiwRenderer` with automatic component catalog resolution and POST-form CSRF token injection.
+* **Declarative Go UI (`.go`):** Flutter-style Go component trees rendered via `pkg.krewire.com/go/app/ui.GoUIRenderer` and `pkg.krewire.com/go/ui/node`.
+* **Safe Markdown Content (`.md` / `.markdown`):** Sanitized Markdown-to-HTML rendering via `pkg.krewire.com/go/app/ui.MarkdownRenderer` and `pkg.krewire.com/go/web/markdown`.
+* **External Component & Island Adapters (`.vue`, `.jsx`, `.tsx`, `.astro`, `.svelte`):** Pluggable `IslandRenderer` adapters invoking custom SSR bridges when configured, or emitting safe progressive `<krewire-island>` hydration envelopes with JSON-serialized props.
+
+### 10.2 Application Phase State Machine (`AppPhase`)
+
+The runtime exposes deterministic, thread-safe phase transitions via `(*Application).Phase()` and `(*Application).OnPhaseChange(fn)`:
+
+`created` → `before_boot` → `migrating` → `registering` → `booting` → `starting` → `ready` → `draining` → `stopping` → `stopped`.
 
 ### 10.2 Component & View Lifecycle
 

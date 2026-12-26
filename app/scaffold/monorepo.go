@@ -46,8 +46,8 @@ func equipMonorepo(opts EquipOptions) ([]string, error) {
 		{"packages/shared/shared.go", monorepoSharedPkgTemplate(name)},
 		{"packages/shared/shared_test.go", monorepoSharedPkgTestTemplate(name)},
 		{"deploy/docker/docker-compose.yml", monorepoComposeTemplate(name, apps)},
-		{"docs/README.md", fmt.Sprintf("# %s Documentation\n\nWorkspace-level ADRs, runbooks, and architecture notes.\n", name)},
-		{"tests/README.md", fmt.Sprintf("# %s Cross-App Tests\n\nIntegration and end-to-end test suites covering all apps under `apps/`.\n", name)},
+		{"docs/index.md", fmt.Sprintf("# %s Documentation\n\nWorkspace-level ADRs, runbooks, and architecture notes.\n", name)},
+		{"tests/index.md", fmt.Sprintf("# %s Cross-App Tests\n\nIntegration and end-to-end test suites covering all apps under `apps/`.\n", name)},
 		{"scripts/verify.sh", monorepoVerifyScriptTemplate()},
 	}
 

@@ -224,11 +224,16 @@ func (reg *RendererRegistry) Resolve(engine string) (Renderer, bool) {
 	return nil, false
 }
 
-// Render dispatches view through the resolved Renderer adapter.
+// Render dispatches view through the resolved Renderer adapter, inferring the
+// engine from view.Name's file extension when view.Engine is omitted.
 func (reg *RendererRegistry) Render(ctx context.Context, view View) (RenderResult, error) {
-	r, ok := reg.Resolve(view.Engine)
+	engine := view.Engine
+	if strings.TrimSpace(engine) == "" {
+		engine = DetectEngine(view.Name)
+	}
+	r, ok := reg.Resolve(engine)
 	if !ok {
-		return RenderResult{}, fmt.Errorf("ui: no renderer registered for engine %q", view.Engine)
+		return RenderResult{}, fmt.Errorf("ui: no renderer registered for engine %q", engine)
 	}
 	return r.Render(ctx, view)
 }

@@ -26,7 +26,7 @@ func (a *Application) WithViews(fsys fs.FS) *Application {
 		if a.renderers == nil {
 			a.renderers = ui.NewRendererRegistry()
 		}
-		a.renderers.Register(ui.KiwRenderer{Engine: a.viewEngine})
+		ui.RegisterDefaultEngines(a.renderers, fsys)
 		a.container.Bind("views", fsys)
 		a.container.Bind("view_renderer", a.viewRenderer)
 		a.container.Bind("renderers", a.renderers)

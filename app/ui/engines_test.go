@@ -1,0 +1,97 @@
+package ui_test
+
+import (
+	"context"
+	"strings"
+	"testing"
+	"testing/fstest"
+
+	appui "pkg.krewire.com/go/app/ui"
+	"pkg.krewire.com/go/ui/node"
+)
+
+func TestDetectEngineAllSupportedExtensions(t *testing.T) {
+	cases := map[string]string{
+		"home.kiw":            "kiw",
+		"dashboard.go":        "go",
+		"docs/intro.md":       "md",
+		"docs/guide.markdown": "md",
+		"Card.vue":            "vue",
+		"Hero.jsx":            "jsx",
+		"Page.tsx":            "tsx",
+		"Landing.astro":       "astro",
+		"Counter.svelte":      "svelte",
+		"plain":               "",
+	}
+	for name, want := range cases {
+		if got := appui.DetectEngine(name); got != want {
+			t.Errorf("DetectEngine(%q) = %q, want %q", name, got, want)
+		}
+	}
+}
+
+func TestMultiEngineRendererRegistry(t *testing.T) {
+	fsys := fstest.MapFS{
+		"welcome.kiw":   {Data: []byte("<h1>Hello {{.User}}</h1>")},
+		"docs/intro.md": {Data: []byte("# Welcome\n\nHello **Krewire**.")},
+	}
+
+	reg := appui.NewRendererRegistry()
+	appui.RegisterDefaultEngines(reg, fsys)
+
+	// Register a Flutter-style Go UI component (.go)
+	if r, ok := reg.Resolve("go"); ok {
+		if goUI, ok := r.(*appui.GoUIRenderer); ok {
+			goUI.Register("widgets/badge.go", func(data any) node.Node {
+				props, _ := data.(map[string]any)
+				label, _ := props["label"].(string)
+				return node.Badge(node.BadgeProps{Variant: "primary"}, node.Text(label))
+			})
+		}
+	}
+
+	ctx := context.Background()
+
+	// 1. .kiw (auto-detected)
+	kiwRes, err := reg.Render(ctx, appui.View{Name: "welcome.kiw", Data: map[string]string{"User": "Ada"}})
+	if err != nil || !strings.Contains(kiwRes.HTML, "Hello Ada") {
+		t.Fatalf(".kiw render = (%+v, %v)", kiwRes, err)
+	}
+
+	// 2. .go (Flutter-style Go UI, registered component)
+	goRes, err := reg.Render(ctx, appui.View{Name: "widgets/badge.go", Props: map[string]any{"label": "Ready"}})
+	if err != nil || !strings.Contains(goRes.HTML, "Ready") {
+		t.Fatalf(".go render = (%+v, %v)", goRes, err)
+	}
+
+	// 3. .md (Markdown from fs.FS)
+	mdRes, err := reg.Render(ctx, appui.View{Name: "docs/intro.md"})
+	if err != nil || !strings.Contains(mdRes.HTML, "<strong>Krewire</strong>") {
+		t.Fatalf(".md render = (%+v, %v)", mdRes, err)
+	}
+
+	// 4. .vue, .jsx, .tsx, .astro, .svelte (island adapters with extension auto-detection)
+	for _, tc := range []struct {
+		name   string
+		engine string
+	}{
+		{"components/Card.vue", "vue"},
+		{"components/Hero.jsx", "jsx"},
+		{"pages/Dashboard.tsx", "tsx"},
+		{"pages/Landing.astro", "astro"},
+		{"components/Counter.svelte", "svelte"},
+	} {
+		res, err := reg.Render(ctx, appui.View{
+			Name:     tc.name,
+			Props:    map[string]any{"title": "Hi"},
+			Refresh:  appui.RefreshPartial,
+			Fragment: "slot-1",
+		})
+		if err != nil {
+			t.Fatalf("%s render error: %v", tc.name, err)
+		}
+		if !strings.Contains(res.HTML, `data-engine="`+tc.engine+`"`) || !strings.Contains(res.HTML, `data-component="`+tc.name+`"`) {
+			t.Fatalf("%s unexpected HTML: %s", tc.name, res.HTML)
+		}
+	}
+}

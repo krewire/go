@@ -1,19 +1,17 @@
 // Package app provides the application runtime built on Krewire Libraries.
 //
 // It manages configuration, the DI container, two-phase service providers,
-// modular lifecycle hooks, routing, views, observability probes, and graceful
-// shutdown.
+// AppPhase lifecycle transitions, routing, multi-engine views, observability
+// probes, and graceful shutdown.
 package app
 
 import (
 	"context"
 	"io/fs"
 	"log/slog"
-	"net/http"
 	"os"
-	"os/signal"
 	"sync"
-	"syscall"
+	"sync/atomic"
 
 	"pkg.krewire.com/go/app/config"
 	"pkg.krewire.com/go/app/data"
@@ -24,9 +22,7 @@ import (
 	appsec "pkg.krewire.com/go/app/security"
 	"pkg.krewire.com/go/app/ui"
 	"pkg.krewire.com/go/app/worker"
-	"pkg.krewire.com/go/core/env"
 	corelog "pkg.krewire.com/go/core/log"
-	"pkg.krewire.com/go/core/service"
 	orm "pkg.krewire.com/go/data"
 	"pkg.krewire.com/go/messaging/event"
 	observe "pkg.krewire.com/go/observability/telemetry"
@@ -65,14 +61,17 @@ type Application struct {
 	onReady          []func(context.Context) error
 	onBeforeShutdown []func(context.Context) error
 	onStop           []func(context.Context) error
+	phase            atomic.Value
+	phaseMu          sync.RWMutex
+	onPhaseChange    []func(prev, next AppPhase)
 	mu               sync.RWMutex
 	booted           bool
 	license          license.Posture
 }
 
 // New creates a Krewire Application with normalized configuration, structured
-// logging, a DI container, an event bus, an authorization gate, a view
-// renderer registry, and an HTTP kernel.
+// logging, a DI container, an event bus, an authorization gate, multi-engine
+// view renderers, and an HTTP kernel.
 func New(cfg Config) *Application {
 	cfg = cfg.Normalize()
 	logger := buildAppLogger(cfg)
@@ -82,6 +81,7 @@ func New(cfg Config) *Application {
 	eventBus := event.NewBus()
 	authGate := appsec.NewGate()
 	rendererReg := ui.NewRendererRegistry()
+	ui.RegisterDefaultEngines(rendererReg, nil)
 	k := kernel.NewKernel(kernel.Options{
 		AppName:              cfg.Name,
 		Environment:          cfg.Environment,
@@ -113,6 +113,7 @@ func New(cfg Config) *Application {
 		workers:   worker.NewManager(logger),
 		infraReg:  infra.NewRegistry(),
 	}
+	a.phase.Store(PhaseCreated)
 	cont.Bind("config", cfg)
 	cont.Bind("logger", logger)
 	cont.Bind("log", stdLog)
@@ -191,30 +192,6 @@ func (a *Application) UseGate(g appsec.Gate) *Application {
 	return a
 }
 
-// OnBeforeBoot registers a lifecycle hook executed before module/provider registration.
-func (a *Application) OnBeforeBoot(fn func(context.Context) error) *Application {
-	if fn != nil {
-		a.onBeforeBoot = append(a.onBeforeBoot, fn)
-	}
-	return a
-}
-
-// OnReady registers a lifecycle hook executed after boot and readiness marking.
-func (a *Application) OnReady(fn func(context.Context) error) *Application {
-	if fn != nil {
-		a.onReady = append(a.onReady, fn)
-	}
-	return a
-}
-
-// OnBeforeShutdown registers a lifecycle hook executed before draining on shutdown.
-func (a *Application) OnBeforeShutdown(fn func(context.Context) error) *Application {
-	if fn != nil {
-		a.onBeforeShutdown = append(a.onBeforeShutdown, fn)
-	}
-	return a
-}
-
 // Health returns the observability health registry.
 func (a *Application) Health() *observe.Health { return a.kernel.Health }
 
@@ -226,218 +203,4 @@ func (a *Application) License() license.Posture {
 	a.mu.RLock()
 	defer a.mu.RUnlock()
 	return a.license
-}
-
-// Boot initializes all registered modules, providers, plugins, and start hooks once.
-func (a *Application) Boot(ctx context.Context) error {
-	a.mu.Lock()
-	defer a.mu.Unlock()
-	if a.booted {
-		return nil
-	}
-	for _, fn := range a.onBeforeBoot {
-		if err := fn(ctx); err != nil {
-			return err
-		}
-	}
-	a.license = license.EvaluateFromEnv()
-	a.container.Bind("license", a.license)
-	a.logger.Info("license posture", "licensed", a.license.Licensed, "official", a.license.Official, "tier", a.license.Tier, "advanced_security", a.license.AdvancedSecurity)
-	if a.db == nil && a.cfg.DatabaseURL != "" {
-		db, err := data.OpenDatabase(a.cfg.DatabaseURL)
-		if err != nil {
-			return err
-		}
-		a.db = db
-		a.container.Bind("db", db)
-	}
-	if a.db != nil && a.migrations != nil {
-		if err := data.MigrateFS(ctx, a.db, a.migrations); err != nil {
-			return err
-		}
-	}
-	for _, m := range a.modules {
-		if err := m.Register(a); err != nil {
-			return err
-		}
-	}
-	for _, p := range a.providers {
-		if err := p.Register(a); err != nil {
-			return err
-		}
-	}
-	for _, pl := range a.plugins {
-		if err := pl.Register(a); err != nil {
-			return err
-		}
-	}
-	for _, m := range a.modules {
-		if err := m.Boot(ctx, a); err != nil {
-			return err
-		}
-	}
-	for _, p := range a.providers {
-		if bp, ok := p.(BootableProvider); ok {
-			if err := bp.Boot(ctx, a); err != nil {
-				return err
-			}
-		}
-	}
-	for _, pl := range a.plugins {
-		if err := pl.Boot(ctx, a); err != nil {
-			return err
-		}
-	}
-	for _, fn := range a.onStart {
-		if err := fn(ctx); err != nil {
-			return err
-		}
-	}
-	a.workers.Start(ctx)
-	a.kernel.Health.MarkStarted()
-	for _, fn := range a.onReady {
-		if err := fn(ctx); err != nil {
-			return err
-		}
-	}
-	a.booted = true
-	return nil
-}
-
-// Shutdown runs all registered stop hooks, drains workers, and shuts down
-// plugins and modules in reverse order.
-func (a *Application) Shutdown(ctx context.Context) error {
-	for i := len(a.onBeforeShutdown) - 1; i >= 0; i-- {
-		if err := a.onBeforeShutdown[i](ctx); err != nil {
-			return err
-		}
-	}
-	a.kernel.Health.MarkDraining()
-	a.workers.Stop()
-	for i := len(a.onStop) - 1; i >= 0; i-- {
-		if err := a.onStop[i](ctx); err != nil {
-			return err
-		}
-	}
-	for i := len(a.plugins) - 1; i >= 0; i-- {
-		if err := a.plugins[i].Shutdown(ctx); err != nil {
-			return err
-		}
-	}
-	for i := len(a.modules) - 1; i >= 0; i-- {
-		if err := a.modules[i].Shutdown(ctx); err != nil {
-			return err
-		}
-	}
-	if a.events != nil {
-		_ = a.events.Wait(ctx)
-	}
-	if a.cache != nil {
-		_ = a.cache.Close()
-	}
-	if a.db != nil {
-		_ = a.db.Close()
-	}
-	return nil
-}
-
-// DefaultHTTPRunner returns a Runner that serves the Kernel HTTP router until ctx cancels.
-func (a *Application) DefaultHTTPRunner() appkernel.Runner {
-	return appkernel.RunnerFunc(func(ctx context.Context, _ service.Registry) error {
-		srv := a.kernel.NewServer(a.cfg.Addr)
-		errCh := make(chan error, 1)
-		go func() {
-			if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-				errCh <- err
-			}
-			close(errCh)
-		}()
-
-		select {
-		case <-ctx.Done():
-			shutCtx, cancel := context.WithTimeout(context.Background(), a.cfg.ShutdownTimeout)
-			defer cancel()
-			_ = srv.Shutdown(shutCtx)
-			return nil
-		case err := <-errCh:
-			return err
-		}
-	})
-}
-
-// RunWith boots the application, executes runner, and performs graceful shutdown.
-func (a *Application) RunWith(ctx context.Context, r appkernel.Runner) error {
-	if _, err := env.RequireAppKey(); err != nil {
-		return err
-	}
-	if ctx == nil {
-		var stop context.CancelFunc
-		ctx, stop = signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-		defer stop()
-	}
-	if err := a.Boot(ctx); err != nil {
-		a.ReportError(ctx, "application boot failed", err)
-		return err
-	}
-	if r == nil {
-		r = a.DefaultHTTPRunner()
-	}
-	runErr := r.Run(ctx, a.container)
-	shutCtx, cancel := context.WithTimeout(context.Background(), a.cfg.ShutdownTimeout)
-	defer cancel()
-	if err := a.Shutdown(shutCtx); err != nil {
-		a.ReportError(shutCtx, "application shutdown failed", err)
-		if runErr == nil {
-			return err
-		}
-	}
-	if runErr != nil {
-		a.ReportError(ctx, "application runner failed", runErr)
-	}
-	return runErr
-}
-
-// ServeHTTP implements http.Handler.
-func (a *Application) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	a.kernel.Router.ServeHTTP(w, r)
-}
-
-// Run boots the application, listens for OS signals if ctx has none, and serves
-// hardened HTTP until canceled.
-func (a *Application) Run(ctx context.Context) error {
-	if _, err := env.RequireAppKey(); err != nil {
-		return err
-	}
-	if ctx == nil {
-		var stop context.CancelFunc
-		ctx, stop = signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-		defer stop()
-	}
-	if err := a.Boot(ctx); err != nil {
-		a.ReportError(ctx, "application boot failed", err)
-		return err
-	}
-	srv := a.kernel.NewServer(a.cfg.Addr)
-	errCh := make(chan error, 1)
-	go func() {
-		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-			errCh <- err
-		}
-		close(errCh)
-	}()
-
-	select {
-	case <-ctx.Done():
-		shutCtx, cancel := context.WithTimeout(context.Background(), a.cfg.ShutdownTimeout)
-		defer cancel()
-		_ = srv.Shutdown(shutCtx)
-		if err := a.Shutdown(shutCtx); err != nil {
-			a.ReportError(shutCtx, "application shutdown failed", err)
-			return err
-		}
-		return nil
-	case err := <-errCh:
-		a.ReportError(ctx, "http server failed", err, "addr", a.cfg.Addr)
-		return err
-	}
 }
