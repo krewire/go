@@ -15,10 +15,13 @@ func desugarOptionalAttrs(src string, loopVars map[string]bool, pad bool) string
 		attr := sub[2]
 		expr := strings.TrimSpace(sub[3])
 		if condPart, truePart, falsePart, ok := splitTernary(expr); ok {
+			goCond := desugarInfixExpr(condPart, loopVars)
+			tOut := ternaryValueToTemplate(truePart, loopVars)
 			if falsePart == `""` || falsePart == `''` {
-				goCond := desugarInfixExpr(condPart, loopVars)
-				return keepLines(match, fmt.Sprintf(`{{if %s}}%s%s="%s"{{end}}`, goCond, lead, attr, ternaryValueToTemplate(truePart, loopVars)), pad)
+				return keepLines(match, fmt.Sprintf(`{{if %s}}%s%s="%s"{{end}}`, goCond, lead, attr, tOut), pad)
 			}
+			fOut := ternaryValueToTemplate(falsePart, loopVars)
+			return keepLines(match, fmt.Sprintf(`{{if %s}}%s%s="%s"{{else}}%s%s="%s"{{end}}`, goCond, lead, attr, tOut, lead, attr, fOut), pad)
 		}
 		goCond := desugarInfixExpr(expr, loopVars)
 		if boolAttrs[strings.ToLower(attr)] {

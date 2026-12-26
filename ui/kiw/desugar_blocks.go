@@ -28,27 +28,59 @@ func matchingEachClose(src string, from int) int {
 	return -1
 }
 
-// desugarLoops translates {#each items as item, index}...{/each} blocks.
-// Blocks nest: an inner block sees the variables of every enclosing loop, so
-// {#each rows as row}{#each row as cell}...{/each}{/each} ranges over $row.
-// A block without a matching {/each} is left untouched (Lint reports it).
-func desugarLoops(src string, scope map[string]bool, pad bool) string {
+// desugarLoops translates both <for item, index in={items}>...</for> and
+// {#each items as item, index}...{/each} blocks, always choosing whichever
+// opener appears first so mixed nested loops preserve inner lexical scopes.
+// Unclosed blocks are left untouched so Lint reports them.
+func desugarLoops(src string, scope map[string]bool, pad bool, cm *commentMask) string {
 	var b strings.Builder
 	rest := src
 	for {
-		m := eachOpenRe.FindStringSubmatchIndex(rest)
-		if m == nil {
-			break
+		eachMatch := eachOpenRe.FindStringSubmatchIndex(rest)
+		forMatch := forTagOpenRe.FindStringSubmatchIndex(rest)
+
+		useFor := false
+		var m []int
+		switch {
+		case eachMatch == nil && forMatch == nil:
+			b.WriteString(rest)
+			return b.String()
+		case eachMatch == nil:
+			m = forMatch
+			useFor = true
+		case forMatch == nil:
+			m = eachMatch
+		case forMatch[0] < eachMatch[0]:
+			m = forMatch
+			useFor = true
+		default:
+			m = eachMatch
 		}
-		end := matchingEachClose(rest, m[1])
+
+		var end int
+		var closeLen int
+		var itemsExpr, itemVar, indexVar string
+		if useFor {
+			end = matchingForTagClose(rest, m[1])
+			closeLen = len(forTagClose)
+			itemVar = strings.TrimSpace(rest[m[2]:m[3]])
+			if m[4] != -1 && m[5] != -1 {
+				indexVar = strings.TrimSpace(rest[m[4]:m[5]])
+			}
+			itemsExpr = strings.TrimSpace(rest[m[6]:m[7]])
+		} else {
+			end = matchingEachClose(rest, m[1])
+			closeLen = len(eachClose)
+			itemsExpr = strings.TrimSpace(rest[m[2]:m[3]])
+			itemVar = strings.TrimSpace(rest[m[4]:m[5]])
+			if m[6] != -1 && m[7] != -1 {
+				indexVar = strings.TrimSpace(rest[m[6]:m[7]])
+			}
+		}
 		if end < 0 {
-			break
-		}
-		itemsExpr := strings.TrimSpace(rest[m[2]:m[3]])
-		itemVar := strings.TrimSpace(rest[m[4]:m[5]])
-		indexVar := ""
-		if m[6] != -1 && m[7] != -1 {
-			indexVar = strings.TrimSpace(rest[m[6]:m[7]])
+			b.WriteString(rest[:m[1]])
+			rest = rest[m[1]:]
+			continue
 		}
 
 		inner := make(map[string]bool, len(scope)+2)
@@ -67,12 +99,10 @@ func desugarLoops(src string, scope map[string]bool, pad bool) string {
 		}
 		b.WriteString(rest[:m[0]])
 		b.WriteString(keepLines(rest[m[0]:m[1]], header, pad))
-		b.WriteString(desugar(rest[m[1]:end], inner, pad))
+		b.WriteString(desugarScoped(rest[m[1]:end], inner, pad, cm))
 		b.WriteString("{{end}}")
-		rest = rest[end+len(eachClose):]
+		rest = rest[end+closeLen:]
 	}
-	b.WriteString(rest)
-	return desugarForTags(b.String(), scope, pad)
 }
 
 const forTagClose = "</for>"
@@ -210,25 +240,30 @@ var (
 	renderCallRe   = regexp.MustCompile(`\{@render\s+([a-zA-Z0-9_$]+)\s*(?:\(([^)]*)\))?\s*\}`)
 )
 
+// slotFieldName maps a slot name (including kebab-case or snake_case) to its
+// Go template field name. Empty or "default" maps to "Body".
+func slotFieldName(slotName string) string {
+	if slotName == "" || slotName == "default" {
+		return "Body"
+	}
+	if strings.ContainsAny(slotName, "-_") {
+		parts := strings.FieldsFunc(slotName, func(r rune) bool { return r == '-' || r == '_' })
+		for i := range parts {
+			parts[i] = capitalize(parts[i])
+		}
+		return strings.Join(parts, "")
+	}
+	return capitalize(slotName)
+}
+
 func desugarSlots(src string, pad bool) string {
 	res := slotFallbackRe.ReplaceAllStringFunc(src, func(m string) string {
 		sub := slotFallbackRe.FindStringSubmatch(m)
 		if len(sub) < 3 {
 			return m
 		}
-		slotName := sub[1]
+		targetField := "." + slotFieldName(sub[1])
 		fallback := sub[2]
-		targetField := ".Body"
-		if slotName != "" {
-			targetField = "." + capitalize(slotName)
-			if strings.ContainsAny(slotName, "-_") {
-				parts := strings.FieldsFunc(slotName, func(r rune) bool { return r == '-' || r == '_' })
-				for i := range parts {
-					parts[i] = capitalize(parts[i])
-				}
-				targetField = "." + strings.Join(parts, "")
-			}
-		}
 
 		trimmedFallback := strings.TrimSpace(fallback)
 		if trimmedFallback == "" {
@@ -242,25 +277,14 @@ func desugarSlots(src string, pad bool) string {
 		if len(sub) < 2 {
 			return m
 		}
-		slotName := sub[1]
-		targetField := ".Body"
-		if slotName != "" {
-			targetField = "." + capitalize(slotName)
-			if strings.ContainsAny(slotName, "-_") {
-				parts := strings.FieldsFunc(slotName, func(r rune) bool { return r == '-' || r == '_' })
-				for i := range parts {
-					parts[i] = capitalize(parts[i])
-				}
-				targetField = "." + strings.Join(parts, "")
-			}
-		}
+		targetField := "." + slotFieldName(sub[1])
 		return keepLines(m, fmt.Sprintf("{{%s}}", targetField), pad)
 	})
 
 	return res
 }
 
-func desugarSnippets(src string, loopVars map[string]bool, pad bool) string {
+func desugarSnippets(src string, loopVars map[string]bool, pad bool, cm *commentMask) string {
 	snippetParams := make(map[string][]string)
 
 	res := snippetDefRe.ReplaceAllStringFunc(src, func(m string) string {
@@ -290,7 +314,7 @@ func desugarSnippets(src string, loopVars map[string]bool, pad bool) string {
 		snippetParams[name] = paramList
 
 		// Desugar snippet body
-		desugaredBody := desugar(body, scope, pad)
+		desugaredBody := desugarScoped(body, scope, pad, cm)
 		replacement := fmt.Sprintf(`{{define %q}}%s{{end}}`, name, desugaredBody)
 		return keepLines(m, replacement, pad)
 	})

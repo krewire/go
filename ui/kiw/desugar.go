@@ -157,7 +157,7 @@ func desugarInterpolation(src string, loopVars map[string]bool) string {
 }
 
 // desugarClassDirectives handles class:name={cond} on HTML tags.
-func desugarClassDirectives(src string, pad bool) string {
+func desugarClassDirectives(src string, loopVars map[string]bool, pad bool) string {
 	return tagWithClassDirRe.ReplaceAllStringFunc(src, func(tagMatch string) string {
 		sub := tagWithClassDirRe.FindStringSubmatch(tagMatch)
 		if len(sub) < 3 {
@@ -186,7 +186,7 @@ func desugarClassDirectives(src string, pad bool) string {
 			if expr == "" {
 				expr = className
 			}
-			goCond := desugarInfixExpr(expr, nil)
+			goCond := desugarInfixExpr(expr, loopVars)
 			space := " "
 			if i == 0 && !hasClassAttr {
 				space = ""
@@ -231,27 +231,69 @@ func DesugarTemplateWithScope(src string, loopVars map[string]bool) (string, err
 }
 
 var (
-	optAttrRe = regexp.MustCompile(`([ \t]*)([a-zA-Z0-9_:-]+)\?=\{([^}]*)\}`)
-	boolAttrs = map[string]bool{"disabled": true, "checked": true, "required": true, "readonly": true, "multiple": true, "selected": true, "open": true, "hidden": true, "autofocus": true, "novalidate": true}
+	htmlCommentRe = regexp.MustCompile(`(?s)<!--.*?-->`)
+	optAttrRe     = regexp.MustCompile(`([ \t]*)([a-zA-Z0-9_:-]+)\?=\{([^}]*)\}`)
+	boolAttrs     = map[string]bool{"disabled": true, "checked": true, "required": true, "readonly": true, "multiple": true, "selected": true, "open": true, "hidden": true, "autofocus": true, "novalidate": true}
 )
 
-// desugarOptionalAttrs converts attr?={expr} on HTML tags to conditional attributes.
+type commentMask struct {
+	prefix string
+	items  []string
+}
+
+func newCommentMask(src string, pad bool) (string, *commentMask) {
+	if !strings.Contains(src, "<!--") {
+		return src, nil
+	}
+	prefix := "__KWCMT_"
+	for strings.Contains(src, prefix) {
+		prefix += "X"
+	}
+	cm := &commentMask{prefix: prefix}
+	masked := htmlCommentRe.ReplaceAllStringFunc(src, func(match string) string {
+		tok := fmt.Sprintf("%s%d__", cm.prefix, len(cm.items))
+		cm.items = append(cm.items, match)
+		return keepLines(match, tok, pad)
+	})
+	if len(cm.items) == 0 {
+		return src, nil
+	}
+	return masked, cm
+}
+
+func (cm *commentMask) restore(s string) string {
+	if cm == nil || len(cm.items) == 0 || !strings.Contains(s, cm.prefix) {
+		return s
+	}
+	out := s
+	for i, orig := range cm.items {
+		tok := fmt.Sprintf("%s%d__", cm.prefix, i)
+		out = strings.ReplaceAll(out, tok, orig)
+	}
+	return out
+}
 
 func desugar(src string, loopVars map[string]bool, pad bool) string {
-	// 1. Desugar class directives on HTML tags: class:active={isActive}
-	res := desugarClassDirectives(src, pad)
+	masked, cm := newCommentMask(src, pad)
+	return cm.restore(desugarScoped(masked, loopVars, pad, cm))
+}
 
-	// 2. Desugar loops: <for item in={items}>...</for> and {#each ...}
-	res = desugarLoops(res, loopVars, pad)
+func desugarScoped(src string, loopVars map[string]bool, pad bool, cm *commentMask) string {
+	// 1. Desugar loops first so every directive, component, and expression inside
+	// a loop body executes with its lexical loopVars scope.
+	res := desugarLoops(src, loopVars, pad, cm)
+
+	// 2. Desugar class directives on HTML tags: class:active={isActive}
+	res = desugarClassDirectives(res, loopVars, pad)
 
 	// 2.5. Desugar optional attributes: id?={id}, disabled?={disabled}
 	res = desugarOptionalAttrs(res, loopVars, pad)
 
-	// 3. Desugar conditionals: {#if ...}, {:else if ...}, {:else}, {/if}
+	// 3. Desugar conditionals: <if={...}>, <else if={...}>, <else>, </if> and legacy {#if}
 	res = desugarConditionals(res, loopVars, pad)
 
 	// 3.5. Desugar inline snippets and render invocations
-	res = desugarSnippets(res, loopVars, pad)
+	res = desugarSnippets(res, loopVars, pad, cm)
 
 	// 4. Desugar self-closing components: <Navbar ... />
 	res = selfClosingCompRe.ReplaceAllStringFunc(res, func(match string) string {
@@ -261,12 +303,12 @@ func desugar(src string, loopVars map[string]bool, pad bool) string {
 		}
 		name := sm[1]
 		attrStr := sm[2]
-		replacement, _ := desugarComponent(name, attrStr, "", match)
+		replacement, _ := desugarComponentScoped(name, attrStr, "", match, loopVars, cm)
 		return keepLines(match, replacement, pad)
 	})
 
 	// 5. Desugar paired components: <Card ...>...</Card>
-	res = desugarPairedComponents(res, pad)
+	res = desugarPairedComponents(res, loopVars, pad, cm)
 
 	// 5.5. Desugar component slot outlets with fallbacks (<slot>, <slot name="xyz">)
 	res = desugarSlots(res, pad)

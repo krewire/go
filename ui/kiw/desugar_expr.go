@@ -106,15 +106,33 @@ func (p *exprParser) lexToken() exprToken {
 	if ch == '"' || ch == '\'' {
 		quote := ch
 		p.pos++
-		start := p.pos
+		var sb strings.Builder
 		for p.pos < n && p.src[p.pos] != quote {
+			if p.src[p.pos] == '\\' && p.pos+1 < n {
+				p.pos++
+				sb.WriteByte(p.src[p.pos])
+				p.pos++
+				continue
+			}
+			sb.WriteByte(p.src[p.pos])
 			p.pos++
 		}
-		val := p.src[start:p.pos]
 		if p.pos < n {
 			p.pos++ // skip closing quote
 		}
-		return exprToken{kind: tokStrLit, val: val}
+		return exprToken{kind: tokStrLit, val: sb.String()}
+	}
+
+	if p.pos+2 < n {
+		tri := p.src[p.pos : p.pos+3]
+		switch tri {
+		case "===":
+			p.pos += 3
+			return exprToken{kind: tokOpEq, val: "==="}
+		case "!==":
+			p.pos += 3
+			return exprToken{kind: tokOpNe, val: "!=="}
+		}
 	}
 
 	if p.pos+1 < n {

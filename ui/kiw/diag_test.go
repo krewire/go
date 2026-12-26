@@ -87,7 +87,7 @@ func TestExplainUndefinedDict(t *testing.T) {
 	if !errors.As(Explain("Box.kiw", "Box", src, nil, perr), &d) {
 		t.Fatalf("not explained: %v", perr)
 	}
-	if d.Line != 2 || !strings.Contains(d.Hint, "kiw build") {
+	if d.Line != 2 || !strings.Contains(d.Hint, "krew build") {
 		t.Errorf("got %v", d)
 	}
 }
@@ -146,5 +146,20 @@ func TestLintFrontmatter(t *testing.T) {
 	diags := Lint("p.kiw", "---\ntitle: ok\nfoo: bar\n  baz: 1\n---\n<p></p>")
 	if len(diags) != 1 || diags[0].Line != 4 || !strings.Contains(diags[0].Message, "invalid frontmatter") {
 		t.Errorf("diags = %v", diags)
+	}
+}
+
+func TestTokenColumnAndHintTagStyle(t *testing.T) {
+	if col := tokenColumn("  <if={ok}>", `unexpected <if>`); col != 3 {
+		t.Errorf("if col = %d, want 3", col)
+	}
+	if col := tokenColumn("  </for>", `unexpected <end>`); col != 3 {
+		t.Errorf("end col = %d, want 3", col)
+	}
+	if h := hintFor("can't evaluate field Foo"); !strings.Contains(h, "<for>") {
+		t.Errorf("hint = %q, want mention of <for>", h)
+	}
+	if h := hintFor(`unexpected <if>`); !strings.Contains(h, "<if={...}>") {
+		t.Errorf("hint = %q, want mention of <if={...}>", h)
 	}
 }

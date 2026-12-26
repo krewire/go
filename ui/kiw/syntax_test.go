@@ -102,3 +102,98 @@ func TestDesugarGoTemplatePrefixExpr(t *testing.T) {
 		t.Errorf("got %q, want %q", strings.TrimSpace(got), want)
 	}
 }
+
+func TestDesugarLoopScopeForClassComponentsAndPunnedProps(t *testing.T) {
+	in := `<for plan, i in={plans}>
+  <Card {plan} title="{plan.name}" variant={plan.variant} label={header} client:visible>
+    <p class:featured={plan.featured}>{plan.price}</p>
+    <div slot="card-header"><span>{i}</span></div>
+  </Card>
+</for>`
+	got, err := DesugarTemplate(in)
+	if err != nil {
+		t.Fatalf("DesugarTemplate error = %v", err)
+	}
+	wants := []string{
+		`{{range $i, $plan := .Plans}}`,
+		`"plan" $plan`,
+		`"title" $plan.Name`,
+		`"variant" $plan.Variant`,
+		`"label" $.Header`,
+		`class=\"{{if $plan.Featured}}featured{{end}}\"`,
+		`"CardHeader" "<span>{{$i}}</span>"`,
+		`{{$plan.Price}}`,
+	}
+	for _, w := range wants {
+		if !strings.Contains(got, w) {
+			t.Errorf("output missing %q:\n%s", w, got)
+		}
+	}
+
+	wrapped, err := DesugarTemplate("<Container>\n" + in + "\n</Container>")
+	if err != nil {
+		t.Fatalf("DesugarTemplate wrapped error = %v", err)
+	}
+	if !strings.Contains(wrapped, `{{component "Container"`) || !strings.Contains(wrapped, `range $i, $plan := .Plans`) || !strings.Contains(wrapped, `$plan.Featured`) {
+		t.Errorf("wrapped output lost loop scope:\n%s", wrapped)
+	}
+}
+
+func TestDesugarMixedNestedLoops(t *testing.T) {
+	in := `<for g in={groups}>{#each g.items as item}{g.title}:{item.name}{/each}</for>`
+	got, err := DesugarTemplate(in)
+	if err != nil {
+		t.Fatalf("DesugarTemplate error = %v", err)
+	}
+	want := `{{range $g := .Groups}}{{range $item := $g.Items}}{{$g.Title}}:{{$item.Name}}{{end}}{{end}}`
+	if got != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}
+
+func TestDesugarHTMLCommentsPreserved(t *testing.T) {
+	in := "<div>\n<!-- <if={ignored}> {secret} <Button /> -->\n<Card><!-- say \"hi\" --></Card>\n</div>"
+	got, err := DesugarTemplate(in)
+	if err != nil {
+		t.Fatalf("DesugarTemplate error = %v", err)
+	}
+	if !strings.Contains(got, `<!-- <if={ignored}> {secret} <Button /> -->`) {
+		t.Errorf("comment should remain untouched, got:\n%s", got)
+	}
+	if !strings.Contains(got, `"Body" "<!-- say \"hi\" -->"`) {
+		t.Errorf("comment inside component body should be properly escaped, got:\n%s", got)
+	}
+	aligned := AlignedBody(in)
+	if strings.Count(aligned, "\n") != strings.Count(in, "\n") {
+		t.Errorf("AlignedBody line count mismatch: got %d want %d", strings.Count(aligned, "\n"), strings.Count(in, "\n"))
+	}
+}
+
+func TestDesugarStrictEqualityAndEscapedQuotes(t *testing.T) {
+	cases := []struct {
+		in   string
+		want string
+	}{
+		{
+			`<if={status === 'ok' && msg !== "a\"b"}><span>yes</span></if>`,
+			`{{if and (eq .Status "ok") (ne .Msg "a\"b")}}<span>yes</span>{{end}}`,
+		},
+		{
+			`<a data-mode?={active ? 'on' : 'off'}>go</a>`,
+			`<a{{if .Active}} data-mode="on"{{else}} data-mode="off"{{end}}>go</a>`,
+		},
+		{
+			`<Card><div slot="card-header">Title</div></Card>`,
+			`{{component "Card" (dict "CardHeader" "Title")}}`,
+		},
+	}
+	for _, tc := range cases {
+		got, err := DesugarTemplate(tc.in)
+		if err != nil {
+			t.Fatalf("DesugarTemplate(%q) error = %v", tc.in, err)
+		}
+		if got != tc.want {
+			t.Errorf("input %q\n got %q\nwant %q", tc.in, got, tc.want)
+		}
+	}
+}

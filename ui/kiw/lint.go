@@ -14,7 +14,7 @@ var (
 	rawBlockRe      = regexp.MustCompile(`(?is)<(style|script)[^>]*>.*?</(?:style|script)>`)
 	yamlLineErrR    = regexp.MustCompile(`line (\d+): (.*)`)
 	deprecatedTokRe = regexp.MustCompile(`(\{\{-?\s*(?:if|else|range|end)\b|\{#if\b|\{:else\b|\{/if\b|\{#each\b|\{/each\b)`)
-	htmlTagRe       = regexp.MustCompile(`(?is)<(img|a|button|[a-z][a-z0-9-]*)\b((?:"[^"]*"|'[^']*'|\{[^}]*\}|[^'">])*)>`)
+	htmlTagRe       = regexp.MustCompile(`(?s)<([a-z][a-z0-9-]*)\b((?:"[^"]*"|'[^']*'|\{[^}]*\}|[^'">])*)>`)
 	lintAttrRe      = regexp.MustCompile(`(?i)\b([a-z][a-z0-9:-]*)\s*(?:=\s*(?:"([^"]*)"|'([^']*)'|\{[^}]*\}|([^\s>]+)))?`)
 )
 
@@ -41,6 +41,7 @@ func LintQuality(file, src string) []Diagnostic {
 		}
 
 		hasAttr := make(map[string]bool)
+		attrVals := make(map[string]string)
 		for _, am := range lintAttrRe.FindAllStringSubmatchIndex(attrsStr, -1) {
 			name := strings.ToLower(attrsStr[am[2]:am[3]])
 			hasAttr[name] = true
@@ -53,6 +54,7 @@ func LintQuality(file, src string) []Diagnostic {
 			case am[8] >= 0:
 				val = attrsStr[am[8]:am[9]]
 			}
+			attrVals[name] = val
 			if name == "id" && val != "" && !strings.ContainsAny(val, "{}") {
 				if prevLine, dup := seenIDs[val]; dup {
 					at(attrsOff+am[0], fmt.Sprintf("[KIW-HTML-001] duplicate id %q (first declared at line %d)", val, prevLine),
@@ -74,9 +76,26 @@ func LintQuality(file, src string) []Diagnostic {
 				at(loc[0], "[KIW-HTML-002] <button> is missing an explicit type attribute",
 					`add type="button", type="submit", or type="reset"`)
 			}
+		case "a":
+			if strings.EqualFold(attrVals["target"], "_blank") {
+				rel := strings.ToLower(attrVals["rel"])
+				if !strings.Contains(rel, "noopener") && !strings.Contains(rel, "noreferrer") {
+					at(loc[0], `[KIW-SEC-001] <a target="_blank"> is missing rel="noopener"`,
+						`add rel="noopener noreferrer" to prevent tabnabbing`)
+				}
+			}
 		}
 	}
 	return out
+}
+
+func blankKeepingNewlines(s string) string {
+	return strings.Map(func(r rune) rune {
+		if r == '\n' {
+			return r
+		}
+		return ' '
+	}, s)
 }
 
 func stripFrontmatterAndRaw(src string) string {
@@ -84,22 +103,11 @@ func stripFrontmatterAndRaw(src string) string {
 	if trimmed := strings.TrimLeft(src, "\r\n\t "); strings.HasPrefix(trimmed, "---") {
 		lead := len(src) - len(trimmed)
 		if end := strings.Index(trimmed[3:], "\n---"); end >= 0 {
-			markup = strings.Map(func(r rune) rune {
-				if r == '\n' {
-					return r
-				}
-				return ' '
-			}, src[:lead+3+end]) + trimmed[3+end:]
+			markup = blankKeepingNewlines(src[:lead+3+end]) + trimmed[3+end:]
 		}
 	}
-	return rawBlockRe.ReplaceAllStringFunc(markup, func(m string) string {
-		return strings.Map(func(r rune) rune {
-			if r == '\n' {
-				return r
-			}
-			return ' '
-		}, m)
-	})
+	markup = rawBlockRe.ReplaceAllStringFunc(markup, blankKeepingNewlines)
+	return htmlCommentRe.ReplaceAllStringFunc(markup, blankKeepingNewlines)
 }
 
 // LintDeprecations reports legacy .kiw template syntax ({{if}}, {{range}},
@@ -107,7 +115,7 @@ func stripFrontmatterAndRaw(src string) string {
 // <else if={...}>, <else>, </if> and <for item in={...}>...</for>.
 func LintDeprecations(file, src string) []Diagnostic {
 	var out []Diagnostic
-	markup := rawBlockRe.ReplaceAllStringFunc(src, func(m string) string { return strings.Repeat(" ", len(m)) })
+	markup := stripFrontmatterAndRaw(src)
 	for _, loc := range deprecatedTokRe.FindAllStringIndex(markup, -1) {
 		tok := markup[loc[0]:loc[1]]
 		line := strings.Count(src[:loc[0]], "\n") + 1
@@ -158,15 +166,9 @@ func Lint(file, src string) []Diagnostic {
 			markup = strings.Repeat(" ", lead+3+end) + trimmed[3+end:]
 		}
 	}
-	// Blank out <style>/<script> content, keeping offsets.
-	markup = rawBlockRe.ReplaceAllStringFunc(markup, func(m string) string {
-		return strings.Map(func(r rune) rune {
-			if r == '\n' {
-				return r
-			}
-			return ' '
-		}, m)
-	})
+	// Blank out <style>/<script> content and HTML comments, keeping offsets.
+	markup = rawBlockRe.ReplaceAllStringFunc(markup, blankKeepingNewlines)
+	markup = htmlCommentRe.ReplaceAllStringFunc(markup, blankKeepingNewlines)
 
 	// Control blocks inside component attributes.
 	for _, loc := range compStartRe.FindAllStringIndex(markup, -1) {

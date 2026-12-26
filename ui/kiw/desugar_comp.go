@@ -32,6 +32,10 @@ func isNumeric(s string) bool {
 }
 
 func desugarComponent(name, attrStr, bodyContent, raw string) (string, ComponentCall) {
+	return desugarComponentScoped(name, attrStr, bodyContent, raw, nil, nil)
+}
+
+func desugarComponentScoped(name, attrStr, bodyContent, raw string, loopVars map[string]bool, cm *commentMask) (string, ComponentCall) {
 	var frameworkMode string
 	if colonIdx := strings.Index(name, ":"); colonIdx > 0 {
 		fw := strings.ToLower(name[colonIdx+1:])
@@ -74,8 +78,14 @@ func desugarComponent(name, attrStr, bodyContent, raw string) (string, Component
 			if propName == "true" || propName == "false" || propName == "nil" {
 				continue
 			}
-			call.Props[propName] = "." + propName
-			dictPairs = append(dictPairs, fmt.Sprintf("%q .%s", propName, propName))
+			ref := "." + propName
+			if loopVars != nil && loopVars[propName] {
+				ref = "$" + propName
+			} else if len(loopVars) > 0 {
+				ref = "$." + propName
+			}
+			call.Props[propName] = ref
+			dictPairs = append(dictPairs, fmt.Sprintf("%q %s", propName, ref))
 		}
 		cleanAttr = punnedPropRe.ReplaceAllStringFunc(cleanAttr, func(m string) string {
 			sub := punnedPropRe.FindStringSubmatch(m)
@@ -164,8 +174,10 @@ func desugarComponent(name, attrStr, bodyContent, raw string) (string, Component
 				} else if strings.HasPrefix(val, "{") && strings.HasSuffix(val, "}") {
 					val = strings.TrimSpace(val[1 : len(val)-1])
 					isExpr = true
-					if identPathRe.MatchString(val) && !strings.HasPrefix(val, ".") && !strings.HasPrefix(val, "$") && val != "true" && val != "false" {
-						val = toGoField(val, nil)
+					if funcCallRe.MatchString(val) {
+						val = "(" + desugarInfixExpr(val, loopVars) + ")"
+					} else if identPathRe.MatchString(val) && !strings.HasPrefix(val, ".") && !strings.HasPrefix(val, "$") && val != "true" && val != "false" {
+						val = toGoField(val, loopVars)
 					}
 				}
 			} else if len(sm) > 3 && sm[3] != "" {
@@ -174,9 +186,9 @@ func desugarComponent(name, attrStr, bodyContent, raw string) (string, Component
 				val = strings.TrimSpace(sm[4])
 				isExpr = true
 				if funcCallRe.MatchString(val) {
-					val = "(" + desugarInfixExpr(val, nil) + ")"
+					val = "(" + desugarInfixExpr(val, loopVars) + ")"
 				} else if identPathRe.MatchString(val) && !strings.HasPrefix(val, ".") && !strings.HasPrefix(val, "$") && val != "true" && val != "false" {
-					val = toGoField(val, nil)
+					val = toGoField(val, loopVars)
 				}
 			} else if len(sm) > 5 && sm[5] != "" {
 				val = sm[5]
@@ -207,11 +219,12 @@ func desugarComponent(name, attrStr, bodyContent, raw string) (string, Component
 				if re == namedSlotElemRe && len(ns) > 3 && ns[1] != ns[3] {
 					continue
 				}
-				slotName := capitalize(ns[1])
+				slotName := slotFieldName(ns[1])
 				slotContent := strings.TrimSpace(ns[2])
-				if desugared, _ := DesugarTemplate(slotContent); desugared != "" {
+				if desugared := desugarScoped(slotContent, loopVars, false, cm); desugared != "" {
 					slotContent = desugared
 				}
+				slotContent = cm.restore(slotContent)
 				call.Props[slotName] = slotContent
 				dictPairs = append(dictPairs, fmt.Sprintf("%q %q", slotName, slotContent))
 			}
@@ -223,9 +236,10 @@ func desugarComponent(name, attrStr, bodyContent, raw string) (string, Component
 			// The body is embedded below as a quoted string literal, so a child tag
 			// left un-desugared would reach the browser as literal text instead of a
 			// component call. Desugar the children first.
-			if desugared, _ := DesugarTemplate(trimmedBody); desugared != "" {
+			if desugared := desugarScoped(trimmedBody, loopVars, false, cm); desugared != "" {
 				trimmedBody = desugared
 			}
+			trimmedBody = cm.restore(trimmedBody)
 			call.Props["Body"] = trimmedBody
 			dictPairs = append(dictPairs, fmt.Sprintf("%q %q", "Body", trimmedBody))
 		}
@@ -299,7 +313,7 @@ func findMatchingCloseTag(s, tagName string) int {
 	return -1
 }
 
-func desugarPairedComponents(src string, pad bool) string {
+func desugarPairedComponents(src string, loopVars map[string]bool, pad bool, cm *commentMask) string {
 	res := src
 	for {
 		m := openCompTagRe.FindStringSubmatchIndex(res)
@@ -314,7 +328,7 @@ func desugarPairedComponents(src string, pad bool) string {
 		if strings.HasSuffix(trimmedAttr, "/") {
 			realAttr := strings.TrimSuffix(trimmedAttr, "/")
 			fullTag := res[m[0]:m[1]]
-			replacement, _ := desugarComponent(tagName, realAttr, "", fullTag)
+			replacement, _ := desugarComponentScoped(tagName, realAttr, "", fullTag, loopVars, cm)
 			res = res[:m[0]] + keepLines(fullTag, replacement, pad) + res[m[1]:]
 			continue
 		}
@@ -324,14 +338,14 @@ func desugarPairedComponents(src string, pad bool) string {
 		if closeIdx == -1 {
 			// No matching closing tag, treat as self-closing
 			fullTag := res[m[0]:m[1]]
-			replacement, _ := desugarComponent(tagName, attrStr, "", fullTag)
+			replacement, _ := desugarComponentScoped(tagName, attrStr, "", fullTag, loopVars, cm)
 			res = res[:m[0]] + keepLines(fullTag, replacement, pad) + res[m[1]:]
 			continue
 		}
 		closeIdx += m[1]
 		bodyContent := res[m[1]:closeIdx]
 		fullTag := res[m[0] : closeIdx+len(closeTag)]
-		replacement, _ := desugarComponent(tagName, attrStr, bodyContent, fullTag)
+		replacement, _ := desugarComponentScoped(tagName, attrStr, bodyContent, fullTag, loopVars, cm)
 		res = res[:m[0]] + keepLines(fullTag, replacement, pad) + res[closeIdx+len(closeTag):]
 	}
 	return res

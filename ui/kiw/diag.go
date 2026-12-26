@@ -153,13 +153,13 @@ func tokenColumn(line, msg string) int {
 	if m := errTokenRe.FindStringSubmatch(msg); m != nil {
 		switch tok := m[1] + m[2] + m[3]; tok {
 		case "if":
-			needles = []string{"{#if", "{{if"}
+			needles = []string{"<if=", "{#if", "{{if"}
 		case "else":
-			needles = []string{"{:else", "{{else"}
+			needles = []string{"<else", "{:else", "{{else"}
 		case "end":
-			needles = []string{"{/if}", "{/each}", "{{end"}
+			needles = []string{"</if>", "</for>", "{/if}", "{/each}", "{{end"}
 		case "range":
-			needles = []string{"{#each", "{{range"}
+			needles = []string{"<for", "{#each", "{{range"}
 		default:
 			for _, part := range strings.Split(strings.Trim(tok, ".$"), ".") {
 				if part != "" {
@@ -179,13 +179,13 @@ func tokenColumn(line, msg string) int {
 func hintFor(msg string) string {
 	switch {
 	case strings.Contains(msg, `function "dict" not defined`), strings.Contains(msg, `function "component" not defined`):
-		return "component tags desugar to {{component}} and {{dict}} calls; render .kiw files through kiw build/dev (pkg/web/ssg) or register those template functions"
+		return "component tags desugar to {{component}} and {{dict}} calls; render .kiw files through krew build/dev (pkg/web/ssg) or register those template functions"
 	case strings.Contains(msg, "not defined"):
 		return "only Go template builtins and the renderer helpers (class, assetLinks, component, dict, …) are available"
 	case strings.Contains(msg, "can't evaluate field"):
-		return "check the prop name: props are written lower-camel ({variant}) and read as .Variant; inside {#each}, use the loop variable ({item.label})"
+		return "check the prop name: props are written lower-camel ({variant}) and read as .Variant; inside <for>/{#each}, use the loop variable ({item.label})"
 	case strings.Contains(msg, "in operand"), strings.Contains(msg, "unexpected"):
-		return "a control block ({#if}, {#each}) or brace is out of place; blocks may not appear inside component attributes"
+		return "a control block (<if={...}>, <for ...>) or brace is out of place; blocks may not appear inside component attributes"
 	}
 	return ""
 }
