@@ -1,15 +1,15 @@
 <if={variant == "switch" || asSwitch}>
-  <label class="toggle-switch-label {class}" {id ? 'id="' + id + '-label"' : ''} data-component="Toggle">
+  <label class="toggle-switch-label {class}" id?={id ? id + '-label' : ''} data-component="Toggle">
     <input
-    type="checkbox"
-    role="switch"
-    id?={id}
-    name?={name}
-    {checked || pressed ? 'checked' : ''}
-    disabled?={disabled}
-    onchange?={onChange}
-    class="toggle-switch-input"
-    aria-label="{label ? label : 'Toggle switch'}"
+      type="checkbox"
+      role="switch"
+      id?={id}
+      name?={name}
+      checked?={checked || pressed}
+      disabled?={disabled}
+      onchange?={onChange}
+      class="toggle-switch-input"
+      aria-label="{label ? label : 'Toggle switch'}"
     />
     <span class="toggle-switch-track" aria-hidden="true">
       <span class="toggle-switch-thumb"></span>

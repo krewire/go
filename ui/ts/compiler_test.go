@@ -24,6 +24,16 @@ func TestScanner_ExtractTokensAndDirectives(t *testing.T) {
 	}
 }
 
+func TestScanner_PrefixFreeDirectives(t *testing.T) {
+	src := `<div data="{ tab: 0 }" cloak><button @click="tab = 1" :class="{ 'is-active': tab === 1 }">Two</button><div show="tab === 1" text="tab"></div><input model.trim="q" /></div>`
+	out := ts.NewCompiler().CompileSource(src)
+	for _, want := range []string{"initReactiveScope", "directive: on", "directive: bind", "directive: show", "directive: text", "directive: model"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("expected %q in compiled prefix-free runtime", want)
+		}
+	}
+}
+
 func TestCompiler_TreeShaking_OnDemand(t *testing.T) {
 	c := ts.NewCompiler()
 	out := c.GenerateJS([]string{"data", "show", "toggle"})

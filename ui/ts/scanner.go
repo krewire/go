@@ -9,11 +9,14 @@ import (
 )
 
 var (
-	dataAttrRe      = regexp.MustCompile(`data-([a-z0-9-]+)`)
-	directiveAttrRe = regexp.MustCompile(`\b([a-z0-9]+-(?:data|show|text|html|model|if|for|init|effect|ref|cloak|on|bind|toggle|dismiss|copy|tabs|tab|modal|drawer|dropdown|collapse|theme-toggle|reveal|transition|enter|leave))\b`)
-	shorthandOnRe   = regexp.MustCompile(`\s@[a-z0-9.-]+`)
-	shorthandBindRe = regexp.MustCompile(`\s:[a-z0-9-]+=`)
-	classToken      = regexp.MustCompile(`(?:class|className)\s*=\s*["']([^"']+)["']`)
+	dataAttrRe         = regexp.MustCompile(`data-([a-z0-9-]+)`)
+	directiveAttrRe    = regexp.MustCompile(`\b([a-z0-9]+-(?:data|show|text|html|model|if|for|init|effect|ref|cloak|on|bind|toggle|dismiss|copy|tabs|tab|modal|drawer|dropdown|collapse|theme-toggle|reveal|transition|enter|leave))\b`)
+	bareReactiveAttrRe = regexp.MustCompile(`\s(data|show|text|html|model|init|effect|ref)(?:\.[a-z]+)?\s*=`)
+	bareReactiveFlagRe = regexp.MustCompile(`\s(cloak)(?:\s|>)`)
+	bareOnBindAttrRe   = regexp.MustCompile(`\s(on|bind):[a-z0-9.-]+\s*=`)
+	shorthandOnRe      = regexp.MustCompile(`\s@[a-z0-9.-]+`)
+	shorthandBindRe    = regexp.MustCompile(`\s:[a-z0-9-]+=`)
+	classToken         = regexp.MustCompile(`(?:class|className)\s*=\s*["']([^"']+)["']`)
 )
 
 // ScanSource extracts interactive behavior tokens, reactive directives, and
@@ -26,6 +29,21 @@ func ScanSource(src string) []string {
 		}
 	}
 	for _, m := range directiveAttrRe.FindAllStringSubmatch(src, -1) {
+		if len(m) > 1 {
+			seen[m[1]] = true
+		}
+	}
+	for _, m := range bareReactiveAttrRe.FindAllStringSubmatch(src, -1) {
+		if len(m) > 1 {
+			seen[m[1]] = true
+		}
+	}
+	for _, m := range bareReactiveFlagRe.FindAllStringSubmatch(src, -1) {
+		if len(m) > 1 {
+			seen[m[1]] = true
+		}
+	}
+	for _, m := range bareOnBindAttrRe.FindAllStringSubmatch(src, -1) {
 		if len(m) > 1 {
 			seen[m[1]] = true
 		}

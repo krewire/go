@@ -9,7 +9,7 @@
       <button type="button" class="scar-btn scar-prev" aria-controls="{id}-track" aria-label="Previous slide" hidden>&#8249;</button>
       <ol class="scar-pager">
         <for item, i in={items}>
-          <li><a class="scar-dot" href="#{id}-slide-{i}" aria-label="{item.label}"aria-current?={i == 0 ? 'true' : ''}></a></li>
+          <li><a class="scar-dot" href="#{id}-slide-{i}" aria-label="{item.label}" aria-current?={i == 0 ? 'true' : ''}></a></li>
         </for>
       </ol>
       <button type="button" class="scar-btn scar-next" aria-controls="{id}-track" aria-label="Next slide" hidden>&#8250;</button>

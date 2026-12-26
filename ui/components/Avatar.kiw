@@ -7,10 +7,14 @@
   decoding="async"
   data-component="Avatar">
 <else>
-  <span class="avatar avatar-{size ? size : 'md'} avatar-{shape ? shape : 'circle'} avatar-initials {class}"
+  <span
+    class="avatar avatar-{size ? size : 'md'} avatar-{shape ? shape : 'circle'} avatar-initials {class}"
     id?={id}
-    {alt ? 'role="img" aria-label="' + alt + '"' : 'aria-hidden="true"'}
-    data-component="Avatar"><if={body}>{body}<else>{initials}</if></span>
+    role?={alt ? 'img' : ''}
+    aria-label?={alt}
+    aria-hidden?={alt ? '' : 'true'}
+    data-component="Avatar"
+  ><if={body}>{body}<else>{initials}</if></span>
 </if>
 
 <style>

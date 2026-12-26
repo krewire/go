@@ -1,7 +1,11 @@
-<span class="spinner {size ? 'spinner-' + size : 'spinner-md'} {class}"
+<span
+  class="spinner {size ? 'spinner-' + size : 'spinner-md'} {class}"
   id?={id}
-  {label ? 'role="status" aria-label="' + label + '"' : 'aria-hidden="true"'}
-  data-component="Spinner"></span>
+  role?={label ? 'status' : ''}
+  aria-label?={label}
+  aria-hidden?={label ? '' : 'true'}
+  data-component="Spinner"
+></span>
 <if={label}>
   <span class="spinner-label {class}">{label}</span>
 </if>

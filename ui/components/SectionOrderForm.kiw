@@ -15,12 +15,12 @@
       <if={fields}>
         <for field in={fields}>
           <label class="sorder-field"><span>{field.label}<if={field.required}> <abbr title="required" aria-hidden="true">*</abbr></if></span>
-            <if={field.name == 'address'}><textarea name="address" rows="3" autocomplete="street-address"required?={field.required}></textarea>
-            <else if={field.name == 'note'}><textarea name="note" rows="3"required?={field.required}></textarea>
-            <else if={field.name == 'quantity'}><input type="number" name="quantity" min="1" value="1" inputmode="numeric"required?={field.required}>
-            <else if={field.name == 'email'}><input type="email" name="email" autocomplete="email"required?={field.required}>
-            <else if={field.name == 'phone'}><input type="tel" name="phone" autocomplete="tel"required?={field.required}>
-            <else><input type="text" name="name" autocomplete="name"required?={field.required}></if>
+            <if={field.name == 'address'}><textarea name="address" rows="3" autocomplete="street-address" required?={field.required}></textarea>
+            <else if={field.name == 'note'}><textarea name="note" rows="3" required?={field.required}></textarea>
+            <else if={field.name == 'quantity'}><input type="number" name="quantity" min="1" value="1" inputmode="numeric" required?={field.required}>
+            <else if={field.name == 'email'}><input type="email" name="email" autocomplete="email" required?={field.required}>
+            <else if={field.name == 'phone'}><input type="tel" name="phone" autocomplete="tel" required?={field.required}>
+            <else><input type="text" name="name" autocomplete="name" required?={field.required}></if>
           </label>
         </for>
       <else>

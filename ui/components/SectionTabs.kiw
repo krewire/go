@@ -2,11 +2,11 @@
   <div class="sec-inner stabs">
     <div class="stabs-list" role="tablist" aria-label="{label ? label : 'Tabs'}">
       <for item, i in={items}>
-        <a class="stabs-tab{i == 0 ? 'is-active' : ''}" role="tab" id="{id}-tab-{i}" href="#{id}-panel-{i}" aria-controls="{id}-panel-{i}" aria-selected="{i == 0 ? 'true' : 'false'}">{item.label}</a>
+        <a class="stabs-tab {i == 0 ? 'is-active' : ''}" role="tab" id="{id}-tab-{i}" href="#{id}-panel-{i}" aria-controls="{id}-panel-{i}" aria-selected="{i == 0 ? 'true' : 'false'}">{item.label}</a>
       </for>
     </div>
     <for item, i in={items}>
-      <div class="stabs-panel{i == 0 ? 'is-active' : ''}" role="tabpanel" id="{id}-panel-{i}" aria-labelledby="{id}-tab-{i}" tabindex="0">{item.content}</div>
+      <div class="stabs-panel {i == 0 ? 'is-active' : ''}" role="tabpanel" id="{id}-panel-{i}" aria-labelledby="{id}-tab-{i}" tabindex="0">{item.content}</div>
     </for>
   </div>
 </section>

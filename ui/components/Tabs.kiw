@@ -3,12 +3,12 @@
     <if={items}>
       <for item in={items}>
         <if={item.href}>
-          <a href="{item.href}" class="tab {item.active ? 'is-active' : ''}" role="tab" {item.active ? 'aria-selected="true"' : 'aria-selected="false"'}>
+          <a href="{item.href}" class="tab {item.active ? 'is-active' : ''}" role="tab" aria-selected="{item.active ? 'true' : 'false'}">
             <if={item.icon}><span class="tab-icon">{item.icon}</span></if>
             <span class="tab-text">{item.label}</span>
           </a>
         <else>
-          <button type="button" class="tab {item.active ? 'is-active' : ''}" role="tab" {item.active ? 'aria-selected="true"' : 'aria-selected="false"'} onclick?={item.onClick}>
+          <button type="button" class="tab {item.active ? 'is-active' : ''}" role="tab" aria-selected="{item.active ? 'true' : 'false'}" onclick?={item.onClick}>
             <if={item.icon}><span class="tab-icon">{item.icon}</span></if>
             <span class="tab-text">{item.label}</span>
           </button>

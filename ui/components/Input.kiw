@@ -6,18 +6,18 @@
     </label>
   </if>
   <input
-  type="{type ? type : 'text'}"
-  name="{name}"
-  id?={id}
-  placeholder?={placeholder}
-  value?={value}
-  required?={required}
-  disabled?={disabled}
-  class="field-input {error ? 'has-error' : ''}"
-  {help ? 'aria-describedby="' + id + '-help"' : ''}
+    type="{type ? type : 'text'}"
+    name="{name}"
+    id?={id}
+    placeholder?={placeholder}
+    value?={value}
+    required?={required}
+    disabled?={disabled}
+    class="field-input {error ? 'has-error' : ''}"
+    aria-describedby?={help && id ? id + '-help' : ''}
   >
   <if={help}>
-    <span class="field-help" {id ? 'id="' + id + '-help"' : ''}>{help}</span>
+    <span class="field-help" id?={id ? id + '-help' : ''}>{help}</span>
   </if>
   <if={error}>
     <span class="field-error">{error}</span>

@@ -1,7 +1,16 @@
 <div class="sec sec-buttons{spacing ? ' sp-' + spacing : ''}{background ? ' bg-' + background : ''}{width ? ' w-' + width : ''}{visibleOn ? ' vis-' + visibleOn : ''}{class ? ' ' + class : ''}" id?={id} data-component="SectionButtons">
   <div class="sec-inner sbtns{align ? ' al-' + align : ''}" role="group" aria-label="{label ? label : 'Actions'}">
     <for item in={items}>
-      <a class="sbtn sbtn-{item.variant ? item.variant : 'primary'}" href="{item.href}" {item.newTab ? 'target="_blank" rel="noopener noreferrer"' : ''} data-event?={item.event} data-px-meta?={item.pixelMeta} data-px-tiktok?={item.pixelTiktok} data-px-google-ads?={item.pixelGoogleAds}>{item.label}</a>
+      <a
+        class="sbtn sbtn-{item.variant ? item.variant : 'primary'}"
+        href="{item.href}"
+        target?={item.newTab ? '_blank' : ''}
+        rel?={item.newTab ? 'noopener noreferrer' : ''}
+        data-event?={item.event}
+        data-px-meta?={item.pixelMeta}
+        data-px-tiktok?={item.pixelTiktok}
+        data-px-google-ads?={item.pixelGoogleAds}
+      >{item.label}</a>
     </for>
   </div>
 </div>

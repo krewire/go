@@ -32,7 +32,7 @@
           m.setAttribute('data-state', 'closed');
           m.classList.add(P + 'hidden');
         });
-        qsa(root.document, 'details.dropdown[open], details[data-' + P + 'component="Dropdown"][open]').forEach(function (d) {
+        qsa(root.document, 'details.dropdown[open], details.dropdown-container[open], details[data-' + P + 'component="Dropdown"][open]').forEach(function (d) {
           if (!e || !e.target || !d.contains(e.target)) {
             d.removeAttribute('open');
           }
@@ -44,7 +44,7 @@
             m.setAttribute('data-state', 'closed');
             m.classList.add(P + 'hidden');
           });
-          qsa(root.document, 'details.dropdown[open], details[data-' + P + 'component="Dropdown"][open]').forEach(function (d) {
+          qsa(root.document, 'details.dropdown[open], details.dropdown-container[open], details[data-' + P + 'component="Dropdown"][open]').forEach(function (d) {
             d.removeAttribute('open');
           });
         }

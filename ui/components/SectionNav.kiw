@@ -3,7 +3,7 @@
     <nav class="snav{align ? ' al-' + align : ''}" aria-label="{label ? label : 'Page'}">
       <ul class="snav-list" role="list">
         <for item in={items}>
-          <li><a class="snav-link" href="{item.href}"aria-current?={item.current ? 'page' : ''}>{item.label}</a></li>
+          <li><a class="snav-link" href="{item.href}" aria-current?={item.current ? 'page' : ''}>{item.label}</a></li>
         </for>
       </ul>
     </nav>

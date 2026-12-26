@@ -1,8 +1,11 @@
-<a href="{href ? href : '#'}"
+<a
+  href="{href ? href : '#'}"
   class="{class("link", variant: "default", class)}"
   id?={id}
-  {external ? 'target="_blank" rel="noopener noreferrer"' : ''}
-  data-component="Link">
+  target?={external ? '_blank' : ''}
+  rel?={external ? 'noopener noreferrer' : ''}
+  data-component="Link"
+>
   <if={body}>{body}<else>{text}</if>
 </a>
 
