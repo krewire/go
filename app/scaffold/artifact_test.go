@@ -21,6 +21,7 @@ func TestMakeArtifact(t *testing.T) {
 		{"page", "about-us", filepath.Join("pages", "about-us.kiw")},
 		{"handler", "User", filepath.Join("app", "modules", "users", "handler.go")},
 		{"model", "Account", filepath.Join("app", "modules", "accounts", "model.go")},
+		{"entity", "Invoice", filepath.Join("app", "modules", "invoices", "entity.go")},
 		{"seeder", "User", filepath.Join("database", "seeds", "user_seeder.go")},
 		{"factory", "User", filepath.Join("database", "factories", "user_factory.go")},
 		{"repository", "User", filepath.Join("app", "modules", "users", "repository.go")},
@@ -135,6 +136,20 @@ func TestMakeArtifact_DomainFirstModel(t *testing.T) {
 	if strings.Contains(modelSrc, "TableName") || strings.Contains(modelSrc, "db:") {
 		t.Errorf("domain model.go must not contain TableName or db tags:\n%s", modelSrc)
 	}
+	if !strings.Contains(modelSrc, "func (m Task) ToEntity() TaskEntity") {
+		t.Errorf("domain model.go missing ToEntity() conversion:\n%s", modelSrc)
+	}
+	entityBytes, err := os.ReadFile(filepath.Join(tmpDir, "app", "modules", "tasks", "entity.go"))
+	if err != nil {
+		t.Fatalf("read domain entity.go: %v", err)
+	}
+	entitySrc := string(entityBytes)
+	if !strings.Contains(entitySrc, "type TaskEntity struct") || !strings.Contains(entitySrc, "func (e TaskEntity) ToModel() Task") {
+		t.Errorf("entity.go missing TaskEntity or ToModel():\n%s", entitySrc)
+	}
+	if strings.Contains(entitySrc, "json:") || strings.Contains(entitySrc, "db:") || strings.Contains(entitySrc, "orm:") {
+		t.Errorf("entity.go must remain free of transport or database tags:\n%s", entitySrc)
+	}
 	repoBytes, err := os.ReadFile(filepath.Join(tmpDir, "app", "modules", "tasks", "repository.go"))
 	if err != nil {
 		t.Fatalf("read domain repository.go: %v", err)
@@ -154,6 +169,7 @@ func TestMakeArtifact_Resource(t *testing.T) {
 		t.Fatalf("MakeArtifact resource Order failed: %v", err)
 	}
 	for _, rel := range []string{
+		filepath.Join("app", "modules", "orders", "entity.go"),
 		filepath.Join("app", "modules", "orders", "model.go"),
 		filepath.Join("app", "modules", "orders", "repository.go"),
 	} {

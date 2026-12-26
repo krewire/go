@@ -112,7 +112,7 @@ func generateModel(root, name string) error {
 		return nil
 	}
 
-	// Domain-first layout: scaffold a pure domain model alongside a dedicated
+	// Domain-first layout: scaffold a pure domain entity, model, and dedicated
 	// repository under app/modules/<domain>/.
 	pkg := strings.ReplaceAll(slug, "-", "_") + "s"
 	table := pkg
@@ -132,6 +132,15 @@ func generateModel(root, name string) error {
 	relModel, _ := filepath.Rel(root, modelPath)
 	fmt.Printf("created %s\n", filepath.ToSlash(relModel))
 
+	entityPath := filepath.Join(destDir, "entity.go")
+	if _, err := os.Stat(entityPath); os.IsNotExist(err) {
+		if err := safeWriteArtifact(root, entityPath, []byte(domainEntityTemplate(pkg, pascal))); err != nil {
+			return err
+		}
+		relEntity, _ := filepath.Rel(root, entityPath)
+		fmt.Printf("created %s\n", filepath.ToSlash(relEntity))
+	}
+
 	repoPath := filepath.Join(destDir, "repository.go")
 	if _, err := os.Stat(repoPath); os.IsNotExist(err) {
 		if err := safeWriteArtifact(root, repoPath, []byte(domainRepositoryTemplate(pkg, pascal, table))); err != nil {
@@ -140,6 +149,47 @@ func generateModel(root, name string) error {
 		relRepo, _ := filepath.Rel(root, repoPath)
 		fmt.Printf("created %s\n", filepath.ToSlash(relRepo))
 	}
+	return nil
+}
+
+func generateEntity(root, name string) error {
+	name = strings.TrimSuffix(name, ".go")
+	pascal := toPascal(name)
+	pascal = strings.TrimSuffix(pascal, "Entity")
+	slug := toSlug(pascal)
+
+	if hasDir(root, "entities") && !hasDir(root, filepath.Join("app", "modules")) {
+		destDir := filepath.Join(root, "entities")
+		fileName := strings.ReplaceAll(slug, "-", "_") + ".go"
+		target := filepath.Join(destDir, fileName)
+		if _, err := os.Stat(target); err == nil {
+			rel, _ := filepath.Rel(root, target)
+			return fmt.Errorf("entity already exists at %s", filepath.ToSlash(rel))
+		}
+		if err := safeWriteArtifact(root, target, []byte(domainEntityTemplate("entities", pascal))); err != nil {
+			return err
+		}
+		rel, _ := filepath.Rel(root, target)
+		fmt.Printf("created %s\n", filepath.ToSlash(rel))
+		return nil
+	}
+
+	pkg := strings.ReplaceAll(slug, "-", "_") + "s"
+	destDir := filepath.Join(root, "app", "modules", pkg)
+	if err := os.MkdirAll(destDir, 0o755); err != nil {
+		return err
+	}
+
+	target := filepath.Join(destDir, "entity.go")
+	if _, err := os.Stat(target); err == nil {
+		rel, _ := filepath.Rel(root, target)
+		return fmt.Errorf("entity already exists at %s", filepath.ToSlash(rel))
+	}
+	if err := safeWriteArtifact(root, target, []byte(domainEntityTemplate(pkg, pascal))); err != nil {
+		return err
+	}
+	rel, _ := filepath.Rel(root, target)
+	fmt.Printf("created %s\n", filepath.ToSlash(rel))
 	return nil
 }
 

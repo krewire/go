@@ -237,7 +237,40 @@ func Status(ctx context.Context, db *data.DB) ([]migrate.Status, error) {
 }
 
 func modelTemplate(pascal string) string {
-	return domainModelTemplate("models", pascal)
+	return fmt.Sprintf(`package models
+
+import "time"
+
+// %s represents the %s domain model (free of database tags or table names).
+type %s struct {
+	ID        int64     `+"`"+`json:"id"`+"`"+`
+	CreatedAt time.Time `+"`"+`json:"created_at"`+"`"+`
+	UpdatedAt time.Time `+"`"+`json:"updated_at"`+"`"+`
+}
+`, pascal, pascal, pascal)
+}
+
+func domainEntityTemplate(pkg, pascal string) string {
+	return fmt.Sprintf(`package %s
+
+import "time"
+
+// %sEntity represents the pure %s domain entity, free of transport or database tags.
+type %sEntity struct {
+	ID        int64
+	CreatedAt time.Time
+	UpdatedAt time.Time
+}
+
+// ToModel converts %sEntity into the %s persistence model.
+func (e %sEntity) ToModel() %s {
+	return %s{
+		ID:        e.ID,
+		CreatedAt: e.CreatedAt,
+		UpdatedAt: e.UpdatedAt,
+	}
+}
+`, pkg, pascal, pascal, pascal, pascal, pascal, pascal, pascal, pascal)
 }
 
 func domainModelTemplate(pkg, pascal string) string {
@@ -245,13 +278,22 @@ func domainModelTemplate(pkg, pascal string) string {
 
 import "time"
 
-// %s represents the %s domain entity (free of database tags or table names).
+// %s represents the %s model (free of database tags or table names).
 type %s struct {
 	ID        int64     `+"`"+`json:"id"`+"`"+`
 	CreatedAt time.Time `+"`"+`json:"created_at"`+"`"+`
 	UpdatedAt time.Time `+"`"+`json:"updated_at"`+"`"+`
 }
-`, pkg, pascal, pascal, pascal)
+
+// ToEntity converts %s into the pure %sEntity domain representation.
+func (m %s) ToEntity() %sEntity {
+	return %sEntity{
+		ID:        m.ID,
+		CreatedAt: m.CreatedAt,
+		UpdatedAt: m.UpdatedAt,
+	}
+}
+`, pkg, pascal, pascal, pascal, pascal, pascal, pascal, pascal, pascal)
 }
 
 func domainRepositoryTemplate(pkg, pascal, table string) string {

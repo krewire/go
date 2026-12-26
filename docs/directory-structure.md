@@ -43,7 +43,8 @@ This document is the single canonical directory specification for **User Applica
 │   ├── providers/              # Service provider registration & lifecycle hooks
 │   ├── modules/                # Vertical domain slices (business core)
 │   │   └── <domain>/           # e.g., users/, orders/, billing/, notes/, agencies/
-│   │       ├── model.go        # Domain entities & ORM models
+│   │       ├── entity.go       # Pure domain entities (no transport/db tags)
+│   │       ├── model.go        # Data models & entity conversion helpers
 │   │       ├── store.go        # Persistence port & repository implementation
 │   │       ├── service.go      # Business rules, use cases, transactions
 │   │       ├── handler.go      # HTTP / API / RPC handlers & request binding
