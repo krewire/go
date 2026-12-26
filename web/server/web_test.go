@@ -28,7 +28,7 @@ func TestRouterDispatchesParamRoute(t *testing.T) {
 	}
 }
 
-func TestRouterMethodMismatchIsNotFound(t *testing.T) {
+func TestRouterMethodMismatchIsMethodNotAllowed(t *testing.T) {
 	r := NewRouter()
 	r.Get("/ping", func(w http.ResponseWriter, _ *http.Request, _ Params) {
 		HTML(w, http.StatusOK, "pong")
@@ -36,8 +36,11 @@ func TestRouterMethodMismatchIsNotFound(t *testing.T) {
 
 	rec := httptest.NewRecorder()
 	r.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/ping", nil))
-	if rec.Code != http.StatusNotFound {
-		t.Errorf("status = %d, want 404", rec.Code)
+	if rec.Code != http.StatusMethodNotAllowed {
+		t.Errorf("status = %d, want 405", rec.Code)
+	}
+	if allow := rec.Header().Get("Allow"); allow != "GET, HEAD" {
+		t.Errorf("Allow = %q, want GET, HEAD", allow)
 	}
 }
 

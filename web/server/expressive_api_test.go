@@ -44,7 +44,10 @@ func TestMatch(t *testing.T) {
 	ftest.EqualStatus(t, rec2, http.StatusOK)
 	rec3 := httptest.NewRecorder()
 	r.ServeHTTP(rec3, ftest.NewRequest(t, http.MethodPut, "/match", nil))
-	ftest.EqualStatus(t, rec3, http.StatusNotFound)
+	ftest.EqualStatus(t, rec3, http.StatusMethodNotAllowed)
+	if allow := rec3.Header().Get("Allow"); allow != "GET, HEAD, POST" {
+		t.Errorf("Allow = %q, want GET, HEAD, POST", allow)
+	}
 	r.Match([]string{}, "/empty", func(w http.ResponseWriter, _ *http.Request, _ Params) {})
 	if r.HasRoute(http.MethodGet, "/empty") {
 		t.Error("empty Match should be no-op")

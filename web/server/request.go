@@ -19,7 +19,9 @@ import (
 // directly accessible.
 type Request struct {
 	*http.Request
-	Params Params
+	Params       Params
+	inputs       map[string]any
+	inputsLoaded bool
 }
 
 // Wrap pairs req with matched route params.
@@ -279,6 +281,55 @@ func H[Q any](fn func(*Request, *Q) (any, error)) HandlerFunc {
 // HQ is H but binds Q from query parameters via Request.BindQuery.
 func HQ[Q any](fn func(*Request, *Q) (any, error)) HandlerFunc {
 	return bindHandler(fn, func(r *Request, q *Q) error { return r.BindQuery(q) })
+}
+
+// HF is H but binds Q from form data via Request.BindForm.
+func HF[Q any](fn func(*Request, *Q) (any, error)) HandlerFunc {
+	return bindHandler(fn, func(r *Request, q *Q) error { return r.BindForm(q) })
+}
+
+// HForm adapts a declarative FormRequest handler: it executes Authorize
+// (returning 403 on denial), binds JSON or form payloads depending on
+// Content-Type, validates fields, and returns 422 on validation errors.
+func HForm[Q any](fn func(*Request, *Q) (any, error)) HandlerFunc {
+	return func(w http.ResponseWriter, req *http.Request, p Params) {
+		r := Wrap(req, p)
+		q := new(Q)
+		if fr, ok := any(q).(FormRequest); ok {
+			if !fr.Authorize(r) {
+				ErrorFor(w, req, Forbidden("unauthorized"))
+				return
+			}
+		}
+		var err error
+		if r.IsJSON() {
+			err = r.Bind(q)
+		} else {
+			err = r.BindForm(q)
+		}
+		if err != nil {
+			if _, ok := err.(*HTTPError); !ok {
+				ErrorFor(w, req, UnprocessableEntity(err.Error()))
+				return
+			}
+			ErrorFor(w, req, err)
+			return
+		}
+		out, err := fn(r, q)
+		if err != nil {
+			ErrorFor(w, req, err)
+			return
+		}
+		if out == nil {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		if rs, ok := out.(*Response); ok {
+			rs.Write(w)
+			return
+		}
+		JSON(w, http.StatusOK, out)
+	}
 }
 
 func bindHandler[Q any](fn func(*Request, *Q) (any, error), bind func(*Request, *Q) error) HandlerFunc {

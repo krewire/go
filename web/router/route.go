@@ -2,6 +2,7 @@ package router
 
 import (
 	"fmt"
+	"net/http"
 	"strings"
 )
 
@@ -23,12 +24,17 @@ func (r *Router) Register(c any) {
 // RouteBuilder fluently configures a single route before registration.
 // Obtain one with Router.Route; finish with Handle.
 type RouteBuilder struct {
-	router  *Router
-	method  string
-	pattern string
-	name    string
-	mws     []Middleware
-	where   map[string]string
+	router    *Router
+	method    string
+	pattern   string
+	name      string
+	domain    string
+	hasDomain bool
+	mws       []Middleware
+	withNames []string
+	without   []string
+	where     map[string]string
+	defaults  map[string]string
 }
 
 // Route starts a fluent route declaration:
@@ -73,12 +79,65 @@ func (rb *RouteBuilder) Name(name string) *RouteBuilder {
 	return rb
 }
 
-// Where adds a param constraint for this route (introspection only).
+// Domain overrides the host/subdomain pattern for this route.
+func (rb *RouteBuilder) Domain(domain string) *RouteBuilder {
+	rb.domain = strings.TrimSpace(domain)
+	rb.hasDomain = true
+	return rb
+}
+
+// Where adds a regex param constraint for this route.
 func (rb *RouteBuilder) Where(param, constraint string) *RouteBuilder {
 	if rb.where == nil {
 		rb.where = map[string]string{}
 	}
 	rb.where[param] = constraint
+	return rb
+}
+
+// WhereNumber constrains each named parameter to digits ([0-9]+).
+func (rb *RouteBuilder) WhereNumber(params ...string) *RouteBuilder {
+	for _, p := range params {
+		rb.Where(p, `[0-9]+`)
+	}
+	return rb
+}
+
+// WhereAlpha constrains each named parameter to ASCII letters ([a-zA-Z]+).
+func (rb *RouteBuilder) WhereAlpha(params ...string) *RouteBuilder {
+	for _, p := range params {
+		rb.Where(p, `[a-zA-Z]+`)
+	}
+	return rb
+}
+
+// WhereAlphaNumeric constrains each named parameter to ASCII letters and digits.
+func (rb *RouteBuilder) WhereAlphaNumeric(params ...string) *RouteBuilder {
+	for _, p := range params {
+		rb.Where(p, `[a-zA-Z0-9]+`)
+	}
+	return rb
+}
+
+// WhereUUID constrains each named parameter to a canonical UUID string.
+func (rb *RouteBuilder) WhereUUID(params ...string) *RouteBuilder {
+	for _, p := range params {
+		rb.Where(p, `[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}`)
+	}
+	return rb
+}
+
+// WhereIn constrains param to one of the supplied literal values.
+func (rb *RouteBuilder) WhereIn(param string, values ...string) *RouteBuilder {
+	return rb.Where(param, buildInPattern(values))
+}
+
+// Defaults sets a default value for an optional route parameter.
+func (rb *RouteBuilder) Defaults(param, value string) *RouteBuilder {
+	if rb.defaults == nil {
+		rb.defaults = map[string]string{}
+	}
+	rb.defaults[param] = value
 	return rb
 }
 
@@ -89,32 +148,74 @@ func (rb *RouteBuilder) Use(mws ...Middleware) *RouteBuilder {
 	return rb
 }
 
+// WithMiddleware attaches named middleware aliases or groups to this route.
+func (rb *RouteBuilder) WithMiddleware(names ...string) *RouteBuilder {
+	rb.withNames = append(rb.withNames, names...)
+	return rb
+}
+
+// WithoutMiddleware skips inherited named middleware aliases or groups for this route.
+func (rb *RouteBuilder) WithoutMiddleware(names ...string) *RouteBuilder {
+	rb.without = append(rb.without, names...)
+	return rb
+}
+
 // Handle registers the route with its final handler.
 func (rb *RouteBuilder) Handle(h HandlerFunc) {
-	rb.router.Handle(rb.method, rb.pattern, applyChain(rb.mws, h))
+	if h == nil {
+		h = func(http.ResponseWriter, *http.Request, Params) {}
+	}
+	baseChain := filterNamedMiddleware(append([]namedMiddleware(nil), rb.router.chain...), rb.without)
+	if len(rb.withNames) > 0 {
+		baseChain = append(baseChain, rb.router.resolveNamedMiddleware(rb.withNames...)...)
+	}
+	wrapped := applyNamedChain(baseChain, applyChain(rb.mws, h))
+
+	where := cloneMap(rb.router.where)
+	if len(rb.where) > 0 {
+		if where == nil {
+			where = map[string]string{}
+		}
+		for k, v := range rb.where {
+			where[k] = v
+		}
+	}
+	defaults := cloneMap(rb.router.defaults)
+	if len(rb.defaults) > 0 {
+		if defaults == nil {
+			defaults = map[string]string{}
+		}
+		for k, v := range rb.defaults {
+			defaults[k] = v
+		}
+	}
+	domain := rb.router.domain
+	if rb.hasDomain {
+		domain = rb.domain
+	}
+
 	root := rb.router.root()
-	if len(root.routes) > 0 {
-		last := root.routes[len(root.routes)-1]
-		if len(rb.where) > 0 {
-			if last.constraints == nil {
-				last.constraints = cloneWhere(rb.where)
-			} else {
-				for k, v := range rb.where {
-					last.constraints[k] = v
-				}
-			}
-		}
-		if rb.name != "" {
-			if root.named == nil {
-				root.named = map[string][]segment{}
-			}
-			root.named[rb.name] = parsePattern(joinPattern(rb.router.base, rb.pattern))
-			last.name = rb.name
-		}
+	resolved := joinPattern(rb.router.base, rb.pattern)
+	route := &Route{
+		method:      rb.method,
+		pattern:     resolved,
+		name:        rb.name,
+		domain:      domain,
+		domainSegs:  parseDomain(domain),
+		segments:    parsePattern(resolved),
+		handle:      wrapped,
+		constraints: where,
+		compiled:    compileConstraints(where),
+		defaults:    defaults,
 	}
-	if rb.name != "" || len(rb.where) > 0 {
-		rb.router.root().dirty = true
+	root.routes = append(root.routes, route)
+	if rb.name != "" {
+		if root.named == nil {
+			root.named = map[string][]segment{}
+		}
+		root.named[rb.name] = route.segments
 	}
+	root.dirty = true
 }
 
 // URL rebuilds the path of a named route, substituting params.
@@ -125,15 +226,30 @@ func (r *Router) URL(name string, params PathParams) (string, error) {
 	}
 	var b strings.Builder
 	for _, seg := range segs {
-		b.WriteByte('/')
 		if !seg.hasParam {
+			b.WriteByte('/')
 			b.WriteString(seg.text)
 			continue
 		}
 		v, ok := params[seg.param]
-		if !ok || v == "" || strings.ContainsAny(v, "/?#") {
+		if !ok || v == "" {
+			if seg.optional {
+				continue
+			}
 			return "", fmt.Errorf("router: route %q missing valid value for param %q", name, seg.param)
 		}
+		if seg.wildcard {
+			if strings.ContainsAny(v, "?#") {
+				return "", fmt.Errorf("router: route %q missing valid value for param %q", name, seg.param)
+			}
+			b.WriteByte('/')
+			b.WriteString(strings.Trim(v, "/"))
+			continue
+		}
+		if strings.ContainsAny(v, "/?#") {
+			return "", fmt.Errorf("router: route %q missing valid value for param %q", name, seg.param)
+		}
+		b.WriteByte('/')
 		b.WriteString(v)
 	}
 	out := b.String()
