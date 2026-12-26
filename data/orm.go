@@ -47,6 +47,8 @@ type DB struct {
 	slowQueryThreshold time.Duration
 	morphMu            sync.RWMutex
 	morphTargets       map[string]reflect.Type
+	obsMu              sync.RWMutex
+	observers          *ObserverRegistry
 }
 
 // RegisterMorphTargets registers polymorphic type names (e.g. "posts" -> &Post{})

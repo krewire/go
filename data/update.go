@@ -34,8 +34,14 @@ func (q *Query) Update(record interface{}) (int64, error) {
 
 	applyUpdateTimestamps(val, tm, now)
 
-	// Before hooks
+	// Before hooks & observers
 	if err := runBeforeUpdateHooks(q.ctx, record); err != nil {
+		return 0, err
+	}
+	if err := q.notifyObservers(q.ctx, record, Observer.Saving); err != nil {
+		return 0, err
+	}
+	if err := q.notifyObservers(q.ctx, record, Observer.Updating); err != nil {
 		return 0, err
 	}
 
@@ -73,8 +79,14 @@ func (q *Query) Update(record interface{}) (int64, error) {
 
 	rowsAffected, _ := res.RowsAffected()
 
-	// After hooks
+	// After hooks & observers
 	if err := runAfterUpdateHooks(q.ctx, record); err != nil {
+		return rowsAffected, err
+	}
+	if err := q.notifyObservers(q.ctx, record, Observer.Updated); err != nil {
+		return rowsAffected, err
+	}
+	if err := q.notifyObservers(q.ctx, record, Observer.Saved); err != nil {
 		return rowsAffected, err
 	}
 

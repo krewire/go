@@ -19,6 +19,18 @@ Dependency-injection container, application assembly, and service-provider lifec
 - `app.Provider`: Interface with `Register(c *Container) error` and `Boot(c *Container) error`.
 - `app.ProviderFunc`, `app.HttpRunner(handler, addr)`: Provider and HTTP runner helpers.
 
+## Unified Runtime Contracts (`pkg.krewire.com/go/app`)
+
+`pkg.krewire.com/go/app` exposes the unified contract surface aligned with the [Application Runtime Architecture Specification](../foundation/application-architecture.md):
+
+- **Runtime & Lifecycle:** `App` (`Application`), `Container`, `Kernel` (`(*Application).Kernel()`), `Config` (`config.Load`, `config.LoadWithEnv`, `(Config).ProjectEnv`, `(Config).ApplyEnv`), `Runner` / `RunnerFunc` (`(*Application).RunWith`, `(*Application).DefaultHTTPRunner`), `Hook`, `OnBeforeBoot`, `OnStart`, `OnReady`, `OnBeforeShutdown`, `OnStop`.
+- **Providers & Plugins:** `Provider`, `BootableProvider`, `AppProvider` (supporting `OnRegister`, `OnBoot`, `Middlewares`, `Hooks`, `Plugins`, `Routes`), `Module`, `Plugin` (`PluginFunc`, `BasePlugin`, `(*Application).UsePlugin`).
+- **HTTP Transport:** `Router`, `Middleware` (`(*Application).UseMiddleware`), `Request`, `Response`, `Handler`, `Adapt`, `AppError` (`BadRequest`, `Unauthorized`, `Forbidden`, `NotFound`, `Conflict`, `Unprocessable`, `InternalError`).
+- **Logging & Fault Boundaries:** `Log` (`StandardLogger`, `NewLog`, `(*Application).Log()` with `Debug`, `Info`, `Warning`/`Warn`, `Error`, `Critical`, `Panic`, `With`, `WithContext`), `ErrorHandler`, `DefaultErrorHandler`, `ErrorReport`.
+- **Application & Domain Orchestration:** `Controller`, `BaseController` (`Attach`, `Handle`, `BindAndValidate`, `DispatchEvent`, `Authorize`, `View`, `Render`, `Fail`), `Service`, `Action[In, Out]` / `ActionFunc[In, Out]`, `Event` / `BaseEvent`, `EventDispatcher`, `EventBus` (`(*Application).Events()`, `(*Application).DispatchEvent()`).
+- **Security, DTOs & Persistence:** `DTO` / `Validatable` (`BindDTO[T]`), `Policy[T]` / `PolicyFunc[T]` / `Gate` / `PolicyGate` (`RegisterPolicy[T]`, `Authorize`, `(*Application).Gate()`), `DB` / `Db` / `Database`, `Tx`, `Query`, `Model`, `Entity` / `TableEntity` / `BaseEntity`, `Observer` / `BaseObserver` / `ObserverRegistry` (`(*DB).Observe`), `Repository[T]` / `BaseRepository[T]` / `Pagination[T]` (`NewRepository[T]`).
+- **Frontend-Agnostic Presentation:** `View`, `ViewLifecycle` / `BaseViewLifecycle`, `ViewPhase`, `RefreshMode` (`RefreshFull`, `RefreshPartial`, `RefreshStream`), `RenderResult`, `Renderer` / `RendererFunc`, `KiwRenderer`, `RendererRegistry` (`(*Application).Renderers()`, `(*Application).UseRenderer()`, `(*Application).RenderViewResult()`).
+
 ## Example
 
 ```go

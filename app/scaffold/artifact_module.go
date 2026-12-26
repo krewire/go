@@ -75,15 +75,15 @@ func NewModule() *Module {
 
 func (m *Module) Name() string { return %q }
 
-func (m *Module) Register(app *app.Application) error {
-	m.handler.RegisterRoutes(app)
+func (m *Module) Register(a *app.App) error {
+	a.RegisterController("/api/%s", m.handler)
 	return nil
 }
 
-func (m *Module) Boot(_ context.Context, _ *app.Application) error { return nil }
+func (m *Module) Boot(_ context.Context, _ *app.App) error { return nil }
 
 func (m *Module) Shutdown(_ context.Context) error { return nil }
-`, pkg, pascal, pascal, pkg)
+`, pkg, pascal, pascal, pkg, pkg)
 }
 
 func moduleStoreTemplate(pkg, pascal string) string {
@@ -134,6 +134,8 @@ func moduleServiceTemplate(pkg, pascal string) string {
 import (
 	"context"
 	"fmt"
+
+	"pkg.krewire.com/go/app"
 )
 
 // Service encapsulates business rules for the %s module.
@@ -141,10 +143,14 @@ type Service struct {
 	store Store
 }
 
+var _ app.Service = (*Service)(nil)
+
 // NewService constructs a Service backed by the given Store port.
 func NewService(store Store) *Service {
 	return &Service{store: store}
 }
+
+func (s *Service) Name() string { return %q }
 
 func (s *Service) List(ctx context.Context) ([]%s, error) {
 	return s.store.List(ctx)
@@ -160,22 +166,21 @@ func (s *Service) Create(ctx context.Context, id int64) (%s, error) {
 	}
 	return item, nil
 }
-`, pkg, pkg, pascal, pascal, pascal, pkg, pascal, pascal)
+`, pkg, pkg, pkg, pascal, pascal, pascal, pkg, pascal, pascal)
 }
 
 func moduleHandlerTemplate(pkg, pascal string) string {
 	return fmt.Sprintf(`package %s
 
 import (
-	"encoding/json"
 	"net/http"
 
 	"pkg.krewire.com/go/app"
-	"pkg.krewire.com/go/web/router"
 )
 
 // Handler exposes HTTP/JSON endpoints for the %s module.
 type Handler struct {
+	app.BaseController
 	service *Service
 }
 
@@ -184,17 +189,18 @@ func NewHandler(service *Service) *Handler {
 	return &Handler{service: service}
 }
 
-// RegisterRoutes mounts the module's routes onto the Krewire App application.
-func (h *Handler) RegisterRoutes(app *app.Application) {
-	app.Router().Get("/api/%s", func(w http.ResponseWriter, r *http.Request, _ router.Params) {
-		items, err := h.service.List(r.Context())
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-			return
-		}
-		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(map[string]any{"items": items})
-	})
+// Register mounts the module's routes onto the router.
+func (h *Handler) Register(r *app.Router) {
+	r.Get("/", h.Handle(h.List))
+}
+
+// List returns all %s records.
+func (h *Handler) List(req *app.Request, res *app.Response) error {
+	items, err := h.service.List(req.Context())
+	if err != nil {
+		return err
+	}
+	return res.JSON(http.StatusOK, map[string]any{"items": items})
 }
 `, pkg, pascal, pkg)
 }

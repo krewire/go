@@ -1,6 +1,8 @@
 package config_test
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -55,5 +57,34 @@ func TestConfigDebugAndLoggingEnvOverrides(t *testing.T) {
 	testCfg := (config.Config{Environment: "testing"}).Normalize()
 	if testCfg.PersistErrorFiles() {
 		t.Fatalf("expected PersistErrorFiles()=false in testing env")
+	}
+}
+
+func TestLoadWithEnvPrecedenceAndProjectEnv(t *testing.T) {
+	yamlPath := filepath.Join(t.TempDir(), "krewire.yaml")
+	if err := os.WriteFile(yamlPath, []byte("name: yaml-app\nenvironment: staging\naddr: \":7070\"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	envMap := map[string]string{
+		"APP_NAME": "env-app",
+	}
+	cfg, err := config.LoadWithEnv(yamlPath, func(key string) (string, bool) {
+		v, ok := envMap[key]
+		return v, ok
+	})
+	if err != nil {
+		t.Fatalf("LoadWithEnv: %v", err)
+	}
+	if cfg.Name != "env-app" {
+		t.Fatalf("expected ENV override Name=env-app, got %q", cfg.Name)
+	}
+	if cfg.Environment != "staging" || cfg.Addr != ":7070" {
+		t.Fatalf("expected YAML values for unset env keys, got env=%q addr=%q", cfg.Environment, cfg.Addr)
+	}
+
+	projected := cfg.ProjectEnv()
+	if projected["APP_NAME"] != "env-app" || projected["APP_ENV"] != "staging" || projected["APP_ADDR"] != ":7070" {
+		t.Fatalf("unexpected ProjectEnv: %v", projected)
 	}
 }

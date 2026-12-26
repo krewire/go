@@ -19,5 +19,6 @@ Composite Krewire application runtime wiring configuration, data, HTTP, security
 
 ## Documentation
 
+- [Application runtime architecture specification](../docs/foundation/application-architecture.md)
 - [Module reference](../docs/modules/app.md)
 - [Directory structure standard](../docs/directory-structure.md)

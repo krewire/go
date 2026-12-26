@@ -23,8 +23,14 @@ func (q *Query) Insert(record interface{}) (int64, error) {
 
 	applyInsertTimestamps(val, tm, now)
 
-	// Before hooks
+	// Before hooks & observers
 	if err := runBeforeCreateHooks(q.ctx, record); err != nil {
+		return 0, err
+	}
+	if err := q.notifyObservers(q.ctx, record, Observer.Saving); err != nil {
+		return 0, err
+	}
+	if err := q.notifyObservers(q.ctx, record, Observer.Creating); err != nil {
 		return 0, err
 	}
 
@@ -72,8 +78,14 @@ func (q *Query) Insert(record interface{}) (int64, error) {
 		}
 	}
 
-	// After hooks
+	// After hooks & observers
 	if err := runAfterCreateHooks(q.ctx, record); err != nil {
+		return rowsAffected, err
+	}
+	if err := q.notifyObservers(q.ctx, record, Observer.Created); err != nil {
+		return rowsAffected, err
+	}
+	if err := q.notifyObservers(q.ctx, record, Observer.Saved); err != nil {
 		return rowsAffected, err
 	}
 

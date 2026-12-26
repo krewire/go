@@ -15,23 +15,30 @@ type listenerEntry struct {
 	call  func(context.Context, any) error
 }
 
-// Bus dispatches typed events to registered listeners.
+// Bus dispatches typed and named events to registered listeners.
 type Bus struct {
-	mu        sync.RWMutex
-	listeners map[reflect.Type][]listenerEntry
-	recorder  *Recorder
-	fakeOnly  bool
-	wg        sync.WaitGroup
-	asyncErrs chan error
+	mu             sync.RWMutex
+	listeners      map[reflect.Type][]listenerEntry
+	namedListeners map[string][]namedListener
+	recorder       *Recorder
+	fakeOnly       bool
+	wg             sync.WaitGroup
+	asyncErrs      chan error
 }
 
-// NewBus constructs a new event Bus.
+// NewBus constructs a new event Bus implementing EventBus and EventDispatcher.
 func NewBus() *Bus {
 	return &Bus{
-		listeners: make(map[reflect.Type][]listenerEntry),
-		asyncErrs: make(chan error, 64),
+		listeners:      make(map[reflect.Type][]listenerEntry),
+		namedListeners: make(map[string][]namedListener),
+		asyncErrs:      make(chan error, 64),
 	}
 }
+
+var (
+	_ EventDispatcher = (*Bus)(nil)
+	_ EventBus        = (*Bus)(nil)
+)
 
 // Listen registers a synchronous typed listener for event type E.
 func Listen[E any](b *Bus, fn func(context.Context, E) error) {

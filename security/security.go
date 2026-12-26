@@ -4,6 +4,9 @@
 package security
 
 import (
+	"context"
+
+	"pkg.krewire.com/go/security/auth/authz"
 	crypto "pkg.krewire.com/go/security/crypto"
 	sec "pkg.krewire.com/go/security/http"
 	"pkg.krewire.com/go/security/license"
@@ -107,3 +110,26 @@ var (
 	WithHoneypotKeyFunc    = sec.WithHoneypotKeyFunc
 	WithHoneypotOnDetect   = sec.WithHoneypotOnDetect
 )
+
+// Authorization policies and gate.
+type (
+	Policy[T any]     = authz.ResourcePolicy[T]
+	PolicyFunc[T any] = authz.ResourcePolicyFunc[T]
+	Gate              = authz.Gate
+	PolicyGate        = authz.PolicyGate
+)
+
+var (
+	ErrForbidden = authz.ErrForbidden
+	NewGate      = authz.NewGate
+)
+
+// RegisterPolicy registers a typed Policy[T] onto gate.
+func RegisterPolicy[T any](g *PolicyGate, p Policy[T]) {
+	authz.RegisterResourcePolicy[T](g, p)
+}
+
+// Authorize evaluates action on resource for subject using gate.
+func Authorize(ctx context.Context, g Gate, subject any, action string, resource any) error {
+	return g.Authorize(ctx, subject, action, resource)
+}

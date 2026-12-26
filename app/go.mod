@@ -5,6 +5,7 @@ go 1.27.3
 require (
 	pkg.krewire.com/go/async v0.1.0
 	pkg.krewire.com/go/cache v0.1.0
+	pkg.krewire.com/go/config v0.1.0
 	pkg.krewire.com/go/core v0.1.0
 	pkg.krewire.com/go/data v0.1.0
 	pkg.krewire.com/go/messaging v0.1.0

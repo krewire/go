@@ -48,6 +48,7 @@ func TestServiceContracts(t *testing.T) {
 	var _ service.Provider = p
 	var _ service.Starter = p
 	var _ service.Stopper = p
+	var _ service.Service = p
 
 	if err := p.Register(reg); err != nil {
 		t.Fatalf("register failed: %v", err)
@@ -64,6 +65,14 @@ func TestServiceContracts(t *testing.T) {
 	}
 	if !p.started {
 		t.Fatal("expected provider to be started")
+	}
+
+	var action service.Action[int, int] = service.ActionFunc[int, int](func(_ context.Context, in int) (int, error) {
+		return in * 2, nil
+	})
+	got, err := action.Execute(ctx, 21)
+	if err != nil || got != 42 {
+		t.Fatalf("action.Execute(21) = (%d, %v), want (42, nil)", got, err)
 	}
 
 	if err := p.Stop(ctx, reg); err != nil {

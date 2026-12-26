@@ -40,11 +40,14 @@ func (p ProviderFunc) Name() string                    { return p.ProviderName }
 func (p ProviderFunc) Register(app *Application) error { return p.Fn(app) }
 
 // AppProvider is a composable BootableProvider for application-level service
-// registration, route mounting, and startup boot hooks.
+// registration, global middleware, lifecycle hooks, plugins, and route mounting.
 type AppProvider struct {
 	ProviderName string
 	OnRegister   func(app *Application) error
 	OnBoot       func(ctx context.Context, app *Application) error
+	Middlewares  []router.Middleware
+	Hooks        []Hook
+	Plugins      []Plugin
 	Routes       []func(r *router.Router)
 }
 
@@ -56,12 +59,27 @@ func (p AppProvider) Name() string {
 	return "app"
 }
 
-// Register runs OnRegister (if set) and mounts any configured route registrars.
+// Register runs OnRegister (if set), attaches plugins and lifecycle hooks, and
+// mounts any configured route registrars.
 func (p AppProvider) Register(app *Application) error {
+	if len(p.Plugins) > 0 {
+		app.UsePlugin(p.Plugins...)
+	}
+	for _, h := range p.Hooks {
+		if h.OnStart != nil {
+			app.OnStart(h.OnStart)
+		}
+		if h.OnStop != nil {
+			app.OnStop(h.OnStop)
+		}
+	}
 	if p.OnRegister != nil {
 		if err := p.OnRegister(app); err != nil {
 			return err
 		}
+	}
+	if len(p.Middlewares) > 0 {
+		app.UseMiddleware(p.Middlewares...)
 	}
 	if len(p.Routes) > 0 {
 		app.RegisterRoutes(p.Routes...)
@@ -135,10 +153,13 @@ func (a *Application) Route(fn func(r *router.Router)) *Application {
 }
 
 // RegisterController mounts a controller's routes under prefix and wires the
-// application view renderer when the controller supports SetViewRenderer.
+// application instance and view renderer when supported by the controller.
 func (a *Application) RegisterController(prefix string, ctrl interface{ Register(*router.Router) }) *Application {
 	if ctrl == nil {
 		return a
+	}
+	if att, ok := ctrl.(interface{ Attach(*Application) }); ok {
+		att.Attach(a)
 	}
 	if vc, ok := ctrl.(interface {
 		SetViewRenderer(func(name string, data any) (string, error))

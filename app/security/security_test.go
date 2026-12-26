@@ -1,6 +1,7 @@
 package security_test
 
 import (
+	"context"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -50,5 +51,44 @@ func TestValidationAndGuards(t *testing.T) {
 	protected.ServeHTTP(authRec, authReq)
 	if authRec.Code != http.StatusOK {
 		t.Fatalf("authenticated status = %d, want 200", authRec.Code)
+	}
+}
+
+type customDTO struct {
+	Code string `json:"code" validate:"required"`
+}
+
+func (d customDTO) Validate() error {
+	if d.Code == "reserved" {
+		return errors.New("code is reserved")
+	}
+	return nil
+}
+
+type sampleModel struct {
+	Owner string
+}
+
+func TestBindDTOAndPolicyGate(t *testing.T) {
+	okReq := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(`{"code":"ok"}`))
+	dto, err := security.BindDTO[customDTO](okReq)
+	if err != nil || dto.Code != "ok" {
+		t.Fatalf("BindDTO valid = (%+v, %v)", dto, err)
+	}
+
+	badReq := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(`{"code":"reserved"}`))
+	if _, err := security.BindDTO[customDTO](badReq); err == nil {
+		t.Fatal("expected custom Validate() error")
+	}
+
+	gate := security.NewGate()
+	security.RegisterPolicy[sampleModel](gate, security.PolicyFunc[sampleModel](func(_ context.Context, subject any, action string, m sampleModel) (bool, error) {
+		return action == "edit" && subject == m.Owner, nil
+	}))
+	if err := security.Authorize(context.Background(), gate, "alice", "edit", sampleModel{Owner: "alice"}); err != nil {
+		t.Fatalf("expected authorized, got %v", err)
+	}
+	if err := security.Authorize(context.Background(), gate, "bob", "edit", sampleModel{Owner: "alice"}); !errors.Is(err, security.ErrForbidden) {
+		t.Fatalf("expected ErrForbidden, got %v", err)
 	}
 }

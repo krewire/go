@@ -16,8 +16,11 @@ func (q *Query) Delete(record interface{}, id ...interface{}) (int64, error) {
 		return 0, err
 	}
 
-	// Before hook
+	// Before hook & observers
 	if err := runBeforeDeleteHooks(q.ctx, record); err != nil {
+		return 0, err
+	}
+	if err := q.notifyObservers(q.ctx, record, Observer.Deleting); err != nil {
 		return 0, err
 	}
 
@@ -104,8 +107,11 @@ func (q *Query) Delete(record interface{}, id ...interface{}) (int64, error) {
 		rowsAffected, _ = res.RowsAffected()
 	}
 
-	// After hook
+	// After hook & observers
 	if err := runAfterDeleteHooks(q.ctx, record); err != nil {
+		return rowsAffected, err
+	}
+	if err := q.notifyObservers(q.ctx, record, Observer.Deleted); err != nil {
 		return rowsAffected, err
 	}
 

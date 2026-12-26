@@ -4,36 +4,94 @@ package config
 
 import (
 	"os"
+	"strconv"
 	"strings"
 	"time"
 
+	cfgload "pkg.krewire.com/go/config"
 	"pkg.krewire.com/go/core/env"
 )
 
-// Config configures a Krewire application.
+// Config configures a Krewire application following 12-Factor precedence:
+// struct defaults < YAML configuration file < environment variables.
 type Config struct {
-	Name              string
-	Environment       string
-	Addr              string
-	HealthPath        string
-	ReadyPath         string
-	MetricsPath       string
-	Debug             bool
-	LogDir            string
-	LogLevel          string
-	LogFormat         string
-	DisableErrorFiles bool
-	ShutdownTimeout   time.Duration
-	CORSOrigins       []string
+	Name              string        `yaml:"name" env:"APP_NAME"`
+	Environment       string        `yaml:"environment" env:"APP_ENV"`
+	Addr              string        `yaml:"addr" env:"APP_ADDR"`
+	HealthPath        string        `yaml:"health_path" env:"HEALTH_PATH"`
+	ReadyPath         string        `yaml:"ready_path" env:"READY_PATH"`
+	MetricsPath       string        `yaml:"metrics_path" env:"METRICS_PATH"`
+	Debug             bool          `yaml:"debug" env:"APP_DEBUG"`
+	LogDir            string        `yaml:"log_dir" env:"KREWIRE_LOG_DIR"`
+	LogLevel          string        `yaml:"log_level" env:"LOG_LEVEL"`
+	LogFormat         string        `yaml:"log_format" env:"LOG_FORMAT"`
+	DisableErrorFiles bool          `yaml:"disable_error_files" env:"DISABLE_ERROR_FILES"`
+	ShutdownTimeout   time.Duration `yaml:"shutdown_timeout" env:"SHUTDOWN_TIMEOUT"`
+	CORSOrigins       []string      `yaml:"cors_origins"`
 	// DisableCSRF disables the default CSRF middleware for API-only applications.
-	DisableCSRF bool
+	DisableCSRF bool `yaml:"disable_csrf" env:"DISABLE_CSRF"`
 	// TrustedProxies lists proxy CIDR ranges allowed to supply X-Forwarded-* headers.
-	TrustedProxies []string
+	TrustedProxies []string `yaml:"trusted_proxies"`
 	// EnableTrimStrings enables whitespace trimming on query and URL-encoded form inputs.
-	EnableTrimStrings bool
+	EnableTrimStrings bool `yaml:"enable_trim_strings" env:"ENABLE_TRIM_STRINGS"`
 	// EnableMethodOverride enables _method / X-HTTP-Method-Override on POST requests.
-	EnableMethodOverride bool
-	DatabaseURL          string
+	EnableMethodOverride bool   `yaml:"enable_method_override" env:"ENABLE_METHOD_OVERRIDE"`
+	DatabaseURL          string `yaml:"database_url" env:"DATABASE_URL"`
+}
+
+// Load reads a YAML configuration file (if present), applies environment
+// overrides via pkg.krewire.com/go/config, and normalizes defaults.
+func Load(path string) (Config, error) {
+	return LoadWithEnv(path, os.LookupEnv)
+}
+
+// LoadWithEnv loads configuration from path using a custom environment lookup
+// function, enforcing: struct defaults < YAML file < environment variables.
+func LoadWithEnv(path string, lookup func(string) (string, bool)) (Config, error) {
+	var cfg Config
+	if strings.TrimSpace(path) != "" {
+		if err := cfgload.LoadOrDefault(path, &cfg); err != nil {
+			return cfg, err
+		}
+	}
+	if lookup != nil {
+		if err := cfgload.Override(&cfg, lookup); err != nil {
+			return cfg, err
+		}
+	}
+	return cfg.Normalize(), nil
+}
+
+// ProjectEnv returns the canonical environment variable representation of this
+// normalized configuration for controlled propagation to child processes or plugins.
+func (c Config) ProjectEnv() map[string]string {
+	norm := c.Normalize()
+	out := map[string]string{
+		"APP_NAME":        norm.Name,
+		"APP_ENV":         norm.Environment,
+		"APP_ADDR":        norm.Addr,
+		"APP_DEBUG":       strconv.FormatBool(norm.Debug),
+		"KREWIRE_LOG_DIR": norm.LogDir,
+		"LOG_LEVEL":       norm.LogLevel,
+		"LOG_FORMAT":      norm.LogFormat,
+	}
+	if norm.DatabaseURL != "" {
+		out["DATABASE_URL"] = norm.DatabaseURL
+	}
+	return out
+}
+
+// ApplyEnv projects normalized configuration keys into the process environment
+// when those keys are currently unset, preserving explicit operator overrides.
+func (c Config) ApplyEnv() error {
+	for k, v := range c.ProjectEnv() {
+		if _, exists := os.LookupEnv(k); !exists {
+			if err := os.Setenv(k, v); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
 }
 
 // Normalize fills production-safe defaults on Config.

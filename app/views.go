@@ -1,6 +1,7 @@
 package app
 
 import (
+	"context"
 	"io/fs"
 	"net/http"
 	"os"
@@ -22,10 +23,62 @@ func (a *Application) WithViews(fsys fs.FS) *Application {
 	if fsys != nil {
 		a.viewEngine = ui.NewViewEngine(fsys)
 		a.viewRenderer = a.viewEngine.Render
+		if a.renderers == nil {
+			a.renderers = ui.NewRendererRegistry()
+		}
+		a.renderers.Register(ui.KiwRenderer{Engine: a.viewEngine})
 		a.container.Bind("views", fsys)
 		a.container.Bind("view_renderer", a.viewRenderer)
+		a.container.Bind("renderers", a.renderers)
 	}
 	return a
+}
+
+// Renderers returns the frontend-agnostic RendererRegistry.
+func (a *Application) Renderers() *ui.RendererRegistry {
+	return a.renderers
+}
+
+// UseRenderer registers one or more frontend-agnostic view Renderer adapters.
+func (a *Application) UseRenderer(renderers ...ui.Renderer) *Application {
+	if a.renderers == nil {
+		a.renderers = ui.NewRendererRegistry()
+	}
+	for _, r := range renderers {
+		if r != nil {
+			a.renderers.Register(r)
+		}
+	}
+	a.container.Bind("renderers", a.renderers)
+	return a
+}
+
+// RenderViewResult renders a frontend-agnostic View via the active
+// RendererRegistry or viewRenderer fallback.
+func (a *Application) RenderViewResult(ctx context.Context, view ui.View) (ui.RenderResult, error) {
+	if view.Engine == "" && a.viewRenderer != nil {
+		// Honor custom viewRenderer hook when no explicit engine override is requested
+		if a.renderers == nil {
+			html, err := a.viewRenderer(view.Name, view.Data)
+			return ui.RenderResult{HTML: html, ContentType: "text/html; charset=utf-8", State: view.Data, Refresh: view.Refresh, Fragment: view.Fragment}, err
+		}
+	}
+	if a.renderers != nil {
+		if _, ok := a.renderers.Resolve(view.Engine); ok {
+			return a.renderers.Render(ctx, view)
+		}
+	}
+	html, err := a.View(view.Name, view.Data)
+	if err != nil {
+		return ui.RenderResult{}, err
+	}
+	return ui.RenderResult{
+		HTML:        html,
+		ContentType: "text/html; charset=utf-8",
+		State:       view.Data,
+		Refresh:     view.Refresh,
+		Fragment:    view.Fragment,
+	}, nil
 }
 
 // WithViewsDir configures the root directory used to resolve .kiw views by name.
