@@ -5,12 +5,12 @@
     {#for item in items}
     <label class="checklist-item">
       <input
-        type="checkbox"
-        name="{name ? name : 'items'}"
-        value="{item.value}"
-        checked?={item.checked}
-        disabled?={item.disabled}
-        class="checklist-input"
+      type="checkbox"
+      name="{name ? name : 'items'}"
+      value="{item.value}"
+      checked?={item.checked}
+      disabled?={item.disabled}
+      class="checklist-input"
       >
       <span class="checklist-content">
         <span class="checklist-label">{item.label}</span>

@@ -1,23 +1,23 @@
 <dialog class="dialog {class}" id?={id} aria-modal="true" data-component="Dialog">
   <div class="dialog-box">
     <if={title || !hideClose}>
-    <div class="dialog-head">
-      <div>
-        <if={title}><h3 class="dialog-title">{title}</h3></if>
-        <if={subtitle}><p class="dialog-sub">{subtitle}</p></if>
+      <div class="dialog-head">
+        <div>
+          <if={title}><h3 class="dialog-title">{title}</h3></if>
+          <if={subtitle}><p class="dialog-sub">{subtitle}</p></if>
+        </div>
+        <if={!hideClose}>
+          <button type="button" class="dialog-close" aria-label="Close dialog" onclick="this.closest('dialog').close()">✕</button>
+        </if>
       </div>
-      <if={!hideClose}>
-      <button type="button" class="dialog-close" aria-label="Close dialog" onclick="this.closest('dialog').close()">✕</button>
-      </if>
-    </div>
     </if>
     <div class="dialog-body">
       <if={body}>{body}</if>
     </div>
     <if={footer}>
-    <div class="dialog-footer">
-      {footer}
-    </div>
+      <div class="dialog-footer">
+        {footer}
+      </div>
     </if>
   </div>
 </dialog>

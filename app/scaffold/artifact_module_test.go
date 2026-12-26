@@ -14,7 +14,9 @@ func TestMakeArtifact_Module(t *testing.T) {
 
 	expected := []string{
 		"app/modules/orders/module.go",
+		"app/modules/orders/entity.go",
 		"app/modules/orders/model.go",
+		"app/modules/orders/dto.go",
 		"app/modules/orders/store.go",
 		"app/modules/orders/service.go",
 		"app/modules/orders/handler.go",

@@ -299,7 +299,11 @@ func (m %s) ToEntity() %sEntity {
 func domainDTOTemplate(pkg, pascal string, withEntity bool) string {
 	base := fmt.Sprintf(`package %s
 
-import "time"
+import (
+	"time"
+
+	"pkg.krewire.com/go/security/validation"
+)
 
 // %sDTO is the transport data transfer object for %s.
 type %sDTO struct {
@@ -312,10 +316,20 @@ type %sDTO struct {
 type Create%sRequest struct {
 }
 
+// Validate checks struct validation tags on Create%sRequest.
+func (r *Create%sRequest) Validate() error {
+	return validation.Struct(r)
+}
+
 // Update%sRequest represents the input payload for updating a %s.
 type Update%sRequest struct {
 }
-`, pkg, pascal, pascal, pascal, pascal, pascal, pascal, pascal, pascal, pascal)
+
+// Validate checks struct validation tags on Update%sRequest.
+func (r *Update%sRequest) Validate() error {
+	return validation.Struct(r)
+}
+`, pkg, pascal, pascal, pascal, pascal, pascal, pascal, pascal, pascal, pascal, pascal, pascal, pascal, pascal)
 
 	if !withEntity {
 		return base

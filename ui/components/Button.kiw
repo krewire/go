@@ -1,23 +1,23 @@
 <if={href}>
-<a href="{href}" class="{{class "btn" .Variant "primary" .Size "md" .Class}}" target?={target} rel?={target ? 'noopener' : ''} {disabled ? 'aria-disabled="true" tabindex="-1"' : ''} data-i18n?={dataI18n} data-component="Button">
-  <if={body}>
-    {body}
-  <else>
-    <if={icon}><span class="btn-icon">{icon}</span></if>
-    <if={text || label}><span class="btn-text"><if={text}>{text}<else>{label}</if></span></if>
-    <if={iconRight}><span class="btn-icon-right">{iconRight}</span></if>
-  </if>
-</a>
+  <a href="{href}" class="{{class "btn" .Variant "primary" .Size "md" .Class}}" target?={target} rel?={target ? 'noopener' : ''} {disabled ? 'aria-disabled="true" tabindex="-1"' : ''} data-i18n?={dataI18n} data-component="Button">
+    <if={body}>
+      {body}
+    <else>
+      <if={icon}><span class="btn-icon">{icon}</span></if>
+      <if={text || label}><span class="btn-text"><if={text}>{text}<else>{label}</if></span></if>
+      <if={iconRight}><span class="btn-icon-right">{iconRight}</span></if>
+    </if>
+  </a>
 <else>
-<button type="{type ? type : 'button'}" class="{{class "btn" .Variant "primary" .Size "md" .Class}}" disabled?={disabled} onclick?={onClick} id?={id} aria-label?={ariaLabel} aria-controls?={ariaControls} aria-expanded?={ariaExpanded} aria-pressed?={ariaPressed} data-i18n?={dataI18n} data-component="Button">
-  <if={body}>
-    {body}
-  <else>
-    <if={icon}><span class="btn-icon">{icon}</span></if>
-    <if={text || label}><span class="btn-text"><if={text}>{text}<else>{label}</if></span></if>
-    <if={iconRight}><span class="btn-icon-right">{iconRight}</span></if>
-  </if>
-</button>
+  <button type="{type ? type : 'button'}" class="{{class "btn" .Variant "primary" .Size "md" .Class}}" disabled?={disabled} onclick?={onClick} id?={id} aria-label?={ariaLabel} aria-controls?={ariaControls} aria-expanded?={ariaExpanded} aria-pressed?={ariaPressed} data-i18n?={dataI18n} data-component="Button">
+    <if={body}>
+      {body}
+    <else>
+      <if={icon}><span class="btn-icon">{icon}</span></if>
+      <if={text || label}><span class="btn-text"><if={text}>{text}<else>{label}</if></span></if>
+      <if={iconRight}><span class="btn-icon-right">{iconRight}</span></if>
+    </if>
+  </button>
 </if>
 
 <style>

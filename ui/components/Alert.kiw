@@ -13,13 +13,13 @@
     <if={title}><strong class="alert-title">{title}</strong></if>
     <div class="alert-message"><if={message}>{message}<else if={body}>{body}</if></div>
     <if={actions}>
-    <div class="alert-actions mt-2">{actions}</div>
+      <div class="alert-actions mt-2">{actions}</div>
     <else if={action}>
-    <div class="alert-actions mt-2">{action}</div>
+      <div class="alert-actions mt-2">{action}</div>
     </if>
   </div>
   <if={dismissible}>
-  <button type="button" class="alert-close" aria-label="Dismiss alert" onclick="const a=this.closest('.alert'); a.classList.add('animate-out', 'fade-out'); setTimeout(()=>a.remove(), 150);">×</button>
+    <button type="button" class="alert-close" aria-label="Dismiss alert" onclick="const a=this.closest('.alert'); a.classList.add('animate-out', 'fade-out'); setTimeout(()=>a.remove(), 150);">×</button>
   </if>
 </div>
 

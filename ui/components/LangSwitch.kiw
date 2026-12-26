@@ -1,10 +1,9 @@
 <button type="button"
-        class="lang-switch btn btn-outline {class}"
-        id?={id}
-        data-lang-toggle=""
-        aria-label="{label ? label : 'Toggle language'}"
-
-        data-component="LangSwitch">
+  class="lang-switch btn btn-outline {class}"
+  id?={id}
+  data-lang-toggle=""
+  aria-label="{label ? label : 'Toggle language'}"
+  data-component="LangSwitch">
   <span class="lang-icon" aria-hidden="true"><if={icon}>{icon}<else>🌐</if></span>
   <span class="lang-code font-bold"><if={code}>{code}<else>EN</if></span>
 </button>

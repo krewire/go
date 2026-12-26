@@ -1,6 +1,6 @@
 <div class="grid {cols ? 'grid-cols-' + cols : 'grid-cols-1'} {gap ? 'grid-gap-' + gap : 'grid-gap-md'} {class}"
-     id?={id}
-     data-component="Grid">
+  id?={id}
+  data-component="Grid">
   {body}
 </div>
 

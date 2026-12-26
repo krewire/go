@@ -72,3 +72,12 @@ func TestFormatEmptyAndCRLF(t *testing.T) {
 		t.Errorf("CRLF format = %q", got)
 	}
 }
+
+func TestFormatMultiLineOpenTagClosingOnSameLine(t *testing.T) {
+	in := "<if={ok}>\n  <button type=\"button\"\n    class=\"copy\"\n    aria-label=\"Copy\">Copy</button>\n</if>\n<style>\n.a {}\n</style>\n"
+	want := "<if={ok}>\n  <button type=\"button\"\n    class=\"copy\"\n    aria-label=\"Copy\">Copy</button>\n</if>\n<style>\n.a {}\n</style>\n"
+	got := Format(in)
+	if got != want {
+		t.Fatalf("Format drifted depth:\n--- got ---\n%s--- want ---\n%s", got, want)
+	}
+}

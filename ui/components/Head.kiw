@@ -1,39 +1,39 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <if={title}>
-<title>{title}</title>
-<meta property="og:title" content="{ogTitle ? ogTitle : title}">
-<meta name="twitter:title" content="{ogTitle ? ogTitle : title}">
+  <title>{title}</title>
+  <meta property="og:title" content="{ogTitle ? ogTitle : title}">
+  <meta name="twitter:title" content="{ogTitle ? ogTitle : title}">
 </if>
 <if={description}>
-<meta name="description" content="{description}">
-<meta property="og:description" content="{ogDescription ? ogDescription : description}">
-<meta name="twitter:description" content="{ogDescription ? ogDescription : description}">
+  <meta name="description" content="{description}">
+  <meta property="og:description" content="{ogDescription ? ogDescription : description}">
+  <meta name="twitter:description" content="{ogDescription ? ogDescription : description}">
 </if>
 <if={canonical}>
-<link rel="canonical" href="{canonical}">
-<meta property="og:url" content="{canonical}">
+  <link rel="canonical" href="{canonical}">
+  <meta property="og:url" content="{canonical}">
 </if>
 <if={ogImage}>
-<meta property="og:image" content="{ogImage}">
-<meta name="twitter:image" content="{ogImage}">
-<meta name="twitter:card" content="summary_large_image">
+  <meta property="og:image" content="{ogImage}">
+  <meta name="twitter:image" content="{ogImage}">
+  <meta name="twitter:card" content="summary_large_image">
 <else>
-<meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary">
 </if>
 <if={favicon}>
-<link rel="icon" href="{favicon}">
+  <link rel="icon" href="{favicon}">
 </if>
 <if={themeColor}>
-<meta name="theme-color" content="{themeColor}">
+  <meta name="theme-color" content="{themeColor}">
 </if>
 <if={keywords}>
-<meta name="keywords" content="{keywords}">
+  <meta name="keywords" content="{keywords}">
 </if>
 <if={author}>
-<meta name="author" content="{author}">
+  <meta name="author" content="{author}">
 </if>
 <if={body}>
-{body}
+  {body}
 </if>
 <if={AssetVersion}>{{assetLinks .AssetVersion}}</if>

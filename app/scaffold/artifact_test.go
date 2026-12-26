@@ -157,7 +157,7 @@ func TestMakeArtifact_DomainFirstModel(t *testing.T) {
 		t.Fatalf("read domain dto.go: %v", err)
 	}
 	dtoSrc := string(dtoBytes)
-	for _, want := range []string{"type TaskDTO struct", "type CreateTaskRequest struct", "type UpdateTaskRequest struct", "func (e TaskEntity) ToDTO() TaskDTO", "func (d TaskDTO) ToEntity() TaskEntity"} {
+	for _, want := range []string{"type TaskDTO struct", "type CreateTaskRequest struct", "func (r *CreateTaskRequest) Validate() error", "type UpdateTaskRequest struct", "func (r *UpdateTaskRequest) Validate() error", "func (e TaskEntity) ToDTO() TaskDTO", "func (d TaskDTO) ToEntity() TaskEntity"} {
 		if !strings.Contains(dtoSrc, want) {
 			t.Errorf("dto.go missing %q:\n%s", want, dtoSrc)
 		}

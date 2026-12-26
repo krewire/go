@@ -15,7 +15,7 @@
     <div class="toast-message"><if={message}>{message}<else if={body}>{body}</if></div>
   </div>
   <if={dismissible != false}>
-  <button type="button" class="toast-close" aria-label="Close notification" onclick="const t=this.closest('.toast'); t.classList.add('toast-leaving'); setTimeout(()=>t.remove(), 200);">✕</button>
+    <button type="button" class="toast-close" aria-label="Close notification" onclick="const t=this.closest('.toast'); t.classList.add('toast-leaving'); setTimeout(()=>t.remove(), 200);">✕</button>
   </if>
 </div>
 

@@ -101,12 +101,19 @@ func Format(src string) string {
 				}
 			} else {
 				emit(strings.Repeat(formatIndentUnit, openTagBaseDepth+1) + trimmed)
-				if closed, selfClose := openTagLineCloses(trimmed); closed {
+				if closed, selfClose, closeIdx := openTagLineCloses(trimmed); closed {
 					inOpenTag = false
 					if selfClose {
 						depth = openTagBaseDepth
 					} else {
 						depth = openTagBaseDepth + 1
+						if closeIdx+1 < len(trimmed) {
+							rest := analyzeFormatLine(trimmed[closeIdx+1:])
+							depth += rest.netDelta
+							if depth < 0 {
+								depth = 0
+							}
+						}
 					}
 				}
 			}
@@ -186,7 +193,7 @@ type formatLineStats struct {
 	unclosedOpenTag bool
 }
 
-func openTagLineCloses(s string) (closed bool, selfClose bool) {
+func openTagLineCloses(s string) (closed bool, selfClose bool, closeIdx int) {
 	var quote byte
 	brace := 0
 	for i := 0; i < len(s); i++ {
@@ -212,11 +219,11 @@ func openTagLineCloses(s string) (closed bool, selfClose bool) {
 				for j >= 0 && (s[j] == ' ' || s[j] == '\t') {
 					j--
 				}
-				return true, j >= 0 && s[j] == '/'
+				return true, j >= 0 && s[j] == '/', i
 			}
 		}
 	}
-	return false, false
+	return false, false, -1
 }
 
 func isBranchToken(s string) bool {

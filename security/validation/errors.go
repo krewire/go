@@ -35,3 +35,12 @@ func (ve *ValidationError) Is(target error) bool {
 	var other *ValidationError
 	return errors.As(target, &other)
 }
+
+// Map returns a field-to-message lookup table suitable for JSON error payloads.
+func (ve *ValidationError) Map() map[string]string {
+	out := make(map[string]string, len(ve.Fields))
+	for _, f := range ve.Fields {
+		out[f.Field] = f.Error()
+	}
+	return out
+}

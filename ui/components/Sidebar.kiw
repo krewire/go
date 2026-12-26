@@ -6,7 +6,7 @@
   <else>
     <div class="sidebar-head flex items-center justify-between mb-3">
       <span class="sidebar-title text-xs font-black tracking-wider uppercase text-muted dark:text-muted-dark"><if={title}>{title}<else>Navigate</if></span>
-      <button class="md:hidden btn w-8 h-8 p-0 min-h-0 flex items-center justify-center text-lg sidebar-close" id="{id ? id : 'site-sidebar'}-close" aria-label="Close navigation">×</button>
+      <button type="button" class="md:hidden btn w-8 h-8 p-0 min-h-0 flex items-center justify-center text-lg sidebar-close" id="{id ? id : 'site-sidebar'}-close" aria-label="Close navigation">×</button>
     </div>
   </if>
 

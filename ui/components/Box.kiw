@@ -1,9 +1,9 @@
 <div class="box {variant ? 'box-' + variant : ''} {class}"
-     class:box-shadow={shadow}
-     class:box-border={border}
-     class:box-rounded={rounded}
-     id?={id}
-     data-component="Box">
+  class:box-shadow={shadow}
+  class:box-border={border}
+  class:box-rounded={rounded}
+  id?={id}
+  data-component="Box">
   {body}
 </div>
 

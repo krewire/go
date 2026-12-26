@@ -1,6 +1,6 @@
 <div class="flex {direction ? 'flex-' + direction : 'flex-row'} {gap ? 'flex-gap-' + gap : 'flex-gap-md'} {align ? 'flex-align-' + align : 'flex-align-center'} {justify ? 'flex-justify-' + justify : ''} {wrap ? 'flex-wrap' : ''} {class}"
-     id?={id}
-     data-component="Flex">
+  id?={id}
+  data-component="Flex">
   {body}
 </div>
 

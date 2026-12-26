@@ -1,6 +1,6 @@
 <section class="section {variant ? 'section-' + variant : ''} {size ? 'section-' + size : ''} {class}"
-         id?={id}
-         data-component="Section">
+  id?={id}
+  data-component="Section">
   <if={header}>
     {header}
   <else if={title || subtitle || desc || badge}>

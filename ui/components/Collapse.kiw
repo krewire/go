@@ -1,10 +1,10 @@
 <!-- Built on <details> so disclosure works with no JavaScript and stays
      keyboard- and screen-reader-accessible for free. Open is the initial state. -->
 <details class="collapse {variant ? 'collapse-' + variant : ''} {class}"
-         id?={id}
-         open?={open}
-         name?={name}
-         data-component="Collapse">
+  id?={id}
+  open?={open}
+  name?={name}
+  data-component="Collapse">
   <summary class="collapse-summary">
     <if={summary}>
       {summary}

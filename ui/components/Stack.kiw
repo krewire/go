@@ -1,6 +1,6 @@
 <div class="stack {direction ? 'stack-' + direction : 'stack-col'} {gap ? 'stack-gap-' + gap : 'stack-gap-md'} {align ? 'stack-align-' + align : ''} {justify ? 'stack-justify-' + justify : ''} {wrap ? 'stack-wrap' : ''} {class}"
-     id?={id}
-     data-component="Stack">
+  id?={id}
+  data-component="Stack">
   {body}
 </div>
 

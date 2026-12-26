@@ -1,19 +1,19 @@
 <if={href}>
-<a href="{href}" class="{{class "tag" .Variant "default" .Size "md" .Class}} {selected ? 'tag-selected' : ''}" data-component="Tag" id?={id} target?={target} rel?={target ? 'noopener' : ''}>
-  <if={icon}><span class="tag-icon">{icon}</span></if>
-  <span class="tag-text"><if={text}>{text}<else if={label}>{label}<else if={body}>{body}</if></span>
-  <if={removable}>
-  <button type="button" class="tag-remove" aria-label="Remove tag" onclick="event.preventDefault(); this.closest('.tag').remove()">×</button>
-  </if>
-</a>
+  <a href="{href}" class="{{class "tag" .Variant "default" .Size "md" .Class}} {selected ? 'tag-selected' : ''}" data-component="Tag" id?={id} target?={target} rel?={target ? 'noopener' : ''}>
+    <if={icon}><span class="tag-icon">{icon}</span></if>
+    <span class="tag-text"><if={text}>{text}<else if={label}>{label}<else if={body}>{body}</if></span>
+    <if={removable}>
+      <button type="button" class="tag-remove" aria-label="Remove tag" onclick="event.preventDefault(); this.closest('.tag').remove()">×</button>
+    </if>
+  </a>
 <else>
-<span class="{{class "tag" .Variant "default" .Size "md" .Class}} {selected ? 'tag-selected' : ''}" data-component="Tag" id?={id}>
-  <if={icon}><span class="tag-icon">{icon}</span></if>
-  <span class="tag-text"><if={text}>{text}<else if={label}>{label}<else if={body}>{body}</if></span>
-  <if={removable}>
-  <button type="button" class="tag-remove" aria-label="Remove tag" onclick="this.closest('.tag').remove()">×</button>
-  </if>
-</span>
+  <span class="{{class "tag" .Variant "default" .Size "md" .Class}} {selected ? 'tag-selected' : ''}" data-component="Tag" id?={id}>
+    <if={icon}><span class="tag-icon">{icon}</span></if>
+    <span class="tag-text"><if={text}>{text}<else if={label}>{label}<else if={body}>{body}</if></span>
+    <if={removable}>
+      <button type="button" class="tag-remove" aria-label="Remove tag" onclick="this.closest('.tag').remove()">×</button>
+    </if>
+  </span>
 </if>
 
 <style>

@@ -1,6 +1,6 @@
 <div class="hstack {gap ? 'gap-' + gap : 'gap-md'} {align ? 'align-' + align : 'align-center'} {justify ? 'justify-' + justify : ''} {noWrap || nowrap ? 'nowrap' : 'wrap'} {class}"
-     id?={id}
-     data-component="HStack">
+  id?={id}
+  data-component="HStack">
   {body}
 </div>
 

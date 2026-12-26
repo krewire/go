@@ -1,13 +1,13 @@
 <label class="radio-label {class}" class:is-disabled={disabled} {id ? 'id="' + id + '-label"' : ''} data-component="Radio">
   <input
-    type="radio"
-    name="{name}"
-    id?={id}
-    value?={value}
-    checked?={checked}
-    required?={required}
-    disabled?={disabled}
-    class="radio-input"
+  type="radio"
+  name="{name}"
+  id?={id}
+  value?={value}
+  checked?={checked}
+  required?={required}
+  disabled?={disabled}
+  class="radio-input"
   >
   <span class="radio-circle" aria-hidden="true">
     <span class="radio-dot"></span>

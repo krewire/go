@@ -1,7 +1,7 @@
 <aside class="{{class "callout" .Variant "info" .Class}}"
-       id?={id}
-       role="{role ? role : variant == 'error' ? 'alert' : 'note'}"
-       data-component="Callout">
+  id?={id}
+  role="{role ? role : variant == 'error' ? 'alert' : 'note'}"
+  data-component="Callout">
   <div class="callout-icon" aria-hidden="true">
     <if={icon}>
       {icon}

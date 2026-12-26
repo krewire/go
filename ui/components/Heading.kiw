@@ -1,17 +1,17 @@
 <if={eq (printf "%v" .Level) "1"}>
-<h1 class="heading h1 {class}" id?={id} data-component="Heading"><if={body}>{body}<else>{text}</if></h1>
+  <h1 class="heading h1 {class}" id?={id} data-component="Heading"><if={body}>{body}<else>{text}</if></h1>
 <else if={eq (printf "%v" .Level) "2"}>
-<h2 class="heading h2 {class}" id?={id} data-component="Heading"><if={body}>{body}<else>{text}</if></h2>
+  <h2 class="heading h2 {class}" id?={id} data-component="Heading"><if={body}>{body}<else>{text}</if></h2>
 <else if={eq (printf "%v" .Level) "3"}>
-<h3 class="heading h3 {class}" id?={id} data-component="Heading"><if={body}>{body}<else>{text}</if></h3>
+  <h3 class="heading h3 {class}" id?={id} data-component="Heading"><if={body}>{body}<else>{text}</if></h3>
 <else if={eq (printf "%v" .Level) "4"}>
-<h4 class="heading h4 {class}" id?={id} data-component="Heading"><if={body}>{body}<else>{text}</if></h4>
+  <h4 class="heading h4 {class}" id?={id} data-component="Heading"><if={body}>{body}<else>{text}</if></h4>
 <else if={eq (printf "%v" .Level) "5"}>
-<h5 class="heading h5 {class}" id?={id} data-component="Heading"><if={body}>{body}<else>{text}</if></h5>
+  <h5 class="heading h5 {class}" id?={id} data-component="Heading"><if={body}>{body}<else>{text}</if></h5>
 <else if={eq (printf "%v" .Level) "6"}>
-<h6 class="heading h6 {class}" id?={id} data-component="Heading"><if={body}>{body}<else>{text}</if></h6>
+  <h6 class="heading h6 {class}" id?={id} data-component="Heading"><if={body}>{body}<else>{text}</if></h6>
 <else>
-<h2 class="heading h2 {class}" id?={id} data-component="Heading"><if={body}>{body}<else>{text}</if></h2>
+  <h2 class="heading h2 {class}" id?={id} data-component="Heading"><if={body}>{body}<else>{text}</if></h2>
 </if>
 
 <style>

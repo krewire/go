@@ -1,9 +1,9 @@
 <span class="tooltip {placement ? 'tooltip-' + placement : 'tooltip-top'} {class}"
-      id?={id}
-      tabindex="0"
-      role="tooltip"
-      aria-label="{text ? text : tip ? tip : content ? content : title ? title : ''}"
-      data-component="Tooltip">{body}</span>
+  id?={id}
+  tabindex="0"
+  role="tooltip"
+  aria-label="{text ? text : tip ? tip : content ? content : title ? title : ''}"
+  data-component="Tooltip">{body}</span>
 
 <style>
 /* CSS-only tooltip on hover and :focus-visible, so it is reachable by keyboard

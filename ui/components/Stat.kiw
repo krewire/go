@@ -8,16 +8,16 @@
     <if={unit}><span class="stat-unit">{unit}</span></if>
   </div>
   <if={change || trend || subtitle || help}>
-  <div class="stat-footer">
-    <if={change}>
-      <span class="stat-trend {trend == 'up' || positive ? 'trend-up' : trend == 'down' || negative ? 'trend-down' : 'trend-neutral'}">
-        <if={trend == 'up' || positive}>↑<else if={trend == 'down' || negative}>↓</if> {change}
-      </span>
-    </if>
-    <if={subtitle || help}>
-      <span class="stat-subtitle"><if={subtitle}>{subtitle}<else>{help}</if></span>
-    </if>
-  </div>
+    <div class="stat-footer">
+      <if={change}>
+        <span class="stat-trend {trend == 'up' || positive ? 'trend-up' : trend == 'down' || negative ? 'trend-down' : 'trend-neutral'}">
+          <if={trend == 'up' || positive}>↑<else if={trend == 'down' || negative}>↓</if> {change}
+        </span>
+      </if>
+      <if={subtitle || help}>
+        <span class="stat-subtitle"><if={subtitle}>{subtitle}<else>{help}</if></span>
+      </if>
+    </div>
   </if>
 </div>
 

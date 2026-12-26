@@ -1,6 +1,6 @@
 <div class="vstack {gap ? 'gap-' + gap : 'gap-md'} {align ? 'align-' + align : 'align-stretch'} {justify ? 'justify-' + justify : ''} {class}"
-     id?={id}
-     data-component="VStack">
+  id?={id}
+  data-component="VStack">
   {body}
 </div>
 

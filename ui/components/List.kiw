@@ -1,15 +1,15 @@
 <if={ordered}>
-<ol class="list {style ? 'list-' + style : 'list-decimal'} {spacing ? 'list-gap-' + spacing : 'list-gap-sm'} {class}"
+  <ol class="list {style ? 'list-' + style : 'list-decimal'} {spacing ? 'list-gap-' + spacing : 'list-gap-sm'} {class}"
     id?={id}
     data-component="List">
-  {body}
-</ol>
+    {body}
+  </ol>
 <else>
-<ul class="list {style ? 'list-' + style : 'list-disc'} {spacing ? 'list-gap-' + spacing : 'list-gap-sm'} {class}"
+  <ul class="list {style ? 'list-' + style : 'list-disc'} {spacing ? 'list-gap-' + spacing : 'list-gap-sm'} {class}"
     id?={id}
     data-component="List">
-  {body}
-</ul>
+    {body}
+  </ul>
 </if>
 
 <style>

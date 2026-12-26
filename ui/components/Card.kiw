@@ -1,67 +1,67 @@
 <if={href}>
-<a href="{href}" class="{{class "card" .Variant "default" .Class}} card-clickable" id?={id} target?={target} rel?={target ? 'noopener' : ''} data-component="Card">
-  <if={media}>
-  <div class="card-media">{media}</div>
-  <else if={image}>
-  <div class="card-media">{image}</div>
-  </if>
-  <if={header}>
-    {header}
-  <else if={head}>
-    {head}
-  <else if={title || badge}>
-  <div class="card-head">
-    <div class="card-titles">
-      <if={title}><h3 class="card-title">{title}</h3></if>
-      <if={subtitle}><p class="card-subtitle">{subtitle}</p></if>
-    </div>
-    <if={badge}>
-    <span class="card-badge">{badge}</span>
+  <a href="{href}" class="{{class "card" .Variant "default" .Class}} card-clickable" id?={id} target?={target} rel?={target ? 'noopener' : ''} data-component="Card">
+    <if={media}>
+      <div class="card-media">{media}</div>
+    <else if={image}>
+      <div class="card-media">{image}</div>
     </if>
-    <if={actions}>
-    <div class="card-actions">{actions}</div>
+    <if={header}>
+      {header}
+    <else if={head}>
+      {head}
+    <else if={title || badge}>
+      <div class="card-head">
+        <div class="card-titles">
+          <if={title}><h3 class="card-title">{title}</h3></if>
+          <if={subtitle}><p class="card-subtitle">{subtitle}</p></if>
+        </div>
+        <if={badge}>
+          <span class="card-badge">{badge}</span>
+        </if>
+        <if={actions}>
+          <div class="card-actions">{actions}</div>
+        </if>
+      </div>
     </if>
-  </div>
-  </if>
-  <if={body}>
-  <div class="card-body">{body}</div>
-  </if>
-  <if={footer}>
-  <div class="card-footer">{footer}</div>
-  </if>
-</a>
+    <if={body}>
+      <div class="card-body">{body}</div>
+    </if>
+    <if={footer}>
+      <div class="card-footer">{footer}</div>
+    </if>
+  </a>
 <else>
-<div class="{{class "card" .Variant "default" .Class}}" id?={id} data-component="Card">
-  <if={media}>
-  <div class="card-media">{media}</div>
-  <else if={image}>
-  <div class="card-media">{image}</div>
-  </if>
-  <if={header}>
-    {header}
-  <else if={head}>
-    {head}
-  <else if={title || badge}>
-  <div class="card-head">
-    <div class="card-titles">
-      <if={title}><h3 class="card-title">{title}</h3></if>
-      <if={subtitle}><p class="card-subtitle">{subtitle}</p></if>
-    </div>
-    <if={badge}>
-    <span class="card-badge">{badge}</span>
+  <div class="{{class "card" .Variant "default" .Class}}" id?={id} data-component="Card">
+    <if={media}>
+      <div class="card-media">{media}</div>
+    <else if={image}>
+      <div class="card-media">{image}</div>
     </if>
-    <if={actions}>
-    <div class="card-actions">{actions}</div>
+    <if={header}>
+      {header}
+    <else if={head}>
+      {head}
+    <else if={title || badge}>
+      <div class="card-head">
+        <div class="card-titles">
+          <if={title}><h3 class="card-title">{title}</h3></if>
+          <if={subtitle}><p class="card-subtitle">{subtitle}</p></if>
+        </div>
+        <if={badge}>
+          <span class="card-badge">{badge}</span>
+        </if>
+        <if={actions}>
+          <div class="card-actions">{actions}</div>
+        </if>
+      </div>
+    </if>
+    <if={body}>
+      <div class="card-body">{body}</div>
+    </if>
+    <if={footer}>
+      <div class="card-footer">{footer}</div>
     </if>
   </div>
-  </if>
-  <if={body}>
-  <div class="card-body">{body}</div>
-  </if>
-  <if={footer}>
-  <div class="card-footer">{footer}</div>
-  </if>
-</div>
 </if>
 
 <style>

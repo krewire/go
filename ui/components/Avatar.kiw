@@ -1,16 +1,16 @@
 <if={src}>
-<img class="avatar {size ? 'avatar-' + size : 'avatar-md'} {shape ? 'avatar-' + shape : 'avatar-circle'} {class}"
-     src="{src}"
-     alt="{alt}"
-     id?={id}
-     loading="lazy"
-     decoding="async"
-     data-component="Avatar">
+  <img class="avatar {size ? 'avatar-' + size : 'avatar-md'} {shape ? 'avatar-' + shape : 'avatar-circle'} {class}"
+  src="{src}"
+  alt="{alt}"
+  id?={id}
+  loading="lazy"
+  decoding="async"
+  data-component="Avatar">
 <else>
-<span class="avatar avatar-{size ? size : 'md'} avatar-{shape ? shape : 'circle'} avatar-initials {class}"
-      id?={id}
-      {alt ? 'role="img" aria-label="' + alt + '"' : 'aria-hidden="true"'}
-      data-component="Avatar"><if={body}>{body}<else>{initials}</if></span>
+  <span class="avatar avatar-{size ? size : 'md'} avatar-{shape ? shape : 'circle'} avatar-initials {class}"
+    id?={id}
+    {alt ? 'role="img" aria-label="' + alt + '"' : 'aria-hidden="true"'}
+    data-component="Avatar"><if={body}>{body}<else>{initials}</if></span>
 </if>
 
 <style>

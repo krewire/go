@@ -2,6 +2,7 @@ package validation
 
 import (
 	"errors"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -388,5 +389,24 @@ func TestPackageValidationStdlibOnly(t *testing.T) {
 	c := Check{Name: "ok"}
 	if err := Struct(&c); err != nil {
 		t.Fatalf("Struct failed: %v", err)
+	}
+}
+
+func TestValidationErrorMapAndRegisterRule(t *testing.T) {
+	RegisterRule("prefix_kw", func(_ string, v reflect.Value) (bool, error) {
+		return v.Kind() != reflect.String || !strings.HasPrefix(v.String(), "kw_"), nil
+	})
+	type Payload struct {
+		Website string `validate:"required,url"`
+		Token   string `validate:"required,prefix_kw"`
+	}
+	err := Struct(&Payload{Website: "not-a-url", Token: "bad"})
+	var ve *ValidationError
+	if !errors.As(err, &ve) {
+		t.Fatalf("want *ValidationError, got %T (%v)", err, err)
+	}
+	m := ve.Map()
+	if len(m) != 2 || !strings.Contains(m["Website"], "url") || !strings.Contains(m["Token"], "prefix_kw") {
+		t.Errorf("unexpected error map: %+v", m)
 	}
 }

@@ -1,33 +1,33 @@
 <div class="terminal {class}"
-     style?={style}
-     id?={id}
-     data-component="Terminal">
+  style?={style}
+  id?={id}
+  data-component="Terminal">
   <if={title}>
-  <div class="terminal-bar">
-    <div class="terminal-dots" aria-hidden="true">
-      <span class="terminal-dot dot-red"></span>
-      <span class="terminal-dot dot-yellow"></span>
-      <span class="terminal-dot dot-green"></span>
+    <div class="terminal-bar">
+      <div class="terminal-dots" aria-hidden="true">
+        <span class="terminal-dot dot-red"></span>
+        <span class="terminal-dot dot-yellow"></span>
+        <span class="terminal-dot dot-green"></span>
+      </div>
+      <span class="terminal-title font-mono">{title}</span>
+      <if={(command || body) && !hideCopy}>
+        <button type="button"
+          class="terminal-copy-btn"
+          aria-label="Copy command to clipboard"
+          data-copy-target=".terminal-code, code"
+          data-copied-text="✓ Copied!">Copy</button>
+      </if>
     </div>
-    <span class="terminal-title font-mono">{title}</span>
-    <if={(command || body) && !hideCopy}>
-      <button type="button"
-              class="terminal-copy-btn"
-              aria-label="Copy command to clipboard"
-              data-copy-target=".terminal-code, code"
-              data-copied-text="✓ Copied!">Copy</button>
-    </if>
-  </div>
   </if>
   <div class="terminal-body flex items-center gap-2 sm:gap-2.5 px-3 py-2 sm:px-3.5 sm:py-2.5 lg:px-4 lg:py-3 overflow-x-hidden min-w-0">
     <span class="terminal-prompt font-mono font-black {promptColor == 'muted' ? 'text-[#8fa2bc]' : 'text-[#10b981]'} text-sm shrink-0 select-none"><if={prompt}>{prompt}<else>$</if></span>
     <code class="terminal-code font-mono text-xs sm:text-[13px] font-bold text-[#fafaf9] whitespace-nowrap overflow-x-auto flex-1 min-w-0"><if={command}>{command}<else if={body}>{body}</if></code>
     <if={(!title && (command || body) && !hideCopy)}>
       <button type="button"
-              class="terminal-copy-btn shrink-0 ml-auto"
-              aria-label="Copy command to clipboard"
-              data-copy-target=".terminal-code, code"
-              data-copied-text="✓ Copied!">Copy</button>
+        class="terminal-copy-btn shrink-0 ml-auto"
+        aria-label="Copy command to clipboard"
+        data-copy-target=".terminal-code, code"
+        data-copied-text="✓ Copied!">Copy</button>
     <else if={(!title && actions)}>
       {actions}
     </if>

@@ -1,9 +1,9 @@
 <if={width}>
-<div class="{{class "skeleton" .Variant "text" .Class}}" id?={id} data-component="Skeleton" style="width:{width};{height ? 'height:' + height + ';' : ''}" aria-hidden="true"></div>
+  <div class="{{class "skeleton" .Variant "text" .Class}}" id?={id} data-component="Skeleton" style="width:{width};{height ? 'height:' + height + ';' : ''}" aria-hidden="true"></div>
 <else if={height}>
-<div class="{{class "skeleton" .Variant "text" .Class}}" id?={id} data-component="Skeleton" style="height:{height};" aria-hidden="true"></div>
+  <div class="{{class "skeleton" .Variant "text" .Class}}" id?={id} data-component="Skeleton" style="height:{height};" aria-hidden="true"></div>
 <else>
-<div class="{{class "skeleton" .Variant "text" .Class}}" id?={id} data-component="Skeleton" aria-hidden="true"></div>
+  <div class="{{class "skeleton" .Variant "text" .Class}}" id?={id} data-component="Skeleton" aria-hidden="true"></div>
 </if>
 
 <style>

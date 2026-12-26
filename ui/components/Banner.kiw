@@ -16,7 +16,7 @@
       </if>
     </div>
     <if={dismissible != false}>
-    <button type="button" class="banner-close" aria-label="Dismiss banner" onclick="this.closest('.banner').remove()">✕</button>
+      <button type="button" class="banner-close" aria-label="Dismiss banner" onclick="this.closest('.banner').remove()">✕</button>
     </if>
   </div>
 </div>

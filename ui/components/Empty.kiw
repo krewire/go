@@ -9,13 +9,13 @@
   <h3 class="empty-title"><if={title}>{title}<else>No data found</if></h3>
   <p class="empty-description"><if={description}>{description}<else if={body}>{body}<else>There are no items to display at this time.</if></p>
   <if={action}>
-  <div class="empty-action">{action}</div>
+    <div class="empty-action">{action}</div>
   <else if={href}>
-  <div class="empty-action">
-    <a href="{href}" class="btn btn-primary btn-sm">
-      <if={actionText}>{actionText}<else>Get Started</if>
-    </a>
-  </div>
+    <div class="empty-action">
+      <a href="{href}" class="btn btn-primary btn-sm">
+        <if={actionText}>{actionText}<else>Get Started</if>
+      </a>
+    </div>
   </if>
 </div>
 

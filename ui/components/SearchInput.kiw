@@ -1,17 +1,17 @@
 <div class="search-input-wrap {class}" data-component="SearchInput">
   <span class="search-icon">🔍</span>
   <input
-    type="search"
-    name="{name}"
-    class="search-field"
-    placeholder="{placeholder ? placeholder : 'Search documentation, components...'}"
-    id?={id}
-    value?={value}
-    autocomplete="off"
-    spellcheck="false"
+  type="search"
+  name="{name}"
+  class="search-field"
+  placeholder="{placeholder ? placeholder : 'Search documentation, components...'}"
+  id?={id}
+  value?={value}
+  autocomplete="off"
+  spellcheck="false"
   />
   <if={shortcut != "none"}>
-  <kbd class="search-kbd"><if={shortcut}>{shortcut}<else>⌘K</if></kbd>
+    <kbd class="search-kbd"><if={shortcut}>{shortcut}<else>⌘K</if></kbd>
   </if>
 </div>
 

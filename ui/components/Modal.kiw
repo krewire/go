@@ -5,24 +5,24 @@
     <else if={head}>
       {head}
     <else if={title || !hideClose}>
-    <div class="modal-head">
-      <if={title}><h3 class="modal-title">{title}</h3></if>
-      <if={!hideClose}>
-      <button type="button" class="modal-close" aria-label="Close dialog" onclick="this.closest('dialog').close()">✕</button>
-      </if>
-    </div>
+      <div class="modal-head">
+        <if={title}><h3 class="modal-title">{title}</h3></if>
+        <if={!hideClose}>
+          <button type="button" class="modal-close" aria-label="Close dialog" onclick="this.closest('dialog').close()">✕</button>
+        </if>
+      </div>
     </if>
     <div class="modal-body">
       <if={body}>{body}</if>
     </div>
     <if={footer}>
-    <div class="modal-footer">
-      {footer}
-    </div>
+      <div class="modal-footer">
+        {footer}
+      </div>
     <else if={actions}>
-    <div class="modal-footer modal-actions">
-      {actions}
-    </div>
+      <div class="modal-footer modal-actions">
+        {actions}
+      </div>
     </if>
   </div>
 </dialog>

@@ -1,6 +1,6 @@
 <if={variant == "switch" || asSwitch}>
-<label class="toggle-switch-label {class}" {id ? 'id="' + id + '-label"' : ''} data-component="Toggle">
-  <input
+  <label class="toggle-switch-label {class}" {id ? 'id="' + id + '-label"' : ''} data-component="Toggle">
+    <input
     type="checkbox"
     role="switch"
     id?={id}
@@ -10,31 +10,31 @@
     onchange?={onChange}
     class="toggle-switch-input"
     aria-label="{label ? label : 'Toggle switch'}"
-  />
-  <span class="toggle-switch-track" aria-hidden="true">
-    <span class="toggle-switch-thumb"></span>
-  </span>
-  <if={label || text}>
-  <span class="toggle-switch-text"><if={label}>{label}<else>{text}</if></span>
-  </if>
-</label>
+    />
+    <span class="toggle-switch-track" aria-hidden="true">
+      <span class="toggle-switch-thumb"></span>
+    </span>
+    <if={label || text}>
+      <span class="toggle-switch-text"><if={label}>{label}<else>{text}</if></span>
+    </if>
+  </label>
 <else>
-<Button {id}
-        {class}
-        {variant}
-        {size}
-        {disabled}
-        {onClick}
-        AriaLabel={label}
-        AriaPressed={pressed}>
-  <if={body}>
-    {body}
-  <else>
-    <if={activeIcon}><span class="toggle-icon-active">{activeIcon}</span></if>
-    <if={inactiveIcon}><span class="toggle-icon-inactive">{inactiveIcon}</span></if>
-    <if={text}><span class="toggle-text">{text}</span></if>
-  </if>
-</Button>
+  <Button {id}
+    {class}
+    {variant}
+    {size}
+    {disabled}
+    {onClick}
+    AriaLabel={label}
+    AriaPressed={pressed}>
+    <if={body}>
+      {body}
+    <else>
+      <if={activeIcon}><span class="toggle-icon-active">{activeIcon}</span></if>
+      <if={inactiveIcon}><span class="toggle-icon-inactive">{inactiveIcon}</span></if>
+      <if={text}><span class="toggle-text">{text}</span></if>
+    </if>
+  </Button>
 </if>
 
 <style>

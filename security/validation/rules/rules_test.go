@@ -276,3 +276,54 @@ func TestHelpers(t *testing.T) {
 		t.Error("a non-empty string must not be zero")
 	}
 }
+
+func TestFormatAndComparisonRules(t *testing.T) {
+	cases := []struct {
+		name  string
+		rule  string
+		arg   string
+		val   reflect.Value
+		fails bool
+	}{
+		{"url valid https", "url", "", str("https://krewire.com/docs"), false},
+		{"url valid http", "url", "", str("http://localhost:8080"), false},
+		{"url missing scheme", "url", "", str("krewire.com"), true},
+		{"url javascript rejected", "url", "", str("javascript:alert(1)"), true},
+		{"uuid valid", "uuid", "", str("550e8400-e29b-41d4-a716-446655440000"), false},
+		{"uuid invalid", "uuid", "", str("not-a-uuid"), true},
+		{"slug valid", "slug", "", str("getting-started-2"), false},
+		{"slug uppercase rejected", "slug", "", str("Getting-Started"), true},
+		{"slug double hyphen rejected", "slug", "", str("a--b"), true},
+		{"alpha valid", "alpha", "", str("Krewire"), false},
+		{"alpha digit rejected", "alpha", "", str("Krew1"), true},
+		{"alphanum valid", "alphanum", "", str("Krew123"), false},
+		{"alphanum space rejected", "alphanum", "", str("Krew 1"), true},
+		{"numeric string valid", "numeric", "", str("-12.34"), false},
+		{"numeric string invalid", "numeric", "", str("12px"), true},
+		{"numeric int valid", "numeric", "", num(42), false},
+		{"ip v4 valid", "ip", "", str("192.168.1.1"), false},
+		{"ip v6 valid", "ip", "", str("::1"), false},
+		{"ip invalid", "ip", "", str("999.999.999.999"), true},
+		{"gt pass", "gt", "5", num(6), false},
+		{"gt equal fails", "gt", "5", num(5), true},
+		{"gte equal pass", "gte", "5", num(5), false},
+		{"lt pass", "lt", "5", num(4), false},
+		{"lt equal fails", "lt", "5", num(5), true},
+		{"lte equal pass", "lte", "5", num(5), false},
+		{"unicode min rune count", "min", "3", str("日本語"), false},
+		{"unicode max rune count", "max", "3", str("日本語"), false},
+		{"unicode len rune count", "len", "3", str("日本語"), false},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			failed, err := Evaluate(tc.rule, tc.arg, tc.val)
+			if err != nil {
+				t.Fatalf("Evaluate(%q, %q) unexpected error: %v", tc.rule, tc.arg, err)
+			}
+			if failed != tc.fails {
+				t.Errorf("Evaluate(%q, %q, %v) failed = %v, want %v", tc.rule, tc.arg, tc.val, failed, tc.fails)
+			}
+		})
+	}
+}

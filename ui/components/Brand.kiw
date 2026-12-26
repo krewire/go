@@ -1,5 +1,5 @@
 <a href="{href ? href : '/'}"
-   class="brand flex items-center gap-2 font-black tracking-tight text-fg dark:text-fg-dark shrink-0 no-underline hover:no-underline hover:text-fg dark:hover:text-fg-dark {class}">
+  class="brand flex items-center gap-2 font-black tracking-tight text-fg dark:text-fg-dark shrink-0 no-underline hover:no-underline hover:text-fg dark:hover:text-fg-dark {class}">
   <if={body}>
     {body}
   <else>

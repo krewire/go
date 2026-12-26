@@ -5,8 +5,8 @@
     <if={subtitle}><p class="page-header-subtitle">{subtitle}</p></if>
   </div>
   <if={actions}>
-  <div class="page-header-actions">{actions}</div>
+    <div class="page-header-actions">{actions}</div>
   <else if={body}>
-  <div class="page-header-actions">{body}</div>
+    <div class="page-header-actions">{body}</div>
   </if>
 </header>

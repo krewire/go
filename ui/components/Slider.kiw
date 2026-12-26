@@ -1,31 +1,31 @@
 <div class="slider-wrap {class}" data-component="Slider">
   <if={label}>
-  <div class="slider-head">
-    <label class="slider-label" for?={id}>{label}</label>
-    <if={showValue}>
-      <span class="slider-badge"><if={value}>{value}<else>50</if></span>
-    </if>
-  </div>
+    <div class="slider-head">
+      <label class="slider-label" for?={id}>{label}</label>
+      <if={showValue}>
+        <span class="slider-badge"><if={value}>{value}<else>50</if></span>
+      </if>
+    </div>
   </if>
   <div class="slider-track-wrap">
     <input
-      type="range"
-      name="{name}"
-      id?={id}
-      min="{min ? min : '0'}"
-      max="{max ? max : '100'}"
-      step="{step ? step : '1'}"
-      value="{value ? value : '50'}"
-      class="slider-input"
-      disabled?={disabled}
-      oninput?={onInput}
+    type="range"
+    name="{name}"
+    id?={id}
+    min="{min ? min : '0'}"
+    max="{max ? max : '100'}"
+    step="{step ? step : '1'}"
+    value="{value ? value : '50'}"
+    class="slider-input"
+    disabled?={disabled}
+    oninput?={onInput}
     />
   </div>
   <if={help}>
-  <span class="field-help" {id ? 'id="' + id + '-help"' : ''}>{help}</span>
+    <span class="field-help" {id ? 'id="' + id + '-help"' : ''}>{help}</span>
   </if>
   <if={error}>
-  <span class="field-error">{error}</span>
+    <span class="field-error">{error}</span>
   </if>
 </div>
 

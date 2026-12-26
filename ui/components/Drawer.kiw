@@ -5,30 +5,30 @@
   aria-modal="true"
   aria-label="{title ? title : Title ? Title : 'Drawer Navigation'}"
   data-component="Drawer">
-  
+
   <div class="drawer-panel">
     <if={header}>
       {header}
     <else if={head}>
       {head}
     <else if={title || Title || !noClose && !NoClose}>
-    <div class="drawer-head">
-      <div class="drawer-title-area">
-        <if={title}>
-        <h3 class="drawer-title">{title}</h3>
-        <else if={Title}>
-        <h3 class="drawer-title">{Title}</h3>
-        </if>
+      <div class="drawer-head">
+        <div class="drawer-title-area">
+          <if={title}>
+            <h3 class="drawer-title">{title}</h3>
+          <else if={Title}>
+            <h3 class="drawer-title">{Title}</h3>
+          </if>
+        </div>
+        <button
+          type="button"
+          class="drawer-close"
+          aria-label="Close drawer"
+          data-drawer-close="{id ? id : ID ? ID : 'drawer'}"
+        >
+          ✕
+        </button>
       </div>
-      <button
-        type="button"
-        class="drawer-close"
-        aria-label="Close drawer"
-        data-drawer-close="{id ? id : ID ? ID : 'drawer'}"
->
-        ✕
-      </button>
-    </div>
     </if>
 
     <div class="drawer-body">
@@ -36,23 +36,23 @@
     </div>
 
     <if={footer || Footer}>
-    <div class="drawer-footer">
-      <if={footer}>{footer}<else if={Footer}>{Footer}</if>
-    </div>
+      <div class="drawer-footer">
+        <if={footer}>{footer}<else if={Footer}>{Footer}</if>
+      </div>
     <else if={actions}>
-    <div class="drawer-footer drawer-actions">
-      {actions}
-    </div>
+      <div class="drawer-footer drawer-actions">
+        {actions}
+      </div>
     </if>
   </div>
 </div>
 
 <if={!noBackdrop && !NoBackdrop}>
-<div
-  id="{id ? id : ID ? ID : 'drawer'}-backdrop"
-  class="drawer-backdrop {class ? class : Class ? Class : ''}"
-  data-drawer-backdrop="{id ? id : ID ? ID : 'drawer'}"
-  aria-hidden="true"></div>
+  <div
+    id="{id ? id : ID ? ID : 'drawer'}-backdrop"
+    class="drawer-backdrop {class ? class : Class ? Class : ''}"
+    data-drawer-backdrop="{id ? id : ID ? ID : 'drawer'}"
+    aria-hidden="true"></div>
 </if>
 
 <style>

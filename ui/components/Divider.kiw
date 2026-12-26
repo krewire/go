@@ -1,10 +1,10 @@
 <div class="divider {vertical ? 'divider-vertical' : 'divider-horizontal'} {class}"
-     id?={id}
-     role="separator"
-     aria-orientation="{vertical ? 'vertical' : 'horizontal'}"
-     data-component="Divider">
+  id?={id}
+  role="separator"
+  aria-orientation="{vertical ? 'vertical' : 'horizontal'}"
+  data-component="Divider">
   <if={label || text}>
-  <span class="divider-label"><if={label}>{label}<else>{text}</if></span>
+    <span class="divider-label"><if={label}>{label}<else>{text}</if></span>
   </if>
 </div>
 

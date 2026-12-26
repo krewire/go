@@ -11,6 +11,11 @@ import (
 	"pkg.krewire.com/go/security/validation/rules"
 )
 
+// RegisterRule registers or overrides a custom validation rule evaluator.
+func RegisterRule(name string, fn rules.Evaluator) {
+	rules.Register(name, fn)
+}
+
 // Struct validates v (a struct or pointer to a struct) against its `validate`
 // tags. It returns nil when every rule passes, a *ValidationError collecting
 // the first failure per field, or a wrapped error for malformed tags.

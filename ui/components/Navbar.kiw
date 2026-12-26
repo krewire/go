@@ -2,7 +2,7 @@
   <div class="container flex items-center justify-between gap-3 py-3.5">
     <div class="navbar-brand-slot flex items-center gap-3 min-w-0">
       <if={showSidebarToggle}>
-      <Hamburger id="site-sidebar-toggle" label="Open navigation" controls="site-sidebar" data-drawer-toggle="site-sidebar" class="lg:hidden sidebar-toggle shrink-0" />
+        <Hamburger id="site-sidebar-toggle" label="Open navigation" controls="site-sidebar" data-drawer-toggle="site-sidebar" class="lg:hidden sidebar-toggle shrink-0" />
       </if>
       <if={brand}>
         {brand}
@@ -36,7 +36,7 @@
         <a href="{actionHref}" class="btn btn-primary text-xs px-3.5 py-1.5 min-h-0 font-bold shadow-sm"><if={actionLabel}>{actionLabel}<else>Sign In</if></a>
       </if>
       <if={showLangToggle}>
-      <LangSwitch />
+        <LangSwitch />
       </if>
       <ThemeSwitch />
       <Hamburger id="nav-toggler" label="Toggle menu" controls="nav-mobile-menu" data-drawer-toggle="nav-mobile-menu" class="navbar-hamburger lg:hidden shrink-0" />

@@ -26,7 +26,9 @@ func generateModule(root, name string) error {
 
 	files := map[string]string{
 		"module.go":       moduleEntryTemplate(slug, pascal),
-		"model.go":        moduleModelTemplate(slug, pascal),
+		"entity.go":       domainEntityTemplate(slug, pascal),
+		"model.go":        domainModelTemplate(slug, pascal),
+		"dto.go":          domainDTOTemplate(slug, pascal, true),
 		"store.go":        moduleStoreTemplate(slug, pascal),
 		"service.go":      moduleServiceTemplate(slug, pascal),
 		"handler.go":      moduleHandlerTemplate(slug, pascal),
@@ -84,17 +86,6 @@ func (m *Module) Shutdown(_ context.Context) error { return nil }
 `, pkg, pascal, pascal, pkg)
 }
 
-func moduleModelTemplate(pkg, pascal string) string {
-	return fmt.Sprintf(`package %s
-
-// %s represents the core domain entity for the %s module.
-type %s struct {
-	ID   string `+"`json:\"id\"`"+`
-	Name string `+"`json:\"name\"`"+`
-}
-`, pkg, pascal, pkg, pascal)
-}
-
 func moduleStoreTemplate(pkg, pascal string) string {
 	return fmt.Sprintf(`package %s
 
@@ -143,7 +134,6 @@ func moduleServiceTemplate(pkg, pascal string) string {
 import (
 	"context"
 	"fmt"
-	"strings"
 )
 
 // Service encapsulates business rules for the %s module.
@@ -160,12 +150,11 @@ func (s *Service) List(ctx context.Context) ([]%s, error) {
 	return s.store.List(ctx)
 }
 
-func (s *Service) Create(ctx context.Context, id, name string) (%s, error) {
-	name = strings.TrimSpace(name)
-	if name == "" {
-		return %s{}, fmt.Errorf("%s: name is required")
+func (s *Service) Create(ctx context.Context, id int64) (%s, error) {
+	if id <= 0 {
+		return %s{}, fmt.Errorf("%s: id must be positive")
 	}
-	item := %s{ID: id, Name: name}
+	item := %s{ID: id}
 	if err := s.store.Create(ctx, item); err != nil {
 		return %s{}, err
 	}
@@ -210,7 +199,7 @@ func (h *Handler) RegisterRoutes(app *app.Application) {
 `, pkg, pascal, pkg)
 }
 
-func moduleTestTemplate(pkg, pascal string) string {
+func moduleTestTemplate(pkg, _ string) string {
 	return fmt.Sprintf(`package %s
 
 import (
@@ -220,7 +209,7 @@ import (
 
 func TestService_CreateAndList(t *testing.T) {
 	svc := NewService(NewMemoryStore())
-	if _, err := svc.Create(context.Background(), "1", "Sample %s"); err != nil {
+	if _, err := svc.Create(context.Background(), 1); err != nil {
 		t.Fatalf("create failed: %%v", err)
 	}
 	items, err := svc.List(context.Background())
@@ -228,5 +217,5 @@ func TestService_CreateAndList(t *testing.T) {
 		t.Fatalf("expected 1 item, got %%d (err=%%v)", len(items), err)
 	}
 }
-`, pkg, pascal)
+`, pkg)
 }

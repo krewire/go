@@ -1,14 +1,14 @@
 <div class="app-shell-v2 {class}" id?={id} data-component="AppShell">
   <if={header}>
-  <div class="app-shell-header">{header}</div>
+    <div class="app-shell-header">{header}</div>
   </if>
   <div class="app-body {sidebar ? 'app-body-sidebar' : ''}">
     <if={sidebar}>
-    <aside class="sidebar" aria-label="Sidebar navigation">{sidebar}</aside>
+      <aside class="sidebar" aria-label="Sidebar navigation">{sidebar}</aside>
     </if>
     <main class="app-main">{body}</main>
   </div>
   <if={footer}>
-  <div class="app-shell-footer">{footer}</div>
+    <div class="app-shell-footer">{footer}</div>
   </if>
 </div>

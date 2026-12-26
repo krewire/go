@@ -13,16 +13,16 @@
         <if={cancelLabel}>{cancelLabel}<else>Cancel</if>
       </button>
       <if={action}>
-      <form method="{method ? method : 'POST'}" action="{action}" class="m-0">
-        <if={inputName}><input type="hidden" name="{inputName}" value="{inputValue}"></if>
-        <button type="submit" class="btn btn-sm {variant == 'danger' ? 'btn-danger' : 'btn-primary'}">
+        <form method="{method ? method : 'POST'}" action="{action}" class="m-0">
+          <if={inputName}><input type="hidden" name="{inputName}" value="{inputValue}"></if>
+          <button type="submit" class="btn btn-sm {variant == 'danger' ? 'btn-danger' : 'btn-primary'}">
+            <if={confirmLabel}>{confirmLabel}<else>Confirm</if>
+          </button>
+        </form>
+      <else>
+        <button type="button" class="btn btn-sm {variant == 'danger' ? 'btn-danger' : 'btn-primary'}" onclick?={onConfirm}>
           <if={confirmLabel}>{confirmLabel}<else>Confirm</if>
         </button>
-      </form>
-      <else>
-      <button type="button" class="btn btn-sm {variant == 'danger' ? 'btn-danger' : 'btn-primary'}" onclick?={onConfirm}>
-        <if={confirmLabel}>{confirmLabel}<else>Confirm</if>
-      </button>
       </if>
     </div>
   </div>
