@@ -13,7 +13,7 @@ var (
 	directiveAttrRe    = regexp.MustCompile(`\b([a-z0-9]+-(?:data|show|text|html|model|if|for|init|effect|ref|cloak|on|bind|toggle|dismiss|copy|tabs|tab|modal|drawer|dropdown|collapse|theme-toggle|reveal|transition|enter|leave))\b`)
 	bareReactiveAttrRe = regexp.MustCompile(`\s(data|show|text|html|model|init|effect|ref|enter|leave|reveal|onscroll|transition|delay|duration|threshold)(?:\.[a-z]+)?\s*=`)
 	bareReactiveFlagRe = regexp.MustCompile(`\s(cloak|transition|reveal|onscroll)(?:\s|>)`)
-	bareOnBindAttrRe   = regexp.MustCompile(`\s(on|bind):[a-z0-9.-]+\s*=`)
+	bareOnBindAttrRe   = regexp.MustCompile(`\s(on|bind|animate):[a-z0-9.-]+\s*=`)
 	shorthandOnRe      = regexp.MustCompile(`\s@[a-z0-9.-]+`)
 	shorthandBindRe    = regexp.MustCompile(`\s:[a-z0-9-]+=`)
 	classToken         = regexp.MustCompile(`(?:class|className)\s*=\s*["']([^"']+)["']`)
@@ -47,6 +47,12 @@ func ScanSource(src string) []string {
 		if len(m) > 1 {
 			seen[m[1]] = true
 		}
+	}
+	if strings.Contains(src, "animate:enter") || strings.Contains(src, "animate:leave") || strings.Contains(src, "animate:duration") {
+		seen["transition"] = true
+	}
+	if strings.Contains(src, "animate:onscroll") || strings.Contains(src, "animate:reveal") {
+		seen["reveal"] = true
 	}
 	if shorthandOnRe.MatchString(src) {
 		seen["@"] = true

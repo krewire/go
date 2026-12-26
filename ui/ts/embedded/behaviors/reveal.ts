@@ -1,5 +1,5 @@
   behaviors.reveal = function (scope) {
-    var selector = '[data-' + P + 'reveal], [' + P + 'reveal], [data-' + P + 'onscroll], [' + P + 'onscroll]';
+    var selector = '[animate\\:onscroll], [animate\\:reveal], [data-' + P + 'reveal], [' + P + 'reveal], [data-' + P + 'onscroll], [' + P + 'onscroll]';
     var items = qsa(scope, selector);
     if (!items.length) return;
     if (root.document && root.document.documentElement) {
@@ -7,7 +7,11 @@
     }
     var reduced = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
     function readAttr(el, name) {
-      return el.getAttribute('data-' + P + name) || el.getAttribute(P + name) || '';
+      return el.getAttribute('animate:onscroll.' + name) ||
+        el.getAttribute('animate:reveal.' + name) ||
+        el.getAttribute('animate:' + name) ||
+        el.getAttribute('data-' + P + name) ||
+        el.getAttribute(P + name) || '';
     }
     function dispatch(el, name) {
       if (typeof root.CustomEvent === 'function') {
