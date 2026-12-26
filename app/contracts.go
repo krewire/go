@@ -103,6 +103,13 @@ type (
 	GoComponentBuilder = appui.GoComponentBuilder
 	MarkdownRenderer   = appui.MarkdownRenderer
 	IslandRenderer     = appui.IslandRenderer
+	BladeRenderer      = appui.BladeRenderer
+	LivewireRenderer   = appui.LivewireRenderer
+	SSRFunc            = appui.SSRFunc
+	SSRRequest         = appui.SSRRequest
+	SSRResponse        = appui.SSRResponse
+	HTTPSSRAdapter     = appui.HTTPSSRAdapter
+	CommandSSRAdapter  = appui.CommandSSRAdapter
 	RendererRegistry   = appui.RendererRegistry
 )
 
@@ -123,6 +130,10 @@ var (
 	NewView                  = appui.NewView
 	NewRendererRegistry      = appui.NewRendererRegistry
 	NewGoUIRenderer          = appui.NewGoUIRenderer
+	NewBladeRenderer         = appui.NewBladeRenderer
+	NewLivewireRenderer      = appui.NewLivewireRenderer
+	NewHTTPSSRAdapter        = appui.NewHTTPSSRAdapter
+	NewCommandSSRAdapter     = appui.NewCommandSSRAdapter
 	DetectViewEngine         = appui.DetectEngine
 	RegisterDefaultRenderers = appui.RegisterDefaultEngines
 	NewObserverRegistry      = appdata.NewObserverRegistry

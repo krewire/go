@@ -25,12 +25,21 @@ var SupportedViewEngines = []string{
 	"tsx",
 	"astro",
 	"svelte",
+	"blade",
+	"livewire",
 }
 
 // DetectEngine infers a canonical view engine identifier from a template or
-// component filename extension (e.g. "home.tsx" -> "tsx", "about.markdown" -> "md").
+// component filename extension (e.g. "home.tsx" -> "tsx", "page.blade.php" -> "blade").
 func DetectEngine(name string) string {
-	ext := strings.ToLower(strings.TrimPrefix(filepath.Ext(strings.TrimSpace(name)), "."))
+	trimmed := strings.ToLower(strings.TrimSpace(name))
+	switch {
+	case strings.HasSuffix(trimmed, ".livewire.blade.php"), strings.HasSuffix(trimmed, ".livewire.php"):
+		return "livewire"
+	case strings.HasSuffix(trimmed, ".blade.php"):
+		return "blade"
+	}
+	ext := strings.ToLower(strings.TrimPrefix(filepath.Ext(trimmed), "."))
 	switch ext {
 	case "kiw":
 		return "kiw"
@@ -48,6 +57,10 @@ func DetectEngine(name string) string {
 		return "astro"
 	case "svelte":
 		return "svelte"
+	case "blade":
+		return "blade"
+	case "livewire":
+		return "livewire"
 	default:
 		return ""
 	}
@@ -242,8 +255,105 @@ func (r IslandRenderer) Render(ctx context.Context, view View) (RenderResult, er
 	}, nil
 }
 
+// BladeRenderer renders Laravel Blade templates (.blade.php). When SSR is set
+// it delegates rendering to the external PHP/SSR adapter; otherwise it emits a
+// safe progressive hydration envelope.
+type BladeRenderer struct {
+	SSR SSRFunc
+}
+
+// NewBladeRenderer constructs a BladeRenderer with an optional SSR bridge.
+func NewBladeRenderer(ssr SSRFunc) BladeRenderer {
+	return BladeRenderer{SSR: ssr}
+}
+
+func (r BladeRenderer) Name() string { return "blade" }
+
+func (r BladeRenderer) Supports(engine string) bool {
+	e := strings.ToLower(strings.TrimSpace(engine))
+	return e == "blade" || e == "blade.php"
+}
+
+func (r BladeRenderer) Render(ctx context.Context, view View) (RenderResult, error) {
+	return IslandRenderer{EngineName: "blade", SSR: r.SSR}.Render(ctx, view)
+}
+
+// LivewireRenderer renders Laravel Livewire components (.livewire.php /
+// .livewire.blade.php). When SSR is set it delegates to the external PHP/Livewire
+// SSR adapter; otherwise it emits a Livewire-compatible wire:id/wire:snapshot envelope.
+type LivewireRenderer struct {
+	SSR SSRFunc
+}
+
+// NewLivewireRenderer constructs a LivewireRenderer with an optional SSR bridge.
+func NewLivewireRenderer(ssr SSRFunc) LivewireRenderer {
+	return LivewireRenderer{SSR: ssr}
+}
+
+func (r LivewireRenderer) Name() string { return "livewire" }
+
+func (r LivewireRenderer) Supports(engine string) bool {
+	e := strings.ToLower(strings.TrimSpace(engine))
+	return e == "livewire" || e == "livewire.php" || e == "livewire.blade.php"
+}
+
+func (r LivewireRenderer) Render(ctx context.Context, view View) (RenderResult, error) {
+	if r.SSR != nil {
+		return r.SSR(ctx, view)
+	}
+	payload := any(view.Props)
+	if len(view.Props) == 0 && view.Data != nil {
+		payload = view.Data
+	}
+	if payload == nil {
+		payload = map[string]any{}
+	}
+	snapshot := map[string]any{
+		"data": payload,
+		"memo": map[string]any{
+			"name": view.Name,
+			"path": view.Fragment,
+		},
+	}
+	rawSnapshot, err := json.Marshal(snapshot)
+	if err != nil {
+		return RenderResult{}, fmt.Errorf("ui: marshal livewire snapshot for %q: %w", view.Name, err)
+	}
+	refresh := defaultRefresh(view.Refresh)
+	wireID := strings.TrimSpace(view.Meta["wire_id"])
+	if wireID == "" {
+		wireID = strings.TrimSpace(view.Fragment)
+	}
+	if wireID == "" {
+		wireID = normalizeLivewireID(view.Name)
+	}
+	markup := fmt.Sprintf(
+		`<div wire:id="%s" wire:snapshot="%s" data-engine="livewire" data-component="%s" data-refresh="%s"></div>`,
+		html.EscapeString(wireID),
+		html.EscapeString(string(rawSnapshot)),
+		html.EscapeString(view.Name),
+		html.EscapeString(string(refresh)),
+	)
+	return RenderResult{
+		HTML:        markup,
+		ContentType: "text/html; charset=utf-8",
+		State:       snapshot,
+		Refresh:     refresh,
+		Fragment:    view.Fragment,
+	}, nil
+}
+
+func normalizeLivewireID(name string) string {
+	s := strings.ToLower(strings.TrimSpace(name))
+	s = strings.TrimSuffix(s, ".livewire.blade.php")
+	s = strings.TrimSuffix(s, ".livewire.php")
+	s = strings.TrimSuffix(s, ".blade.php")
+	replacer := strings.NewReplacer("/", "-", ".", "-", "_", "-", " ", "-")
+	return strings.Trim(replacer.Replace(s), "-")
+}
+
 // RegisterDefaultEngines registers built-in adapters for .kiw, .go, .md, .vue,
-// .jsx, .tsx, .astro, and .svelte onto reg.
+// .jsx, .tsx, .astro, .svelte, .blade.php, and Livewire onto reg.
 func RegisterDefaultEngines(reg *RendererRegistry, fsys fs.FS) {
 	if reg == nil {
 		return
@@ -256,6 +366,8 @@ func RegisterDefaultEngines(reg *RendererRegistry, fsys fs.FS) {
 	for _, eng := range []string{"vue", "jsx", "tsx", "astro", "svelte"} {
 		reg.Register(IslandRenderer{EngineName: eng})
 	}
+	reg.Register(BladeRenderer{})
+	reg.Register(LivewireRenderer{})
 }
 
 func defaultRefresh(mode RefreshMode) RefreshMode {
@@ -269,4 +381,6 @@ var (
 	_ Renderer = (*GoUIRenderer)(nil)
 	_ Renderer = MarkdownRenderer{}
 	_ Renderer = IslandRenderer{}
+	_ Renderer = BladeRenderer{}
+	_ Renderer = LivewireRenderer{}
 )

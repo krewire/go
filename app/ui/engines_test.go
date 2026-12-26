@@ -12,16 +12,19 @@ import (
 
 func TestDetectEngineAllSupportedExtensions(t *testing.T) {
 	cases := map[string]string{
-		"home.kiw":            "kiw",
-		"dashboard.go":        "go",
-		"docs/intro.md":       "md",
-		"docs/guide.markdown": "md",
-		"Card.vue":            "vue",
-		"Hero.jsx":            "jsx",
-		"Page.tsx":            "tsx",
-		"Landing.astro":       "astro",
-		"Counter.svelte":      "svelte",
-		"plain":               "",
+		"home.kiw":                   "kiw",
+		"dashboard.go":               "go",
+		"docs/intro.md":              "md",
+		"docs/guide.markdown":        "md",
+		"Card.vue":                   "vue",
+		"Hero.jsx":                   "jsx",
+		"Page.tsx":                   "tsx",
+		"Landing.astro":              "astro",
+		"Counter.svelte":             "svelte",
+		"pages/home.blade.php":       "blade",
+		"Counter.livewire.php":       "livewire",
+		"Counter.livewire.blade.php": "livewire",
+		"plain":                      "",
 	}
 	for name, want := range cases {
 		if got := appui.DetectEngine(name); got != want {
@@ -70,7 +73,7 @@ func TestMultiEngineRendererRegistry(t *testing.T) {
 		t.Fatalf(".md render = (%+v, %v)", mdRes, err)
 	}
 
-	// 4. .vue, .jsx, .tsx, .astro, .svelte (island adapters with extension auto-detection)
+	// 4. .vue, .jsx, .tsx, .astro, .svelte, .blade.php (island adapters with extension auto-detection)
 	for _, tc := range []struct {
 		name   string
 		engine string
@@ -80,6 +83,7 @@ func TestMultiEngineRendererRegistry(t *testing.T) {
 		{"pages/Dashboard.tsx", "tsx"},
 		{"pages/Landing.astro", "astro"},
 		{"components/Counter.svelte", "svelte"},
+		{"pages/welcome.blade.php", "blade"},
 	} {
 		res, err := reg.Render(ctx, appui.View{
 			Name:     tc.name,
@@ -92,6 +96,22 @@ func TestMultiEngineRendererRegistry(t *testing.T) {
 		}
 		if !strings.Contains(res.HTML, `data-engine="`+tc.engine+`"`) || !strings.Contains(res.HTML, `data-component="`+tc.name+`"`) {
 			t.Fatalf("%s unexpected HTML: %s", tc.name, res.HTML)
+		}
+	}
+
+	// 5. Laravel Livewire (.livewire.php / .livewire.blade.php) snapshot envelope
+	lwRes, err := reg.Render(ctx, appui.View{
+		Name:    "components/Counter.livewire.blade.php",
+		Props:   map[string]any{"count": 5},
+		Refresh: appui.RefreshPartial,
+		Meta:    map[string]string{"wire_id": "counter-1"},
+	})
+	if err != nil {
+		t.Fatalf("livewire render error: %v", err)
+	}
+	for _, want := range []string{`wire:id="counter-1"`, `wire:snapshot=`, `data-engine="livewire"`, `count`} {
+		if !strings.Contains(lwRes.HTML, want) {
+			t.Fatalf("livewire HTML missing %q: %s", want, lwRes.HTML)
 		}
 	}
 }

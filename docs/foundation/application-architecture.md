@@ -213,7 +213,7 @@ Controllers and services pass view names and serializable `ViewModel` payloads t
 * **Native SSR Templates (`.kiw`):** Zero-runtime server-side rendering via `pkg.krewire.com/go/app/ui.KiwRenderer` with automatic component catalog resolution and POST-form CSRF token injection.
 * **Declarative Go UI (`.go`):** Flutter-style Go component trees rendered via `pkg.krewire.com/go/app/ui.GoUIRenderer` and `pkg.krewire.com/go/ui/node`.
 * **Safe Markdown Content (`.md` / `.markdown`):** Sanitized Markdown-to-HTML rendering via `pkg.krewire.com/go/app/ui.MarkdownRenderer` and `pkg.krewire.com/go/web/markdown`.
-* **External Component & Island Adapters (`.vue`, `.jsx`, `.tsx`, `.astro`, `.svelte`):** Pluggable `IslandRenderer` adapters invoking custom SSR bridges when configured, or emitting safe progressive `<krewire-island>` hydration envelopes with JSON-serialized props.
+* **External Component & Island Adapters (`.vue`, `.jsx`, `.tsx`, `.astro`, `.svelte`, `.blade.php`, Livewire):** Pluggable `IslandRenderer`, `BladeRenderer` (`.blade.php`), and `LivewireRenderer` (`.livewire.php` / `.livewire.blade.php`) adapters that delegate to real server-side rendering via `HTTPSSRAdapter` (HTTP SSR worker) or `CommandSSRAdapter` (direct executable execution without a shell) when attached via `(*RendererRegistry).AttachSSR`, or emit safe progressive `<krewire-island>` / Livewire `wire:snapshot` hydration envelopes by default.
 
 ### 10.2 Application Phase State Machine (`AppPhase`)
 
