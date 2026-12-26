@@ -240,8 +240,8 @@ To keep downward-only dependencies acyclic and allow developers to consume indiv
 
 | Standalone Library | `go/app/*` Runtime Adapter | Why Both Exist |
 | :--- | :--- | :--- |
-| `go/ui` | `go/app/view` | `go/ui` holds zero-dependency UI primitives (`.kiw`, `components`, `styles`, `node`); `go/app/view` composes `go/ui` + `go/web` + `go/tui` into `RendererRegistry`, SSR bridges, CSRF injection, and HTTP asset mounting (`go/app/ui` remains as a deprecated alias shim for backward compatibility). |
-| `go/tui` | `go/app/term` | `go/tui` holds standalone terminal/CLI/screen primitives; `go/app/term` wires them into `Application` as a `PlatformKernel`, `Runner`, and CLI/prompt helper (`go/app/tui` remains as a deprecated alias shim for backward compatibility). |
+| `go/ui` | `go/app/view` | `go/ui` holds zero-dependency UI primitives (`.kiw`, `components`, `styles`, `node`); `go/app/view` composes `go/ui` + `go/web` + `go/tui` into `RendererRegistry`, SSR bridges, CSRF injection, and HTTP asset mounting. |
+| `go/tui` | `go/app/term` | `go/tui` holds standalone terminal/CLI/screen primitives; `go/app/term` wires them into `Application` as a `PlatformKernel`, `Runner`, and CLI/prompt helper. |
 | `go/data` | `go/app/data` | `go/data` holds ORM/drivers/repositories; `go/app/data` composes DB opening, `MigrateFS`, cache, and storage into `Application`. |
 | `go/config` | `go/app/config` | `go/config` is the generic YAML+ENV loader; `go/app/config` defines the typed `Application` runtime `Config` struct and 12-Factor normalization/projection. |
 | `go/security` | `go/app/security` | `go/security` holds crypto/auth/authz/validation primitives; `go/app/security` wires HTTP guards, DTO binding, and `PolicyGate` into `Application`. |
