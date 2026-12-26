@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-const compNamePattern = `(?:[a-zA-Z_][a-zA-Z0-9_-]*:)?[A-Z][a-zA-Z0-9_]*(?:\.[A-Z][a-zA-Z0-9_]*)*(?::[a-zA-Z0-9_-]+)?`
+const compNamePattern = `(?:component|(?:[a-zA-Z_][a-zA-Z0-9_-]*:)?[A-Z][a-zA-Z0-9_]*(?:\.[A-Z][a-zA-Z0-9_]*)*(?::[a-zA-Z0-9_-]+)?)`
 
 var (
 	selfClosingCompRe = regexp.MustCompile(`(?s)<(` + compNamePattern + `)([^>]*?)\s*/>`)
@@ -71,6 +71,12 @@ func desugarComponentScoped(name, attrStr, bodyContent, raw string, loopVars map
 	var dictPairs []string
 	cleanAttr := attrStr
 	var hydrateMode string
+	isDynamicTag := name == "component" || name == "Dynamic" || name == "ui:Dynamic"
+	dynamicTarget := ""
+	dynamicIsExpr := false
+	dynamicFallback := ""
+	dynamicFallbackIsExpr := false
+	dynamicPropsExpr := ""
 	if trimmedAttr != "" {
 		punned := punnedPropRe.FindAllStringSubmatch(attrStr, -1)
 		for _, pm := range punned {
@@ -200,6 +206,22 @@ func desugarComponentScoped(name, attrStr, bodyContent, raw string, loopVars map
 			if !isExpr {
 				val = html.UnescapeString(val)
 			}
+			if isDynamicTag && key == "is" {
+				dynamicTarget = val
+				dynamicIsExpr = isExpr
+				call.Name = val
+				call.Dynamic = true
+				continue
+			}
+			if isDynamicTag && key == "fallback" {
+				dynamicFallback = val
+				dynamicFallbackIsExpr = isExpr
+				continue
+			}
+			if isDynamicTag && key == "props" && isExpr {
+				dynamicPropsExpr = val
+				continue
+			}
 			call.Props[key] = val
 			if isExpr {
 				dictPairs = append(dictPairs, fmt.Sprintf("%q %s", key, val))
@@ -245,6 +267,69 @@ func desugarComponentScoped(name, attrStr, bodyContent, raw string, loopVars map
 		}
 	}
 
+	if isDynamicTag && dynamicTarget != "" {
+		call.Dynamic = true
+		call.Name = dynamicTarget
+
+		buildCall := func(targetArg string) string {
+			if dynamicPropsExpr != "" && len(dictPairs) == 0 {
+				if hydrateMode != "" || frameworkMode != "" {
+					if hydrateMode == "" {
+						hydrateMode = "load"
+					}
+					return fmt.Sprintf(`{{mount %s %q %s}}`, targetArg, hydrateMode, dynamicPropsExpr)
+				}
+				return fmt.Sprintf(`{{component %s %s}}`, targetArg, dynamicPropsExpr)
+			}
+			if hydrateMode != "" || frameworkMode != "" {
+				if hydrateMode == "" {
+					hydrateMode = "load"
+				}
+				mountHelper := "mount"
+				if frameworkMode == "svelte" {
+					mountHelper = "mountSvelte"
+				} else if frameworkMode == "vue" {
+					mountHelper = "mountVue"
+				}
+				if len(dictPairs) == 0 {
+					return fmt.Sprintf(`{{%s %s %q (dict)}}`, mountHelper, targetArg, hydrateMode)
+				}
+				return fmt.Sprintf(`{{%s %s %q (dict %s)}}`, mountHelper, targetArg, hydrateMode, strings.Join(dictPairs, " "))
+			}
+			if len(dictPairs) == 0 {
+				return fmt.Sprintf(`{{component %s}}`, targetArg)
+			}
+			return fmt.Sprintf(`{{component %s (dict %s)}}`, targetArg, strings.Join(dictPairs, " "))
+		}
+
+		fallbackClause := ""
+		if dynamicFallback != "" {
+			fbArg := fmt.Sprintf("%q", dynamicFallback)
+			if dynamicFallbackIsExpr {
+				fbArg = dynamicFallback
+			}
+			fallbackClause = fmt.Sprintf(`{{else}}%s`, buildCall(fbArg))
+		}
+
+		if dynamicIsExpr {
+			targetExpr := dynamicTarget
+			if strings.Contains(targetExpr, "?") {
+				if _, ok := desugarTernaryExpr(targetExpr, loopVars); ok {
+					parts := strings.SplitN(targetExpr, "?", 2)
+					cond := desugarInfixExpr(strings.TrimSpace(parts[0]), loopVars)
+					branches := strings.SplitN(parts[1], ":", 2)
+					if len(branches) == 2 {
+						tExpr := dynamicBranchExpr(branches[0], loopVars)
+						fExpr := dynamicBranchExpr(branches[1], loopVars)
+						return fmt.Sprintf(`{{if %s}}%s{{else}}%s{{end}}`, cond, buildCall(tExpr), buildCall(fExpr)), call
+					}
+				}
+			}
+			return fmt.Sprintf(`{{if %s}}%s%s{{end}}`, targetExpr, buildCall(targetExpr), fallbackClause), call
+		}
+		return buildCall(fmt.Sprintf("%q", dynamicTarget)), call
+	}
+
 	if frameworkMode != "" || hydrateMode != "" {
 		if hydrateMode == "" {
 			hydrateMode = "load"
@@ -272,6 +357,14 @@ func desugarComponentScoped(name, attrStr, bodyContent, raw string, loopVars map
 		return fmt.Sprintf(`{{component %q}}`, name), call
 	}
 	return fmt.Sprintf(`{{component %q (dict %s)}}`, name, strings.Join(dictPairs, " ")), call
+}
+
+func dynamicBranchExpr(raw string, loopVars map[string]bool) string {
+	s := strings.TrimSpace(raw)
+	if (strings.HasPrefix(s, "'") && strings.HasSuffix(s, "'")) || (strings.HasPrefix(s, `"`) && strings.HasSuffix(s, `"`)) {
+		return fmt.Sprintf("%q", strings.Trim(s, `'"`))
+	}
+	return toGoField(s, loopVars)
 }
 
 func findMatchingCloseTag(s, tagName string) int {

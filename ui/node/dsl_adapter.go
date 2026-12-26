@@ -42,6 +42,15 @@ type kiwComponentNode struct {
 	children []Node
 }
 
+// Dynamic embeds a component selected at runtime by name, falling back to
+// fallbackName when name is empty.
+func Dynamic(name, fallbackName string, props map[string]any, children ...Node) Node {
+	if name == "" {
+		name = fallbackName
+	}
+	return Kiw(name, props, children...)
+}
+
 // Kiw embeds a .kiw DSL component into a Go Node tree by component name.
 // This implements the Go ↔ .kiw interoperability contract defined in ADR-K7P9L.
 func Kiw(name string, props map[string]any, children ...Node) Node {

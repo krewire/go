@@ -71,6 +71,7 @@ type ScriptBlock struct {
 // or <Name ... /> with optional hydration directives.
 type ComponentCall struct {
 	Name      string            `json:"name"`
+	Dynamic   bool              `json:"dynamic,omitempty"`
 	Hydrate   string            `json:"hydrate,omitempty"`
 	Framework string            `json:"framework,omitempty"`
 	Props     map[string]string `json:"props,omitempty"`
