@@ -1,21 +1,15 @@
----
-name: AuthLayout
-description: "Universal authentication layout and branding chrome for Krewire ID"
----
-{{define "head"}}
+<!-- AuthLayout.kiw: Krewire ID shared auth layout (head, brand, footer) -->
 <!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{ .Title }} — <if={brandName}>{{ .BrandName }}<else>Krewire ID</if></title>
+  <title>{title} — <if={brandName}>{brandName}<else>Krewire ID</if></title>
   <link rel="stylesheet" href="/assets/krewire.css">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="alternate icon" href="/favicon.ico">
 </head>
-</if>
-
-{{define "brand"}}
+<!-- PARTIAL:brand -->
 <div class="brand-wrapper">
   <span class="brand-symbol">
     <svg class="brand-logo-svg" viewBox="0 0 1254 1254" fill="currentColor" aria-hidden="true">
@@ -27,13 +21,11 @@ description: "Universal authentication layout and branding chrome for Krewire ID
     </svg>
   </span>
   <div class="brand-identity">
-    <a href="/" class="brand-name" style="text-decoration:none;"><if={brandName}>{{ .BrandName }}<else>Krewire</if></a>
+    <a href="/" class="brand-name" style="text-decoration:none;"><if={brandName}>{brandName}<else>Krewire</if></a>
     <span class="brand-badge">ID</span>
   </div>
 </div>
-</if>
-
-{{define "footer"}}
+<!-- PARTIAL:footer -->
 <div class="security-badge">
   <svg class="security-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
     <path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
@@ -43,4 +35,3 @@ description: "Universal authentication layout and branding chrome for Krewire ID
 <div class="login-footer">
   &copy; 2026 Krewire. All rights reserved.
 </div>
-</if>

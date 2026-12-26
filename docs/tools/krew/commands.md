@@ -227,7 +227,7 @@ krew auth logout
 ## 2. Inspect Commands
 
 ### `krew version`
-Prints CLI, ecosystem version, Go runtime, and the verified build signature (`build with krewire`).
+Prints CLI, ecosystem version, Go runtime, and the verified build signature (`Built with Krewire`).
 ```bash
 krew version
 ```
@@ -303,8 +303,8 @@ krew bench --json
 
 ### `krew build [flags]`
 Builds the project according to its detected capabilities:
-- `site` / `book` $\rightarrow$ Compiles static assets into `.krewire/build`.
-- `app` / `cli` / `service` / `worker` / `gateway` $\rightarrow$ Compiles standalone Go binary with embedded `-ldflags` signature (`build with krewire`).
+- `site` / `book` $\rightarrow$ Compiles static assets into `.krewire/build` and stamps 8-char SHA-256 content hashes (`?v=<hash>`) onto local CSS, JS, image, font, and icon URLs.
+- `app` / `cli` / `service` / `worker` / `gateway` $\rightarrow$ Compiles standalone Go binary with embedded `-ldflags` signature (`Built with Krewire`).
 - `infra` $\rightarrow$ Compiles and plans infrastructure state.
 
 **Flags:**
@@ -347,7 +347,7 @@ krew serve --addr :3000
 ### `krew run [task|file.go] [-- args]`
 Runs once, without watching files: executes the application or CLI binary, a standalone Go script, or a named task from directory conventions. On a site or book project it explains the alternatives (`krew dev`, or `krew build` then `krew serve`).
 - **Process Bridge**: Passes through standard input (`os.Stdin`), allowing Node.js `child_process` or Laravel Symfony `Process` to stream JSON IPC directly to/from the running binary.
-- **Signature Injection**: Compiles with canonical `build with krewire` ldflags.
+- **Signature Injection**: Compiles with canonical `Built with Krewire` ldflags.
 ```bash
 krew run                 # Run project binary
 krew run script.go       # Run standalone script with project environment

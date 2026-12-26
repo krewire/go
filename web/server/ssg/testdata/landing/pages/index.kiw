@@ -6,7 +6,7 @@ layout: Base
 <section class="hero">
   <h1>{title}</h1>
   <p>{description}</p>
-  {{component "Badge" "fast"}}
+  <Badge>fast</Badge>
 </section>
 
 <style>

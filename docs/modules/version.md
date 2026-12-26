@@ -39,7 +39,7 @@ type Version struct {
 - **`AllDeprecations() []DeprecationNotice`**: Returns active API and template deprecation notices with removal targets and replacements.
 - **`(Version).CompatibleRange() string` / `(Version).NextBreakingVersion() Version`**: Computes the semver-compatible range and next breaking version boundary.
 - **`CheckGoToolchain(goVer, minVer string) error`**: Validates that the active Go toolchain satisfies `MinGoVersion`.
-- **`BuildSignature() string`**: Returns the compile-time ecosystem build signature watermark (default: `"build with krewire"`).
+- **`BuildSignature() string`**: Returns the compile-time ecosystem build signature watermark (default: `"Built with Krewire"`).
 
 ---
 

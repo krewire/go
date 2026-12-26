@@ -63,7 +63,7 @@ $ krew info
 ─ Environment ─────────────────────────────────
   CLI              kiw v0.1.0
   Ecosystem        Krewire v0.1.0 (dev)
-  Signature        build with krewire
+  Signature        Built with Krewire
   Go               go1.27.1 (linux/amd64)
 
 ─ Project ────────────────────────────────────

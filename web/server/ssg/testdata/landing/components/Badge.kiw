@@ -1,4 +1,4 @@
-<span class="badge">{{.}}</span>
+<span class="badge">{body}</span>
 <style>
 .badge { background: var(--primary); padding: 0.2rem 0.5rem; border-radius: 0.3rem; }
 </style>
