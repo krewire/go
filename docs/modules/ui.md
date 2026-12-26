@@ -53,5 +53,9 @@ func RenderUserProfileCard(username string) string {
 - **Scalable (S3)**: Components follow the "Copy & Own" model or direct Go module imports.
 - **Complete Interactive Catalog**: Includes `Alert`, `Form`, `Input`, `Select`, `Radio`, `Checkbox`, `Checklist`, `Toast`, `Toaster`, `Confirm`, `Dialog`, `Modal`, `Drawer`, `Navbar`, `Sidebar`, and `Footer`.
 - **Canonical `.kiw` Syntax**: Only tag-style `<if={...}>`, `<else if={...}>`, `<else>`, `</if>` and `<for item in={...}>...</for>` control-flow syntax is supported (legacy `{{if}}`, `{{range}}`, `{#if}`, `{#each}`, `{#for}` syntax has been removed; `kiw.LintDeprecations` flags any leftover uses).
+- **`.kiw` Naming Convention** (enforced by `krew lint`):
+  - `components/`, `layouts/`, `templates/`: **PascalCase** (`Button.kiw`, `AuthLayout.kiw`, `App.kiw`) because they define reusable template symbols.
+  - `pages/`: **kebab-case** (`index.kiw`, `404.kiw`, `device-login.kiw`, `admin-dashboard.kiw`) because they map directly to URL routes.
+- **Built-in Reactive Directives**: `pkg.krewire.com/go/ui/ts` embeds declarative client reactivity (`data`, `show`, `text`, `html`, `effect`, `bind`/`:`, `on`/`@`, `model`, `if`, `for`) so apps do not need ad-hoc DOM scripts for tabs, toggles, or forms.
 - **Standalone Go Renderer**: `components.NewRenderer(extraFuncs)` compiles all 107 embedded `.kiw` components for any standard `html/template` Go application, supporting nested components and dynamic Go expressions inside component bodies and loops.
 - **Hidden Scrollbars by Default**: `Code`, `CodeWindow`, and `Terminal` hide scrollbars by default (`scrollbar-width: none`, `-ms-overflow-style: none`, and `::-webkit-scrollbar { display: none; width: 0; height: 0; }`) while preserving horizontal scrolling.
