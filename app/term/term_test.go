@@ -70,8 +70,19 @@ func TestTermKernelRouterMiddlewareAndView(t *testing.T) {
 		t.Fatalf("expected panic written to ErrOut, got %q", errOut.String())
 	}
 
-	// Unknown command returns ErrCommandNotFound
-	if err := k.Execute(context.Background(), []string{"missing"}); !errors.Is(err, appterm.ErrCommandNotFound) {
-		t.Fatalf("expected ErrCommandNotFound, got %v", err)
+	// Unknown command returns ErrCommandNotFound with go/tui suggestion
+	if err := k.Execute(context.Background(), []string{"gret"}); !errors.Is(err, appterm.ErrCommandNotFound) || !strings.Contains(err.Error(), "greet") {
+		t.Fatalf("expected ErrCommandNotFound with suggestion greet, got %v", err)
+	}
+
+	// Screen buffer integration from go/tui/screen
+	sc := (&appterm.Context{Out: &out}).Screen(20, 3)
+	if sc == nil {
+		t.Fatal("expected non-nil tui/screen.Screen")
+	}
+
+	// Adapter into go/tui/core.App
+	if tuiApp := k.AsTUIApp("1.0.0", "demo"); tuiApp == nil {
+		t.Fatal("expected non-nil tui/core.App")
 	}
 }

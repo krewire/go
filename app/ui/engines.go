@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -10,6 +11,9 @@ import (
 	"strings"
 	"sync"
 
+	"pkg.krewire.com/go/tui"
+	"pkg.krewire.com/go/tui/core/prompt"
+	tueterm "pkg.krewire.com/go/tui/term"
 	"pkg.krewire.com/go/ui/node"
 	"pkg.krewire.com/go/web/markdown"
 )
@@ -420,9 +424,25 @@ func (t *TUIRenderer) Render(_ context.Context, view View) (RenderResult, error)
 		return RenderResult{HTML: v, ContentType: "text/plain; charset=utf-8", State: data, Refresh: defaultRefresh(view.Refresh), Fragment: view.Fragment}, nil
 	case []byte:
 		return RenderResult{HTML: string(v), ContentType: "text/plain; charset=utf-8", State: data, Refresh: defaultRefresh(view.Refresh), Fragment: view.Fragment}, nil
+	case tui.Result:
+		out, err := tui.RenderJSON(v)
+		if err != nil {
+			return RenderResult{}, err
+		}
+		return RenderResult{HTML: string(out) + "\n", ContentType: "application/json; charset=utf-8", State: data, Refresh: defaultRefresh(view.Refresh), Fragment: view.Fragment}, nil
+	case []prompt.Card:
+		var buf bytes.Buffer
+		p := &prompt.IO{Out: &buf, Term: tueterm.NewTerminal()}
+		p.Cards(v)
+		return RenderResult{HTML: buf.String(), ContentType: "text/plain; charset=utf-8", State: data, Refresh: defaultRefresh(view.Refresh), Fragment: view.Fragment}, nil
+	case func(p *prompt.IO):
+		var buf bytes.Buffer
+		p := &prompt.IO{Out: &buf, Term: tueterm.NewTerminal()}
+		v(p)
+		return RenderResult{HTML: buf.String(), ContentType: "text/plain; charset=utf-8", State: data, Refresh: defaultRefresh(view.Refresh), Fragment: view.Fragment}, nil
 	default:
 		if data != nil {
-			b, err := json.MarshalIndent(data, "", "  ")
+			b, err := tui.RenderJSON(data)
 			if err != nil {
 				return RenderResult{}, err
 			}

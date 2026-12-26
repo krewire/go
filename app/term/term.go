@@ -5,8 +5,8 @@ package term
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
+	"flag"
 	"fmt"
 	"io"
 	"log/slog"
@@ -15,7 +15,10 @@ import (
 
 	"pkg.krewire.com/go/core/runner"
 	"pkg.krewire.com/go/core/service"
+	"pkg.krewire.com/go/tui"
+	tcore "pkg.krewire.com/go/tui/core"
 	"pkg.krewire.com/go/tui/core/prompt"
+	tuiscreen "pkg.krewire.com/go/tui/screen"
 	tueterm "pkg.krewire.com/go/tui/term"
 )
 
@@ -38,12 +41,14 @@ type Command struct {
 	Handler CommandHandler
 }
 
-// Context carries normalized command arguments, parsed flags, I/O streams,
-// terminal capabilities, prompt helpers, and the view renderer.
+// Context carries normalized command arguments, parsed flags, output mode,
+// I/O streams, terminal capabilities, prompt/screen helpers from go/tui, and
+// the view renderer.
 type Context struct {
 	Command      string
 	Args         []string
 	Flags        map[string]string
+	Mode         tui.OutputMode
 	In           io.Reader
 	Out          io.Writer
 	ErrOut       io.Writer
@@ -81,14 +86,28 @@ func (c *Context) Println(args ...any) error {
 	return err
 }
 
-// JSON encodes v as formatted JSON to Out.
+// JSON encodes v to Out using pkg.krewire.com/go/tui.WriteJSON.
 func (c *Context) JSON(v any) error {
 	if c == nil || c.Out == nil {
 		return nil
 	}
-	enc := json.NewEncoder(c.Out)
-	enc.SetIndent("", "  ")
-	return enc.Encode(v)
+	return tui.WriteJSON(c.Out, v)
+}
+
+// Result emits a structured pkg.krewire.com/go/tui.Result envelope to Out.
+func (c *Context) Result(res tui.Result) error {
+	if c == nil || c.Out == nil {
+		return nil
+	}
+	return tui.WriteJSON(c.Out, res)
+}
+
+// Screen returns a double-buffered pkg.krewire.com/go/tui/screen.Screen bound to Out.
+func (c *Context) Screen(width, height int) *tuiscreen.Screen {
+	if c == nil || c.Out == nil {
+		return nil
+	}
+	return tuiscreen.NewBufferScreen(c.Out, width, height)
 }
 
 // View renders a named TUI view through the attached view renderer and writes it to Out.
@@ -211,8 +230,27 @@ func (h DefaultErrorHandler) Handle(c *Context, err error) {
 		h.Logger.Error("term command error", "command", c.Command, "error", err.Error())
 	}
 	if c != nil && c.ErrOut != nil {
-		_, _ = fmt.Fprintf(c.ErrOut, "error: %s\n", err.Error())
+		_, _ = fmt.Fprintf(c.ErrOut, "error: %s\n", tui.Sanitize(err.Error()))
 	}
+}
+
+// AsTUIApp adapts all registered commands onto a pkg.krewire.com/go/tui/core.App
+// so flag parsing, help rendering, and POSIX exit codes reuse go/tui directly.
+func (k *Kernel) AsTUIApp(version, summary string) *tcore.App {
+	app := tcore.NewApp(k.AppName, version)
+	if summary != "" {
+		app.WithDescription(summary)
+	}
+	for _, cmd := range k.Router.Commands() {
+		c := cmd
+		app.Command(tcore.NewCommand(c.Name, c.Summary, nil, func(fs *flag.FlagSet) tcore.ExitCode {
+			if err := k.Execute(context.Background(), append([]string{c.Name}, fs.Args()...)); err != nil {
+				return tcore.ExitCodeFailure
+			}
+			return tcore.ExitCodeSuccess
+		}))
+	}
+	return app
 }
 
 // Options configures a terminal Kernel.
@@ -309,6 +347,7 @@ func (k *Kernel) Execute(ctx context.Context, args []string) error {
 		Command:  cmdName,
 		Args:     positional,
 		Flags:    flags,
+		Mode:     tui.ActiveOutputMode(),
 		In:       k.In,
 		Out:      k.Out,
 		ErrOut:   k.ErrOut,
@@ -327,6 +366,9 @@ func (k *Kernel) Execute(ctx context.Context, args []string) error {
 			return k.printHelp(c)
 		}
 		err := fmt.Errorf("%w: %q", ErrCommandNotFound, cmdName)
+		if hint := k.suggestCommand(cmdName); hint != "" {
+			err = fmt.Errorf("%w (did you mean %q?)", err, hint)
+		}
 		k.ErrorHandler.Handle(c, err)
 		return err
 	}
@@ -356,6 +398,15 @@ func (k *Kernel) Execute(ctx context.Context, args []string) error {
 		k.ErrorHandler.Handle(c, runErr)
 	}
 	return runErr
+}
+
+func (k *Kernel) suggestCommand(input string) string {
+	cmds := k.Router.Commands()
+	names := make([]string, 0, len(cmds))
+	for _, c := range cmds {
+		names = append(names, c.Name)
+	}
+	return tui.Suggest(input, names)
 }
 
 func (k *Kernel) printHelp(c *Context) error {

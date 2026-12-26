@@ -7,6 +7,8 @@ import (
 	"testing/fstest"
 
 	appui "pkg.krewire.com/go/app/ui"
+	"pkg.krewire.com/go/tui"
+	"pkg.krewire.com/go/tui/core/prompt"
 	"pkg.krewire.com/go/ui/node"
 )
 
@@ -113,5 +115,15 @@ func TestMultiEngineRendererRegistry(t *testing.T) {
 		if !strings.Contains(lwRes.HTML, want) {
 			t.Fatalf("livewire HTML missing %q: %s", want, lwRes.HTML)
 		}
+	}
+
+	// 6. Terminal UI (.tui) reusing go/tui.Result and go/tui/core/prompt.Card
+	resTUI, err := reg.Render(ctx, appui.View{Name: "status.tui", Data: tui.ResultOK(map[string]string{"state": "ready"})})
+	if err != nil || !strings.Contains(resTUI.HTML, `"ready"`) {
+		t.Fatalf(".tui tui.Result render = (%+v, %v)", resTUI, err)
+	}
+	cardTUI, err := reg.Render(ctx, appui.View{Name: "cards.tui", Data: []prompt.Card{{Label: "Nodes", Value: "12"}}})
+	if err != nil || !strings.Contains(cardTUI.HTML, "Nodes") || !strings.Contains(cardTUI.HTML, "12") {
+		t.Fatalf(".tui prompt.Card render = (%+v, %v)", cardTUI, err)
 	}
 }
