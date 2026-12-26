@@ -37,20 +37,24 @@
   color: var(--secondary-content, #1c1917);
 }
 .badge-accent {
-  background: var(--accent, #FF3B2E);
-  color: #ffffff;
+  background: var(--accent, #15803D);
+  color: var(--accent-content, #FFFFFF);
+}
+.badge-info {
+  background: var(--info, #0EA5E9);
+  color: var(--info-content, #FFFFFF);
 }
 .badge-success {
-  background: var(--success, #10b981);
-  color: var(--primary-content, #1c1917);
+  background: var(--success, #22C55E);
+  color: var(--success-content, #052E16);
 }
 .badge-warning {
-  background: var(--warning, #ffb703);
-  color: #1c1917;
+  background: var(--warning, #F59E0B);
+  color: var(--warning-content, #1C1917);
 }
 .badge-error {
-  background: var(--error, #FF3B2E);
-  color: #ffffff;
+  background: var(--error, #F43F5E);
+  color: var(--error-content, #FFFFFF);
 }
 
 .badge-dot {

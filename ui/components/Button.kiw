@@ -144,19 +144,19 @@ a.btn-secondary:hover:not(:disabled):not([aria-disabled="true"]) {
 }
 
 .btn-accent, a.btn-accent {
-  background: var(--accent, #FF3B2E);
-  color: #ffffff !important;
+  background: var(--accent, #15803D);
+  color: var(--accent-content, #FFFFFF) !important;
 }
 .btn-accent:hover:not(:disabled):not([aria-disabled="true"]),
 a.btn-accent:hover:not(:disabled):not([aria-disabled="true"]) {
-  background: #e02f23;
-  color: #ffffff !important;
+  background: var(--accent-hover, #166534);
+  color: var(--accent-content, #FFFFFF) !important;
 }
 
 .btn-error, a.btn-error,
 .btn-danger, a.btn-danger {
-  background: var(--error, #FF3B2E);
-  color: #ffffff !important;
+  background: var(--error, #F43F5E);
+  color: var(--error-content, #FFFFFF) !important;
 }
 
 .btn-outline, a.btn-outline {

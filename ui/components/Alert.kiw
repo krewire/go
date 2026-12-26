@@ -89,19 +89,30 @@
 }
 
 .alert-info {
-  background: color-mix(in srgb, var(--secondary, #00D1C1) 12%, var(--bg, #fafaf9));
-  border-color: color-mix(in srgb, var(--secondary, #00D1C1) 40%, var(--border));
+  background: color-mix(in srgb, var(--info, #0EA5E9) 12%, var(--bg, #fafaf9));
+  border-color: color-mix(in srgb, var(--info, #0EA5E9) 35%, var(--border));
+  border-left-color: var(--info, #0EA5E9);
 }
+.alert-info .alert-icon { color: var(--info, #0EA5E9); }
+
 .alert-success {
-  background: color-mix(in srgb, var(--success, #10b981) 14%, var(--bg, #fafaf9));
-  border-color: color-mix(in srgb, var(--success, #10b981) 40%, var(--border));
+  background: color-mix(in srgb, var(--success, #22C55E) 12%, var(--bg, #fafaf9));
+  border-color: color-mix(in srgb, var(--success, #22C55E) 35%, var(--border));
+  border-left-color: var(--success, #22C55E);
 }
+.alert-success .alert-icon { color: var(--success, #22C55E); }
+
 .alert-warning {
-  background: color-mix(in srgb, var(--warning, #ffb703) 16%, var(--bg, #fafaf9));
-  border-color: color-mix(in srgb, var(--warning, #ffb703) 40%, var(--border));
+  background: color-mix(in srgb, var(--warning, #F59E0B) 14%, var(--bg, #fafaf9));
+  border-color: color-mix(in srgb, var(--warning, #F59E0B) 38%, var(--border));
+  border-left-color: var(--warning, #F59E0B);
 }
+.alert-warning .alert-icon { color: var(--warning, #F59E0B); }
+
 .alert-error {
-  background: color-mix(in srgb, var(--error, #FF3B2E) 12%, var(--bg, #fafaf9));
-  border-color: color-mix(in srgb, var(--error, #FF3B2E) 40%, var(--border));
+  background: color-mix(in srgb, var(--error, #F43F5E) 12%, var(--bg, #fafaf9));
+  border-color: color-mix(in srgb, var(--error, #F43F5E) 38%, var(--border));
+  border-left-color: var(--error, #F43F5E);
 }
+.alert-error .alert-icon { color: var(--error, #F43F5E); }
 </style>
