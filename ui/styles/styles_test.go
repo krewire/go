@@ -68,3 +68,16 @@ func TestStylesheetContainsCoreTokens(t *testing.T) {
 		}
 	}
 }
+
+func TestButtonSizeClassesShareBaseBorderRadius(t *testing.T) {
+	for _, rule := range []string{
+		".btn-xs { padding: 0.25rem 0.5rem; font-size: 0.75rem; }",
+		".btn-sm { padding: 0.375rem 0.75rem; font-size: 0.8125rem; }",
+		".btn-md { padding: 0.5rem 1rem; font-size: 0.875rem; }",
+		".btn-lg { padding: 0.625rem 1.25rem; font-size: 1rem; }",
+	} {
+		if !strings.Contains(styles.CSS, rule) {
+			t.Errorf("expected uniform button size rule without border-radius override: %s", rule)
+		}
+	}
+}
