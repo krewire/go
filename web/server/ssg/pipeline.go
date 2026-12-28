@@ -14,8 +14,6 @@ import (
 	"regexp"
 	"sort"
 	"strings"
-
-	"golang.org/x/image/draw"
 )
 
 // PipelineRule configures the transforms applied to assets whose path matches
@@ -203,7 +201,7 @@ func resizeImage(img image.Image, r PipelineRule) image.Image {
 			y0 := b.Min.Y + (srcH-cropH)/2
 			srcRect := image.Rect(x0, y0, x0+cropW, y0+cropH)
 			dst := image.NewNRGBA(image.Rect(0, 0, dstW, dstH))
-			draw.CatmullRom.Scale(dst, dst.Bounds(), img, srcRect, draw.Over, nil)
+			catmullRomScale(dst, img, srcRect)
 			return dst
 		}
 	}
@@ -217,7 +215,7 @@ func resizeImage(img image.Image, r PipelineRule) image.Image {
 
 func scaleImage(img image.Image, w, h int) image.Image {
 	dst := image.NewNRGBA(image.Rect(0, 0, w, h))
-	draw.CatmullRom.Scale(dst, dst.Bounds(), img, img.Bounds(), draw.Over, nil)
+	catmullRomScale(dst, img, img.Bounds())
 	return dst
 }
 

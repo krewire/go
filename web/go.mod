@@ -7,7 +7,6 @@ require (
 	github.com/krewire/ui/css v0.1.0
 	github.com/krewire/ui/ts v0.1.0
 	github.com/krewire/ui/web v0.1.0
-	golang.org/x/image v0.49.0
 	gopkg.in/yaml.v3 v3.0.1
 	pkg.krewire.com/go/async v0.1.0
 	pkg.krewire.com/go/config v0.1.0
