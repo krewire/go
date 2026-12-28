@@ -10,7 +10,6 @@ require (
 )
 
 require (
-	github.com/chai2010/webp v1.4.0 // indirect
 	github.com/kr/pretty v0.1.0 // indirect
 	github.com/krewire/ui/css v0.1.0 // indirect
 	github.com/krewire/ui/ts v0.1.0 // indirect

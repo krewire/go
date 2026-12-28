@@ -3,7 +3,6 @@ module pkg.krewire.com/go/web
 go 1.27.3
 
 require (
-	github.com/chai2010/webp v1.4.0
 	github.com/krewire/ui/css v0.1.0
 	github.com/krewire/ui/ts v0.1.0
 	github.com/krewire/ui/web v0.1.0

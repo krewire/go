@@ -4,11 +4,13 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"image"
 	_ "image/gif"
 	"image/jpeg"
 	"image/png"
+	"log/slog"
 	"path"
 	"path/filepath"
 	"regexp"
@@ -147,14 +149,28 @@ func transform(name string, body []byte, rule PipelineRule) ([]assetOutput, erro
 	}
 	if contains(rule.Use, "webp") {
 		out, err := encodeWebp(base, rule.Quality)
-		if err != nil {
+		switch {
+		case errors.Is(err, errWebPEncoderUnavailable):
+			// Without cwebp the asset keeps its original format: the WebP
+			// variant is skipped and the original is emitted even when
+			// the rule set original: false.
+			slog.Warn("ssg: webp output skipped, keeping the original format: cwebp (libwebp) not found on PATH", "asset", name)
+			if !keepOriginal {
+				p := name
+				if hashIt {
+					p = fingerprint(p, base)
+				}
+				outs = append(outs, assetOutput{Path: p, Content: base})
+			}
+		case err != nil:
 			return nil, fmt.Errorf("webp: %w", err)
+		default:
+			p := swapExt(name, ".webp")
+			if hashIt {
+				p = fingerprint(p, out)
+			}
+			outs = append(outs, assetOutput{Path: p, Content: out})
 		}
-		p := swapExt(name, ".webp")
-		if hashIt {
-			p = fingerprint(p, out)
-		}
-		outs = append(outs, assetOutput{Path: p, Content: out})
 	}
 	if contains(rule.Use, "avif") {
 		return nil, fmt.Errorf("avif encoding requires an external encoder dependency (not bundled; see KWF-DR5YU follow-up)")
