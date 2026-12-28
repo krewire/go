@@ -21,7 +21,7 @@ Every agent task moves through six deterministic stages:
 4. **Implement (Atomic Code Changes)**:
    - Modify or create files using specialized agents (`builder`, `decomposer`). Follow idiomatic Go conventions, downward-only dependencies, and the Single Responsibility Principle.
 5. **Verify (Quality Gates Checklist)**:
-   - Execute formatting (`gofmt`), static analysis (`go vet`), unit tests (`go test ./...`), and pure-Go build (`CGO_ENABLED=0 go build ./...`).
+   - Execute formatting (`gofmt`), static analysis (`go vet`), unit tests (`go test ./...`), and Go-first build (`CGO_ENABLED=0 go build ./...`).
 6. **Summarize (Deterministic Feedback)**:
    - Provide a clear, structured summary citing updated files, passing tests, and follow-up recommendations.
 
@@ -58,7 +58,7 @@ Before an agent considers any task complete, all four gates must pass:
    ```bash
    go test -v ./... # All tests and architectural guards must pass
    ```
-4. **Pure-Go Build Gate**:
+4. **Go-First Build Gate**:
    ```bash
    CGO_ENABLED=0 go build ./... # Must compile cleanly without CGO
    ```

@@ -13,7 +13,7 @@ The ecosystem spans twelve active repositories (8 public, 4 private). Visibility
 1. **`krewire`** (Core Monorepo): 17 modular domain modules without root `go.mod`, standard library and first-party code only (plus approved official drivers; see the [Dependency Policy](./dependency-policy.md)), CGO-free, autonomous AI engine at `ai`, `apps/`, `templates/`.
 2. **`hub`**: Public Port & Adapter repository for third-party integrations, external database drivers (`hub/sqlite`, `hub/postgres`, `hub/mysql`, `hub/redis`), and frontend compiler adapters (`hub/svelte`, `hub/tailwind`, `hub/vue`) (`github.com/krewire/hub`).
 3. **`krew`**: Unified developer toolchain, CLI driver, and autonomous AI agent runtime (`github.com/krewire/krew`).
-4. **`tui`**: Lightweight, pure-Go TUI framework and terminal primitives with zero external dependencies (`github.com/krewire/tui`).
+4. **`tui`**: Lightweight, Go-first TUI framework and terminal primitives with minimal dependencies (`github.com/krewire/tui`).
 5. **`ui`**: clean, modern `.kiw` design system, component catalog, and Model C package distribution (`github.com/krewire/ui`).
 6. **`cloud`**: Private enterprise hybrid PaaS engine, runner supervisor, and multi-tenant control plane (`github.com/krewire/cloud`).
 7. **`auth`**: Private enterprise identity, Single Sign-On (OIDC/SAML2), MFA (TOTP), and hierarchical RBAC platform (`github.com/krewire/auth`).
@@ -21,7 +21,6 @@ The ecosystem spans twelve active repositories (8 public, 4 private). Visibility
 9. **`internal`**: Private documentation hub and credential documents store: Architecture Decision Records (ADRs), roadmaps, contributor guides, and credential documents (`github.com/krewire/internal`).
 10. **`krewire.com`**: Public marketing and documentation website built with the `site` workload (`github.com/krewire/krewire.com`).
 11. **`krewire.github.io`**: Community launchpad, release distribution hub, contributor portal, and sponsorship information hub (`github.com/krewire/krewire.github.io`).
-12. **`agent`**: Autonomous AI agent engine, multi-provider LLM integrations, and SDLC governance runtime (`github.com/krewire/agent`).
 
 ---
 
@@ -60,7 +59,7 @@ krewire/
 ├── markdown/             # Markdown parsing & rendering with link prefixing
 ├── model/                # Declarative domain models, workload matrix, scopes, tiers, opt-in rules
 ├── observe/              # Cross-workload observability contract (W3C trace, metrics, probes)
-├── orm/                  # Pure-Go multi-driver ORM & SQL query builder
+├── orm/                  # Go-First multi-driver ORM & SQL query builder
 ├── resilience/           # Retry policies with exponential backoff & circuit breakers
 ├── router/               # High-performance HTTP request routing
 ├── runtime/              # WebAssembly client runtime (VDOM, mounting, widgets)
@@ -104,7 +103,7 @@ flowchart TD
         Driver["krew"]
     end
 
-    subgraph L3 ["Layer 3: Krewire Framework"]
+    subgraph L3 ["Layer 3: Krewire Docs & App Runtime (krewire/, go/app, ts/app)"]
         Framework["krewire · @krewire/framework"]
     end
 
@@ -134,8 +133,8 @@ flowchart TD
 ### 3.2. Layer Membership (generated)
 
 The canonical layer membership, rules, and exceptions live in the machine-readable contract
-[`conformance/architecture.json`](https://github.com/krewire/go/blob/84cb9aa884bb8980fbdcf74228117e73db4dccf6/devtools/conformance/architecture.json); see
-[Architecture Contract](phase0/architecture-contract.md) for the data format and rule IDs.
+`conformance/architecture.json` (retired); see
+[Architecture Contract](architecture-contract.md) for the data format and rule IDs.
 
 <!-- archcontract:layers:begin -->
 Generated from `devtools/conformance/architecture.json` (contract version 2.0.0). Do not edit by hand.
@@ -156,8 +155,8 @@ Generated from `devtools/conformance/architecture.json` (contract version 2.0.0)
 
 ### 3.3. Layering Invariants
 
-Every invariant is a contract rule with a stable ID, enforced by `devtools/conformance/archcheck`
-(`go run ./devtools/conformance/cmd/archcheck`) over all core modules (production and test files, all build tags):
+Every invariant is a contract rule with a stable ID, enforced by
+`conformance/archcheck` (retired) over all core modules (production and test files, all build tags):
 
 1. **No upward dependencies (`ARCH-L001`)** — an edge A → B requires layer(B) ≤ layer(A). Same-layer edges are allowed;
    the former "ranked" kernel ordering is obsolete.

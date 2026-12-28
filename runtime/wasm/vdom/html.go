@@ -30,11 +30,11 @@ func renderNode(b *strings.Builder, n *VNode) {
 	case KindText:
 		b.WriteString(html.EscapeString(n.Text))
 	case KindComponent:
-		b.WriteString(`<kiw-component name="`)
+		b.WriteString(`<kui-component name="`)
 		b.WriteString(html.EscapeString(n.ComponentName))
 		b.WriteString(`"`)
 		if n.Key != "" {
-			b.WriteString(` data-kiw-key="`)
+			b.WriteString(` data-key="`)
 			b.WriteString(html.EscapeString(n.Key))
 			b.WriteString(`"`)
 		}
@@ -43,7 +43,7 @@ func renderNode(b *strings.Builder, n *VNode) {
 		for _, c := range n.Children {
 			renderNode(b, c)
 		}
-		b.WriteString(`</kiw-component>`)
+		b.WriteString(`</kui-component>`)
 	default:
 		b.WriteString("<")
 		b.WriteString(n.Tag)

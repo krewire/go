@@ -5,8 +5,14 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 )
+
+type namedMiddleware struct {
+	name string
+	mw   Middleware
+}
 
 // Router registers routes and dispatches requests.
 type Router struct {
@@ -14,15 +20,22 @@ type Router struct {
 	statics []staticRoute
 	// NotFound, when set, handles unmatched routes.
 	NotFound HandlerFunc
-	mws      []Middleware
+	// MethodNotAllowed, when set, handles requests whose path matches another HTTP method.
+	// The Allow header is populated before calling this handler.
+	MethodNotAllowed HandlerFunc
+	mws              []Middleware
 
-	base   string
-	parent *Router
-	chain  []Middleware
-	named  map[string][]segment
+	base      string
+	parent    *Router
+	chain     []namedMiddleware
+	named     map[string][]segment
+	mwAliases map[string]Middleware
+	mwGroups  map[string][]Middleware
 
 	namePrefix string
+	domain     string
 	where      map[string]string
+	defaults   map[string]string
 
 	built http.Handler
 	dirty bool
@@ -53,7 +66,7 @@ func (r *Router) Routes() []*Route {
 func (r *Router) HasRoute(method, pattern string) bool {
 	resolved := joinPattern(r.base, pattern)
 	for _, rt := range r.root().routes {
-		if rt.method == method && rt.pattern == resolved {
+		if rt.method == method && rt.pattern == resolved && rt.domain == r.domain {
 			return true
 		}
 	}
@@ -159,60 +172,24 @@ func (r *Router) PermanentRedirect(from, to string) {
 	r.Redirect(from, to, http.StatusMovedPermanently)
 }
 
-// Prefix is an alias for Group(prefix).
-func (r *Router) Prefix(prefix string) *Router { return r.Group(prefix) }
-
-// Name returns a derived router that prefixes all route names registered through it.
-func (r *Router) Name(prefix string) *Router {
-	return r.namePrefixRouter(prefix)
-}
-
-// As is an alias for Name.
-func (r *Router) As(prefix string) *Router { return r.Name(prefix) }
-
-func (r *Router) namePrefixRouter(prefix string) *Router {
-	np := r.namePrefix + prefix
-	whereCopy := cloneWhere(r.where)
-	chainCopy := append([]Middleware(nil), r.chain...)
-	return &Router{base: r.base, parent: r.root(), chain: chainCopy, namePrefix: np, where: whereCopy}
-}
-
-// Middleware returns a derived router that adds middleware to the current chain.
-func (r *Router) Middleware(mws ...Middleware) *Router { return r.Group("", mws...) }
-
-// Where adds a param constraint to the group.
-func (r *Router) Where(param, constraint string) *Router {
-	nw := cloneWhere(r.where)
-	if nw == nil {
-		nw = map[string]string{}
-	}
-	nw[param] = constraint
-	chainCopy := append([]Middleware(nil), r.chain...)
-	return &Router{base: r.base, parent: r.root(), chain: chainCopy, namePrefix: r.namePrefix, where: nw}
-}
-
-func cloneWhere(m map[string]string) map[string]string {
-	if m == nil {
-		return nil
-	}
-	out := make(map[string]string, len(m))
-	for k, v := range m {
-		out[k] = v
-	}
-	return out
-}
-
 // Handle registers a handler for the given HTTP method and path pattern.
 func (r *Router) Handle(method, pattern string, h HandlerFunc) {
 	if h == nil {
 		h = func(http.ResponseWriter, *http.Request, Params) {}
 	}
-	h = applyChain(r.chain, h)
+	h = applyNamedChain(r.chain, h)
 	root := r.root()
 	resolved := joinPattern(r.base, pattern)
-	route := &Route{method: method, pattern: resolved, segments: parsePattern(resolved), handle: h}
-	if r.where != nil {
-		route.constraints = cloneWhere(r.where)
+	route := &Route{
+		method:      method,
+		pattern:     resolved,
+		domain:      r.domain,
+		domainSegs:  parseDomain(r.domain),
+		segments:    parsePattern(resolved),
+		handle:      h,
+		constraints: cloneMap(r.where),
+		compiled:    compileConstraints(r.where),
+		defaults:    cloneMap(r.defaults),
 	}
 	root.routes = append(root.routes, route)
 	root.dirty = true
@@ -240,6 +217,9 @@ func applyChain(chain []Middleware, h HandlerFunc) HandlerFunc {
 		mw := chain[i]
 		next := h
 		h = func(w http.ResponseWriter, req *http.Request, p Params) {
+			for k, v := range p {
+				req.SetPathValue(k, v)
+			}
 			var inner HandlerFunc = next
 			stub := http.HandlerFunc(func(rw http.ResponseWriter, rr *http.Request) {
 				inner(rw, rr, p)
@@ -248,6 +228,17 @@ func applyChain(chain []Middleware, h HandlerFunc) HandlerFunc {
 		}
 	}
 	return h
+}
+
+func applyNamedChain(chain []namedMiddleware, h HandlerFunc) HandlerFunc {
+	if len(chain) == 0 {
+		return h
+	}
+	mws := make([]Middleware, len(chain))
+	for i, entry := range chain {
+		mws[i] = entry.mw
+	}
+	return applyChain(mws, h)
 }
 
 // Use registers middleware applied to every route in registration order.
@@ -263,10 +254,20 @@ func (r *Router) Group(prefix string, mws ...Middleware) *Router {
 	if p := strings.Trim(prefix, "/"); p != "" {
 		base += "/" + p
 	}
-	chain := make([]Middleware, 0, len(r.chain)+len(mws))
+	chain := make([]namedMiddleware, 0, len(r.chain)+len(mws))
 	chain = append(chain, r.chain...)
-	chain = append(chain, mws...)
-	return &Router{base: "/" + strings.Trim(base, "/"), parent: r.root(), chain: chain, namePrefix: r.namePrefix, where: cloneWhere(r.where)}
+	for _, mw := range mws {
+		chain = append(chain, namedMiddleware{mw: mw})
+	}
+	return &Router{
+		base:       "/" + strings.Trim(base, "/"),
+		parent:     r.root(),
+		chain:      chain,
+		namePrefix: r.namePrefix,
+		domain:     r.domain,
+		where:      cloneMap(r.where),
+		defaults:   cloneMap(r.defaults),
+	}
 }
 
 // Static serves files from dir under the URL prefix.
@@ -309,14 +310,50 @@ func (r *Router) handler() http.Handler {
 }
 
 func (r *Router) serve(w http.ResponseWriter, req *http.Request) {
+	var (
+		headFallback *Route
+		headParams   Params
+		allowed      []string
+		allowedSeen  map[string]bool
+	)
 	for _, rt := range r.routes {
-		if rt.method != req.Method {
+		params, ok := rt.matchRequest(req.Host, req.URL.Path)
+		if !ok {
 			continue
 		}
-		if params, ok := rt.match(req.URL.Path); ok {
+		if rt.method == req.Method {
 			rt.handle(w, req, params)
 			return
 		}
+		if req.Method == http.MethodHead && rt.method == http.MethodGet && headFallback == nil {
+			headFallback = rt
+			headParams = params
+		}
+		if allowedSeen == nil {
+			allowedSeen = make(map[string]bool)
+		}
+		if !allowedSeen[rt.method] {
+			allowedSeen[rt.method] = true
+			allowed = append(allowed, rt.method)
+		}
+		if rt.method == http.MethodGet && !allowedSeen[http.MethodHead] {
+			allowedSeen[http.MethodHead] = true
+			allowed = append(allowed, http.MethodHead)
+		}
+	}
+	if headFallback != nil {
+		headFallback.handle(&headResponseWriter{ResponseWriter: w}, req, headParams)
+		return
+	}
+	if len(allowed) > 0 {
+		sort.Strings(allowed)
+		w.Header().Set("Allow", strings.Join(allowed, ", "))
+		if r.MethodNotAllowed != nil {
+			r.MethodNotAllowed(w, req, nil)
+			return
+		}
+		http.Error(w, http.StatusText(http.StatusMethodNotAllowed), http.StatusMethodNotAllowed)
+		return
 	}
 	for _, st := range r.statics {
 		if !strings.HasPrefix(req.URL.Path, st.prefix) {
@@ -335,58 +372,50 @@ func (r *Router) serve(w http.ResponseWriter, req *http.Request) {
 		}
 		realPath, err := filepath.EvalSymlinks(targetPath)
 		if err != nil {
-			if r.NotFound != nil {
-				r.NotFound(w, req, nil)
-			} else {
-				http.NotFound(w, req)
-			}
+			r.writeNotFound(w, req)
 			return
 		}
 		relCheck, err := filepath.Rel(baseDir, realPath)
 		if err != nil || relCheck == ".." || strings.HasPrefix(relCheck, ".."+string(filepath.Separator)) {
-			if r.NotFound != nil {
-				r.NotFound(w, req, nil)
-			} else {
-				http.NotFound(w, req)
-			}
+			r.writeNotFound(w, req)
 			return
 		}
 		fi, err := os.Stat(realPath)
 		if err != nil {
-			if r.NotFound != nil {
-				r.NotFound(w, req, nil)
-			} else {
-				http.NotFound(w, req)
-			}
+			r.writeNotFound(w, req)
 			return
 		}
 		if fi.IsDir() {
 			indexPath := filepath.Join(realPath, "index.html")
 			realIndex, err := filepath.EvalSymlinks(indexPath)
 			if err != nil {
-				if r.NotFound != nil {
-					r.NotFound(w, req, nil)
-				} else {
-					http.NotFound(w, req)
-				}
+				r.writeNotFound(w, req)
 				return
 			}
 			relIndexCheck, err := filepath.Rel(baseDir, realIndex)
 			if err != nil || relIndexCheck == ".." || strings.HasPrefix(relIndexCheck, ".."+string(filepath.Separator)) {
-				if r.NotFound != nil {
-					r.NotFound(w, req, nil)
-				} else {
-					http.NotFound(w, req)
-				}
+				r.writeNotFound(w, req)
 				return
 			}
 		}
 		http.ServeFile(w, req, realPath)
 		return
 	}
+	r.writeNotFound(w, req)
+}
+
+func (r *Router) writeNotFound(w http.ResponseWriter, req *http.Request) {
 	if r.NotFound != nil {
 		r.NotFound(w, req, nil)
 		return
 	}
 	http.NotFound(w, req)
+}
+
+type headResponseWriter struct {
+	http.ResponseWriter
+}
+
+func (h *headResponseWriter) Write(p []byte) (int, error) {
+	return len(p), nil
 }

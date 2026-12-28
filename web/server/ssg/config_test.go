@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"pkg.krewire.com/go/ui/core"
+	"github.com/krewire/ui/web/core"
 )
 
 func testConfig() *Config {
@@ -41,17 +41,17 @@ func TestConfigSiteBuilds(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(created) != 3 {
-		t.Fatalf("created = %v, want index.html, style.css, theme.css", created)
+	if len(created) != 4 {
+		t.Fatalf("created = %v, want index.html, 404.html, style.css, theme.css", created)
 	}
 	page, err := os.ReadFile(filepath.Join(out, "index.html"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, want := range []string{
-		`data-kiw-component="hero"`,
-		`data-kiw-component="badge"`,
-		`data-kiw-layout="base"`,
+		`data-component="hero"`,
+		`data-component="badge"`,
+		`data-layout="base"`,
 		`<h1>Krewire</h1>`,
 		`<strong>fast</strong>`, // trusted HTML via the html helper
 		`window.krewireTheme`,
@@ -187,7 +187,7 @@ func TestConfigUIShellLayout(t *testing.T) {
 		`<a class="nav-link" href="/docs">Docs</a>`,
 		`data-theme-toggle`,
 		`<p>© 2026</p>`,
-		`data-kiw-layout="main"`,
+		`data-layout="main"`,
 		`<h1>Krewire</h1>`,
 		`data-ui-component="header"`,
 		`data-ui-component="footer"`,

@@ -48,7 +48,7 @@ re-qualifying the gate set: review the change, then update
 2. **Preserve.** Download the phase0/evidence artifacts; do not paste raw
    output into public issues.
 3. **Classify** against the threat model
-   (`docs/foundation/phase0/process-threat-model.md` TM1–TM15) and check the
+   (`docs/foundation/process-threat-model.md` TM1–TM15) and check the
    documented limits: no filesystem/network isolation, no descendant
    termination on Windows, literal-only masking.
 4. **Reproduce** as a failing adversarial test next to the existing ones
@@ -73,9 +73,9 @@ p50 47.5 ms (`boundary-enforcer.md`). If over budget: check for newly
 scanned large trees (missing `testdata`/nested-module boundaries), then use
 `-cache` for local runs.
 
-## 7. Monthly audit (`.github/workflows/phase0-audit.yml`)
+## 7. Monthly audit
 
-Automated on the 1st of each month: repeated adversarial suites, 5 min of
+Run on the 1st of each month: repeated adversarial suites, 5 min of
 `FuzzSafePath`, the Phase 0 gate, and the architecture-doc sync check. Human
 checklist for the owner on duty:
 
@@ -90,10 +90,10 @@ checklist for the owner on duty:
 
 - `go test ./conformance` fails when `go.work`, the contract, or the generated
   tables in `docs/foundation/architecture.md` and
-  `docs/foundation/phase0/architecture-contract.md` disagree.
-- The contract and the generated tables above are the architecture
-  reference; there is no separate architecture ADR. Any document that embeds
-  `<!-- archcontract:layers:begin -->`/`end` markers can be kept in sync with
-  `go run ./conformance/cmd/archcheck -root <core> -sync-doc <path-to-document>`.
+  `docs/foundation/architecture-contract.md` disagree.
+- ADR-001 lives in `krewire/internal`. To keep it in sync, embed
+  `<!-- archcontract:layers:begin -->`/`end` markers in its §2.3 and run, in
+  that repository's CI with core checked out:
+  `go run ./conformance/cmd/archcheck -root <core> -sync-doc <internal>/docs/adr/ADR-001-ecosystem-architecture-and-pyramid-layering.md`.
 - `krewire.yaml` was removed (core `34469c6`); package declarations live in
   `go.work` and the contract until the #162 decision says otherwise.

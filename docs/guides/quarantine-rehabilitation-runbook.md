@@ -1,6 +1,6 @@
 # Runbook: Quarantined Test Rehabilitation
 
-Owner: test-health rotation. Policy: [contracts.md §3](../foundation/phase2/contracts.md#3-quarantine-testingquarantine).
+Owner: test-health rotation. Policy: [contracts.md §3](../foundation/testing-contracts.md#3-quarantine-testingquarantine).
 Tooling: `testgate quarantine …` (or `krew test --quarantine` once integrated).
 
 ## When this runbook applies

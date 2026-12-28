@@ -13,6 +13,7 @@ const maxCronIterations = 50000
 // month, day-of-week (0 = Sunday, 7 accepted as Sunday). Fields support "*",
 // exact values, lists ("a,b"), ranges ("a-b"), and steps ("*/n", "a-b/n").
 type CronExpr struct {
+	every   time.Duration
 	minute  [60]bool
 	hour    [24]bool
 	dom     [32]bool
@@ -23,9 +24,29 @@ type CronExpr struct {
 	spec    string
 }
 
-// ParseCron compiles a 5-field cron expression into a CronExpr.
+// ParseCron compiles a 5-field cron expression, standard macro (@hourly, @daily,
+// @midnight, @weekly, @monthly), or @every <duration> into a CronExpr.
 func ParseCron(spec string) (*CronExpr, error) {
-	fields := strings.Fields(spec)
+	trimmed := strings.TrimSpace(spec)
+	switch trimmed {
+	case "@hourly":
+		trimmed = "0 * * * *"
+	case "@daily", "@midnight":
+		trimmed = "0 0 * * *"
+	case "@weekly":
+		trimmed = "0 0 * * 0"
+	case "@monthly":
+		trimmed = "0 0 1 * *"
+	}
+	if strings.HasPrefix(trimmed, "@every ") {
+		d, err := time.ParseDuration(strings.TrimSpace(strings.TrimPrefix(trimmed, "@every ")))
+		if err != nil || d < time.Second {
+			return nil, fmt.Errorf("schedule: cron %q: invalid @every duration", spec)
+		}
+		return &CronExpr{every: d, spec: spec}, nil
+	}
+
+	fields := strings.Fields(trimmed)
 	if len(fields) != 5 {
 		return nil, fmt.Errorf("schedule: cron %q: want 5 fields, got %d", spec, len(fields))
 	}
@@ -64,6 +85,9 @@ func (s *CronExpr) Matches(t time.Time) bool {
 // NextFire returns the first matching instant strictly after after, in after's
 // location, or the zero Time when no match exists within its bounded search horizon.
 func (s *CronExpr) NextFire(after time.Time) time.Time {
+	if s.every > 0 {
+		return after.Add(s.every)
+	}
 	t := after.Add(time.Minute)
 	t = time.Date(t.Year(), t.Month(), t.Day(), t.Hour(), t.Minute(), 0, 0, after.Location())
 	for i := 0; i < maxCronIterations; i++ {

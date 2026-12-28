@@ -15,8 +15,9 @@ Core architectural blueprint, canonical definitions, and system philosophy:
 - **[Competitive Differentiation Framework](./foundation/competitive-differentiation.md)** — Objective comparison matrix, defensible differentiators, and capability gap analysis.
 - **[Product & Brand Architecture](./foundation/product-and-brand-architecture.md)** — First-party component catalog, naming standards, and multi-repository boundaries.
 - **[Open-Source & Commercial Boundaries](./foundation/open-source-and-commercial-boundaries.md)** — Verified 12-repository visibility and license inventory, MIT open-core covenant scope, and self-hosting guarantees.
-- **[Architecture Specification](./foundation/architecture.md)** — Monorepo structure, layering invariants (no upward imports, no cycles), domain models, and quality gates.
-- **[Dependency Policy](./foundation/dependency-policy.md)** — Normative import rules: standard library, first-party same-or-lower-layer imports, the official-driver exception, and the `archcheck` validator.
+- **[Architecture Specification](./foundation/architecture.md)** — Monorepo structure, strict downward-only layering invariants, domain models, and quality gates.
+- **[Application Runtime Architecture Specification](./foundation/application-architecture.md)** — Composition root, two-phase bootstrap, IoC container, service providers, HTTP/controller orchestration, persistence layering, and frontend-agnostic view lifecycle.
+- **[Directory Structure Standard](./directory-structure.md)** — Canonical uniform domain-first layout for user applications, Krewire products, and libraries.
 - **[Philosophy & Guiding Principles](./foundation/philosophy.md)** — Core tenets, Go language rationale, stdlib-first policy, and single source of truth (SSOT).
 
 ---
@@ -76,7 +77,7 @@ Operational and quality assurance playbooks:
 - **[Workload Architecture Guide](./guides/workload-architecture-guide.md)** — Idiomatic Go blueprints, convention tiers, and anti-pattern avoidance for all 8 workloads.
 - **[AI-Native Engineering Model](./guides/ai-engineering-model.md)** — Governed AI development model across Krew, Boost, and the `krew` toolchain.
 - [Project Context Model & Precedence](./guides/project-context-model.md) — Authoritative machine-readable context discovery and source precedence hierarchy.
-- [Conformance & Quality Matrices](./guides/kiw-conformance-matrix.md) — Browser compatibility and template rendering conformance.
+- [Conformance & Quality Matrices](./guides/krw-conformance-matrix.md) — Browser compatibility and template rendering conformance.
 - [Multi-Runtime Coexistence (Node.js & Laravel)](./guides/multi-runtime-coexistence.md)
 - [Interoperability & Incremental Adoption](./guides/interoperability-and-migration.md)
 - [Security Best Practices](./guides/security-best-practices.md)

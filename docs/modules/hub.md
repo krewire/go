@@ -50,10 +50,4 @@ func main() {
 
 ## Design boundary
 
-The registry ships no framework compilers. Concrete Tailwind, Svelte, and Vue
-plugins that lived in the former `hub` repository are not part of the current
-workspace; where such a plugin should live is an open maintainer decision
-recorded in [Repository ownership of roadmap work](../roadmap/repository-ownership.md).
-Third-party dependencies follow the dependency policy: the standard library,
-first-party Krewire libraries, and verified official drivers kept in a narrowly
-scoped integration package with a recorded exception (#859).
+Powers `krew add` and `krew remove`. Allows developers to opt in to modern frontend ecosystems (Tailwind, Svelte, Vue) without breaking Go-first defaults.

@@ -18,7 +18,7 @@ type Page struct {
 // per chapter. Exported page paths are always root-relative; only the links
 // emitted into the rendered HTML carry the book's base path.
 func (b *Book) Pages() ([]Page, error) {
-	tpls, err := parseTemplates()
+	tpls, err := parseTemplatesWithOverrides(b.templatesDir)
 	if err != nil {
 		return nil, err
 	}

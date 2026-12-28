@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	kiwdsl "pkg.krewire.com/go/ui/kiw"
+	kiwdsl "pkg.krewire.com/go/kiw"
 )
 
 func TestLoadFromDir_Landing(t *testing.T) {
@@ -31,9 +31,9 @@ func TestLoadFromDir_Landing(t *testing.T) {
 	for _, want := range []string{
 		"Krewire — Unified Go Framework",
 		"Unified Go Framework",
-		`data-kiw-component="Badge"`,
-		`data-kiw-layout="Base"`,
-		`data-kiw-component="page:/"`,
+		`data-component="Badge"`,
+		`data-layout="Base"`,
+		`data-component="page:/"`,
 	} {
 		if !strings.Contains(html, want) {
 			t.Errorf("landing html missing %q\n got %q", want, html[:1000])
@@ -44,12 +44,12 @@ func TestLoadFromDir_Landing(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(css), `[data-kiw-component="page:/"]`) {
+	if !strings.Contains(string(css), `[data-component="page:/"]`) {
 		t.Errorf("scoped css missing page component: %s", string(css))
 	}
 }
 
-func TestKiw_GoAndJSParity(t *testing.T) {
+func TestKui_GoAndJSParity(t *testing.T) {
 	src := "---\ntitle: Hello\nlayout: Base\n---\n<h1>{{.Title}}</h1>\n<style>h1{color:blue}</style>"
 	goMod, err := kiwdsl.ParseKiw(src)
 	if err != nil {
@@ -164,10 +164,10 @@ layout: Base
 	if !strings.Contains(html, "Brand") {
 		t.Errorf("expected Navbar to be rendered, got %s", html)
 	}
-	if !strings.Contains(html, `<span class="badge" data-kiw-component="Badge">TagBadge</span>`) {
+	if !strings.Contains(html, `<span class="badge" data-component="Badge">TagBadge</span>`) {
 		t.Errorf("expected <Badge Text=\"TagBadge\" /> to render scoped component, got %s", html)
 	}
-	if !strings.Contains(html, `<span class="badge" data-kiw-component="Badge">MustacheBadge</span>`) {
+	if !strings.Contains(html, `<span class="badge" data-component="Badge">MustacheBadge</span>`) {
 		t.Errorf("expected {{component \"Badge\"}} to render scoped component, got %s", html)
 	}
 }

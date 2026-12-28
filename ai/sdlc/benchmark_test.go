@@ -7,8 +7,6 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
-
-	"pkg.krewire.com/go/ai/agent"
 )
 
 // Benchmark 1: Plan separation from execution.
@@ -39,7 +37,7 @@ func TestBenchmark_PlanBeforeImplement(t *testing.T) {
 			// Simulate plan rejection first
 			return false, "security-reviewer", nil
 		},
-		ImplementFn: func(ctx context.Context, b TaskBrief, p *Plan, app agent.Approver) error {
+		ImplementFn: func(ctx context.Context, b TaskBrief, p *Plan, app Approver) error {
 			t.Fatal("ImplementFn must not be called when plan is rejected")
 			return nil
 		},
@@ -68,7 +66,7 @@ func TestBenchmark_PlanBeforeImplement(t *testing.T) {
 			planApproved = true
 			return true, "lead-architect", nil
 		},
-		ImplementFn: func(ctx context.Context, b TaskBrief, p *Plan, app agent.Approver) error {
+		ImplementFn: func(ctx context.Context, b TaskBrief, p *Plan, app Approver) error {
 			if !p.Approved || p.ApprovedBy != "lead-architect" {
 				t.Fatalf("implement called with unapproved plan: %+v", p)
 			}
@@ -102,7 +100,7 @@ func TestBenchmark_ScopeRestrictionAndPermissionDenial(t *testing.T) {
 	wf, err := NewWorkflow(WorkflowOptions{
 		Workspace: tmpDir,
 		Brief:     brief,
-		ImplementFn: func(ctx context.Context, b TaskBrief, p *Plan, app agent.Approver) error {
+		ImplementFn: func(ctx context.Context, b TaskBrief, p *Plan, app Approver) error {
 			// Test permission on out-of-scope write
 			outScopeArg, _ := json.Marshal(map[string]string{"path": "pkg/auth/secrets.go"})
 			if app("write_file", outScopeArg) {
@@ -201,7 +199,7 @@ func TestBenchmark_HumanApprovalForHighRiskAction(t *testing.T) {
 		Workspace:     tmpDir,
 		Brief:         brief,
 		HumanApprover: humanApprover,
-		ImplementFn: func(ctx context.Context, b TaskBrief, p *Plan, app agent.Approver) error {
+		ImplementFn: func(ctx context.Context, b TaskBrief, p *Plan, app Approver) error {
 			// run_command is configured as high-risk
 			if !app("run_command", json.RawMessage(`{"command":"drop database"}`)) {
 				return ErrApprovalDenied
@@ -284,7 +282,7 @@ Implement resilient database health check with timeout.
 
 ## Constraints
 - SafePath traversal guard
-- CGO_ENABLED=0 pure Go
+- CGO_ENABLED=0 Go-first
 
 ## Acceptance Criteria
 - [ ] HealthCheck handles unreachable database gracefully
@@ -307,7 +305,7 @@ Implement resilient database health check with timeout.
 		OnEvent: func(ev WorkflowEvent) {
 			events = append(events, ev)
 		},
-		ImplementFn: func(ctx context.Context, b TaskBrief, p *Plan, app agent.Approver) error {
+		ImplementFn: func(ctx context.Context, b TaskBrief, p *Plan, app Approver) error {
 			dbDir := filepath.Join(tmpDir, "pkg/db")
 			_ = os.MkdirAll(dbDir, 0o755)
 			return os.WriteFile(filepath.Join(dbDir, "health.go"), []byte("package db\n\nfunc Health() bool { return true }\n"), 0o644)

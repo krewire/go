@@ -6,9 +6,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"pkg.krewire.com/go/ui/core"
-	kiwdsl "pkg.krewire.com/go/ui/kiw"
-	"pkg.krewire.com/go/ui/ts"
+	kiwdsl "pkg.krewire.com/go/kiw"
+	"github.com/krewire/ui/ts"
+	"github.com/krewire/ui/web/core"
 	"pkg.krewire.com/go/web/i18n"
 )
 
@@ -82,7 +82,7 @@ func loadBuiltinUIComponents(site *Site) {
 }
 
 func loadInstalledPackages(site *Site, root string) {
-	for _, pkgDir := range []string{filepath.Join(root, ".krewire", "pkg"), filepath.Join(root, "kiw_modules")} {
+	for _, pkgDir := range []string{filepath.Join(root, ".krewire", "pkg"), filepath.Join(root, "krw_modules")} {
 		if st, err := os.Stat(pkgDir); err == nil && st.IsDir() {
 			loadKiwPackages(site, root, pkgDir)
 		}
@@ -335,6 +335,7 @@ func loadPages(site *Site, root string, meta *meta, collections map[string]*Coll
 			scriptPaths = append(scriptPaths, spath)
 		}
 		site.Page(Page{
+			Name:    strFromFM(mod.Frontmatter, "name", ""),
 			Path:    route,
 			Title:   title,
 			Layout:  layout,

@@ -120,7 +120,7 @@ krew dev
 # 2. Run ad-hoc gateway directly from the CLI
 kiw gateway --port 8080 --routes "/api/auth=http://localhost:8081,/api/cloud=http://localhost:8082"
 
-# 3. Compile static pure-Go binary
+# 3. Compile static Go-first binary
 krew build --minify
 
 # 4. Deploy gateway via systemd service

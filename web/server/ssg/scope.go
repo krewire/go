@@ -8,13 +8,16 @@ import (
 	"path"
 	"strings"
 
-	"pkg.krewire.com/go/core/html"
+	"golang.org/x/net/html"
+	"golang.org/x/net/html/atom"
 )
 
-func scopeFragment(name, body string) (template.HTML, error) {
+func scopeFragment(name, body, prefix string) (template.HTML, error) {
+	attrName := "data-" + prefix + "component"
 	frag, err := html.ParseFragment(strings.NewReader(body), &html.Node{
-		Type: html.ElementNode,
-		Data: "body",
+		Type:     html.ElementNode,
+		Data:     "body",
+		DataAtom: atom.Body,
 	})
 	if err != nil {
 		return "", err
@@ -24,11 +27,11 @@ func scopeFragment(name, body string) (template.HTML, error) {
 		return template.HTML(body), nil
 	}
 	for _, a := range target.Attr {
-		if a.Key == "data-kiw-component" {
+		if a.Key == attrName {
 			return template.HTML(body), nil
 		}
 	}
-	target.Attr = append(target.Attr, html.Attribute{Key: "data-kiw-component", Val: name})
+	target.Attr = append(target.Attr, html.Attribute{Key: attrName, Val: name})
 	var buf bytes.Buffer
 	for _, n := range frag {
 		if err := html.Render(&buf, n); err != nil {
@@ -38,14 +41,15 @@ func scopeFragment(name, body string) (template.HTML, error) {
 	return template.HTML(buf.String()), nil
 }
 
-func scopeDocument(name, doc string) (template.HTML, error) {
+func scopeDocument(name, doc, prefix string) (template.HTML, error) {
+	attrName := "data-" + prefix + "layout"
 	root, err := html.Parse(strings.NewReader(doc))
 	if err != nil {
 		return "", err
 	}
 	for n := root.FirstChild; n != nil; n = n.NextSibling {
 		if n.Type == html.ElementNode && n.Data == "html" {
-			n.Attr = append(n.Attr, html.Attribute{Key: "data-kiw-layout", Val: name})
+			n.Attr = append(n.Attr, html.Attribute{Key: attrName, Val: name})
 			break
 		}
 	}
@@ -74,8 +78,9 @@ func injectDataProps(fragHTML template.HTML, props any) (template.HTML, error) {
 		return "", fmt.Errorf("ssg: encode page props: %w", err)
 	}
 	frag, err := html.ParseFragment(strings.NewReader(string(fragHTML)), &html.Node{
-		Type: html.ElementNode,
-		Data: "body",
+		Type:     html.ElementNode,
+		Data:     "body",
+		DataAtom: atom.Body,
 	})
 	if err != nil {
 		return "", err
@@ -118,9 +123,10 @@ func (s *Site) injectWasmLoader(doc string) string {
 	// Inject wasm_exec.js if not already present
 	if !referenced[jsURL] && !referenced[path.Base(jsURL)] {
 		bodyNode.AppendChild(&html.Node{
-			Type: html.ElementNode,
-			Data: "script",
-			Attr: []html.Attribute{{Key: "src", Val: jsURL}},
+			Type:     html.ElementNode,
+			Data:     "script",
+			DataAtom: atom.Script,
+			Attr:     []html.Attribute{{Key: "src", Val: jsURL}},
 		})
 	}
 
@@ -136,8 +142,9 @@ WebAssembly.instantiateStreaming(fetch("%s"), go.importObject).then((result) => 
 });`, wasmURL)
 
 	scriptNode := &html.Node{
-		Type: html.ElementNode,
-		Data: "script",
+		Type:     html.ElementNode,
+		Data:     "script",
+		DataAtom: atom.Script,
 	}
 	scriptNode.AppendChild(&html.Node{
 		Type: html.TextNode,

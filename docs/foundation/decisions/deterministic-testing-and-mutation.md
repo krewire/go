@@ -6,10 +6,10 @@
 | Issues | krewire/krewire#177–#183 (Phase 2) |
 | Date | 2026-12-11 |
 | Deciders | Core and krew maintainers |
-| Evidence | [feasibility.md](../phase2/feasibility.md), [verification.md](../phase2/verification.md) |
+| Evidence | [feasibility.md](../testing-feasibility.md), [verification.md](../testing-verification.md) |
 
 This record is the living summary of the Phase 2 standards. When a contract
-in [contracts.md](../phase2/contracts.md) or a constant it cites changes,
+in [contracts.md](../testing-contracts.md) or a constant it cites changes,
 update this record in the same pull request.
 
 ## Context

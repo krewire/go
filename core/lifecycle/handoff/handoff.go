@@ -1,6 +1,6 @@
 // Package handoff passes listening sockets to a successor process for
 // zero-downtime restarts (contracts HAND-* and architecture.md §5 in
-// docs/foundation/phase1).
+// docs/foundation/runtime-architecture.md).
 //
 // Protocol: the predecessor starts the successor with the listening sockets
 // as inherited descriptors (fd 3..n, names in KREWIRE_HANDOFF_FDS) plus one

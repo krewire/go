@@ -16,21 +16,21 @@ func render(c component.Component) string {
 
 func TestLayout_GoldenHTML(t *testing.T) {
 	got := vdom.RenderHTML(Column(Row(Text("a"), SizedBox(10, 20))))
-	want := `<div class="kiw-column"><div class="kiw-row">` +
-		`<span class="kiw-text">a</span>` +
-		`<div class="kiw-sized-box" style="width:10px;height:20px"></div>` +
+	want := `<div class="kui-column"><div class="kui-row">` +
+		`<span class="kui-text">a</span>` +
+		`<div class="kui-sized-box" style="width:10px;height:20px"></div>` +
 		`</div></div>`
 	if got != want {
 		t.Fatalf("layout = %q, want %q", got, want)
 	}
-	if cls := Container().Props["class"]; cls != "kiw-container" {
+	if cls := Container().Props["class"]; cls != "kui-container" {
 		t.Fatalf("container class = %q", cls)
 	}
 }
 
 func TestText_ClassOpt(t *testing.T) {
 	got := vdom.RenderHTML(Text("hi", ClassOpt("accent")))
-	if got != `<span class="kiw-text accent">hi</span>` {
+	if got != `<span class="kui-text accent">hi</span>` {
 		t.Fatalf("text = %q", got)
 	}
 }
@@ -38,14 +38,14 @@ func TestText_ClassOpt(t *testing.T) {
 func TestStackAndExpanded_GoldenHTML(t *testing.T) {
 	stack := Stack(Text("a"), Text("b"))
 	got := vdom.RenderHTML(stack)
-	want := `<div class="kiw-stack"><span class="kiw-text">a</span><span class="kiw-text">b</span></div>`
+	want := `<div class="kui-stack"><span class="kui-text">a</span><span class="kui-text">b</span></div>`
 	if got != want {
 		t.Fatalf("stack = %q, want %q", got, want)
 	}
 
 	exp := Expanded(Text("fill"))
 	got = vdom.RenderHTML(exp)
-	want = `<div class="kiw-expanded"><span class="kiw-text">fill</span></div>`
+	want = `<div class="kui-expanded"><span class="kui-text">fill</span></div>`
 	if got != want {
 		t.Fatalf("expanded = %q, want %q", got, want)
 	}
@@ -62,7 +62,7 @@ func TestImageAndIcon_GoldenHTML(t *testing.T) {
 
 	icon := Icon("home")
 	got = vdom.RenderHTML(icon)
-	if !strings.Contains(got, `data-icon="home"`) || !strings.Contains(got, "kiw-icon") {
+	if !strings.Contains(got, `data-icon="home"`) || !strings.Contains(got, "kui-icon") {
 		t.Fatalf("icon = %q", got)
 	}
 }
@@ -72,7 +72,7 @@ func TestButton_ClickDispatchesHandler(t *testing.T) {
 	b := Button("+1", func(context.Context, component.Event) { pressed++ })
 	f := component.NewFiberWith("btn", b)
 	html := vdom.RenderHTML(f.Render())
-	if !strings.Contains(html, `data-kiw-on="click:press"`) || !strings.Contains(html, "+1") {
+	if !strings.Contains(html, `data-on="click:press"`) || !strings.Contains(html, "+1") {
 		t.Fatalf("button html = %q", html)
 	}
 	h := f.Handler("click", "press")
@@ -91,7 +91,7 @@ func TestInput_EmitsValueAndDeliversPayload(t *testing.T) {
 	in := Input("USD", func(v string) { got = v })
 	f := component.NewFiberWith("in", in)
 	html := vdom.RenderHTML(f.Render())
-	if !strings.Contains(html, `value="USD"`) || !strings.Contains(html, `data-kiw-on="input:change"`) {
+	if !strings.Contains(html, `value="USD"`) || !strings.Contains(html, `data-on="input:change"`) {
 		t.Fatalf("input html = %q", html)
 	}
 	f.Handler("input", "change")(context.Background(), component.Event{Value: "IDR"})
@@ -106,7 +106,7 @@ func TestCheckboxAndSwitch_CheckedStateAndPayload(t *testing.T) {
 	f := component.NewFiberWith("cb", cb)
 	html := vdom.RenderHTML(f.Render())
 	if !strings.Contains(html, `type="checkbox"`) || !strings.Contains(html, "<input checked") ||
-		!strings.Contains(html, `data-kiw-on="change:toggle"`) || !strings.Contains(html, "Subscribe") {
+		!strings.Contains(html, `data-on="change:toggle"`) || !strings.Contains(html, "Subscribe") {
 		t.Fatalf("checkbox html = %q", html)
 	}
 	f.Handler("change", "toggle")(context.Background(), component.Event{Checked: false})
@@ -138,7 +138,7 @@ func TestListView_KeysSurviveReconciliation(t *testing.T) {
 		}
 	}
 	html := vdom.RenderHTML(next)
-	if !strings.Contains(html, "kiw-list-item") || !strings.Contains(html, "<li") {
+	if !strings.Contains(html, "kui-list-item") || !strings.Contains(html, "<li") {
 		t.Fatalf("list html = %q", html)
 	}
 }

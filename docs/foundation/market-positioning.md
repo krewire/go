@@ -49,7 +49,7 @@ For independent developers and small engineering teams who face severe toolchain
 - **Krewire Value**:
   - Build everything in Go—from static documentation to reactive UI and cloud microservices.
   - Near-zero cost: Minimal services measured at 10–18 MiB RSS ([process baseline](../benchmarks/process-baseline.md)); real workload footprints must be measured.
-  - Pure Go toolchain; compile clean static binaries with embedded assets.
+  - Go-First toolchain; compile clean static binaries with embedded assets.
 
 ### 4.2 Secondary Adoption Segment: Small Engineering Teams (2–10 Engineers)
 - **Profile**: Early-stage startups, boutique software agencies, and small SaaS companies with lean engineering resources.
@@ -85,7 +85,7 @@ Traditional Fragmented Stack                  Krewire Unified Go Battery
 │ CLI: Custom Bash scripts     │              │ Driver:  krew CLI             │
 └──────────────────────────────┘              └──────────────────────────────┘
   • 4+ Language runtimes                        • 1 Unified Go runtime
-  • 10,000+ npm/pip dependencies                • Pure-Go (stdlib-first)
+  • 10,000+ npm/pip dependencies                • Go-First (stdlib-first)
   • 1–2 GB RAM baseline (estimate, unmeasured)  • 10–18 MiB RSS (minimal svc, measured)
   • High VPS/Cloud operational costs            • $5/month VPS hostable
 ```
@@ -102,10 +102,10 @@ The friction manifests in four dimensions:
 
 | Differentiator | The Promise | Verifiable Proof Points (Implementation Evidence) |
 |---|---|---|
-| **Go-First & Pure Go** | Single compiled runtime across all software concerns. Zero CGO dependencies. | Compiles cleanly with `CGO_ENABLED=0`. Enforced by `layering_test.go` and release qualification pipeline (`krew release --qualify`). |
+| **Go-First & Go-First** | Single compiled runtime across all software concerns. Zero CGO dependencies. | Compiles cleanly with `CGO_ENABLED=0`. Enforced by `layering_test.go` and release qualification pipeline (`krew release --qualify`). |
 | **8 Unified Workloads** | One declarative configuration file (zero-configuration conventions) drives sites, books, apps, workers, services, gateways, and infrastructure. | Canonical workload kinds in `observe/profile.go` (`observe.Workload`). Single CLI `krew dev` and `krew build` automatically dispatches appropriate workload pipeline via `lifecycle`. |
 | **Near-Zero Cost (Sustain)** | Production software engineered to run on a minimal $5/month VPS indefinitely. | Process benchmarks of minimal services measured 10–18 MiB RSS on Apple M1 ([process baseline](../benchmarks/process-baseline.md)); larger workloads are not yet measured. Process cold start is tens of milliseconds, not sub-millisecond; the [microbenchmark baseline](../benchmarks/baseline-report.md) measures operations inside a process, not process start. |
-| **Pure-Go Web Runtime** | Web components, server-side rendering, and client WebAssembly islands compile purely in Go without `node_modules` or webpack. | The `.kiw` component compiler in `ui/kiw` desugars clean, modern components into standard Go `html/template` and WASM VDOM. The `runtime/conformance/` suite (19 test functions in `conformance_test.go`) covers this path. |
+| **Go-First Web Runtime** | Web components, server-side rendering, and client WebAssembly islands compile purely in Go without `node_modules` or webpack. | The `.kiw` component compiler in `ui/kiw` desugars clean, modern components into standard Go `html/template` and WASM VDOM. The `runtime/conformance/` suite (19 test functions in `conformance_test.go`) covers this path. |
 | **Safety by Default (Secure)** | Security is an architectural invariant, never an expensive commercial tier. | Built-in `SafePath` path traversal guards in `sec`, contextual auto-escaping, automated OWASP security headers (CSP, HSTS), and static secret leak prevention. |
 | **Progressive Scaling (Scalable)** | Start as a simple modular monolith and grow to distributed services without rewrites. | 7-stage progressive pipeline. Database and cache layers abstract clean Go interfaces (`orm.DB`, `cache.Driver`) allowing reversible driver swaps. |
 | **AI-Native Context SSOT** | Developers and AI agents consume the identical machine-readable context. | Declarative context schema in `model/context.go`, exposed via `krew context --json` and validated by `krew context --lint`. |
@@ -119,7 +119,7 @@ To maintain absolute credibility, Krewire communication must never overclaim mat
 ### Shipped & Production-Ready (Current)
 - Core modular libraries (`krewire/*`): Web, ORM, Cache, Sec, Runtime, Lifecycle, AI, TUI.
 - Developer CLI toolchain (`krew`): Scaffolding, building, running, benching, qualifying.
-- Component System (`ui`): clean, modern `.kiw` component catalog with pure Go embed distribution.
+- Component System (`ui`): clean, modern `.kiw` component catalog with Go-first embed distribution.
 - Official Production Portal (`krewire.com`): Live production workload running on origin Nginx reverse proxy.
 - Release Qualification Suite: Cross-repo boundary validation and benchmark baselines.
 

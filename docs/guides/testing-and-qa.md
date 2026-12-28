@@ -10,15 +10,15 @@ Krewire mandates rigorous, deterministic test coverage across all layers:
 - **Colocated Tests**: Unit tests live directly alongside source files in `*_test.go`.
 - **Zero Third-Party Test Frameworks**: Tests utilize Go's standard `testing` package with optional helpers from `testing`. No complex assertion DSLs or external runner dependencies.
 - **Deterministic & Parallel-Safe**: Tests must not rely on wall-clock timing or external internet connectivity; use `t.Parallel()` wherever state is isolated.
-- **Pure Go Execution**: All tests run under `CGO_ENABLED=0`.
+- **Go-First Execution**: All tests run under `CGO_ENABLED=0`.
 
 ---
 
 ## 2. Test Suites in the Monorepo
 
 ### A. Layering & Architectural Invariant Tests
-Verified by [`layering_test.go`](../../devtools/conformance/layering_test.go):
-- `TestArchitectureAnalyzer` (`devtools/conformance`): runs `archcheck` over the workspace and fails on any dependency-policy violation (upward import, cycle, unapproved third-party import or `go.mod` requirement); see the [Dependency Policy](../foundation/dependency-policy.md).
+Historically verified by `conformance/layering_test.go` (retired):
+- `TestFoundationLayering`: Asserts that foundation packages (`errs`, `model`, `version`, `env`, `lifecycle`, `log`) import only the standard library and lower-ranked foundation packages.
 - `TestFoundationNamesNoHigherPackage`: Verifies that foundation packages name zero higher-layer packages in string literals.
 - `TestPackagesNeverImportKiw`: Ensures no foundational domain module ever imports the developer CLI (`krew`).
 - `TestUIDoesNotImportWeb`: Validates that `ui` does not import `web`.
@@ -120,27 +120,25 @@ func TestInMemoryFileSystem(t *testing.T) {
 
 ## 6. Mandatory Quality Gates
 
-The quality-gate contract below is executable: `.github/workflows/ci.yaml`
-runs exactly these commands on every pull request, every push to `main`, the
-merge queue, and (via `workflow_call`) before every stable and nightly
-release. Each gate is a separate job, so a red check names the gate that
-failed. No secrets or model-provider credentials are needed.
+The quality-gate contract below is executable locally and in any CI pipeline.
+Each gate is a separate check, so a red result names the gate that failed.
+No secrets or model-provider credentials are needed.
 
 | CI check (job name) | Command | Notes |
 |---|---|---|
 | `gofmt` | `gofmt -l .` | Must print nothing. |
 | `mod-tidy` | `go mod verify` in every module | Downloaded dependencies match `go.sum`; `go.work` is unchanged. |
 | `vet` | `go vet ./<module>/...` | Every Core module. |
-| `architecture` | `go test -count=1 -v ./conformance ./errs ./model` | Architecture contract (`archcheck`), pure-Go and wasm platform guards, plus the stdlib-boundary tests. |
+| `architecture` | `go test -count=1 -v ./conformance ./errs ./model` | Architecture contract (`archcheck`), Go-first and wasm platform guards, plus the stdlib-boundary tests. |
 | `ai-native` | `go test -count=1 -v -run 'TestReferenceEngineConforms\|TestSpawnedEngineProcess\|TestEndToEndFlow' ./toolchain/{fakeengine,adapter,workflow}` | AI-native criterion: the toolchain contract conformance suite against the deterministic reference engine in-process, over stdio and as a spawned process, plus the end-to-end workflow, with `KREW_ENGINE` and model API keys empty. |
-| `phase0` | `go run ./conformance/cmd/phase0 -out phase0-report.json` | Contract, AST, manifest, SafeRoot, process, and secret gates; see [Phase 0](../foundation/phase0/handoff.md). |
+| `phase0` | `go run ./conformance/cmd/phase0 -out phase0-report.json` | Contract, AST, manifest, SafeRoot, process, and secret gates; see [Phase 0](../foundation/boundary-handoff.md). |
 | `docs` | `go run ./cmd/krewregistry -krew ../../krew -check` and `go test ./docscheck/...` in `conformance` | Links, inventories, CLI reference, and executable snippets; see [executable docs](../verification/executable-docs.md). |
 | `test-gate` | `testgate test -virtual-time` | Reusable workflow `test-gate.yml`; also cross-compiles `testgate`. The same workflow reports `mutation-diff` (80% on changed lines of `sec` and `model`) on pull requests as a separate check outside `ci-ok`. |
 | `test (min)`, `test (stable)` | `CGO_ENABLED=0 go test -count=1 ./<module>/...` | `min` = the `go` directive in `go.work` (canonical minimum, currently 1.27.3); `stable` = latest Go release. |
 | `race` | `CGO_ENABLED=1 go test -race -count=1 ./<module>/...` | The race detector needs cgo; this is the only gate that enables it. No package is excluded. |
 | `build-purego` | `CGO_ENABLED=0 go build ./<module>/...` | Clean-checkout workspace build with `GOTOOLCHAIN=local`. |
 | `build-wasm` | `GOOS=js GOARCH=wasm CGO_ENABLED=0 go build -trimpath ./runtime/...` | Dedicated WebAssembly target check. |
-| `release-snapshot` | `.github/scripts/sh/build-release.sh v0.0.0-ci dev <dir>` twice | The workspace-complete source bundle builds, and two builds are bit-for-bit identical. |
+| `release-snapshot` | `CGO_ENABLED=0 go build -trimpath ./...` twice | Two clean builds are bit-for-bit identical. |
 | `ci-ok` | — | Aggregate: succeeds only if every gate above succeeded. |
 
 **Branch protection.** Require the `ci-ok` check on `main` (it stays stable

@@ -1,6 +1,6 @@
 # Package: `ui` & `tui` (Web UI Component Toolkit & Terminal UI Engine)
 
-The `ui` and `tui` libraries provide user interface authoring surfaces across two mediums: clean, modern web interfaces with pure Go runtime efficiency, and expressive, interactive terminal UI applications.
+The `ui` and `tui` libraries provide user interface authoring surfaces across two mediums: clean, modern web interfaces with Go-first runtime efficiency, and expressive, interactive terminal UI applications.
 
 ---
 
@@ -26,7 +26,7 @@ The `ui` and `tui` libraries provide user interface authoring surfaces across tw
 
 ## 2. Universal Web UI Engine (`ui`)
 
-`ui` implements Krewire's **universal futuristic HUD** design system: frosted glassmorphic surfaces, 1px cyber-teal/subtle borders, canonical `#39D353` / `#00D1C1` glow accents over `#FAF8F4` (light) and `#0B1F3B` (dark), interactive TypeScript FX (`pkg.krewire.com/go/ui/ts`), and accessible dark/light mode switching.
+`ui` implements Krewire's **universal futuristic HUD** design system: frosted glassmorphic surfaces, 1px cyber-teal/subtle borders, canonical `#39D353` / `#00D1C1` glow accents over `#FAF8F4` (light) and `#0B1F3B` (dark), interactive TypeScript FX (`github.com/krewire/ui/ts`), and accessible dark/light mode switching.
 
 ### Strongly Typed Widgets (`ui/widget`)
 
@@ -145,7 +145,7 @@ import (
     "context"
     "fmt"
     "os"
-    tui "pkg.krewire.com/go/tui/core"
+    "github.com/krewire/ui/tui"
 )
 
 func main() {
@@ -190,7 +190,7 @@ func main() {
 
 ### Levenshtein Typo Suggestions (`tui/suggest.go`)
 
-If a user enters an unrecognized command (e.g. typing `buld` instead of `build`), `tui` computes the Levenshtein edit distance and suggests the closest valid command:
+If a user enters an unrecognized command (e.g. `krew build`), `tui` computes the Levenshtein edit distance and suggests the closest valid command:
 
 ```text
 Error: unknown command "buld"
@@ -207,7 +207,7 @@ Run 'krew --help' for usage.
   - Form widgets automatically include anti-CSRF token fields and enforce strict input escaping.
   - TUI sanitizes ANSI control sequences to prevent terminal escape injection attacks.
 - **Sustainable (S2)**:
-  - Web UI compiles in pure Go; styles and widgets compile in pure Go (`embed.FS`).
-  - Terminal applications require no external ncurses/C libraries, preserving static pure-Go binaries (`CGO_ENABLED=0`).
+  - Web UI compiles in Go-first; styles and widgets compile in Go-first (`embed.FS`).
+  - Terminal applications require no external ncurses/C libraries, preserving static Go-first binaries (`CGO_ENABLED=0`).
 - **Scalable (S3)**:
   - UI widgets and forms share the exact same validation rules and schemas defined in `validation`.

@@ -13,7 +13,7 @@ import (
 	"sync"
 	"testing"
 
-	"pkg.krewire.com/go/cloud/worker"
+	"pkg.krewire.com/go/async/worker"
 	"pkg.krewire.com/go/observability/telemetry"
 )
 

@@ -1,5 +1,5 @@
 // Package boot hydrates mount points emitted by web/ssg: it scans for
-// data-kiw-mount markers, instantiates the registered component, seeds the
+// data-kui-mount markers, instantiates the registered component, seeds the
 // fiber with the server-rendered DOM so the first render diffs instead of
 // re-rendering, and drives later renders through a per-frame scheduler
 // (KWF-T4X9P FRK-WASM-040/041). Platform-neutral helpers live here; the
@@ -14,7 +14,7 @@ import (
 	"pkg.krewire.com/go/runtime/wasm/component"
 )
 
-// FlattenProps decodes a data-kiw-props JSON payload into component.Props.
+// FlattenProps decodes a data-kui-props JSON payload into component.Props.
 // Strings pass through; numbers and booleans are stringified; any other
 // shape is JSON-encoded so typed factories always receive a stable scalar
 // map. A null or empty payload yields an empty Props.

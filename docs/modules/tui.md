@@ -1,10 +1,10 @@
 # Package Reference: `tui`
 
-Import: `pkg.krewire.com/go/tui`
+Import: `github.com/krewire/ui/tui`
 
 ## 1. Purpose & Architecture
 
-The `tui` package (maintained in `pkg.krewire.com/go/tui`) is the Terminal UI application builder powering the `krew` CLI tool. It provides command dispatching, flag parsing, subcommands, interactive terminal spinners, styled banners, progress bars, and Levenshtein-based typo suggestions with zero external dependencies.
+The `tui` package (maintained in `github.com/krewire/ui/tui`) is the Terminal UI application builder powering the `krew` CLI tool. It provides command dispatching, flag parsing, subcommands, interactive terminal spinners, styled banners, progress bars, and Levenshtein-based typo suggestions with minimal dependencies.
 
 For detailed TUI architecture and examples, see [Web UI & Terminal UI Guide](./web-runtime/ui-tui.md).
 
@@ -29,7 +29,7 @@ package main
 import (
     "context"
     "os"
-    tui "pkg.krewire.com/go/tui/core"
+    "github.com/krewire/ui/tui"
 )
 
 func main() {
@@ -53,5 +53,5 @@ func main() {
 ## 4. Alignment with the Three Pillars (3S)
 
 - **Secure (S1)**: Sanitizes ANSI control codes; prevents terminal escape sequence injection attacks.
-- **Sustainable (S2)**: Zero CGO dependencies; compiles to static pure-Go binaries without ncurses.
+- **Sustainable (S2)**: Zero CGO dependencies; compiles to static Go-first binaries without ncurses.
 - **Scalable (S3)**: Reusable command and flag models for all ecosystem CLI tools.

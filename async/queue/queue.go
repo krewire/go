@@ -1,4 +1,4 @@
-// Package queue provides a minimal, pure-Go background job queue and worker
+// Package queue provides a minimal, Go-first background job queue and worker
 // with in-memory, storage.KV, and fake testing drivers.
 package queue
 

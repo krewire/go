@@ -36,7 +36,7 @@ func NewAnthropic(apiKey string, opts ...func(*AnthropicProvider)) *AnthropicPro
 		BaseURL:    DefaultAnthropicBaseURL,
 		APIKey:     apiKey,
 		Version:    DefaultAnthropicVersion,
-		HTTPClient: http.DefaultClient,
+		HTTPClient: defaultHTTPClient,
 	}
 	for _, opt := range opts {
 		opt(p)

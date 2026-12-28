@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-// TestImportBoundary keeps authz pure Go standard library plus the two
+// TestImportBoundary keeps authz Go-first standard library plus the two
 // first-party packages it builds on (auth for identity, model for evidence),
 // so every surface can share it without pulling in third-party code.
 func TestImportBoundary(t *testing.T) {

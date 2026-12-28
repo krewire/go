@@ -2,51 +2,14 @@ package gateway
 
 import (
 	"context"
-	"errors"
 	"net/http"
 	"net/http/httptest"
 	"sync"
 	"testing"
 	"time"
 
-	"pkg.krewire.com/go/core/discovery"
+	"pkg.krewire.com/go/async/resilience"
 )
-
-// staticDiscoverer is an in-test discovery source; the cloud registry
-// implementation is exercised against the gateway in cloud/service/registry.
-type staticDiscoverer map[string][]discovery.Endpoint
-
-func (s staticDiscoverer) Discover(_ context.Context, name string) ([]discovery.Endpoint, error) {
-	return s[name], nil
-}
-
-// thresholdBreaker opens after threshold consecutive failures, which is all
-// CircuitBreakerMiddleware needs from a Breaker.
-type thresholdBreaker struct {
-	mu        sync.Mutex
-	threshold int
-	failures  int
-}
-
-var errBreakerOpen = errors.New("open")
-
-func (b *thresholdBreaker) Do(_ context.Context, fn func() error) error {
-	b.mu.Lock()
-	if b.failures >= b.threshold {
-		b.mu.Unlock()
-		return errBreakerOpen
-	}
-	b.mu.Unlock()
-	err := fn()
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	if err != nil {
-		b.failures++
-	} else {
-		b.failures = 0
-	}
-	return err
-}
 
 func TestGateway_NoRoute_Returns404(t *testing.T) {
 	g := New()
@@ -76,7 +39,9 @@ func TestGateway_WithEndpoint_Proxies(t *testing.T) {
 	}))
 	defer backend.Close()
 
-	reg := staticDiscoverer{"backend": {{ID: "be-1", Address: backend.Listener.Addr().String()}}}
+	reg := NewMemoryRegistry()
+	ctx := context.Background()
+	_ = reg.Register(ctx, Service{ID: "be-1", Name: "backend", Address: backend.Listener.Addr().String()})
 
 	g := New(WithRegistry(reg))
 	g.AddRoute(Route{Path: "/api", Service: "backend"})
@@ -138,10 +103,10 @@ func TestGateway_RoundRobinLoadBalancing(t *testing.T) {
 	}))
 	defer s2.Close()
 
-	reg := staticDiscoverer{"cluster": {
-		{ID: "s1", Address: s1.Listener.Addr().String()},
-		{ID: "s2", Address: s2.Listener.Addr().String()},
-	}}
+	reg := NewMemoryRegistry()
+	ctx := context.Background()
+	_ = reg.Register(ctx, Service{ID: "s1", Name: "cluster", Address: s1.Listener.Addr().String()})
+	_ = reg.Register(ctx, Service{ID: "s2", Name: "cluster", Address: s2.Listener.Addr().String()})
 
 	g := New(WithRegistry(reg))
 	g.AddRoute(Route{Path: "/cluster", Service: "cluster"})
@@ -201,8 +166,14 @@ func TestGateway_TracingAndCORSMiddleware(t *testing.T) {
 	}
 }
 
+type breakerAdapter struct{ b *resilience.CircuitBreaker }
+
+func (a breakerAdapter) Do(ctx context.Context, fn func() error) error {
+	return a.b.Do(ctx, func(context.Context) error { return fn() })
+}
+
 func TestGateway_CircuitBreakerMiddleware(t *testing.T) {
-	cb := &thresholdBreaker{threshold: 2}
+	cb := breakerAdapter{b: resilience.NewCircuitBreaker(2, 100*time.Millisecond)}
 
 	failServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusInternalServerError)

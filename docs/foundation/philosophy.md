@@ -12,7 +12,7 @@ For the comprehensive strategic hierarchy, see **[Vision, Mission, and The Three
 - **Mission**: Make software engineering accessible, sovereign, and sustainable by eliminating toolchain fragmentation and engineering near-zero cost software ownership from initial specification to production.
 - **The Three Pillars**:
   - **Secure**: Safety by default, stdlib-first, SafePath traversal guards, zero committed secrets.
-  - **Sustain**: Near-zero cost engineering, small RAM footprint (minimal services measured at 10–18 MiB RSS; [process baseline](../benchmarks/process-baseline.md)), single static binary embed, pure Go runtime, permanent MIT open core.
+  - **Sustain**: Near-zero cost engineering, small RAM footprint (minimal services measured at 10–18 MiB RSS; [process baseline](../benchmarks/process-baseline.md)), single static binary embed, Go-first runtime, permanent MIT open core.
   - **Scalable**: Additive growth across 7 progressive pipeline stages without rewrites, reversible provider swaps, decoupled lateral gateways.
 
 ---
@@ -47,7 +47,7 @@ The choice of Go as the primary language across the entire Krewire ecosystem is 
 
 ### 3. Standard-Library-First (Stdlib-First)
 Where Go's standard library provides a robust capability (`flag`, `log/slog`, `os`, `net/http`, `io/fs`, `html/template`), Krewire builds upon it rather than wrapping or re-implementing it. 
-- `errs` is 100% stdlib-only.
+- `errs` is 100% minimal-dependency.
 - `model` uses stdlib plus `errs` (no external framework dependency to prevent cyclic references).
 - Custom abstractions exist only where domain logic, type safety, or security defaults require formalization.
 

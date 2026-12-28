@@ -18,11 +18,12 @@ import (
 // headers; resource authorization (package authz) trusts this typed field and
 // ignores the untyped Claims map.
 type Identity struct {
-	Subject  string
-	Method   string
-	TenantID string
-	Roles    []string
-	Claims   map[string]any
+	Subject      string
+	Method       string
+	TenantID     string
+	Roles        []string
+	IsSuperAdmin bool
+	Claims       map[string]any
 }
 
 // HasRole reports whether the identity carries the role.

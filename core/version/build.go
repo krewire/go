@@ -8,10 +8,10 @@ import (
 
 // Release-pipeline link-time variables. The release workflow stamps them with
 //
-//	-ldflags "-X pkg.krewire.com/go/version.buildVersion=v0.2.0
-//	          -X pkg.krewire.com/go/version.buildCommit=<sha>
-//	          -X pkg.krewire.com/go/version.buildDate=<RFC3339>
-//	          -X pkg.krewire.com/go/version.buildChannel=stable"
+//	-ldflags "-X pkg.krewire.com/go/core/version.buildVersion=v0.2.0
+//	          -X pkg.krewire.com/go/core/version.buildCommit=<sha>
+//	          -X pkg.krewire.com/go/core/version.buildDate=<RFC3339>
+//	          -X pkg.krewire.com/go/core/version.buildChannel=stable"
 //
 // Unstamped (local `go build`) binaries fall back to CurrentVersion and the VCS
 // metadata the Go toolchain embeds via -buildvcs.

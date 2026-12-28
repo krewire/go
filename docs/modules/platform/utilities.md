@@ -59,7 +59,7 @@ Fast, secure CommonMark and GFM parser based on Goldmark. Used across static sit
 
 ## 4. Functional Utilities & Collections (`functional`)
 
-Import: `pkg.krewire.com/go/core/functional`
+Import: `pkg.krewire.com/go/util/functional`
 
 Type-safe generic collection and functional programming utilities operating on standard Go slices and closures:
 
@@ -88,7 +88,7 @@ Lightweight, zero-dependency localization engine supporting message bundles, var
 
 ## 6. Terminal Presentation & ANSI Colors (`tui/term`)
 
-Import: `pkg.krewire.com/go/tui/term`
+Import: `github.com/krewire/ui/tui/term`
 
 Terminal detection, ANSI colors, text styles, and console formatting for CLI applications:
 
@@ -100,13 +100,13 @@ Terminal detection, ANSI colors, text styles, and console formatting for CLI app
 
 ## 7. Multi-Driver Caching (`cache`)
 
-Import: `pkg.krewire.com/go/data/cache`
+Import: `pkg.krewire.com/go/cache`
 
 High-performance caching abstraction with driver reversibility and TTL-based eviction:
 
 - **Supported Drivers**:
-  - `NewMemoryCache(cleanupInterval)` — Pure-Go in-memory cache with concurrent TTL cleanup.
-  - `NewFileCache(cfg)` — Persistent disk-backed cache.
+  - `NewMemoryCache(cleanupInterval)` — Go-First in-memory cache with concurrent TTL cleanup.
+  - `NewFileCache(cfg)` — Persistent disk-backed cache (defaults to `data/cache/`).
   - `NewRedisCache(cfg)` — Network cache compatible with Redis, Valkey, Dragonfly, and KeyDB.
   - `NewMemcachedCache(cfg)` — Memcached protocol client.
 - **Unified Interface (`Cache`)**: `Get`, `GetString`, `Set`, `SetString`, `Delete`, `Has`, `Clear`, `Remember`, and `Close`.
@@ -119,7 +119,7 @@ val, err := c.Remember(ctx, "stats", 5*time.Minute, func() ([]byte, error) {
 
 ---
 
-## 8. Pure-Go Redis Client (`hub/redis`)
+## 8. Go-First Redis Client (`hub/redis`)
 
 Import: `pkg.krewire.com/go/data/redis`
 
@@ -133,16 +133,16 @@ Zero-CGO RESP (REdis Serialization Protocol) client supporting standalone server
 
 ## 9. Multi-Driver ORM & SQL Query Builder (`orm`)
 
-Import: `pkg.krewire.com/go/data/orm`
+Import: `pkg.krewire.com/go/data`
 
-Pure-Go multi-driver ORM, SQL query builder, and migration engine supporting SQLite, PostgreSQL, and MySQL:
+Go-First multi-driver ORM, SQL query builder, and migration engine supporting SQLite, PostgreSQL, and MySQL:
 
 - **Query Builder**: Fluent SQL generation (`Table("users").Where("active = ?", true).Limit(10)`).
 - **Bounded Pools**: Safe connection pooling defaults (max open, max idle, lifetime bounds) adhering to **Pillar 2 (Sustainable / S2)**.
 - **Drivers**:
-  - `orm/sqlite`: Opt-in pure-Go SQLite driver (`modernc.org/sqlite`).
-  - `orm/postgres`: Pure-Go PostgreSQL wire protocol driver.
-  - `orm/mysql`: Pure-Go MySQL driver.
+  - `orm/sqlite`: Opt-in Go-first SQLite driver (`modernc.org/sqlite`).
+  - `orm/postgres`: Go-First PostgreSQL wire protocol driver.
+  - `orm/mysql`: Go-First MySQL driver.
 - **Migrations & Seeds**: Integrated migration engine (`orm/migrate`) and seed factories.
 
 ---

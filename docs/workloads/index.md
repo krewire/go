@@ -1,6 +1,6 @@
 # Workload Spectrum & Dispatch Model
 
-The Krewire framework unifies eight software workload kinds under a single declarative control plane and developer toolchain.
+Krewire unifies eight software workload kinds under a single declarative control plane and developer toolchain.
 
 ---
 

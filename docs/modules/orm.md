@@ -1,10 +1,10 @@
 # `orm`
 
-Import: `pkg.krewire.com/go/data/orm`
+Import: `pkg.krewire.com/go/data`
 
 ## Purpose
 
-A lightweight, pure-Go Object-Relational Mapping (ORM) and SQL Query Builder library with unified multi-driver support. Designed for SQLite, PostgreSQL, and MySQL, `orm` eliminates external CGO dependencies and abstracts dialect differences (quoting, parameter placeholders `$1` vs `?`, data types, DDL statements, and auto-increment conventions) behind a single fluent API.
+A lightweight, Go-first Object-Relational Mapping (ORM) and SQL Query Builder library with unified multi-driver support. Designed for SQLite, PostgreSQL, and MySQL, `orm` eliminates external CGO dependencies and abstracts dialect differences (quoting, parameter placeholders `$1` vs `?`, data types, DDL statements, and auto-increment conventions) behind a single fluent API.
 
 ## Main API
 
@@ -24,8 +24,11 @@ A lightweight, pure-Go Object-Relational Mapping (ORM) and SQL Query Builder lib
   - `GetDialect(driverName string) Dialect`
 - **Database Connection Pool (Pillar S2: Sustainable)**:
   - `Open(driverName, dsn string) (*DB, error)` — Opens with bounded defaults (`MaxOpenConns=25`, `MaxIdleConns=10`, `ConnMaxLifetime=1h`, `ConnMaxIdleTime=15m`).
+  - `OpenForEnv(ctx context.Context, env, sqliteDSN, postgresDSN string) (*DB, error)` — Opens SQLite for `local` and PostgreSQL (`pgx`) for `staging` / `production`.
+  - `OpenFromEnv(ctx context.Context, prefix, defaultSQLiteDSN string) (*DB, error)` — Resolves `APP_ENV` / `KREWIRE_ENV` and `<PREFIX>_DATABASE_DSN` (or `DATABASE_URL`) automatically.
   - `OpenWithConfig(cfg Config) (*DB, error)` — Configurable connection pool parameters.
   - `New(sqlDB *sql.DB, driverName string) *DB`
+  - `DB.RegisterMorphTargets(targets map[string]any)` — Registers polymorphic target models for `morph_to` batch preloading.
   - `DB.Close() error`, `DB.Ping(ctx context.Context) error`
   - `DB.Table(name string) *Query`, `DB.Model(v interface{}) *Query`
 - **Transactions**:
@@ -44,7 +47,7 @@ A lightweight, pure-Go Object-Relational Mapping (ORM) and SQL Query Builder lib
   - `Query.Limit(n int) *Query`, `Query.Offset(n int) *Query`
   - `Query.Select(cols ...string) *Query`, `Query.Distinct() *Query`
   - `Query.Scope(fn func(q *Query) *Query) *Query`
-  - `Query.Preload(relation string, conditions ...func(*Query) *Query) *Query`
+  - `Query.Preload(relation string, conditions ...func(*Query) *Query) *Query` — Batch N+1 resolver supporting `has_one`, `has_many`, `belongs_to`, `many_to_many`, polymorphic (`morph_one`, `morph_many`, `morph_to`, `morph_to_many`), and nested dot-notation (`Pages.Blocks`).
   - `Query.WithTrashed() *Query`, `Query.OnlyTrashed() *Query`
   - `Query.Insert(record interface{}) (int64, error)`
   - `Query.InsertMany(slice interface{}) (int64, error)`
@@ -82,7 +85,7 @@ A lightweight, pure-Go Object-Relational Mapping (ORM) and SQL Query Builder lib
   - `orm.BaseModel`, `orm.Timestamps`, `orm.SoftDeletes`
   - Hook interfaces: `BeforeCreate`, `AfterCreate`, `BeforeUpdate`, `AfterUpdate`, `BeforeDelete`, `AfterDelete`, `BeforeSave`, `AfterSave`
 - **Faker & Seeder / Factory Engine**:
-  - Pure-Go Faker: [`orm/faker`](#faker-engine-ormfaker)
+  - Go-First Faker: [`orm/faker`](#faker-engine-ormfaker)
   - Seeders & Model Factories: [`orm/seeder`](#seeder--model-factory-engine-ormseeder)
 - **Generic Repository Pattern**:
   - Type-safe generic DAO: [`orm/repository`](#generic-repository-pattern-ormrepository)
@@ -115,7 +118,7 @@ import (
 	"context"
 	"fmt"
 
-	"pkg.krewire.com/go/data/orm"
+	"pkg.krewire.com/go/data"
 )
 
 type AppUser struct {
@@ -157,8 +160,8 @@ func main() {
 
 ## SQLite driver (`orm/sqlite`)
 
-`orm` does not link any driver. Importing `pkg.krewire.com/go/data/sqlite`
-registers the pure-Go `modernc.org/sqlite` driver as `"sqlite"` (no cgo, so
+`orm` does not link any driver. Importing `pkg.krewire.com/go/data/db/sqlite`
+registers the Go-first `modernc.org/sqlite` driver as `"sqlite"` (no cgo, so
 `CGO_ENABLED=0` cross-compiles work) and opens databases with WAL,
 `foreign_keys=on`, `busy_timeout=5000`, and immediate transactions:
 
@@ -203,7 +206,7 @@ err = sqlite.RetryOnBusy(ctx, 5, 20*time.Millisecond, func() error {
 
 ## PostgreSQL driver (`orm/postgres`)
 
-Importing `pkg.krewire.com/go/data/postgres` registers the pure-Go `pgx` driver
+Importing `pkg.krewire.com/go/data/db/postgres` registers the Go-first `pgx` driver
 (`github.com/jackc/pgx/v5/stdlib`) under the driver name `"pgx"`. Designed for enterprise
 workloads with connection pooling, transaction isolation, and rich diagnostics:
 
@@ -335,8 +338,8 @@ package migrations
 import (
     "context"
 
-    "pkg.krewire.com/go/data/orm/migrate"
-    "pkg.krewire.com/go/data/orm/schema"
+    "pkg.krewire.com/go/data/migrate"
+    "pkg.krewire.com/go/data/schema"
 )
 
 func init() {
@@ -363,10 +366,10 @@ func init() {
 
 ## Faker Engine (`orm/faker`)
 
-Pure-Go, thread-safe, seedable fake data generator with rich, realistic datasets:
+Go-First, thread-safe, seedable fake data generator with rich, realistic datasets:
 
 ```go
-import "pkg.krewire.com/go/data/orm/faker"
+import "pkg.krewire.com/go/data/faker"
 
 f := faker.New() // or faker.New(12345) for deterministic seed
 
@@ -389,9 +392,9 @@ Declarative, Laravel-style model factories and seeders for database population a
 
 ```go
 import (
-    "pkg.krewire.com/go/data/orm"
-    "pkg.krewire.com/go/data/orm/faker"
-    "pkg.krewire.com/go/data/orm/seeder"
+    "pkg.krewire.com/go/data"
+    "pkg.krewire.com/go/data/faker"
+    "pkg.krewire.com/go/data/seeder"
 )
 
 func UserFactory(db *orm.DB) *seeder.Factory[User] {
@@ -425,8 +428,8 @@ package seeds
 import (
     "context"
 
-    "pkg.krewire.com/go/data/orm"
-    "pkg.krewire.com/go/data/orm/seeder"
+    "pkg.krewire.com/go/data"
+    "pkg.krewire.com/go/data/seeder"
 )
 
 func init() {
@@ -457,8 +460,8 @@ Type-safe Data Access Object (DAO) providing high cohesion, separation of concer
 import (
     "context"
 
-    "pkg.krewire.com/go/data/orm"
-    "pkg.krewire.com/go/data/orm/repository"
+    "pkg.krewire.com/go/data"
+    "pkg.krewire.com/go/data/repository"
 )
 
 type UserRepository interface {
@@ -514,7 +517,7 @@ err = repo.Transaction(ctx, func(txRepo repository.Repository[User]) error {
 
 ## Model Relationships & Associations
 
-`orm` provides first-class model relationships with zero third-party dependencies:
+`orm` provides first-class model relationships with curated minimal dependencies:
 - **`has_one`**: Declares a one-to-one relationship (e.g. User has one Profile).
 - **`has_many`**: Declares a one-to-many relationship (e.g. User has many Posts).
 - **`belongs_to`**: Declares an inverse one-to-one or one-to-many relationship (e.g. Post belongs to User).
@@ -644,5 +647,5 @@ db.SetSlowQueryThreshold(200 * time.Millisecond) // logs WARN if query takes > 2
     - `BusyTimeout`: 5,000 ms (5 seconds wait for locks in SQLite WAL mode)
   - Custom limits can be specified via `orm.Config{MaxOpenConns, MaxIdleConns, ConnMaxLifetime, ConnMaxIdleTime}` passed to `orm.OpenWithConfig`.
 - **Parameterized Queries**: All dynamic criteria pass through dialect-specific placeholders (`$1, $2` for PostgreSQL; `?` for SQLite/MySQL) preventing SQL injection vulnerabilities.
-- **Pure-Go Architecture**: No CGO dependencies required. Fully cross-compilable across Linux, macOS, and Windows.
+- **Go-First Architecture**: No CGO dependencies required. Fully cross-compilable across Linux, macOS, and Windows.
 - **Downward Dependency Pyramid**: Depends only on Level 1 (`errs`, `model`) and standard library `database/sql`. `orm/migrate` adds only `orm`; `orm/sqlite` is the one package that links a driver.

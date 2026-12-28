@@ -37,8 +37,7 @@ func (m Module) RegisterRoutes(r *Router) {
 
 func (r *Router) RegisterModule(m Module) { m.RegisterRoutes(r) }
 
-// ResourceController holds REST handlers. Supports full 7-action shape plus BC aliases.
-// Inspired ergonomics: Index/Create/Store/Show/Edit/Update/Destroy, with legacy Delete alias and Create fallback to Store.
+// ResourceController holds REST handlers for resource and singleton routes.
 type ResourceController struct {
 	Index   HandlerFunc // GET /
 	Create  HandlerFunc // GET /create
@@ -69,20 +68,64 @@ func (r *Router) Resource(path string, c ResourceController) *Router {
 	return r.ResourceFiltered(path, c, ResourceOptions{})
 }
 
+// Resources registers multiple REST resources at once.
+func (r *Router) Resources(resources map[string]ResourceController) *Router {
+	for path, ctrl := range resources {
+		r.Resource(path, ctrl)
+	}
+	return r
+}
+
 // ApiResource registers the 5 API routes (skips create/edit).
 func (r *Router) ApiResource(path string, c ResourceController) *Router {
 	return r.ApiResourceFiltered(path, c, ResourceOptions{})
 }
 
-// ResourceOptions filters resource actions.
-type ResourceOptions struct {
-	Only   []string
-	Except []string
+// ApiResources registers multiple API resources at once.
+func (r *Router) ApiResources(resources map[string]ResourceController) *Router {
+	for path, ctrl := range resources {
+		r.ApiResource(path, ctrl)
+	}
+	return r
 }
 
-// ResourceFiltered registers Resource with Only/Except filtering.
+// ResourceOptions configures resource and singleton route registration.
+type ResourceOptions struct {
+	Only       []string
+	Except     []string
+	Names      map[string]string
+	Parameters map[string]string
+	Middleware []Middleware
+}
+
+func (opts ResourceOptions) routeName(baseName, action string) string {
+	if n, ok := opts.Names[action]; ok && n != "" {
+		return n
+	}
+	return baseName + "." + action
+}
+
+func (opts ResourceOptions) paramName(resource string) string {
+	if p, ok := opts.Parameters[resource]; ok && p != "" {
+		return p
+	}
+	if p, ok := opts.Parameters["id"]; ok && p != "" {
+		return p
+	}
+	return "id"
+}
+
+// ResourceFiltered registers Resource with Only/Except filtering, custom route
+// names, parameter renaming, and resource-scoped middleware.
 func (r *Router) ResourceFiltered(path string, c ResourceController, opts ResourceOptions) *Router {
+	target := r
+	if len(opts.Middleware) > 0 {
+		target = r.Group("", opts.Middleware...)
+	}
 	baseName := resourceBaseName(joinPattern(r.base, path))
+	param := opts.paramName(strings.Trim(path, "/"))
+	itemPath := path + "/{" + param + "}"
+
 	actions := map[string]bool{
 		"index":   shouldInclude("index", opts),
 		"create":  shouldInclude("create", opts),
@@ -93,46 +136,74 @@ func (r *Router) ResourceFiltered(path string, c ResourceController, opts Resour
 		"destroy": shouldInclude("destroy", opts),
 	}
 	if actions["index"] && c.Index != nil {
-		r.Route(http.MethodGet, path).Name(baseName + ".index").Handle(c.Index)
+		target.Route(http.MethodGet, path).Name(opts.routeName(baseName, "index")).Handle(c.Index)
 	}
 	if actions["create"] && c.Create != nil {
-		r.Route(http.MethodGet, path+"/create").Name(baseName + ".create").Handle(c.Create)
+		target.Route(http.MethodGet, path+"/create").Name(opts.routeName(baseName, "create")).Handle(c.Create)
 	}
 	if actions["store"] {
 		if h := c.storeHandler(); h != nil {
-			r.Route(http.MethodPost, path).Name(baseName + ".store").Handle(h)
+			target.Route(http.MethodPost, path).Name(opts.routeName(baseName, "store")).Handle(h)
 		}
 	}
 	if actions["show"] && c.Show != nil {
-		r.Route(http.MethodGet, path+"/{id}").Name(baseName + ".show").Handle(c.Show)
+		target.Route(http.MethodGet, itemPath).Name(opts.routeName(baseName, "show")).Handle(c.Show)
 	}
 	if actions["edit"] && c.Edit != nil {
-		r.Route(http.MethodGet, path+"/{id}/edit").Name(baseName + ".edit").Handle(c.Edit)
+		target.Route(http.MethodGet, itemPath+"/edit").Name(opts.routeName(baseName, "edit")).Handle(c.Edit)
 	}
 	if actions["update"] && c.Update != nil {
-		r.Route(http.MethodPut, path+"/{id}").Name(baseName + ".update").Handle(c.Update)
-		r.Route(http.MethodPatch, path+"/{id}").Name(baseName + ".update").Handle(c.Update)
+		target.Route(http.MethodPut, itemPath).Name(opts.routeName(baseName, "update")).Handle(c.Update)
+		target.Route(http.MethodPatch, itemPath).Name(opts.routeName(baseName, "update")).Handle(c.Update)
 	}
 	if actions["destroy"] {
 		if h := c.destroyHandler(); h != nil {
-			r.Route(http.MethodDelete, path+"/{id}").Name(baseName + ".destroy").Handle(h)
+			target.Route(http.MethodDelete, itemPath).Name(opts.routeName(baseName, "destroy")).Handle(h)
 		}
 	}
 	return r
 }
 
-// ApiResourceFiltered registers API resource with filtering (skips create/edit by default filtered).
-func (r *Router) ApiResourceFiltered(path string, c ResourceController, opts ResourceOptions) *Router {
-	if len(opts.Only) == 0 && len(opts.Except) == 0 {
-		opts = ResourceOptions{Except: []string{"create", "edit"}}
-	} else {
-		// ensure create/edit excluded unless explicitly in Only
-		if len(opts.Only) > 0 {
-			// Only filtering will handle; if Only includes create/edit they will be included, otherwise not
-		} else {
-			// Except case: ensure create/edit added to except if not already
-			opts.Except = appendUnique(opts.Except, "create", "edit")
+// Singleton registers a single-instance resource without an ID parameter
+// (GET /, GET /edit, PUT/PATCH /, plus optional GET /create, POST /, DELETE /).
+func (r *Router) Singleton(path string, c ResourceController, opts ...ResourceOptions) *Router {
+	var o ResourceOptions
+	if len(opts) > 0 {
+		o = opts[0]
+	}
+	target := r
+	if len(o.Middleware) > 0 {
+		target = r.Group("", o.Middleware...)
+	}
+	baseName := resourceBaseName(joinPattern(r.base, path))
+	if shouldInclude("create", o) && c.Create != nil {
+		target.Route(http.MethodGet, path+"/create").Name(o.routeName(baseName, "create")).Handle(c.Create)
+	}
+	if shouldInclude("store", o) && c.Store != nil {
+		target.Route(http.MethodPost, path).Name(o.routeName(baseName, "store")).Handle(c.Store)
+	}
+	if shouldInclude("show", o) && c.Show != nil {
+		target.Route(http.MethodGet, path).Name(o.routeName(baseName, "show")).Handle(c.Show)
+	}
+	if shouldInclude("edit", o) && c.Edit != nil {
+		target.Route(http.MethodGet, path+"/edit").Name(o.routeName(baseName, "edit")).Handle(c.Edit)
+	}
+	if shouldInclude("update", o) && c.Update != nil {
+		target.Route(http.MethodPut, path).Name(o.routeName(baseName, "update")).Handle(c.Update)
+		target.Route(http.MethodPatch, path).Name(o.routeName(baseName, "update")).Handle(c.Update)
+	}
+	if shouldInclude("destroy", o) {
+		if h := c.destroyHandler(); h != nil {
+			target.Route(http.MethodDelete, path).Name(o.routeName(baseName, "destroy")).Handle(h)
 		}
+	}
+	return r
+}
+
+// ApiResourceFiltered registers API resource with filtering (skips create/edit by default).
+func (r *Router) ApiResourceFiltered(path string, c ResourceController, opts ResourceOptions) *Router {
+	if len(opts.Only) == 0 {
+		opts.Except = appendUnique(opts.Except, "create", "edit")
 	}
 	return r.ResourceFiltered(path, c, opts)
 }

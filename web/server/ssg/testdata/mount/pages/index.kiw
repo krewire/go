@@ -4,7 +4,7 @@ layout: Base
 ---
 
 <h1>{title}</h1>
-{{mount "Counter" "load" .}}
+<Counter client:load />
 
 <style>
 h1 { color: var(--primary); }

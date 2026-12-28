@@ -1,4 +1,4 @@
-// Package feature provides pure-Go feature flags and progressive rollout
+// Package feature provides Go-first feature flags and progressive rollout
 // evaluation with in-memory and storage.KV persistence stores.
 package feature
 

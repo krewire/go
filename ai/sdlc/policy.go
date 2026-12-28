@@ -4,9 +4,10 @@ import (
 	"encoding/json"
 	"path/filepath"
 	"strings"
-
-	"pkg.krewire.com/go/ai/agent"
 )
+
+// Approver authorizes or rejects a tool call before execution.
+type Approver func(toolName string, args json.RawMessage) bool
 
 // MutatingTools are tools that change workspace state.
 var MutatingTools = map[string]bool{
@@ -66,15 +67,15 @@ func ExtractFilePath(args json.RawMessage) string {
 type PolicyFilter struct {
 	Brief         TaskBrief
 	CurrentStage  func() Stage
-	HumanApprover agent.Approver
+	HumanApprover Approver
 	HighRiskTools map[string]bool
 }
 
-// NewScopedApprover creates an agent.Approver that enforces:
+// NewScopedApprover creates an Approver that enforces:
 // 1. Read-only tool access outside StageImplement.
 // 2. Strict file path boundary confinement against TaskBrief.Scope.
 // 3. Human approval for high-risk actions.
-func NewScopedApprover(brief TaskBrief, currentStage func() Stage, humanApprover agent.Approver, highRiskTools ...string) agent.Approver {
+func NewScopedApprover(brief TaskBrief, currentStage func() Stage, humanApprover Approver, highRiskTools ...string) Approver {
 	risks := make(map[string]bool)
 	for _, t := range highRiskTools {
 		risks[t] = true

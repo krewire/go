@@ -1,6 +1,6 @@
 // Package supervisor provides structured task trees with panic recovery
 // boundaries (contracts SUP-* and PANIC-* in
-// docs/foundation/phase1/contracts.md).
+// docs/foundation/runtime-contracts.md).
 //
 // A Group owns a context derived from its parent. Every task started with Go
 // or Sub receives that context; the first failure cancels it, and Wait

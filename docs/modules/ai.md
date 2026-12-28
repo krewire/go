@@ -1,8 +1,8 @@
 # `ai`
 
-Import: `pkg.krewire.com/go/ai/core`
+Import: `pkg.krewire.com/go/ai`
 
-> Module: `pkg.krewire.com/go/ai` is a Core module again since the monorepo consolidation; the SDK below lives in its `core` package (package `ai`), with drivers in `ai/providers`.
+> Domain module `ai/` in `go/` (`pkg.krewire.com/go/ai/*`).
 
 ## Purpose
 

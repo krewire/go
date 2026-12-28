@@ -5,9 +5,10 @@ import (
 	"reflect"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 )
 
-// EvalMax evaluates the 'max' rule: number <= max, string/slice/map length <= max.
+// EvalMax evaluates the 'max' rule: number <= max, string rune count or slice/map length <= max.
 func EvalMax(arg string, v reflect.Value) (bool, error) {
 	want, err := strconv.ParseFloat(strings.TrimSpace(arg), 64)
 	if err != nil {
@@ -16,7 +17,7 @@ func EvalMax(arg string, v reflect.Value) (bool, error) {
 	var got float64
 	switch v.Kind() {
 	case reflect.String:
-		got = float64(len(v.String()))
+		got = float64(utf8.RuneCountInString(v.String()))
 	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
 		got = float64(v.Int())
 	case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64:

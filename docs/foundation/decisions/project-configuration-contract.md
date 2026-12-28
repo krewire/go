@@ -20,7 +20,7 @@ Three files are easily confused; they are distinct contracts:
 |---|---|---|---|
 | `krewire.yaml` | historically krew + core `model` | project identity, workload, build, environment | **removed** 2026-12-01 |
 | `krewire.workspace.yaml` | core `workgraph` | multi-module workspace: modules, inputs, tasks, workloads | `workgraph/manifest.go` `ParseManifest` — strict (`KnownFields(true)`), versioned (`version` ≤ 1) |
-| `.kiw-build-manifest` | krew build | list of generated outputs for pruning | `krew/core/commands/manifest.go` (`manifestName`) — tool-written, not user-authored |
+| `.krw-build-manifest` | krew build | list of generated outputs for pruning | `krew/core/commands/manifest.go` (`manifestName`) — tool-written, not user-authored |
 
 Workload-specific declarations also exist: the app-host topology
 (`cloud/apphost/parse.go`, YAML `topology:` key).

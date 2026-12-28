@@ -2,7 +2,7 @@
 
 The `cloud` suite provides the cloud execution plane, task runners, service discovery, background queues, cloud object storage abstractions, declarative infrastructure state management, and production deployment targets.
 
-Held strictly to the **Three Pillars (3S)**, `cloud` provides cloud-native primitives in 100% pure Go without heavy Kubernetes or external agent runtime dependencies.
+Held strictly to the **Three Pillars (3S)**, `cloud` provides cloud-native primitives in 100% Go-first without heavy Kubernetes or external agent runtime dependencies.
 
 ---
 
@@ -33,7 +33,7 @@ package runner
 
 import (
     "context"
-    "pkg.krewire.com/go/cloud/service"
+    "pkg.krewire.com/go/core/service"
 )
 
 // Runner executes one application runtime after services have been registered and started.
@@ -60,8 +60,8 @@ package main
 import (
     "context"
     "fmt"
-    "pkg.krewire.com/go/cloud/runner"
-    "pkg.krewire.com/go/cloud/service"
+    "pkg.krewire.com/go/core/runner"
+    "pkg.krewire.com/go/core/service"
 )
 
 func main() {
@@ -174,7 +174,7 @@ import (
     "context"
     "fmt"
     "time"
-    "pkg.krewire.com/go/cloud/worker"
+    "pkg.krewire.com/go/async/worker"
 )
 
 type EmailJob struct {

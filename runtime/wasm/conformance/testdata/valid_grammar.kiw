@@ -35,21 +35,21 @@ slots:
   </header>
 
   <main>
-    {#if count > 50}
+    <if={count > 50}>
       <p class="status-high">Count is high: {count}</p>
-    {:else if count > 0}
+    <else if={count > 0}>
       <p class="status-normal">Count is normal: {count}</p>
-    {:else}
+    <else>
       <p class="status-zero">Count is zero</p>
-    {/if}
+    </if>
 
     <section class="items">
-      {#each items as item, index}
+      <for item, index in={items}>
         <div class="item-row" data-index={index}>
           <span>{item.name}</span>
           <span>{item.value}</span>
         </div>
-      {/each}
+      </for>
     </section>
 
     <slot>

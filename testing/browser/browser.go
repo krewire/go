@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"pkg.krewire.com/go/core/html"
+	"golang.org/x/net/html"
 	ftest "pkg.krewire.com/go/testing"
 )
 

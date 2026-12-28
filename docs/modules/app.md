@@ -1,6 +1,6 @@
 # `app`
 
-Import: `pkg.krewire.com/go/app`
+Import: `pkg.krewire.com/go/app/kernel`
 
 ## Purpose
 
@@ -19,6 +19,19 @@ Dependency-injection container, application assembly, and service-provider lifec
 - `app.Provider`: Interface with `Register(c *Container) error` and `Boot(c *Container) error`.
 - `app.ProviderFunc`, `app.HttpRunner(handler, addr)`: Provider and HTTP runner helpers.
 
+## Unified Runtime Contracts (`pkg.krewire.com/go/app`)
+
+`pkg.krewire.com/go/app` exposes the unified contract surface aligned with the [Application Runtime Architecture Specification](../foundation/application-architecture.md):
+
+- **Runtime & Lifecycle:** `App` (`Application`), `AppPhase` (`PhaseCreated`, `PhaseBeforeBoot`, `PhaseMigrating`, `PhaseRegistering`, `PhaseBooting`, `PhaseStarting`, `PhaseReady`, `PhaseDraining`, `PhaseStopping`, `PhaseStopped`, `(*Application).Phase()`, `(*Application).OnPhaseChange()`), `PlatformTarget` (`TargetWeb`, `TargetCLI`, `TargetService`, `TargetWorker`, `TargetDesktop`, `TargetNative`, `TargetMobile`, `TargetIoT`, `TargetCustom`), `PlatformKernel`, `PlatformRunner`, `RunnerFor`, `(*Application).UseRunner()`, `(*Application).UsePlatformKernel()`, `(*Application).Target()`, `(*Application).Runner()`, `Container`, `Kernel` (`(*Application).Kernel()`), `Config` (`config.Load`, `config.LoadWithEnv`, `(Config).ProjectEnv`, `(Config).ApplyEnv`), `Runner` / `RunnerFunc` (`(*Application).RunWith`, `(*Application).DefaultHTTPRunner`, `(*Application).DefaultTermRunner`, `(*Application).DefaultServiceRunner`), `Hook`, `OnBeforeBoot`, `OnStart`, `OnReady`, `OnBeforeShutdown`, `OnStop`.
+- **Terminal / CLI Runtime (`pkg.krewire.com/go/app/term` → `github.com/krewire/ui/tui`):** `TermKernel` (`(*Application).TermKernel()`, `AsTUIApp`), `TermRouter` (`(*Application).TermRouter()`), `TermContext` (`Mode`, `Result`, `JSON` via `tui.WriteJSON`, `Screen` via `tui/screen.NewBufferScreen`, `Prompt` via `tui/core/prompt.IO`, `tui.Suggest` typo hints, `tui.Sanitize` error output), `TermCommand`, `TermMiddleware`, `UseTermArgs`, `UseTermIO`, `Terminal`, `Prompt`, `Banner`, `NewCLI`, `RunCLI`, `TUIRenderer` (`.tui` / `"tui"` / `"term"` supporting `tui.Result`, `[]prompt.Card`, and `func(*prompt.IO)`).
+- **Providers & Plugins:** `Provider`, `BootableProvider`, `AppProvider` (supporting `OnRegister`, `OnBoot`, `Middlewares`, `Hooks`, `Plugins`, `Routes`), `Module`, `Plugin` (`PluginFunc`, `BasePlugin`, `(*Application).UsePlugin`).
+- **HTTP Transport:** `Router`, `Middleware` (`(*Application).UseMiddleware`), `Request`, `Response`, `Handler`, `Adapt`, `AppError` (`BadRequest`, `Unauthorized`, `Forbidden`, `NotFound`, `Conflict`, `Unprocessable`, `InternalError`).
+- **Logging & Fault Boundaries:** `Log` (`StandardLogger`, `NewLog`, `(*Application).Log()` with `Debug`, `Info`, `Warning`/`Warn`, `Error`, `Critical`, `Panic`, `With`, `WithContext`), `ErrorHandler`, `DefaultErrorHandler`, `ErrorReport`.
+- **Application & Domain Orchestration:** `Controller`, `BaseController` (`Attach`, `Handle`, `BindAndValidate`, `DispatchEvent`, `Authorize`, `View`, `Render`, `Fail`), `Service`, `Action[In, Out]` / `ActionFunc[In, Out]`, `Event` / `BaseEvent`, `EventDispatcher`, `EventBus` (`(*Application).Events()`, `(*Application).DispatchEvent()`).
+- **Security, DTOs & Persistence:** `DTO` / `Validatable` (`BindDTO[T]`), `Policy[T]` / `PolicyFunc[T]` / `Gate` / `PolicyGate` (`RegisterPolicy[T]`, `Authorize`, `(*Application).Gate()`), `DB` / `Db` / `Database`, `Tx`, `Query`, `Model`, `Entity` / `TableEntity` / `BaseEntity`, `Observer` / `BaseObserver` / `ObserverRegistry` (`(*DB).Observe`), `Repository[T]` / `BaseRepository[T]` / `Pagination[T]` (`NewRepository[T]`).
+- **Frontend-Agnostic Presentation (`pkg.krewire.com/go/app/view`):** `View`, `ViewLifecycle` / `BaseViewLifecycle`, `ViewPhase`, `RefreshMode` (`RefreshFull`, `RefreshPartial`, `RefreshStream`), `RenderResult`, `Renderer` / `RendererFunc`, `KiwRenderer`, `GoUIRenderer` / `GoComponentBuilder` (`.go` Flutter-style UI), `MarkdownRenderer` (`.md`/`.markdown`), `TUIRenderer` (`.tui`/`.term`), `IslandRenderer` (`.vue`, `.jsx`, `.tsx`, `.astro`, `.svelte`), `BladeRenderer` (`.blade.php`), `LivewireRenderer` (`.livewire.php`/`.livewire.blade.php`), `SSRFunc` / `SSRRequest` / `SSRResponse` / `HTTPSSRAdapter` / `CommandSSRAdapter` (`(*RendererRegistry).AttachSSR`), `DetectViewEngine`, `RegisterDefaultRenderers`, `RendererRegistry` (`(*Application).Renderers()`, `(*Application).UseRenderer()`, `(*Application).RenderViewResult()`).
+
 ## Example
 
 ```go
@@ -28,7 +41,7 @@ import (
 	"context"
 	"log"
 
-	"pkg.krewire.com/go/app"
+	"pkg.krewire.com/go/app/kernel"
 )
 
 type DatabaseProvider struct{}
@@ -52,6 +65,28 @@ func main() {
 	defer a.Stop(context.Background(), c)
 }
 ```
+
+## Automatic Error Handling & Logging (`pkg.krewire.com/go/app`)
+
+Applications constructed with `app.New(app.Config{...})` automatically wire `LoggingServiceProvider`, structured `slog` logging, panic recovery, correlation IDs (`X-Request-Id`), and a debug-aware `ErrorHandler`:
+
+- **Configuration (`pkg.krewire.com/go/app/config`)**:
+  - `Debug` / `APP_DEBUG` — enables debug log level, source positions, and diagnostic error output (JSON stack/type/request or escaped HTML diagnostic page).
+  - `LogDir` / `KREWIRE_LOG_DIR` — persisted error log directory (default: `data/logs`).
+  - `LogLevel` / `LOG_LEVEL` — `debug`, `info`, `warn`, or `error` (defaults to `debug` when `Debug` is true, else `info`).
+  - `LogFormat` / `LOG_FORMAT` — `json` (default in production) or `text`.
+  - `DisableErrorFiles` — disables writing `krewire_<timestamp>_<log_id>.log` files for 5xx/panic errors (automatically disabled when `Environment` is `testing`).
+- **Production vs. Debug responses**:
+  - When `Debug` is `false`, 5xx and panic responses hide internal details and return a safe message with `log_id` (`X-Error-Id`). Full details are redacted and persisted to `data/logs/krewire_<timestamp>_<log_id>.log` for inspection via `krew log show <log_id>`.
+  - When `Debug` is `true`, API responses include error type, path, and stack trace, and HTML responses render an escaped diagnostic page.
+- **Application API**:
+  - `(*Application).ErrorHandler()` / `(*Application).SetErrorHandler(h)` — read or replace the active `ErrorHandler` (also bound in DI as `"error_handler"`).
+  - `(*Application).HandleError(w, r, status, err)` — delegate any HTTP error to the centralized handler.
+  - `(*Application).ReportError(ctx, msg, err, attrs...) string` — log a correlated error and persist it under `LogDir`, returning the generated `log_id`.
+
+## Scaffolding
+
+Project and vertical-slice scaffolding (`krew new`, `krew init`, `krew make`, `krew migrate`) lives in the `krew` CLI repository under `github.com/krewire/krew/app/modules/scaffold` (Layer 3 DevTools), keeping `pkg.krewire.com/go/app` focused purely on the runtime.
 
 ## Design boundary
 

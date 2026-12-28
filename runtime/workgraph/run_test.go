@@ -302,3 +302,9 @@ func TestReportRendering(t *testing.T) {
 		t.Fatal("tail")
 	}
 }
+
+func TestDefaultCacheDir(t *testing.T) {
+	if DefaultCacheDir != ".krewire/build/cache/workgraph" {
+		t.Fatalf("DefaultCacheDir = %q, want .krewire/build/cache/workgraph", DefaultCacheDir)
+	}
+}

@@ -12,7 +12,7 @@ For full details on client WASM architecture and hydration contracts, see [Clien
 
 ## 2. Main API Reference
 
-- **`mount.Scan(doc)`**: Discovers server-rendered mount points (`data-kiw-mount`) and extracts JSON props.
+- **`mount.Scan(doc)`**: Discovers server-rendered mount points (`data-kui-mount`) and extracts JSON props.
 - **`mount.Hydrate`**: Progressive hydration strategies (`Load`, `Idle`, `Visible`).
 - **`vdom.H(tag, props, children...)`**: Constructs virtual DOM nodes.
 - **`vdom.Diff(oldTree, newTree)`**: Computes the minimal DOM patch set.
@@ -27,8 +27,8 @@ For full details on client WASM architecture and hydration contracts, see [Clien
 package main
 
 import (
-    "github.com/krewire/krewire/runtime/boot"
-    "github.com/krewire/krewire/runtime/component"
+    "pkg.krewire.com/go/runtime/boot"
+    "pkg.krewire.com/go/runtime/component"
 )
 
 func main() {
@@ -45,7 +45,7 @@ func main() {
 ## 4. Alignment with the Three Pillars (3S)
 
 - **Secure (S1)**: Runs in browser's sandboxed WebAssembly execution environment; auto-escapes DOM text to prevent XSS.
-- **Sustainable (S2)**: Pure Go runtime; compiled with standard Go WASM toolchain.
+- **Sustainable (S2)**: Go-First runtime; compiled with standard Go WASM toolchain.
 - **Scalable (S3)**: Unified hydration contract supporting Go WASM, Svelte 5, and Vue 3 islands.
 
 ---
@@ -53,7 +53,7 @@ func main() {
 ## 5. Server Concurrency Primitives (Phase 1)
 
 Server-side packages in the same module, standard library only
-([contracts](../foundation/phase1/contracts.md), [architecture](../foundation/phase1/architecture.md)):
+([contracts](../foundation/runtime-contracts.md), [architecture](../foundation/runtime-architecture.md)):
 
 - **`runtime/supervisor`**: `New(ctx)`, `Group.Go`, `Group.Sub`, `Group.Wait`; first failure cancels the tree, children never outlive parents; `Protect` / `Guard` trap panics (`*PanicError`) and `runtime.Goexit` (`ErrGoexit`).
 - **`runtime/pool`**: `New(Config{Workers, Queue, Policy})` with `Block`, `Reject` or `Shed`; `Submit` returns a `*Task` handle, `Go` is fire-and-forget; `Stats` for starvation diagnosis.

@@ -1,5 +1,5 @@
 // Package pool is a bounded worker pool with explicit backpressure and panic
-// recovery (contracts POOL-* in docs/foundation/phase1/contracts.md).
+// recovery (contracts POOL-* in docs/foundation/runtime-contracts.md).
 //
 // A Pool starts a fixed number of workers once; tasks wait in a bounded FIFO
 // queue. When the queue is full the Policy decides: Block waits, Reject

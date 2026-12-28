@@ -27,7 +27,7 @@ type OllamaProvider struct {
 func NewOllama(opts ...func(*OllamaProvider)) *OllamaProvider {
 	p := &OllamaProvider{
 		BaseURL:    DefaultOllamaBaseURL,
-		HTTPClient: http.DefaultClient,
+		HTTPClient: defaultHTTPClient,
 	}
 	for _, opt := range opts {
 		opt(p)

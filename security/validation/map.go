@@ -7,8 +7,7 @@ import (
 )
 
 // Map validates a map of input values against a map of field -> rule-tag strings,
-// providing Laravel-style map validation while sharing the exact same rule engine
-// as Struct and Field.
+// sharing the exact same rule engine as Struct and Field.
 func Map(data map[string]any, rulesMap map[string]string) error {
 	if len(rulesMap) == 0 {
 		return nil

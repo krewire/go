@@ -27,6 +27,10 @@ For full details on defensive security, SSRF guards, and password hashing, see [
 - **`auth.BasicAuthMiddleware(validator func(user, pass string) bool) func(http.Handler) http.Handler`**: Enforces RFC 7617 Basic Authentication.
 - **`auth.JWTMiddleware(secret []byte) func(http.Handler) http.Handler`**: Extracts and validates bearer tokens from `Authorization: Bearer <token>` or cookies, injecting verified claims into `r.Context()`.
 - **`auth.UserFromContext(ctx context.Context) (*Claims, bool)`**: Retrieves verified identity claims from request context.
+- **`middleware.GlobalSuperAdmin(cfg SuperAdminConfig)`** (`pkg.krewire.com/go/security/auth/middleware`): Global HTTP middleware enforcing the single-superadmin invariant via the runtime `is_superadmin` toggle (`SuperAdminConfig.Enabled` + `SuperAdminConfig.SuperAdminEmail`) rather than trusting database-stored `superadmin` roles; automatically strips privileges, suspends (`status="suspended"`), revokes active sessions, and returns `403` for any rogue account.
+- **`middleware.QuarantineRogueSuperAdmins(ctx, users, sessions, designatedEmail, onDetected)`**: Startup/on-demand scanner that detects and quarantines any unauthorized superadmin accounts created via manual database tampering.
+- **`identity.GenerateLicenseKeyPair()` / `SignLicense` / `VerifyLicense` / `VerifyOfficialLicense` / `EvaluateLicensePosture` / `SplitSigningKey` / `CombineSigningKeyShares`** (`pkg.krewire.com/go/security/auth/identity`): Ed25519 asymmetric keypair licensing (`APP_KEY` / `OfficialPublicKeys` + signed `KREWIRE_LICENSE_KEY`, `krw_lic_...`) requiring no separate hash, supporting offline verification (zero SPOF), graceful fallback to `TierFree` when unlicensed, zero-downtime root key rotation, M-of-N XOR share splitting for root key backup, single-superadmin verification, and break-glass recovery.
+- **`middleware.IsSuperAdmin(ctx context.Context) bool`**: Returns whether the current request caller is the single designated superadmin verified by `GlobalSuperAdmin`.
 
 ---
 
@@ -70,7 +74,7 @@ func main() {
 ## 4. Alignment with the Three Pillars (3S)
 
 - **Secure (S1)**: Timing-safe token verification; no tokens committed in source code; secrets sourced via environment variables (`${env:AUTH_SECRET}`).
-- **Sustainable (S2)**: Pure Go without heavyweight third-party JWT dependencies; lean RAM footprint.
+- **Sustainable (S2)**: Go-First without heavyweight third-party JWT dependencies; lean RAM footprint.
 - **Scalable (S3)**: Fully compatible with enterprise identity federation (OIDC / public JWKS).
 
 ---

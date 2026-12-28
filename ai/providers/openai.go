@@ -32,7 +32,7 @@ func NewOpenAI(apiKey string, opts ...func(*OpenAIProvider)) *OpenAIProvider {
 	p := &OpenAIProvider{
 		BaseURL:    DefaultOpenAIBaseURL,
 		APIKey:     apiKey,
-		HTTPClient: http.DefaultClient,
+		HTTPClient: defaultHTTPClient,
 	}
 	for _, opt := range opts {
 		opt(p)

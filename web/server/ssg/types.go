@@ -5,7 +5,8 @@ import (
 	"strings"
 	"sync"
 
-	"pkg.krewire.com/go/ui/core"
+	"github.com/krewire/ui/web/core"
+	"pkg.krewire.com/go/core/env"
 )
 
 // Component is a reusable piece of UI. Body is the html/template source;
@@ -56,6 +57,8 @@ type LayoutData struct {
 
 // Page is one output page of the site.
 type Page struct {
+	// Name is the optional logical route name used by the route() template helper.
+	Name string
 	// Path is the page route: "/" for the root, extensionless file-based
 	// routes like "/about" or "/docs/quickstart", or an explicit filename
 	// like "/404.html". Each route emits a sibling .html file: "/" ->
@@ -79,14 +82,16 @@ type Page struct {
 
 // Site builds a static website from components, layouts, pages, and assets.
 type Site struct {
-	funcs     template.FuncMap
-	layouts   map[string]*Layout
-	comps     map[string]*Component
-	aliases   map[string]string
-	pages     []*Page
-	assets    map[string]string
-	reg       *ui.Registry
-	emitProps bool
+	funcs       template.FuncMap
+	layouts     map[string]*Layout
+	comps       map[string]*Component
+	aliases     map[string]string
+	namedRoutes map[string]string
+	pages       []*Page
+	assets      map[string]string
+	reg         *ui.Registry
+	emitProps   bool
+	prefix      string
 
 	// pipeline holds the asset transform rules (KWF-DR5YU).
 	pipeline []PipelineRule
@@ -151,10 +156,11 @@ func (s *Site) Wasm(config WasmConfig) *Site {
 
 // New returns an empty Site.
 func New() *Site {
-	return &Site{
+	s := &Site{
 		layouts:      map[string]*Layout{},
 		comps:        map[string]*Component{},
 		aliases:      map[string]string{},
+		namedRoutes:  map[string]string{},
 		assets:       map[string]string{},
 		used:         map[string]bool{},
 		manifest:     map[string]string{},
@@ -162,10 +168,16 @@ func New() *Site {
 		declared:     map[string]bool{},
 		assetMeta:    map[string]assetMeta{},
 		assetSeq:     map[string]int{},
+		funcs: template.FuncMap{
+			"storage": env.StorageURL,
+		},
 		// Automatic CSS/JS injection is on by default, with scripts in <head>
 		// so first-paint scripts such as theme bootstrapping still run early.
 		auto: autoAssets{enabled: true, jsInHead: true},
 	}
+	s.funcs["url"] = s.URL
+	s.funcs["route"] = s.Route
+	return s
 }
 
 // Alias maps an alternative component name to an existing component target.
@@ -187,8 +199,16 @@ func (s *Site) Pipeline(rules []PipelineRule) *Site {
 // Injected asset URLs and the asset helpers are prefixed accordingly, so a
 // site can be mounted under a sub-path. Empty or "/" keeps the historical
 // root-absolute "/assets/..." URLs unchanged.
+// WithBasePath sets the base path prefix for generated URLs.
 func (s *Site) WithBasePath(base string) *Site {
 	s.BasePath = normalizeSiteBase(base)
+	return s
+}
+
+// WithPrefix sets an optional attribute prefix (e.g. "kui-") for SSG-emitted
+// data attributes (default: "" — prefix-free).
+func (s *Site) WithPrefix(prefix string) *Site {
+	s.prefix = prefix
 	return s
 }
 

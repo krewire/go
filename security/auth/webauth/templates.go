@@ -3,9 +3,10 @@ package webauth
 import (
 	"fmt"
 	"html/template"
+	"strings"
 
+	"pkg.krewire.com/go/kiw"
 	"pkg.krewire.com/go/security/auth/web"
-	"pkg.krewire.com/go/ui/kiw"
 )
 
 // PageData contains the view-model passed to HTML templates.
@@ -28,29 +29,40 @@ type PageData struct {
 	SignupDisabled bool
 }
 
-func loadKiwTemplate(filename, tmplName string) *template.Template {
+func splitAuthPartials(raw string) (head, brand, footer string) {
+	afterHead := strings.SplitN(raw, "<!-- PARTIAL:brand -->", 2)
+	head = afterHead[0]
+	if len(afterHead) == 2 {
+		afterBrand := strings.SplitN(afterHead[1], "<!-- PARTIAL:footer -->", 2)
+		brand = afterBrand[0]
+		if len(afterBrand) == 2 {
+			footer = afterBrand[1]
+		}
+	}
+	return head, brand, footer
+}
+
+func loadAuthTemplate(filename, tmplName string) *template.Template {
 	layoutContent, err := web.WebFS.ReadFile("layouts/AuthLayout.kiw")
 	if err != nil {
 		panic(fmt.Sprintf("failed to read layouts/AuthLayout.kiw: %v", err))
 	}
-	layoutMod, err := kiw.ParseKiw(string(layoutContent))
-	if err != nil {
-		panic(fmt.Sprintf("failed to parse layout kiw: %v", err))
-	}
+	head, brand, footer := splitAuthPartials(string(layoutContent))
 
 	pageContent, err := web.WebFS.ReadFile("pages/" + filename)
 	if err != nil {
 		panic(fmt.Sprintf("failed to read pages/%s: %v", filename, err))
 	}
-	pageMod, err := kiw.ParseKiw(string(pageContent))
+	src := string(pageContent)
+	src = strings.ReplaceAll(src, "<AuthHead />", head)
+	src = strings.ReplaceAll(src, "<AuthBrand />", brand)
+	src = strings.ReplaceAll(src, "<AuthFooter />", footer)
+	pageMod, err := kiw.ParseKiw(src)
 	if err != nil {
 		panic(fmt.Sprintf("failed to parse kiw %s: %v", filename, err))
 	}
 
 	t := template.New(tmplName)
-	if _, err := t.New("layout").Parse(layoutMod.Body); err != nil {
-		panic(fmt.Sprintf("failed to parse layout body for %s: %v", filename, err))
-	}
 	if _, err := t.Parse(pageMod.Body); err != nil {
 		panic(fmt.Sprintf("failed to parse page body for %s: %v", filename, err))
 	}
@@ -59,12 +71,12 @@ func loadKiwTemplate(filename, tmplName string) *template.Template {
 }
 
 var (
-	tmplLogin          = loadKiwTemplate("Login.kiw", "login")
-	tmplRegister       = loadKiwTemplate("Register.kiw", "register")
-	tmplForgotPassword = loadKiwTemplate("ForgotPassword.kiw", "forgot")
-	tmplResetPassword  = loadKiwTemplate("ResetPassword.kiw", "reset")
-	tmpl2FAChallenge   = loadKiwTemplate("TwoFactorChallenge.kiw", "2fa_challenge")
-	tmpl2FASetup       = loadKiwTemplate("TwoFactorSetup.kiw", "2fa_setup")
-	tmplLogout         = loadKiwTemplate("Logout.kiw", "logout")
-	tmplAccount        = loadKiwTemplate("Account.kiw", "account")
+	tmplLogin          = loadAuthTemplate("Login.kiw", "login")
+	tmplRegister       = loadAuthTemplate("Register.kiw", "register")
+	tmplForgotPassword = loadAuthTemplate("ForgotPassword.kiw", "forgot")
+	tmplResetPassword  = loadAuthTemplate("ResetPassword.kiw", "reset")
+	tmpl2FAChallenge   = loadAuthTemplate("TwoFactorChallenge.kiw", "2fa_challenge")
+	tmpl2FASetup       = loadAuthTemplate("TwoFactorSetup.kiw", "2fa_setup")
+	tmplLogout         = loadAuthTemplate("Logout.kiw", "logout")
+	tmplAccount        = loadAuthTemplate("Account.kiw", "account")
 )

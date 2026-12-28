@@ -165,3 +165,58 @@ func TestCSRFAuthorizationHeaderHandling(t *testing.T) {
 		t.Errorf("IgnoreAuthorization should bypass CSRF: got status %d, want 200", rec2.Code)
 	}
 }
+
+func TestCSRFModernSPAAndFetchMetadata(t *testing.T) {
+	mw := CSRF()
+	handler := mw(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	}))
+
+	// Safe GET returns X-CSRF-Token header.
+	getRec := httptest.NewRecorder()
+	handler.ServeHTTP(getRec, httptest.NewRequest(http.MethodGet, "/token", nil))
+	hdrTok := getRec.Header().Get("X-CSRF-Token")
+	if hdrTok == "" {
+		t.Fatal("expected X-CSRF-Token header on safe GET")
+	}
+
+	// X-XSRF-Token accepted on POST.
+	reqXSRF := httptest.NewRequest(http.MethodPost, "/submit", nil)
+	reqXSRF.AddCookie(&http.Cookie{Name: "XSRF-TOKEN", Value: hdrTok})
+	reqXSRF.Header.Set("X-XSRF-Token", hdrTok)
+	recXSRF := httptest.NewRecorder()
+	handler.ServeHTTP(recXSRF, reqXSRF)
+	if recXSRF.Code != http.StatusOK {
+		t.Fatalf("X-XSRF-Token POST = %d, want 200", recXSRF.Code)
+	}
+
+	// X-API-Key skips cookie-based CSRF.
+	reqKey := httptest.NewRequest(http.MethodPost, "/submit", nil)
+	reqKey.Header.Set("X-API-Key", "krw_test_key")
+	recKey := httptest.NewRecorder()
+	handler.ServeHTTP(recKey, reqKey)
+	if recKey.Code != http.StatusOK {
+		t.Fatalf("X-API-Key POST = %d, want 200", recKey.Code)
+	}
+
+	// Sec-Fetch-Site: cross-site blocked.
+	reqCross := httptest.NewRequest(http.MethodPost, "/submit", nil)
+	reqCross.AddCookie(&http.Cookie{Name: "XSRF-TOKEN", Value: hdrTok})
+	reqCross.Header.Set("X-CSRF-Token", hdrTok)
+	reqCross.Header.Set("Sec-Fetch-Site", "cross-site")
+	recCross := httptest.NewRecorder()
+	handler.ServeHTTP(recCross, reqCross)
+	if recCross.Code != http.StatusForbidden {
+		t.Fatalf("cross-site POST = %d, want 403", recCross.Code)
+	}
+
+	// Same-origin stateless JSON POST without cookies allowed.
+	reqSO := httptest.NewRequest(http.MethodPost, "https://krewire.com/submit", strings.NewReader(`{}`))
+	reqSO.Header.Set("Sec-Fetch-Site", "same-origin")
+	reqSO.Header.Set("Content-Type", "application/json")
+	recSO := httptest.NewRecorder()
+	handler.ServeHTTP(recSO, reqSO)
+	if recSO.Code != http.StatusOK {
+		t.Fatalf("same-origin stateless JSON POST = %d, want 200", recSO.Code)
+	}
+}

@@ -30,7 +30,7 @@ func NewGemini(apiKey string, opts ...func(*GeminiProvider)) *GeminiProvider {
 	p := &GeminiProvider{
 		BaseURL:    DefaultGeminiBaseURL,
 		APIKey:     apiKey,
-		HTTPClient: http.DefaultClient,
+		HTTPClient: defaultHTTPClient,
 	}
 	for _, opt := range opts {
 		opt(p)

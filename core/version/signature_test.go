@@ -5,8 +5,8 @@ import (
 )
 
 func TestBuildSignature(t *testing.T) {
-	if got := BuildSignature(); got != "build with krewire" {
-		t.Errorf("BuildSignature() = %q, want %q", got, "build with krewire")
+	if got := BuildSignature(); got != "Built with Krewire" {
+		t.Errorf("BuildSignature() = %q, want %q", got, "Built with Krewire")
 	}
 
 	old := Signature

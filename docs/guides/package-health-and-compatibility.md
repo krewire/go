@@ -27,21 +27,21 @@ Metadata for foundational (Layer 1) and domain (Layer 2) libraries in `krewire`:
 
 | Package | Layer | Stability | License | Min Go | Third-Party Dependencies | Breaking Change Policy |
 |---|---|---|---|---|---|---|
-| `model` | Layer 1 | `STABLE` | MIT | 1.22+ | 0 (Stdlib only) | Strict SemVer: depends solely on Go stdlib and `errs`. |
-| `errs` | Layer 1 | `STABLE` | MIT | 1.22+ | 0 (Stdlib only) | Strict SemVer: immutable exit codes and diagnostic error constructors. |
-| `lifecycle` | Layer 1 | `STABLE` | MIT | 1.22+ | 0 (Stdlib only) | Strict SemVer: `Startable` interface and supervisor contracts are permanent. |
-| `version` | Layer 1 | `STABLE` | MIT | 1.22+ | 0 (Stdlib only) | Strict SemVer: canonical SemVer comparison and watermark rules. |
+| `model` | Layer 1 | `STABLE` | MIT | 1.22+ | 0 (Minimal dependency) | Strict SemVer: depends solely on Go stdlib and `errs`. |
+| `errs` | Layer 1 | `STABLE` | MIT | 1.22+ | 0 (Minimal dependency) | Strict SemVer: immutable exit codes and diagnostic error constructors. |
+| `lifecycle` | Layer 1 | `STABLE` | MIT | 1.22+ | 0 (Minimal dependency) | Strict SemVer: `Startable` interface and supervisor contracts are permanent. |
+| `version` | Layer 1 | `STABLE` | MIT | 1.22+ | 0 (Minimal dependency) | Strict SemVer: canonical SemVer comparison and watermark rules. |
 | `sec` | Layer 2 | `STABLE` | MIT | 1.22+ | 1 (`golang.org/x/net/html`) | Strict SemVer: fail-closed security defaults remain permanent. |
-| `auth` | Layer 2 | `STABLE` | MIT | 1.22+ | 0 (Stdlib only) | Strict SemVer: stdlib-only crypto and context identity propagation. |
-| `web` | Layer 2 | `STABLE` | MIT | 1.22+ | 0 (Stdlib only) | Strict SemVer: standard `net/http` handler interface compatibility. |
-| `log` | Layer 2 | `STABLE` | MIT | 1.22+ | 0 (Stdlib only) | Strict SemVer: standard `log/slog` handler extension and correlation keys. |
-| `config` | Layer 2 | `STABLE` | MIT | 1.22+ | 0 (Stdlib only) | Strict SemVer: backward-compatible declarative schema field additions. |
+| `auth` | Layer 2 | `STABLE` | MIT | 1.22+ | 0 (Minimal dependency) | Strict SemVer: minimal-dependency crypto and context identity propagation. |
+| `web` | Layer 2 | `STABLE` | MIT | 1.22+ | 0 (Minimal dependency) | Strict SemVer: standard `net/http` handler interface compatibility. |
+| `log` | Layer 2 | `STABLE` | MIT | 1.22+ | 0 (Minimal dependency) | Strict SemVer: standard `log/slog` handler extension and correlation keys. |
+| `config` | Layer 2 | `STABLE` | MIT | 1.22+ | 0 (Minimal dependency) | Strict SemVer: backward-compatible declarative schema field additions. |
 | `orm` | Layer 2 | `STABLE` | MIT | 1.22+ | 1 (`modernc.org/sqlite` opt-in) | Strict SemVer: query builder expressions remain strictly additive. |
-| `cache` | Layer 2 | `STABLE` | MIT | 1.22+ | 0 (Stdlib only) | Strict SemVer: `cache.Driver` interface compatibility across implementations. |
-| `resilience`| Layer 2 | `STABLE` | MIT | 1.22+ | 0 (Stdlib only) | Strict SemVer: retry policies and circuit breaker interfaces remain stable. |
-| `storage` | Layer 2 | `STABLE` | MIT | 1.22+ | 0 (Stdlib only) | Strict SemVer: `storage.Provider` interface compatibility. |
-| `ui/kiw` | Layer 2 | `STABLE` | MIT | 1.22+ | 0 (Stdlib only) | Strict SemVer: compiler produces deterministic Go template bytecode. |
-| `runtime` | Layer 2 | `BETA` | MIT | 1.22+ | 0 (Stdlib only) | Beta: WebAssembly VDOM diffing API stabilizing towards v1.0. |
+| `cache` | Layer 2 | `STABLE` | MIT | 1.22+ | 0 (Minimal dependency) | Strict SemVer: `cache.Driver` interface compatibility across implementations. |
+| `resilience`| Layer 2 | `STABLE` | MIT | 1.22+ | 0 (Minimal dependency) | Strict SemVer: retry policies and circuit breaker interfaces remain stable. |
+| `storage` | Layer 2 | `STABLE` | MIT | 1.22+ | 0 (Minimal dependency) | Strict SemVer: `storage.Provider` interface compatibility. |
+| `ui/kiw` | Layer 2 | `STABLE` | MIT | 1.22+ | 0 (Minimal dependency) | Strict SemVer: compiler produces deterministic Go template bytecode. |
+| `runtime` | Layer 2 | `BETA` | MIT | 1.22+ | 0 (Minimal dependency) | Beta: WebAssembly VDOM diffing API stabilizing towards v1.0. |
 
 ---
 
@@ -76,7 +76,7 @@ The 11 platform repositories in the Krewire digital SDLC ecosystem are qualified
 |---|---|---|---|---|
 | `krewire` | Foundational Monorepo (36 Modules) | `@krewire/team-runtime` | `v0.2.0` (Self) | None (Foundational) |
 | `hub` | Port & Adapter (3rd-Party Drivers) | `@krewire/team-hub` | `^0.2.0` | `krewire` |
-| `tui` | Pure-Go Terminal UI Framework | `@krewire/team-toolchain` | `^0.2.0` | None (Foundational) |
+| `tui` | Go-First Terminal UI Framework | `@krewire/team-toolchain` | `^0.2.0` | None (Foundational) |
 | `ui` | Clean, Modern Design System | `@krewire/team-runtime` | `^0.2.0` | `krewire` |
 | `krew` | Autonomous AI Agent Engine | `@krewire/team-agent` | `^0.2.0` | `krewire` |
 | `cloud` | Hybrid PaaS & Control Plane | `@krewire/team-cloud` | `^0.2.0` | `krewire`, `auth` |

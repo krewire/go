@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"pkg.krewire.com/go/ui/core"
-	"pkg.krewire.com/go/ui/node"
+	"github.com/krewire/ui/web/core"
+	"github.com/krewire/ui/web/node"
 	"pkg.krewire.com/go/web/server/ssg"
 )
 
@@ -78,8 +78,8 @@ func TestHybridGoInKiw(t *testing.T) {
 		"Period: weekly",
 		"Live Metrics Summary",
 		"Custom body from .kiw",
-		"kui-card",
-		"kui-badge-success",
+		"card",
+		"badge-success",
 	} {
 		if !strings.Contains(outStr, expected) {
 			t.Errorf("expected %q in rendered output, got:\n%s", expected, outStr)
@@ -93,7 +93,7 @@ func TestHybridKiwInGo(t *testing.T) {
 	// Register a template component
 	site.Component(ssg.Component{
 		Name: "KiwNotification",
-		Body: `<div class="kiw-notification" data-status="{{.Status}}">
+		Body: `<div class="notification" data-status="{{.Status}}">
   <span class="msg">{{.Message}}</span>
   <div class="content">{{.Body}}</div>
 </div>`,
@@ -119,7 +119,7 @@ func TestHybridKiwInGo(t *testing.T) {
 	htmlStr := string(html)
 	for _, expected := range []string{
 		"System Status",
-		"kiw-notification",
+		"notification",
 		`data-status="online"`,
 		"All systems operational",
 		"Additional diagnostics detail.",

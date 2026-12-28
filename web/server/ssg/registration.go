@@ -4,7 +4,7 @@ import (
 	"html/template"
 	"sort"
 
-	"pkg.krewire.com/go/ui/core"
+	"github.com/krewire/ui/web/core"
 )
 
 // Funcs registers template functions available to components and layouts.
@@ -39,9 +39,19 @@ func (s *Site) Layout(l Layout) *Site {
 	return s
 }
 
-// Page registers an output page.
+// Page registers an output page and records its named route for route().
 func (s *Site) Page(p Page) *Site {
 	s.pages = append(s.pages, &p)
+	if p.Name != "" {
+		s.NamedRoute(p.Name, p.Path)
+	} else if def := defaultRouteName(p.Path); def != "" {
+		if s.namedRoutes == nil {
+			s.namedRoutes = map[string]string{}
+		}
+		if _, exists := s.namedRoutes[def]; !exists {
+			s.NamedRoute(def, p.Path)
+		}
+	}
 	return s
 }
 

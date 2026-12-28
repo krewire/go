@@ -15,7 +15,7 @@ import (
 //
 // The inner HTML is the fully scoped component output, so CSS and semantics
 // are identical to a plain {{component}} call; the wrapper only adds the
-// data-kiw-mount contract the client runtime scans. Props JSON strips
+// data-kui-mount contract the client runtime scans. Props JSON strips
 // framework control keys via componentProps, matching registry decoding.
 func (s *Site) renderMount(name, hydrate string, data any) (template.HTML, error) {
 	h, err := mount.ParseHydrate(hydrate)
@@ -34,7 +34,7 @@ func (s *Site) renderMount(name, hydrate string, data any) (template.HTML, error
 		}
 		propsJSON = string(b)
 	}
-	return template.HTML(mount.Wrap(name, h, propsJSON, string(inner))), nil
+	return template.HTML(mount.WrapWithPrefix(name, "", h, propsJSON, string(inner), s.prefix)), nil
 }
 
 // renderMountSvelte renders a Svelte island component mount point with hydration markers.
@@ -58,7 +58,7 @@ func (s *Site) renderMountSvelte(name, hydrate string, data any) (template.HTML,
 		}
 		propsJSON = string(b)
 	}
-	return template.HTML(mount.WrapWithFramework(name, "svelte", h, propsJSON, string(inner))), nil
+	return template.HTML(mount.WrapWithPrefix(name, "svelte", h, propsJSON, string(inner), s.prefix)), nil
 }
 
 // renderMountVue renders a Vue island component mount point with hydration markers.
@@ -82,5 +82,5 @@ func (s *Site) renderMountVue(name, hydrate string, data any) (template.HTML, er
 		}
 		propsJSON = string(b)
 	}
-	return template.HTML(mount.WrapWithFramework(name, "vue", h, propsJSON, string(inner))), nil
+	return template.HTML(mount.WrapWithPrefix(name, "vue", h, propsJSON, string(inner), s.prefix)), nil
 }

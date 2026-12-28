@@ -138,7 +138,7 @@ import (
     "net/http"
     "net/url"
     "time"
-    "pkg.krewire.com/go/web/server/gateway"
+    "pkg.krewire.com/go/web/gateway"
 )
 
 func main() {
@@ -170,7 +170,7 @@ func main() {
 The `web/ssg` engine powers Krewire's `site` and `book` workloads:
 
 - **Template Compilation**: Parses `.kiw` component files and Markdown content files.
-- **Scoped CSS Isolation**: Generates deterministic scoped class identifiers (`data-kiw-*`).
+- **Scoped CSS Isolation**: Generates deterministic scoped class identifiers (`data-kui-*`).
 - **Asset Optimization**: Inlines critical CSS, minifies HTML, and fingerprints asset URLs with version tags (`?v=0.2.3`).
 - **Hot Module Replacement (`web/ssg/hmr`)**: Embeds a zero-dependency WebSocket client in development (`krew serve`) to hot-reload templates and styles without full page refreshes.
 
@@ -205,5 +205,5 @@ func main() {
 ## 8. Alignment with the Three Pillars (3S)
 
 - **Secure (S1)**: OWASP defense headers enabled by default; RFC 7807 prevents leaking internal database stack traces to clients.
-- **Sustainable (S2)**: Memory footprint bounded under 15 MB; pure Go without external reverse-proxy dependencies (Nginx/Traefik) needed for development.
+- **Sustainable (S2)**: Memory footprint bounded under 15 MB; Go-first without external reverse-proxy dependencies (Nginx/Traefik) needed for development.
 - **Scalable (S3)**: Seamlessly transitions from local monolithic router to distributed reverse-proxy gateway (`web/gateway`) without rewriting route handlers.

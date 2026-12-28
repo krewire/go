@@ -79,5 +79,5 @@ func RenderUserComment(commentMarkdown string) string {
 ## 4. Alignment with the Three Pillars (3S)
 
 - **Secure (S1)**: `RenderSafe` eliminates stored Cross-Site Scripting (XSS) vectors by stripping script injection attempts. `Render` blocks `javascript:` pseudo-protocols across all link definitions.
-- **Sustainable (S2)**: Pure Go implementation; sync.Pool memory recycling avoids memory spikes when compiling books with hundreds of pages on a minimal VPS.
+- **Sustainable (S2)**: Go-First implementation; sync.Pool memory recycling avoids memory spikes when compiling books with hundreds of pages on a minimal VPS.
 - **Scalable (S3)**: Leaf package with zero inward dependencies; shared identically across CLI, SSG, book compiler, and web workloads.

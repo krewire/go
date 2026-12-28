@@ -6,7 +6,7 @@
 // boolean mutants as byte-range rewrites; Prune drops mutants that are
 // provably equivalent or subsumed; Run evaluates the rest in parallel with
 // `go test -overlay`, so the source tree is never modified, and computes the
-// kill score. See docs/foundation/phase2/architecture.md.
+// kill score. See docs/foundation/testing-architecture.md.
 package mutate
 
 import (

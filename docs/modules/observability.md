@@ -1,13 +1,6 @@
-# `observability`
+# `observability` (`pkg.krewire.com/go/observability`)
 
-Import: `pkg.krewire.com/go/observability`
+Domain module for tracing, metrics, health probes, and diagnostics.
 
-Module overview for the `observability` Core module (a `go.work` member). Import its packages individually; the module root itself has no Go package.
-
-Package and module counts are generated in the [module inventory](./inventory.md).
-
-## Packages
-
-| Package | Summary | Reference |
-|---|---|---|
-| `pkg.krewire.com/go/observability/telemetry` | Package observe is the transport-neutral observability contract shared by every Krewire workload (app, service, gateway, worker, site, book, infra, cli) and by the unified toolchain that drives them. | [observe](./observe.md) |
+## Submodules
+- `telemetry` — [observe.md](./observe.md): W3C trace context, redacting logs, bounded metrics, health probes, diagnostics bundles, and structured server log files (`storage/logs/krewire_<timestamps>_<LogID>.log` via `WriteLogFile`, `ListLogFiles`, `ReadLogFile`, and `DefaultLogDir`).

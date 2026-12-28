@@ -27,12 +27,14 @@ func Redirect(w http.ResponseWriter, r *http.Request, url string, code int) {
 // Response is a fluent HTTP response under construction. Finish with Write,
 // or return it from an H handler to have the framework flush it.
 type Response struct {
-	status int
-	header http.Header
-	body   any
-	raw    []byte
-	ctype  string
-	loc    string
+	status  int
+	header  http.Header
+	cookies []*http.Cookie
+	body    any
+	raw     []byte
+	ctype   string
+	loc     string
+	stream  func(w io.Writer) error
 }
 
 // Respond starts a 200 response.
@@ -97,12 +99,15 @@ func (rs *Response) Redirect(url string, code ...int) *Response {
 	return rs
 }
 
-// Write flushes the response: headers first, then status, then body.
+// Write flushes the response: headers and cookies first, then status, then body or stream.
 func (rs *Response) Write(w http.ResponseWriter) {
 	for k, vs := range rs.header {
 		for _, v := range vs {
 			w.Header().Add(k, v)
 		}
+	}
+	for _, c := range rs.cookies {
+		http.SetCookie(w, c)
 	}
 	if rs.loc != "" {
 		w.Header().Set("Location", rs.loc)
@@ -116,9 +121,25 @@ func (rs *Response) Write(w http.ResponseWriter) {
 	}
 	w.WriteHeader(rs.status)
 	switch {
+	case rs.stream != nil:
+		fl, _ := w.(http.Flusher)
+		_ = rs.stream(&flushingWriter{w: w, fl: fl})
 	case rs.body != nil:
 		_ = json.NewEncoder(w).Encode(rs.body)
 	case len(rs.raw) > 0:
 		_, _ = w.Write(rs.raw)
 	}
+}
+
+type flushingWriter struct {
+	w  io.Writer
+	fl http.Flusher
+}
+
+func (f *flushingWriter) Write(p []byte) (int, error) {
+	n, err := f.w.Write(p)
+	if f.fl != nil {
+		f.fl.Flush()
+	}
+	return n, err
 }

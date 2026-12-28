@@ -1,5 +1,5 @@
 // Package worker provides composable, supervised background job runners
-// for Krewire Framework applications without restricting project shape.
+// for Krewire App applications without restricting project shape.
 package worker
 
 import (

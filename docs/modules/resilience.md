@@ -4,7 +4,7 @@ Import: `pkg.krewire.com/go/async/resilience`
 
 ## Purpose
 
-The `resilience` package provides robust fault-tolerance primitives for closure-based workloads. Designed with zero third-party dependencies, it equips workloads with exponential retries, circuit breaking, concurrency bulkheading, and token-bucket rate limiting.
+The `resilience` package provides robust fault-tolerance primitives for closure-based workloads. Designed with curated minimal dependencies, it equips workloads with exponential retries, circuit breaking, concurrency bulkheading, and token-bucket rate limiting.
 
 ---
 

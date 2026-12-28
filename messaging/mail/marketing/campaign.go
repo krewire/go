@@ -4,7 +4,6 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
-	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -130,97 +129,4 @@ func newID() string {
 	var b [12]byte
 	_, _ = rand.Read(b[:])
 	return hex.EncodeToString(b[:])
-}
-
-// Launch validates and queues a campaign. Unsubscribed, bounced, complained
-// and pending addresses are excluded. Quota is reserved before enqueueing and
-// released if enqueueing fails.
-func (p *Campaigns) Launch(ctx context.Context, c Campaign) (LaunchResult, error) {
-	if err := c.validate(); err != nil {
-		return LaunchResult{}, err
-	}
-	if c.Status != "" && c.Status != CampaignDraft {
-		return LaunchResult{}, fmt.Errorf("%w: campaign is %s, not draft", ErrInvalidInput, c.Status)
-	}
-	if c.ID == "" {
-		c.ID = newID()
-	}
-	now := clockOr(p.Clock).Now()
-	members, err := p.Store.Members(ctx, c.Account, c.ListID)
-	if err != nil {
-		return LaunchResult{}, err
-	}
-	var audience []Subscriber
-	for _, m := range members {
-		if m.Sendable() {
-			audience = append(audience, m)
-		}
-	}
-	res := LaunchResult{CampaignID: c.ID, AudienceSize: len(audience), Excluded: len(members) - len(audience)}
-	policy := p.Policy
-	if policy == "" {
-		policy = QuotaReject
-	}
-	q, err := p.Entitlements.EmailQuota(ctx, c.Account)
-	if err != nil {
-		return res, err
-	}
-	n := int64(len(audience))
-	if c.Author.Kind == AuthorAgent || p.RequireApproval {
-		if p.Approver == nil {
-			return res, ErrNeedsApproval
-		}
-		req := ApprovalRequest{CampaignID: c.ID, Account: c.Account, Author: c.Author, Subject: c.Subject,
-			ListID: c.ListID, ScheduledAt: c.ScheduledAt, AudienceSize: len(audience), Excluded: res.Excluded,
-			Quota: q, WillSend: len(audience), Policy: string(policy)}
-		if !q.Unlimited {
-			send := min(n, q.Remaining)
-			if policy == QuotaReject && n > q.Remaining {
-				send = 0
-			}
-			req.WillSend, req.WillTruncate, req.QuotaAfter = int(send), int(n-send), q.Remaining-send
-		}
-		a, err := p.Approver(ctx, req)
-		if err != nil {
-			return res, err
-		}
-		if !a.Approved {
-			return res, ErrNotApproved
-		}
-		c.ApprovedBy, c.ApprovedAt = a.By, now
-	}
-	r, err := p.Entitlements.ReserveEmails(ctx, c.Account, n, policy == QuotaTruncate)
-	if errors.Is(err, ErrQuotaExceeded) {
-		res.Reason = fmt.Sprintf("campaign needs %d emails but plan %q has %d left", n, q.Plan, q.Remaining)
-		return res, fmt.Errorf("%w: %s", ErrQuotaExceeded, res.Reason)
-	}
-	if err != nil {
-		return res, err
-	}
-	if !r.Unlimited && r.Granted < n {
-		res.Truncated = int(n - r.Granted)
-		res.Reason = fmt.Sprintf("truncated to %d of %d recipients: plan %q email quota", r.Granted, n, q.Plan)
-		audience = audience[:r.Granted]
-	}
-	at := c.ScheduledAt
-	if at.Before(now) {
-		at = now
-	}
-	items := make([]Item, len(audience))
-	for i, s := range audience {
-		items[i] = Item{ID: newID(), Account: c.Account, CampaignID: c.ID, Email: s.Email, State: StateQueued, NotBefore: at}
-	}
-	c.Status = CampaignQueued
-	err = p.Store.PutCampaign(ctx, c)
-	if err == nil {
-		err = p.Outbox.Enqueue(ctx, items)
-	}
-	if err != nil {
-		c.Status = CampaignDraft
-		_ = p.Store.PutCampaign(ctx, c)
-		_ = p.Entitlements.ReleaseEmails(ctx, c.Account, int64(len(items)))
-		return res, err
-	}
-	res.Enqueued = len(items)
-	return res, nil
 }

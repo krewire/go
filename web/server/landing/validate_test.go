@@ -160,7 +160,7 @@ func TestValidateStructure(t *testing.T) {
 // TestContainersNestAndKeepOrder renders containers three levels deep.
 func TestContainersNestAndKeepOrder(t *testing.T) {
 	out := render(t, mustRenderer(t), Request{}, fixture(t))
-	markers := []string{`data-kiw-component="SectionFrame"`, `data-kiw-component="SectionTabs"`, `data-kiw-component="SectionColumns"`, "Sourdough", "Sourdough loaf", "Best cake in town."}
+	markers := []string{`data-component="SectionFrame"`, `data-component="SectionTabs"`, `data-component="SectionColumns"`, "Sourdough", "Sourdough loaf", "Best cake in town."}
 	pos := 0
 	for _, m := range markers {
 		i := strings.Index(out[pos:], m)
@@ -202,7 +202,7 @@ func TestMigrateFromPreviousSchemaVersion(t *testing.T) {
 		t.Error("migrated page renders differently from its current-version equivalent")
 	}
 	out := render(t, r, Request{}, got)
-	if !strings.Contains(out, `href="https://example.com"`) || !strings.Contains(out, "kiw-vis-mobile") || strings.Contains(out, "secret") {
+	if !strings.Contains(out, `href="https://example.com"`) || !strings.Contains(out, "vis-mobile") || strings.Contains(out, "secret") {
 		t.Error("migrated page does not render correctly")
 	}
 	noVersion, err := Decode([]byte(`{"title": "x", "sections": []}`))
@@ -253,12 +253,12 @@ func TestPublishedSchema(t *testing.T) {
 func TestImportsStayLayered(t *testing.T) {
 	files, _ := filepath.Glob("*.go")
 	allowed := map[string]bool{
-		"pkg.krewire.com/go/web/server/pixel": true,
-		"pkg.krewire.com/go/web/server/ssg":   true,
-		"pkg.krewire.com/go/web/server/qr":    true,
-		"pkg.krewire.com/go/ui/components":    true,
-		"pkg.krewire.com/go/ui/kiw":           true,
-		"pkg.krewire.com/go/ui/widget":        true,
+		"pkg.krewire.com/go/web/server/pixel":  true,
+		"pkg.krewire.com/go/web/server/ssg":    true,
+		"pkg.krewire.com/go/web/server/qr":     true,
+		"github.com/krewire/ui/web/components": true,
+		"pkg.krewire.com/go/kiw":            true,
+		"github.com/krewire/ui/web/widget":     true,
 	}
 	for _, f := range files {
 		if strings.HasSuffix(f, "_test.go") {

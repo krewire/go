@@ -80,5 +80,5 @@ func main() {
 
 - **MIME & Injection Protection**: `BuildMIME` rejects CR or LF in the subject, addresses and header lines.
 - **Credentials**: SMTP passwords never appear in `fmt` or `slog` output; the dispatcher logs campaign and item IDs, not addresses or credentials.
-- **Pure Go**: Standard library `net/smtp` and `net/http` only; zero external CGO dependencies.
+- **Go-First**: Standard library `net/smtp` and `net/http` only; zero external CGO dependencies.
 - **Downward Dependency Pyramid**: Depends only on Level 1 (`errs`, `model`).

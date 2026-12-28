@@ -23,7 +23,7 @@ The `log` package configures structured `slog` logging tailored to target execut
 
 - **`Setup(e env.Env, debug bool) *slog.Logger`**: Creates and configures a new `slog.Logger` instance writing to `os.Stderr`.
 - **`Install(e env.Env, debug bool) *slog.Logger`**: Configures the logger and sets it as the process-wide default via `slog.SetDefault()`.
-- **`WithSource(l *slog.Logger, source string) *slog.Logger`**: Decorates the logger with a structured `source` attribute (e.g. `"go"`, `"js"`, `"laravel"`).
+- **`WithSource(l *slog.Logger, source string) *slog.Logger`**: Decorates the logger with a structured `source` attribute (e.g. `"go"`, `"ts"`, `"php"`).
 - **`SourceTag(source string) string`**: Returns a bracketed console tag like `"[go]"` for terminal output.
 - **`ErrAttrs(err error) []slog.Attr`**: Extracts structured diagnostic attributes from an error created via `errs.WithAttrs`.
 - **`LogError(l *slog.Logger, msg string, err error)`**: Logs an error message at `Error` level, automatically extracting attributes and user hints.

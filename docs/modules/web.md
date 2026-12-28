@@ -62,3 +62,4 @@ func main() {
 - **Secure (S1)**: Baseline security headers (CSP, HSTS, X-Content-Type-Options: nosniff) enabled by default; RFC 7807 prevents leaking database credentials in error messages.
 - **Sustainable (S2)**: A minimal `web` service measured 13.7 MiB idle and 17.4 MiB RSS after 1,000 requests, with tens-of-milliseconds process cold start, on Apple M1 ([process baseline](../benchmarks/process-baseline.md)).
 - **Scalable (S3)**: Seamlessly transitions from local router to decoupled reverse-proxy gateway (`web/gateway`).
+- **Error Handling & Server Logs**: `ErrorFor(w, r, err)` negotiates `Accept: text/html` to render user-friendly HTML error pages (with `Log ID` and recovery actions) for browsers while returning structured JSON with `log_id` for API clients, and persists server errors/panics as `krewire_<timestamp>_<LogID>.log` when `KREWIRE_LOG_DIR` or `SetErrorLogDir` is configured.

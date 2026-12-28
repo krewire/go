@@ -1,4 +1,4 @@
-// Package workflow provides a pure-Go durable multi-step workflow engine
+// Package workflow provides a Go-first durable multi-step workflow engine
 // with deterministic replay, persisted step outputs, and non-blocking sleeps.
 package workflow
 

@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"pkg.krewire.com/go/core/errors"
-	"pkg.krewire.com/go/data/orm"
+	"pkg.krewire.com/go/data"
 )
 
 const sqlTokensTable = "auth_personal_access_tokens"
@@ -35,7 +35,7 @@ var sqlTokenIndexes = []string{
 // SQLTokenStore implements TokenStore on PostgreSQL or SQLite.
 type SQLTokenStore struct {
 	db      *sql.DB
-	dialect orm.Dialect
+	dialect data.Dialect
 }
 
 // NewSQLTokenStore wraps db as a persistent personal access token store.

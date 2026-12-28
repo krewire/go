@@ -11,7 +11,7 @@ The `model` package defines the pure data models, scope hierarchies, licensing t
 ## Invariants & Dependencies
 
 - **Layer 1 Placement**: Sits directly on top of `errs` and the Go standard library.
-- **Zero Third-Party Dependencies**: Standard-library-only.
+- **Curated Minimal Dependencies**: Standard-library-only.
 - **Hermetic Invariant**: Contains zero string literals or imports referencing higher-layer packages.
 
 ---

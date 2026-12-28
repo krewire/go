@@ -11,7 +11,7 @@ import (
 	ftest "pkg.krewire.com/go/testing"
 )
 
-var testSecret = []byte("kiw-test-secret-0123456789abcdef")
+var testSecret = []byte("krw-test-secret-0123456789abcdef")
 
 func TestBasicAuth(t *testing.T) {
 	verify := func(id, pass string) (*Identity, error) {

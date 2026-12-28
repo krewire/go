@@ -10,10 +10,10 @@ import (
 	"strings"
 	"testing"
 
+	"pkg.krewire.com/go/kiw"
 	"pkg.krewire.com/go/runtime/wasm/mount"
 	ftest "pkg.krewire.com/go/testing"
 	"pkg.krewire.com/go/testing/browser"
-	"pkg.krewire.com/go/ui/kiw"
 )
 
 // ── 1. Matrix Catalog Self-Verification ─────────────────────────────────────
@@ -251,7 +251,7 @@ func TestConformance_Diagnostics_LineColAccurate(t *testing.T) {
 	tmpl := template.New("test")
 	_, tmplErr := tmpl.Parse(mod.Body)
 	if tmplErr == nil {
-		t.Fatal("expected template parse error on unclosed {#if} block")
+		t.Fatal("expected template parse error on unclosed <if={...}> block")
 	}
 
 	explained := kiw.Explain("invalid_syntax.kiw", "test", src, nil, tmplErr)
@@ -441,14 +441,10 @@ func TestConformance_Hydration_FrameworkMarkers(t *testing.T) {
 	}
 }
 
-// TestConformance_Hydration_LoaderInjection (KIW-HYD-003) exercises the
-// static site generator, which builds on this runtime; it lives in
-// pkg.krewire.com/go/web/server/ssg so the runtime module does not import web.
-
 // ── 6. Progressive Enhancement & Fallback ───────────────────────────────────
 
 func TestConformance_Progressive_SemanticFallback(t *testing.T) {
-	// Without JS execution, server-rendered text inside data-kiw-mount must be accessible
+	// Without JS execution, server-rendered text inside data-mount must be accessible
 	markup := mount.WrapWithFramework("UserProfile", "svelte", mount.Visible, `{"id":42}`, `<div class="user-card"><h3>Alice Doe</h3><p>Engineer</p></div>`)
 
 	if !strings.Contains(markup, `<h3>Alice Doe</h3>`) || !strings.Contains(markup, `<p>Engineer</p>`) {
@@ -467,7 +463,7 @@ func TestConformance_Progressive_SemanticFallback(t *testing.T) {
 
 func TestConformance_Progressive_FaultTolerance(t *testing.T) {
 	// Malformed mount containers should not crash the scanner or renderer
-	brokenHTML := `<div data-kiw-mount="" data-kiw-hydrate="unknown"><p>fallback</p>`
+	brokenHTML := `<div data-mount="" data-hydrate="unknown"><p>fallback</p>`
 	scanned, err := mount.Scan(brokenHTML)
 	if err != nil {
 		t.Fatalf("mount.Scan must gracefully recover from broken HTML: %v", err)
@@ -487,10 +483,10 @@ func TestConformance_Browser_HeadlessSimulation(t *testing.T) {
 <body>
   <header><h1>App Header</h1></header>
   <main>
-    <div id="live-counter" data-kiw-mount="LiveCounter" data-kiw-framework="svelte" data-kiw-hydrate="load" data-kiw-props="{&#34;count&#34;:42}">
+    <div id="live-counter" data-mount="LiveCounter" data-framework="svelte" data-hydrate="load" data-props="{&#34;count&#34;:42}">
       <button id="counter-btn">Count: 42</button>
     </div>
-    <div id="lazy-feed" data-kiw-mount="LazyFeed" data-kiw-framework="vue" data-kiw-hydrate="visible">
+    <div id="lazy-feed" data-mount="LazyFeed" data-framework="vue" data-hydrate="visible">
       <p id="feed-msg">Feed content ready</p>
     </div>
   </main>
@@ -523,15 +519,15 @@ func TestConformance_Browser_HeadlessSimulation(t *testing.T) {
 
 func TestConformance_Regression_Defects(t *testing.T) {
 	t.Run("Regression_NullPropsOmission", func(t *testing.T) {
-		// Confirmed defect: empty or null props emitted data-kiw-props="null" which caused client JSON parse warning
+		// Confirmed defect: empty or null props emitted data-props="null" which caused client JSON parse warning
 		wrappedEmpty := mount.Wrap("Badge", mount.Load, "", `<span>Static</span>`)
-		if strings.Contains(wrappedEmpty, "data-kiw-props") {
-			t.Errorf("empty props must omit data-kiw-props attribute: %s", wrappedEmpty)
+		if strings.Contains(wrappedEmpty, "data-props") {
+			t.Errorf("empty props must omit data-props attribute: %s", wrappedEmpty)
 		}
 
 		wrappedNull := mount.Wrap("Badge", mount.Load, "null", `<span>Static</span>`)
-		if strings.Contains(wrappedNull, "data-kiw-props") {
-			t.Errorf("null props must omit data-kiw-props attribute: %s", wrappedNull)
+		if strings.Contains(wrappedNull, "data-props") {
+			t.Errorf("null props must omit data-props attribute: %s", wrappedNull)
 		}
 	})
 

@@ -86,14 +86,14 @@ func TestPixelGoldenWithAndWithoutConsent(t *testing.T) {
 		`w.ttq.instance("` + tiktokPage + `").page();`,
 		// Element → page → store: the button keeps its own Meta and Google
 		// IDs and inherits TikTok from the page; the form inherits both.
-		`data-kiw-event="begin_checkout" data-kiw-px-meta="` + metaButton + `" data-kiw-px-tiktok="` + tiktokPage + `" data-kiw-px-google-ads="` + gadsButton + `"`,
-		`data-kiw-event="lead" data-kiw-px-meta="` + metaStore + `" data-kiw-px-tiktok="` + tiktokPage + `">`,
+		`data-event="begin_checkout" data-px-meta="` + metaButton + `" data-px-tiktok="` + tiktokPage + `" data-px-google-ads="` + gadsButton + `"`,
+		`data-event="lead" data-px-meta="` + metaStore + `" data-px-tiktok="` + tiktokPage + `">`,
 	} {
 		if !strings.Contains(with, want) {
 			t.Errorf("with consent lacks %s", want)
 		}
 	}
-	if strings.Contains(with, "/consent") || strings.Count(with, "data-kiw-event=\"") != 2 {
+	if strings.Contains(with, "/consent") || strings.Count(with, "data-event=\"") != 2 {
 		t.Error("banner after consent or stray event attributes")
 	}
 	declined := render(t, r, trackedRequest(pixel.Consent{Decided: true, Analytics: true}), trackedPage())
@@ -194,7 +194,7 @@ func TestStaticExportHasNoPixels(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if thirdParty.Match(b) || strings.Contains(string(b), "kiw-consent") {
+	if thirdParty.Match(b) || strings.Contains(string(b), "consent") {
 		t.Error("static export carries pixels or the consent banner")
 	}
 }

@@ -91,7 +91,7 @@ krew init --site
 
 ### `krew add <package[@version] | ui/<component> | ui:<pack>>`
 Installs a Go module or activates an opt-in ecosystem plugin (such as Tailwind CSS, Svelte, or Vue), or copies Krewire UI (kui) components into `./components` (see [`krew ui`](#krew-ui-subcommand)).
-- **Pure Go by Default**: Krewire projects default to pure Go with native CSS design tokens and zero external toolchains.
+- **Go-First by Default**: Krewire projects default to Go-first with native CSS design tokens and zero external toolchains.
 - **Opt-In Technology**: 
   - Adding `twcss` configures the Tailwind plugin and auto-detects runners (standalone binary in `bin/tailwindcss`, Bun, PNPM, or npm/npx).
   - Adding `svelte` installs Svelte 5, configures `svelte.config.js` and `vite.config.js`, and sets up starter components in `components/`.
@@ -181,7 +181,7 @@ krew migrate down                  # roll back the last migration (down 3: the l
 krew migrate redo                  # roll back the last migration and apply it again
 ```
 - **Database**: `--dsn`, `--driver`, and `--dir` win over `APP_DATABASE_DSN`, `APP_DATABASE_DRIVER`, and `APP_DATABASE_MIGRATIONS` (`.env` is loaded), which win over the [`database:` section](./configuration.md#database-database) of zero-configuration conventions. The driver defaults to `sqlite` and the directory to `migrations`; a relative SQLite path is resolved from the project root.
-- **Drivers**: `krew` links only the pure-Go SQLite driver ([`orm/sqlite`](../../modules/orm.md#sqlite-driver-ormsqlite)). For PostgreSQL, import a driver in your app and call `migrate.Up` from it.
+- **Drivers**: `krew` links only the Go-first SQLite driver ([`orm/sqlite`](../../modules/orm.md#sqlite-driver-ormsqlite)). For PostgreSQL, import a driver in your app and call `migrate.Up` from it.
 - **Safety**: each migration runs in a transaction with its `schema_migrations` row; concurrent runners wait for one another (`--lock-timeout`, default 30s); an applied file that was edited stops `up` and `down`, and `status` exits 1 when an applied file was edited (`modified`) or deleted (`missing`).
 
 ### `krew seed [--class <name>] [--dsn <dsn>] [--driver <driver>] [--dir <dir>]`
@@ -190,11 +190,11 @@ Seeds the database with records via Go seeders and model factories using [`orm/s
 ```bash
 krew seed                       # runs DatabaseSeeder (default)
 krew seed --class UserSeeder    # runs a specific seeder class
-krew db:seed                    # Laravel-like alias
+krew db:seed                    # shorthand alias
 krew seed --dsn test.db         # override target database DSN
 ```
 - **Database**: Inherits settings from directory conventions (`database:` section), environment variables (`APP_DATABASE_DSN`, `APP_DATABASE_DRIVER`), or explicit CLI flags.
-- **Directory**: Resolves from `seeds/` or `database/seeds/` (overridable via `database.seeds` via directory conventions or CLI flags or `--dir`).
+- **Directory**: Resolves from `seeds/` or `data/seeds/` (overridable via `database.seeds` via directory conventions or CLI flags or `--dir`).
 
 ### `krew pkg <init <name> | pack [dir] | add <src> | list | export <comp|dir>>`
 Manages standalone `.kiw` component packages and distributed UI kits. Enables modular packaging, tar.gz (`.kpkg`) archiving with SHA-256 integrity verification, local installation into `./.krewire/`, and automated style injection with native Go packaging.
@@ -235,7 +235,7 @@ krew auth logout
 ## 2. Inspect Commands
 
 ### `krew version`
-Prints CLI, ecosystem version, Go runtime, and the verified build signature (`build with krewire`).
+Prints CLI, ecosystem version, Go runtime, and the verified build signature (`Built with Krewire`).
 ```bash
 krew version
 ```
@@ -325,11 +325,14 @@ krew compact slice main.go 1 40
 
 ### `krew build [flags]`
 Builds the project according to its detected capabilities:
-- `site` / `book` $\rightarrow$ Compiles static assets into `.krewire/build`.
-- `app` / `cli` / `service` / `worker` / `gateway` $\rightarrow$ Compiles standalone Go binary with embedded `-ldflags` signature (`build with krewire`).
+- `site` / `book` $\rightarrow$ Compiles static assets into `.krewire/build` and stamps 8-char SHA-256 content hashes (`?v=<hash>`) onto local CSS, JS, image, font, and icon URLs.
+- `app` / `cli` / `service` / `worker` / `gateway` $\rightarrow$ Compiles standalone Go binary with embedded `-ldflags` signature (`Built with Krewire`).
 - `infra` $\rightarrow$ Compiles and plans infrastructure state.
 
 **Flags:**
+- `--bin`: Builds an executable binary (shorthand for `--target=binary`).
+- `--backend <name>`: Selects the binary compilation backend (`go`, `static`, `debug`, `race`, `gccgo`, `tinygo`, `rust`/`cargo`, `c`/`cc`, `zig`; default: `go`).
+- `--env <name>`: Target environment output directory (`local`, `staging`, `testing`, `production`, or custom; default: `local`).
 - `--skip-deps`: Skips pre-build dependency commands declared in `build.depends_on`.
 - `--deps-only`: Runs only `build.depends_on` commands without building Krewire artifacts.
 - `--plan`: Generates an infrastructure execution plan (`infra` kind).
@@ -366,7 +369,7 @@ krew serve --addr :3000
 ### `krew run [task|file.go] [-- args]`
 Runs once, without watching files: executes the application or CLI binary, a standalone Go script, or a named task from directory conventions. On a site or book project it explains the alternatives (`krew dev`, or `krew build` then `krew serve`).
 - **Process Bridge**: Passes through standard input (`os.Stdin`), allowing Node.js `child_process` or Laravel Symfony `Process` to stream JSON IPC directly to/from the running binary.
-- **Signature Injection**: Compiles with canonical `build with krewire` ldflags.
+- **Signature Injection**: Compiles with canonical `Built with Krewire` ldflags.
 ```bash
 krew run                 # Run project binary
 krew run script.go       # Run standalone script with project environment
@@ -476,7 +479,7 @@ krew mcp --port 4000 --host 127.0.0.1 # Run standalone over HTTP/SSE
 
 **Supported Resources & Tools:**
 - **Resources**: `krewire://project/info`, `krewire://project/routes`, `krewire://runtime/metrics`, `krewire://runtime/health`.
-- **Tools**: `kiw_inspect_project`, `kiw_list_routes`, `kiw_make_scaffold`, `kiw_get_metrics`, `kiw_run_tests`.
+- **Tools**: `krew_inspect_project`, `krew_list_routes`, `krew_make_scaffold`, `krew_get_metrics`, `krew_run_tests`.
 - **Dash Integration**: `kiw dash` (or `kiw dashboard`) also mounts the unified MCP endpoint at `http://127.0.0.1:4000/mcp` (POST JSON-RPC, GET SSE), with legacy aliases at `http://127.0.0.1:4000/mcp/sse` and `http://127.0.0.1:4000/mcp/message`.
 
 ### `krew verify [flags]`

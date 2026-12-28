@@ -9,8 +9,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"pkg.krewire.com/go/ai/agent"
 )
 
 func TestTaskBrief_Validation(t *testing.T) {
@@ -87,7 +85,7 @@ Implement TOTP code step deduplication to prevent replay attacks.
 - pkg/webauth
 
 ## Constraints
-- Pure Go with CGO_ENABLED=0
+- Go-First with CGO_ENABLED=0
 - Must not leak secrets
 
 ## Acceptance Criteria
@@ -276,7 +274,7 @@ func TestWorkflow_VerificationLedgerIntegrity(t *testing.T) {
 		PlanFn: func(ctx context.Context, b TaskBrief) (*Plan, error) {
 			return &Plan{Summary: "Plan ok", Approved: true}, nil
 		},
-		ImplementFn: func(ctx context.Context, b TaskBrief, p *Plan, app agent.Approver) error {
+		ImplementFn: func(ctx context.Context, b TaskBrief, p *Plan, app Approver) error {
 			return nil
 		},
 	})
@@ -314,7 +312,7 @@ func TestSDLC_ModelConversions(t *testing.T) {
 		Objective:            "Objective text",
 		Repository:           "krew",
 		Scope:                []string{"pkg/sdlc"},
-		Constraints:          []string{"pure-go"},
+		Constraints:          []string{"go-first"},
 		AcceptanceCriteria:   []string{"tests pass"},
 		VerificationCommands: []string{"go test ./..."},
 		RequirePlan:          true,

@@ -7,8 +7,8 @@ import (
 	"sort"
 	"strings"
 
+	kiwdsl "pkg.krewire.com/go/kiw"
 	"pkg.krewire.com/go/runtime/wasm/mount"
-	kiwdsl "pkg.krewire.com/go/ui/kiw"
 )
 
 func (s *Site) resolveComponentName(name string) (string, *Component, bool) {
@@ -88,7 +88,7 @@ func (s *Site) renderComponent(name string, data ...any) (template.HTML, error) 
 		if err := s.set.ExecuteTemplate(&buf, resolvedName, d); err != nil {
 			return "", explain(c.Source, resolvedName, c.Raw, s.templateFns, err)
 		}
-		return scopeFragment(resolvedName, buf.String())
+		return scopeFragment(resolvedName, buf.String(), s.prefix)
 	}
 	if s.reg != nil {
 		if out, err := s.reg.Render(name, componentProps(d)); err == nil {
@@ -161,8 +161,8 @@ func (s *Site) renderPage(p *Page) (string, error) {
 		return "", explain(layout.Source, p.Layout, layout.Raw, s.templateFns, err)
 	}
 	// Inject the layout scope attribute onto the document root so layout
-	// styles can be scoped under [data-kiw-layout="name"].
-	scoped, err := scopeDocument(p.Layout, buf.String())
+	// styles can be scoped under [data-layout="name"] (or [data-<prefix>layout="name"]).
+	scoped, err := scopeDocument(p.Layout, buf.String(), s.prefix)
 	if err != nil {
 		return "", err
 	}
@@ -215,121 +215,6 @@ func (s *Site) renderPage(p *Page) (string, error) {
 }
 
 // markUsed records that a component or layout was referenced.
-func (s *Site) markUsed(name string) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	s.used[name] = true
-}
-
-// collectedCSS concatenates the scoped styles of every component and layout
-// referenced during the last build, in deterministic order.
-func (s *Site) collectedCSS() string {
-	var out strings.Builder
-	names := make([]string, 0, len(s.used))
-	for name := range s.used {
-		names = append(names, name)
-	}
-	sort.Strings(names)
-	for _, name := range names {
-		if c, ok := s.comps[name]; ok && strings.TrimSpace(c.Style) != "" {
-			out.WriteString("/* " + name + " */\n")
-			out.WriteString(scopeCSS(`[data-kiw-component="`+name+`"]`, c.Style, true))
-			out.WriteString("\n")
-			continue
-		}
-		if l, ok := s.layouts[name]; ok && strings.TrimSpace(l.Style) != "" {
-			out.WriteString("/* " + name + " */\n")
-			out.WriteString(scopeCSS(`[data-kiw-layout="`+name+`"]`, l.Style, false))
-			out.WriteString("\n")
-		}
-	}
-	return out.String()
-}
-
-// asset resolves a logical asset path to its fingerprinted URL from the
-// build manifest, falling back to a plain /assets/ path (KWF-DR5YU).
-// The resolved URL is prefixed with the site's base path so a site mounted
-// under a sub-path (e.g. "/guide/") links its own assets.
-func (s *Site) asset(name string) string {
-	if u, ok := s.manifest[name]; ok {
-		return s.prefixBaseURL(u)
-	}
-	return s.prefixBaseURL(assetURL(name))
-}
-
-// assetLinks generates <link rel="stylesheet"> and <script src> HTML tags for
-// all CSS and JS assets in resolved plan order, so the helper and automatic
-// injection can never disagree about cascade order.
-//
-// The version argument is appended as a cache-busting query string (?v=<ver>).
-// Usage in a layout: {{assetLinks .AssetVersion}}
-func (s *Site) assetLinks(version string) template.HTML {
-	versionSuffix := VersionQuery(version)
-	cssURLs, jsURLs := s.InjectedAssets()
-	var sb strings.Builder
-	for _, url := range cssURLs {
-		sb.WriteString(`<link rel="stylesheet" href="` + url + versionSuffix + `">` + "\n  ")
-	}
-	for _, url := range jsURLs {
-		sb.WriteString(`<script src="` + url + versionSuffix + `"></script>` + "\n  ")
-	}
-	return template.HTML(strings.TrimRight(sb.String(), "\n  "))
-}
-
-// templateBasePath exposes the site's URL base to templates so hand-written
-// links resolve against one source of truth instead of hardcoding a
-// sub-path per layout. Root sites get "/", mounted sites "/guide/".
-func (s *Site) templateBasePath() string {
-	if s == nil || s.BasePath == "" {
-		return "/"
-	}
-	return s.BasePath
-}
-
-// templateBaseURL prefixes one root-absolute path with the site's base for
-// use inside templates: {{baseURL "/assets/app.js"}},
-// {{baseURL "/#section"}}. Anything else passes through untouched.
-func (s *Site) templateBaseURL(path string) string {
-	return s.prefixBaseURL(path)
-}
-
-// dict builds a map from alternating key-value pairs for template calls like
-// {{component "Card" (dict "Title" "Go" "Desc" "...")}} — frontmatter-free.
-func dict(values ...any) (map[string]any, error) {
-	if len(values)%2 != 0 {
-		return nil, fmt.Errorf("dict: odd number of arguments")
-	}
-	m := make(map[string]any, len(values))
-	for i := 0; i < len(values); i += 2 {
-		k, ok := values[i].(string)
-		if !ok {
-			return nil, fmt.Errorf("dict: key must be string, got %T", values[i])
-		}
-		var val any = values[i+1]
-		if k == "Body" {
-			if s, ok := values[i+1].(string); ok {
-				val = template.HTML(s)
-			}
-		}
-		setProp(m, k, val)
-	}
-	return m, nil
-}
-
-// setProp stores a component prop under its name and every alias of the
-// lenient casing convention (kiw.PropAliases): variant/Variant,
-// aria-label/ariaLabel/AriaLabel, id/ID. An alias never overwrites a prop
-// that was passed explicitly.
-func setProp(m map[string]any, k string, val any) {
-	m[k] = val
-	for _, alias := range kiwdsl.PropAliases(k)[1:] {
-		if _, exists := m[alias]; !exists {
-			m[alias] = val
-		}
-	}
-}
-
-// prepare parses component and layout templates into one template set.
 func (s *Site) prepare() error {
 	if s.set != nil {
 		return nil
@@ -429,20 +314,45 @@ func explain(file, name, raw string, funcs template.FuncMap, err error) error {
 // exactly what a real build showed. Parsing the body and executing it here
 // makes nesting work, and is a no-op for a body with no actions in it.
 func (s *Site) componentDict(values ...any) (map[string]any, error) {
+	var ctx any
+	var vars map[string]any
+	for i := 0; i+1 < len(values); i += 2 {
+		k, ok := values[i].(string)
+		if !ok {
+			continue
+		}
+		if k == "__ctx" {
+			ctx = values[i+1]
+		} else if k == "__vars" {
+			if vm, ok := values[i+1].(map[string]any); ok {
+				vars = vm
+			}
+		}
+	}
 	m := make(map[string]any, len(values))
 	for i := 0; i < len(values); i += 2 {
 		k, ok := values[i].(string)
 		if !ok {
 			return nil, fmt.Errorf("dict: key must be string, got %T", values[i])
 		}
+		if k == "__ctx" || k == "__vars" {
+			continue
+		}
 		var val any = values[i+1]
 		if src, ok := values[i+1].(string); ok {
-			if k == "Body" || strings.Contains(src, "<") || strings.Contains(src, "{{") {
-				rendered, err := s.renderFragment(src)
+			isHTMLSlot := k == "Body" || strings.Contains(src, "<")
+			if isHTMLSlot || strings.Contains(src, "{{") {
+				rendered, err := s.renderFragmentCtx(src, ctx, vars)
 				if err != nil {
-					val = template.HTML(src)
-				} else {
+					if isHTMLSlot {
+						val = template.HTML(src)
+					} else {
+						val = src
+					}
+				} else if isHTMLSlot {
 					val = rendered
+				} else {
+					val = string(rendered)
 				}
 			}
 		}
@@ -458,18 +368,40 @@ func (s *Site) componentDict(values ...any) (map[string]any, error) {
 // adding to the set would redefine the shared root template while it is being
 // executed. It reuses the site's func map, so `component` and friends resolve.
 func (s *Site) renderFragment(src string) (template.HTML, error) {
+	return s.renderFragmentCtx(src, nil, nil)
+}
+
+func (s *Site) renderFragmentCtx(src string, ctx any, vars map[string]any) (template.HTML, error) {
 	if !strings.Contains(src, "{{") {
 		return template.HTML(src), nil
 	}
 	if err := s.prepare(); err != nil {
 		return "", err
 	}
-	frag, err := template.New("fragment").Funcs(s.templateFns).Parse(src)
+	fragFuncs := s.templateFns
+	if len(vars) > 0 {
+		fragFuncs = make(template.FuncMap, len(s.templateFns)+1)
+		for k, v := range s.templateFns {
+			fragFuncs[k] = v
+		}
+		fragFuncs["__var"] = func(name string) any { return vars[name] }
+		var names []string
+		for k := range vars {
+			names = append(names, k)
+		}
+		sort.Strings(names)
+		var hdr strings.Builder
+		for _, k := range names {
+			fmt.Fprintf(&hdr, "{{$%s := __var %q}}", k, k)
+		}
+		src = hdr.String() + src
+	}
+	frag, err := template.New("fragment").Funcs(fragFuncs).Parse(src)
 	if err != nil {
 		return "", fmt.Errorf("ssg: component body: %w", err)
 	}
 	var buf bytes.Buffer
-	if err := frag.Execute(&buf, nil); err != nil {
+	if err := frag.Execute(&buf, ctx); err != nil {
 		return "", fmt.Errorf("ssg: component body: %w", err)
 	}
 	return template.HTML(buf.String()), nil

@@ -6,7 +6,8 @@ import (
 	"path"
 	"strings"
 
-	"pkg.krewire.com/go/core/html"
+	"golang.org/x/net/html"
+	"golang.org/x/net/html/atom"
 )
 
 // AutoAssetConfig configures automatic CSS/JS injection into every rendered
@@ -59,7 +60,7 @@ type autoAssets struct {
 	// bundle bundles all eligible CSS and JS into assets/krewire.css and
 	// assets/krewire.js.
 	bundle bool
-	// minify applies pure-Go CSS and JS minification to generated bundles.
+	// minify applies Go-first CSS and JS minification to generated bundles.
 	minify bool
 }
 
@@ -224,8 +225,9 @@ func (s *Site) injectAssets(doc, version string) (string, error) {
 			continue
 		}
 		head.AppendChild(&html.Node{
-			Type: html.ElementNode,
-			Data: "link",
+			Type:     html.ElementNode,
+			Data:     "link",
+			DataAtom: atom.Link,
 			Attr: []html.Attribute{
 				{Key: "rel", Val: "stylesheet"},
 				{Key: "href", Val: url + suffix},
@@ -245,9 +247,10 @@ func (s *Site) injectAssets(doc, version string) (string, error) {
 			break
 		}
 		jsTarget.AppendChild(&html.Node{
-			Type: html.ElementNode,
-			Data: "script",
-			Attr: []html.Attribute{{Key: "src", Val: url + suffix}},
+			Type:     html.ElementNode,
+			Data:     "script",
+			DataAtom: atom.Script,
+			Attr:     []html.Attribute{{Key: "src", Val: url + suffix}},
 		})
 	}
 	var buf bytes.Buffer

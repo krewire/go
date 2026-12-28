@@ -11,7 +11,7 @@
 // interfaces because the standard library exposes their channel as a struct
 // field; read it with C().
 //
-// The contract is specified in docs/foundation/phase2/contracts.md.
+// The contract is specified in docs/foundation/testing-contracts.md.
 package synctime
 
 import (

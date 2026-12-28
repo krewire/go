@@ -8,7 +8,7 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"pkg.krewire.com/go/ui/core"
+	"github.com/krewire/ui/web/core"
 	"pkg.krewire.com/go/web/server/ssg"
 )
 

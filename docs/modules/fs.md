@@ -1,6 +1,6 @@
 # Package Reference: `fs`
 
-Import: `pkg.krewire.com/go/data/fs`
+Import: `pkg.krewire.com/go/core/fs`
 
 ## 1. Purpose & Architecture
 
@@ -51,7 +51,7 @@ package main_test
 
 import (
     "testing"
-    "pkg.krewire.com/go/data/fs"
+    "pkg.krewire.com/go/core/fs"
 )
 
 func TestFileWriter(t *testing.T) {
@@ -74,5 +74,5 @@ func TestFileWriter(t *testing.T) {
 ## 4. Alignment with the Three Pillars (3S)
 
 - **Secure (S1)**: Standardized permission masks (`0600` / `0700`) prevent leaking confidential secrets to world-readable files.
-- **Sustainable (S2)**: Pure Go without CGO or third-party vfs packages.
+- **Sustainable (S2)**: Go-First without CGO or third-party vfs packages.
 - **Scalable (S3)**: Seamlessly swappable between OS filesystem and memory mock without code changes.

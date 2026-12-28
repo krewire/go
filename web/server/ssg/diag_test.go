@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"pkg.krewire.com/go/ui/core"
-	kiwdsl "pkg.krewire.com/go/ui/kiw"
+	kiwdsl "pkg.krewire.com/go/kiw"
+	"github.com/krewire/ui/web/core"
 )
 
 func writeSite(t *testing.T, files map[string]string) string {
@@ -53,7 +53,7 @@ func TestBuild_ErrorIsSourceMapped(t *testing.T) {
 func TestBuild_ExecErrorIsSourceMapped(t *testing.T) {
 	dir := writeSite(t, map[string]string{
 		"layouts/Base.kiw":   baseLayout,
-		"components/Row.kiw": "<ul>\n{#each items as item}\n  <li>{item.label.text}</li>\n{/each}\n</ul>",
+		"components/Row.kiw": "<ul>\n<for item in={items}>\n  <li>{item.label.text}</li>\n</for>\n</ul>",
 		"pages/index.kiw":    "---\nlayout: Base\nItems: [a]\n---\n<Row items={items} />\n",
 	})
 	site, err := LoadFromDir(dir)

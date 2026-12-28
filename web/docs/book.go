@@ -52,6 +52,8 @@ type Book struct {
 	lang string
 	// brandLogo is an optional URL for the brand mark image in the topbar.
 	brandLogo string
+	// templatesDir is an optional directory containing *.tmpl partial overrides.
+	templatesDir string
 }
 
 // ExtraCSS returns the additional stylesheet URLs linked on

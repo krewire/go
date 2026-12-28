@@ -1,7 +1,7 @@
 // Package quarantine detects flaky tests, keeps them in a versioned
 // quarantine list, runs them in a non-blocking lane next to the blocking
 // lane, and rehabilitates them once they are stable again
-// (krewire/krewire#178-#183). Policy: docs/foundation/phase2/contracts.md;
+// (krewire/krewire#178-#183). Policy: docs/foundation/testing-contracts.md;
 // operations: docs/guides/quarantine-rehabilitation-runbook.md.
 package quarantine
 

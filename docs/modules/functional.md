@@ -1,10 +1,10 @@
 # Package Reference: `functional`
 
-Import: `pkg.krewire.com/go/core/functional`
+Import: `pkg.krewire.com/go/util/functional`
 
 ## 1. Purpose & Architecture
 
-The `functional` package provides type-safe, generic higher-order functions and closure compositions in pure Go. It avoids boilerplate loops and stateful structs when transforming collections, memoizing expensive queries, or building functional middleware pipelines.
+The `functional` package provides type-safe, generic higher-order functions and closure compositions in Go-first. It avoids boilerplate loops and stateful structs when transforming collections, memoizing expensive queries, or building functional middleware pipelines.
 
 ---
 
@@ -37,7 +37,7 @@ package main
 import (
     "fmt"
     "strings"
-    "pkg.krewire.com/go/core/functional"
+    "pkg.krewire.com/go/util/functional"
 )
 
 func main() {
@@ -63,7 +63,7 @@ package main
 import (
     "fmt"
     "time"
-    "pkg.krewire.com/go/core/functional"
+    "pkg.krewire.com/go/util/functional"
 )
 
 func FetchUser(id string) (string, error) {
@@ -87,5 +87,5 @@ func main() {
 ## 4. Alignment with the Three Pillars (3S)
 
 - **Secure (S1)**: Thread-safe cache synchronization protects against concurrent map read/write panics.
-- **Sustainable (S2)**: Zero third-party dependencies; uses standard Go generics.
+- **Sustainable (S2)**: Curated minimal dependencies; uses standard Go generics.
 - **Scalable (S3)**: Pure functional transforms without global side effects; easily testable.

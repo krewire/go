@@ -6,8 +6,8 @@
 // A mount point is a server-rendered fragment wrapped in a container carrying
 // three attributes:
 //
-//	<div data-kiw-mount="Counter" data-kiw-hydrate="load"
-//	     data-kiw-props='{"initial":0}'>…SSR HTML…</div>
+//	<div data-kui-mount="Counter" data-kui-hydrate="load"
+//	     data-kui-props='{"initial":0}'>…SSR HTML…</div>
 //
 // The client runtime scans for these markers, instantiates the registered
 // component by name, and attaches behavior without re-rendering SSR text —
@@ -20,15 +20,15 @@ import (
 	"html"
 	"strings"
 
-	corehtml "pkg.krewire.com/go/core/html"
+	nethtml "golang.org/x/net/html"
 )
 
-// Marker attribute names emitted by Wrap and consumed by Scan.
+// Marker attribute names emitted by Wrap and consumed by Scan (prefix-free by default).
 const (
-	AttrMount     = "data-kiw-mount"
-	AttrHydrate   = "data-kiw-hydrate"
-	AttrProps     = "data-kiw-props"
-	AttrFramework = "data-kiw-framework"
+	AttrMount     = "data-mount"
+	AttrHydrate   = "data-hydrate"
+	AttrProps     = "data-props"
+	AttrFramework = "data-framework"
 )
 
 // Hydrate says when a mount point attaches client behavior. Values follow
@@ -58,7 +58,7 @@ func ParseHydrate(s string) (Hydrate, error) {
 }
 
 // Mount is one scanned mount point. Props carries the raw JSON payload from
-// data-kiw-props; decoding belongs to the component's typed schema.
+// data-kui-props; decoding belongs to the component's typed schema.
 // Framework specifies the client island runtime (e.g., "svelte", "vue", or ""/ "wasm").
 type Mount struct {
 	Name      string
@@ -77,27 +77,38 @@ func Wrap(name string, h Hydrate, propsJSON, innerHTML string) string {
 // WrapWithFramework embeds SSR output in a marked container div annotated with
 // a specific framework island runtime (e.g., "svelte", "vue", or "" for default WASM).
 func WrapWithFramework(name, framework string, h Hydrate, propsJSON, innerHTML string) string {
+	return WrapWithPrefix(name, framework, h, propsJSON, innerHTML, "")
+}
+
+// WrapWithPrefix embeds SSR output in a marked container div using an optional
+// attribute prefix (e.g., "" -> data-mount, "kui-" -> data-kui-mount).
+func WrapWithPrefix(name, framework string, h Hydrate, propsJSON, innerHTML, prefix string) string {
+	attrMount := "data-" + prefix + "mount"
+	attrFramework := "data-" + prefix + "framework"
+	attrHydrate := "data-" + prefix + "hydrate"
+	attrProps := "data-" + prefix + "props"
+
 	var b strings.Builder
 	b.WriteString(`<div `)
-	b.WriteString(AttrMount)
+	b.WriteString(attrMount)
 	b.WriteString(`="`)
 	b.WriteString(html.EscapeString(name))
 	b.WriteString(`"`)
 	if fw := strings.TrimSpace(framework); fw != "" {
 		b.WriteString(` `)
-		b.WriteString(AttrFramework)
+		b.WriteString(attrFramework)
 		b.WriteString(`="`)
 		b.WriteString(html.EscapeString(fw))
 		b.WriteString(`"`)
 	}
 	b.WriteString(` `)
-	b.WriteString(AttrHydrate)
+	b.WriteString(attrHydrate)
 	b.WriteString(`="`)
 	b.WriteString(string(h))
 	b.WriteString(`"`)
 	if p := strings.TrimSpace(propsJSON); p != "" && p != "null" {
 		b.WriteString(` `)
-		b.WriteString(AttrProps)
+		b.WriteString(attrProps)
 		b.WriteString(`="`)
 		b.WriteString(html.EscapeString(p))
 		b.WriteString(`"`)
@@ -113,14 +124,14 @@ func WrapWithFramework(name, framework string, h Hydrate, propsJSON, innerHTML s
 // attribute is skipped rather than fatal: partial markers must not break
 // page rendering (graceful degradation, FRK-WASM-042).
 func Scan(pageHTML string) ([]Mount, error) {
-	doc, err := corehtml.Parse(strings.NewReader(pageHTML))
+	doc, err := nethtml.Parse(strings.NewReader(pageHTML))
 	if err != nil {
 		return nil, fmt.Errorf("mount: parse html: %w", err)
 	}
 	var out []Mount
-	var walk func(*corehtml.Node)
-	walk = func(n *corehtml.Node) {
-		if n.Type == corehtml.ElementNode {
+	var walk func(*nethtml.Node)
+	walk = func(n *nethtml.Node) {
+		if n.Type == nethtml.ElementNode {
 			if name := attr(n, AttrMount); name != "" {
 				h := attr(n, AttrHydrate)
 				if h == "" {
@@ -142,7 +153,7 @@ func Scan(pageHTML string) ([]Mount, error) {
 	return out, nil
 }
 
-func attr(n *corehtml.Node, key string) string {
+func attr(n *nethtml.Node, key string) string {
 	for _, a := range n.Attr {
 		if a.Key == key {
 			return a.Val

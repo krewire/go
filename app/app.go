@@ -1,122 +1,136 @@
-// Package krewire provides the application runtime built on Krewire Libraries.
+// Package app provides the application runtime built on Krewire Libraries.
 //
 // It manages configuration, the DI container, two-phase service providers,
-// modular lifecycle hooks, routing, views, observability probes, and graceful
-// shutdown.
-package krewire
+// AppPhase lifecycle transitions, routing, multi-engine views, observability
+// probes, and graceful shutdown.
+package app
 
 import (
 	"context"
 	"io/fs"
 	"log/slog"
-	"net/http"
 	"os"
-	"os/signal"
 	"sync"
-	"syscall"
+	"sync/atomic"
 
-	fwcfg "pkg.krewire.com/go/app/config"
-	"pkg.krewire.com/go/app/container"
+	"pkg.krewire.com/go/app/config"
 	"pkg.krewire.com/go/app/data"
-	fwhttp "pkg.krewire.com/go/app/http"
+	kernel "pkg.krewire.com/go/app/http"
 	"pkg.krewire.com/go/app/infra"
-	fwmail "pkg.krewire.com/go/app/mail"
-	fwui "pkg.krewire.com/go/app/ui"
+	appkernel "pkg.krewire.com/go/app/kernel"
+	"pkg.krewire.com/go/app/mail"
+	appsec "pkg.krewire.com/go/app/security"
+	appterm "pkg.krewire.com/go/app/term"
+	"pkg.krewire.com/go/app/view"
 	"pkg.krewire.com/go/app/worker"
-	"pkg.krewire.com/go/core/log"
-	"pkg.krewire.com/go/data/orm"
+	corelog "pkg.krewire.com/go/core/log"
+	orm "pkg.krewire.com/go/data"
+	"pkg.krewire.com/go/messaging/event"
 	observe "pkg.krewire.com/go/observability/telemetry"
+	"pkg.krewire.com/go/security/license"
 	"pkg.krewire.com/go/web/router"
 )
 
 // Config configures a Krewire application.
-type Config = fwcfg.Config
+type Config = config.Config
 
-// Module defines a modular unit with registration, boot, and graceful shutdown hooks.
-type Module interface {
-	Name() string
-	Register(app *Application) error
-	Boot(ctx context.Context, app *Application) error
-	Shutdown(ctx context.Context) error
-}
-
-// Provider registers services, routes, or bindings into the Application container.
-type Provider interface {
-	Name() string
-	Register(app *Application) error
-}
-
-// BootableProvider is an optional extension of Provider that runs a second phase
-// after all modules and providers have completed Register.
-type BootableProvider interface {
-	Provider
-	Boot(ctx context.Context, app *Application) error
-}
-
-// ProviderFunc adapts a function to a Provider.
-type ProviderFunc struct {
-	ProviderName string
-	Fn           func(app *Application) error
-}
-
-func (p ProviderFunc) Name() string                    { return p.ProviderName }
-func (p ProviderFunc) Register(app *Application) error { return p.Fn(app) }
-
-// Application is the runtime container for a Krewire app.
+// Application is the runtime container and composition root for a Krewire app.
 type Application struct {
-	cfg          fwcfg.Config
-	logger       *slog.Logger
-	container    *container.Container
-	kernel       *fwhttp.Kernel
-	cache        data.Cache
-	db           *orm.DB
-	migrations   fs.FS
-	views        fs.FS
-	viewEngine   *fwui.ViewEngine
-	viewRenderer func(name string, data any) (string, error)
-	storage      data.Storage
-	mailer       fwmail.Mailer
-	workers      *worker.Manager
-	infraReg     *infra.Registry
-	modules      []Module
-	providers    []Provider
-	onStart      []func(context.Context) error
-	onStop       []func(context.Context) error
-	mu           sync.RWMutex
-	booted       bool
+	cfg              config.Config
+	logger           *slog.Logger
+	log              corelog.Log
+	container        *appkernel.Container
+	kernel           *kernel.Kernel
+	termKernel       *appterm.Kernel
+	platformKernel   PlatformKernel
+	activeRunner     appkernel.Runner
+	cache            data.Cache
+	db               *orm.DB
+	migrations       fs.FS
+	views            fs.FS
+	viewEngine       *view.ViewEngine
+	viewRenderer     func(name string, data any) (string, error)
+	renderers        *view.RendererRegistry
+	storage          data.Storage
+	mailer           mail.Mailer
+	events           event.EventBus
+	gate             appsec.Gate
+	workers          *worker.Manager
+	infraReg         *infra.Registry
+	modules          []Module
+	providers        []Provider
+	plugins          []Plugin
+	onBeforeBoot     []func(context.Context) error
+	onStart          []func(context.Context) error
+	onReady          []func(context.Context) error
+	onBeforeShutdown []func(context.Context) error
+	onStop           []func(context.Context) error
+	phase            atomic.Value
+	phaseMu          sync.RWMutex
+	onPhaseChange    []func(prev, next AppPhase)
+	mu               sync.RWMutex
+	booted           bool
+	license          license.Posture
 }
 
 // New creates a Krewire Application with normalized configuration, structured
-// logging, a DI container, and an HTTP kernel.
+// logging, a DI container, an event bus, an authorization gate, multi-engine
+// view renderers, and an HTTP kernel.
 func New(cfg Config) *Application {
 	cfg = cfg.Normalize()
-	logger := log.Setup(cfg.ParsedEnv(), cfg.Debug)
-	cont := container.New(logger)
+	logger := buildAppLogger(cfg)
+	stdLog := corelog.New(logger)
+	cont := appkernel.New(appkernel.WithLogger(logger))
 	memCache := data.NewMemoryCache()
-	kernel := fwhttp.NewKernel(fwhttp.Options{
-		AppName:     cfg.Name,
-		Environment: cfg.Environment,
-		HealthPath:  cfg.HealthPath,
-		ReadyPath:   cfg.ReadyPath,
-		MetricsPath: cfg.MetricsPath,
-		CORSOrigins: cfg.CORSOrigins,
-		Logger:      logger,
+	eventBus := event.NewBus()
+	authGate := appsec.NewGate()
+	rendererReg := view.NewRendererRegistry()
+	view.RegisterDefaultEngines(rendererReg, nil)
+	k := kernel.NewKernel(kernel.Options{
+		AppName:              cfg.Name,
+		Environment:          cfg.Environment,
+		HealthPath:           cfg.HealthPath,
+		ReadyPath:            cfg.ReadyPath,
+		MetricsPath:          cfg.MetricsPath,
+		CORSOrigins:          cfg.CORSOrigins,
+		Debug:                cfg.Debug,
+		LogDir:               cfg.LogDir,
+		PersistErrors:        cfg.PersistErrorFiles(),
+		DisableCSRF:          cfg.DisableCSRF,
+		TrustedProxies:       cfg.TrustedProxies,
+		EnableTrimStrings:    cfg.EnableTrimStrings,
+		EnableMethodOverride: cfg.EnableMethodOverride,
+		Logger:               logger,
 	})
 
 	a := &Application{
 		cfg:       cfg,
 		logger:    logger,
+		log:       stdLog,
 		container: cont,
-		kernel:    kernel,
+		kernel:    k,
 		cache:     memCache,
-		mailer:    fwmail.NewMemory(),
+		renderers: rendererReg,
+		mailer:    mail.NewMemory(),
+		events:    eventBus,
+		gate:      authGate,
 		workers:   worker.NewManager(logger),
 		infraReg:  infra.NewRegistry(),
 	}
+	a.phase.Store(PhaseCreated)
 	cont.Bind("config", cfg)
 	cont.Bind("logger", logger)
+	cont.Bind("log", stdLog)
+	cont.Bind("log_dir", cfg.LogDir)
+	cont.Bind("error_handler", k.ErrorHandler())
 	cont.Bind("cache", memCache)
 	cont.Bind("mailer", a.mailer)
+	cont.Bind("events", eventBus)
+	cont.Bind("event_dispatcher", event.EventDispatcher(eventBus))
+	cont.Bind("gate", authGate)
+	cont.Bind("renderers", rendererReg)
+	a.Use(LoggingServiceProvider{})
+	a.attachConfiguredSSR()
 	for _, dir := range []string{"views", "web/views", "resources/views"} {
 		if info, err := os.Stat(dir); err == nil && info.IsDir() {
 			a.WithViewsDir(dir)
@@ -132,11 +146,56 @@ func (a *Application) Config() Config { return a.cfg }
 // Logger returns the structured slog.Logger.
 func (a *Application) Logger() *slog.Logger { return a.logger }
 
+// Log returns the unified Log contract logger.
+func (a *Application) Log() corelog.Log { return a.log }
+
 // Container returns the application DI container.
-func (a *Application) Container() *container.Container { return a.container }
+func (a *Application) Container() *appkernel.Container { return a.container }
+
+// Kernel returns the HTTP runtime Kernel.
+func (a *Application) Kernel() *kernel.Kernel { return a.kernel }
 
 // Router returns the HTTP router backed by pkg.krewire.com/go/web/router.
 func (a *Application) Router() *router.Router { return a.kernel.Router }
+
+// UseMiddleware appends global HTTP middleware onto the Kernel router.
+func (a *Application) UseMiddleware(mw ...router.Middleware) *Application {
+	a.kernel.Use(mw...)
+	return a
+}
+
+// Events returns the application EventBus.
+func (a *Application) Events() event.EventBus { return a.events }
+
+// UseEventBus replaces the active EventBus and updates DI container bindings.
+func (a *Application) UseEventBus(bus event.EventBus) *Application {
+	if bus != nil {
+		a.events = bus
+		a.container.Bind("events", bus)
+		a.container.Bind("event_dispatcher", event.EventDispatcher(bus))
+	}
+	return a
+}
+
+// DispatchEvent publishes one or more domain events via the application EventBus.
+func (a *Application) DispatchEvent(ctx context.Context, events ...event.Event) error {
+	if a.events == nil {
+		return nil
+	}
+	return a.events.Dispatch(ctx, events...)
+}
+
+// Gate returns the application authorization Policy Gate.
+func (a *Application) Gate() appsec.Gate { return a.gate }
+
+// UseGate replaces the active authorization Gate and updates the DI binding.
+func (a *Application) UseGate(g appsec.Gate) *Application {
+	if g != nil {
+		a.gate = g
+		a.container.Bind("gate", g)
+	}
+	return a
+}
 
 // Health returns the observability health registry.
 func (a *Application) Health() *observe.Health { return a.kernel.Health }
@@ -144,234 +203,9 @@ func (a *Application) Health() *observe.Health { return a.kernel.Health }
 // Metrics returns the observability metrics registry.
 func (a *Application) Metrics() *observe.Registry { return a.kernel.Metrics }
 
-// WithMigrations configures embedded SQL migrations to run automatically on Boot.
-func (a *Application) WithMigrations(fsys fs.FS) *Application {
-	a.migrations = fsys
-	return a
-}
-
-// WithViews configures the root filesystem used to resolve .kiw views by name
-// (for example, "tasks/index" resolves to "tasks/index.kiw").
-func (a *Application) WithViews(fsys fs.FS) *Application {
-	a.views = fsys
-	if fsys != nil {
-		a.viewEngine = fwui.NewViewEngine(fsys)
-		a.viewRenderer = a.viewEngine.Render
-		a.container.Bind("views", fsys)
-		a.container.Bind("view_renderer", a.viewRenderer)
-	}
-	return a
-}
-
-// WithViewsDir configures the root directory used to resolve .kiw views by name.
-func (a *Application) WithViewsDir(dir string) *Application {
-	return a.WithViews(os.DirFS(dir))
-}
-
-// SetViewRenderer overrides the function used by View and wired controllers.
-func (a *Application) SetViewRenderer(fn func(name string, data any) (string, error)) *Application {
-	a.viewRenderer = fn
-	if fn != nil {
-		a.container.Bind("view_renderer", fn)
-	}
-	return a
-}
-
-// Views returns the root views filesystem configured on the application.
-func (a *Application) Views() fs.FS { return a.views }
-
-// View renders a named view from the configured views root using data.
-func (a *Application) View(name string, data any) (string, error) {
-	if a.viewRenderer != nil {
-		return a.viewRenderer(name, data)
-	}
-	if a.viewEngine != nil {
-		return a.viewEngine.Render(name, data)
-	}
-	return fwui.NewViewEngine(a.views).Render(name, data)
-}
-
-// Cache returns the configured swappable cache port (pkg.krewire.com/go/data/cache).
-func (a *Application) Cache() data.Cache { return a.cache }
-
-// UseCache swaps the active cache driver at runtime without vendor lock-in.
-func (a *Application) UseCache(c data.Cache) *Application {
-	if c != nil {
-		a.cache = c
-		a.container.Bind("cache", c)
-	}
-	return a
-}
-
-// RegisterModule attaches a full lifecycle Module to the application.
-func (a *Application) RegisterModule(modules ...Module) *Application {
-	a.modules = append(a.modules, modules...)
-	return a
-}
-
-// Use registers one or more service Providers into the application container.
-func (a *Application) Use(providers ...Provider) *Application {
-	a.providers = append(a.providers, providers...)
-	return a
-}
-
-// Bind stores a named service instance in the DI container.
-func (a *Application) Bind(key string, instance any) {
-	a.container.Bind(key, instance)
-}
-
-// Resolve retrieves a named service instance from the DI container.
-func (a *Application) Resolve(key string) (any, bool) {
-	return a.container.Resolve(key)
-}
-
-// Route registers HTTP routes using the underlying Krewire router.
-func (a *Application) Route(fn func(r *router.Router)) *Application {
-	if fn != nil {
-		fn(a.kernel.Router)
-	}
-	return a
-}
-
-// RegisterController mounts a controller's routes under prefix and wires the
-// application view renderer when the controller supports SetViewRenderer.
-func (a *Application) RegisterController(prefix string, ctrl interface{ Register(*router.Router) }) *Application {
-	if ctrl == nil {
-		return a
-	}
-	if vc, ok := ctrl.(interface {
-		SetViewRenderer(func(name string, data any) (string, error))
-	}); ok {
-		vc.SetViewRenderer(a.View)
-	}
-	if prefix == "" || prefix == "/" {
-		ctrl.Register(a.kernel.Router)
-		return a
-	}
-	ctrl.Register(a.kernel.Router.Group(prefix))
-	return a
-}
-
-// OnStart registers a lifecycle hook executed during Boot/Run.
-func (a *Application) OnStart(fn func(context.Context) error) *Application {
-	a.onStart = append(a.onStart, fn)
-	return a
-}
-
-// OnStop registers a graceful shutdown hook.
-func (a *Application) OnStop(fn func(context.Context) error) *Application {
-	a.onStop = append(a.onStop, fn)
-	return a
-}
-
-// Boot initializes all registered modules, providers, and start hooks once.
-func (a *Application) Boot(ctx context.Context) error {
-	a.mu.Lock()
-	defer a.mu.Unlock()
-	if a.booted {
-		return nil
-	}
-	if a.db == nil && a.cfg.DatabaseURL != "" {
-		db, err := data.OpenDatabase(a.cfg.DatabaseURL)
-		if err != nil {
-			return err
-		}
-		a.db = db
-		a.container.Bind("db", db)
-	}
-	if a.db != nil && a.migrations != nil {
-		if err := data.MigrateFS(ctx, a.db, a.migrations); err != nil {
-			return err
-		}
-	}
-	for _, m := range a.modules {
-		if err := m.Register(a); err != nil {
-			return err
-		}
-	}
-	for _, p := range a.providers {
-		if err := p.Register(a); err != nil {
-			return err
-		}
-	}
-	for _, m := range a.modules {
-		if err := m.Boot(ctx, a); err != nil {
-			return err
-		}
-	}
-	for _, p := range a.providers {
-		if bp, ok := p.(BootableProvider); ok {
-			if err := bp.Boot(ctx, a); err != nil {
-				return err
-			}
-		}
-	}
-	for _, fn := range a.onStart {
-		if err := fn(ctx); err != nil {
-			return err
-		}
-	}
-	a.workers.Start(ctx)
-	a.kernel.Health.MarkStarted()
-	a.booted = true
-	return nil
-}
-
-// Shutdown runs all registered stop hooks, drains workers, and shuts down modules in reverse order.
-func (a *Application) Shutdown(ctx context.Context) error {
-	a.kernel.Health.MarkDraining()
-	a.workers.Stop()
-	for i := len(a.onStop) - 1; i >= 0; i-- {
-		if err := a.onStop[i](ctx); err != nil {
-			return err
-		}
-	}
-	for i := len(a.modules) - 1; i >= 0; i-- {
-		if err := a.modules[i].Shutdown(ctx); err != nil {
-			return err
-		}
-	}
-	if a.cache != nil {
-		_ = a.cache.Close()
-	}
-	if a.db != nil {
-		_ = a.db.Close()
-	}
-	return nil
-}
-
-// ServeHTTP implements http.Handler.
-func (a *Application) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	a.kernel.Router.ServeHTTP(w, r)
-}
-
-// Run boots the application, listens for OS signals if ctx has none, and serves
-// hardened HTTP until canceled.
-func (a *Application) Run(ctx context.Context) error {
-	if ctx == nil {
-		var stop context.CancelFunc
-		ctx, stop = signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-		defer stop()
-	}
-	if err := a.Boot(ctx); err != nil {
-		return err
-	}
-	srv := a.kernel.NewServer(a.cfg.Addr)
-	errCh := make(chan error, 1)
-	go func() {
-		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-			errCh <- err
-		}
-		close(errCh)
-	}()
-
-	select {
-	case <-ctx.Done():
-		shutCtx, cancel := context.WithTimeout(context.Background(), a.cfg.ShutdownTimeout)
-		defer cancel()
-		_ = srv.Shutdown(shutCtx)
-		return a.Shutdown(shutCtx)
-	case err := <-errCh:
-		return err
-	}
+// License returns the offline-evaluated license posture of this application.
+func (a *Application) License() license.Posture {
+	a.mu.RLock()
+	defer a.mu.RUnlock()
+	return a.license
 }

@@ -1,40 +1,61 @@
-// Package http provides the production HTTP kernel for Krewire Framework,
+// Package http provides the production HTTP kernel for pkg.krewire.com/go/app,
 // composing pkg.krewire.com/go/web/router, pkg.krewire.com/go/security/http,
-// pkg.krewire.com/go/core/app (hardened http.Server), and pkg.krewire.com/go/observability/telemetry.
+// pkg.krewire.com/go/app/kernel (hardened http.Server), and pkg.krewire.com/go/observability/telemetry.
 package http
 
 import (
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"runtime/debug"
+	"sync/atomic"
 	"time"
 
-	"pkg.krewire.com/go/core/app"
+	"pkg.krewire.com/go/app/kernel"
+	"pkg.krewire.com/go/core/log"
 	observe "pkg.krewire.com/go/observability/telemetry"
 	sec "pkg.krewire.com/go/security/http"
 	"pkg.krewire.com/go/web/router"
+	web "pkg.krewire.com/go/web/server"
 )
 
-// Kernel owns the HTTP router, observability probes, and production middleware pipeline.
+type errorHandlerHolder struct{ h ErrorHandler }
+
+// Kernel owns the HTTP router, observability probes, centralized error handler,
+// and production middleware pipeline.
 type Kernel struct {
 	Router  *router.Router
 	Health  *observe.Health
 	Metrics *observe.Registry
 	logger  *slog.Logger
+	errH    atomic.Pointer[errorHandlerHolder]
 }
 
 // Options configures the HTTP Kernel.
 type Options struct {
-	AppName     string
-	Environment string
-	HealthPath  string
-	ReadyPath   string
-	MetricsPath string
-	CORSOrigins []string
-	Logger      *slog.Logger
+	AppName       string
+	Environment   string
+	HealthPath    string
+	ReadyPath     string
+	MetricsPath   string
+	CORSOrigins   []string
+	Debug         bool
+	LogDir        string
+	PersistErrors bool
+	ErrorHandler  ErrorHandler
+	// DisableCSRF disables the default CSRF middleware for API-only kernels.
+	DisableCSRF bool
+	// TrustedProxies lists proxy CIDR ranges allowed to supply forwarding headers.
+	TrustedProxies []string
+	// EnableTrimStrings trims whitespace on query and URL-encoded form inputs.
+	EnableTrimStrings bool
+	// EnableMethodOverride enables _method / X-HTTP-Method-Override on POST requests.
+	EnableMethodOverride bool
+	Logger               *slog.Logger
 }
 
 // NewKernel constructs a production-hardened HTTP Kernel backed by Krewire Libraries.
@@ -45,7 +66,26 @@ func NewKernel(opts Options) *Kernel {
 	health.SetMetrics(metrics)
 	reqCounter := metrics.Counter("http_requests_total", "Total HTTP requests served", observe.UnitCount)
 
-	// 1. Panic recovery + Request ID + Structured Access Logging + Metrics
+	k := &Kernel{
+		Router:  r,
+		Health:  health,
+		Metrics: metrics,
+		logger:  opts.Logger,
+	}
+	var initialErrH ErrorHandler = opts.ErrorHandler
+	if initialErrH == nil {
+		initialErrH = &DefaultErrorHandler{
+			AppName:       opts.AppName,
+			Environment:   opts.Environment,
+			LogDir:        opts.LogDir,
+			Debug:         opts.Debug,
+			PersistErrors: opts.PersistErrors,
+			Logger:        opts.Logger,
+		}
+	}
+	k.errH.Store(&errorHandlerHolder{h: initialErrH})
+
+	// 1. Panic recovery + Request ID + Correlation Context + Structured Access Logging + Metrics
 	r.Use(func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
 			start := time.Now()
@@ -54,17 +94,17 @@ func NewKernel(opts Options) *Kernel {
 				reqID = newRequestID()
 			}
 			w.Header().Set("X-Request-Id", reqID)
+			req = req.WithContext(log.WithCorrelation(req.Context(), reqID, ""))
 
 			defer func() {
 				if rec := recover(); rec != nil {
-					if opts.Logger != nil {
-						opts.Logger.Error("http panic recovered",
-							"request_id", reqID,
-							"panic", rec,
-							"stack", string(debug.Stack()),
-						)
+					var recErr error
+					if e, ok := rec.(error); ok {
+						recErr = e
+					} else {
+						recErr = fmt.Errorf("panic: %v", rec)
 					}
-					JSONError(w, http.StatusInternalServerError, "internal server error")
+					k.HandleError(w, req, http.StatusInternalServerError, recErr, string(debug.Stack()))
 				}
 			}()
 
@@ -73,20 +113,59 @@ func NewKernel(opts Options) *Kernel {
 			reqCounter.Inc()
 
 			if opts.Logger != nil {
-				opts.Logger.Debug("http request",
+				durMS := time.Since(start).Milliseconds()
+				attrs := []any{
 					"request_id", reqID,
 					"method", req.Method,
 					"path", req.URL.Path,
 					"status", sw.status,
-					"duration_ms", time.Since(start).Milliseconds(),
-				)
+					"duration_ms", durMS,
+				}
+				switch {
+				case sw.status >= 500:
+					opts.Logger.Error("http request", attrs...)
+				case sw.status >= 400:
+					opts.Logger.Warn("http request", attrs...)
+				default:
+					opts.Logger.Debug("http request", attrs...)
+				}
 			}
 		})
 	})
 
+	// 1b. Optional trusted proxy resolution, string trimming, and method override
+	if len(opts.TrustedProxies) > 0 {
+		r.Use(web.TrustProxies(opts.TrustedProxies...))
+	}
+	if opts.EnableTrimStrings {
+		r.Use(web.TrimStrings())
+	}
+	if opts.EnableMethodOverride {
+		r.Use(web.MethodOverride())
+	}
+
 	// 2. Security headers from pkg.krewire.com/go/security/http
 	secMW := sec.SecurityHeaders()
 	r.Use(func(next http.Handler) http.Handler { return secMW(next) })
+
+	// 2b. Default CSRF protection for form/HTML routes (opt-out via DisableCSRF).
+	csrfMW := web.CSRF()
+	if !opts.DisableCSRF {
+		r.Use(func(next http.Handler) http.Handler { return csrfMW(next) })
+	}
+
+	// 2c. Pre-registered middleware aliases and groups for route/group composition.
+	secRouterMW := router.Middleware(func(next http.Handler) http.Handler { return secMW(next) })
+	trimMW := web.TrimStrings()
+	overrideMW := web.MethodOverride()
+	noStoreMW := web.NoStore()
+	r.AliasMiddleware("security", secRouterMW)
+	r.AliasMiddleware("csrf", csrfMW)
+	r.AliasMiddleware("trim", trimMW)
+	r.AliasMiddleware("method_override", overrideMW)
+	r.AliasMiddleware("no_store", noStoreMW)
+	r.MiddlewareGroup("web", secRouterMW, trimMW, overrideMW, csrfMW)
+	r.MiddlewareGroup("api", secRouterMW, noStoreMW)
 
 	// 3. Optional CORS allowlist
 	if len(opts.CORSOrigins) > 0 {
@@ -144,15 +223,38 @@ func NewKernel(opts Options) *Kernel {
 		})
 	}
 
-	return &Kernel{
-		Router:  r,
-		Health:  health,
-		Metrics: metrics,
-		logger:  opts.Logger,
+	r.NotFound = func(w http.ResponseWriter, req *http.Request, _ router.Params) {
+		k.HandleError(w, req, http.StatusNotFound, errors.New("not found"), "")
+	}
+	r.MethodNotAllowed = func(w http.ResponseWriter, req *http.Request, _ router.Params) {
+		k.HandleError(w, req, http.StatusMethodNotAllowed, errors.New("method not allowed"), "")
+	}
+
+	return k
+}
+
+// ErrorHandler returns the active centralized ErrorHandler.
+func (k *Kernel) ErrorHandler() ErrorHandler {
+	if holder := k.errH.Load(); holder != nil && holder.h != nil {
+		return holder.h
+	}
+	return &DefaultErrorHandler{Logger: k.logger}
+}
+
+// SetErrorHandler replaces the active ErrorHandler at runtime or from a provider.
+func (k *Kernel) SetErrorHandler(h ErrorHandler) {
+	if h != nil {
+		k.errH.Store(&errorHandlerHolder{h: h})
 	}
 }
 
-// NewServer constructs a Slowloris-hardened *http.Server using pkg.krewire.com/go/core/app.
+// HandleError delegates error logging, persistence, and response rendering to
+// the active ErrorHandler.
+func (k *Kernel) HandleError(w http.ResponseWriter, r *http.Request, status int, err error, stack string) {
+	k.ErrorHandler().Handle(w, r, status, err, stack)
+}
+
+// NewServer constructs a Slowloris-hardened *http.Server using pkg.krewire.com/go/app/kernel.
 func (k *Kernel) NewServer(addr string) *http.Server {
 	return app.NewHttpServer(k.Router, addr)
 }

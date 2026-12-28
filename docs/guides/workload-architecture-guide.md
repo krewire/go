@@ -17,7 +17,7 @@ Starting a new Go project presents developers with critical architectural decisi
 
 Generic software engineering advice often forces unnatural patterns onto Go—such as deep OOP inheritance trees, sprawling dependency injection frameworks, or premature microservice decomposition.
 
-This guide provides concrete, workload-specific architectural blueprints across all eight canonical Krewire workloads. It explicitly separates **Go language idioms**, **Krewire framework invariants**, and **optional project choices**, while explaining when to use a pattern and when to avoid it.
+This guide provides concrete, workload-specific architectural blueprints across all eight canonical Krewire workloads. It explicitly separates **Go language idioms**, **Krewire invariants**, and **optional project choices**, while explaining when to use a pattern and when to avoid it.
 
 ---
 
@@ -34,7 +34,7 @@ To eliminate confusion between language best practices and framework requirement
 │  • Context propagation (ctx context.Context as first parameter)       │
 │  • Goroutine lifecycle ownership & graceful shutdown with sync.WaitGroup│
 │  • Table-driven tests with t.Run and fixtures in testdata/             │
-│  • Pure-Go compilation with CGO_ENABLED=0                             │
+│  • Go-First compilation with CGO_ENABLED=0                             │
 └───────────────────────────────────┬────────────────────────────────────┘
                                     │ foundation for
                                     ▼
@@ -70,7 +70,7 @@ Every workload can be scaffolded using `krew new <project> --<kind>` or equipped
   my-app/
   ├── main.go               # Entry point: initializes app.Container & routes
   ├── internal/
-  │   ├── domain/           # Core domain entities & business rules (pure Go)
+  │   ├── domain/           # Core domain entities & business rules (Go-first)
   │   ├── handlers/         # HTTP request/response adapters
   │   └── store/            # Storage repository interfaces & implementations
   ├── web/
@@ -85,7 +85,7 @@ Every workload can be scaffolded using `krew new <project> --<kind>` or equipped
 ---
 
 ### 3.2 Command-Line Tool (`cli`)
-- **Primary Package**: `krew`, `tui` (`pkg.krewire.com/go/tui`), `errs`.
+- **Primary Package**: `krew`, `tui` (`github.com/krewire/ui/tui`), `errs`.
 - **Reference Layout**:
   ```text
   my-cli/

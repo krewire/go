@@ -27,7 +27,7 @@ Precedence 5: Active Task Specification (Current GitHub Issue / task prompt)
 ```
 
 ### Precedence Rules
-1. **Higher Precedence Overrides Lower**: A rule defined at Precedence 5 (Active Task) can refine an implementation detail, but cannot violate foundational invariants from Precedence 0–2 (e.g. Pure-Go invariant or Three Pillars).
+1. **Higher Precedence Overrides Lower**: A rule defined at Precedence 5 (Active Task) can refine an implementation detail, but cannot violate foundational invariants from Precedence 0–2 (e.g. Go-First invariant or Three Pillars).
 2. **Invariant Immutability**: Rules tagged with `Category: "pillar"` are non-negotiable invariants and cannot be overridden by task-level instructions.
 3. **Traceable Provenance**: Every resolved rule records its origin file, line number, source key, and precedence tier.
 
@@ -46,7 +46,7 @@ The project context is represented canonically by `model.ProjectContext`:
 - `Workspace`: Absolute path to workspace root.
 - `Pillars`: Authoritative rules for Krewire's Three Pillars (3S):
   - `Secure (S1)`: Safety by default, stdlib-first, SafePath path traversal guards, zero committed secrets.
-  - `Sustainable (S2)`: Near-zero cost engineering, small RAM footprint (minimal services measured at 10–18 MiB RSS; [process baseline](../benchmarks/process-baseline.md)), single static binary embed, lean pure Go runtime.
+  - `Sustainable (S2)`: Near-zero cost engineering, small RAM footprint (minimal services measured at 10–18 MiB RSS; [process baseline](../benchmarks/process-baseline.md)), single static binary embed, lean Go-first runtime.
   - `Scalable (S3)`: Additive progression, strict downward-only dependencies, zero peer coupling.
 - `Rules`: Flattened list of all active operational and architectural rules with provenance.
 - `QualityGates`: Deterministic command validations required before committing.

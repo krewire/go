@@ -31,7 +31,7 @@
       "passed": true
     },
     {
-      "id": "CORE-KIW-001",
+      "id": "CORE-KRW-001",
       "name": "Single-File Component Parsing (.kiw)",
       "category": "core",
       "iterations": 1000,

@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"pkg.krewire.com/go/core/errors"
-	"pkg.krewire.com/go/data/orm"
+	"pkg.krewire.com/go/data"
 )
 
 const sqlAuditTable = "auth_audit_events"
@@ -82,7 +82,7 @@ const auditLockKey = 0x6b77617564 // "kwaud"
 // rejects UPDATE and DELETE.
 type SQLAuditLedger struct {
 	db       *sql.DB
-	dialect  orm.Dialect
+	dialect  data.Dialect
 	postgres bool
 	chain    chainer
 }
@@ -95,9 +95,9 @@ func NewSQLAuditLedger(db *sql.DB, driver string) (*SQLAuditLedger, error) {
 	l := &SQLAuditLedger{db: db}
 	switch strings.ToLower(strings.TrimSpace(driver)) {
 	case "sqlite", "sqlite3":
-		l.dialect = &orm.SQLiteDialect{}
+		l.dialect = &data.SQLiteDialect{}
 	case "postgres", "postgresql", "pgx":
-		l.dialect = &orm.PostgresDialect{}
+		l.dialect = &data.PostgresDialect{}
 		l.postgres = true
 	default:
 		return nil, errs.UsageError(fmt.Sprintf("audit: unsupported SQL driver %q", driver))

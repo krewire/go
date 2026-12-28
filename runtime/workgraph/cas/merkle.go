@@ -1,6 +1,6 @@
 // Package cas is the content-addressable build cache: Merkle input hashing,
 // an immutable blob store, and an action cache mapping input keys to output
-// digests (architecture.md §4 in docs/foundation/phase1).
+// digests (architecture.md §4 in docs/foundation/runtime-architecture.md).
 //
 // It follows the rules of the workgraph result cache: SHA-256 content
 // addresses, atomic temp-file + rename writes, checksum-verified entries,

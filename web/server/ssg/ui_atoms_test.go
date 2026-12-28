@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	ui "pkg.krewire.com/go/ui/core"
+	ui "github.com/krewire/ui/web/core"
 )
 
 // uiComponents lists the component names load.go will register.
@@ -50,7 +50,7 @@ func atomicProbeSite(t *testing.T, names ...string) string {
 	}
 	write("pages/index.kiw", "<p>atoms</p>")
 	write("layouts/Base.kiw", `<!DOCTYPE html><html><head><title>t</title></head><body>{{.Content}}</body></html>`)
-	write("components/Probe.kiw", `<div data-kiw-component="Probe">{{.Body}}</div>`)
+	write("components/Probe.kiw", `<div data-component="Probe">{{.Body}}</div>`)
 	body := "<p>probed</p>"
 	for _, n := range names {
 		body += "\n<" + n + " Text=\"probe\" />"
@@ -70,17 +70,17 @@ func TestUIAtomicComponentsRender(t *testing.T) {
 		name string
 		want string
 	}{
-		{"List", `<ul class="kiw-list`},
-		{"Code", `<code class="kiw-code`},
-		{"Kbd", `<kbd class="kiw-kbd`},
+		{"List", `<ul class="list`},
+		{"Code", `<code class="code`},
+		{"Kbd", `<kbd class="kbd`},
 		{"Progress", `role="progressbar"`},
-		{"Avatar", `data-kiw-component="Avatar"`},
-		{"Spinner", `data-kiw-component="Spinner"`},
+		{"Avatar", `data-component="Avatar"`},
+		{"Spinner", `data-component="Spinner"`},
 		{"Tabs", `role="tablist"`},
 		{"Tooltip", `role="tooltip"`},
-		{"Collapse", `<details class="kiw-collapse`},
-		{"Breadcrumb", `<nav class="kiw-breadcrumb`},
-		{"BreadcrumbItem", `kiw-breadcrumb-item`},
+		{"Collapse", `<details class="collapse`},
+		{"Breadcrumb", `<nav class="breadcrumb`},
+		{"BreadcrumbItem", `breadcrumb-item`},
 	}
 	names := make([]string, 0, len(cases))
 	for _, c := range cases {

@@ -63,7 +63,7 @@ $ krew info
 ─ Environment ─────────────────────────────────
   CLI              kiw v0.1.0
   Ecosystem        Krewire v0.1.0 (dev)
-  Signature        build with krewire
+  Signature        Built with Krewire
   Go               go1.27.1 (linux/amd64)
 
 ─ Project ────────────────────────────────────
@@ -176,7 +176,7 @@ Running `krew boost install <dir>` installs the AI Agent Constitution (`AGENTS.m
 
 ## 9. Modular Frontend Framework Integration (Svelte & Vue)
 
-Krewire provides first-class modular plugins for embedding **Svelte 5** and **Vue 3** reactive components as client-side islands within Krewire SSR or static pages (`site`, `app`, `book`), while keeping Krewire's core 100% pure Go by default.
+Krewire provides first-class modular plugins for embedding **Svelte 5** and **Vue 3** reactive components as client-side islands within Krewire SSR or static pages (`site`, `app`, `book`), while keeping Krewire's core 100% Go-first by default.
 
 ### Adding Modular Svelte or Vue
 
@@ -221,39 +221,39 @@ You can declare Svelte and Vue islands using either native template functions (`
 ### Progressive Hydration Contract
 Both `mountSvelte` and `mountVue` emit the standard Krewire hydration contract:
 ```html
-<div data-kiw-mount="Counter" data-kiw-framework="svelte" data-kiw-hydrate="load" data-kiw-props='{"initial":5}'>
+<div data-kui-mount="Counter" data-kui-framework="svelte" data-kui-hydrate="load" data-kui-props='{"initial":5}'>
   <!-- SSR initial paint content -->
 </div>
 ```
 - **`hydrate="load"`**: Hydrates immediately as soon as the client bundle loads.
 - **`hydrate="idle"`**: Hydrates during the browser's first `requestIdleCallback` (with 2000ms timeout fallback).
 - **`hydrate="visible"`**: Hydrates via `IntersectionObserver` only when the island scrolls into the viewport.
-- **`hydrate="media"`**: Hydrates when `data-kiw-media` query matches `window.matchMedia(query)`.
+- **`hydrate="media"`**: Hydrates when `data-kui-media` query matches `window.matchMedia(query)`.
 
-### Client Island Loader Runtime (`assets/kiw-islands.js`)
+### Client Island Loader Runtime (`assets/kui-islands.js`)
 
-When a page contains framework islands, Krewire automatically generates and injects the client island loader (`<script type="module" src="/assets/kiw-islands.js"></script>`):
-- **Automatic & Opt-In**: Only pages with non-WASM islands inject the loader; pure Go WASM or static pages incur zero script overhead.
+When a page contains framework islands, Krewire automatically generates and injects the client island loader (`<script type="module" src="/assets/kui-islands.js"></script>`):
+- **Automatic & Opt-In**: Only pages with non-WASM islands inject the loader; Go-first WASM or static pages incur zero script overhead.
 - **Built-in Svelte & Vue Hydrators**: Built-in support for Svelte 5 (`hydrate` / `mount`), Svelte 4 class components, and Vue 3 (`createSSRApp` / `createApp`).
-- **Coexistence with Go WASM**: Pages can host both Go WebAssembly components and JavaScript islands simultaneously. The Go WASM boot runtime ignores `data-kiw-framework` mounts, while `kiw-islands.js` hydrates the JavaScript islands without conflicts.
-- **Extensible Client API (`window.KiwIslands`)**:
+- **Coexistence with Go WASM**: Pages can host both Go WebAssembly components and JavaScript islands simultaneously. The Go WASM boot runtime ignores `data-kui-framework` mounts, while `kui-islands.js` hydrates the JavaScript islands without conflicts.
+- **Extensible Client API (`window.KuiIslands`)**:
   ```javascript
-  import KiwIslands from '/assets/kiw-islands.js';
+  import KuiIslands from '/assets/kui-islands.js';
 
   // Register custom framework adapter (e.g. React, Preact, Solid)
-  KiwIslands.register('react', async (el, Component, props) => {
+  KuiIslands.register('react', async (el, Component, props) => {
     const { hydrateRoot } = await import('react-dom/client');
     const React = await import('react');
     return hydrateRoot(el, React.createElement(Component, props));
   });
 
   // Explicit component registration
-  KiwIslands.components({
+  KuiIslands.components({
     Counter: MyCounterComponent,
   });
 
   // Custom component resolver
-  KiwIslands.resolve(async (name, framework, el) => {
+  KuiIslands.resolve(async (name, framework, el) => {
     return import(`/components/${name}.js`);
   });
   ```

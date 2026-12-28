@@ -54,3 +54,27 @@ func TestIntervalAndCronSchedule(t *testing.T) {
 		t.Fatalf("at t0+15m: (%d, %d, %d), want (3, 2, 1)", intervalRuns, cronRuns, rangeRuns)
 	}
 }
+
+func TestParseCron_MacrosAndNextFire(t *testing.T) {
+	base := time.Date(2026, 12, 24, 3, 15, 30, 0, time.UTC)
+	cases := []struct {
+		spec string
+		want time.Time
+	}{
+		{"@hourly", time.Date(2026, 12, 24, 4, 0, 0, 0, time.UTC)},
+		{"@daily", time.Date(2026, 12, 25, 0, 0, 0, 0, time.UTC)},
+		{"@every 30s", base.Add(30 * time.Second)},
+	}
+	for _, tc := range cases {
+		expr, err := ParseCron(tc.spec)
+		if err != nil {
+			t.Fatalf("ParseCron(%q): %v", tc.spec, err)
+		}
+		if got := expr.NextFire(base); !got.Equal(tc.want) {
+			t.Errorf("ParseCron(%q).NextFire = %v, want %v", tc.spec, got, tc.want)
+		}
+	}
+	if _, err := ParseCron("@every 100ms"); err == nil {
+		t.Fatal("expected error for sub-second @every")
+	}
+}

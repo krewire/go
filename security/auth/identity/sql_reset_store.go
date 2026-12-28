@@ -10,7 +10,7 @@ import (
 	"time"
 
 	"pkg.krewire.com/go/core/errors"
-	"pkg.krewire.com/go/data/orm"
+	"pkg.krewire.com/go/data"
 )
 
 const sqlResetTokensTable = "auth_password_reset_tokens"
@@ -44,7 +44,7 @@ var sqlOneTimeTokenIndexes = map[string]string{
 // replicas succeed at most once.
 type SQLResetTokenStore struct {
 	db      *sql.DB
-	dialect orm.Dialect
+	dialect data.Dialect
 	table   string
 	now     func() time.Time
 }

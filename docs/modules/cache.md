@@ -1,10 +1,10 @@
 # `cache`
 
-Import: `pkg.krewire.com/go/data/cache`
+Import: `pkg.krewire.com/go/cache`
 
 ## Purpose
 
-High-performance, pure-Go multi-driver caching library. Provides a unified `Cache` interface supporting Memory, File, Redis (and compatible engines such as Valkey, Dragonfly, and KeyDB), and Memcached. Implements standard caching operations, TTL-based eviction, and safe concurrency.
+High-performance, Go-first multi-driver caching library. Provides a unified `Cache` interface supporting Memory, File, Redis (and compatible engines such as Valkey, Dragonfly, and KeyDB), and Memcached. Implements standard caching operations, TTL-based eviction, and safe concurrency.
 
 ## Main API
 
@@ -20,7 +20,7 @@ High-performance, pure-Go multi-driver caching library. Provides a unified `Cach
   - `Close() error`
 - **Drivers**:
   - **Memory Cache**: `NewMemoryCache(cleanupInterval time.Duration) *MemoryCache`
-  - **File Cache**: `NewFileCache(cfg FileCacheConfig) (*FileCache, error)`
+  - **File Cache**: `NewFileCache(cfg FileCacheConfig) (*FileCache, error)` (defaults to `data/cache/`, overridable via `KREWIRE_CACHE_DIR` or `FileCacheConfig.Directory`)
   - **Redis Cache**: `NewRedisCache(cfg RedisConfig) (*RedisCache, error)`
   - **Memcached Cache**: `NewMemcachedCache(cfg MemcachedConfig) (*MemcachedCache, error)`
 
@@ -34,7 +34,7 @@ import (
 	"fmt"
 	"time"
 
-	"pkg.krewire.com/go/data/cache"
+	"pkg.krewire.com/go/cache"
 )
 
 func main() {
@@ -61,5 +61,5 @@ func main() {
 
 ## Security & Architecture Boundaries
 
-- **Pure Go**: No CGO dependencies. Redis and Memcached drivers use standard TCP and native protocols (RESP and text protocol).
+- **Go-First**: No CGO dependencies. Redis and Memcached drivers use standard TCP and native protocols (RESP and text protocol).
 - **Downward Dependency Pyramid**: Depends only on Level 1 (`errs`, `model`) and the Go standard library.

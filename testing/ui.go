@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"pkg.krewire.com/go/core/html"
+	"golang.org/x/net/html"
 )
 
 // HTMLAssert is an HTML-aware assertion helper (KWF-TST-U9K-010).

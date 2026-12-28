@@ -6,7 +6,7 @@
       "min": 0.8,
       "fail": true,
       "warn": false,
-      "reason": "baseline measured 2026-12-11 on Apple M1 / macOS (docs/foundation/phase2/verification.md)"
+      "reason": "baseline measured 2026-12-11 on Apple M1 / macOS (docs/foundation/testing-verification.md)"
     },
     "report": null
   },
@@ -17,7 +17,7 @@
       "min": 0.8,
       "fail": true,
       "warn": false,
-      "reason": "baseline measured 2026-12-11 on Apple M1 / macOS (docs/foundation/phase2/verification.md)"
+      "reason": "baseline measured 2026-12-11 on Apple M1 / macOS (docs/foundation/testing-verification.md)"
     },
     "report": null
   }

@@ -6,12 +6,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"pkg.krewire.com/go/data"
 	"sort"
 	"strings"
 	"sync"
 	"time"
-
-	"pkg.krewire.com/go/data/orm"
 )
 
 // Store persists grants. Revoke must be visible to every replica sharing
@@ -130,7 +129,7 @@ const sqlGrantColumns = "id, tenant_id, human_id, service_id, agent_id, approver
 // on all of them.
 type SQLStore struct {
 	db      *sql.DB
-	dialect orm.Dialect
+	dialect data.Dialect
 }
 
 // NewSQLStore wraps db as a grant store.
@@ -141,9 +140,9 @@ func NewSQLStore(db *sql.DB, driver string) (*SQLStore, error) {
 	s := &SQLStore{db: db}
 	switch strings.ToLower(strings.TrimSpace(driver)) {
 	case "sqlite", "sqlite3":
-		s.dialect = &orm.SQLiteDialect{}
+		s.dialect = &data.SQLiteDialect{}
 	case "postgres", "postgresql", "pgx":
-		s.dialect = &orm.PostgresDialect{}
+		s.dialect = &data.PostgresDialect{}
 	default:
 		return nil, fmt.Errorf("delegation: unsupported SQL driver %q", driver)
 	}

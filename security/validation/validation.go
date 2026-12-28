@@ -1,5 +1,5 @@
 // Package validation validates structs using rules declared in `validate`
-// struct tags. It is framework-agnostic and stdlib-only, so the web and CLI
+// struct tags. It is framework-agnostic and minimal-dependency, so the web and CLI
 // layers can share one rule model.
 package validation
 
@@ -10,6 +10,11 @@ import (
 
 	"pkg.krewire.com/go/security/validation/rules"
 )
+
+// RegisterRule registers or overrides a custom validation rule evaluator.
+func RegisterRule(name string, fn rules.Evaluator) {
+	rules.Register(name, fn)
+}
 
 // Struct validates v (a struct or pointer to a struct) against its `validate`
 // tags. It returns nil when every rule passes, a *ValidationError collecting

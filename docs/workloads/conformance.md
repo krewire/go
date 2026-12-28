@@ -43,9 +43,7 @@ go run ./devtools/conformance/cmd/qualify -out out -strict   # also requires eve
 go run ./devtools/conformance/cmd/qualify -update-baseline   # deliberately raise the floor
 ```
 
-Fixtures run in parallel (`min(4, NumCPU)`) with a per-workload timeout (default 5 minutes). A warm run of all eight takes roughly 10–20 seconds. CI ran it in the Workload Conformance workflow [`.github/workflows/conformance.yml`](https://github.com/krewire/go/blob/3d25334af35dd3e244b564997aa0bf0e57ab6325/.github/workflows/conformance.yml), which uploaded the evidence as a build artifact and could be called by the release pipeline with `strict: true`; that workflow was removed in 76cc2b64 when the repository moved to the standard workflow set, so re-homing this gate is tracked in krewire/go#857.
-
-The harness lived in `internal/conformance` outside every `go.work` module, so no gate compiled it after the multi-module restructure (b5f953d3). It now belongs to the `devtools` module (`devtools/conformance/workload`, runner `devtools/conformance/cmd/qualify`), resolves every workspace module from `go.work`, and is built and vetted with that module. Its fixtures still predate the restructure: `site` and `book` render the removed `templates/init/static` and `templates/init/book` starters, `cli` imports the retired `github.com/krewire/go` root package, and `app`/`service` fail `validate` because the `init/app` and `new/bootstrap` starters no longer ship the `krewire.yaml` they had before the restructure. Until they are refreshed the end-to-end run reports these as regressions against `baseline.json`, which is why the module suites do not run it by default.
+Fixtures run in parallel (`min(4, NumCPU)`) with a per-workload timeout (default 5 minutes). A warm run of all eight takes roughly 10–20 seconds. Run the suite locally and upload its evidence from your own CI pipeline; release qualification can invoke it with `strict: true`.
 
 ---
 

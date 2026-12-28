@@ -48,7 +48,7 @@ Every repository, documentation portal, CLI command, presentation, and marketing
 
 - "Krewire is an end-to-end digital SDLC ecosystem engineered in Go to bridge the divide between software consumption and sovereign software creation. Modern engineering is plagued by deep toolchain fragmentation, bloated runtime dependencies, fragile build systems, and prohibitive operational costs. Krewire replaces this complexity with a unified, standard-library-aligned battery driven by a single developer CLI (`krew`).
 
-  The ecosystem spans the entire software development lifecycle—from early specification and autonomous AI agents, to typed domain libraries, pure-Go UI rendering, enterprise identity (SSO/RBAC), hybrid PaaS, and self-hosted server orchestration.
+  The ecosystem spans the entire software development lifecycle—from early specification and autonomous AI agents, to typed domain libraries, Go-first UI rendering, enterprise identity (SSO/RBAC), hybrid PaaS, and self-hosted server orchestration.
 
   Everything in Krewire is governed by three non-negotiable architectural pillars: **Secure** (safety by default, stdlib-first, zero hardcoded secrets), **Sustain** (near-zero cost engineering, small RAM footprint (minimal services measured at 10–18 MiB RSS; [process baseline](../benchmarks/process-baseline.md)), single static binary embed, permanent MIT open core), and **Scalable** (additive growth across seven pipeline stages without rewrites). Through this cohesive architecture, Krewire ensures that a single developer or small engineering team can build and afford sovereign, world-class digital products a decade into the future."
 
@@ -79,8 +79,8 @@ To prevent organizational confusion, maintainers and AI agents must strictly obs
 - **Definition**: Distinct higher-tier applications, services, and design primitives built within the Krewire ecosystem:
   - **Krew** (`krew`): Unified developer toolchain and CLI driver (Open Source, MIT).
   - **Krewire Agent** (`agent`): Autonomous AI agent engine and multi-provider LLM runtime (Open Source, MIT).
-  - **Krewire TUI** (`tui`): Lightweight, pure-Go TUI framework and terminal design primitives with zero external dependencies (Open Source).
-  - **Krewire UI** (`ui`): clean, modern `.kiw` design system (101 components, Model C Go packages, pure Go & Tailwind CSS) (Open Source).
+  - **Krewire TUI** (`tui`): Lightweight, Go-first TUI framework and terminal design primitives with minimal dependencies (Open Source).
+  - **Krewire UI** (`ui`): clean, modern `.kiw` design system (101 components, Model C Go packages, Go-first & Tailwind CSS) (Open Source).
   - **Krewire Cloud** (`cloud`): Hybrid PaaS control plane, process supervisor, and edge gateway (Private Enterprise).
   - **Krewire Auth** (`auth`): Multi-tenant SSO (OIDC/SAML2), MFA (TOTP), and RBAC platform (Private Enterprise).
   - **Krewire Dash** (`dash`): AI-native virtual workspace, execution sandboxes, and collaboration console (Private Enterprise).
@@ -116,7 +116,7 @@ Licenses below summarize each repository's root `LICENSE`, verified 2026-12-11. 
 The three architectural pillars of Krewire are non-negotiable and strictly invariant:
 
 1. **Secure**: Safety by default, standard-library-first dependencies, path traversal guards (`SafePath`), zero hardcoded secrets, contextual escaping.
-2. **Sustain**: Near-zero operational cost, small RAM footprint (minimal services measured at 10–18 MiB RSS; [process baseline](../benchmarks/process-baseline.md)), single static binary embed (`CGO_ENABLED=0`), pure Go runtime, permanent MIT open core.
+2. **Sustain**: Near-zero operational cost, small RAM footprint (minimal services measured at 10–18 MiB RSS; [process baseline](../benchmarks/process-baseline.md)), single static binary embed (`CGO_ENABLED=0`), Go-first runtime, permanent MIT open core.
 3. **Scalable**: Additive growth across the 7-stage progressive pipeline without rewrites, reversible database/cache provider swapping, decoupled lateral gateways.
 
 > [!IMPORTANT]

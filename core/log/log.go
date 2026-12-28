@@ -33,7 +33,7 @@ const DefaultSource = "go"
 // AttrSource is the structured log attribute key for multi-runtime logging (KWN-NDV-014, KWN-LVR-014).
 const AttrSource = "source"
 
-// WithSource decorates the logger with a source marker attribute (e.g. "go", "js", "laravel").
+// WithSource decorates the logger with a source marker attribute (e.g. "go", "ts", "php").
 func WithSource(l *slog.Logger, source string) *slog.Logger {
 	if l == nil {
 		l = slog.Default()

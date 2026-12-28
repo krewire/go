@@ -4,6 +4,6 @@
 // and Unix socket handoff before the production packages are designed.
 //
 // The package contains no production code. Results are recorded in
-// docs/foundation/phase1/feasibility-report.md together with the machine and
+// docs/foundation/runtime-feasibility-report.md together with the machine and
 // toolchain they were measured on.
 package feasibility
