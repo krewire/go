@@ -9,7 +9,7 @@ This guide provides a tested, evidence-backed onboarding path for developers eva
 
 ## 1. Measured Onboarding Empirical Evidence
 
-> **Evidence status: unverified.** The table below cited `krew/internal/bench/onboarding_test.go`, which does not exist in any Krewire repository; no artifact backs these figures, the "average" (1,436 ms) does not match the mean of the rows (1,441 ms), and the values are automated run durations, not observed human time-to-first-run. The reproducible replacement is the executable onboarding check (`TestWorkloadOnboarding` in `conformance/docscheck`, see [Executable Documentation](../verification/executable-docs.md)), which runs `krew new`, `krew init`, and `krew build` for every workload in a clean environment on each CI run and records pass/fail in the `docs-verification` report. It currently records that the `app` and `cli` scaffolds do not build with `GOWORK=off`.
+> **Evidence status: unverified.** The table below cited `krew/internal/bench/onboarding_test.go`, which does not exist in any Krewire repository; no artifact backs these figures, the "average" (1,436 ms) does not match the mean of the rows (1,441 ms), and the values are automated run durations, not observed human time-to-first-run. To reproduce, run `krew new`, `krew init`, and `krew build` for each workload in a clean directory with `GOWORK=off`.
 
 Historical, unverified figures:
 

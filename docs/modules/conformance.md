@@ -1,16 +1,19 @@
 # `conformance`
 
-Import: `pkg.krewire.com/go/internal/devtools/conformance/archcheck`
+Import: `pkg.krewire.com/go/internal/devtools/conformance`
 
 ## Purpose
 
-Internal repository conformance tooling (part of `internal/devtools`, not public API). `archcheck` enforces the [Dependency Policy](../foundation/dependency-policy.md) from `internal/devtools/conformance/architecture.json`, `docscheck` keeps the documentation consistent with `go.work`, and `depinventory` generates the [Dependency Inventory](../foundation/dependency-inventory.md). Run `go test ./internal/devtools/conformance/...` from the repository root.
+Internal repository conformance tests and helpers (part of `internal/devtools`, not public API). The import rules they
+protect are in the [Dependency Policy](../foundation/dependency-policy.md).
 
-## Checks
+## Contents
 
-- **Layering** (`layering_test.go`, `contract_test.go`): runs `archcheck` over every `go.work` module against the contract (no upward imports, no cycles, no unapproved third-party imports), keeps the contract and `go.work` in agreement, and keeps the generated layer, driver, and exception tables and the dependency inventory current.
 - **Platform** (`platform_test.go`): Go-first (`CGO_ENABLED=0`) and WebAssembly compilation.
 - **Toolchain contract** (`toolchain_contract_test.go`): project-context lint and the toolchain contract specification match the code.
+- **`starter`**: generates a starter project and runs its lint and smoke probes.
+- **`procbench`** (`cmd/procbench`): process-level cold start, memory, and binary-size measurements for
+  [process-baseline](../benchmarks/process-baseline.md).
 
 ## Running
 

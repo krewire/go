@@ -22,7 +22,7 @@ Historically verified by `conformance/layering_test.go` (retired):
 - `TestFoundationNamesNoHigherPackage`: Verifies that foundation packages name zero higher-layer packages in string literals.
 - `TestPackagesNeverImportKiw`: Ensures no foundational domain module ever imports the developer CLI (`krew`).
 - `TestUIDoesNotImportWeb`: Validates that `ui` does not import `web`.
-- `TestSQLiteDriverIsOptIn`: Verifies that third-party database drivers (sqlite, postgres, mysql, redis) are imported only by their `data/db/*` adapter packages (official drivers, [Dependency Policy §4](../foundation/dependency-policy.md#4-official-driver-exception)).
+- `TestSQLiteDriverIsOptIn`: Verifies that third-party database drivers (sqlite, postgres, mysql, redis) are imported only by their `data/db/*` adapter packages (official drivers, [Dependency Policy §4](../foundation/dependency-policy.md#3-official-driver-exception)).
 - `TestWebDoesNotImportORMOrCloud`: Enforces that `web` never imports `orm` or `cloud`.
 
 ### B. Standard Library Boundary Verification
@@ -129,10 +129,8 @@ No secrets or model-provider credentials are needed.
 | `gofmt` | `gofmt -l .` | Must print nothing. |
 | `mod-tidy` | `go mod verify` in every module | Downloaded dependencies match `go.sum`; `go.work` is unchanged. |
 | `vet` | `go vet ./<module>/...` | Every Core module. |
-| `architecture` | `go test -count=1 -v ./conformance ./errs ./model` | Architecture contract (`archcheck`), Go-first and wasm platform guards, plus the stdlib-boundary tests. |
+| `architecture` | `go test -count=1 -v ./conformance ./errs ./model` | Go-first and wasm platform guards, plus the stdlib-boundary tests. |
 | `ai-native` | `go test -count=1 -v -run 'TestReferenceEngineConforms\|TestSpawnedEngineProcess\|TestEndToEndFlow' ./toolchain/{fakeengine,adapter,workflow}` | AI-native criterion: the toolchain contract conformance suite against the deterministic reference engine in-process, over stdio and as a spawned process, plus the end-to-end workflow, with `KREW_ENGINE` and model API keys empty. |
-| `phase0` | `go run ./conformance/cmd/phase0 -out phase0-report.json` | Contract, AST, manifest, SafeRoot, process, and secret gates; see [Phase 0](../foundation/boundary-handoff.md). |
-| `docs` | `go run ./cmd/krewregistry -krew ../../krew -check` and `go test ./docscheck/...` in `conformance` | Links, inventories, CLI reference, and executable snippets; see [executable docs](../verification/executable-docs.md). |
 | `test-gate` | `testgate test -virtual-time` | Reusable workflow `test-gate.yml`; also cross-compiles `testgate`. The same workflow reports `mutation-diff` (80% on changed lines of `sec` and `model`) on pull requests as a separate check outside `ci-ok`. |
 | `test (min)`, `test (stable)` | `CGO_ENABLED=0 go test -count=1 ./<module>/...` | `min` = the `go` directive in `go.work` (canonical minimum, currently 1.27.3); `stable` = latest Go release. |
 | `race` | `CGO_ENABLED=1 go test -race -count=1 ./<module>/...` | The race detector needs cgo; this is the only gate that enables it. No package is excluded. |

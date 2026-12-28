@@ -50,8 +50,7 @@ go test -v ./model/...
 
 Krewire enables an immediate, reproducible onboarding experience with Go-first toolchain:
 
-Steps 1–3 are executable documentation: CI runs them in a clean temporary
-directory with `GOWORK=off` (see [Executable Documentation](verification/executable-docs.md)).
+Run steps 1–3 in a clean directory outside this workspace (`GOWORK=off`).
 
 ### 1. Scaffold a New Project
 <!-- docs:run id=quickstart-new session=quickstart requires=krew,go expect="created hello-world/go.mod" -->

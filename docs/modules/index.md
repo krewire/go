@@ -43,7 +43,7 @@ See [inventory.md](./inventory.md) for module details and [directory-structure.m
 | `kiw` | `pkg.krewire.com/go/kiw` | `.kiw` template DSL: parser, desugarer, formatter, linter (standard library only; consumed by `krewire/ui` and `krew`) |
 | `internal/devtools` | `pkg.krewire.com/go/internal/devtools` | Internal tooling, not public API: `conformance`, `templates`, `toolchain` |
 
-> `core` is on contract layer 1, `app` and `internal/devtools` on layer 3, every other module on layer 2. `internal/devtools` is not part of the public module surface (Go's `internal/` rule).
+> `core` is on layer 1, `app` and `internal/devtools` on layer 3, every other module on layer 2. `internal/devtools` is not part of the public module surface (Go's `internal/` rule).
 
 ---
 

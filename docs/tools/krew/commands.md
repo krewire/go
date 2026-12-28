@@ -9,9 +9,8 @@ Comprehensive command-line reference for the unified developer devtool (`krew`).
 `krew help` uses progressive disclosure: commands registered as core are
 described in full, everything else is listed by name under its group. `krew help --all`
 (or `krew help -a`) describes every command; `krew help <command>` shows one.
-This overview and every section below are checked against the recorded command
-registry ([`registry.json`](./registry.json), generated from `krew/core/cli/app.go`)
-by `conformance/docscheck`.
+This overview and every section below follow the recorded command
+registry ([`registry.json`](./registry.json), generated from `krew/core/cli/app.go`).
 
 ```text
 CORE WORKFLOW

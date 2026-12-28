@@ -31,7 +31,6 @@ marked as such in the contract (#161).
   (Go 1.27.4, darwin/arm64). Edges are aggregated to module level by the
   `github.com/krewire/krewire/<module>` prefix; an import whose first path
   element contains a dot and is outside that prefix is third-party.
-  After #166 the same data is produced by `go run ./conformance/cmd/archcheck`.
 - **Evidence window.** The snapshot commits only. History is consulted only
   for the commits cited by hash.
 - **Limitations.** No review-time, defect-rate, or productivity data exists in
@@ -153,36 +152,22 @@ The `go list` aggregation in §2 did not surface it; the AST analyzer did.
 
 | ID | Pattern | Definition | Detection signal | Impact | Prevention point |
 |---|---|---|---|---|---|
-| T1 | Upward dependency | edge A→B where layer(B) > layer(A) | import path resolved to a unit with a higher layer | breaks isolation of lower layers | contract rule `ARCH-L001`, analyzer |
-| T2 | Lateral peer coupling | edge between peers of a peer-isolated layer | import between two units of a layer marked `peerIsolated` | lockstep releases | `ARCH-L002` |
-| T3 | Module cycle | cycle in the module graph | SCC of size > 1 | modules cannot be released independently | `ARCH-L003` |
-| T4 | Adapter leakage | core imports a third-party or adapter module | non-stdlib import outside core prefix (F1, F2) | supply-chain surface; broken source archives (#832) | `ARCH-P001` with owned, expiring exceptions |
-| T5 | Tooling import | library imports `krew` | import with prefix `github.com/krewire/krew` | CLI coupled into libraries | covered by `ARCH-L001` (krew is Layer 3) |
+| T1 | Upward dependency | edge A→B where layer(B) > layer(A) | import path resolved to a unit with a higher layer | breaks isolation of lower layers | Dependency Policy: no upward imports |
+| T2 | Lateral peer coupling | edge between peers of a peer-isolated layer | import between two units of a layer marked `peerIsolated` | lockstep releases | Dependency Policy: peer isolation |
+| T3 | Module cycle | cycle in the module graph | SCC of size > 1 | modules cannot be released independently | Dependency Policy: no cycles |
+| T4 | Adapter leakage | core imports a third-party or adapter module | non-stdlib import outside core prefix (F1, F2) | supply-chain surface; broken source archives (#832) | Dependency Policy: third-party code |
+| T5 | Tooling import | library imports `krew` | import with prefix `github.com/krewire/krew` | CLI coupled into libraries | Dependency Policy: no upward imports (krew is a consumer) |
 | T6 | Vacuous guard | a check matches nothing | guard scans zero files or stale prefixes (F3) | false assurance | analyzer must fail when it scans 0 files or a contract unit has no directory |
 | T7 | Doc/contract drift | prose disagrees with code (F4) | doc lists modules/layers not in the contract | wrong decisions | docs derive from the contract; sync check (#169) |
-| T8 | Orphaned code | Go files outside any workspace module (F6) | `.go` files not under a `go.work` module | unbuilt, untested code | analyzer reports `ARCH-W001` |
+| T8 | Orphaned code | Go files outside any workspace module (F6) | `.go` files not under a `go.work` module | unbuilt, untested code | keep Go code inside `go.work` modules |
 | T9 | Masked CI failure | pipeline step succeeds after a failing command (F7) | pipe without `pipefail`; hard-coded PASSED | false green | gate emits status from exit codes only (#167) |
 | T10 | Ambient privilege at launch | child inherits full host env (F8) | `os.Environ()` passed to `exec.Cmd.Env` | credential exposure | #164 |
 | T11 | Check-then-use path | validation and I/O use different resolution (F9) | `SafePath` followed by `os.*` path I/O | symlink escape | #163 |
 
 ## 6. Requirements handed to #161 (contract) and #166 (analyzer)
 
-- R1. Units are keyed by full module path, never by short name (F5).
-- R2. The contract lists every `go.work` core module; a module present in
-  `go.work` but absent from the contract, or listed but missing on disk, fails.
-- R3. Rules `ARCH-L001/L002/L003/P001` from §5 are expressed in the contract
-  with stable IDs; the analyzer has no layer table of its own.
-- R4. Every existing violation from F1/F2 is listed as an exception with
-  owner, rationale, scope (`prod`/`test`), and review-by date; the analyzer
-  prints excepted findings, fails on expired exceptions, and fails on stale
-  exceptions that no longer match any edge.
-- R5. Test files and all build-tag variants are analyzed (F2 test imports,
-  `pipeline_webp_cgo.go`).
-- R6. A scan that inspects zero files, or a unit with zero files, is an error
-  (T6).
-- R7. Go files outside any workspace module are reported (T8).
-- R8. Output carries rule ID, file:line, offending import, and remediation;
-  exit codes distinguish clean / violations / usage-or-contract error.
+Superseded. The machine-readable contract and analyzer built from these requirements were removed from the repository;
+the layering and third-party rules are maintained in prose in the [Dependency Policy](dependency-policy.md).
 
 ## 7. Open questions for maintainers
 

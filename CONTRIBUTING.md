@@ -12,8 +12,7 @@ gates every change must pass.
 ## 1. Workspace Layout
 
 This is a multi-module Go workspace: one `go.mod` per module, coordinated by `go.work`, and **no root `go.mod`** (never
-add one). `go.work` has **18 entries**; the generated [Go Module Inventory](docs/modules/inventory.md) is the single
-source for module and package counts.
+add one). `go.work` has **18 entries**, all listed in the [Go Module Inventory](docs/modules/inventory.md).
 
 | Class | Modules | Import root |
 |---|---|---|
@@ -33,12 +32,11 @@ source for module and package counts.
 
 ## 2. Dependency Rules (Do Not Violate)
 
-The [Dependency Policy](docs/foundation/dependency-policy.md) is normative; this section summarizes it. The rules are
-encoded in `internal/devtools/conformance/architecture.json` and checked by `archcheck` (§4).
+The [Dependency Policy](docs/foundation/dependency-policy.md) is normative; this section summarizes it.
 
 ### 2.1 Layers
 
-Every `go.work` module sits on one contract layer. A **larger layer id is a higher layer**:
+Every `go.work` module sits on one layer. A **larger layer number is a higher layer**:
 
 ```text
 Layer 3: app, internal/devtools
@@ -47,7 +45,7 @@ Layer 1: core
 Layer 0: Go standard library
 ```
 
-These ids are internal to this repository. The [README](README.md) numbers the whole ecosystem from the top (1 = user
+These numbers are internal to this repository. The [README](README.md) numbers the whole ecosystem from the top (1 = user
 applications, 6 = standard libraries); its "Layer 5 Krewire Libraries" and "Layer 4 App Runtime" are layers 1–2 and 3
 here.
 
@@ -61,23 +59,22 @@ here.
 
 Forbidden, in production and test code alike:
 
-- **Upward imports** (`ARCH-L001`): for example `core` importing `data`, or any library importing `app`.
-- **Direct or indirect cycles** (`ARCH-L003` between modules, `ARCH-L006` between packages of one module), including
-  cycles closed only by test imports.
-- **Any other third-party code** (`ARCH-P001`, `ARCH-P002`): utilities, wrappers, ORMs, frameworks, broad SDKs.
+- **Upward imports**: for example `core` importing `data`, or any library importing `app`.
+- **Direct or indirect cycles** between modules or packages, including cycles closed only by test imports.
+- **Any other third-party code**: utilities, wrappers, ORMs, frameworks, broad SDKs.
 - **Importing the CLI or products**: no module imports `krew`, `krewire`, or a product repository.
 
-These rules govern the libraries in this repository. **Product and platform peer isolation** is a separate rule
-(`ARCH-L002`): the product repositories (`krewire/auth`, `krewire/cloud`, `krewire/dash`, `krewire/course`,
+These rules govern the libraries in this repository. **Product and platform peer isolation** is a separate rule: the
+product repositories (`krewire/auth`, `krewire/cloud`, `krewire/dash`, `krewire/course`,
 `krewire/note`, `krewire.com`, `krewire.github.io`) never import each other; they collaborate through published APIs,
 token federation, or events. They may import these libraries; these libraries never import them.
 
 ### 2.3 Official-driver exceptions
 
 The only third-party code allowed is a verified official driver, scoped to `pkg.krewire.com/go/data/*` by maintainer
-decision (2026-12-22). Each record in `drivers[]` of the contract states the upstream source and commit, owner, exact
-version, license, maintenance review, compatibility (Go version, `CGO_ENABLED=0`), security review, transitive closure,
-rationale, and maintainer:
+decision (2026-12-22). Each record in [Dependency Policy §3](docs/foundation/dependency-policy.md#3-official-driver-exception)
+states the upstream source and commit, owner, exact version, license, maintenance, compatibility (Go version,
+`CGO_ENABLED=0`), security posture, transitive footprint, rationale, and maintainer:
 
 | Record | Adapter package | Driver | Version | License |
 |---|---|---|---|---|
@@ -85,15 +82,14 @@ rationale, and maintainer:
 | DRV-002 | `data/db/postgres` | `github.com/jackc/pgx/v5` | v5.14.0 | MIT |
 | DRV-003 | `data/db/sqlite` | `modernc.org/sqlite` | v1.64.0 | BSD-3-Clause |
 
-Changing a driver version means updating its record (version, closure, reviews) in the same change. Driver types never
-cross the adapter's API. The evidence and the remaining third-party imports that still have to be removed are in the
-[Dependency Audit](docs/foundation/dependency-audit.md); they are recorded as transitional exceptions, not approvals.
+Changing a driver version means updating its record (version, footprint, reviews) in the same change. Driver types never
+cross the adapter's API. Third-party imports that predate this policy and still await a maintainer decision are listed in
+the [Dependency Audit](docs/foundation/dependency-audit.md); do not add new ones.
 
 ### 2.4 Other invariants
 
 - **CGO-free**: all Go code compiles with `CGO_ENABLED=0`; never introduce native C dependencies.
-- **Foundation stays small**: `core` holds ecosystem contracts only and names no higher module, even in string literals
-  (`ARCH-L005`); general utilities belong in `util`.
+- **Foundation stays small**: `core` holds ecosystem contracts only; general utilities belong in `util`.
 - **No `src/` directories**: use domain directories (see [directory-structure.md](docs/directory-structure.md)).
 
 ---
@@ -123,23 +119,17 @@ cross the adapter's API. The evidence and the remaining third-party imports that
 
 ## 4. Mandatory Quality Gates
 
-Run these from the repository root before submitting (the repository has no hosted CI workflow; run them locally):
+Run these before submitting (the repository has no hosted CI workflow; run them locally):
 
 ```bash
-gofmt -l .                                                  # must print nothing
-go vet ./...                                                # in each module
-CGO_ENABLED=0 go build ./...                                # in each module
-go test ./...                                               # in each module
-go run ./internal/devtools/conformance/cmd/archcheck        # dependency policy: exit 0
-go test ./internal/devtools/conformance/...                 # architecture contract, docs, and inventory checks
+gofmt -l .                      # from the repository root; must print nothing
+go vet ./...                    # in each module
+CGO_ENABLED=0 go build ./...    # in each module
+go test ./...                   # in each module
 ```
 
 `./...` patterns do not cross module boundaries, so run the per-module commands in each `go.work` directory (or use
-`krew compact go-vet` and `krew compact go-test`). After adding, removing, or renaming a module, update `go.work`, the
-contract (`internal/devtools/conformance/architecture.json`), and regenerate the inventories:
-
-```bash
-cd internal/devtools/conformance && DOCSCHECK_UPDATE=1 go test ./docscheck -run TestModuleInventory && cd -
-go run ./internal/devtools/conformance/cmd/depinventory
-go test ./internal/devtools/conformance -run TestArchitectureDocs -update
-```
+`krew compact go-vet` and `krew compact go-test`). Check new imports against §2 (see
+[Dependency Policy §4](docs/foundation/dependency-policy.md#4-checking-a-change)). After adding, removing, or renaming a
+module, update `go.work`, the [Go Module Inventory](docs/modules/inventory.md), and the layer tables in §2.1 and the
+Dependency Policy.

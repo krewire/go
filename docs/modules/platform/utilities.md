@@ -137,7 +137,7 @@ Go-First multi-driver ORM, SQL query builder, and migration engine supporting SQ
   - `data/db/sqlite`: SQLite through the official driver `modernc.org/sqlite` (record DRV-003).
   - `data/db/postgres`: PostgreSQL through the official driver `github.com/jackc/pgx/v5/stdlib` (record DRV-002).
   - `data/db/mysql`: MySQL and MariaDB through the official driver `github.com/go-sql-driver/mysql` (record DRV-001).
-  - These are the only third-party imports the [Dependency Policy](../../foundation/dependency-policy.md#4-official-driver-exception) allows.
+  - These are the only third-party imports the [Dependency Policy](../../foundation/dependency-policy.md#3-official-driver-exception) allows.
 - **Migrations & Seeds**: Integrated migration engine (`orm/migrate`) and seed factories.
 
 ---

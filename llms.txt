@@ -23,11 +23,11 @@
 
 ## Other Modules
 - `app` (layer 3): composite application runtime: config, data, http, infra, kernel, mail, security, term, testkit, view, worker
-- `internal/devtools` (layer 3, not public API): conformance (archcheck, docscheck, depinventory), templates, toolchain
+- `internal/devtools` (layer 3, not public API): conformance, templates, toolchain
 
 UI and TUI live in github.com/krewire/ui (css, ts, web, tui). There is no krewire/hub repository.
 
 ## Invariants
 - Dependency policy: docs/foundation/dependency-policy.md. Import stdlib, first-party modules on the same or a lower layer (same-layer only while acyclic), and approved drivers from data/db/{mysql,postgres,sqlite} only. No upward imports, no cycles (tests included).
 - Never import `krew/`, `krewire/`, or product repositories.
-- Gates: `gofmt -l .`, `go vet ./...`, `CGO_ENABLED=0 go build ./...`, `go test ./...`, `go run ./internal/devtools/conformance/cmd/archcheck`.
+- Gates: `gofmt -l .`, `go vet ./...`, `CGO_ENABLED=0 go build ./...`, `go test ./...` (per module).

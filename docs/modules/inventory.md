@@ -1,9 +1,6 @@
 # Go Module Inventory
 
-<!-- Generated from go.work by internal/devtools/conformance/docscheck. Do not edit by hand.
-     Regenerate: cd internal/devtools/conformance && DOCSCHECK_UPDATE=1 go test ./docscheck -run TestModuleInventory -->
-
-This is the single source for module and package counts. `go.work` declares **18 modules** containing **178 Go packages** (directories with non-test Go files, excluding `testdata`): 16 libraries, 1 application runtime module, and 1 internal tooling module. Layer placement and the import rules are in the [Dependency Policy](../foundation/dependency-policy.md). UI and TUI packages live in the separate [`krewire/ui`](https://github.com/krewire/ui) repository.
+`go.work` declares **18 modules** containing **173 Go packages** (directories with non-test Go files, excluding `testdata`): 16 libraries, 1 application runtime module, and 1 internal tooling module. Layer placement and the import rules are in the [Dependency Policy](../foundation/dependency-policy.md). UI and TUI packages live in the separate [`krewire/ui`](https://github.com/krewire/ui) repository.
 
 ## Library modules
 
@@ -36,4 +33,6 @@ This is the single source for module and package counts. `go.work` declares **18
 
 | Module | Import path | Packages | Reference |
 |---|---|---:|---|
-| `internal/devtools` | `pkg.krewire.com/go/internal/devtools` | 21 | [devtools](./devtools.md) |
+| `internal/devtools` | `pkg.krewire.com/go/internal/devtools` | 16 | [devtools](./devtools.md) |
+
+Update this page in the same change whenever a `go.work` entry or a package is added, removed, or renamed.

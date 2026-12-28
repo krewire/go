@@ -16,13 +16,13 @@ Modules under `go/` must **never** import `krew/`, `krewire/`, or product reposi
 [Dependency Policy](docs/foundation/dependency-policy.md) applies: imports go to the standard library, to first-party
 modules on the same or a lower layer (same-layer only while the production-and-test graph stays acyclic), and to the
 approved official drivers in `data/db/*`; upward imports and cycles are forbidden. Product/platform peer isolation is a
-separate rule between the product repositories. The numbering above is the ecosystem view; the policy's contract layer
-ids count from the bottom (`core` 1, other libraries 2, `app` and `internal/devtools` 3).
+separate rule between the product repositories. The numbering above is the ecosystem view; the policy's layer
+numbers count from the bottom (`core` 1, other libraries 2, `app` and `internal/devtools` 3).
 
 ## Workspace Modules (`go.work`)
 
 `go.work` has 18 entries: 16 libraries, the `app` runtime module, and the `internal/devtools` tooling module
-(see the generated [module inventory](docs/modules/inventory.md)).
+(see the [module inventory](docs/modules/inventory.md)).
 
 | Module | Import Root | Key Submodules |
 |---|---|---|
@@ -43,9 +43,9 @@ ids count from the bottom (`core` 1, other libraries 2, `app` and `internal/devt
 | `kiw/` | `pkg.krewire.com/go/kiw` | `.kiw` template DSL: parser, desugarer, formatter, linter (standard library only; consumed by `krewire/ui` and `krew`) |
 | `testing/` | `pkg.krewire.com/go/testing` | Assertions, `browser`, `gotest`, `http`, `mutate`, `perturb`, `quarantine`, `synctime`, `ui` |
 | `app/` | `pkg.krewire.com/go/app` | Composite application runtime (`config`, `data`, `http`, `infra`, `mail`, `security`, `term`, `testkit`, `view`, `worker`) |
-| `internal/devtools/` | `pkg.krewire.com/go/internal/devtools` | Internal tooling, not public API: `conformance` (`archcheck`, `docscheck`, `depinventory`), `templates`, `toolchain` |
+| `internal/devtools/` | `pkg.krewire.com/go/internal/devtools` | Internal tooling, not public API: `conformance`, `templates`, `toolchain` |
 
-The first 16 rows are the library modules (`core` on contract layer 1, the others on layer 2); `app` and
+The first 16 rows are the library modules (`core` on layer 1, the others on layer 2); `app` and
 `internal/devtools` are on layer 3. `internal/devtools` holds repository conformance and toolchain helpers and is not
 part of the public library surface (Go's `internal/` rule).
 
@@ -67,7 +67,6 @@ gofmt -l .
 go vet ./...
 CGO_ENABLED=0 go build ./...
 go test ./...
-go run ./internal/devtools/conformance/cmd/archcheck
 ```
 
 Run the `go` commands in each module directory; see [CONTRIBUTING.md](CONTRIBUTING.md) for the full gates.
