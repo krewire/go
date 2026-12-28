@@ -31,7 +31,7 @@ Metadata for foundational (Layer 1) and domain (Layer 2) libraries in `krewire`:
 | `errs` | Layer 1 | `STABLE` | MIT | 1.22+ | 0 (Minimal dependency) | Strict SemVer: immutable exit codes and diagnostic error constructors. |
 | `lifecycle` | Layer 1 | `STABLE` | MIT | 1.22+ | 0 (Minimal dependency) | Strict SemVer: `Startable` interface and supervisor contracts are permanent. |
 | `version` | Layer 1 | `STABLE` | MIT | 1.22+ | 0 (Minimal dependency) | Strict SemVer: canonical SemVer comparison and watermark rules. |
-| `sec` | Layer 2 | `STABLE` | MIT | 1.22+ | 1 (`golang.org/x/net/html`) | Strict SemVer: fail-closed security defaults remain permanent. |
+| `sec` | Layer 2 | `STABLE` | MIT | 1.22+ | 0 (Minimal dependency; HTML parsing via `core/html`) | Strict SemVer: fail-closed security defaults remain permanent. |
 | `auth` | Layer 2 | `STABLE` | MIT | 1.22+ | 0 (Minimal dependency) | Strict SemVer: minimal-dependency crypto and context identity propagation. |
 | `web` | Layer 2 | `STABLE` | MIT | 1.22+ | 0 (Minimal dependency) | Strict SemVer: standard `net/http` handler interface compatibility. |
 | `log` | Layer 2 | `STABLE` | MIT | 1.22+ | 0 (Minimal dependency) | Strict SemVer: standard `log/slog` handler extension and correlation keys. |

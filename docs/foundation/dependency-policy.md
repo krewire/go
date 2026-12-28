@@ -47,6 +47,10 @@ Prohibited, in production and test code, for every build tag:
 - **Unapproved third-party code**: utilities, convenience wrappers, ORMs, frameworks, broad SDKs, and `golang.org/x/...`
   modules, unless covered by an approved driver record.
 
+**Current state (2026-12-28):** no governed module imports third-party code other than the three approved drivers
+DRV-001 to DRV-003 (§3). The last other third-party imports were replaced by first-party code in December 2026; the
+[Dependency Audit](dependency-audit.md#3-replaced-third-party-dependencies) records each replacement.
+
 **Product/platform peer isolation** is a separate rule between product repositories (Layers 4–5): peers never import each
 other and collaborate through published APIs, token federation, or events. It does not restrict same-layer imports
 between libraries.
@@ -132,5 +136,5 @@ go test ./...
 go list -test -f '{{.ImportPath}}: {{join .Imports " "}} {{join .TestImports " "}} {{join .XTestImports " "}}' ./...
 ```
 
-Review the import list for upward imports, new cycles, and third-party paths. The current findings and the third-party
-imports that still await a maintainer decision are in the [Dependency Audit](dependency-audit.md).
+Review the import list for upward imports, new cycles, and third-party paths; any third-party path outside the driver
+adapters of §3 is a violation. The current findings are in the [Dependency Audit](dependency-audit.md).

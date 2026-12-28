@@ -1,6 +1,6 @@
 # Go Module Inventory
 
-`go.work` declares **18 modules** containing **173 Go packages** (directories with non-test Go files, excluding `testdata`): 16 libraries, 1 application runtime module, and 1 internal tooling module. Layer placement and the import rules are in the [Dependency Policy](../foundation/dependency-policy.md). UI and TUI packages live in the separate [`krewire/ui`](https://github.com/krewire/ui) repository.
+`go.work` declares **18 modules** containing **175 Go packages** (directories with non-test Go files, excluding `testdata`): 16 libraries, 1 application runtime module, and 1 internal tooling module. Layer placement and the import rules are in the [Dependency Policy](../foundation/dependency-policy.md). UI and TUI packages live in the separate [`krewire/ui`](https://github.com/krewire/ui) repository.
 
 ## Library modules
 
@@ -10,7 +10,7 @@
 | `async` | `pkg.krewire.com/go/async` | 11 | [async](./async.md) |
 | `cache` | `pkg.krewire.com/go/cache` | 1 | [cache](./cache.md) |
 | `config` | `pkg.krewire.com/go/config` | 1 | [config](./config.md) |
-| `core` | `pkg.krewire.com/go/core` | 11 | [core](./core.md) |
+| `core` | `pkg.krewire.com/go/core` | 13 | [core](./core.md) |
 | `data` | `pkg.krewire.com/go/data` | 18 | [data](./data.md) |
 | `infra` | `pkg.krewire.com/go/infra` | 10 | [infra](./infra.md) |
 | `kiw` | `pkg.krewire.com/go/kiw` | 1 | [kiw](./kiw.md) |

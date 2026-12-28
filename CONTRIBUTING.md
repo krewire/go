@@ -83,8 +83,9 @@ states the upstream source and commit, owner, exact version, license, maintenanc
 | DRV-003 | `data/db/sqlite` | `modernc.org/sqlite` | v1.64.0 | BSD-3-Clause |
 
 Changing a driver version means updating its record (version, footprint, reviews) in the same change. Driver types never
-cross the adapter's API. Third-party imports that predate this policy and still await a maintainer decision are listed in
-the [Dependency Audit](docs/foundation/dependency-audit.md); do not add new ones.
+cross the adapter's API. No other third-party import remains; the
+[Dependency Audit](docs/foundation/dependency-audit.md) records the first-party code that replaced the earlier ones. Do
+not add new ones.
 
 ### 2.4 Other invariants
 
