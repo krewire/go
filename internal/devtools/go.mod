@@ -15,8 +15,6 @@ require (
 	github.com/krewire/ui/css v0.1.0 // indirect
 	github.com/krewire/ui/ts v0.1.0 // indirect
 	github.com/krewire/ui/web v0.1.0 // indirect
-	github.com/tdewolff/minify/v2 v2.24.19 // indirect
-	github.com/tdewolff/parse/v2 v2.8.16 // indirect
 	golang.org/x/image v0.49.0 // indirect
 	gopkg.in/check.v1 v1.0.0-20180628173108-788fd7840127 // indirect
 	pkg.krewire.com/go/data v0.1.0 // indirect

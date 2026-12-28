@@ -15,9 +15,6 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/tdewolff/minify/v2"
-	"github.com/tdewolff/minify/v2/css"
-	"github.com/tdewolff/minify/v2/js"
 	"golang.org/x/image/draw"
 )
 
@@ -168,20 +165,14 @@ func transform(name string, body []byte, rule PipelineRule) ([]assetOutput, erro
 }
 
 func minifyBytes(mediaType string, b []byte) ([]byte, error) {
-	m := minify.New()
 	switch mediaType {
 	case "text/css":
-		m.Add("text/css", &css.Minifier{})
+		return minifyCSS(b)
 	case "application/javascript":
-		m.Add("application/javascript", &js.Minifier{})
+		return minifyJS(b)
 	default:
 		return b, nil
 	}
-	out, err := m.Bytes(mediaType, b)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
 }
 
 func resizeImage(img image.Image, r PipelineRule) image.Image {
