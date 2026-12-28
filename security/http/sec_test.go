@@ -110,7 +110,8 @@ func TestDependencyHygiene(t *testing.T) {
 		}
 	}
 
-	// 2. Verify pkg/sec third-party imports are restricted to pinned golang.org/x/net/html.
+	// 2. Verify pkg/sec imports no third-party package; HTML tokenizing comes
+	// from the first-party pkg.krewire.com/go/core/html.
 	secDir := "."
 	pkgsSec, err := parser.ParseDir(fset, secDir, func(fi os.FileInfo) bool {
 		return !strings.HasSuffix(fi.Name(), "_test.go")
@@ -124,7 +125,7 @@ func TestDependencyHygiene(t *testing.T) {
 				path := strings.Trim(imp.Path.Value, `"`)
 				firstPart := strings.Split(path, "/")[0]
 				if strings.Contains(firstPart, ".") {
-					if path != "pkg.krewire.com/go/security/auth" && path != "pkg.krewire.com/go/security/auth/authz" && !strings.HasPrefix(path, "golang.org/x/net/html") {
+					if path != "pkg.krewire.com/go/security/auth" && path != "pkg.krewire.com/go/security/auth/authz" && path != "pkg.krewire.com/go/core/html" {
 						t.Errorf("pkg/sec imports unauthorized third-party package %q in %v", path, file.Name)
 					}
 				}

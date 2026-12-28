@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"golang.org/x/net/html"
+	"pkg.krewire.com/go/core/html"
 )
 
 // DefaultHSTSSecs is the Strict-Transport-Security max-age applied when

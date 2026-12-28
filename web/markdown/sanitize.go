@@ -5,12 +5,8 @@ import (
 	"regexp"
 	"strings"
 
-	"golang.org/x/net/html"
-	"golang.org/x/net/html/atom"
+	"pkg.krewire.com/go/core/html"
 )
-
-// atomBody is the fragment context Sanitize parses against.
-var atomBody = atom.Body
 
 // urlAttrRe matches href/src/srcset/cite attributes with a single- or
 // double-quoted value. Only quoted attributes are rewritten: an unquoted value
@@ -103,7 +99,7 @@ var safeSchemes = map[string]bool{
 func Sanitize(in string) (string, error) {
 	context := &sanitizeContext{}
 	nodes, err := html.ParseFragment(strings.NewReader(in), &html.Node{
-		Type: html.ElementNode, Data: "body", DataAtom: atomBody,
+		Type: html.ElementNode, Data: "body",
 	})
 	if err != nil {
 		return "", fmt.Errorf("%w: %v", ErrSanitize, err)

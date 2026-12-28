@@ -3,13 +3,12 @@ module pkg.krewire.com/go/security
 go 1.27.3
 
 require (
-	golang.org/x/net v0.65.0
-	pkg.krewire.com/go/core v0.1.0
-	pkg.krewire.com/go/data v0.1.0
 	github.com/krewire/ui/css v0.1.0
-	pkg.krewire.com/go/kiw v0.1.0
 	github.com/krewire/ui/ts v0.1.0
 	github.com/krewire/ui/web v0.1.0
+	pkg.krewire.com/go/core v0.1.0
+	pkg.krewire.com/go/data v0.1.0
+	pkg.krewire.com/go/kiw v0.1.0
 )
 
 require (
@@ -32,11 +31,11 @@ require (
 )
 
 replace (
-	pkg.krewire.com/go/core => ../core
-	pkg.krewire.com/go/data => ../data
-	pkg.krewire.com/go/testing => ../testing
 	github.com/krewire/ui/css => ../../ui/css
-	pkg.krewire.com/go/kiw => ../kiw
 	github.com/krewire/ui/ts => ../../ui/ts
 	github.com/krewire/ui/web => ../../ui/web
+	pkg.krewire.com/go/core => ../core
+	pkg.krewire.com/go/data => ../data
+	pkg.krewire.com/go/kiw => ../kiw
+	pkg.krewire.com/go/testing => ../testing
 )

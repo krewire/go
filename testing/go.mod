@@ -2,4 +2,6 @@ module pkg.krewire.com/go/testing
 
 go 1.27.3
 
-require golang.org/x/net v0.65.0
+require pkg.krewire.com/go/core v0.1.0
+
+replace pkg.krewire.com/go/core => ../core

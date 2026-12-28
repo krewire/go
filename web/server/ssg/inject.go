@@ -6,8 +6,7 @@ import (
 	"path"
 	"strings"
 
-	"golang.org/x/net/html"
-	"golang.org/x/net/html/atom"
+	"pkg.krewire.com/go/core/html"
 )
 
 // AutoAssetConfig configures automatic CSS/JS injection into every rendered
@@ -225,9 +224,8 @@ func (s *Site) injectAssets(doc, version string) (string, error) {
 			continue
 		}
 		head.AppendChild(&html.Node{
-			Type:     html.ElementNode,
-			Data:     "link",
-			DataAtom: atom.Link,
+			Type: html.ElementNode,
+			Data: "link",
 			Attr: []html.Attribute{
 				{Key: "rel", Val: "stylesheet"},
 				{Key: "href", Val: url + suffix},
@@ -247,10 +245,9 @@ func (s *Site) injectAssets(doc, version string) (string, error) {
 			break
 		}
 		jsTarget.AppendChild(&html.Node{
-			Type:     html.ElementNode,
-			Data:     "script",
-			DataAtom: atom.Script,
-			Attr:     []html.Attribute{{Key: "src", Val: url + suffix}},
+			Type: html.ElementNode,
+			Data: "script",
+			Attr: []html.Attribute{{Key: "src", Val: url + suffix}},
 		})
 	}
 	var buf bytes.Buffer
