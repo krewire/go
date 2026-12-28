@@ -4,8 +4,6 @@ go 1.27.3
 
 require (
 	github.com/krewire/ui/css v0.1.0
-	github.com/krewire/ui/ts v0.1.0
-	github.com/krewire/ui/web v0.1.0
 	pkg.krewire.com/go/core v0.1.0
 	pkg.krewire.com/go/data v0.1.0
 	pkg.krewire.com/go/kiw v0.1.0
