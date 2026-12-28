@@ -87,7 +87,7 @@ Every first-party component in Krewire belongs to one of six architectural categ
 - **Krewire Core** (`krewire`):
   - **Category**: Monorepo Foundation & Modular Libraries.
   - **Repository**: `github.com/krewire/go` (Public, MIT License; formerly `krewire/krewire`, a name now used by the composite framework repository).
-  - **Scope**: Foundational kernel (`model`, `lifecycle`, `errs`), 17 domain modules at repository root, and starter blueprints (`templates/`).
+  - **Scope**: Foundational kernel (`model`, `lifecycle`, `errs`), 18 Go modules at repository root (see the [Go Module Inventory](../modules/inventory.md)), and starter blueprints (`templates/`).
   - **Maturity**: Production-Ready.
 - **`krew` Devtool** (`krew`):
   - **Category**: Universal Developer CLI Toolchain.

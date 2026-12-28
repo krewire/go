@@ -4,20 +4,14 @@ Comprehensive reference for supporting platform utilities, data engines, resilie
 
 ---
 
-## 1. Package Resolver & Plugin Registry (`devtools/resolver`, `core/plugin`)
+## 1. Plugin Registry (`core/plugin`)
 
-Import: `pkg.krewire.com/go/devtools/resolver`, `pkg.krewire.com/go/core/plugin`
+Import: `pkg.krewire.com/go/core/plugin`
 
-These packages, formerly in the `github.com/krewire/hub` repository (no longer available), power package resolution, plugin registry discovery, and dynamic capability loading used by developer CLI tools (`krew add`, `krew remove`). See [`hub.md`](../hub.md) for the path mapping.
+The former `github.com/krewire/hub` repository no longer exists. Its plugin registry is `core/plugin`; its package
+resolver and the framework compiler plugins (Tailwind, Svelte, Vue) were removed and are not replaced.
 
-- **`devtools/resolver`**: Parses and resolves package paths, git repositories, and semantic version constraints (`@latest`, `@v0.2.0`).
-- **`core/plugin`**: Lifecycle interface and registry for opt-in framework plugins (such as Tailwind CSS).
-
-```go
-import "pkg.krewire.com/go/devtools/resolver"
-
-spec, err := resolver.ParseSpec("pkg.krewire.com/go/core@v0.2.0")
-```
+- **`core/plugin`**: Lifecycle interface and registry for opt-in plugins used by developer CLI tools (`krew add`, `krew remove`).
 
 ---
 
@@ -119,9 +113,9 @@ val, err := c.Remember(ctx, "stats", 5*time.Minute, func() ([]byte, error) {
 
 ---
 
-## 8. Go-First Redis Client (`hub/redis`)
+## 8. Go-First Redis Client (`data/db/redis`)
 
-Import: `pkg.krewire.com/go/data/redis`
+Import: `pkg.krewire.com/go/data/db/redis`
 
 Zero-CGO RESP (REdis Serialization Protocol) client supporting standalone servers and connection pools:
 
@@ -140,9 +134,10 @@ Go-First multi-driver ORM, SQL query builder, and migration engine supporting SQ
 - **Query Builder**: Fluent SQL generation (`Table("users").Where("active = ?", true).Limit(10)`).
 - **Bounded Pools**: Safe connection pooling defaults (max open, max idle, lifetime bounds) adhering to **Pillar 2 (Sustainable / S2)**.
 - **Drivers**:
-  - `orm/sqlite`: Opt-in Go-first SQLite driver (`modernc.org/sqlite`).
-  - `orm/postgres`: Go-First PostgreSQL wire protocol driver.
-  - `orm/mysql`: Go-First MySQL driver.
+  - `data/db/sqlite`: SQLite through the official driver `modernc.org/sqlite` (record DRV-003).
+  - `data/db/postgres`: PostgreSQL through the official driver `github.com/jackc/pgx/v5/stdlib` (record DRV-002).
+  - `data/db/mysql`: MySQL and MariaDB through the official driver `github.com/go-sql-driver/mysql` (record DRV-001).
+  - These are the only third-party imports the [Dependency Policy](../../foundation/dependency-policy.md#4-official-driver-exception) allows.
 - **Migrations & Seeds**: Integrated migration engine (`orm/migrate`) and seed factories.
 
 ---
@@ -161,16 +156,3 @@ Unified transactional email delivery engine with RFC 5322 MIME multipart generat
   - **Postmark**: Postmark transactional email integration.
   - **Memory**: In-memory mock mailer for test verification.
 
----
-
-## 11. Payment Gateway Commerce (`commerce`)
-
-Import: `pkg.krewire.com/go/api/commerce`
-
-Payment gateway integration focusing on secure checkout, tokenization, and constant-time webhook verification:
-
-- **Midtrans Client**: Snap checkout tokenization, charge requests, and transaction status queries.
-- **Webhook Security**: Constant-time SHA-512 signature verification (`crypto/subtle.ConstantTimeCompare`) blocking timing attacks.
-- **Integer Money**: `Amount` (minor units + ISO 4217 currency) with explicit rounding modes; the old `float64` fields are deprecated.
-- **Status-Confirmed Settlement**: `Settler.Settle` confirms every notification with the provider's status API and returns an idempotent, audit-ready decision.
-- **Refunds, Invoice IDs and Test Kit**: optional `Refunder` behind an approval threshold, `InvoiceIDMapper` for provider-safe IDs, and `commercetest` fakes. See [`commerce.md`](../commerce.md).

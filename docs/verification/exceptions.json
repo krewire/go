@@ -20,15 +20,6 @@
       "review_by": "2027-03-31"
     },
     {
-      "id": "planned-apphost-app",
-      "check": "cli-command",
-      "file": "docs/modules/apphost.md",
-      "match": "app",
-      "owner": "krew maintainers",
-      "rationale": "Section is titled \"Exposing it from krew (not implemented here)\".",
-      "review_by": "2027-03-31"
-    },
-    {
       "id": "planned-workgraph-graph",
       "check": "cli-command",
       "file": "docs/modules/workgraph.md",

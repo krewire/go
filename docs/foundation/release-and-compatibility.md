@@ -10,11 +10,11 @@ Each independent Go module in `krewire` is versioned independently using Go's su
 - **Per-module registry**: [`version/modules.go`](../../core/version/modules.go) (`version.ModuleVersions`, `version.ModuleVersion()`, `version.ModuleTag()`, `version.ParseModuleTag()`) declares the canonical version for every module listed in `go.work`.
 - **`version` module baseline**: [`version/version.go`](../../core/version/version.go) declares `version.CurrentVersion` for the `version` module itself (referenced directly by `ModuleVersions["version"]`).
 
-As established in ADR-E8P9D and the pure-module monorepo reorganization, `krewire` is a pure domain library monorepo (17 Go modules). Standalone executables are distributed from `krewire/krew` (canonical developer CLI) and `krewire/agent` (autonomous AI agent runtime). Core releases publish reproducible multi-module source bundles (`krewire-${VERSION}-source.tar.gz`), machine-readable release manifests (`release-manifest.json`), checksums (`SHA256SUMS`), and signed SLSA build provenance attestations (`provenance.sigstore.json`).
+As established in ADR-E8P9D and the pure-module monorepo reorganization, `krewire` is a pure library workspace (18 Go modules). Standalone executables are distributed from `krewire/krew` (canonical developer CLI) and `krewire/agent` (autonomous AI agent runtime). Core releases publish reproducible multi-module source bundles (`krewire-${VERSION}-source.tar.gz`), machine-readable release manifests (`release-manifest.json`), checksums (`SHA256SUMS`), and signed SLSA build provenance attestations (`provenance.sigstore.json`).
 
 ### 1.1 Source distribution contract (workspace-complete)
 
-The Core `go.work` workspace is the unit of build: its 17 Core modules resolve each other through `go.work`, not through standalone `go.mod`/`go.sum` pins (a Core module built with `GOWORK=off` does not resolve). The former `hub` and `ui` sibling repositories no longer exist; their code was absorbed into this repository (`data/*`, `devtools/resolver`, `core/plugin`, `ui/*`), so every `go.work` member lives in [`krewire/go`](https://github.com/krewire/go). The source bundle therefore ships this one checkout:
+The Core `go.work` workspace is the unit of build: its 18 Go modules resolve each other through `go.work`, not through standalone `go.mod`/`go.sum` pins (a Core module built with `GOWORK=off` does not resolve). Every `go.work` member lives in [`krewire/go`](https://github.com/krewire/go). The former `krewire/hub` repository no longer exists (its database drivers are the official drivers in `data/db/*`, its plugin registry is `core/plugin`). UI and TUI live in the separate [`krewire/ui`](https://github.com/krewire/ui) repository, which several modules resolve through `replace` directives pointing at `../ui`, so a source build also needs a `krewire/ui` checkout next to this one. The source bundle ships this checkout:
 
 ```text
 krewire-${VERSION}/
@@ -24,7 +24,7 @@ krewire-${VERSION}/
 
 - Only committed content is bundled (`git archive`); entries are normalized (mtime = `SOURCE_DATE_EPOCH`, uid/gid 0), so the same three commits always produce a byte-identical archive. Refuse to write a bundle when any `go.work` member is missing.
 - `release-manifest.json` records `"source_contract": "workspace-complete"` and the three commits under `source_workspace`; they match `SOURCE-WORKSPACE.json` inside the bundle. `SHA256SUMS` covers the bundle.
-- The sibling commits are the `hub`/`ui` checkouts the release build provisioned (default branch `HEAD`, overridable with `HUB_REF`/`UI_REF`), which is the same layout the CI quality gates test.
+- The sibling commit is the `krewire/ui` checkout the release build provisioned (default branch `HEAD`, overridable with `UI_REF`).
 - Verification extracts the bundle into a clean directory and, for every `go.work` member, runs `go mod verify` and `CGO_ENABLED=0 go build ./...`. Third-party modules are fetched from the Go module proxy and checked against `go.sum`; no sibling repository checkout is required.
 
 To build from the bundle: extract it, `cd krewire-${VERSION}/krewire`, and use the Go toolchain declared in `go.work`. Standalone per-module consumption (`go get pkg.krewire.com/go/<module>`) is a separate contract and is not what the source bundle provides.

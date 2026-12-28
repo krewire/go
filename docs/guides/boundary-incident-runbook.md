@@ -26,7 +26,7 @@ should link here rather than copy it.
 | ARCH-L006 package cycle | move the shared declarations into a package both sides may import, or invert one edge behind an interface |
 | ARCH-P001 third-party import | replace it with the standard library or first-party code; a database/system driver needs an approved `drivers[]` record and may only be imported by the adapter package it names ([Dependency Policy §4](../foundation/dependency-policy.md#4-official-driver-exception)) |
 | ARCH-P002 manifest requirement | remove the requirement (`go mod tidy` after removing the import), or record it in an approved driver's `closure` at the exact version |
-| ARCH-C001 inventory | add/remove the unit in the contract to match `go.work`, run `go test ./devtools/conformance -run TestArchitectureDocs -update` |
+| ARCH-C001 inventory | add/remove the unit in the contract to match `go.work`, run `go test ./internal/devtools/conformance -run TestArchitectureDocs -update` |
 | ARCH-X001 expired exception or driver record | remediate, or renew with owner approval, new `reviewBy`, and rationale |
 | ARCH-X002 stale exception | delete it (the violation is gone or has changed shape — a changed cycle is reported as a new finding) |
 

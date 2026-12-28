@@ -109,5 +109,5 @@ g := router.Group("/t/{tenant}", sessionMW, web.Require(web.Authenticated(), web
 
 ### Commerce store roles ([krewire#849](https://github.com/krewire/krewire/issues/849))
 
-- [`commerce/storeaccess`](storeaccess.md) is the first in-core consumer: its role × resource × action matrix compiles to an `authz.Policy`, its `Guard` rebuilds the per-store principal from the live membership on every request, and support access is the only `CrossTenant` rule, reachable only by a `Platform` principal holding an explicit, time-boxed, audited `SupportGrant`.
+- `commerce/storeaccess` (removed from this repository) was the first in-core consumer: its role × resource × action matrix compiles to an `authz.Policy`, its `Guard` rebuilds the per-store principal from the live membership on every request, and support access is the only `CrossTenant` rule, reachable only by a `Platform` principal holding an explicit, time-boxed, audited `SupportGrant`.
 - Agents receive an `authz.Delegation` whose scope is the delegator's live store role, so the evaluator's delegation ceiling enforces "never more than the human who delegated".

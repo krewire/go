@@ -54,6 +54,6 @@ A critical architectural distinction is maintained between **compile-time depend
 ## 4. Enforcement & Automated Quality Gates
 
 Layering invariants are enforced automatically in CI and local testing:
-- `devtools/conformance/archcheck` (`go run ./devtools/conformance/cmd/archcheck`): enforces the dependency policy — no upward imports, no cycles, no unapproved third-party imports.
+- `internal/devtools/conformance/archcheck` (`go run ./internal/devtools/conformance/cmd/archcheck`): enforces the dependency policy — no upward imports, no cycles, no unapproved third-party imports.
 - `gofmt` & `go vet`: Validates structural hygiene and absence of cyclic dependencies.
 - `CGO_ENABLED=0 go build ./...`: Enforces Go-first portability without native C runtime dependencies.

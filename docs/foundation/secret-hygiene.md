@@ -8,7 +8,7 @@ Requirements REQ-S1…S3 and REQ-P2 from the [threat model](process-threat-model
 1. **Declare by reference.** A secret is declared as `KEY=${env:NAME}` — in a
    gate's `env` (`contract.Gate.Env`) or in `sandbox.Spec.Secrets`. This is the
    ADR-001 §2.1 syntax, kept under every option of the
-   [configuration decision](../decisions/project-configuration-contract.md);
+   [configuration decision](./decisions/project-configuration-contract.md);
    no other syntax exists. Embedded references (`Bearer ${env:X}`) and other
    schemes are rejected.
 2. **Resolve at execution time, fail closed.** `sec.ResolveSecretRefs` reads

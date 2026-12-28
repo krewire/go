@@ -47,7 +47,7 @@ Mount points emit standard HTML markers:
 
 ### Multi-Framework Islands Support
 
-Through `runtime/mount` and `hub/plugin`, mount points support:
+Through `runtime/wasm/mount` and `core/plugin`, mount points support:
 - **`wasm`** (Default): Go-First compiled WebAssembly island.
 - **`svelte`**: Svelte 5 reactive component island.
 - **`vue`**: Vue 3 reactive component island.

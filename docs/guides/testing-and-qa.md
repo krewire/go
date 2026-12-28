@@ -22,7 +22,7 @@ Historically verified by `conformance/layering_test.go` (retired):
 - `TestFoundationNamesNoHigherPackage`: Verifies that foundation packages name zero higher-layer packages in string literals.
 - `TestPackagesNeverImportKiw`: Ensures no foundational domain module ever imports the developer CLI (`krew`).
 - `TestUIDoesNotImportWeb`: Validates that `ui` does not import `web`.
-- `TestSQLiteDriverIsOptIn`: Verifies that third-party database drivers (sqlite, postgres, mysql, redis) reside exclusively in `hub/*`.
+- `TestSQLiteDriverIsOptIn`: Verifies that third-party database drivers (sqlite, postgres, mysql, redis) are imported only by their `data/db/*` adapter packages (official drivers, [Dependency Policy §4](../foundation/dependency-policy.md#4-official-driver-exception)).
 - `TestWebDoesNotImportORMOrCloud`: Enforces that `web` never imports `orm` or `cloud`.
 
 ### B. Standard Library Boundary Verification

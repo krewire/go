@@ -48,7 +48,8 @@ Before any traffic for a call, the `Manager` checks, in order: the name is an ex
 
 ## Example
 
-<!-- docs:compile id=mcpclient-example -->
+`mcpclient` is an internal package: only code under `pkg.krewire.com/go/` (for example `krew` integrations built in this workspace) can import it.
+
 ```go
 package main
 

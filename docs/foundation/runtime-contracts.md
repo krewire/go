@@ -8,7 +8,7 @@ date: "2026-12-11"
 
 The key words MUST, MUST NOT, SHOULD and MAY are normative. Each rule has an
 ID that tests reference. Baselines come from the
-[feasibility report](./feasibility-report.md).
+[feasibility report](./runtime-feasibility-report.md).
 
 ## 1. Task supervision trees (`runtime/supervisor`)
 

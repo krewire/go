@@ -13,11 +13,11 @@ items depend on the separate `krew` repository and are listed as open.
 
 | Step | Issue | Deliverable | Evidence | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| 00 Feasibility | #170 | Baselines, go/no-go | [feasibility-report.md](./feasibility-report.md) | Done; keep-alive connection *migration* is NO-GO (drain instead) |
-| 01 Requirements | #171 | Contracts | [contracts.md](./contracts.md) | Done |
+| 00 Feasibility | #170 | Baselines, go/no-go | [feasibility-report.md](./runtime-feasibility-report.md) | Done; keep-alive connection *migration* is NO-GO (drain instead) |
+| 01 Requirements | #171 | Contracts | [contracts.md](./runtime-contracts.md) | Done |
 | 02 Architecture | #172 | Interfaces, CAS layout, handoff protocol | [architecture.md](./architecture.md) | Done |
 | 03 Implementation | #173 | `runtime/{supervisor,pool,governor}`, `workgraph/{cas,hermetic}`, `lifecycle/handoff` | `go vet` clean, `CGO_ENABLED=0` builds for linux/darwin/windows | Done (engines in core; CLI in krew) |
-| 04 Testing | #174 | Stress, reproducibility, CAS, handoff, race | [verification-report.md](./verification-report.md) | Done; all targets met |
+| 04 Testing | #174 | Stress, reproducibility, CAS, handoff, race | [verification-report.md](./runtime-verification-report.md) | Done; all targets met |
 | 05 Release | #175 | krew wiring, cross-compile matrix | [krew integration](../tools/krew/runtime-integration.md), `hermetic.BuildMatrix` | Library done; `krew` wiring and canary `v0.1.0-canary.1` **open** |
 | 06 Operations | #176 | Runbooks, daily parity checks, health hooks | [operational visibility §10-12](../guides/operational-visibility-and-recovery.md), `Runner.HealthHandler`, `pool.Stats.Saturated` | Done |
 

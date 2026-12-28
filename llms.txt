@@ -1,28 +1,33 @@
 # Krewire Go Libraries (llms.txt)
 
-> Layer 5 Krewire Libraries: 17 consolidated Go domain modules (`go.work`, `pkg.krewire.com/go/*`, `CGO_ENABLED=0`, MIT).
-> Structure: `go/<module>/<submodule>/` with one `go.mod` per domain module.
+> Layer 5 Krewire Libraries: `go.work` with 18 entries (16 libraries, the `app` runtime, `internal/devtools` tooling), `pkg.krewire.com/go/*`, `CGO_ENABLED=0`, MIT.
+> Structure: `go/<module>/<submodule>/` with one `go.mod` per module. Counts: docs/modules/inventory.md.
 
-## Domain Modules
-- `core`: errors, model, lifecycle, env, config, log, app, functional, plugin, resolver, version
-- `security`: auth, crypto, http, validation
-- `data`: cache, db, file, fs, mysql, orm, postgres, redis, search, sqlite, storage
-- `web`: assets, docs, http, i18n, inertia, markdown, media, registry, router, server, svelte, tailwind, vanity, vue
-- `ui`: components (`.kiw`), core, dsl, editors, form, kiw, node, pages, panel, styles (JIT CSS + `PurgeCSS` + `DetectMissingClasses`), ts, widget
-- `tui`: core (`prompt`), term
-- `testing`: BDD/assertions, browser, gotest, http, mutate, perturb, quarantine, synctime, ui
-- `app`: config, container, data, http, infra, mail, scaffold, security, testkit, tui, ui, worker
-- `devtools`: conformance, templates, toolchain
-- `ai`: agent, boost, conformance, core, memory, persona, providers, sdlc, tools
-- `mcp`: transport
-- `api`: commerce, contract
-- `async`: feature, process, queue, resilience, schedule, task, workflow
-- `messaging`: broadcast, collab, event, mail, notification, sms
+## Library Modules
+- `core` (layer 1): ecosystem contracts only: errors, model, env, log, service, runner, lifecycle, plugin, version
+- `util`: functional, id, money, pagination
+- `config`: typed config loader (defaults < YAML < env)
+- `data`: ORM root, db/{sqlite,postgres,mysql,mongodb,elasticsearch,redis,search}, migrate, schema, repository, seeder, faker, fs, file, storage, media
+- `cache`: memory, file, distributed caching
+- `web`: assets, contract, docs, http, i18n, markdown, router, server, vanity
+- `security`: auth, crypto, http, license, validation
+- `async`: bus, feature, lock, process, queue, resilience, schedule, task, worker, workflow
+- `messaging`: broadcast, collab, event, mail, notification, sms, webhook
 - `observability`: telemetry
-- `runtime`: wasm (`wasi`, `tinygo`, gzip), workgraph
-- `cloud`: agentruntime, api, apphost, billing, builder, compliance, controlplane, deploy, gateway, infra, mtls, runner, secrets, service, storage, supervisor, worker
+- `runtime`: wasm, workgraph
+- `infra`: conformance, contract, deploy, engine, provider, providers, schema, state, store
+- `ai`: conformance, core, memory, persona, providers, sdlc, tools
+- `mcp`: auth, server
+- `testing`: assertions, browser, gotest, http, mutate, perturb, quarantine, synctime, ui
+- `kiw`: `.kiw` template DSL (parser, desugarer, formatter, linter; standard library only)
+
+## Other Modules
+- `app` (layer 3): composite application runtime: config, data, http, infra, kernel, mail, security, term, testkit, view, worker
+- `internal/devtools` (layer 3, not public API): conformance (archcheck, docscheck, depinventory), templates, toolchain
+
+UI and TUI live in github.com/krewire/ui (css, ts, web, tui). There is no krewire/hub repository.
 
 ## Invariants
+- Dependency policy: docs/foundation/dependency-policy.md. Import stdlib, first-party modules on the same or a lower layer (same-layer only while acyclic), and approved drivers from data/db/{mysql,postgres,sqlite} only. No upward imports, no cycles (tests included).
 - Never import `krew/`, `krewire/`, or product repositories.
-- `core/model` imports stdlib + `core/errors` only.
-- Gates: `gofmt -l .`, `go vet ./...`, `CGO_ENABLED=0 go build ./...`, `go test ./...`.
+- Gates: `gofmt -l .`, `go vet ./...`, `CGO_ENABLED=0 go build ./...`, `go test ./...`, `go run ./internal/devtools/conformance/cmd/archcheck`.

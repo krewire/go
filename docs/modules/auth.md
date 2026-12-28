@@ -102,7 +102,7 @@ claims, err := h.Verify(tok, "login")
 ```
 
 - `exp` defaults to 60 s (`DefaultHandoffTTL`), at most 5 min; `jti` is random; `Verify` checks signature, expiry, `aud` and `purpose`, then consumes `jti` in the `ReplayStore`. A second use fails with `ErrReplayed`; a failed attempt (wrong purpose, expired) does not consume the token.
-- `auth.ReplayStore` (`Seen(id, until) bool`) is atomic and fails closed (empty id or a full in-memory store count as seen). `MemoryReplayStore` suits one instance; run several instances against a shared store from `hub` (Redis, Postgres). `sec.NonceTrackerFromReplayStore` / `sec.ReplayStoreFromTracker` let approval signals share the same store.
+- `auth.ReplayStore` (`Seen(id, until) bool`) is atomic and fails closed (empty id or a full in-memory store count as seen). `MemoryReplayStore` suits one instance; run several instances against a shared store backed by `data/db/redis` or `data/db/postgres`. `sec.NonceTrackerFromReplayStore` / `sec.ReplayStoreFromTracker` let approval signals share the same store.
 
 **Claim minimisation.** `HandoffClaims` is a closed struct: subject, email, display name, platform role, plan and tenant id, plus `aud`, `purpose`, `iat`, `exp`, `jti`. A handoff must never carry a password or hash, the platform session or refresh token, API keys, payment data or other personal data the companion does not need; the payload is only encoded, not encrypted, so anything in it is visible in browser history and logs.
 

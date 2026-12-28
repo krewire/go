@@ -1,19 +1,19 @@
 # `conformance`
 
-Import: `pkg.krewire.com/go/internal/devtools/conformance`
+Import: `pkg.krewire.com/go/internal/devtools/conformance/archcheck`
 
 ## Purpose
 
-Test-only module that enforces repository-wide invariants. It ships no runtime API; its tests run in every CI test job and in the Workload Conformance workflow.
+Internal repository conformance tooling (part of `internal/devtools`, not public API). `archcheck` enforces the [Dependency Policy](../foundation/dependency-policy.md) from `internal/devtools/conformance/architecture.json`, `docscheck` keeps the documentation consistent with `go.work`, and `depinventory` generates the [Dependency Inventory](../foundation/dependency-inventory.md). Run `go test ./internal/devtools/conformance/...` from the repository root.
 
 ## Checks
 
-- **Layering** (`layering_test.go`): foundation packages never import higher layers, no Core package imports the `krew` toolchain, the SQLite driver stays opt-in, `web` does not import `orm`/`cloud`, and `go.mod` files carry no relative `replace` directives.
+- **Layering** (`layering_test.go`, `contract_test.go`): runs `archcheck` over every `go.work` module against the contract (no upward imports, no cycles, no unapproved third-party imports), keeps the contract and `go.work` in agreement, and keeps the generated layer, driver, and exception tables and the dependency inventory current.
 - **Platform** (`platform_test.go`): Go-first (`CGO_ENABLED=0`) and WebAssembly compilation.
 - **Toolchain contract** (`toolchain_contract_test.go`): project-context lint and the toolchain contract specification match the code.
 
 ## Running
 
 ```bash
-cd devtools/conformance && go test ./...
+cd internal/devtools/conformance && go test ./...
 ```

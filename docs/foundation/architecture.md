@@ -10,8 +10,8 @@ Krewire is an integrated, full-stack application and developer ecosystem built i
 
 The ecosystem spans twelve active repositories (8 public, 4 private). Visibility and licenses differ per repository; the verified inventory is in [GOV-001](./open-source-and-commercial-boundaries.md#2-repository-visibility-and-licensing-matrix).
 
-1. **`krewire`** (Core Monorepo): 17 modular domain modules without root `go.mod`, standard library and first-party code only (plus approved official drivers; see the [Dependency Policy](./dependency-policy.md)), CGO-free, autonomous AI engine at `ai`, `apps/`, `templates/`.
-2. **`hub`**: Public Port & Adapter repository for third-party integrations, external database drivers (`hub/sqlite`, `hub/postgres`, `hub/mysql`, `hub/redis`), and frontend compiler adapters (`hub/svelte`, `hub/tailwind`, `hub/vue`) (`github.com/krewire/hub`).
+1. **`krewire`** (Core Monorepo): 18 Go modules without root `go.mod`, standard library and first-party code only (plus approved official drivers; see the [Dependency Policy](./dependency-policy.md)), CGO-free, autonomous AI engine at `ai`, `apps/`, `templates/`.
+2. **`hub`** (removed): the former Port & Adapter repository no longer exists. Its database drivers are the official drivers in `pkg.krewire.com/go/data/db/*` (see the [Dependency Policy](./dependency-policy.md#4-official-driver-exception)); its frontend compiler adapters were removed and are not replaced.
 3. **`krew`**: Unified developer toolchain, CLI driver, and autonomous AI agent runtime (`github.com/krewire/krew`).
 4. **`tui`**: Lightweight, Go-first TUI framework and terminal primitives with minimal dependencies (`github.com/krewire/tui`).
 5. **`ui`**: clean, modern `.kiw` design system, component catalog, and Model C package distribution (`github.com/krewire/ui`).
@@ -137,14 +137,14 @@ The canonical layer membership, rules, and exceptions live in the machine-readab
 [Architecture Contract](architecture-contract.md) for the data format and rule IDs.
 
 <!-- archcontract:layers:begin -->
-Generated from `devtools/conformance/architecture.json` (contract version 2.0.0). Do not edit by hand.
+Generated from `internal/devtools/conformance/architecture.json` (contract version 3.0.0). Do not edit by hand.
 
 | Layer | Name | Intra-layer policy | Units |
 |---|---|---|---|
 | 5 | Unified Apex Portals & Workspaces | isolated |  |
 | 4 | Application Engines & PaaS | isolated |  |
-| 3 | Universal Developer Driver & CLI | acyclic | `devtools`, `app` |
-| 2 | Modular Domain Libraries & Adapters | acyclic | `api`, `data`, `security`, `messaging`, `observability`, `async`, `runtime`, `web`, `ui`, `tui`, `cloud`, `ai`, `mcp`, `testing` |
+| 3 | Universal Developer Driver & CLI | acyclic | `app`, `internal/devtools` |
+| 2 | Modular Domain Libraries & Adapters | acyclic | `util`, `config`, `data`, `cache`, `web`, `security`, `async`, `messaging`, `observability`, `runtime`, `infra`, `ai`, `mcp`, `testing`, `kiw`, `github.com/krewire/ui` † |
 | 1 | Core Foundation & Kernel | acyclic | `core` |
 | 0 | Go Standard Library & OS Primitives | acyclic | Go standard library |
 

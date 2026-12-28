@@ -64,7 +64,7 @@ runs (7-8 min here) exceed the budget by design and run weekly.
   (100-run virtual-time exit criterion).
 * [Mutation score drop triage](../guides/mutation-triage.md) with alert
   thresholds (warn 2 points, fail 5 points, gate 80%).
-* [Decision record](../decisions/deterministic-testing-and-mutation.md),
+* [Decision record](./decisions/deterministic-testing-and-mutation.md),
   the living ADR for these standards.
 * `.krew/mutation-baseline.json`: today's pruned scores, refreshed by PRs
   that raise them.

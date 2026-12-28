@@ -93,7 +93,7 @@ No coverage percentage is claimed. A coverage threshold becomes a promotion crit
 
 ## 6. Starter fixtures
 
-Application starters have their own fixture in [`conformance/starter`](../../devtools/conformance/starter) (krewire/krewire#853). It answers one question: does a project generated from the **committed** sources work for somebody who clones it?
+Application starters have their own fixture in [`conformance/starter`](../../internal/devtools/conformance/starter) (krewire/krewire#853). It answers one question: does a project generated from the **committed** sources work for somebody who clones it?
 
 | Gate | What is checked |
 |---|---|

@@ -6,8 +6,8 @@ date: "2026-12-11"
 
 # Phase 1 Architecture (#172)
 
-Normative rules are in [contracts.md](./contracts.md); measured inputs in
-[feasibility-report.md](./feasibility-report.md).
+Normative rules are in [contracts.md](./runtime-contracts.md); measured inputs in
+[feasibility-report.md](./runtime-feasibility-report.md).
 
 ## 1. Placement and layering
 
@@ -21,7 +21,7 @@ Normative rules are in [contracts.md](./contracts.md); measured inputs in
 | `lifecycle/handoff` | `lifecycle` | socket inheritance, SCM_RIGHTS, reload runner | stdlib |
 
 The roadmap names `krew/core/build/cas` and `krew/core/server/handoff`. Core
-modules may never import `krew` (no upward dependencies, [Dependency Policy](../dependency-policy.md)), so the engines live in core and
+modules may never import `krew` (no upward dependencies, [Dependency Policy](./dependency-policy.md)), so the engines live in core and
 `krew build` / `krew dev` are thin CLI adapters over them (see
 [krew integration](../tools/krew/runtime-integration.md)). The CAS sits next
 to `workgraph`'s result cache and reuses its rules: content addressing with

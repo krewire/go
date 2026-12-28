@@ -1,6 +1,6 @@
 # Reusable Library Contracts & Capability Boundaries
 
-This specification documents the public contracts, capability boundaries, and stability expectations of all 17 foundational and domain modules ([inventory](./inventory.md)) in `pkg.krewire.com/go`.
+This specification documents the public contracts, capability boundaries, and stability expectations of all 18 Go modules ([inventory](./inventory.md)) in `pkg.krewire.com/go`.
 
 ---
 
@@ -46,14 +46,11 @@ The foundational modules provide reusable primitives without embedding applicati
 | `markdown` | Layer 3 | Fast Markdown-to-HTML rendering and relative link prefixing. | Stable |
 | `book` | Layer 3 | Technical documentation book compiler, table of contents generator, and search indexing. | Stable |
 | `cache` | Layer 3 | Multi-driver cache (Memory, File, Redis/Valkey, Memcached) with TTL eviction. | Stable |
-| `hub/redis` | Layer 3 | Go-First RESP protocol Redis client (Strings, Hashes, Lists, Sets, Pub/Sub). | Stable |
+| `data/db/redis` | Layer 3 | Go-First RESP protocol Redis client (Strings, Hashes, Lists, Sets, Pub/Sub). | Stable |
 | `orm` | Layer 3 | Go-First multi-driver ORM & SQL query builder (SQLite, PostgreSQL, MySQL) with bounded connection pools. | Stable |
 | `resilience` | Layer 3 | Concurrency bulkheads, token-bucket rate limiters, exponential backoff retries, and circuit breakers. | Stable |
 | `mail` | Layer 3 | Multi-driver transactional email delivery (SMTP, Resend, SendGrid, Postmark, Memory). | Stable |
-| `commerce` | Layer 3 | Provider-neutral payment contract (integer `Amount`, status-confirmed `Settle`, optional `Refunder`, invoice ID mapping) with a Midtrans adapter and constant-time webhook verification. | Stable |
 | `i18n` | Layer 3 | Localization, translation message catalogs, pluralization rules, and HTTP locale middleware. | Stable |
-| `hub` | Layer 3 | Plugin registry, package resolver, and semantic version constraint solver. | Stable |
-| `cloud` | Layer 3 | Cloud execution plane: task runners, microservices, background queues, and infra blueprints. | Stable |
 | `collab` | Layer 3 | Team workspace membership, hierarchical roles, and per-environment deployment policies. | Stable |
 | `testing` | Layer 3 | Test assertions, HTTP testing harnesses, and headless browser automation. | Stable |
 | `app` | Layer 3 | Dependency injection container, service provider lifecycle, and application assembly. | Stable |
