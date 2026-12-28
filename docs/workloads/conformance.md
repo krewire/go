@@ -1,12 +1,12 @@
 # Workload Conformance & Qualification Evidence
 
-Workload maturity labels in the [maturity matrix](./maturity-matrix.md) are backed by an executable, end-to-end conformance harness, not by declarations. The harness lives in [`devtools/conformance/workload`](../../devtools/conformance/workload) (tracked by krewire/krewire#141).
+Workload maturity labels in the [maturity matrix](./maturity-matrix.md) are backed by an executable, end-to-end conformance harness, not by declarations. The harness lives in [`internal/conformance`](../../internal/conformance) (tracked by krewire/krewire#141).
 
 ---
 
 ## 1. What a fixture proves
 
-Every workload has one maintained fixture under [`devtools/conformance/workload/testdata/<workload>`](../../devtools/conformance/workload/testdata). For each one, the harness:
+Every workload has one maintained fixture under [`internal/conformance/testdata/<workload>`](../../internal/conformance/testdata). For each one, the harness:
 
 | Step | Gate ID suffix | What is checked |
 |---|---|---|
@@ -31,16 +31,16 @@ Fixtures only drive the framework and print `READY`/`STOPPED` markers; every ass
 ## 2. Running it
 
 ```bash
-# On request (the module suites skip it); fails on regressions only.
-KREWIRE_CONFORMANCE_E2E=1 go test ./devtools/conformance/workload/
+# Part of the normal suite (skipped with -short); fails on regressions only.
+go test ./internal/conformance/
 
 # Restrict and keep the evidence.
-KREWIRE_CONFORMANCE_WORKLOADS=site,book KREWIRE_CONFORMANCE_OUT=out go test ./devtools/conformance/workload/
+KREWIRE_CONFORMANCE_WORKLOADS=site,book KREWIRE_CONFORMANCE_OUT=out go test ./internal/conformance/
 
 # Release qualification runner: writes out/report.json and out/summary.md.
-go run ./devtools/conformance/cmd/qualify -out out           # regression gate
-go run ./devtools/conformance/cmd/qualify -out out -strict   # also requires every gate to pass
-go run ./devtools/conformance/cmd/qualify -update-baseline   # deliberately raise the floor
+go run ./internal/conformance/cmd/qualify -out out           # regression gate
+go run ./internal/conformance/cmd/qualify -out out -strict   # also requires every gate to pass
+go run ./internal/conformance/cmd/qualify -update-baseline   # deliberately raise the floor
 ```
 
 Fixtures run in parallel (`min(4, NumCPU)`) with a per-workload timeout (default 5 minutes). A warm run of all eight takes roughly 10–20 seconds. Run the suite locally and upload its evidence from your own CI pipeline; release qualification can invoke it with `strict: true`.
@@ -67,7 +67,7 @@ Each gate is a [`model.VerificationEvidence`](../../core/model/evidence.go) (ID,
 
 ## 4. Regression gate
 
-[`devtools/conformance/workload/baseline.json`](../../devtools/conformance/workload/baseline.json) is the committed floor: for each workload, its status and the gate IDs that passed. The gate fails when a workload's status drops or a baseline gate stops passing. Newly passing gates are reported as improvements; raising the baseline is a deliberate, reviewed change (`-update-baseline`).
+[`internal/conformance/baseline.json`](../../internal/conformance/baseline.json) is the committed floor: for each workload, its status and the gate IDs that passed. The gate fails when a workload's status drops or a baseline gate stops passing. Newly passing gates are reported as improvements; raising the baseline is a deliberate, reviewed change (`-update-baseline`).
 
 Known failing gates stay visible in the report. They are not hidden and do not count as passes.
 

@@ -239,7 +239,7 @@ func TestModulePageImports(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	siblings := map[string]bool{"hub": true, "ui": true, "tui": true, "agent": true, "krew": true, "cloud": true, "auth": true, "dash": true}
+	siblings := map[string]bool{"ui": true, "ts": true, "krew": true, "cloud": true, "auth": true, "dash": true, "course": true, "note": true}
 	for _, f := range files {
 		rel := "docs/modules/" + f
 		for _, m := range importLine.FindAllStringSubmatch(string(read(t, root, rel)), -1) {
@@ -310,6 +310,8 @@ func TestExceptionRegister(t *testing.T) {
 	}
 }
 
+var moduleCatalogHeading = regexp.MustCompile(`(?m)^## \d+\. [^\n]*Module Catalog`)
+
 var catalogRow = regexp.MustCompile("^\\|\\s*`([a-z0-9/]+)`\\s*\\|")
 
 // TestModuleCatalogTable keeps the hand-written catalog table in
@@ -326,11 +328,11 @@ func TestModuleCatalogTable(t *testing.T) {
 		core[m.Dir] = true
 	}
 	src := string(read(t, root, "docs/modules/index.md"))
-	start := strings.Index(src, "## 4. ")
-	if start < 0 {
-		t.Fatal("docs/modules/index.md: section 4 (Core Module Catalog) not found")
+	start := moduleCatalogHeading.FindStringIndex(src)
+	if start == nil {
+		t.Fatal("docs/modules/index.md: the Module Catalog section (a \"## N. ... Module Catalog ...\" heading) was not found")
 	}
-	section := src[start:]
+	section := src[start[0]:]
 	if end := strings.Index(section[3:], "\n## "); end >= 0 {
 		section = section[:end+3]
 	}
@@ -342,14 +344,17 @@ func TestModuleCatalogTable(t *testing.T) {
 		}
 		name := m[1]
 		rows[name] = true
-		top, _, _ := strings.Cut(name, "/")
-		if !core[top] || !isPackageOrModule(filepath.Join(root, name)) {
+		inCore := false
+		for dir := range core {
+			inCore = inCore || name == dir || strings.HasPrefix(name, dir+"/")
+		}
+		if !inCore || !isPackageOrModule(filepath.Join(root, name)) {
 			t.Errorf("catalog row %q is not a Core module or package (move it to the sibling section)", name)
 		}
 	}
 	for _, m := range mods {
 		if !rows[m.Dir] {
-			t.Errorf("Core module %q has no catalog row in docs/modules/index.md section 4", m.Dir)
+			t.Errorf("workspace module %q has no row in the Module Catalog section of docs/modules/index.md", m.Dir)
 		}
 	}
 }

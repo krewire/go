@@ -42,8 +42,8 @@ func TestArchitectureDocsDeriveFromContract(t *testing.T) {
 	c, root := loadContract(t)
 	blocks := []struct{ file, name, body string }{
 		{"docs/foundation/architecture.md", "layers", c.LayerTable()},
-		{"docs/foundation/phase0/architecture-contract.md", "layers", c.LayerTable()},
-		{"docs/foundation/phase0/architecture-contract.md", "exceptions", c.ExceptionTable()},
+		{"docs/foundation/architecture-contract.md", "layers", c.LayerTable()},
+		{"docs/foundation/architecture-contract.md", "exceptions", c.ExceptionTable()},
 		{"docs/foundation/dependency-policy.md", "layers", c.LayerTable()},
 		{"docs/foundation/dependency-policy.md", "drivers", c.DriverTable()},
 	}

@@ -60,14 +60,14 @@ func TestPlantedImportsAreCaught(t *testing.T) {
 	}
 	work.WriteString(")\n")
 	files := map[string]string{
-		"go.work":       work.String(),
-		"core/up.go":    "package core\n\nimport _ \"pkg.krewire.com/go/web/server\"\n",
-		"web/peer.go":   "package web\n\nimport (\n\t_ \"pkg.krewire.com/go/ui/components\"\n\t_ \"pkg.krewire.com/go/data/orm/query\"\n)\n",
-		"web/yaml.go":   "package web\n\nimport _ \"gopkg.in/yaml.v3\"\n",
-		"ui/ui.go":      "package ui\n",
-		"data/data.go":  "package data\n",
-		"cloud/c.go":    "package cloud\n",
-		"devtools/d.go": "package devtools\n",
+		"go.work":                work.String(),
+		"core/up.go":             "package core\n\nimport _ \"pkg.krewire.com/go/web/server\"\n",
+		"web/peer.go":            "package web\n\nimport (\n\t_ \"pkg.krewire.com/go/security/http\"\n\t_ \"pkg.krewire.com/go/data/orm/query\"\n)\n",
+		"web/yaml.go":            "package web\n\nimport _ \"gopkg.in/yaml.v3\"\n",
+		"security/http/h.go":     "package http\n",
+		"data/data.go":           "package data\n",
+		"infra/i.go":             "package infra\n",
+		"internal/devtools/d.go": "package devtools\n",
 	}
 	for name, body := range files {
 		p := filepath.Join(root, filepath.FromSlash(name))
@@ -102,8 +102,8 @@ func TestPlantedImportsAreCaught(t *testing.T) {
 		}
 	}
 	for f := range got {
-		if strings.Contains(f, "-> pkg.krewire.com/go/ui/components") {
-			t.Errorf("same-layer import web -> ui was rejected: %s", f)
+		if strings.Contains(f, "-> pkg.krewire.com/go/security/http") {
+			t.Errorf("same-layer import web -> security was rejected: %s", f)
 		}
 	}
 }

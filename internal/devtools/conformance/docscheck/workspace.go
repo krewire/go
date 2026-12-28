@@ -48,7 +48,7 @@ func WorkUses(work []byte) ([]string, error) {
 // Workspace is the module layout declared by go.work.
 type Workspace struct {
 	Core     []string // in-repository module directories, e.g. "orm"
-	Siblings []string // members outside the repository, e.g. "../hub/mysql"
+	Siblings []string // members outside the repository, e.g. "../ui/web"
 }
 
 // LoadWorkspace reads root/go.work.
