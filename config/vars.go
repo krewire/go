@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	"gopkg.in/yaml.v3"
+	"pkg.krewire.com/go/core/yaml"
 )
 
 const (

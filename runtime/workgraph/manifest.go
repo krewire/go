@@ -9,7 +9,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"gopkg.in/yaml.v3"
+	"pkg.krewire.com/go/core/yaml"
 )
 
 // ManifestFile is the optional workspace manifest at the workspace root.

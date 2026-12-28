@@ -7,7 +7,7 @@ import (
 	"io/fs"
 	"strings"
 
-	"gopkg.in/yaml.v3"
+	"pkg.krewire.com/go/core/yaml"
 )
 
 // Config defines the configuration schema for the i18n subsystem.

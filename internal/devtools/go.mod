@@ -3,18 +3,15 @@ module pkg.krewire.com/go/internal/devtools
 go 1.27.3
 
 require (
-	gopkg.in/yaml.v3 v3.0.1
 	pkg.krewire.com/go/core v0.1.0
 	pkg.krewire.com/go/security v0.1.0
 	pkg.krewire.com/go/web v0.1.0
 )
 
 require (
-	github.com/kr/pretty v0.1.0 // indirect
 	github.com/krewire/ui/css v0.1.0 // indirect
 	github.com/krewire/ui/ts v0.1.0 // indirect
 	github.com/krewire/ui/web v0.1.0 // indirect
-	gopkg.in/check.v1 v1.0.0-20180628173108-788fd7840127 // indirect
 	pkg.krewire.com/go/data v0.1.0 // indirect
 	pkg.krewire.com/go/kiw v0.1.0 // indirect
 	pkg.krewire.com/go/runtime v0.1.0 // indirect

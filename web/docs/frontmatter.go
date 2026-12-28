@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"gopkg.in/yaml.v3"
+	"pkg.krewire.com/go/core/yaml"
 )
 
 // splitFrontmatter returns the YAML text of a leading --- block, the body

@@ -11,7 +11,7 @@ import (
 	"os"
 	"reflect"
 
-	"gopkg.in/yaml.v3"
+	"pkg.krewire.com/go/core/yaml"
 )
 
 // DefaultPrefix is prepended to implicit environment keys derived from field

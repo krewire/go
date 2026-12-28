@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	"gopkg.in/yaml.v3"
+	"pkg.krewire.com/go/core/yaml"
 
 	"pkg.krewire.com/go/core/version"
 	"pkg.krewire.com/go/internal/devtools/toolchain/contract"
